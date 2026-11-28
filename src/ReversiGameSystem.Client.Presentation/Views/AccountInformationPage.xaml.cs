@@ -26,7 +26,7 @@ internal enum AccountInformationReturnTarget
 public partial class AccountInformationPage : Page
 {
     private PlayerProfileViewModel? _profileViewModel;
-    private Brush? _defaultProfileBackground;
+    private readonly Brush? _defaultProfileBackground;
     private readonly DialogService _dialogService = new DialogService(LocalizationManager.Instance);
     private readonly ProfileImageSelectionService _profileImageSelectionService;
     private readonly AccountViewModel _accountViewModel = new AccountViewModel(
@@ -110,7 +110,7 @@ public partial class AccountInformationPage : Page
         if (_profileViewModel != null)
         {
             _profileViewModel.PropertyChanged -= OnProfileChanged;
-            _profileViewModel.Deactivate();
+            _profileViewModel.CloseProfile();
         }
     }
 
@@ -390,7 +390,8 @@ public partial class AccountInformationPage : Page
             return;
         }
         CurrentPasswordDialogWindow passwordDialog = new CurrentPasswordDialogWindow(
-            LocalizationManager.Instance) { Owner = Window.GetWindow(this) };
+            LocalizationManager.Instance)
+        { Owner = Window.GetWindow(this) };
         if (passwordDialog.ShowDialog() != true)
         {
             return;

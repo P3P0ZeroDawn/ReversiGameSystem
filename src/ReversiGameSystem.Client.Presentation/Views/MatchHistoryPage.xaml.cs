@@ -44,7 +44,7 @@ public partial class MatchHistoryPage : Page
         }
         catch (OperationCanceledException) when (!viewModel.IsCurrentSession())
         {
-            viewModel.Deactivate();
+            viewModel.StopLoadingHistory();
         }
         catch (FaultException<ReversiGameSystem.ServerProxy.ServiceFault> exception)
         {
@@ -88,7 +88,7 @@ public partial class MatchHistoryPage : Page
         }
         catch (OperationCanceledException) when (!viewModel.IsCurrentSession())
         {
-            viewModel.Deactivate();
+            viewModel.StopLoadingHistory();
         }
         catch (FaultException<ReversiGameSystem.ServerProxy.ServiceFault> exception)
         {
@@ -130,7 +130,7 @@ public partial class MatchHistoryPage : Page
         if (_viewModel != null)
         {
             _viewModel.PropertyChanged -= OnHistoryChanged;
-            _viewModel.Deactivate();
+            _viewModel.StopLoadingHistory();
         }
     }
 }

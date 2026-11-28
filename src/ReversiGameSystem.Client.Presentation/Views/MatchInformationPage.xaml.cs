@@ -24,7 +24,7 @@ public partial class MatchInformationPage : Page
     private readonly DialogService _dialogService =
         new DialogService(LocalizationManager.Instance);
     private readonly DispatcherTimer _replayTimer;
-    private readonly MatchInformationViewModel? _spectator;
+    private readonly MatchObservationViewModel? _spectator;
     private readonly DispatcherTimer? _connectionTimer;
     private bool _checkingConnection;
     private MatchReplayViewModel Replay
@@ -56,7 +56,7 @@ public partial class MatchInformationPage : Page
     {
         InitializeComponent();
         _replayTimer = new DispatcherTimer();
-        _spectator = new MatchInformationViewModel(gameplay, ClientRuntime.CurrentSession, matchId);
+        _spectator = new MatchObservationViewModel(gameplay, ClientRuntime.CurrentSession, matchId);
         _connectionTimer = new DispatcherTimer
         {
             Interval = MatchConnectionPolicy.ConnectionCheckInterval
@@ -109,7 +109,7 @@ public partial class MatchInformationPage : Page
         }
         try
         {
-            MatchStatus status = await _spectator.Activate();
+            MatchStatus status = await _spectator.StartObservingMatch();
             if (!_spectator.IsCurrentSession())
             {
                 return;
@@ -126,7 +126,7 @@ public partial class MatchInformationPage : Page
         }
         catch (OperationCanceledException) when (!_spectator.IsCurrentSession())
         {
-            _spectator.Deactivate();
+            _spectator.StopObservingMatch();
         }
         catch (FaultException<ReversiGameSystem.ServerProxy.ServiceFault> exception)
         {
@@ -144,7 +144,7 @@ public partial class MatchInformationPage : Page
         _checkingConnection = true;
         try
         {
-            await _spectator.CheckConnection();
+            await _spectator.CheckObserverConnection();
         }
         catch (FaultException<ReversiGameSystem.ServerProxy.ServiceFault> exception)
         {
@@ -161,7 +161,7 @@ public partial class MatchInformationPage : Page
         if (_spectator?.IsCurrentSession() == true)
         {
             _connectionTimer?.Stop();
-            _spectator.Deactivate();
+            _spectator.StopObservingMatch();
             ClientRuntime.Errors.ReportOperationFailure(exception, nameof(MatchInformationPage));
         }
     }
@@ -175,23 +175,23 @@ public partial class MatchInformationPage : Page
         }
         try
         {
-            if (e.PropertyName == nameof(MatchInformationViewModel.State))
+            if (e.PropertyName == nameof(MatchObservationViewModel.State))
             {
-                MatchStatus status = await _spectator.LoadMovements();
+                MatchStatus status = await _spectator.LoadMoveHistory();
                 if (_spectator.IsCurrentSession() && status != MatchStatus.Success)
                 {
                     _dialogService.ShowError(this, "AvailableMatches_RetrievalErrorTitle",
                         RemoteMatchMessages.GetMessageResourceKey(status, false));
                 }
             }
-            else if (e.PropertyName == nameof(MatchInformationViewModel.NeedsRecovery))
+            else if (e.PropertyName == nameof(MatchObservationViewModel.NeedsRecovery))
             {
-                await _spectator.RecoverConnection();
+                await _spectator.RecoverObserverConnection();
             }
         }
         catch (OperationCanceledException) when (!_spectator.IsCurrentSession())
         {
-            _spectator.Deactivate();
+            _spectator.StopObservingMatch();
         }
         catch (FaultException<ReversiGameSystem.ServerProxy.ServiceFault> exception)
         {
@@ -387,11 +387,11 @@ public partial class MatchInformationPage : Page
     {
         _replayTimer.Stop();
         _connectionTimer?.Stop();
-        _replay?.PlayerPictures.Deactivate();
+        _replay?.PlayerPictures.StopLoadingPlayerPictures();
         if (_spectator != null)
         {
             _spectator.PropertyChanged -= OnSpectatorChanged;
-            _spectator.Deactivate();
+            _spectator.StopObservingMatch();
         }
     }
 }

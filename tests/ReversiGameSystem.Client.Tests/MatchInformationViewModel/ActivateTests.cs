@@ -17,10 +17,10 @@ public sealed class ActivateTests
         ClientSession session = new ClientSession();
         session.StartGuest(new GuestAccountSession("guest-test-session", "Guest",
             DateTime.UtcNow.AddHours(1)));
-        MatchInformationViewModel model = new MatchInformationViewModel(
+        MatchObservationViewModel model = new MatchObservationViewModel(
             service.Gameplay, session, 19);
 
-        model.Activate().GetAwaiter().GetResult();
+        model.StartObservingMatch().GetAwaiter().GetResult();
 
         Assert.AreEqual(0, service.ObserveCalls);
     }
@@ -29,17 +29,17 @@ public sealed class ActivateTests
     public void Activate_ParticipantChoosingObservation_UsesObserverOperation()
     {
         using ObservableGameplayServiceStub service = new ObservableGameplayServiceStub();
-        MatchInformationViewModel model = new MatchInformationViewModel(service.Gameplay,
+        MatchObservationViewModel model = new MatchObservationViewModel(service.Gameplay,
             ObservableGameplayServiceStub.CreateSession(), 19);
         try
         {
-            model.Activate().GetAwaiter().GetResult();
+            model.StartObservingMatch().GetAwaiter().GetResult();
 
             Assert.AreEqual(1, service.ObserveCalls);
         }
         finally
         {
-            model.Deactivate();
+            model.StopObservingMatch();
         }
     }
 }

@@ -2,8 +2,8 @@ using System;
 using System.Net;
 using System.Net.Sockets;
 using System.ServiceModel;
-using System.Threading.Tasks;
 using System.Threading;
+using System.Threading.Tasks;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Features.Leaderboards;
@@ -29,7 +29,7 @@ public sealed class LeaderboardViewModelTests
             LocalizationManager.Instance.TrySetCulture(culture);
             LeaderboardClient client = host.CreateClient();
             LeaderboardViewModel model = new LeaderboardViewModel(client);
-            model.Activate();
+            model.EnableLeaderboardLoading();
             LeaderboardStatus status = await model.LoadLeaderboard(10);
             Assert.AreEqual(LeaderboardStatus.Success, status);
             Assert.AreEqual("#1", model.Rows[0].Position);
@@ -51,15 +51,15 @@ public sealed class LeaderboardViewModelTests
     {
         using LeaderboardHost host = new LeaderboardHost();
         LeaderboardViewModel model = new LeaderboardViewModel(host.CreateClient());
-        model.Activate();
-        host.Service.BeforeResponse = model.Deactivate;
+        model.EnableLeaderboardLoading();
+        host.Service.BeforeResponse = model.StopLoadingLeaderboard;
         LeaderboardStatus discarded = await model.LoadLeaderboard(10);
         Assert.AreEqual(LeaderboardStatus.Inactive, discarded);
         Assert.AreEqual(0, model.Rows.Length);
         Assert.IsFalse(model.IsLoaded);
         Assert.IsFalse(model.IsBusy);
         host.Service.BeforeResponse = null;
-        model.Activate();
+        model.EnableLeaderboardLoading();
         Assert.AreEqual(LeaderboardStatus.Success, await model.LoadLeaderboard(10));
         Assert.AreEqual(1, model.Rows.Length);
     }
@@ -70,7 +70,7 @@ public sealed class LeaderboardViewModelTests
         using LeaderboardHost host = new LeaderboardHost();
         host.Service.TechnicalFailure = true;
         LeaderboardViewModel model = new LeaderboardViewModel(host.CreateClient());
-        model.Activate();
+        model.EnableLeaderboardLoading();
         await Assert.ThrowsExactlyAsync<FaultException<Proxy.ServiceFault>>(
             () => model.LoadLeaderboard(10));
         Assert.IsFalse(model.IsBusy);
@@ -83,7 +83,7 @@ public sealed class LeaderboardViewModelTests
         using LeaderboardHost host = new LeaderboardHost();
         host.Service.Entries = Array.Empty<Proxy.LeaderboardEntry>();
         LeaderboardViewModel model = new LeaderboardViewModel(host.CreateClient());
-        model.Activate();
+        model.EnableLeaderboardLoading();
         Assert.AreEqual(LeaderboardStatus.Success, await model.LoadLeaderboard(10));
         Assert.IsTrue(model.IsLoaded);
         Assert.AreEqual(0, model.Rows.Length);
@@ -105,7 +105,7 @@ public sealed class LeaderboardViewModelTests
             }
         };
         LeaderboardViewModel model = new LeaderboardViewModel(host.CreateClient());
-        model.Activate();
+        model.EnableLeaderboardLoading();
         Task<LeaderboardStatus> pending = model.LoadLeaderboard(10);
         try
         {
@@ -151,7 +151,7 @@ public sealed class LeaderboardViewModelTests
         [FaultContract(typeof(Proxy.ServiceFault),
             Action = "urn:reversi:services:v1/ILeaderboardService/GetLeaderboardServiceFaultFault",
             Name = "ServiceFault", Namespace = "urn:reversi:diagnostics:v1")]
-        Proxy.LeaderboardEntry[] GetLeaderboard(int maximumEntries);
+        public Proxy.LeaderboardEntry[] GetLeaderboard(int maximumEntries);
     }
 
     [ServiceBehavior(InstanceContextMode = InstanceContextMode.Single,

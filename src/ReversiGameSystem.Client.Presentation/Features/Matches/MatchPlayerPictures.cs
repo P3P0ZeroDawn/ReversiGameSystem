@@ -33,8 +33,7 @@ internal sealed class MatchPlayerPictures
     internal async Task<ProfileStatus> LoadPlayerPictures(
         PlayerProfileClient profiles, ClientSession session)
     {
-        string? sessionToken = session.SessionToken;
-        if (!_active || sessionToken == null || string.IsNullOrWhiteSpace(sessionToken))
+        if (!IsPictureSessionCurrent(session, session.SessionToken))
         {
             return ProfileStatus.InvalidSession;
         }
@@ -48,52 +47,78 @@ internal sealed class MatchPlayerPictures
             {
                 continue;
             }
-            BitmapSource? picture = session.ProfilePicture;
-            if (participant.AccountId != session.AccountId || picture == null)
+            ProfileStatus status = await LoadParticipantPicture(participant, profiles, session);
+            if (status != ProfileStatus.Success)
             {
-                ProfileStatus profileStatus = await profiles.LoadProfile(participant.AccountId);
-                if (!_active || session.SessionToken != sessionToken)
-                {
-                    return ProfileStatus.InvalidSession;
-                }
-                if (profileStatus != ProfileStatus.Success)
-                {
-                    return profileStatus;
-                }
-                PlayerProfile player = profiles.ReadProfile(participant.AccountId);
-                if (!player.Account.HasProfileImage)
-                {
-                    continue;
-                }
-                ProfileStatus imageStatus = await profiles.LoadProfileImage(participant.AccountId);
-                if (!_active || session.SessionToken != sessionToken)
-                {
-                    return ProfileStatus.InvalidSession;
-                }
-                if (imageStatus != ProfileStatus.Success)
-                {
-                    return imageStatus;
-                }
-                PlayerImageContent confirmedImage = profiles.ReadProfileImage(participant.AccountId);
-                picture = PlayerImageService.CreatePreview(confirmedImage);
-            }
-            if (participant.SeatNumber == BlackSeatNumber)
-            {
-                BlackPlayerPicture = picture;
-            }
-            else if (participant.SeatNumber == WhiteSeatNumber)
-            {
-                WhitePlayerPicture = picture;
-            }
-            if (participant.AccountId == session.AccountId && picture != null)
-            {
-                session.UpdateProfilePicture(picture);
+                return status;
             }
         }
         return ProfileStatus.Success;
     }
 
-    internal void Deactivate()
+    private async Task<ProfileStatus> LoadParticipantPicture(MatchParticipant participant,
+        PlayerProfileClient profiles, ClientSession session)
+    {
+        string? sessionToken = session.SessionToken;
+        BitmapSource? picture = participant.AccountId == session.AccountId
+            ? session.ProfilePicture : null;
+        if (picture == null)
+        {
+            ProfileStatus status = await profiles.LoadProfile(participant.AccountId);
+            if (!IsPictureSessionCurrent(session, sessionToken))
+            {
+                return ProfileStatus.InvalidSession;
+            }
+            if (status != ProfileStatus.Success)
+            {
+                return status;
+            }
+            PlayerProfile player = profiles.ReadProfile(participant.AccountId);
+            if (!player.Account.HasProfileImage)
+            {
+                return ProfileStatus.Success;
+            }
+            status = await profiles.LoadProfileImage(participant.AccountId);
+            if (!IsPictureSessionCurrent(session, sessionToken))
+            {
+                return ProfileStatus.InvalidSession;
+            }
+            if (status != ProfileStatus.Success)
+            {
+                return status;
+            }
+            PlayerImageContent confirmedImage = profiles.ReadProfileImage(participant.AccountId);
+            picture = PlayerImageService.CreatePreview(confirmedImage);
+        }
+        AssignParticipantPicture(participant, picture, session);
+        return ProfileStatus.Success;
+    }
+
+    private void AssignParticipantPicture(MatchParticipant participant,
+        BitmapSource? picture, ClientSession session)
+    {
+        switch (participant.SeatNumber)
+        {
+            case BlackSeatNumber:
+                BlackPlayerPicture = picture;
+                break;
+            case WhiteSeatNumber:
+                WhitePlayerPicture = picture;
+                break;
+        }
+        if (participant.AccountId == session.AccountId && picture != null)
+        {
+            session.UpdateProfilePicture(picture);
+        }
+    }
+
+    private bool IsPictureSessionCurrent(ClientSession session, string? sessionToken)
+    {
+        return _active && !string.IsNullOrWhiteSpace(sessionToken)
+            && session.SessionToken == sessionToken;
+    }
+
+    internal void StopLoadingPlayerPictures()
     {
         _active = false;
         BlackPlayerPicture = null;

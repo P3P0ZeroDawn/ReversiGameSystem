@@ -9,7 +9,6 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using ReversiGameSystem.Chat;
 using ReversiGameSystem.Features.Gameplay;
 using ReversiGameSystem.Features.Matches;
 using ReversiGameSystem.Matches;
@@ -122,7 +121,7 @@ public sealed class PlayerPictureLoadingTests
         }
         finally
         {
-            model.PlayerPictures.Deactivate();
+            model.PlayerPictures.StopLoadingPlayerPictures();
             UserPreferencesState.Reset();
         }
     }
@@ -143,7 +142,7 @@ public sealed class PlayerPictureLoadingTests
         }
         finally
         {
-            model.PlayerPictures.Deactivate();
+            model.PlayerPictures.StopLoadingPlayerPictures();
             UserPreferencesState.Reset();
         }
     }
@@ -163,7 +162,7 @@ public sealed class PlayerPictureLoadingTests
         }
         finally
         {
-            model.PlayerPictures.Deactivate();
+            model.PlayerPictures.StopLoadingPlayerPictures();
             UserPreferencesState.Reset();
         }
     }
@@ -252,11 +251,11 @@ public sealed class PlayerPictureLoadingTests
     internal interface IPictureGameplay
     {
         [OperationContract]
-        void OpenMatchChannel(string sessionToken, long matchId);
+        public void OpenMatchChannel(string sessionToken, long matchId);
         [OperationContract]
-        Proxy.MatchInformation GetMatchInformation(string sessionToken, long matchId);
+        public Proxy.MatchInformation GetMatchInformation(string sessionToken, long matchId);
         [OperationContract]
-        Proxy.MatchStateSnapshot GetMatchState(string sessionToken, long matchId);
+        public Proxy.MatchStateSnapshot GetMatchState(string sessionToken, long matchId);
     }
 
     [ServiceContract(Name = "IMatchChatService", Namespace = "urn:reversi:services:v1",
@@ -264,18 +263,18 @@ public sealed class PlayerPictureLoadingTests
     internal interface IPictureChat
     {
         [OperationContract]
-        void OpenChatChannel(string sessionToken, long matchId);
+        public void OpenChatChannel(string sessionToken, long matchId);
         [OperationContract]
-        Proxy.MatchChatEntry[] GetChatHistory(string sessionToken, long matchId);
+        public Proxy.MatchChatEntry[] GetChatHistory(string sessionToken, long matchId);
     }
 
     [ServiceContract(Name = "IPlayerProfileService", Namespace = "urn:reversi:services:v1")]
     internal interface IPictureProfiles
     {
         [OperationContract]
-        Proxy.PlayerProfile GetPlayerProfile(string sessionToken, long? targetAccountId);
+        public Proxy.PlayerProfile GetPlayerProfile(string sessionToken, long? targetAccountId);
         [OperationContract]
-        Proxy.ImageContent GetProfileImage(string sessionToken, long? targetAccountId);
+        public Proxy.ImageContent GetProfileImage(string sessionToken, long? targetAccountId);
     }
 
     [ServiceBehavior(InstanceContextMode = InstanceContextMode.Single,
@@ -364,8 +363,11 @@ public sealed class PlayerPictureLoadingTests
             using (MemoryStream stream = new MemoryStream())
             {
                 encoder.Save(stream);
-                return new Proxy.ImageContent { Content = stream.ToArray(),
-                    MediaType = "image/png" };
+                return new Proxy.ImageContent
+                {
+                    Content = stream.ToArray(),
+                    MediaType = "image/png"
+                };
             }
         }
     }

@@ -21,7 +21,7 @@ public partial class AvailableMatchesPage : Page
     private readonly DialogService _dialogService = new DialogService(LocalizationManager.Instance);
 
     private bool _loading;
-    private AvailableMatchesViewModel? _viewModel;
+    private ObservableMatchesViewModel? _viewModel;
     private CancellationTokenSource _lifetime = new CancellationTokenSource();
 
     internal string? SelectedMatchId { get; private set; }
@@ -46,14 +46,14 @@ public partial class AvailableMatchesPage : Page
         _lifetime = new CancellationTokenSource();
         ClientSession session = ClientRuntime.CurrentSession;
         bool canObserve = _guestName == null && !session.IsGuest && session.AccountId.HasValue;
-        _viewModel = new AvailableMatchesViewModel(session,
+        _viewModel = new ObservableMatchesViewModel(session,
             canObserve ? ClientRuntime.GetGameplayClient(false) : null);
         spectatorSection.Visibility = canObserve ? Visibility.Visible : Visibility.Collapsed;
         spectatorTitle.Visibility = spectatorSection.Visibility;
         spectatorRow.MinHeight = canObserve ? 60 : 0;
         spectatorRow.Height = canObserve ? new GridLength(2, GridUnitType.Star) : new GridLength(0);
         spectatableMatchesItemsControl.SetBinding(ItemsControl.ItemsSourceProperty,
-            new Binding(nameof(AvailableMatchesViewModel.ObservableMatches)) { Source = _viewModel });
+            new Binding(nameof(ObservableMatchesViewModel.ObservableMatches)) { Source = _viewModel });
         await LoadMatches();
     }
 
@@ -64,7 +64,7 @@ public partial class AvailableMatchesPage : Page
             _lifetime.Cancel();
         }
         _lifetime.Dispose();
-        _viewModel?.Deactivate();
+        _viewModel?.StopLoadingMatches();
     }
 
     private void OnBackToMenuClick(object sender, RoutedEventArgs e)
@@ -113,7 +113,7 @@ public partial class AvailableMatchesPage : Page
             return;
         }
         CancellationToken cancellation = _lifetime.Token;
-        AvailableMatchesViewModel? viewModel = _viewModel;
+        ObservableMatchesViewModel? viewModel = _viewModel;
         _loading = true;
         IsEnabled = false;
         LocalizationManager localization = LocalizationManager.Instance;
@@ -133,7 +133,7 @@ public partial class AvailableMatchesPage : Page
                 availableMatchesItemsControl.ItemsSource = null;
                 emptyMatchesTextBlock.SetBinding(TextBlock.TextProperty,
                     new Binding("[" + messageKey + "]")
-                { Source = localization });
+                    { Source = localization });
                 _dialogService.ShowError(this, "AvailableMatches_RetrievalErrorTitle",
                     messageKey);
                 return;
@@ -142,7 +142,7 @@ public partial class AvailableMatchesPage : Page
 
             emptyMatchesTextBlock.SetBinding(TextBlock.TextProperty,
                 new Binding("[AvailableMatches_EmptyMessage]")
-            { Source = localization });
+                { Source = localization });
             foreach (AvailableMatch match in matches)
             {
                 items.Add(new AvailableMatchItem
@@ -169,7 +169,7 @@ public partial class AvailableMatchesPage : Page
         }
         catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
         {
-            viewModel?.Deactivate();
+            viewModel?.StopLoadingMatches();
         }
         catch (FaultException<ReversiGameSystem.ServerProxy.ServiceFault> exception)
         {
@@ -216,7 +216,7 @@ public partial class AvailableMatchesPage : Page
     private async Task JoinRemoteMatch(string code)
     {
         CancellationToken cancellation = _lifetime.Token;
-        AvailableMatchesViewModel? viewModel = _viewModel;
+        ObservableMatchesViewModel? viewModel = _viewModel;
         IsEnabled = false;
         try
         {
@@ -243,7 +243,7 @@ public partial class AvailableMatchesPage : Page
         }
         catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
         {
-            viewModel?.Deactivate();
+            viewModel?.StopLoadingMatches();
         }
         catch (FaultException<ReversiGameSystem.ServerProxy.ServiceFault> exception)
         {

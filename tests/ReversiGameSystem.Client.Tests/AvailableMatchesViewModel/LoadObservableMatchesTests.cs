@@ -19,7 +19,7 @@ public sealed class LoadObservableMatchesTests
         ClientSession session = new ClientSession();
         session.StartGuest(new GuestAccountSession("guest-test-session", "Guest",
             DateTime.UtcNow.AddHours(1)));
-        AvailableMatchesViewModel model = new AvailableMatchesViewModel(session, service.Gameplay);
+        ObservableMatchesViewModel model = new ObservableMatchesViewModel(session, service.Gameplay);
 
         model.LoadObservableMatches().GetAwaiter().GetResult();
 
@@ -30,7 +30,7 @@ public sealed class LoadObservableMatchesTests
     public void LoadObservableMatches_Authenticated_IncludesOwnSeatMatch()
     {
         using ObservableGameplayServiceStub service = new ObservableGameplayServiceStub();
-        AvailableMatchesViewModel model = new AvailableMatchesViewModel(
+        ObservableMatchesViewModel model = new ObservableMatchesViewModel(
             ObservableGameplayServiceStub.CreateSession(), service.Gameplay);
 
         model.LoadObservableMatches().GetAwaiter().GetResult();
@@ -45,7 +45,7 @@ public sealed class LoadObservableMatchesTests
         using ObservableGameplayServiceStub service = new ObservableGameplayServiceStub();
         ClientSession session = ObservableGameplayServiceStub.CreateSession();
         service.BeforeListResponse = session.Clear;
-        AvailableMatchesViewModel model = new AvailableMatchesViewModel(session, service.Gameplay);
+        ObservableMatchesViewModel model = new ObservableMatchesViewModel(session, service.Gameplay);
 
         MatchStatus status = model.LoadObservableMatches().GetAwaiter().GetResult();
 

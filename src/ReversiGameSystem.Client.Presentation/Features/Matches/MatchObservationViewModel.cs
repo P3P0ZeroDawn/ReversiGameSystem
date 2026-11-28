@@ -13,7 +13,7 @@ using MatchMove = ReversiGameSystem.Matches.MatchMove;
 
 namespace ReversiGameSystem.Features.Matches;
 
-internal sealed class MatchInformationViewModel : INotifyPropertyChanged
+internal sealed class MatchObservationViewModel : INotifyPropertyChanged
 {
     private readonly GameplayClient _gameplay;
     private readonly ClientSession _session;
@@ -31,7 +31,7 @@ internal sealed class MatchInformationViewModel : INotifyPropertyChanged
     private string _connectionMessageResourceKey = string.Empty;
     private MatchMove[] _moves = Array.Empty<MatchMove>();
 
-    internal MatchInformationViewModel(GameplayClient gameplay, ClientSession session, long matchId)
+    internal MatchObservationViewModel(GameplayClient gameplay, ClientSession session, long matchId)
     {
         _gameplay = gameplay;
         _session = session;
@@ -78,7 +78,7 @@ internal sealed class MatchInformationViewModel : INotifyPropertyChanged
             string.Concat((char)('A' + move.Column), move.Row + 1))).ToArray();
     }
 
-    internal async Task<MatchStatus> Activate()
+    internal async Task<MatchStatus> StartObservingMatch()
     {
         if (_session.IsGuest || !_session.AccountId.HasValue || !IsCurrentSession())
         {
@@ -96,7 +96,7 @@ internal sealed class MatchInformationViewModel : INotifyPropertyChanged
         {
             Information = _gameplay.ReadMatchInformation(_matchId);
             State = _gameplay.ReadMatchState(_matchId);
-            status = await LoadMovements();
+            status = await LoadMoveHistory();
             if (IsCurrentSession() && status == MatchStatus.Success)
             {
                 State = _gameplay.ReadMatchState(_matchId);
@@ -107,7 +107,7 @@ internal sealed class MatchInformationViewModel : INotifyPropertyChanged
         return status;
     }
 
-    internal async Task<MatchStatus> LoadMovements()
+    internal async Task<MatchStatus> LoadMoveHistory()
     {
         MatchStatus status = await _gameplay.LoadMoveHistory(_matchId, _cancellationToken);
         if (!IsCurrentSession())
@@ -150,7 +150,7 @@ internal sealed class MatchInformationViewModel : INotifyPropertyChanged
             && _session.SessionToken == _sessionToken;
     }
 
-    internal void Deactivate()
+    internal void StopObservingMatch()
     {
         if (_closed)
         {
@@ -181,10 +181,18 @@ internal sealed class MatchInformationViewModel : INotifyPropertyChanged
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(State)));
     }
 
-    internal async Task CheckConnection()
+    private bool CanCheckObserverConnection
     {
-        if (!_active || !IsReady || !IsCurrentSession() || _recovering
-            || _recoveryFailed || State.State == ConfirmedMatchState.Finished)
+        get
+        {
+            return _active && IsReady && IsCurrentSession() && !_recovering
+                && !_recoveryFailed && State.State != ConfirmedMatchState.Finished;
+        }
+    }
+
+    internal async Task CheckObserverConnection()
+    {
+        if (!CanCheckObserverConnection)
         {
             return;
         }
@@ -196,7 +204,7 @@ internal sealed class MatchInformationViewModel : INotifyPropertyChanged
             MatchStatus status = await _gameplay.LoadMatchState(_matchId, check.Token);
             if (IsCurrentSession() && status == MatchStatus.ServiceUnavailable)
             {
-                await RecoverConnection();
+                await RecoverObserverConnection();
             }
             else if (IsCurrentSession() && status == MatchStatus.Success)
             {
@@ -212,7 +220,7 @@ internal sealed class MatchInformationViewModel : INotifyPropertyChanged
         }
         catch (OperationCanceledException) when (check.IsCancellationRequested)
         {
-            await RecoverConnection();
+            await RecoverObserverConnection();
         }
     }
 
@@ -230,10 +238,9 @@ internal sealed class MatchInformationViewModel : INotifyPropertyChanged
         }
     }
 
-    internal async Task RecoverConnection()
+    internal async Task RecoverObserverConnection()
     {
-        if (!_active || !IsReady || !IsCurrentSession() || _recovering
-            || _recoveryFailed || State.State == ConfirmedMatchState.Finished)
+        if (!CanCheckObserverConnection)
         {
             return;
         }
@@ -246,28 +253,10 @@ internal sealed class MatchInformationViewModel : INotifyPropertyChanged
         NotifyChanged();
         try
         {
-            MatchStatus status = MatchStatus.ServiceUnavailable;
-            while (status == MatchStatus.ServiceUnavailable)
+            MatchStatus status = await ReconnectObserverChannel(recovery.Token);
+            if (!IsCurrentSession())
             {
-                using CancellationTokenSource attempt = CancellationTokenSource
-                    .CreateLinkedTokenSource(recovery.Token);
-                attempt.CancelAfter(MatchConnectionPolicy.ConnectionCheckTimeout);
-                try
-                {
-                    status = await _gameplay.RestoreMatchConnection(_matchId, attempt.Token);
-                }
-                catch (OperationCanceledException) when (!recovery.IsCancellationRequested)
-                {
-                    status = MatchStatus.ServiceUnavailable;
-                }
-                if (!IsCurrentSession())
-                {
-                    return;
-                }
-                if (status == MatchStatus.ServiceUnavailable)
-                {
-                    await Task.Delay(MatchConnectionPolicy.RecoveryRetryDelay, recovery.Token);
-                }
+                return;
             }
             _recoveryFailed = status != MatchStatus.Success;
             _connectionMessageResourceKey = status == MatchStatus.Success ? string.Empty
@@ -275,7 +264,7 @@ internal sealed class MatchInformationViewModel : INotifyPropertyChanged
             if (status == MatchStatus.Success)
             {
                 State = _gameplay.ReadMatchState(_matchId);
-                MatchStatus movementStatus = await LoadMovements();
+                MatchStatus movementStatus = await LoadMoveHistory();
                 if (IsCurrentSession() && movementStatus != MatchStatus.Success)
                 {
                     _connectionMessageResourceKey =
@@ -296,6 +285,34 @@ internal sealed class MatchInformationViewModel : INotifyPropertyChanged
                 NotifyChanged();
             }
         }
+    }
+
+    private async Task<MatchStatus> ReconnectObserverChannel(CancellationToken cancellation)
+    {
+        MatchStatus status = MatchStatus.ServiceUnavailable;
+        while (status == MatchStatus.ServiceUnavailable)
+        {
+            using CancellationTokenSource attempt = CancellationTokenSource
+                .CreateLinkedTokenSource(cancellation);
+            attempt.CancelAfter(MatchConnectionPolicy.ConnectionCheckTimeout);
+            try
+            {
+                status = await _gameplay.RestoreMatchConnection(_matchId, attempt.Token);
+            }
+            catch (OperationCanceledException) when (!cancellation.IsCancellationRequested)
+            {
+                status = MatchStatus.ServiceUnavailable;
+            }
+            if (!IsCurrentSession())
+            {
+                return MatchStatus.InvalidSession;
+            }
+            if (status == MatchStatus.ServiceUnavailable)
+            {
+                await Task.Delay(MatchConnectionPolicy.RecoveryRetryDelay, cancellation);
+            }
+        }
+        return status;
     }
 
     private void NotifyChanged()

@@ -108,10 +108,10 @@ internal sealed class MatchHistoryViewModel : INotifyPropertyChanged
 
     private void OnSessionChanged()
     {
-        Deactivate();
+        StopLoadingHistory();
     }
 
-    internal void Deactivate()
+    internal void StopLoadingHistory()
     {
         if (_closed)
         {

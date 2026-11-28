@@ -26,7 +26,8 @@ internal enum MatchStatus
     AccountUnavailable,
     FriendshipNotFound,
     InvalidAccountId,
-    ServiceUnavailable
+    ServiceUnavailable,
+    SubmissionInProgress
 }
 
 internal sealed class LobbySnapshot

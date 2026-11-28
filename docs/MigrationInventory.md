@@ -13,8 +13,11 @@ El guardado del idioma y su recuperación al iniciar sesión están comprobados 
    a las configuraciones efectivas de WCF. Inventariar intervalos, timeouts, duración de operaciones,
    concurrencia y origen de cada plazo; explicitar supuestos de latencia y márgenes. Contrastar el
    cálculo con pruebas y modificar o recalcular los valores que no cumplan el comportamiento acordado.
-3. Al finalizar las migraciones, inventariar las pruebas existentes, completar las faltantes y
-   revisar su cumplimiento del estándar y su ejecución individual en Visual Studio.
+3. Al finalizar las migraciones, revisar todas las pruebas de cliente y servidor: uniformar
+   su estructura atómica y nombrado según el estándar y las observaciones académicas,
+   identificar y cubrir los flujos importantes, incluidos fallos y recuperación, y comprobar
+   su ejecución individual en Visual Studio. Las pruebas actuales siguen pendientes de esta
+   revisión aunque estén pasando; evitar reorganizarlas parcialmente durante cada migración.
 
 4. Revisar qué se registra en los logs, por qué y con qué nivel. Durante una partida,
    registrar la pérdida de conexión, los intentos de recuperación, la reconexión lograda
@@ -38,8 +41,80 @@ y registros sin datos sensibles. Incluir fallos durante la reconexión y al escr
    independientes. Diseñar su ubicación y forma de reutilización antes de modificar código,
    evitando dependencias entre capas o abstracciones creadas solo para compartir literales.
 
+8. Revisar las decisiones acordadas durante el desarrollo y documentar las que todavía
+   no estén registradas en el diseño. Contrastar los acuerdos con la implementación vigente,
+   confirmar con el equipo cualquier discrepancia y actualizar los documentos correspondientes
+   con su justificación, sin duplicar información ni presentar pendientes como decisiones aprobadas.
+
+9. Revisar posteriormente el estándar contra las convenciones acordadas y el código vigente.
+   Comprobar claridad y coherencia de ejemplos, nombrado semántico y cuestiones del lenguaje
+   adoptadas. Revisar los métodos pendientes con complejidad mayor que 10 por responsabilidad,
+   sin crear intermediarios para reducir la métrica, y alinear el umbral de los analizadores
+   locales con Sonar. Validar cualquier propuesta de cambio antes de modificar el estándar.
+
 La ampliación a todas las preferencias queda pendiente de validar el diseño antes de implementar.
 La comprobación con Hamachi sigue pendiente.
+
+## Revisión acordada el 28 de noviembre de 2026
+
+Comprobado manualmente por Pedro: migración SQL aplicada y partidas contabilizadas
+correctamente; login, registro y recuperación operativos con el diálogo de código anticipado.
+La revisión de usabilidad de recuperación descrita abajo sigue pendiente.
+
+### Autenticación y cuentas
+
+- Revisar y decidir la política de nuevo registro con el correo de una cuenta desactivada.
+  Actualmente el repositorio mantiene ocupado tanto el correo como el nombre de usuario,
+  sin excluir cuentas desactivadas. No implementar reactivación implícita sin acordarla.
+- Diseñar e implementar rate limiting en login, contemplando solicitud y comprobación del
+  código, concurrencia y recuperación tras el límite; definir los umbrales con el equipo.
+- Revisar el vencimiento de sesión de extremo a extremo. El servidor revoca sesiones vencidas
+  y devuelve InvalidSession; comprobar callbacks, estado local, avisos y navegación en todas
+  las pantallas, incluyendo partidas activas. Definir el comportamiento antes de uniformarlo.
+- Restaurar en recuperación el texto no revelador: si existe una cuenta habilitada asociada
+  al correo, recibirá el código. Mostrarlo en el formulario sin afirmar que el envío ocurrió.
+  El servidor conserva actualmente la respuesta no reveladora para cuentas inexistentes.
+- Reunir código de recuperación, nueva contraseña y confirmación en el mismo formulario:
+  ResetPassword recibe correo, código y nueva contraseña en una sola operación. No presentar
+  el paso del código como una validación que todavía no se ha realizado.
+- Añadir la opción de mostrar u ocultar la contraseña en todos los campos correspondientes,
+  inicialmente oculta y sin registrar ni persistir el texto por esta función.
+- Diseñar entradas compactas con una casilla por carácter de código, conservando pegado,
+  navegación por teclado y validación preventiva. Diferenciar códigos numéricos de códigos
+  de partida y respetar sus caracteres permitidos.
+- Investigar el login con datos de cuenta inconsistentes, como correo vacío tras una edición
+  manual en SQL. Distinguir el diagnóstico técnico del rechazo de credenciales en los logs
+  del servidor, sin exponer datos sensibles ni detalles técnicos al cliente. Registrar el
+  identificador de cuenta y el campo inconsistente, sin incluir su contenido.
+
+### Interfaz y conexiones
+
+- Corregir el texto vacío de partidas para observar: indicar que no hay partidas en curso,
+  distinguiendo lista vacía de funcionalidad no disponible o fallo de consulta.
+- Evitar que los indicadores de presencia se recorten en partidas con poco espacio.
+  Propuesta por validar: redistribuirlos de forma adaptable conservando contenido legible,
+  con el tablero ajustado al espacio restante.
+- Corregir el recorte del texto para cambiar nombre de usuario en el perfil; considerar
+  ajuste de texto y distribución adaptable sin reducir su legibilidad.
+- Uniformar escala y tamaño de componentes respecto al menú principal en partida, unión,
+  historial, perfil y solicitudes de amistad. Mantener desplazamiento cuando haga falta
+  y comprobar tamaños de ventana y escalado de pantalla.
+- Excluir amigos actuales de la búsqueda o indicar su relación y deshabilitar solicitudes
+  redundantes. Mantener la validación autoritativa en el servidor.
+- Diagnosticar la pérdida de la lista de amigos al minimizar y restaurar. Verificar el canal
+  WCF y su ciclo de vida, conservar la última lista confirmada ante fallos y diseñar la
+  recuperación automática sin depender de que la ventana tenga foco. No dar por confirmada
+  la causa antes de reproducirla.
+- Integrar el logo que Pedro preparará en assets: acordar su uso en menú principal e icono
+  de aplicación y los formatos necesarios cuando el recurso esté disponible.
+
+### Logs y verificación
+
+- Revisar y corregir la presentación de zona horaria en logs de cliente y servidor.
+  Identificar el formato actual; acordar UTC explícito o representación local con offset,
+  conservando la correlación entre equipos y sin alterar fechas UTC de la lógica de negocio.
+  El logger de archivo del cliente utiliza actualmente UTC con formato ISO 8601.
+- Incluir pruebas proporcionales de los cambios y verificación manual de las interfaces.
 
 ## Observación de partidas
 

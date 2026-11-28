@@ -24,12 +24,12 @@ internal sealed class LeaderboardViewModel : INotifyPropertyChanged
     public bool IsBusy { get; private set; }
     public bool IsLoaded { get; private set; }
 
-    internal void Activate()
+    internal void EnableLeaderboardLoading()
     {
         _active = true;
     }
 
-    internal void Deactivate()
+    internal void StopLoadingLeaderboard()
     {
         _active = false;
         _generation++;

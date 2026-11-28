@@ -7,7 +7,7 @@ using ReversiGameSystem.Services;
 
 namespace ReversiGameSystem.Features.Matches;
 
-internal sealed class AvailableMatchesViewModel : INotifyPropertyChanged
+internal sealed class ObservableMatchesViewModel : INotifyPropertyChanged
 {
     private readonly GameplayClient? _gameplay;
     private readonly ClientSession _session;
@@ -16,7 +16,7 @@ internal sealed class AvailableMatchesViewModel : INotifyPropertyChanged
     private readonly CancellationToken _cancellationToken;
     private bool _closed;
 
-    internal AvailableMatchesViewModel(ClientSession session, GameplayClient? gameplay)
+    internal ObservableMatchesViewModel(ClientSession session, GameplayClient? gameplay)
     {
         _session = session;
         _cancellationToken = _lifetime.Token;
@@ -57,7 +57,7 @@ internal sealed class AvailableMatchesViewModel : INotifyPropertyChanged
         return !_cancellationToken.IsCancellationRequested && _session.SessionToken == _sessionToken;
     }
 
-    internal void Deactivate()
+    internal void StopLoadingMatches()
     {
         if (_closed)
         {

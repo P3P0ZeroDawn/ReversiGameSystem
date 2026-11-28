@@ -1,8 +1,10 @@
-using System;
 using System.Linq;
+using System.ServiceModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using Microsoft.Extensions.Logging;
+using ReversiGameSystem.Features.Matches;
 using ReversiGameSystem.Game;
 using ReversiGameSystem.Localization;
 using ReversiGameSystem.Matches;
@@ -13,6 +15,8 @@ namespace ReversiGameSystem.Views;
 public partial class MatchCreationPage : Page
 {
     private readonly string? _guestName;
+    private readonly MatchLobbyClient _client;
+    private MatchCreationViewModel _viewModel;
     private readonly DialogService _dialogService = new DialogService(LocalizationManager.Instance);
 
     public MatchCreationPage() : this(null)
@@ -23,6 +27,10 @@ public partial class MatchCreationPage : Page
     {
         InitializeComponent();
         _guestName = guestName;
+        _client = ClientRuntime.GetMatchLobbyClient(guestName != null);
+        _viewModel = new MatchCreationViewModel(_client, ClientRuntime.CurrentSession);
+        Loaded += OnLoaded;
+        Unloaded += OnUnloaded;
         turnTimeTextBox.Text = TurnTimePolicy.DefaultSeconds.ToString();
         turnTimeTextBox.Focus();
         turnTimeTextBox.SelectAll();
@@ -35,31 +43,63 @@ public partial class MatchCreationPage : Page
 
     private async void OnCreateMatchClick(object sender, RoutedEventArgs e)
     {
-        if (!TurnTimePolicy.TryParse(turnTimeTextBox.Text, out int turnTimeSeconds))
+        if (_viewModel.IsBusy)
         {
-            _dialogService.ShowWarning(
-                this,
-                "MatchCreation_InvalidTurnTimeTitle",
-                "MatchCreation_InvalidTurnTimeMessage");
-            turnTimeTextBox.Focus();
-            turnTimeTextBox.SelectAll();
             return;
         }
-
+        MatchCreationViewModel creation = _viewModel;
         IsEnabled = false;
-        MatchLobbyClient client = ClientRuntime.GetMatchLobbyClient(_guestName != null);
-        MatchStatus status = await client.CreateMatch(turnTimeSeconds);
-        if (status == MatchStatus.Success)
+        try
         {
-            LobbySnapshot lobby = client.ReadCurrentLobby();
-            NavigationService?.Navigate(new WaitingForOpponentPage(client, lobby, _guestName));
+            MatchStatus status = await creation.CreateMatch(turnTimeTextBox.Text);
+            if (!IsLoaded || !ReferenceEquals(creation, _viewModel))
+            {
+                return;
+            }
+            if (status == MatchStatus.InvalidTurnDuration)
+            {
+                _dialogService.ShowWarning(this, "MatchCreation_InvalidTurnTimeTitle",
+                    "MatchCreation_InvalidTurnTimeMessage");
+                turnTimeTextBox.Focus();
+                turnTimeTextBox.SelectAll();
+            }
+            else if (status == MatchStatus.Success)
+            {
+                NavigationService?.Navigate(new WaitingForOpponentPage(
+                    _client, creation.ReadCreatedLobby(), _guestName));
+            }
+            else
+            {
+                _dialogService.ShowError(this, "MatchCreation_PersistenceErrorTitle",
+                    RemoteMatchMessages.GetMessageResourceKey(status, _guestName != null));
+            }
         }
-        else
+        catch (FaultException<ServerProxy.ServiceFault> exception)
         {
-            _dialogService.ShowError(this, "MatchCreation_PersistenceErrorTitle",
-                RemoteMatchMessages.GetMessageResourceKey(status, _guestName != null));
+            if (IsLoaded)
+            {
+                ClientRuntime.Errors.ReportOperationFailure(exception, nameof(MatchCreationPage));
+            }
+            else
+            {
+                ClientRuntime.Errors.RecordFailure(
+                    exception, nameof(MatchCreationPage), LogLevel.Error);
+            }
         }
-        IsEnabled = true;
+        finally
+        {
+            IsEnabled = true;
+        }
+    }
+
+    private void OnLoaded(object sender, RoutedEventArgs args)
+    {
+        _viewModel = new MatchCreationViewModel(_client, ClientRuntime.CurrentSession);
+    }
+
+    private void OnUnloaded(object sender, RoutedEventArgs args)
+    {
+        _viewModel.StopPreparingLobby();
     }
 
     private void OnCancelClick(object sender, RoutedEventArgs e)

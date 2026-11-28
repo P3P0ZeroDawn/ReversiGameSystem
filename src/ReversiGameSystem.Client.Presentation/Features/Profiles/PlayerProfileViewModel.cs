@@ -28,7 +28,7 @@ internal sealed class PlayerProfileViewModel : INotifyPropertyChanged
         {
             Picture = session.ProfilePicture;
         }
-        _session.SessionChanged += Deactivate;
+        _session.SessionChanged += CloseProfile;
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -244,14 +244,14 @@ internal sealed class PlayerProfileViewModel : INotifyPropertyChanged
         return status;
     }
 
-    internal void Deactivate()
+    internal void CloseProfile()
     {
         if (!_active)
         {
             return;
         }
         _active = false;
-        _session.SessionChanged -= Deactivate;
+        _session.SessionChanged -= CloseProfile;
         _profile = null;
         Picture = null;
         NotifyChanged();

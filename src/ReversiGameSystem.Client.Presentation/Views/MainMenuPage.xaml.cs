@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Globalization;
 using System.Resources;
 using System.ServiceModel;
@@ -10,6 +9,7 @@ using System.Windows.Data;
 using Microsoft.Extensions.Logging;
 using ReversiGameSystem.Features.Friendships;
 using ReversiGameSystem.Features.Leaderboards;
+using ReversiGameSystem.Features.Matches;
 using ReversiGameSystem.Game;
 using ReversiGameSystem.Localization;
 using ReversiGameSystem.Matches;
@@ -52,7 +52,7 @@ public partial class MainMenuPage : Page
 
     private async void OnLoaded(object sender, RoutedEventArgs e)
     {
-        _leaderboardViewModel.Activate();
+        _leaderboardViewModel.EnableLeaderboardLoading();
         if (_guestName == null)
         {
             _friendsViewModel.IsActive = true;
@@ -66,7 +66,7 @@ public partial class MainMenuPage : Page
         }
     }
 
-    private async System.Threading.Tasks.Task LoadLeaderboard()
+    private async Task LoadLeaderboard()
     {
         try
         {
@@ -89,24 +89,24 @@ public partial class MainMenuPage : Page
         }
         catch (CommunicationException exception)
         {
-            ReportLeaderboardFailure(exception);
+            ReportMenuOperationFailure(exception, nameof(LeaderboardViewModel));
         }
         catch (TimeoutException exception)
         {
-            ReportLeaderboardFailure(exception);
+            ReportMenuOperationFailure(exception, nameof(LeaderboardViewModel));
         }
     }
 
-    private void ReportLeaderboardFailure(Exception exception)
+    private void ReportMenuOperationFailure(Exception exception, string operation)
     {
         if (IsLoaded)
         {
-            ClientRuntime.Errors.ReportOperationFailure(exception, nameof(LeaderboardViewModel));
+            ClientRuntime.Errors.ReportOperationFailure(exception, operation);
         }
         else
         {
             ClientRuntime.Errors.RecordFailure(
-                exception, nameof(LeaderboardViewModel), LogLevel.Error);
+                exception, operation, LogLevel.Error);
         }
     }
 
@@ -141,7 +141,7 @@ public partial class MainMenuPage : Page
 
     private void OnUnloaded(object sender, RoutedEventArgs e)
     {
-        _leaderboardViewModel.Deactivate();
+        _leaderboardViewModel.StopLoadingLeaderboard();
         _friendsViewModel.IsActive = false;
         if (_friendsSubscribed)
         {
@@ -170,7 +170,8 @@ public partial class MainMenuPage : Page
                     or FriendshipStatus.InactiveAccount => "Friends_SessionUnavailable",
                 FriendshipStatus.ServiceUnavailable => "Friends_PresenceUnavailable",
                 FriendshipStatus.SubmissionInProgress => "Friends_Loading",
-                _ => throw new ArgumentOutOfRangeException(nameof(status))
+                _ => throw new InvalidOperationException(
+                    "The friends query returned an unsupported status.")
             };
             if (status == FriendshipStatus.Success)
             {
@@ -183,14 +184,7 @@ public partial class MainMenuPage : Page
         }
         catch (FaultException<ServerProxy.ServiceFault> exception)
         {
-            if (IsLoaded)
-            {
-                ClientRuntime.Errors.ReportOperationFailure(exception, nameof(MainMenuPage));
-            }
-            else
-            {
-                ClientRuntime.Errors.RecordFailure(exception, nameof(MainMenuPage), LogLevel.Error);
-            }
+            ReportMenuOperationFailure(exception, nameof(LoadFriends));
         }
         finally
         {
@@ -263,64 +257,50 @@ public partial class MainMenuPage : Page
     {
         if (sender is not Button button
             || button.Tag is not long friendAccountId
-            || button.DataContext is not FriendItem friend)
+            || button.DataContext is not FriendItem)
         {
             return;
         }
 
-        string initialText = TurnTimePolicy.DefaultSeconds.ToString();
-        int turnDurationSeconds;
-        while (true)
+        MatchSettingsDialogWindow settings = new MatchSettingsDialogWindow(
+            LocalizationManager.Instance, _dialogService, TurnTimePolicy.DefaultSeconds)
         {
-            TextInputDialogOptions options = new TextInputDialogOptions(
-                "InviteMatch_DialogTitle",
-                "InviteMatch_DialogPrompt",
-                "MatchSettings_TurnTimeLabel")
-            {
-                ConfirmButtonKey = "InviteMatch_Button",
-                RequireText = true,
-                InitialText = initialText,
-                MessageArguments = new object[] { friend.Username }
-            };
-
-            if (!_dialogService.TryGetText(this, options, out string enteredText))
-            {
-                return;
-            }
-
-            initialText = enteredText;
-            if (!TurnTimePolicy.TryParse(enteredText, out turnDurationSeconds))
-            {
-                _dialogService.ShowWarning(
-                    this,
-                    "MatchCreation_InvalidTurnTimeTitle",
-                    "MatchCreation_InvalidTurnTimeMessage");
-                continue;
-            }
-
-            break;
+            Owner = Window.GetWindow(this)
+        };
+        if (settings.ShowDialog() != true)
+        {
+            return;
         }
-
+        MatchLobbyClient client = ClientRuntime.GetMatchLobbyClient(false);
+        MatchCreationViewModel creation = new MatchCreationViewModel(
+            client, ClientRuntime.CurrentSession);
         IsEnabled = false;
         try
         {
-            MatchLobbyClient client = ClientRuntime.GetMatchLobbyClient(guest: false);
-            MatchStatus status =
-                await client.InviteToMatch(friendAccountId, turnDurationSeconds);
+            MatchStatus status = await creation.InviteToMatch(friendAccountId,
+                settings.SelectedTurnTimeSeconds.ToString(CultureInfo.InvariantCulture));
+            if (!IsLoaded)
+            {
+                return;
+            }
             if (status == MatchStatus.Success)
             {
-                LobbySnapshot lobby = client.ReadCurrentLobby();
-                NavigationService?.Navigate(
-                    new WaitingForOpponentPage(client, lobby, guestName: null));
+                NavigationService?.Navigate(new WaitingForOpponentPage(
+                    client, creation.ReadCreatedLobby(), null));
             }
             else
             {
                 _dialogService.ShowError(this, "InviteMatch_ErrorTitle",
-                    RemoteMatchMessages.GetMessageResourceKey(status, guest: false));
+                    RemoteMatchMessages.GetMessageResourceKey(status, false));
             }
+        }
+        catch (FaultException<ServerProxy.ServiceFault> exception)
+        {
+            ReportMenuOperationFailure(exception, nameof(OnInviteFriendClick));
         }
         finally
         {
+            creation.StopPreparingLobby();
             IsEnabled = true;
         }
     }

@@ -6,13 +6,13 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Media.Imaging;
 using ReversiGameSystem.Chat;
-using ReversiGameSystem.Game;
 using ReversiGameSystem.Features.Matches;
+using ReversiGameSystem.Game;
 using ReversiGameSystem.Localization;
 using ReversiGameSystem.Matches;
 using ReversiGameSystem.Services;
-using MatchInformation = ReversiGameSystem.Matches.MatchInformation;
 using ChatMessage = ReversiGameSystem.Chat.ChatMessage;
+using MatchInformation = ReversiGameSystem.Matches.MatchInformation;
 
 namespace ReversiGameSystem.Features.Gameplay;
 
@@ -279,7 +279,7 @@ internal sealed class GameViewModel : INotifyPropertyChanged
     internal async Task DeactivateMatch()
     {
         _active = false;
-        _playerPictures?.Deactivate();
+        _playerPictures?.StopLoadingPlayerPictures();
         _gameplay.StateChanged -= OnMatchStateChanged;
         _gameplay.ParticipantConnectionChanged -= OnParticipantConnectionChanged;
         _gameplay.ConnectionLost -= OnConnectionLost;
@@ -407,7 +407,7 @@ internal sealed class GameViewModel : INotifyPropertyChanged
         catch (Exception exception)
         {
             _active = false;
-            _playerPictures?.Deactivate();
+            _playerPictures?.StopLoadingPlayerPictures();
             _chatReady = false;
             _recoveryFailed = false;
             _statusMessageResourceKey = string.Empty;

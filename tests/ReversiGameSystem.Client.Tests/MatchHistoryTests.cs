@@ -72,7 +72,7 @@ public sealed class MatchHistoryTests
         await model.LoadHistory();
 
         Assert.AreEqual(0, service.HistoryCalls);
-        model.Deactivate();
+        model.StopLoadingHistory();
     }
 
     [TestMethod]
@@ -84,7 +84,7 @@ public sealed class MatchHistoryTests
         MatchHistoryViewModel model = new MatchHistoryViewModel(session, service.Gameplay);
 
         await Assert.ThrowsExactlyAsync<OperationCanceledException>(() => model.LoadHistory());
-        model.Deactivate();
+        model.StopLoadingHistory();
     }
 
     [TestMethod]
@@ -98,7 +98,7 @@ public sealed class MatchHistoryTests
 
         await Assert.ThrowsExactlyAsync<OperationCanceledException>(
             () => model.LoadRecording(MatchId));
-        model.Deactivate();
+        model.StopLoadingHistory();
     }
 
     [TestMethod]
@@ -180,7 +180,7 @@ public sealed class MatchHistoryTests
         await model.LoadHistory();
 
         Assert.AreEqual(0, model.Matches.Length);
-        model.Deactivate();
+        model.StopLoadingHistory();
     }
 
     [TestMethod]
@@ -225,6 +225,6 @@ public sealed class MatchHistoryTests
 
         Assert.AreEqual(LocalizationManager.Instance["MatchHistory_DefeatResult"],
             model.Matches[0].ResultText);
-        model.Deactivate();
+        model.StopLoadingHistory();
     }
 }

@@ -1,0 +1,418 @@
+using System;
+using System.Net;
+using System.Net.Sockets;
+using System.ServiceModel;
+using System.Threading;
+using System.Threading.Tasks;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using ReversiGameSystem.Features.Matches;
+using ReversiGameSystem.Matches;
+using ReversiGameSystem.Services;
+using Proxy = ReversiGameSystem.ServerProxy;
+
+namespace ReversiGameSystem.Client.Tests;
+
+[TestClass]
+[DoNotParallelize]
+public sealed class MatchLobbyViewModelTests
+{
+    private const string SessionToken = "lobby-tests";
+    private const long MatchId = 71;
+    private const int InitialTurnSeconds = 40;
+    private const int UpdatedTurnSeconds = 60;
+    private static readonly DateTime NowUtc =
+        new DateTime(2026, 11, 28, 12, 0, 0, DateTimeKind.Utc);
+
+    [TestMethod]
+    public async Task CreateMatch_ConfirmedReply_ExposesCreatedLobby()
+    {
+        using LobbyHost host = new LobbyHost();
+        MatchCreationViewModel creation = new MatchCreationViewModel(host.Client, CreateSession());
+
+        MatchStatus status = await creation.CreateMatch(InitialTurnSeconds.ToString());
+
+        Assert.AreEqual(MatchStatus.Success, status);
+        Assert.AreEqual(MatchId, creation.ReadCreatedLobby().MatchId);
+        Assert.AreEqual(InitialTurnSeconds, creation.ReadCreatedLobby().TurnDurationSeconds);
+        Assert.IsFalse(creation.IsBusy);
+    }
+
+    [TestMethod]
+    [DataRow("9")]
+    [DataRow("121")]
+    [DataRow("invalid")]
+    public async Task CreateMatch_InvalidDuration_DoesNotCallServer(string duration)
+    {
+        using LobbyHost host = new LobbyHost();
+        MatchCreationViewModel creation = new MatchCreationViewModel(host.Client, CreateSession());
+
+        MatchStatus status = await creation.CreateMatch(duration);
+
+        Assert.AreEqual(MatchStatus.InvalidTurnDuration, status);
+        Assert.AreEqual(0, host.CreationCount);
+    }
+
+    [TestMethod]
+    public async Task InviteToMatch_RegisteredPlayer_PreservesRecipient()
+    {
+        const long FriendId = 9;
+        using LobbyHost host = new LobbyHost();
+        MatchCreationViewModel creation = new MatchCreationViewModel(host.Client, CreateSession());
+
+        MatchStatus status = await creation.InviteToMatch(FriendId, InitialTurnSeconds.ToString());
+
+        Assert.AreEqual(MatchStatus.Success, status);
+        Assert.AreEqual(FriendId, host.InvitedAccountId);
+        Assert.AreEqual(MatchId, creation.ReadCreatedLobby().MatchId);
+    }
+
+    [TestMethod]
+    public async Task InviteToMatch_Guest_DoesNotCallServer()
+    {
+        using LobbyHost host = new LobbyHost();
+        ClientSession session = new ClientSession();
+        session.StartGuest(new GuestAccountSession(SessionToken, "Guest", NowUtc.AddHours(1)));
+        MatchCreationViewModel creation = new MatchCreationViewModel(host.Client, session);
+
+        MatchStatus status = await creation.InviteToMatch(9, InitialTurnSeconds.ToString());
+
+        Assert.AreEqual(MatchStatus.Unauthorized, status);
+        Assert.AreEqual(0, host.CreationCount);
+    }
+
+    [TestMethod]
+    public async Task CreateMatch_SessionChangesBeforeReply_DiscardsLobby()
+    {
+        using LobbyHost host = new LobbyHost();
+        ClientSession session = CreateSession();
+        host.BeforeCreation = session.Clear;
+        MatchCreationViewModel creation = new MatchCreationViewModel(host.Client, session);
+
+        MatchStatus status = await creation.CreateMatch(InitialTurnSeconds.ToString());
+
+        Assert.AreEqual(MatchStatus.InvalidSession, status);
+        Assert.ThrowsExactly<InvalidOperationException>(() => creation.ReadCreatedLobby());
+        Assert.IsFalse(creation.IsBusy);
+    }
+
+    [TestMethod]
+    public async Task CreateMatch_ViewDeactivatedBeforeReply_DiscardsLobby()
+    {
+        using LobbyHost host = new LobbyHost();
+        MatchCreationViewModel creation = new MatchCreationViewModel(host.Client, CreateSession());
+        host.BeforeCreation = creation.StopPreparingLobby;
+
+        MatchStatus status = await creation.CreateMatch(InitialTurnSeconds.ToString());
+
+        Assert.AreEqual(MatchStatus.InvalidSession, status);
+        Assert.ThrowsExactly<InvalidOperationException>(() => creation.ReadCreatedLobby());
+        Assert.IsFalse(creation.IsBusy);
+    }
+
+    [TestMethod]
+    public async Task CreateMatch_RequestInProgress_RejectsDuplicateSubmission()
+    {
+        using LobbyHost host = new LobbyHost();
+        using ManualResetEventSlim entered = new ManualResetEventSlim();
+        using ManualResetEventSlim release = new ManualResetEventSlim();
+        MatchCreationViewModel creation = new MatchCreationViewModel(host.Client, CreateSession());
+        host.BeforeCreation = WaitForRelease;
+        Task<MatchStatus> first = creation.CreateMatch(InitialTurnSeconds.ToString());
+        try
+        {
+            Assert.IsTrue(entered.Wait(TimeSpan.FromSeconds(5)));
+            MatchStatus second = await creation.CreateMatch(InitialTurnSeconds.ToString());
+
+            Assert.AreEqual(MatchStatus.SubmissionInProgress, second);
+            Assert.AreEqual(1, host.CreationCount);
+        }
+        finally
+        {
+            release.Set();
+            await first;
+        }
+
+        void WaitForRelease()
+        {
+            entered.Set();
+            release.Wait(TimeSpan.FromSeconds(5));
+        }
+    }
+
+    [TestMethod]
+    public async Task CreateMatch_TechnicalFault_PropagatesAndRestoresBusyState()
+    {
+        using LobbyHost host = new LobbyHost();
+        host.FailCreation = true;
+        MatchCreationViewModel creation = new MatchCreationViewModel(host.Client, CreateSession());
+
+        await Assert.ThrowsExactlyAsync<FaultException<Proxy.ServiceFault>>(
+            () => creation.CreateMatch(InitialTurnSeconds.ToString()));
+
+        Assert.IsFalse(creation.IsBusy);
+        Assert.ThrowsExactly<InvalidOperationException>(() => creation.ReadCreatedLobby());
+    }
+
+    [TestMethod]
+    public async Task ChangeTurnDuration_ConfirmedReply_UpdatesLobby()
+    {
+        using LobbyHost host = new LobbyHost();
+        using GameplayClient gameplay = MatchClientsTests.CreateGameplay(SessionToken);
+        MatchLobbyViewModel lobby = CreateLobby(host, gameplay);
+        lobby.StartMonitoringLobby();
+        try
+        {
+            MatchStatus status = await lobby.ChangeTurnDuration(UpdatedTurnSeconds);
+
+            Assert.AreEqual(MatchStatus.Success, status);
+            Assert.AreEqual(UpdatedTurnSeconds, lobby.Lobby.TurnDurationSeconds);
+            Assert.IsFalse(lobby.IsBusy);
+        }
+        finally
+        {
+            lobby.StopMonitoringLobby();
+        }
+    }
+
+    [TestMethod]
+    public async Task CancelMatch_ConfirmedReply_RequestsMenuNavigation()
+    {
+        using LobbyHost host = new LobbyHost();
+        using GameplayClient gameplay = MatchClientsTests.CreateGameplay(SessionToken);
+        MatchLobbyViewModel lobby = CreateLobby(host, gameplay);
+        lobby.StartMonitoringLobby();
+        try
+        {
+            MatchStatus status = await lobby.CancelMatch();
+
+            Assert.AreEqual(MatchStatus.Success, status);
+            Assert.IsTrue(lobby.ShouldReturnToMenu);
+            Assert.AreEqual(MatchId, host.CancelledMatchId);
+        }
+        finally
+        {
+            lobby.StopMonitoringLobby();
+        }
+    }
+
+    [TestMethod]
+    public void ApplyConnectionStatus_RecoveryWindow_ExpiresAtThirtySeconds()
+    {
+        using LobbyHost host = new LobbyHost();
+        using GameplayClient gameplay = MatchClientsTests.CreateGameplay(SessionToken);
+        MatchLobbyViewModel lobby = CreateLobby(host, gameplay);
+
+        lobby.UpdateLobbyConnectionStatus(MatchStatus.ServiceUnavailable, NowUtc);
+        Assert.IsTrue(lobby.IsReconnecting);
+        Assert.AreEqual(TimeSpan.FromSeconds(5), lobby.PollingInterval);
+        lobby.UpdateLobbyConnectionStatus(MatchStatus.ServiceUnavailable, NowUtc.AddSeconds(29));
+        Assert.IsFalse(lobby.HasRecoveryExpired);
+        lobby.UpdateLobbyConnectionStatus(MatchStatus.ServiceUnavailable, NowUtc.AddSeconds(30));
+        Assert.IsTrue(lobby.HasRecoveryExpired);
+        lobby.UpdateLobbyConnectionStatus(MatchStatus.MatchNotInProgress, NowUtc.AddSeconds(31));
+        Assert.IsFalse(lobby.IsReconnecting);
+        Assert.IsFalse(lobby.HasRecoveryExpired);
+        Assert.AreEqual(TimeSpan.FromSeconds(15), lobby.PollingInterval);
+    }
+
+    [TestMethod]
+    public void Callbacks_OtherMatchesAndInactiveView_DoNotRequestNavigation()
+    {
+        using LobbyHost host = new LobbyHost();
+        using GameplayClient gameplay = MatchClientsTests.CreateGameplay(SessionToken);
+        MatchLobbyViewModel lobby = CreateLobby(host, gameplay);
+        int starts = 0;
+        int closures = 0;
+        lobby.MatchStarted += () => starts++;
+        lobby.LobbyClosed += () => closures++;
+        lobby.StartMonitoringLobby();
+
+        host.Client.OnMatchStarted(CreateState(MatchId + 1));
+        host.Client.OnLobbyClosed(MatchId + 1);
+        Assert.AreEqual(0, starts);
+        Assert.AreEqual(0, closures);
+        host.Client.OnMatchStarted(CreateState(MatchId));
+        Assert.AreEqual(1, starts);
+        host.Client.OnLobbyClosed(MatchId);
+        Assert.AreEqual(1, closures);
+        lobby.StopMonitoringLobby();
+        host.Client.OnMatchStarted(CreateState(MatchId));
+        host.Client.OnLobbyClosed(MatchId);
+        Assert.AreEqual(1, starts);
+        Assert.AreEqual(1, closures);
+    }
+
+    [TestMethod]
+    public async Task StartSystemMatch_ConfirmedSnapshot_RequestsGameNavigation()
+    {
+        using LobbyHost host = new LobbyHost();
+        using GameplayClient gameplay = MatchClientsTests.CreateGameplay(SessionToken);
+        MatchLobbyViewModel lobby = CreateLobby(host, gameplay);
+        int starts = 0;
+        lobby.MatchStarted += () => starts++;
+        lobby.StartMonitoringLobby();
+        try
+        {
+            MatchStatus status = await lobby.StartSystemMatch();
+
+            Assert.AreEqual(MatchStatus.Success, status);
+            Assert.AreEqual(1, starts);
+        }
+        finally
+        {
+            lobby.StopMonitoringLobby();
+        }
+    }
+
+    private static ClientSession CreateSession()
+    {
+        ClientSession session = new ClientSession();
+        session.StartAuthenticated(new AuthenticatedAccountSession(SessionToken, 7,
+            "Player", "player@example.test", "en-US", NowUtc.AddHours(1)));
+        return session;
+    }
+
+    private static MatchLobbyViewModel CreateLobby(LobbyHost host, GameplayClient gameplay)
+    {
+        return new MatchLobbyViewModel(host.Client, gameplay, CreateSession(),
+            new LobbySnapshot(MatchId, "LOBBY", InitialTurnSeconds));
+    }
+
+    private static Proxy.MatchStateSnapshot CreateState(long matchId)
+    {
+        return new Proxy.MatchStateSnapshot
+        {
+            MatchId = matchId,
+            State = Proxy.MatchState.InProgress,
+            Board = Array.Empty<Proxy.BoardCellState>()
+        };
+    }
+
+    [ServiceContract(Name = "IMatchLobbyService", Namespace = "urn:reversi:services:v1",
+        CallbackContract = typeof(Proxy.IMatchLobbyServiceCallback))]
+    public interface ILobbyTestService
+    {
+        [OperationContract]
+        [FaultContract(typeof(Proxy.ServiceFault), Namespace = "urn:reversi:diagnostics:v1")]
+        public void OpenLobbyChannel(string sessionToken);
+        [OperationContract]
+        [FaultContract(typeof(Proxy.ServiceFault), Namespace = "urn:reversi:diagnostics:v1")]
+        public Proxy.LobbySnapshot CreateMatch(string sessionToken,
+            Proxy.MatchConfiguration configuration);
+        [OperationContract]
+        [FaultContract(typeof(Proxy.ServiceFault), Namespace = "urn:reversi:diagnostics:v1")]
+        public Proxy.LobbySnapshot InviteToMatch(string sessionToken, long friendAccountId,
+            Proxy.MatchConfiguration configuration);
+        [OperationContract]
+        [FaultContract(typeof(Proxy.ServiceFault), Namespace = "urn:reversi:diagnostics:v1")]
+        public Proxy.AvailableMatch[] GetAvailableMatches(string sessionToken);
+        [OperationContract]
+        [FaultContract(typeof(Proxy.ServiceFault), Namespace = "urn:reversi:diagnostics:v1")]
+        public Proxy.LobbySnapshot JoinMatch(string sessionToken, string matchCode);
+        [OperationContract]
+        [FaultContract(typeof(Proxy.ServiceFault), Namespace = "urn:reversi:diagnostics:v1")]
+        public Proxy.LobbySnapshot ChangeTurnDuration(string sessionToken, long matchId,
+            int turnDurationSeconds);
+        [OperationContract]
+        [FaultContract(typeof(Proxy.ServiceFault), Namespace = "urn:reversi:diagnostics:v1")]
+        public Proxy.MatchStateSnapshot StartSystemMatch(string sessionToken, long matchId);
+        [OperationContract]
+        [FaultContract(typeof(Proxy.ServiceFault), Namespace = "urn:reversi:diagnostics:v1")]
+        public void CancelMatch(string sessionToken, long matchId);
+    }
+
+    [ServiceBehavior(InstanceContextMode = InstanceContextMode.Single,
+        ConcurrencyMode = ConcurrencyMode.Multiple, UseSynchronizationContext = false)]
+    private sealed class LobbyHost : ILobbyTestService, IDisposable
+    {
+        private readonly ServiceHost _host;
+        internal MatchLobbyClient Client { get; }
+        internal int CreationCount { get; private set; }
+        internal long InvitedAccountId { get; private set; }
+        internal long CancelledMatchId { get; private set; }
+        internal Action? BeforeCreation { get; set; }
+        internal bool FailCreation { get; set; }
+
+        internal LobbyHost()
+        {
+            TcpListener listener = new TcpListener(IPAddress.Loopback, 0);
+            listener.Start();
+            int port = ((IPEndPoint)listener.LocalEndpoint).Port;
+            listener.Stop();
+            string endpoint = "net.tcp://localhost:" + port + "/LobbyViewModelTests";
+            _host = new ServiceHost(this);
+            _host.AddServiceEndpoint(typeof(ILobbyTestService),
+                new NetTcpBinding(SecurityMode.None), endpoint);
+            _host.Open();
+            Client = new MatchLobbyClient(SessionToken, endpoint,
+                NullLogger<MatchLobbyClient>.Instance);
+        }
+
+        public void OpenLobbyChannel(string sessionToken)
+        {
+        }
+
+        public Proxy.LobbySnapshot CreateMatch(string sessionToken,
+            Proxy.MatchConfiguration configuration)
+        {
+            CreationCount++;
+            if (FailCreation)
+            {
+                throw new FaultException<Proxy.ServiceFault>(new Proxy.ServiceFault());
+            }
+            BeforeCreation?.Invoke();
+            return CreateSnapshot(configuration.TurnDurationSeconds);
+        }
+
+        public Proxy.LobbySnapshot InviteToMatch(string sessionToken,
+            long friendAccountId, Proxy.MatchConfiguration configuration)
+        {
+            InvitedAccountId = friendAccountId;
+            return CreateMatch(sessionToken, configuration);
+        }
+
+        public Proxy.LobbySnapshot ChangeTurnDuration(string sessionToken,
+            long matchId, int turnDurationSeconds)
+        {
+            return CreateSnapshot(turnDurationSeconds);
+        }
+
+        public Proxy.MatchStateSnapshot StartSystemMatch(string sessionToken, long matchId)
+        {
+            return CreateState(matchId);
+        }
+
+        public void CancelMatch(string sessionToken, long matchId)
+        {
+            CancelledMatchId = matchId;
+        }
+
+        public Proxy.AvailableMatch[] GetAvailableMatches(string sessionToken)
+        {
+            return Array.Empty<Proxy.AvailableMatch>();
+        }
+
+        public Proxy.LobbySnapshot JoinMatch(string sessionToken, string matchCode)
+        {
+            return CreateSnapshot(InitialTurnSeconds);
+        }
+
+        private static Proxy.LobbySnapshot CreateSnapshot(int seconds)
+        {
+            return new Proxy.LobbySnapshot
+            {
+                MatchId = MatchId,
+                MatchCode = "LOBBY",
+                Configuration = new Proxy.MatchConfiguration { TurnDurationSeconds = seconds },
+                Participants = Array.Empty<Proxy.MatchParticipantSummary>()
+            };
+        }
+
+        public void Dispose()
+        {
+            Client.Dispose();
+            _host.Abort();
+        }
+    }
+}

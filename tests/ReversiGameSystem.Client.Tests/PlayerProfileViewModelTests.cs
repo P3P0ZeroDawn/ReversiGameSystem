@@ -40,7 +40,7 @@ public sealed class PlayerProfileViewModelTests
         }
         finally
         {
-            model.Deactivate();
+            model.CloseProfile();
         }
     }
 
@@ -63,7 +63,7 @@ public sealed class PlayerProfileViewModelTests
     {
         using ProfileHost host = new ProfileHost();
         PlayerProfileViewModel model = new PlayerProfileViewModel(host.Profiles, CreateSession());
-        host.BeforeProfileResponse = model.Deactivate;
+        host.BeforeProfileResponse = model.CloseProfile;
 
         await model.LoadProfile();
 
@@ -87,7 +87,7 @@ public sealed class PlayerProfileViewModelTests
         }
         finally
         {
-            model.Deactivate();
+            model.CloseProfile();
         }
     }
 
@@ -108,7 +108,7 @@ public sealed class PlayerProfileViewModelTests
         }
         finally
         {
-            model.Deactivate();
+            model.CloseProfile();
         }
     }
 
@@ -127,7 +127,7 @@ public sealed class PlayerProfileViewModelTests
         }
         finally
         {
-            model.Deactivate();
+            model.CloseProfile();
         }
     }
 
@@ -145,7 +145,7 @@ public sealed class PlayerProfileViewModelTests
         }
         finally
         {
-            model.Deactivate();
+            model.CloseProfile();
         }
     }
 
@@ -202,7 +202,7 @@ public sealed class PlayerProfileViewModelTests
         }
         finally
         {
-            model.Deactivate();
+            model.CloseProfile();
             File.Delete(imagePath);
         }
     }
@@ -221,7 +221,7 @@ public sealed class PlayerProfileViewModelTests
         }
         finally
         {
-            model.Deactivate();
+            model.CloseProfile();
         }
     }
 
@@ -273,13 +273,13 @@ public sealed class PlayerProfileViewModelTests
         [OperationContract]
         [FaultContract(typeof(Proxy.ServiceFault))]
         [FaultContract(typeof(Proxy.SessionFault))]
-        Proxy.PlayerProfile GetPlayerProfile(string sessionToken, long? targetAccountId);
+        public Proxy.PlayerProfile GetPlayerProfile(string sessionToken, long? targetAccountId);
         [OperationContract]
-        Proxy.ImageContent? GetProfileImage(string sessionToken, long? targetAccountId);
+        public Proxy.ImageContent? GetProfileImage(string sessionToken, long? targetAccountId);
         [OperationContract]
-        void ChangeUsername(string sessionToken, string username);
+        public void ChangeUsername(string sessionToken, string username);
         [OperationContract]
-        void UpdateProfileImage(string sessionToken, Proxy.ImageContent image);
+        public void UpdateProfileImage(string sessionToken, Proxy.ImageContent image);
     }
 
     [ServiceBehavior(InstanceContextMode = InstanceContextMode.Single,
@@ -339,7 +339,11 @@ public sealed class PlayerProfileViewModelTests
                 HasProfileImage = _hasImage,
                 Statistics = new Proxy.PlayerStatistics
                 {
-                    MatchesPlayed = 4, Wins = 1, Losses = 2, Draws = 1, WinRate = 0.25
+                    MatchesPlayed = 4,
+                    Wins = 1,
+                    Losses = 2,
+                    Draws = 1,
+                    WinRate = 0.25
                 }
             };
         }

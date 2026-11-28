@@ -3,7 +3,6 @@ using System.Net;
 using System.Net.Sockets;
 using System.ServiceModel;
 using Microsoft.Extensions.Logging.Abstractions;
-using ReversiGameSystem.Matches;
 using ReversiGameSystem.Services;
 using Proxy = ReversiGameSystem.ServerProxy;
 
@@ -16,23 +15,23 @@ internal interface IObservableGameplayTestService
     [OperationContract]
     [FaultContract(typeof(Proxy.MatchFault))]
     [FaultContract(typeof(Proxy.ServiceFault))]
-    Proxy.MatchSummary[] GetMatchHistory(string sessionToken);
+    public Proxy.MatchSummary[] GetMatchHistory(string sessionToken);
     [OperationContract]
     [FaultContract(typeof(Proxy.MatchFault))]
     [FaultContract(typeof(Proxy.ServiceFault))]
-    Proxy.MatchDetails GetMatchDetails(string sessionToken, long matchId);
+    public Proxy.MatchDetails GetMatchDetails(string sessionToken, long matchId);
     [OperationContract]
-    void OpenMatchChannel(string sessionToken, long matchId);
+    public void OpenMatchChannel(string sessionToken, long matchId);
     [OperationContract]
-    Proxy.MatchInformation[] GetObservableMatches(string sessionToken);
+    public Proxy.MatchInformation[] GetObservableMatches(string sessionToken);
     [OperationContract]
-    Proxy.MatchStateSnapshot ObserveMatch(string sessionToken, long matchId);
+    public Proxy.MatchStateSnapshot ObserveMatch(string sessionToken, long matchId);
     [OperationContract]
-    Proxy.MatchInformation GetMatchInformation(string sessionToken, long matchId);
+    public Proxy.MatchInformation GetMatchInformation(string sessionToken, long matchId);
     [OperationContract]
-    Proxy.MatchStateSnapshot GetMatchState(string sessionToken, long matchId);
+    public Proxy.MatchStateSnapshot GetMatchState(string sessionToken, long matchId);
     [OperationContract]
-    Proxy.MoveRecord[] GetMoveHistory(string sessionToken, long matchId);
+    public Proxy.MoveRecord[] GetMoveHistory(string sessionToken, long matchId);
 }
 
 [ServiceBehavior(InstanceContextMode = InstanceContextMode.Single,
@@ -59,6 +58,9 @@ internal sealed class ObservableGameplayServiceStub : IObservableGameplayTestSer
     internal int HistoryCalls { get; private set; }
     internal int DetailsCalls { get; private set; }
     internal int OpenCalls { get; private set; }
+    internal int MoveHistoryCalls { get; private set; }
+    internal long StateVersion { get; set; } = 1;
+    internal bool DisconnectNextStateRead { get; set; }
     internal Proxy.MatchFailure? HistoryFailure { get; set; }
     internal bool DetailsTechnicalFailure { get; set; }
     internal Action? BeforeHistoryResponse { get; set; }
@@ -183,10 +185,15 @@ internal sealed class ObservableGameplayServiceStub : IObservableGameplayTestSer
 
     public Proxy.MatchStateSnapshot GetMatchState(string sessionToken, long matchId)
     {
+        if (DisconnectNextStateRead)
+        {
+            DisconnectNextStateRead = false;
+            OperationContext.Current.Channel.Abort();
+        }
         return new Proxy.MatchStateSnapshot
         {
             MatchId = matchId,
-            MatchStateVersion = 1,
+            MatchStateVersion = StateVersion,
             State = Proxy.MatchState.InProgress,
             Board = new Proxy.BoardCellState[64],
             BlackPieceCount = 2,
@@ -197,6 +204,7 @@ internal sealed class ObservableGameplayServiceStub : IObservableGameplayTestSer
 
     public Proxy.MoveRecord[] GetMoveHistory(string sessionToken, long matchId)
     {
+        MoveHistoryCalls++;
         return Array.Empty<Proxy.MoveRecord>();
     }
 
