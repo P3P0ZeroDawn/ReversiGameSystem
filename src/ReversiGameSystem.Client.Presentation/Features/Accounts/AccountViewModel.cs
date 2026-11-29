@@ -10,6 +10,7 @@ internal sealed class AccountViewModel
     private readonly IAccountClient _accounts;
     private readonly ClientSession _session;
     private string _passwordResetEmail = string.Empty;
+    private int _passwordRecoveryVersion;
 
     internal AccountViewModel(IAccountClient accounts, ClientSession session)
     {
@@ -67,18 +68,23 @@ internal sealed class AccountViewModel
         {
             return AccountStatus.SubmissionInProgress;
         }
-        _passwordResetEmail = string.Empty;
+        ClearPasswordRecovery();
         string normalizedEmail = emailAddress.Trim();
         if (EmailPolicy.Validate(normalizedEmail) != EmailValidationError.None)
         {
             return AccountStatus.InvalidEmailFormat;
         }
+        int version = _passwordRecoveryVersion;
         IsSubmitting = true;
         AccountStatus status;
         try
         {
             status = await _accounts.RequestPasswordResetCode(normalizedEmail);
-            if (status == AccountStatus.Success)
+            if (version != _passwordRecoveryVersion)
+            {
+                status = AccountStatus.OperationDiscarded;
+            }
+            else if (status == AccountStatus.Success)
             {
                 _passwordResetEmail = normalizedEmail;
             }
@@ -109,14 +115,21 @@ internal sealed class AccountViewModel
         {
             return AccountStatus.InvalidPassword;
         }
+        string emailAddress = _passwordResetEmail;
+        int version = _passwordRecoveryVersion;
         IsSubmitting = true;
         AccountStatus status;
         try
         {
-            status = await _accounts.ResetPassword(_passwordResetEmail, code, newPassword);
-            if (status == AccountStatus.Success || status == AccountStatus.ExpiredVerificationCode)
+            status = await _accounts.ResetPassword(emailAddress, code, newPassword);
+            if (version != _passwordRecoveryVersion)
             {
-                _passwordResetEmail = string.Empty;
+                status = AccountStatus.OperationDiscarded;
+            }
+            else if (status == AccountStatus.Success
+                || status == AccountStatus.ExpiredVerificationCode)
+            {
+                ClearPasswordRecovery();
             }
         }
         finally
@@ -124,6 +137,12 @@ internal sealed class AccountViewModel
             IsSubmitting = false;
         }
         return status;
+    }
+
+    internal void ClearPasswordRecovery()
+    {
+        _passwordRecoveryVersion++;
+        _passwordResetEmail = string.Empty;
     }
 
     internal async Task<AccountStatus> DeactivateAccount(string currentPassword)

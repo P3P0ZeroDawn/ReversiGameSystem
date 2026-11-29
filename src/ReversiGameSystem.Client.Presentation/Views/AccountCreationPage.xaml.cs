@@ -7,7 +7,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using Microsoft.Extensions.Logging;
 using ReversiGameSystem.Localization;
-using ReversiGameSystem.Presentation.AccountCreation;
+using ReversiGameSystem.Features.AccountCreation;
 using ReversiGameSystem.Services;
 using ReversiGameSystem.Validation;
 
@@ -108,30 +108,20 @@ public partial class AccountCreationPage : Page
             ExactDigitCount = VerificationCodePolicy.Length,
             MessageArguments = new object[] { _viewModel.EmailAddress }
         };
-        bool firstAttempt = true;
         while (IsLoaded)
         {
             TextInputDialogWindow dialog = new TextInputDialogWindow(
                 options, LocalizationManager.Instance) { Owner = Window.GetWindow(this) };
-            bool? confirmed;
-            if (firstAttempt)
+            bool? confirmed = await dialog.ShowDuringRequest(request, AccountStatus.Success);
+            AccountStatus requested = await request;
+            if (!IsLoaded || requested == AccountStatus.OperationDiscarded)
             {
-                firstAttempt = false;
-                confirmed = await dialog.ShowDuringRequest(request, AccountStatus.Success);
-                AccountStatus requested = await request;
-                if (!IsLoaded)
-                {
-                    return;
-                }
-                if (requested != AccountStatus.Success)
-                {
-                    ShowRegistrationStatus(requested, _viewModel.EmailAddress);
-                    return;
-                }
+                return;
             }
-            else
+            if (requested != AccountStatus.Success)
             {
-                confirmed = dialog.ShowDialog();
+                ShowRegistrationStatus(requested, _viewModel.EmailAddress);
+                return;
             }
             if (confirmed != true)
             {
@@ -139,7 +129,7 @@ public partial class AccountCreationPage : Page
             }
             string verificationCode = dialog.EnteredText;
             AccountStatus status = await _viewModel.CompleteRegistration(verificationCode);
-            if (!IsLoaded)
+            if (!IsLoaded || status == AccountStatus.OperationDiscarded)
             {
                 return;
             }

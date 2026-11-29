@@ -227,6 +227,46 @@ public sealed class AccountViewModelTests
         Assert.AreEqual(0, accounts.OperationCalls);
     }
 
+    [TestMethod]
+    public async Task RequestPasswordResetCode_FlowClearedBeforeReply_DoesNotRestoreEmail()
+    {
+        TaskCompletionSource<AccountStatus> response = new TaskCompletionSource<AccountStatus>();
+        AccountClientStub accounts = new AccountClientStub { Operation = response.Task };
+        AccountViewModel model = new AccountViewModel(accounts, CreateSession());
+        Task<AccountStatus> request = model.RequestPasswordResetCode(EmailAddress);
+
+        model.ClearPasswordRecovery();
+        response.SetResult(AccountStatus.Success);
+        AccountStatus status = await request;
+
+        Assert.AreEqual(AccountStatus.OperationDiscarded, status);
+        Assert.AreEqual(AccountStatus.MissingRequiredInformation,
+            await model.ResetPassword(VerificationCode, NewPassword));
+        Assert.AreEqual(1, accounts.OperationCalls);
+        Assert.IsFalse(model.IsSubmitting);
+    }
+
+    [TestMethod]
+    public async Task ResetPassword_FlowClearedBeforeReply_DiscardsLocalConfirmation()
+    {
+        AccountClientStub accounts = new AccountClientStub();
+        AccountViewModel model = new AccountViewModel(accounts, CreateSession());
+        await model.RequestPasswordResetCode(EmailAddress);
+        TaskCompletionSource<AccountStatus> response = new TaskCompletionSource<AccountStatus>();
+        accounts.Operation = response.Task;
+        Task<AccountStatus> reset = model.ResetPassword(VerificationCode, NewPassword);
+
+        model.ClearPasswordRecovery();
+        response.SetResult(AccountStatus.Success);
+        AccountStatus status = await reset;
+
+        Assert.AreEqual(AccountStatus.OperationDiscarded, status);
+        Assert.AreEqual(AccountStatus.MissingRequiredInformation,
+            await model.ResetPassword(VerificationCode, NewPassword));
+        Assert.AreEqual(2, accounts.OperationCalls);
+        Assert.IsFalse(model.IsSubmitting);
+    }
+
     private static ClientSession CreateSession()
     {
         ClientSession session = new ClientSession();

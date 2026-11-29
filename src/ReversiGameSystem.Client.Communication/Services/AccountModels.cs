@@ -30,7 +30,8 @@ internal enum AccountStatus
     InactiveAccount,
     ActiveMatchInProgress,
     MissingSessionToken,
-    InvalidSession
+    InvalidSession,
+    OperationDiscarded
 }
 
 internal sealed class NewAccount

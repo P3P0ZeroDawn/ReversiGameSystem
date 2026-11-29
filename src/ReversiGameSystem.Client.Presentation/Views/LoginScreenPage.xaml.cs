@@ -47,6 +47,7 @@ public partial class LoginScreenPage : Page
     private void OnSessionPageUnloaded(object sender, RoutedEventArgs args)
     {
         _viewModel.StopSessionOperations();
+        _accountViewModel.ClearPasswordRecovery();
     }
 
     private void OnCreateAccountClick(object sender, RoutedEventArgs e)
@@ -277,6 +278,7 @@ public partial class LoginScreenPage : Page
         }
         finally
         {
+            _accountViewModel.ClearPasswordRecovery();
             SetSessionActionsEnabled(true);
         }
     }
@@ -338,7 +340,7 @@ public partial class LoginScreenPage : Page
                 options, LocalizationManager.Instance) { Owner = Window.GetWindow(this) };
             bool? confirmed = await codeDialog.ShowDuringRequest(request, AccountStatus.Success);
             AccountStatus requested = await request;
-            if (!IsLoaded)
+            if (!CanContinuePasswordRecovery(requested))
             {
                 return;
             }
@@ -359,7 +361,7 @@ public partial class LoginScreenPage : Page
             }
             AccountStatus status = await _accountViewModel.ResetPassword(
                 codeDialog.EnteredText, passwordDialog.NewPassword);
-            if (!IsLoaded)
+            if (!CanContinuePasswordRecovery(status))
             {
                 return;
             }
@@ -377,6 +379,11 @@ public partial class LoginScreenPage : Page
                 return;
             }
         }
+    }
+
+    private bool CanContinuePasswordRecovery(AccountStatus status)
+    {
+        return IsLoaded && status != AccountStatus.OperationDiscarded;
     }
 
     private async void OnLanguageSelectionChanged(object sender, SelectionChangedEventArgs e)

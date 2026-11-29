@@ -55,13 +55,42 @@ y registros sin datos sensibles. Incluir fallos durante la reconexión y al escr
    locales con Sonar. Validar cualquier propuesta de cambio antes de modificar el estándar.
 
 La ampliación a todas las preferencias queda pendiente de validar el diseño antes de implementar.
-La comprobación con Hamachi sigue pendiente.
+Los recorridos manuales pendientes de los alcances recientes fueron confirmados por Pedro.
 
 ## Revisión acordada el 28 de noviembre de 2026
 
 Comprobado manualmente por Pedro: migración SQL aplicada y partidas contabilizadas
 correctamente; login, registro y recuperación operativos con el diálogo de código anticipado.
 La revisión de usabilidad de recuperación descrita abajo sigue pendiente.
+
+### Comprobación manual y nuevos pendientes
+
+Pedro confirmó correctamente todos los recorridos manuales pendientes de los alcances
+recientes, incluido el cierre de registro y operaciones de cuenta. Los puntos siguientes
+son mejoras o defectos pendientes; no forman parte de esa comprobación satisfactoria.
+
+- Diseñar un heartbeat ligero para mantener y comprobar el canal de gameplay sin solicitar
+  el estado completo de la partida en cada comprobación. Conservar la recuperación del
+  estado al reconectar y las reglas de presencia y abandono; justificar los plazos frente
+  a WCF y validar cualquier cambio contractual antes de implementarlo.
+- Corregir la demora al crear una partida por invitación: actualmente se espera al envío
+  del correo. Diseñar la respuesta de la interfaz y el tratamiento de fallos sin presentar
+  como confirmada una invitación que el servidor todavía no ha aceptado.
+- Revisar el idioma de los correos y el idioma con el que abre la aplicación, contrastando
+  la preferencia persistida y la cultura seleccionada. Definir la fuente de cada idioma.
+- Hacer que la clasificación aproveche todo el espacio disponible del menú, incluido su
+  contenido, de forma consistente con la lista de amigos.
+- Mostrar un indicador de solicitudes de amistad nuevas o pendientes y mantenerlo coherente
+  al consultar, recibir y resolver solicitudes.
+- Reproducir y corregir el cierre de sesión y la cancelación de partida tras esperar mucho
+  tiempo en la pantalla de configuración. Distinguir vencimiento de sesión, cierre del
+  canal y expiración del lobby; revisar su relación con las partidas antes llamadas zombies.
+- Localizar la presentación de invitados: usar Invitado en español y Guest en inglés,
+  conservando el nombre elegido y sin alterar la identidad o el token de la sesión.
+- Corregir el login para que la ventana del código no se abra antes de que el servidor
+  acepte usuario y contraseña. Esta decisión sustituye la apertura anticipada aprobada
+  anteriormente para login; diseñar cómo evitar la demora del correo sin adelantar la
+  aceptación de credenciales ni modificar a ciegas el contrato WCF.
 
 ### Autenticación y cuentas
 
@@ -127,8 +156,8 @@ La revisión de usabilidad de recuperación descrita abajo sigue pendiente.
 - `MatchInformationPage` conserva su modo de espectador: tablero y movimientos vigentes,
   sin jugadas, chat ni abandono. Reutiliza callbacks y la recuperación de 30 segundos.
 - La presencia y los plazos de abandono corresponden exclusivamente a participantes.
-- Recorrido manual de observación comprobado; recuperación del espectador ante un corte
-  pendiente de prueba manual. Las pruebas automatizadas de reconexión están aprobadas.
+- Recorridos manuales pendientes confirmados por Pedro. Las pruebas automatizadas de
+  reconexión están aprobadas; la revisión general de su cobertura sigue pendiente.
 - Pendiente habilitar las funcionalidades permitidas para invitados en el cliente.
   La observación seguirá excluida para invitados.
 

@@ -25,11 +25,8 @@ internal sealed class AccountClient : IAccountClient
 
     public Task<AccountStatus> RequestRegistrationCode(string username, string emailAddress)
     {
-        async Task RequestCode(Proxy.AccountServiceClient client)
-        {
-            await client.RequestRegistrationCodeAsync(username, emailAddress).ConfigureAwait(false);
-        }
-        return SendAccountOperation(RequestCode, CanMapRegistrationFailure);
+        return SendAccountOperation(client => client.RequestRegistrationCodeAsync(
+            username, emailAddress), CanMapRegistrationFailure);
     }
 
     public Task<AccountStatus> CompleteRegistration(NewAccount account)
@@ -66,37 +63,25 @@ internal sealed class AccountClient : IAccountClient
     public Task<AccountStatus> ChangePassword(
         string sessionToken, string currentPassword, string newPassword)
     {
-        async Task ChangeAccountPassword(Proxy.AccountServiceClient client)
-        {
-            await client.ChangePasswordAsync(sessionToken, currentPassword, newPassword)
-                .ConfigureAwait(false);
-        }
-        return SendAccountOperation(ChangeAccountPassword,
+        return SendAccountOperation(client => client.ChangePasswordAsync(
+            sessionToken, currentPassword, newPassword),
             failure => failure is Proxy.AccountFailure.InvalidPassword
                 or Proxy.AccountFailure.IncorrectCurrentPassword
                 or Proxy.AccountFailure.InactiveAccount,
-            usesSession: true);
+            true);
     }
 
     public Task<AccountStatus> RequestPasswordResetCode(string emailAddress)
     {
-        async Task RequestResetCode(Proxy.AccountServiceClient client)
-        {
-            await client.RequestPasswordResetCodeAsync(emailAddress).ConfigureAwait(false);
-        }
-        return SendAccountOperation(RequestResetCode,
+        return SendAccountOperation(client => client.RequestPasswordResetCodeAsync(emailAddress),
             failure => failure == Proxy.AccountFailure.InvalidEmailAddress);
     }
 
     public Task<AccountStatus> ResetPassword(
         string emailAddress, string verificationCode, string newPassword)
     {
-        async Task ResetAccountPassword(Proxy.AccountServiceClient client)
-        {
-            await client.ResetPasswordAsync(emailAddress, verificationCode, newPassword)
-                .ConfigureAwait(false);
-        }
-        return SendAccountOperation(ResetAccountPassword,
+        return SendAccountOperation(client => client.ResetPasswordAsync(
+            emailAddress, verificationCode, newPassword),
             failure => failure is Proxy.AccountFailure.InvalidEmailAddress
                 or Proxy.AccountFailure.InvalidVerificationCode
                 or Proxy.AccountFailure.ExpiredVerificationCode
@@ -105,16 +90,12 @@ internal sealed class AccountClient : IAccountClient
 
     public Task<AccountStatus> DeactivateAccount(string sessionToken, string currentPassword)
     {
-        async Task DeactivateOwnAccount(Proxy.AccountServiceClient client)
-        {
-            await client.DeactivateAccountAsync(sessionToken, currentPassword)
-                .ConfigureAwait(false);
-        }
-        return SendAccountOperation(DeactivateOwnAccount,
+        return SendAccountOperation(client => client.DeactivateAccountAsync(
+            sessionToken, currentPassword),
             failure => failure is Proxy.AccountFailure.IncorrectCurrentPassword
                 or Proxy.AccountFailure.InactiveAccount
                 or Proxy.AccountFailure.ActiveMatchInProgress,
-            usesSession: true);
+            true);
     }
 
     private async Task<AccountStatus> SendAccountOperation(
@@ -143,7 +124,8 @@ internal sealed class AccountClient : IAccountClient
                 Proxy.SessionFailure.MissingSessionToken => AccountStatus.MissingSessionToken,
                 Proxy.SessionFailure.InvalidSession => AccountStatus.InvalidSession,
                 Proxy.SessionFailure.InactiveAccount => AccountStatus.InactiveAccount,
-                _ => throw new ArgumentOutOfRangeException(nameof(fault))
+                _ => throw new InvalidOperationException(
+                    "The account service returned an unsupported session failure.")
             };
         }
         catch (CommunicationException exception) when (exception is not FaultException)

@@ -3,12 +3,13 @@ using System.Threading.Tasks;
 using ReversiGameSystem.Services;
 using ReversiGameSystem.Validation;
 
-namespace ReversiGameSystem.Presentation.AccountCreation;
+namespace ReversiGameSystem.Features.AccountCreation;
 
 internal sealed class AccountCreationViewModel
 {
     private readonly IAccountClient _accounts;
     private NewAccount? _registration;
+    private int _registrationVersion;
 
     internal AccountCreationViewModel(IAccountClient accounts)
     {
@@ -50,12 +51,17 @@ internal sealed class AccountCreationViewModel
             PreferredLocaleCode = LocaleCode,
             ProfileImage = ProfileImage
         };
+        int version = _registrationVersion;
         IsSubmitting = true;
         try
         {
             status = await _accounts.RequestRegistrationCode(
                 registration.Username, registration.EmailAddress);
-            if (status == AccountStatus.Success)
+            if (version != _registrationVersion)
+            {
+                status = AccountStatus.OperationDiscarded;
+            }
+            else if (status == AccountStatus.Success)
             {
                 _registration = registration;
             }
@@ -82,13 +88,20 @@ internal sealed class AccountCreationViewModel
         {
             return AccountStatus.InvalidVerificationCode;
         }
-        _registration.VerificationCode = code;
+        NewAccount registration = _registration;
+        registration.VerificationCode = code;
+        int version = _registrationVersion;
         IsSubmitting = true;
         AccountStatus status;
         try
         {
-            status = await _accounts.CompleteRegistration(_registration);
-            if (status == AccountStatus.Success || status == AccountStatus.ExpiredVerificationCode)
+            status = await _accounts.CompleteRegistration(registration);
+            if (version != _registrationVersion)
+            {
+                status = AccountStatus.OperationDiscarded;
+            }
+            else if (status == AccountStatus.Success
+                || status == AccountStatus.ExpiredVerificationCode)
             {
                 ClearRegistration();
             }
@@ -102,6 +115,7 @@ internal sealed class AccountCreationViewModel
 
     internal void ClearRegistration()
     {
+        _registrationVersion++;
         _registration = null;
         Password = string.Empty;
         PasswordConfirmation = string.Empty;

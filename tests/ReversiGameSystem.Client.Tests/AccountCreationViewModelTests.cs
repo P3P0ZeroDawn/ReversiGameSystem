@@ -1,7 +1,7 @@
 using System;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using ReversiGameSystem.Presentation.AccountCreation;
+using ReversiGameSystem.Features.AccountCreation;
 using ReversiGameSystem.Services;
 
 namespace ReversiGameSystem.Client.Tests;
@@ -159,6 +159,44 @@ public sealed class AccountCreationViewModelTests
         Assert.AreEqual(0, accounts.RegistrationCalls);
     }
 
+    [TestMethod]
+    public async Task RequestRegistrationCode_ClearedBeforeReply_DoesNotRestorePendingAccount()
+    {
+        AccountClientStub accounts = new AccountClientStub { DelayRequest = true };
+        AccountCreationViewModel model = CreateValidViewModel(accounts);
+        Task<AccountStatus> request = model.RequestRegistrationCode();
+
+        model.ClearRegistration();
+        accounts.CompleteRequest(AccountStatus.Success);
+        AccountStatus status = await request;
+
+        Assert.AreEqual(AccountStatus.OperationDiscarded, status);
+        Assert.AreEqual(AccountStatus.MissingRequiredInformation,
+            await model.CompleteRegistration(ValidCode));
+        Assert.AreEqual(0, accounts.RegistrationCalls);
+        Assert.AreEqual(string.Empty, model.Password);
+        Assert.IsFalse(model.IsSubmitting);
+    }
+
+    [TestMethod]
+    public async Task CompleteRegistration_ClearedBeforeReply_DiscardsLocalConfirmation()
+    {
+        AccountClientStub accounts = new AccountClientStub { DelayRegistration = true };
+        AccountCreationViewModel model = CreateValidViewModel(accounts);
+        await model.RequestRegistrationCode();
+        Task<AccountStatus> registration = model.CompleteRegistration(ValidCode);
+
+        model.ClearRegistration();
+        accounts.CompleteDelayedRegistration(AccountStatus.Success);
+        AccountStatus status = await registration;
+
+        Assert.AreEqual(AccountStatus.OperationDiscarded, status);
+        Assert.AreEqual(AccountStatus.MissingRequiredInformation,
+            await model.CompleteRegistration(ValidCode));
+        Assert.AreEqual(1, accounts.RegistrationCalls);
+        Assert.IsFalse(model.IsSubmitting);
+    }
+
     private static AccountCreationViewModel CreateValidViewModel(IAccountClient accounts)
     {
         return new AccountCreationViewModel(accounts)
@@ -188,7 +226,12 @@ public sealed class AccountCreationViewModelTests
 
         internal string RegisteredEmail { get; private set; } = string.Empty;
 
+        private readonly TaskCompletionSource<AccountStatus> _registrationResponse =
+            new TaskCompletionSource<AccountStatus>();
+
         internal bool DelayRequest { get; set; }
+
+        internal bool DelayRegistration { get; set; }
 
         internal bool ThrowOnRegistration { get; set; }
 
@@ -215,7 +258,8 @@ public sealed class AccountCreationViewModelTests
             }
             RegisteredUsername = account.Username;
             RegisteredEmail = account.EmailAddress;
-            return Task.FromResult(RegistrationStatus);
+            return DelayRegistration
+                ? _registrationResponse.Task : Task.FromResult(RegistrationStatus);
         }
 
         public Task<AccountStatus> ChangePassword(
@@ -238,6 +282,11 @@ public sealed class AccountCreationViewModelTests
         public Task<AccountStatus> DeactivateAccount(string sessionToken, string currentPassword)
         {
             throw new NotSupportedException();
+        }
+
+        internal void CompleteDelayedRegistration(AccountStatus status)
+        {
+            _registrationResponse.SetResult(status);
         }
 
         internal void CompleteRequest(AccountStatus status)
