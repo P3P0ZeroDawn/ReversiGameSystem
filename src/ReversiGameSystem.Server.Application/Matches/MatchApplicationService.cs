@@ -177,6 +177,11 @@ public sealed class MatchApplicationService
             : _matches.EvaluateLobbyAccess(playerResult.Value.AccountId!.Value);
     }
 
+    public bool IsSessionActive(string token)
+    {
+        return MatchPlayer.ResolveSession(_sessions, token).Status == MatchStatus.Success;
+    }
+
     public MatchResult<Match[]> GetAvailableMatches(string token)
     {
         MatchResult<MatchPlayer> playerResult = MatchPlayer.ResolveSession(_sessions, token);
@@ -225,7 +230,10 @@ public sealed class MatchApplicationService
                 handler(joinResult.Value);
             }
 
-            AvailableMatchesChanged?.Invoke();
+            if (!joinResult.Value.IsPrivate)
+            {
+                AvailableMatchesChanged?.Invoke();
+            }
         }
 
         return joinResult;

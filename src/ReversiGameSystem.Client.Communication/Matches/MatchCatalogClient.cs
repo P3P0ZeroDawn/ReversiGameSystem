@@ -83,9 +83,17 @@ internal sealed class MatchCatalogClient : IDisposable, Proxy.IMatchCatalogServi
     {
         async Task Unsubscribe(Proxy.MatchCatalogServiceClient client)
         {
-            if (_hasCatalogSubscription)
+            if (!_hasCatalogSubscription)
+            {
+                return;
+            }
+
+            try
             {
                 await client.CloseCatalogChannelAsync(_sessionToken).ConfigureAwait(false);
+            }
+            finally
+            {
                 _hasCatalogSubscription = false;
             }
         }

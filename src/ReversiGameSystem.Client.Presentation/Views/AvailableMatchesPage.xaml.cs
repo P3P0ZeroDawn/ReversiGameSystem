@@ -45,22 +45,63 @@ public partial class AvailableMatchesPage : Page
     {
         _lifetime.Dispose();
         _lifetime = new CancellationTokenSource();
+        CancellationToken cancellation = _lifetime.Token;
         ClientSession session = ClientRuntime.CurrentSession;
         bool canObserve = _guestName == null && !session.IsGuest && session.AccountId.HasValue;
-        MatchCatalogClient catalogClient = ClientRuntime.GetMatchCatalogClient(_guestName != null);
-        _catalogClient = catalogClient;
-        catalogClient.AvailableMatchesChanged += OnAvailableMatchesChanged;
-        catalogClient.ObservableMatchesChanged += OnObservableMatchesChanged;
+
+        _catalogClient = ClientRuntime.GetMatchCatalogClient(_guestName != null);
+        _catalogClient.AvailableMatchesChanged += OnAvailableMatchesChanged;
+        _catalogClient.ObservableMatchesChanged += OnObservableMatchesChanged;
         _viewModel = new ObservableMatchesViewModel(session,
-            canObserve ? catalogClient : null);
+            canObserve ? _catalogClient : null);
+        ConfigureSpectatorSection(canObserve);
+
+        if (!await TryOpenCatalogChannelAsync(_catalogClient, cancellation))
+        {
+            return;
+        }
+
+        if (!IsLoaded)
+        {
+            _ = _catalogClient.CloseCatalogChannel(CancellationToken.None);
+            return;
+        }
+
+        await LoadAvailableMatches(true);
+        if (IsLoaded && canObserve)
+        {
+            await LoadObservableMatches();
+        }
+    }
+
+    private void ConfigureSpectatorSection(bool canObserve)
+    {
         spectatorSection.Visibility = canObserve ? Visibility.Visible : Visibility.Collapsed;
         spectatorTitle.Visibility = spectatorSection.Visibility;
         spectatorRow.MinHeight = canObserve ? 60 : 0;
         spectatorRow.Height = canObserve ? new GridLength(2, GridUnitType.Star) : new GridLength(0);
         spectatableMatchesItemsControl.SetBinding(ItemsControl.ItemsSourceProperty,
             new Binding(nameof(ObservableMatchesViewModel.ObservableMatches)) { Source = _viewModel });
-        await catalogClient.OpenCatalogChannel(_lifetime.Token);
-        await LoadMatches();
+    }
+
+    private static async Task<bool> TryOpenCatalogChannelAsync(
+        MatchCatalogClient catalogClient,
+        CancellationToken cancellation)
+    {
+        try
+        {
+            await catalogClient.OpenCatalogChannel(cancellation);
+            return true;
+        }
+        catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
+        {
+            return false;
+        }
+        catch (FaultException<ReversiGameSystem.ServerProxy.ServiceFault> exception)
+        {
+            ClientRuntime.Errors.ReportOperationFailure(exception, nameof(OnPageLoaded));
+            return false;
+        }
     }
 
     private void OnPageUnloaded(object sender, RoutedEventArgs e)
@@ -69,7 +110,7 @@ public partial class AvailableMatchesPage : Page
         {
             _catalogClient.AvailableMatchesChanged -= OnAvailableMatchesChanged;
             _catalogClient.ObservableMatchesChanged -= OnObservableMatchesChanged;
-            _ = _catalogClient.CloseCatalogChannel();
+            _ = _catalogClient.CloseCatalogChannel(CancellationToken.None);
             _catalogClient = null;
         }
         if (!_lifetime.IsCancellationRequested)
@@ -119,16 +160,21 @@ public partial class AvailableMatchesPage : Page
         }
     }
 
-    private async Task LoadMatches()
+    private async Task LoadAvailableMatches(bool disablePage)
     {
         if (_loading)
         {
             return;
         }
+
         CancellationToken cancellation = _lifetime.Token;
         ObservableMatchesViewModel? viewModel = _viewModel;
         _loading = true;
-        IsEnabled = false;
+        if (disablePage)
+        {
+            IsEnabled = false;
+        }
+
         LocalizationManager localization = LocalizationManager.Instance;
         List<AvailableMatchItem> items = new List<AvailableMatchItem>();
         MatchCatalogClient client = _catalogClient
@@ -171,15 +217,6 @@ public partial class AvailableMatchesPage : Page
             }
 
             availableMatchesItemsControl.ItemsSource = items;
-            if (viewModel.CanObserve)
-            {
-                MatchStatus observerStatus = await viewModel.LoadObservableMatches();
-                if (viewModel.IsCurrentSession() && observerStatus != MatchStatus.Success)
-                {
-                    _dialogService.ShowError(this, "AvailableMatches_RetrievalErrorTitle",
-                        RemoteMatchMessages.GetMessageResourceKey(observerStatus, false));
-                }
-            }
         }
         catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
         {
@@ -187,36 +224,69 @@ public partial class AvailableMatchesPage : Page
         }
         catch (FaultException<ReversiGameSystem.ServerProxy.ServiceFault> exception)
         {
-            ClientRuntime.Errors.ReportOperationFailure(exception, nameof(LoadMatches));
+            ClientRuntime.Errors.ReportOperationFailure(
+                exception,
+                nameof(LoadAvailableMatches));
         }
         finally
         {
             _loading = false;
-            IsEnabled = true;
+            if (disablePage)
+            {
+                IsEnabled = true;
+            }
+        }
+    }
+
+    private async Task LoadObservableMatches()
+    {
+        ObservableMatchesViewModel? viewModel = _viewModel;
+        if (viewModel == null || !viewModel.CanObserve)
+        {
+            return;
+        }
+
+        try
+        {
+            MatchStatus observerStatus = await viewModel.LoadObservableMatches();
+            if (viewModel.IsCurrentSession() && observerStatus != MatchStatus.Success)
+            {
+                _dialogService.ShowError(this, "AvailableMatches_RetrievalErrorTitle",
+                    RemoteMatchMessages.GetMessageResourceKey(observerStatus, false));
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            viewModel.StopLoadingMatches();
+        }
+        catch (FaultException<ReversiGameSystem.ServerProxy.ServiceFault> exception)
+        {
+            ClientRuntime.Errors.ReportOperationFailure(
+                exception,
+                nameof(LoadObservableMatches));
         }
     }
 
     private void OnAvailableMatchesChanged()
     {
-        Dispatcher.InvokeAsync(async () =>
+        Dispatcher.BeginInvoke(new Action(async () =>
         {
-            if (!_lifetime.IsCancellationRequested)
+            if (IsLoaded)
             {
-                await LoadMatches();
+                await LoadAvailableMatches(false);
             }
-        });
+        }));
     }
 
     private void OnObservableMatchesChanged()
     {
-        Dispatcher.InvokeAsync(async () =>
+        Dispatcher.BeginInvoke(new Action(async () =>
         {
-            ObservableMatchesViewModel? viewModel = _viewModel;
-            if (!_lifetime.IsCancellationRequested && viewModel != null && viewModel.CanObserve)
+            if (IsLoaded)
             {
-                await viewModel.LoadObservableMatches();
+                await LoadObservableMatches();
             }
-        });
+        }));
     }
 
     private async void OnJoinMatchClick(object sender, RoutedEventArgs e)
@@ -270,7 +340,7 @@ public partial class AvailableMatchesPage : Page
             {
                 _dialogService.ShowError(this, "JoinMatch_PersistenceErrorTitle",
                     RemoteMatchMessages.GetMessageResourceKey(status, _guestName != null));
-                await LoadMatches();
+                await LoadAvailableMatches(false);
             }
         }
         catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
@@ -313,7 +383,7 @@ public partial class AvailableMatchesPage : Page
         if (LocalizationManager.Instance.CultureName != previousCulture)
         {
             UpdateGuestIdentity();
-            await LoadMatches();
+            await LoadAvailableMatches(false);
         }
     }
 

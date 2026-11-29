@@ -220,8 +220,8 @@ internal static class Program
                                 using MatchCallbackSubscriptions<IMatchCatalogServiceCallback>
                                     catalogSubscriptions =
                                     new MatchCallbackSubscriptions<IMatchCatalogServiceCallback>(
-                                        (token, _) => matchApplicationService.EvaluateLobbyAccess(
-                                            token) == MatchStatus.Success,
+                                        (token, _) => matchApplicationService.IsSessionActive(
+                                            token),
                                         loggerFactory.CreateLogger<
                                             MatchCallbackSubscriptions<
                                                 IMatchCatalogServiceCallback>>());
