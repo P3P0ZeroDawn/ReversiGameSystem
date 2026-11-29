@@ -1,30 +1,29 @@
 using System;
-using System.Collections.Generic;
 using System.ServiceModel;
-using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using ReversiGameSystem.Features.Matches;
 using ReversiGameSystem.Game;
+using Microsoft.Extensions.Logging;
 using ReversiGameSystem.Localization;
 using ReversiGameSystem.Matches;
 using ReversiGameSystem.Services;
-using AvailableMatch = ReversiGameSystem.Matches.AvailableMatch;
 
 namespace ReversiGameSystem.Views;
 
 public partial class AvailableMatchesPage : Page
 {
+    private const int SpectatorSectionMinimumHeight = 60;
+    private const int SpectatorSectionRowWeight = 2;
+
     private readonly string? _guestName;
     private readonly DialogService _dialogService = new DialogService(LocalizationManager.Instance);
 
     private bool _loading;
-    private ObservableMatchesViewModel? _viewModel;
-    private CancellationTokenSource _lifetime = new CancellationTokenSource();
-
-    internal string? SelectedMatchId { get; private set; }
+    private ObservableMatchesViewModel? _observation;
+    private MatchJoiningViewModel? _joining;
 
     public AvailableMatchesPage()
     {
@@ -42,29 +41,34 @@ public partial class AvailableMatchesPage : Page
 
     private async void OnPageLoaded(object sender, RoutedEventArgs e)
     {
-        _lifetime.Dispose();
-        _lifetime = new CancellationTokenSource();
         ClientSession session = ClientRuntime.CurrentSession;
         bool canObserve = _guestName == null && !session.IsGuest && session.AccountId.HasValue;
-        _viewModel = new ObservableMatchesViewModel(session,
+        _joining = new MatchJoiningViewModel(
+            ClientRuntime.GetMatchLobbyClient(_guestName != null), session);
+        availableMatchesItemsControl.SetBinding(ItemsControl.ItemsSourceProperty,
+            new Binding(nameof(MatchJoiningViewModel.Matches)) { Source = _joining });
+        _observation = new ObservableMatchesViewModel(session,
             canObserve ? ClientRuntime.GetGameplayClient(false) : null);
         spectatorSection.Visibility = canObserve ? Visibility.Visible : Visibility.Collapsed;
         spectatorTitle.Visibility = spectatorSection.Visibility;
-        spectatorRow.MinHeight = canObserve ? 60 : 0;
-        spectatorRow.Height = canObserve ? new GridLength(2, GridUnitType.Star) : new GridLength(0);
-        spectatableMatchesItemsControl.SetBinding(ItemsControl.ItemsSourceProperty,
-            new Binding(nameof(ObservableMatchesViewModel.ObservableMatches)) { Source = _viewModel });
+        spectatorRow.MinHeight = canObserve ? SpectatorSectionMinimumHeight : 0;
+        spectatorRow.Height = canObserve
+            ? new GridLength(SpectatorSectionRowWeight, GridUnitType.Star) : new GridLength(0);
+        Binding observableMatches =
+            new Binding(nameof(ObservableMatchesViewModel.ObservableMatches))
+        {
+            Source = _observation
+        };
+        spectatableMatchesItemsControl.SetBinding(
+            ItemsControl.ItemsSourceProperty, observableMatches);
         await LoadMatches();
     }
 
     private void OnPageUnloaded(object sender, RoutedEventArgs e)
     {
-        if (!_lifetime.IsCancellationRequested)
-        {
-            _lifetime.Cancel();
-        }
-        _lifetime.Dispose();
-        _viewModel?.StopLoadingMatches();
+        _joining?.StopJoiningMatches();
+        _observation?.StopLoadingMatches();
+        _loading = false;
     }
 
     private void OnBackToMenuClick(object sender, RoutedEventArgs e)
@@ -90,13 +94,15 @@ public partial class AvailableMatchesPage : Page
                 InitialText = initialText
             };
 
-            if (!_dialogService.TryGetText(this, options, out string enteredCode))
+            TextInputDialogWindow dialog = new TextInputDialogWindow(
+                options, LocalizationManager.Instance) { Owner = Window.GetWindow(this) };
+            if (dialog.ShowDialog() != true)
             {
                 return;
             }
-
-            initialText = enteredCode;
-            if (!MatchCodePolicy.TryNormalize(enteredCode, out string code))
+            initialText = dialog.EnteredText;
+            string code = MatchCodePolicy.Normalize(initialText);
+            if (!MatchCodePolicy.IsValid(code))
             {
                 ShowJoinWarning("InvalidMatchCode");
                 continue;
@@ -108,77 +114,66 @@ public partial class AvailableMatchesPage : Page
 
     private async Task LoadMatches()
     {
-        if (_loading)
+        MatchJoiningViewModel? joining = _joining;
+        ObservableMatchesViewModel? observation = _observation;
+        if (_loading || joining == null)
         {
             return;
         }
-        CancellationToken cancellation = _lifetime.Token;
-        ObservableMatchesViewModel? viewModel = _viewModel;
         _loading = true;
         IsEnabled = false;
-        LocalizationManager localization = LocalizationManager.Instance;
-        List<AvailableMatchItem> items = new List<AvailableMatchItem>();
-        MatchLobbyClient client = ClientRuntime.GetMatchLobbyClient(_guestName != null);
         try
         {
-            MatchStatus status = await client.LoadAvailableMatches(cancellation);
-            if (cancellation.IsCancellationRequested || viewModel?.IsCurrentSession() != true)
+            MatchStatus status = await LoadJoinableMatches(joining);
+            if (status == MatchStatus.Success && observation?.CanObserve == true)
             {
-                return;
-            }
-            if (status != MatchStatus.Success)
-            {
-                string messageKey = RemoteMatchMessages.GetMessageResourceKey(
-                    status, _guestName != null);
-                availableMatchesItemsControl.ItemsSource = null;
-                emptyMatchesTextBlock.SetBinding(TextBlock.TextProperty,
-                    new Binding("[" + messageKey + "]")
-                    { Source = localization });
-                _dialogService.ShowError(this, "AvailableMatches_RetrievalErrorTitle",
-                    messageKey);
-                return;
-            }
-            AvailableMatch[] matches = client.ReadAvailableMatches();
-
-            emptyMatchesTextBlock.SetBinding(TextBlock.TextProperty,
-                new Binding("[AvailableMatches_EmptyMessage]")
-                { Source = localization });
-            foreach (AvailableMatch match in matches)
-            {
-                items.Add(new AvailableMatchItem
-                {
-                    MatchId = match.MatchCode,
-                    HostName = match.CreatorDisplayName,
-                    CreatedAgoText = string.Format(
-                        localization["AvailableMatches_TurnTimeFormat"],
-                        match.TurnDurationSeconds),
-                    StateText = localization["AvailableMatches_WaitingState"]
-                });
-            }
-
-            availableMatchesItemsControl.ItemsSource = items;
-            if (viewModel.CanObserve)
-            {
-                MatchStatus observerStatus = await viewModel.LoadObservableMatches();
-                if (viewModel.IsCurrentSession() && observerStatus != MatchStatus.Success)
-                {
-                    _dialogService.ShowError(this, "AvailableMatches_RetrievalErrorTitle",
-                        RemoteMatchMessages.GetMessageResourceKey(observerStatus, false));
-                }
+                await LoadObservableMatches(observation);
             }
         }
-        catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
+        catch (OperationCanceledException) when (!joining.IsCurrentSession())
         {
-            viewModel?.StopLoadingMatches();
+            joining.StopJoiningMatches();
         }
-        catch (FaultException<ReversiGameSystem.ServerProxy.ServiceFault> exception)
+        catch (FaultException<ServerProxy.ServiceFault> exception)
         {
-            ClientRuntime.Errors.ReportOperationFailure(exception, nameof(LoadMatches));
+            ReportMatchListFailure(exception, nameof(LoadMatches), joining);
         }
         finally
         {
-            _loading = false;
-            IsEnabled = true;
+            if (ReferenceEquals(joining, _joining))
+            {
+                _loading = false;
+                IsEnabled = true;
+            }
+        }
+    }
+
+    private async Task<MatchStatus> LoadJoinableMatches(MatchJoiningViewModel joining)
+    {
+        MatchStatus status = await joining.LoadAvailableMatches();
+        if (!CanUpdateMatchLists(joining))
+        {
+            return MatchStatus.InvalidSession;
+        }
+        string messageKey = status == MatchStatus.Success
+            ? "AvailableMatches_EmptyMessage"
+            : RemoteMatchMessages.GetMessageResourceKey(status, _guestName != null);
+        emptyMatchesTextBlock.SetBinding(TextBlock.TextProperty,
+            new Binding("[" + messageKey + "]") { Source = LocalizationManager.Instance });
+        if (status != MatchStatus.Success)
+        {
+            _dialogService.ShowError(this, "AvailableMatches_RetrievalErrorTitle", messageKey);
+        }
+        return status;
+    }
+
+    private async Task LoadObservableMatches(ObservableMatchesViewModel observation)
+    {
+        MatchStatus status = await observation.LoadObservableMatches();
+        if (IsLoaded && observation.IsCurrentSession() && status != MatchStatus.Success)
+        {
+            _dialogService.ShowError(this, "AvailableMatches_RetrievalErrorTitle",
+                RemoteMatchMessages.GetMessageResourceKey(status, false));
         }
     }
 
@@ -190,49 +185,50 @@ public partial class AvailableMatchesPage : Page
     private async void OnJoinMatchClick(object sender, RoutedEventArgs e)
     {
         if (sender is not Button button
-            || button.Tag is not string matchId
-            || button.DataContext is not AvailableMatchItem item)
+            || button.Tag is not string matchCode
+            || button.DataContext is not JoinableMatchItem item)
         {
             return;
         }
 
-        SelectedMatchId = matchId;
         ConfirmationDialogOptions options = new ConfirmationDialogOptions(
             "JoinMatch_ConfirmationTitle",
             "JoinMatch_ConfirmationMessage",
             "AvailableMatches_JoinButton",
             "Common_CancelButton")
         {
-            MessageArguments = new object[] { item.HostName }
+            MessageArguments = new object[] { item.Match.CreatorDisplayName }
         };
         if (!_dialogService.Confirm(this, options))
         {
             return;
         }
 
-        await JoinRemoteMatch(matchId);
+        await JoinRemoteMatch(matchCode);
     }
 
     private async Task JoinRemoteMatch(string code)
     {
-        CancellationToken cancellation = _lifetime.Token;
-        ObservableMatchesViewModel? viewModel = _viewModel;
+        MatchJoiningViewModel? joining = _joining;
+        if (joining == null)
+        {
+            return;
+        }
         IsEnabled = false;
         try
         {
-            MatchLobbyClient client = ClientRuntime.GetMatchLobbyClient(_guestName != null);
-            string? sessionToken = ClientRuntime.CurrentSession.SessionToken;
-            MatchStatus status = await client.JoinMatch(code, cancellation);
-            if (cancellation.IsCancellationRequested || ClientRuntime.CurrentSession.SessionToken != sessionToken)
+            MatchStatus status = await joining.JoinMatch(code);
+            if (!CanUpdateMatchLists(joining))
             {
                 return;
             }
             if (status == MatchStatus.Success)
             {
-                LobbySnapshot lobby = client.ReadCurrentLobby();
+                LobbySnapshot lobby = joining.ReadJoinedLobby();
                 NavigationService?.Navigate(new GamePage(
                     ClientRuntime.GetGameplayClient(_guestName != null),
-                    ClientRuntime.GetMatchChatClient(_guestName != null), lobby.MatchId, _guestName));
+                    ClientRuntime.GetMatchChatClient(_guestName != null),
+                    lobby.MatchId, _guestName));
             }
             else
             {
@@ -241,17 +237,34 @@ public partial class AvailableMatchesPage : Page
                 await LoadMatches();
             }
         }
-        catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
+        catch (FaultException<ServerProxy.ServiceFault> exception)
         {
-            viewModel?.StopLoadingMatches();
-        }
-        catch (FaultException<ReversiGameSystem.ServerProxy.ServiceFault> exception)
-        {
-            ClientRuntime.Errors.ReportOperationFailure(exception, nameof(JoinRemoteMatch));
+            ReportMatchListFailure(exception, nameof(JoinRemoteMatch), joining);
         }
         finally
         {
-            IsEnabled = true;
+            if (ReferenceEquals(joining, _joining))
+            {
+                IsEnabled = true;
+            }
+        }
+    }
+
+    private bool CanUpdateMatchLists(MatchJoiningViewModel joining)
+    {
+        return IsLoaded && ReferenceEquals(joining, _joining) && joining.IsCurrentSession();
+    }
+
+    private void ReportMatchListFailure(Exception exception, string operation,
+        MatchJoiningViewModel joining)
+    {
+        if (CanUpdateMatchLists(joining))
+        {
+            ClientRuntime.Errors.ReportOperationFailure(exception, operation);
+        }
+        else
+        {
+            ClientRuntime.Errors.RecordFailure(exception, operation, LogLevel.Error);
         }
     }
 
@@ -265,7 +278,7 @@ public partial class AvailableMatchesPage : Page
 
     private void OnSpectateMatchClick(object sender, RoutedEventArgs e)
     {
-        if (_viewModel?.CanObserve != true || !_viewModel.IsCurrentSession()
+        if (_observation?.CanObserve != true || !_observation.IsCurrentSession()
             || sender is not Button button || button.Tag is not long matchId)
         {
             return;
@@ -295,13 +308,5 @@ public partial class AvailableMatchesPage : Page
         string displayName = GuestNameFormatter.Format(_guestName);
         guestNameTextBlock.Text = displayName;
         guestNameTextBlock.ToolTip = displayName;
-    }
-
-    private sealed class AvailableMatchItem
-    {
-        public string MatchId { get; set; } = string.Empty;
-        public string HostName { get; set; } = string.Empty;
-        public string CreatedAgoText { get; set; } = string.Empty;
-        public string StateText { get; set; } = string.Empty;
     }
 }

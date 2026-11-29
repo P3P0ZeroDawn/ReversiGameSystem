@@ -1,10 +1,5 @@
-using System;
-using System.Collections.Generic;
-using ReversiGameSystem.Game;
-using ReversiGameSystem.Services;
-using ReversiGameSystem.Statistics;
-using ReversiGameSystem.Validation;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using ReversiGameSystem.Game;
 
 namespace ReversiGameSystem.Client.Tests;
 
@@ -12,51 +7,24 @@ namespace ReversiGameSystem.Client.Tests;
 public sealed class TurnTimePolicyTests
 {
     [TestMethod]
-    public void TryParse_DefaultValue_ReturnsTrue()
+    public void IsValid_DefaultValue_ReturnsTrue()
     {
-        // Arrange
+        bool valid = TurnTimePolicy.IsValid(TurnTimePolicy.DefaultSeconds);
 
-        // Act
-        bool valid = TurnTimePolicy.TryParse("40", out int seconds);
-
-        // Assert
-        Assert.AreEqual(true, valid);
-        Assert.AreEqual(40, seconds);
+        Assert.IsTrue(valid);
     }
 
     [TestMethod]
-    public void TryParse_MinimumAndMaximum_ReturnTrue()
+    public void IsValid_MinimumAndMaximum_ReturnTrue()
     {
-        // Arrange
-
-        // Act
-
-        // Assert
-        Assert.AreEqual(true, TurnTimePolicy.TryParse("10", out _));
-        Assert.AreEqual(true, TurnTimePolicy.TryParse("120", out _));
+        Assert.IsTrue(TurnTimePolicy.IsValid(10));
+        Assert.IsTrue(TurnTimePolicy.IsValid(120));
     }
 
     [TestMethod]
-    public void TryParse_OutsideRange_ReturnsFalse()
+    public void IsValid_OutsideRange_ReturnsFalse()
     {
-        // Arrange
-
-        // Act
-
-        // Assert
-        Assert.AreEqual(false, TurnTimePolicy.TryParse("9", out _));
-        Assert.AreEqual(false, TurnTimePolicy.TryParse("121", out _));
-    }
-
-    [TestMethod]
-    public void TryParse_NonInteger_ReturnsFalse()
-    {
-        // Arrange
-
-        // Act
-
-        // Assert
-        Assert.AreEqual(false, TurnTimePolicy.TryParse("40.5", out _));
-        Assert.AreEqual(false, TurnTimePolicy.TryParse("forty", out _));
+        Assert.IsFalse(TurnTimePolicy.IsValid(9));
+        Assert.IsFalse(TurnTimePolicy.IsValid(121));
     }
 }

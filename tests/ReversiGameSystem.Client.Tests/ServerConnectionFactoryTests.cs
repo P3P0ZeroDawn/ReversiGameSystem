@@ -1,9 +1,9 @@
 using System;
 using System.ServiceModel;
 using Microsoft.Extensions.Logging.Abstractions;
-using Proxy = ReversiGameSystem.ServerProxy;
-using ReversiGameSystem.Services;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using ReversiGameSystem.Services;
+using Proxy = ReversiGameSystem.ServerProxy;
 
 namespace ReversiGameSystem.Client.Tests;
 
@@ -26,7 +26,6 @@ public sealed class ServerConnectionFactoryTests
     [TestMethod]
     public void GetServerHost_VariableAbsent_ReturnsLocalhost()
     {
-        // Arrange
         string? previousValue = Environment.GetEnvironmentVariable(
             ServerConnectionFactory.ServerHostVariable);
         try
@@ -35,10 +34,8 @@ public sealed class ServerConnectionFactoryTests
                 ServerConnectionFactory.ServerHostVariable,
                 null);
 
-            // Act
             string host = ServerConnectionFactory.GetServerHost(includeEnvironmentFile: false);
 
-            // Assert
             Assert.AreEqual(ServerConnectionFactory.DefaultHost, host);
         }
         finally
@@ -52,7 +49,6 @@ public sealed class ServerConnectionFactoryTests
     [TestMethod]
     public void GetServerHost_EnvironmentVariableProvided_ReturnsConfiguredHost()
     {
-        // Arrange
         string? previousValue = Environment.GetEnvironmentVariable(
             ServerConnectionFactory.ServerHostVariable);
         string configuredHost = "192.168.137.1";
@@ -62,10 +58,8 @@ public sealed class ServerConnectionFactoryTests
                 ServerConnectionFactory.ServerHostVariable,
                 configuredHost);
 
-            // Act
             string host = ServerConnectionFactory.GetServerHost(includeEnvironmentFile: false);
 
-            // Assert
             Assert.AreEqual(configuredHost, host);
         }
         finally
@@ -79,7 +73,6 @@ public sealed class ServerConnectionFactoryTests
     [TestMethod]
     public void CreateEndpointAddress_ValidHost_RewritesAddressPreservingPortAndPath()
     {
-        // Arrange
         string? previousValue = Environment.GetEnvironmentVariable(
             ServerConnectionFactory.ServerHostVariable);
         string customHost = "192.168.1.50";
@@ -89,11 +82,9 @@ public sealed class ServerConnectionFactoryTests
                 ServerConnectionFactory.ServerHostVariable,
                 customHost);
 
-            // Act
             EndpointAddress endpointAddress =
                 ServerConnectionFactory.CreateEndpointAddress("SessionEndpoint");
 
-            // Assert
             Assert.AreEqual(
                 "net.tcp://192.168.1.50:8091/ReversiGameSystem/Session",
                 endpointAddress.Uri.AbsoluteUri);
@@ -151,7 +142,6 @@ public sealed class ServerConnectionFactoryTests
     [TestMethod]
     public void GetServerHost_WhitespaceOrInvalidHost_ThrowsInvalidOperationException()
     {
-        // Arrange
         string? previousValue = Environment.GetEnvironmentVariable(
             ServerConnectionFactory.ServerHostVariable);
         try
@@ -160,7 +150,6 @@ public sealed class ServerConnectionFactoryTests
                 ServerConnectionFactory.ServerHostVariable,
                 "   ");
 
-            // Act & Assert
             Assert.Throws<InvalidOperationException>(
                 () => ServerConnectionFactory.GetServerHost());
         }

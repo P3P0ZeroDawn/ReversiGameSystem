@@ -185,7 +185,7 @@ internal sealed class MatchLobbyViewModel
         {
             return MatchStatus.SubmissionInProgress;
         }
-        if (seconds < TurnTimePolicy.MinimumSeconds || seconds > TurnTimePolicy.MaximumSeconds)
+        if (!TurnTimePolicy.IsValid(seconds))
         {
             return MatchStatus.InvalidTurnDuration;
         }

@@ -10,9 +10,6 @@ internal enum DiscColor
     White
 }
 
-/// <summary>
-/// Represents the square state of a Reversi board.
-/// </summary>
 internal sealed class ReversiBoard
 {
     internal const int Size = 8;
@@ -30,9 +27,16 @@ internal sealed class ReversiBoard
     {
         get
         {
-            if (row < 0 || row >= Size || column < 0 || column >= Size)
+            if (row < 0 || row >= Size)
             {
-                throw new ArgumentOutOfRangeException();
+                throw new ArgumentOutOfRangeException(nameof(row), row,
+                    "The row must be within the board.");
+            }
+
+            if (column < 0 || column >= Size)
+            {
+                throw new ArgumentOutOfRangeException(nameof(column), column,
+                    "The column must be within the board.");
             }
 
             return _cells[row, column];
@@ -42,10 +46,12 @@ internal sealed class ReversiBoard
     internal static ReversiBoard CreateInitial()
     {
         ReversiBoard board = new ReversiBoard();
-        board._cells[3, 3] = DiscColor.White;
-        board._cells[3, 4] = DiscColor.Black;
-        board._cells[4, 3] = DiscColor.Black;
-        board._cells[4, 4] = DiscColor.White;
+        int center = Size / 2;
+        int precedingCenter = center - 1;
+        board._cells[precedingCenter, precedingCenter] = DiscColor.White;
+        board._cells[precedingCenter, center] = DiscColor.Black;
+        board._cells[center, precedingCenter] = DiscColor.Black;
+        board._cells[center, center] = DiscColor.White;
         return board;
     }
 
@@ -59,28 +65,31 @@ internal sealed class ReversiBoard
         ReversiBoard board = new ReversiBoard();
         for (int row = 0; row < Size; row++)
         {
-            if (rows[row] == null || rows[row].Length != Size)
-            {
-                throw new ArgumentException(
-                    "Every board row requires exactly eight cells.",
-                    nameof(rows));
-            }
-
-            for (int column = 0; column < Size; column++)
-            {
-                board._cells[row, column] = rows[row][column] switch
-                {
-                    '.' => DiscColor.Empty,
-                    'B' => DiscColor.Black,
-                    'W' => DiscColor.White,
-                    _ => throw new ArgumentException(
-                        "Board cells must use '.', 'B', or 'W'.",
-                        nameof(rows))
-                };
-            }
+            board.ReadRow(rows[row], row);
         }
 
         return board;
+    }
+
+    private void ReadRow(string rowCells, int row)
+    {
+        if (rowCells == null || rowCells.Length != Size)
+        {
+            throw new ArgumentException(
+                "Every board row requires exactly eight cells.", nameof(rowCells));
+        }
+
+        for (int column = 0; column < Size; column++)
+        {
+            _cells[row, column] = rowCells[column] switch
+            {
+                '.' => DiscColor.Empty,
+                'B' => DiscColor.Black,
+                'W' => DiscColor.White,
+                _ => throw new ArgumentException(
+                    "Board cells must use '.', 'B', or 'W'.", nameof(rowCells))
+            };
+        }
     }
 
     internal int Count(DiscColor color)
@@ -124,37 +133,6 @@ internal sealed class ReversiBoard
         return positions;
     }
 
-    internal bool TryApplyMove(
-        DiscColor color,
-        BoardPosition position,
-        out ReversiBoard? updatedBoard)
-    {
-        updatedBoard = null;
-        if (color == DiscColor.Empty
-            || !IsInside(position.Row, position.Column)
-            || _cells[position.Row, position.Column] != DiscColor.Empty)
-        {
-            return false;
-        }
-
-        IReadOnlyList<BoardPosition> flippedPositions =
-            GetFlippedPositions(color, position);
-        if (flippedPositions.Count == 0)
-        {
-            return false;
-        }
-
-        ReversiBoard result = Clone();
-        result._cells[position.Row, position.Column] = color;
-        foreach (BoardPosition flippedPosition in flippedPositions)
-        {
-            result._cells[flippedPosition.Row, flippedPosition.Column] = color;
-        }
-
-        updatedBoard = result;
-        return true;
-    }
-
     internal static DiscColor GetOpponent(DiscColor color)
     {
         return color switch
@@ -163,13 +141,6 @@ internal sealed class ReversiBoard
             DiscColor.White => DiscColor.Black,
             _ => throw new ArgumentOutOfRangeException(nameof(color))
         };
-    }
-
-    private ReversiBoard Clone()
-    {
-        ReversiBoard clone = new ReversiBoard();
-        Array.Copy(_cells, clone._cells, _cells.Length);
-        return clone;
     }
 
     private IReadOnlyList<BoardPosition> GetFlippedPositions(

@@ -2,9 +2,6 @@ using System;
 
 namespace ReversiGameSystem.Services;
 
-/// <summary>
-/// Selects localized content and actions for a reusable confirmation dialog.
-/// </summary>
 internal sealed class ConfirmationDialogOptions
 {
     internal ConfirmationDialogOptions(

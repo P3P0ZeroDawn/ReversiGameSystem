@@ -1,11 +1,9 @@
 using System;
 using System.Globalization;
+using System.Linq;
 
 namespace ReversiGameSystem.Validation;
 
-/// <summary>
-/// Defines the email address syntax accepted for account registration.
-/// </summary>
 public static class EmailPolicy
 {
     public const int MaximumAddressLength = 254;
@@ -16,11 +14,6 @@ public static class EmailPolicy
     private const int MinimumTopLevelDomainLength = 2;
     private const string AllowedLocalSymbols = "!#$%&'*+-/=?^_`{|}~";
 
-    /// <summary>
-    /// Performs the validate operation.
-    /// </summary>
-    /// <param name="email">The email.</param>
-    /// <returns>The result of the operation.</returns>
     public static EmailValidationError Validate(string email)
     {
         if (email.Length > MaximumAddressLength)
@@ -41,7 +34,16 @@ public static class EmailPolicy
         }
 
         string domain = email.Substring(atSignIndex + 1);
-        if (!TryGetValidAsciiDomain(domain, out string asciiDomain))
+        string asciiDomain;
+        try
+        {
+            asciiDomain = new IdnMapping().GetAscii(domain);
+        }
+        catch (ArgumentException)
+        {
+            return EmailValidationError.InvalidDomain;
+        }
+        if (!IsValidAsciiDomain(asciiDomain))
         {
             return EmailValidationError.InvalidDomain;
         }
@@ -77,24 +79,9 @@ public static class EmailPolicy
         return true;
     }
 
-    private static bool TryGetValidAsciiDomain(string domain, out string asciiDomain)
+    private static bool IsValidAsciiDomain(string asciiDomain)
     {
-        asciiDomain = string.Empty;
-        if (domain.Length == 0 || domain.IndexOf('@') >= 0)
-        {
-            return false;
-        }
-
-        try
-        {
-            asciiDomain = new IdnMapping().GetAscii(domain);
-        }
-        catch (ArgumentException)
-        {
-            return false;
-        }
-
-        if (asciiDomain.Length > MaximumDomainLength)
+        if (asciiDomain.Length == 0 || asciiDomain.Length > MaximumDomainLength)
         {
             return false;
         }
@@ -106,15 +93,7 @@ public static class EmailPolicy
             return false;
         }
 
-        foreach (string label in labels)
-        {
-            if (!IsValidDomainLabel(label))
-            {
-                return false;
-            }
-        }
-
-        return true;
+        return labels.All(IsValidDomainLabel);
     }
 
     private static bool IsValidDomainLabel(string label)
@@ -125,15 +104,7 @@ public static class EmailPolicy
             return false;
         }
 
-        foreach (char character in label)
-        {
-            if (!IsAsciiLetterOrDigit(character) && character != '-')
-            {
-                return false;
-            }
-        }
-
-        return true;
+        return label.All(character => IsAsciiLetterOrDigit(character) || character == '-');
     }
 
     private static bool IsAsciiLetterOrDigit(char character)
@@ -144,29 +115,11 @@ public static class EmailPolicy
     }
 }
 
-/// <summary>
-/// Defines the supported email validation error values.
-/// </summary>
 public enum EmailValidationError
 {
-    /// <summary>
-    /// Represents none.
-    /// </summary>
     None,
-    /// <summary>
-    /// Represents too long.
-    /// </summary>
     TooLong,
-    /// <summary>
-    /// Represents invalid structure.
-    /// </summary>
     InvalidStructure,
-    /// <summary>
-    /// Represents invalid local part.
-    /// </summary>
     InvalidLocalPart,
-    /// <summary>
-    /// Represents invalid domain.
-    /// </summary>
     InvalidDomain
 }

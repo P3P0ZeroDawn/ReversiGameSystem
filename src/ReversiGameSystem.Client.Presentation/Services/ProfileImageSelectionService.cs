@@ -6,9 +6,6 @@ using ReversiGameSystem.Validation;
 
 namespace ReversiGameSystem.Services;
 
-/// <summary>
-/// Selects, validates, and confirms a profile image before it is applied.
-/// </summary>
 internal sealed class ProfileImageSelectionService
 {
     private readonly LocalizationManager _localization;

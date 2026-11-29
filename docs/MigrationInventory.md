@@ -87,10 +87,12 @@ son mejoras o defectos pendientes; no forman parte de esa comprobación satisfac
   canal y expiración del lobby; revisar su relación con las partidas antes llamadas zombies.
 - Localizar la presentación de invitados: usar Invitado en español y Guest en inglés,
   conservando el nombre elegido y sin alterar la identidad o el token de la sesión.
-- Corregir el login para que la ventana del código no se abra antes de que el servidor
-  acepte usuario y contraseña. Esta decisión sustituye la apertura anticipada aprobada
-  anteriormente para login; diseñar cómo evitar la demora del correo sin adelantar la
-  aceptación de credenciales ni modificar a ciegas el contrato WCF.
+- Corregir el login para que la ventana del código se abra en cuanto el servidor valide
+  usuario y contraseña, sin esperar a que termine el envío del correo. Con credenciales
+  inválidas no debe abrirse. Esta decisión sustituye la apertura anticipada aprobada
+  anteriormente para login. Diseñar la separación de validación y entrega del correo,
+  incluyendo el tratamiento de fallos del envío, y validar el impacto contractual antes
+  de implementarla.
 
 ### Autenticación y cuentas
 

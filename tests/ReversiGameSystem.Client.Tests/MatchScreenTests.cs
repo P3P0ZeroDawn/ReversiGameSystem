@@ -52,7 +52,6 @@ public sealed class MatchScreenTests
 
     private static void RunScreen()
     {
-        // Arrange: real generated consumers, synthetic accounts and a disposable database.
         using InMemoryClientWcfHost host = new InMemoryClientWcfHost();
         App app = new App { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         app.InitializeComponent();
@@ -114,10 +113,10 @@ public sealed class MatchScreenTests
             foreach (Grid pieceContainer in Control<Grid>(board, "piecesGrid").Children)
             {
                 Image piece = pieceContainer.Children.OfType<Image>().Single();
-                Assert.AreEqual(true, ((BitmapSource)piece.Source).PixelWidth > 0);
+                Assert.IsTrue(((BitmapSource)piece.Source).PixelWidth > 0);
             }
             Grid interaction = Control<Grid>(board, "interactionGrid");
-            Assert.AreEqual(true, interaction.IsHitTestVisible);
+            Assert.IsTrue(interaction.IsHitTestVisible);
             Assert.AreEqual(4, interaction.Children.Cast<Border>()
                 .Count(square => square.Child != null));
 
@@ -134,7 +133,6 @@ public sealed class MatchScreenTests
             Assert.AreEqual(MatchStatus.Success, placement);
             PumpUntil(() => Control<Grid>(board, "piecesGrid").Children.Count == 5);
 
-            // Act: send through the existing composer, then receive the other player's callback.
             Control<TextBox>(page, "chatMessageTextBox").Text = "Hello from the original screen";
             send.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             PumpUntil(() => messages.Items.Cast<object>().Any(item =>
@@ -154,7 +152,6 @@ public sealed class MatchScreenTests
             PumpUntil(() => !composer.IsEnabled && !send.IsEnabled);
             PumpUntil(() => composer.IsEnabled && send.IsEnabled);
 
-            // Assert: preserve the same screen and render both supported languages.
             foreach (string culture in new[] { "en-US", "es-MX" })
             {
                 LocalizationManager.Instance.CultureName = culture;
@@ -162,7 +159,7 @@ public sealed class MatchScreenTests
                 PumpUntil(() => messages.Items.Count == 2);
                 Assert.AreEqual(string.Format(LocalizationManager.Instance["Game_ScoreFormat"], 4),
                     Control<TextBlock>(page, "creatorScoreTextBlock").Text);
-                Assert.AreEqual(true, messages.Items.Cast<object>().Any(item =>
+                Assert.IsTrue(messages.Items.Cast<object>().Any(item =>
                     item.ToString().Contains("Reply from the second player")));
                 SavePreview(page, culture);
             }

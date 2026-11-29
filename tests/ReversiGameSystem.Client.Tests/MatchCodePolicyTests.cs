@@ -1,10 +1,5 @@
-using System;
-using System.Collections.Generic;
-using ReversiGameSystem.Game;
-using ReversiGameSystem.Services;
-using ReversiGameSystem.Statistics;
-using ReversiGameSystem.Validation;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using ReversiGameSystem.Game;
 
 namespace ReversiGameSystem.Client.Tests;
 
@@ -12,38 +7,29 @@ namespace ReversiGameSystem.Client.Tests;
 public sealed class MatchCodePolicyTests
 {
     [TestMethod]
-    public void TryNormalize_LowercaseCode_ReturnsUppercaseCode()
+    public void Normalize_LowercaseCode_ReturnsUppercaseCode()
     {
-        // Arrange
+        string code = MatchCodePolicy.Normalize("an4b2c");
 
-        // Act
-        bool valid = MatchCodePolicy.TryNormalize("an4b2c", out string code);
-
-        // Assert
-        Assert.AreEqual(true, valid);
         Assert.AreEqual("AN4B2C", code);
+        Assert.IsTrue(MatchCodePolicy.IsValid(code));
     }
 
     [TestMethod]
-    public void TryNormalize_IncorrectLength_ReturnsFalse()
+    [DataRow("ABC12")]
+    [DataRow("ABC2345")]
+    public void IsValid_IncorrectLength_ReturnsFalse(string code)
     {
-        // Arrange
+        bool valid = MatchCodePolicy.IsValid(code);
 
-        // Act
-
-        // Assert
-        Assert.AreEqual(false, MatchCodePolicy.TryNormalize("ABC12", out _));
-        Assert.AreEqual(false, MatchCodePolicy.TryNormalize("ABC2345", out _));
+        Assert.IsFalse(valid);
     }
 
     [TestMethod]
-    public void TryNormalize_AmbiguousCharacters_ReturnsFalse()
+    public void IsValid_AmbiguousCharacters_ReturnsFalse()
     {
-        // Arrange
+        bool valid = MatchCodePolicy.IsValid("ABCI01");
 
-        // Act
-
-        // Assert
-        Assert.AreEqual(false, MatchCodePolicy.TryNormalize("ABCI01", out _));
+        Assert.IsFalse(valid);
     }
 }

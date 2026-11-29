@@ -5,9 +5,6 @@ using ReversiGameSystem.Services;
 
 namespace ReversiGameSystem.Views;
 
-/// <summary>
-/// Asks the player to choose between a localized confirm and cancel action.
-/// </summary>
 internal partial class ConfirmationDialogWindow : Window
 {
     internal ConfirmationDialogWindow(

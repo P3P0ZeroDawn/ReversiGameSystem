@@ -1050,14 +1050,7 @@ namespace ReversiGameSystem.Properties {
             }
         }
         
-        /// <summary>
-        ///   Busca una cadena traducida similar a Started a few moments ago.
-        /// </summary>
-        public static string AvailableMatches_PrototypeCreatedAgo {
-            get {
-                return ResourceManager.GetString("AvailableMatches_PrototypeCreatedAgo", resourceCulture);
-            }
-        }
+
         
         /// <summary>
         ///   Busca una cadena traducida similar a Refresh.

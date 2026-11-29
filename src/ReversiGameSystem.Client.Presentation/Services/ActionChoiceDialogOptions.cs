@@ -9,9 +9,6 @@ internal enum ActionChoiceDialogResult
     Alternate
 }
 
-/// <summary>
-/// Selects localized content for a dialog with two actions and cancellation.
-/// </summary>
 internal sealed class ActionChoiceDialogOptions
 {
     internal ActionChoiceDialogOptions(

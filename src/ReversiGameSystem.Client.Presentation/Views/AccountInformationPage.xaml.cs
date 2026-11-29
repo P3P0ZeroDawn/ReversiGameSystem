@@ -230,8 +230,15 @@ public partial class AccountInformationPage : Page
             RequireText = false,
             MaximumLength = UsernamePolicy.MaximumLength
         };
-        while (_dialogService.TryGetText(this, options, out string enteredUsername))
+        while (true)
         {
+            TextInputDialogWindow dialog = new TextInputDialogWindow(
+                options, LocalizationManager.Instance) { Owner = Window.GetWindow(this) };
+            if (dialog.ShowDialog() != true)
+            {
+                return;
+            }
+            string enteredUsername = dialog.EnteredText;
             try
             {
                 ProfileStatus status = await viewModel.ChangeUsername(enteredUsername);
@@ -310,16 +317,7 @@ public partial class AccountInformationPage : Page
             {
                 return;
             }
-            if (status != ProfileStatus.Success)
-            {
-                string prefix = status == ProfileStatus.ServiceUnavailable
-                    ? "ProfileImageModification_ServerConnectionFailed"
-                    : "ProfileImageModification_PersistenceError";
-                _dialogService.ShowError(this, prefix + "Title", prefix + "Message");
-                return;
-            }
-            _dialogService.ShowInformation(this, "ProfileImageModification_SuccessTitle",
-                "ProfileImageModification_SuccessMessage");
+            ShowProfileImageUpdateStatus(status);
         }
         catch (Exception exception) when (RemoteCall.IsDeclaredFault(exception)
             || exception is IOException or UnauthorizedAccessException
@@ -327,6 +325,20 @@ public partial class AccountInformationPage : Page
         {
             ReportProfileFailure(exception, nameof(PlayerProfileViewModel.UpdateProfileImage), viewModel);
         }
+    }
+
+    private void ShowProfileImageUpdateStatus(ProfileStatus status)
+    {
+        if (status != ProfileStatus.Success)
+        {
+            string prefix = status == ProfileStatus.ServiceUnavailable
+                ? "ProfileImageModification_ServerConnectionFailed"
+                : "ProfileImageModification_PersistenceError";
+            _dialogService.ShowError(this, prefix + "Title", prefix + "Message");
+            return;
+        }
+        _dialogService.ShowInformation(this, "ProfileImageModification_SuccessTitle",
+            "ProfileImageModification_SuccessMessage");
     }
 
     private void OnBackToMenuClick(object sender, RoutedEventArgs e)

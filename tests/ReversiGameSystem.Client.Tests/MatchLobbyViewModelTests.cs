@@ -42,6 +42,10 @@ public sealed class MatchLobbyViewModelTests
     [DataRow("9")]
     [DataRow("121")]
     [DataRow("invalid")]
+    [DataRow("40.5")]
+    [DataRow("forty")]
+    [DataRow("-10")]
+    [DataRow("")]
     public async Task CreateMatch_InvalidDuration_DoesNotCallServer(string duration)
     {
         using LobbyHost host = new LobbyHost();
@@ -309,6 +313,7 @@ public sealed class MatchLobbyViewModelTests
         public Proxy.AvailableMatch[] GetAvailableMatches(string sessionToken);
         [OperationContract]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = "urn:reversi:diagnostics:v1")]
+        [FaultContract(typeof(Proxy.MatchFault), Namespace = "urn:reversi:contracts:v1")]
         public Proxy.LobbySnapshot JoinMatch(string sessionToken, string matchCode);
         [OperationContract]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = "urn:reversi:diagnostics:v1")]
@@ -324,7 +329,7 @@ public sealed class MatchLobbyViewModelTests
 
     [ServiceBehavior(InstanceContextMode = InstanceContextMode.Single,
         ConcurrencyMode = ConcurrencyMode.Multiple, UseSynchronizationContext = false)]
-    private sealed class LobbyHost : ILobbyTestService, IDisposable
+    internal sealed class LobbyHost : ILobbyTestService, IDisposable
     {
         private readonly ServiceHost _host;
         internal MatchLobbyClient Client { get; }
@@ -333,6 +338,13 @@ public sealed class MatchLobbyViewModelTests
         internal long CancelledMatchId { get; private set; }
         internal Action? BeforeCreation { get; set; }
         internal bool FailCreation { get; set; }
+        internal int ListCalls { get; private set; }
+        internal int JoinCalls { get; private set; }
+        internal string JoinedCode { get; private set; } = string.Empty;
+        internal Action? BeforeListReply { get; set; }
+        internal Action? BeforeJoinReply { get; set; }
+        internal bool RejectJoining { get; set; }
+        internal bool FailListing { get; set; }
 
         internal LobbyHost()
         {
@@ -390,11 +402,34 @@ public sealed class MatchLobbyViewModelTests
 
         public Proxy.AvailableMatch[] GetAvailableMatches(string sessionToken)
         {
-            return Array.Empty<Proxy.AvailableMatch>();
+            ListCalls++;
+            if (FailListing)
+            {
+                throw new FaultException<Proxy.ServiceFault>(new Proxy.ServiceFault());
+            }
+            BeforeListReply?.Invoke();
+            return new[]
+            {
+                new Proxy.AvailableMatch
+                {
+                    MatchCode = "AN4B2C", CreatorDisplayName = "Host",
+                    TurnDurationSeconds = InitialTurnSeconds
+                }
+            };
         }
 
         public Proxy.LobbySnapshot JoinMatch(string sessionToken, string matchCode)
         {
+            JoinCalls++;
+            JoinedCode = matchCode;
+            BeforeJoinReply?.Invoke();
+            if (RejectJoining)
+            {
+                throw new FaultException<Proxy.MatchFault>(new Proxy.MatchFault
+                {
+                    Reason = Proxy.MatchFailure.MatchCodeUnavailable
+                });
+            }
             return CreateSnapshot(InitialTurnSeconds);
         }
 

@@ -11,6 +11,7 @@ using ReversiGameSystem.Game;
 using ReversiGameSystem.Localization;
 using ReversiGameSystem.Matches;
 using ReversiGameSystem.Services;
+using ReversiGameSystem.Validation;
 using ChatMessage = ReversiGameSystem.Chat.ChatMessage;
 using MatchInformation = ReversiGameSystem.Matches.MatchInformation;
 
@@ -363,25 +364,25 @@ internal sealed class GameViewModel : INotifyPropertyChanged
 
     internal async Task CheckMatchConnection()
     {
-        if (!_active || !IsReady || _loading || _placing || _sending || _leaving
-            || _connectionCheck != null || IsRecovering || _recoveryFailed || IsFinished)
+        if (!CanCheckMatchConnection())
         {
             return;
         }
-        using CancellationTokenSource check = new CancellationTokenSource(MatchConnectionPolicy.ConnectionCheckTimeout);
+        using CancellationTokenSource check =
+            new CancellationTokenSource(MatchConnectionPolicy.ConnectionCheckTimeout);
         _connectionCheck = check;
         try
         {
             MatchStatus status = await _gameplay.LoadMatchState(_matchId, check.Token);
             if (status == MatchStatus.ServiceUnavailable)
             {
-                StartMatchRecovery(null);
+                StartMatchRecovery();
                 await _recoveryTask;
             }
         }
         catch (OperationCanceledException) when (check.IsCancellationRequested)
         {
-            StartMatchRecovery(null);
+            StartMatchRecovery();
             await _recoveryTask;
         }
         finally
@@ -390,7 +391,13 @@ internal sealed class GameViewModel : INotifyPropertyChanged
         }
     }
 
-    private void StartMatchRecovery(object? state)
+    private bool CanCheckMatchConnection()
+    {
+        return _active && IsReady && !_loading && !_placing && !_sending && !_leaving
+            && _connectionCheck == null && !IsRecovering && !_recoveryFailed && !IsFinished;
+    }
+
+    private void StartMatchRecovery()
     {
         if (_active && _recoveryTask.IsCompleted && IsReady && !IsFinished && !_recoveryFailed)
         {
@@ -422,7 +429,8 @@ internal sealed class GameViewModel : INotifyPropertyChanged
 
     private async Task RecoverMatchConnection()
     {
-        using CancellationTokenSource recovery = new CancellationTokenSource(MatchConnectionPolicy.ReconnectionWindow);
+        using CancellationTokenSource recovery =
+            new CancellationTokenSource(MatchConnectionPolicy.ReconnectionWindow);
         _recovery = recovery;
         _chatReady = false;
         bool restored = false;
@@ -430,26 +438,7 @@ internal sealed class GameViewModel : INotifyPropertyChanged
         try
         {
             NotifyPropertyChanged();
-            MatchStatus status = MatchStatus.ServiceUnavailable;
-            while (status is MatchStatus.ServiceUnavailable or MatchStatus.MatchNotInProgress)
-            {
-                using CancellationTokenSource attempt = CancellationTokenSource
-                    .CreateLinkedTokenSource(recovery.Token);
-                attempt.CancelAfter(MatchConnectionPolicy.ConnectionCheckTimeout);
-                try
-                {
-                    status = await _gameplay.RestoreMatchConnection(_matchId, attempt.Token);
-                }
-                catch (OperationCanceledException) when (attempt.IsCancellationRequested
-                    && !recovery.IsCancellationRequested)
-                {
-                    status = MatchStatus.ServiceUnavailable;
-                }
-                if (status is MatchStatus.ServiceUnavailable or MatchStatus.MatchNotInProgress)
-                {
-                    await Task.Delay(MatchConnectionPolicy.RecoveryRetryDelay, recovery.Token);
-                }
-            }
+            MatchStatus status = await RetryGameplayConnection(recovery.Token);
             restored = status == MatchStatus.Success;
             if (restored && _active && !IsFinished)
             {
@@ -472,6 +461,31 @@ internal sealed class GameViewModel : INotifyPropertyChanged
                 NotifyPropertyChanged();
             }
         }
+    }
+
+    private async Task<MatchStatus> RetryGameplayConnection(CancellationToken cancellationToken)
+    {
+        MatchStatus status = MatchStatus.ServiceUnavailable;
+        while (status is MatchStatus.ServiceUnavailable or MatchStatus.MatchNotInProgress)
+        {
+            using CancellationTokenSource attempt = CancellationTokenSource
+                .CreateLinkedTokenSource(cancellationToken);
+            attempt.CancelAfter(MatchConnectionPolicy.ConnectionCheckTimeout);
+            try
+            {
+                status = await _gameplay.RestoreMatchConnection(_matchId, attempt.Token);
+            }
+            catch (OperationCanceledException) when (attempt.IsCancellationRequested
+                && !cancellationToken.IsCancellationRequested)
+            {
+                status = MatchStatus.ServiceUnavailable;
+            }
+            if (status is MatchStatus.ServiceUnavailable or MatchStatus.MatchNotInProgress)
+            {
+                await Task.Delay(MatchConnectionPolicy.RecoveryRetryDelay, cancellationToken);
+            }
+        }
+        return status;
     }
 
     internal async Task<MatchStatus> PlacePiece(BoardPosition position)
@@ -529,7 +543,7 @@ internal sealed class GameViewModel : INotifyPropertyChanged
         {
             return ChatStatus.EmptyMessage;
         }
-        if (message.Length > ChatStore.MaximumMessageLength)
+        if (message.Length > ChatMessagePolicy.MaximumLength)
         {
             return ChatStatus.MessageTooLong;
         }
@@ -616,7 +630,7 @@ internal sealed class GameViewModel : INotifyPropertyChanged
     {
         if (state.MatchId == _matchId)
         {
-            _presentationContext.Post(RefreshMatch, null);
+            _presentationContext.Post(_ => { RefreshMatch(); }, null);
         }
     }
 
@@ -624,7 +638,7 @@ internal sealed class GameViewModel : INotifyPropertyChanged
     {
         if (matchId == _matchId)
         {
-            _presentationContext.Post(RefreshMatch, null);
+            _presentationContext.Post(_ => { RefreshMatch(); }, null);
         }
     }
 
@@ -632,30 +646,30 @@ internal sealed class GameViewModel : INotifyPropertyChanged
     {
         if (matchId == _matchId)
         {
-            _presentationContext.Post(RefreshMessages, null);
+            _presentationContext.Post(_ => { RefreshMessages(); }, null);
         }
     }
 
     private void OnMuteChanged()
     {
-        _presentationContext.Post(RefreshMatch, null);
+        _presentationContext.Post(_ => { RefreshMatch(); }, null);
     }
 
     private void OnConnectionLost()
     {
-        _presentationContext.Post(StartMatchRecovery, null);
+        _presentationContext.Post(_ => { StartMatchRecovery(); }, null);
     }
 
     private void OnCultureChanged(object? sender, PropertyChangedEventArgs arguments)
     {
         if (arguments.PropertyName == nameof(LocalizationManager.CultureName))
         {
-            RefreshMatch(null);
-            RefreshMessages(null);
+            RefreshMatch();
+            RefreshMessages();
         }
     }
 
-    private void RefreshMatch(object? state)
+    private void RefreshMatch()
     {
         if (_active)
         {
@@ -664,7 +678,7 @@ internal sealed class GameViewModel : INotifyPropertyChanged
         }
     }
 
-    private void RefreshMessages(object? state)
+    private void RefreshMessages()
     {
         if (_active)
         {

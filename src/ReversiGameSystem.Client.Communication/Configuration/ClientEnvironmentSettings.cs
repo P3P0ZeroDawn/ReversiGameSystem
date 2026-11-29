@@ -4,21 +4,11 @@ using System.IO;
 
 namespace ReversiGameSystem.Configuration;
 
-/// <summary>
-/// Reads client runtime environment configuration from process variables or local .env file.
-/// </summary>
 internal static class ClientEnvironmentSettings
 {
     private static readonly Lazy<IReadOnlyDictionary<string, string>> CachedFileValues =
         new Lazy<IReadOnlyDictionary<string, string>>(LoadFileValues);
 
-    /// <summary>
-    /// Reads an optional process variable or local .env file value, falling back to a default.
-    /// </summary>
-    /// <param name="name">The configuration variable name.</param>
-    /// <param name="defaultValue">The fallback value if absent or whitespace.</param>
-    /// <param name="includeEnvironmentFile">Whether to fall back to the local .env file.</param>
-    /// <returns>The resolved configuration value or default value.</returns>
     internal static string ReadOptional(
         string name,
         string defaultValue,

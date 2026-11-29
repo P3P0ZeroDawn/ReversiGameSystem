@@ -2,9 +2,6 @@ using System;
 
 namespace ReversiGameSystem.Game;
 
-/// <summary>
-/// Identifies one zero-based square on a Reversi board.
-/// </summary>
 internal readonly struct BoardPosition : IEquatable<BoardPosition>
 {
     internal BoardPosition(int row, int column)

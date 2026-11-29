@@ -9,7 +9,6 @@ using ReversiGameSystem.Localization;
 using ReversiGameSystem.Matches;
 using ReversiGameSystem.Services;
 using MatchInformation = ReversiGameSystem.Matches.MatchInformation;
-using MatchMove = ReversiGameSystem.Matches.MatchMove;
 
 namespace ReversiGameSystem.Features.Matches;
 

@@ -7,9 +7,6 @@ using ReversiGameSystem.Services;
 
 namespace ReversiGameSystem.Views;
 
-/// <summary>
-/// Collects and validates a new password and its confirmation.
-/// </summary>
 internal partial class NewPasswordDialogWindow : Window
 {
     private readonly DialogService _dialogService;

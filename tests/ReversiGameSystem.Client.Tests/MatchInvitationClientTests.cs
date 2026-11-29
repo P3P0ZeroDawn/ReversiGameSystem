@@ -1,12 +1,11 @@
-using System;
 using System.Globalization;
 using System.Resources;
 using System.ServiceModel;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Game;
 using ReversiGameSystem.Matches;
 using ReversiGameSystem.Services;
 using Proxy = ReversiGameSystem.ServerProxy;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace ReversiGameSystem.Client.Tests;
 
@@ -41,8 +40,8 @@ public sealed class MatchInvitationClientTests
         RemoteMatchMessages_MatchFaultMatchNotWaiting_ResolvesExpectedResourceKey();
         RemoteMatchMessages_ServiceUnavailable_ResolvesConnectionFailedKey();
         LocalizationResources_InvitationKeys_ArePresentInAllSupportedCultures();
-        TurnTimePolicy_ValidRange_ParsesConfiguredSeconds();
-        TurnTimePolicy_OutOfRangeOrNonNumeric_RejectsInput();
+        TurnTimePolicy_ValidRange_AcceptsConfiguredSeconds();
+        TurnTimePolicy_OutOfRange_RejectsDuration();
         MatchLobbyClient_InviteToMatch_CommunicationException_AbortsWithoutAutoRetry();
     }
 
@@ -133,7 +132,6 @@ public sealed class MatchInvitationClientTests
     [TestMethod]
     public void RemoteMatchMessages_ServiceUnavailable_ResolvesConnectionFailedKey()
     {
-
         string resourceKey = RemoteMatchMessages.GetMessageResourceKey(
             MatchStatus.ServiceUnavailable);
 
@@ -153,47 +151,25 @@ public sealed class MatchInvitationClientTests
             foreach (string key in RequiredResourceKeys)
             {
                 string? localized = resources.GetString(key, culture);
-                Assert.AreEqual(false, string.IsNullOrWhiteSpace(localized));
+                Assert.IsFalse(string.IsNullOrWhiteSpace(localized));
             }
         }
     }
 
     [TestMethod]
-    public void TurnTimePolicy_ValidRange_ParsesConfiguredSeconds()
+    public void TurnTimePolicy_ValidRange_AcceptsConfiguredSeconds()
     {
-        bool parsedMin = TurnTimePolicy.TryParse("10", out int minSeconds);
-        Assert.AreEqual(true, parsedMin);
-        Assert.AreEqual(10, minSeconds);
-
-        bool parsedDefault = TurnTimePolicy.TryParse("40", out int defaultSeconds);
-        Assert.AreEqual(true, parsedDefault);
-        Assert.AreEqual(40, defaultSeconds);
-
-        bool parsedMax = TurnTimePolicy.TryParse("120", out int maxSeconds);
-        Assert.AreEqual(true, parsedMax);
-        Assert.AreEqual(120, maxSeconds);
+        Assert.IsTrue(TurnTimePolicy.IsValid(10));
+        Assert.IsTrue(TurnTimePolicy.IsValid(40));
+        Assert.IsTrue(TurnTimePolicy.IsValid(120));
     }
 
     [TestMethod]
-    public void TurnTimePolicy_OutOfRangeOrNonNumeric_RejectsInput()
+    public void TurnTimePolicy_OutOfRange_RejectsDuration()
     {
-        bool parsedUnderMin = TurnTimePolicy.TryParse("9", out _);
-        Assert.AreEqual(false, parsedUnderMin);
-
-        bool parsedOverMax = TurnTimePolicy.TryParse("121", out _);
-        Assert.AreEqual(false, parsedOverMax);
-
-        bool parsedNegative = TurnTimePolicy.TryParse("-10", out _);
-        Assert.AreEqual(false, parsedNegative);
-
-        bool parsedAlpha = TurnTimePolicy.TryParse("forty", out _);
-        Assert.AreEqual(false, parsedAlpha);
-
-        bool parsedDecimal = TurnTimePolicy.TryParse("40.5", out _);
-        Assert.AreEqual(false, parsedDecimal);
-
-        bool parsedEmpty = TurnTimePolicy.TryParse(string.Empty, out _);
-        Assert.AreEqual(false, parsedEmpty);
+        Assert.IsFalse(TurnTimePolicy.IsValid(9));
+        Assert.IsFalse(TurnTimePolicy.IsValid(121));
+        Assert.IsFalse(TurnTimePolicy.IsValid(-10));
     }
 
     [TestMethod]

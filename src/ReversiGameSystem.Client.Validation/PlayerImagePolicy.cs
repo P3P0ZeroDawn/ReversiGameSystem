@@ -57,5 +57,4 @@ public static class PlayerImagePolicy
             && HasSignature(content, JpegStartMarker, 0)
             && HasSignature(content, JpegEndMarker, content.Length - JpegEndMarker.Length);
     }
-
 }

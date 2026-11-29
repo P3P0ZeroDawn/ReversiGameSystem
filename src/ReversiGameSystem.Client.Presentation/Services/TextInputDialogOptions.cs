@@ -2,11 +2,10 @@ using System;
 
 namespace ReversiGameSystem.Services;
 
-/// <summary>
-/// Selects localized text and initial content for a reusable input dialog.
-/// </summary>
 internal sealed class TextInputDialogOptions
 {
+    private const int DefaultMaximumLength = 128;
+
     internal TextInputDialogOptions(string titleKey, string messageKey, string labelKey)
     {
         TitleKey = titleKey;
@@ -30,7 +29,7 @@ internal sealed class TextInputDialogOptions
 
     internal int ExactDigitCount { get; set; }
 
-    internal int MaximumLength { get; set; } = 128;
+    internal int MaximumLength { get; set; } = DefaultMaximumLength;
 
     internal object[] MessageArguments { get; set; } = Array.Empty<object>();
 }

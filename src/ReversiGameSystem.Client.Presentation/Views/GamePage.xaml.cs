@@ -17,6 +17,7 @@ using ReversiGameSystem.Game;
 using ReversiGameSystem.Localization;
 using ReversiGameSystem.Matches;
 using ReversiGameSystem.Services;
+using ReversiGameSystem.Validation;
 using ChatMessage = ReversiGameSystem.Chat.ChatMessage;
 
 namespace ReversiGameSystem.Views;
@@ -80,7 +81,7 @@ public partial class GamePage : Page
             new DispatcherSynchronizationContext(Dispatcher));
         _viewModel.UnexpectedRecoveryFailure += OnUnexpectedGameplayFailure;
         InitializeComponent();
-        chatMessageTextBox.MaxLength = ChatStore.MaximumMessageLength;
+        chatMessageTextBox.MaxLength = ChatMessagePolicy.MaximumLength;
         DataContext = _viewModel;
         chatPanel.Visibility = Visibility.Hidden;
         Loaded += OnLoaded;
@@ -189,6 +190,29 @@ public partial class GamePage : Page
         }
         MatchStateSnapshot state = _viewModel.State;
         LocalizationManager localization = LocalizationManager.Instance;
+        DiscColor localColor =
+            _viewModel.Information.AssignedSeatNumber == GameViewModel.OpponentSeat
+                ? DiscColor.White : DiscColor.Black;
+        gameBoardControl.SystemPlayerColor = _viewModel.SystemPlayerColor;
+        gameBoardControl.BlackPlayerPicture = _viewModel.BlackPlayerPicture;
+        gameBoardControl.WhitePlayerPicture = _viewModel.WhitePlayerPicture;
+        RenderPlayerIndicators(state, localColor);
+        RenderBoard(state, localColor);
+        RenderParticipantConnection(creatorConnectionTextBlock, GameViewModel.CreatorSeat);
+        RenderParticipantConnection(opponentConnectionTextBlock, GameViewModel.OpponentSeat);
+        string leaveKey = _viewModel.IsFinished
+            ? MatchHistoryBackButtonKey : RemoteMatchCloseViewKey;
+        if (!_viewModel.IsFinished && _viewModel.IsParticipant)
+        {
+            leaveKey = GameLeaveMatchButtonKey;
+        }
+        leaveMatchButton.Content = localization[leaveKey];
+        ShowConclusion();
+    }
+
+    private void RenderPlayerIndicators(MatchStateSnapshot state, DiscColor localColor)
+    {
+        LocalizationManager localization = LocalizationManager.Instance;
         creatorNameTextBlock.Text = _viewModel.GetPlayerDisplayName(GameViewModel.CreatorSeat);
         opponentNameTextBlock.Text = _viewModel.GetPlayerDisplayName(GameViewModel.OpponentSeat);
         creatorScoreTextBlock.Text = string.Format(
@@ -199,6 +223,12 @@ public partial class GamePage : Page
             ? string.Format(localization[GameCurrentTurnFormatKey],
                 _viewModel.GetPlayerDisplayName(state.CurrentTurnSeatNumber.Value))
             : localization[GameMatchFinishedStatusKey];
+        creatorPieceViewbox.Child = gameBoardControl.CreatePlayerPiece(DiscColor.Black, localColor);
+        opponentPieceViewbox.Child = gameBoardControl.CreatePlayerPiece(DiscColor.White, localColor);
+    }
+
+    private void RenderBoard(MatchStateSnapshot state, DiscColor localColor)
+    {
         string[] rows = new string[ReversiBoard.Size];
         for (int row = 0; row < rows.Length; row++)
         {
@@ -215,14 +245,6 @@ public partial class GamePage : Page
             rows[row] = new string(cells);
         }
         ReversiBoard board = ReversiBoard.FromRows(rows);
-        DiscColor localColor =
-            _viewModel.Information.AssignedSeatNumber == GameViewModel.OpponentSeat
-            ? DiscColor.White : DiscColor.Black;
-        gameBoardControl.SystemPlayerColor = _viewModel.SystemPlayerColor;
-        gameBoardControl.BlackPlayerPicture = _viewModel.BlackPlayerPicture;
-        gameBoardControl.WhitePlayerPicture = _viewModel.WhitePlayerPicture;
-        creatorPieceViewbox.Child = gameBoardControl.CreatePlayerPiece(DiscColor.Black, localColor);
-        opponentPieceViewbox.Child = gameBoardControl.CreatePlayerPiece(DiscColor.White, localColor);
         if (_viewModel.CanPlacePiece)
         {
             gameBoardControl.ShowInteractiveBoard(
@@ -232,16 +254,6 @@ public partial class GamePage : Page
         {
             gameBoardControl.ShowBoard(board, localColor);
         }
-        RenderParticipantConnection(creatorConnectionTextBlock, GameViewModel.CreatorSeat);
-        RenderParticipantConnection(opponentConnectionTextBlock, GameViewModel.OpponentSeat);
-        string leaveKey = _viewModel.IsFinished
-            ? MatchHistoryBackButtonKey : RemoteMatchCloseViewKey;
-        if (!_viewModel.IsFinished && _viewModel.IsParticipant)
-        {
-            leaveKey = GameLeaveMatchButtonKey;
-        }
-        leaveMatchButton.Content = localization[leaveKey];
-        ShowConclusion();
     }
 
     private void RenderParticipantConnection(TextBlock textBlock, int seatNumber)
@@ -362,7 +374,7 @@ public partial class GamePage : Page
         {
             InstructionsContent content = _instructions.LoadForMatch(
                 LocalizationManager.Instance[colorKey], _viewModel.Information.TurnDurationSeconds);
-            _dialogs.ShowInformationText(this, content.Title, content.Message);
+            DialogService.ShowInformationText(this, content.Title, content.Message);
         }
         catch (Exception exception) when (exception is MissingManifestResourceException
             or MissingSatelliteAssemblyException or FormatException)
@@ -418,6 +430,20 @@ public partial class GamePage : Page
             NavigateToMenu();
             return;
         }
+        if (!ConfirmLeavingMatch())
+        {
+            return;
+        }
+        if (!_viewModel.CanForfeit)
+        {
+            NavigateToMenu();
+            return;
+        }
+        await ForfeitMatchAndLeave();
+    }
+
+    private bool ConfirmLeavingMatch()
+    {
         string messageKey = RemoteMatchCloseViewKey;
         string confirmKey = RemoteMatchCloseViewKey;
         object[] messageArguments = Array.Empty<object>();
@@ -434,15 +460,11 @@ public partial class GamePage : Page
         {
             MessageArguments = messageArguments
         };
-        if (!_dialogs.Confirm(this, options))
-        {
-            return;
-        }
-        if (!_viewModel.CanForfeit)
-        {
-            NavigateToMenu();
-            return;
-        }
+        return _dialogs.Confirm(this, options);
+    }
+
+    private async Task ForfeitMatchAndLeave()
+    {
         MatchStatus status = await _viewModel.ForfeitMatch();
         if (IsLoaded && status == MatchStatus.Success)
         {
