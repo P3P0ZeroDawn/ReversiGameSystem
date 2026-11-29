@@ -1,0 +1,344 @@
+using System;
+using System.Runtime.Serialization;
+using System.ServiceModel;
+using System.Threading.Tasks;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using ReversiGameSystem.Features.Authentication;
+using ReversiGameSystem.Localization;
+using ReversiGameSystem.Services;
+using Proxy = ReversiGameSystem.ServerProxy;
+
+namespace ReversiGameSystem.Client.Tests;
+
+[TestClass]
+[DoNotParallelize]
+public sealed class SessionViewModelTests
+{
+    private const string LoginIdentifier = "Player";
+    private const string AcceptedCode = "123456";
+    private const string RejectedCode = "000000";
+    private const string ConfirmedToken = "confirmed-session";
+    private string _originalCulture = string.Empty;
+
+    [TestInitialize]
+    public void RememberCulture()
+    {
+        _originalCulture = LocalizationManager.Instance.CultureName;
+    }
+
+    [TestCleanup]
+    public void RestoreCulture()
+    {
+        LocalizationManager.Instance.CultureName = _originalCulture;
+    }
+
+    [TestMethod]
+    public async Task CompleteLogin_ConfirmedSession_AppliesIdentityAndSavedLanguage()
+    {
+        using SessionHost host = new SessionHost();
+        ClientSession current = new ClientSession();
+        SessionViewModel model = new SessionViewModel(host.Client, current);
+
+        SessionStatus status = await model.CompleteLogin(LoginIdentifier, AcceptedCode);
+
+        Assert.AreEqual(SessionStatus.Success, status);
+        Assert.AreEqual(ConfirmedToken, current.SessionToken);
+        Assert.AreEqual(LoginIdentifier, current.Username);
+        Assert.AreEqual("es-MX", LocalizationManager.Instance.CultureName);
+        Assert.IsFalse(model.IsSubmitting);
+    }
+
+    [TestMethod]
+    public async Task CompleteLogin_InvalidCodeFormat_DoesNotCallServer()
+    {
+        using SessionHost host = new SessionHost();
+        ClientSession current = new ClientSession();
+        SessionViewModel model = new SessionViewModel(host.Client, current);
+
+        SessionStatus status = await model.CompleteLogin(LoginIdentifier, "invalid");
+
+        Assert.AreEqual(SessionStatus.InvalidVerificationCode, status);
+        Assert.AreEqual(0, host.LoginCalls);
+        Assert.IsNull(current.SessionToken);
+    }
+
+    [TestMethod]
+    public async Task CompleteLogin_ServerRejectsCode_DoesNotApplyIdentity()
+    {
+        using SessionHost host = new SessionHost();
+        ClientSession current = new ClientSession();
+        SessionViewModel model = new SessionViewModel(host.Client, current);
+
+        SessionStatus status = await model.CompleteLogin(LoginIdentifier, RejectedCode);
+
+        Assert.AreEqual(SessionStatus.InvalidVerificationCode, status);
+        Assert.IsNull(current.SessionToken);
+        Assert.ThrowsExactly<InvalidOperationException>(
+            () => host.Client.ReadAuthenticatedSession());
+        Assert.IsFalse(model.IsSubmitting);
+    }
+
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public async Task CompleteLogin_PageClosedBeforeReply_DiscardsLateSession(bool reopenPage)
+    {
+        using SessionHost host = new SessionHost();
+        ClientSession current = new ClientSession();
+        SessionViewModel model = new SessionViewModel(host.Client, current);
+        host.BeforeLoginReply = ClosePage;
+
+        SessionStatus status = await model.CompleteLogin(LoginIdentifier, AcceptedCode);
+
+        Assert.AreEqual(SessionStatus.InvalidSession, status);
+        Assert.IsNull(current.SessionToken);
+        Assert.ThrowsExactly<InvalidOperationException>(
+            () => host.Client.ReadAuthenticatedSession());
+        Assert.IsFalse(model.IsSubmitting);
+
+        void ClosePage()
+        {
+            model.StopSessionOperations();
+            if (reopenPage)
+            {
+                model.StartSessionOperations();
+            }
+        }
+    }
+
+    [TestMethod]
+    public async Task CompleteLogin_ServiceFault_PropagatesAndRestoresControls()
+    {
+        using SessionHost host = new SessionHost();
+        host.FailLogin = true;
+        ClientSession current = new ClientSession();
+        SessionViewModel model = new SessionViewModel(host.Client, current);
+
+        await Assert.ThrowsExactlyAsync<FaultException<Proxy.ServiceFault>>(
+            () => model.CompleteLogin(LoginIdentifier, AcceptedCode));
+
+        Assert.IsNull(current.SessionToken);
+        Assert.IsFalse(model.IsSubmitting);
+    }
+
+    [TestMethod]
+    public async Task CompleteLogin_MalformedServerReply_PropagatesTechnicalFailure()
+    {
+        using SessionHost host = new SessionHost();
+        host.MalformedLogin = true;
+        ClientSession current = new ClientSession();
+        SessionViewModel model = new SessionViewModel(host.Client, current);
+
+        await Assert.ThrowsExactlyAsync<SerializationException>(
+            () => model.CompleteLogin(LoginIdentifier, AcceptedCode));
+
+        Assert.IsNull(current.SessionToken);
+        Assert.IsFalse(model.IsSubmitting);
+        Assert.ThrowsExactly<InvalidOperationException>(
+            () => host.Client.ReadAuthenticatedSession());
+    }
+
+    [TestMethod]
+    public async Task RequestLoginCode_MissingPassword_DoesNotCallServer()
+    {
+        using SessionHost host = new SessionHost();
+        SessionViewModel model = new SessionViewModel(host.Client, new ClientSession());
+
+        SessionStatus status = await model.RequestLoginCode(LoginIdentifier, string.Empty);
+
+        Assert.AreEqual(SessionStatus.MissingCredentials, status);
+        Assert.AreEqual(0, host.CodeRequests);
+        Assert.IsFalse(model.IsSubmitting);
+    }
+
+    [TestMethod]
+    public async Task OpenGuestSession_ConfirmedReply_AppliesGuestIdentity()
+    {
+        using SessionHost host = new SessionHost();
+        ClientSession current = new ClientSession();
+        SessionViewModel model = new SessionViewModel(host.Client, current);
+
+        SessionStatus status = await model.OpenGuestSession("Visitor");
+
+        Assert.AreEqual(SessionStatus.Success, status);
+        Assert.AreEqual("Guest-Visitor", current.GuestName);
+        Assert.IsTrue(current.IsGuest);
+        Assert.IsNull(current.AccountId);
+        Assert.IsFalse(model.IsSubmitting);
+    }
+
+    [TestMethod]
+    public async Task CloseCurrentSession_ConfirmedReply_ClearsIdentityAndSnapshot()
+    {
+        using SessionHost host = new SessionHost();
+        ClientSession current = new ClientSession();
+        SessionViewModel model = new SessionViewModel(host.Client, current);
+        await model.CompleteLogin(LoginIdentifier, AcceptedCode);
+
+        SessionStatus status = await model.CloseCurrentSession();
+
+        Assert.AreEqual(SessionStatus.Success, status);
+        Assert.IsNull(current.SessionToken);
+        Assert.IsNull(current.AccountId);
+        Assert.ThrowsExactly<InvalidOperationException>(
+            () => host.Client.ReadAuthenticatedSession());
+    }
+
+    [TestMethod]
+    public async Task CloseCurrentSession_UnavailableServer_KeepsConfirmedIdentity()
+    {
+        using SessionHost host = new SessionHost();
+        ClientSession current = new ClientSession();
+        SessionViewModel model = new SessionViewModel(host.Client, current);
+        await model.CompleteLogin(LoginIdentifier, AcceptedCode);
+        host.Unavailable = true;
+
+        SessionStatus status = await model.CloseCurrentSession();
+
+        Assert.AreEqual(SessionStatus.ServiceUnavailable, status);
+        Assert.AreEqual(ConfirmedToken, current.SessionToken);
+        Assert.AreEqual(ConfirmedToken, host.Client.ReadAuthenticatedSession().SessionToken);
+        Assert.IsFalse(model.IsSubmitting);
+    }
+
+    [TestMethod]
+    public async Task CloseCurrentSession_AnotherSessionOpened_DoesNotClearNewIdentity()
+    {
+        const string NewToken = "newer-session";
+        using SessionHost host = new SessionHost();
+        ClientSession current = new ClientSession();
+        SessionViewModel model = new SessionViewModel(host.Client, current);
+        await model.CompleteLogin(LoginIdentifier, AcceptedCode);
+        host.BeforeCloseReply = OpenNewSession;
+
+        SessionStatus status = await model.CloseCurrentSession();
+
+        Assert.AreEqual(SessionStatus.InvalidSession, status);
+        Assert.AreEqual(NewToken, current.SessionToken);
+        Assert.IsTrue(current.IsGuest);
+
+        void OpenNewSession()
+        {
+            current.StartGuest(new GuestAccountSession(NewToken, "Guest-New",
+                DateTime.UtcNow.AddHours(1)));
+        }
+    }
+
+    [TestMethod]
+    public async Task CompleteLogin_FailedSecondAttempt_DoesNotExposePreviousSnapshot()
+    {
+        using SessionHost host = new SessionHost();
+        await host.Client.CompleteLogin(LoginIdentifier, AcceptedCode);
+
+        SessionStatus status = await host.Client.CompleteLogin(LoginIdentifier, RejectedCode);
+
+        Assert.AreEqual(SessionStatus.InvalidVerificationCode, status);
+        Assert.ThrowsExactly<InvalidOperationException>(
+            () => host.Client.ReadAuthenticatedSession());
+    }
+
+    [ServiceContract(Name = "ISessionService", Namespace = "urn:reversi:services:v1")]
+    public interface ISessionTestService
+    {
+        [OperationContract]
+        public DateTime RequestLoginCode(string loginIdentifier, string password);
+        [OperationContract]
+        [FaultContract(typeof(Proxy.SessionFault), Namespace = "urn:reversi:contracts:v1")]
+        [FaultContract(typeof(Proxy.ServiceFault), Namespace = "urn:reversi:diagnostics:v1")]
+        public Proxy.AuthenticatedSession CompleteLogin(string loginIdentifier,
+            string verificationCode);
+        [OperationContract]
+        public Proxy.GuestSession OpenGuestSession(string displayName);
+        [OperationContract]
+        public void CloseSession(string sessionToken);
+    }
+
+    [ServiceBehavior(InstanceContextMode = InstanceContextMode.Single,
+        ConcurrencyMode = ConcurrencyMode.Multiple, UseSynchronizationContext = false)]
+    private sealed class SessionHost : ISessionTestService, IDisposable
+    {
+        private readonly ServiceHost _host;
+        private readonly EndpointAddress _endpoint;
+        internal SessionClient Client { get; }
+        internal int LoginCalls { get; private set; }
+        internal int CodeRequests { get; private set; }
+        internal Action? BeforeLoginReply { get; set; }
+        internal Action? BeforeCloseReply { get; set; }
+        internal bool FailLogin { get; set; }
+        internal bool MalformedLogin { get; set; }
+        internal bool Unavailable { get; set; }
+
+        internal SessionHost()
+        {
+            string address = "net.pipe://localhost/SessionMigration_"
+                + Guid.NewGuid().ToString("N");
+            _endpoint = new EndpointAddress(address);
+            _host = new ServiceHost(this);
+            _host.AddServiceEndpoint(typeof(ISessionTestService),
+                InMemoryClientWcfHost.CreateBinding(), address);
+            _host.Open();
+            Client = new SessionClient(NullLogger<SessionClient>.Instance, CreateClient);
+        }
+
+        private Proxy.SessionServiceClient CreateClient()
+        {
+            EndpointAddress endpoint = Unavailable
+                ? new EndpointAddress(_endpoint.Uri.AbsoluteUri + "/unavailable") : _endpoint;
+            return new Proxy.SessionServiceClient(InMemoryClientWcfHost.CreateBinding(), endpoint);
+        }
+
+        public DateTime RequestLoginCode(string loginIdentifier, string password)
+        {
+            CodeRequests++;
+            return DateTime.UtcNow.AddMinutes(5);
+        }
+
+        public Proxy.AuthenticatedSession CompleteLogin(string loginIdentifier,
+            string verificationCode)
+        {
+            LoginCalls++;
+            if (FailLogin)
+            {
+                throw new FaultException<Proxy.ServiceFault>(new Proxy.ServiceFault());
+            }
+            if (verificationCode != AcceptedCode)
+            {
+                throw new FaultException<Proxy.SessionFault>(new Proxy.SessionFault
+                {
+                    Reason = Proxy.SessionFailure.InvalidVerificationCode
+                });
+            }
+            BeforeLoginReply?.Invoke();
+            return new Proxy.AuthenticatedSession
+            {
+                SessionToken = MalformedLogin ? string.Empty : ConfirmedToken,
+                Account = new Proxy.AccountReference { AccountId = 7, Username = LoginIdentifier },
+                EmailAddress = "player@example.test",
+                PreferredLocaleCode = "es-MX",
+                ExpiresAtUtc = DateTime.UtcNow.AddHours(1)
+            };
+        }
+
+        public Proxy.GuestSession OpenGuestSession(string displayName)
+        {
+            return new Proxy.GuestSession
+            {
+                SessionToken = "guest-token",
+                DisplayName = "Guest-" + displayName,
+                ExpiresAtUtc = DateTime.UtcNow.AddHours(1)
+            };
+        }
+
+        public void CloseSession(string sessionToken)
+        {
+            BeforeCloseReply?.Invoke();
+        }
+
+        public void Dispose()
+        {
+            Client.DiscardSession();
+            _host.Abort();
+        }
+    }
+}

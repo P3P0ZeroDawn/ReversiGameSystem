@@ -8,8 +8,8 @@ using System.Windows.Threading;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Localization;
 using ReversiGameSystem.Services;
-using ReversiGameSystem.Views;
 using ReversiGameSystem.Validation;
+using ReversiGameSystem.Views;
 
 namespace ReversiGameSystem.Client.Tests;
 
@@ -114,6 +114,51 @@ public sealed class CodeEntryDialogTests
         {
             dialog.Close();
             request.SetResult(true);
+        }
+    }
+
+    [STATestMethod]
+    public void ShowDuringRequest_AlreadyAcceptedRequest_AllowsConfirmationImmediately()
+    {
+        TextInputDialogWindow dialog = CreateDialog();
+        bool enabledOnLoad = false;
+        dialog.Loaded += OnLoaded;
+
+        bool? confirmed = dialog.ShowDuringRequest(Task.FromResult(true), true)
+            .GetAwaiter().GetResult();
+
+        Assert.AreEqual(true, confirmed);
+        Assert.IsTrue(enabledOnLoad);
+        Assert.AreEqual("123456", dialog.EnteredText);
+
+        void OnLoaded(object sender, RoutedEventArgs args)
+        {
+            TextBox input = (TextBox)dialog.FindName("inputTextBox");
+            Button confirm = (Button)dialog.FindName("confirmButton");
+            input.Text = "123456";
+            enabledOnLoad = confirm.IsEnabled;
+            confirm.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        }
+    }
+
+    [STATestMethod]
+    public void ShowDuringRequest_AlreadyRejectedRequest_DoesNotOpenDialog()
+    {
+        TextInputDialogWindow dialog = CreateDialog();
+        bool loaded = false;
+        dialog.Loaded += OnLoaded;
+
+        bool? confirmed = dialog.ShowDuringRequest(Task.FromResult(false), true)
+            .GetAwaiter().GetResult();
+
+        Assert.AreEqual(false, confirmed);
+        Assert.IsFalse(loaded);
+        Assert.IsFalse(dialog.IsVisible);
+
+        void OnLoaded(object sender, RoutedEventArgs args)
+        {
+            loaded = true;
+            dialog.Close();
         }
     }
 

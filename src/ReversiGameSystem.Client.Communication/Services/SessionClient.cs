@@ -9,8 +9,12 @@ namespace ReversiGameSystem.Services;
 
 internal sealed class SessionClient : ISessionClient
 {
+    private readonly object _sessionDataLock = new object();
     private readonly ILogger<SessionClient> _logger;
     private readonly Func<Proxy.SessionServiceClient> _createClient;
+    private AuthenticatedAccountSession? _authenticatedSession;
+    private GuestAccountSession? _guestSession;
+    private int _openingVersion;
 
     internal SessionClient(ILogger<SessionClient> logger)
         : this(logger, ServerConnectionFactory.CreateSessionClient)
@@ -25,75 +29,124 @@ internal sealed class SessionClient : ISessionClient
         _createClient = createClient ?? throw new ArgumentNullException(nameof(createClient));
     }
 
-    public async Task<SessionStatus> RequestLoginCode(
-        string loginIdentifier,
-        string password)
+    public Task<SessionStatus> RequestLoginCode(string loginIdentifier, string password)
     {
-        try
+        return SendSessionOperation(client =>
+            client.RequestLoginCodeAsync(loginIdentifier, password));
+    }
+
+    public async Task<SessionStatus> CompleteLogin(string loginIdentifier, string verificationCode)
+    {
+        int openingVersion = ResetConfirmedSession();
+        async Task ConfirmAuthenticatedSession(Proxy.SessionServiceClient client)
         {
-            await SendSessionOperation(client =>
-                client.RequestLoginCodeAsync(loginIdentifier, password));
-            return SessionStatus.Success;
+            Proxy.AuthenticatedSession remote = await client.CompleteLoginAsync(
+                loginIdentifier, verificationCode).ConfigureAwait(false);
+            AuthenticatedAccountSession confirmed = CreateAuthenticatedSession(remote);
+            lock (_sessionDataLock)
+            {
+                if (_openingVersion == openingVersion)
+                {
+                    _authenticatedSession = confirmed;
+                }
+            }
         }
-        catch (FaultException<Proxy.SessionFault> fault)
-            when (Enum.IsDefined(typeof(Proxy.SessionFailure), fault.Detail.Reason))
+        SessionStatus status = await SendSessionOperation(ConfirmAuthenticatedSession)
+            .ConfigureAwait(false);
+        lock (_sessionDataLock)
         {
-            return MapSessionStatus(fault.Detail.Reason);
-        }
-        catch (Exception exception) when (RemoteCall.IsConnectionFailure(exception))
-        {
-            return SessionStatus.ServiceUnavailable;
+            return _openingVersion == openingVersion ? status : SessionStatus.InvalidSession;
         }
     }
 
-    public async Task<SessionResult<AuthenticatedAccountSession>> CompleteLogin(
-        string loginIdentifier,
-        string verificationCode)
+    public async Task<SessionStatus> OpenGuestSession(string displayName)
     {
-        try
+        int openingVersion = ResetConfirmedSession();
+        async Task ConfirmGuestSession(Proxy.SessionServiceClient client)
         {
-            Proxy.AuthenticatedSession remoteSession = await SendSessionOperation(
-                client => client.CompleteLoginAsync(loginIdentifier, verificationCode));
-            return new SessionResult<AuthenticatedAccountSession>(
-                CreateAuthenticatedSession(remoteSession));
+            Proxy.GuestSession remote = await client.OpenGuestSessionAsync(displayName)
+                .ConfigureAwait(false);
+            GuestAccountSession confirmed = CreateGuestSession(remote);
+            lock (_sessionDataLock)
+            {
+                if (_openingVersion == openingVersion)
+                {
+                    _guestSession = confirmed;
+                }
+            }
         }
-        catch (FaultException<Proxy.SessionFault> fault)
-            when (Enum.IsDefined(typeof(Proxy.SessionFailure), fault.Detail.Reason))
+        SessionStatus status = await SendSessionOperation(ConfirmGuestSession)
+            .ConfigureAwait(false);
+        lock (_sessionDataLock)
         {
-            return new SessionResult<AuthenticatedAccountSession>(
-                MapSessionStatus(fault.Detail.Reason));
-        }
-        catch (Exception exception) when (RemoteCall.IsConnectionFailure(exception))
-        {
-            return new SessionResult<AuthenticatedAccountSession>(
-                SessionStatus.ServiceUnavailable);
-        }
-    }
-
-    public async Task<SessionResult<GuestAccountSession>> OpenGuestSession(string displayName)
-    {
-        try
-        {
-            Proxy.GuestSession remoteSession = await SendSessionOperation(
-                client => client.OpenGuestSessionAsync(displayName));
-            return new SessionResult<GuestAccountSession>(CreateGuestSession(remoteSession));
-        }
-        catch (FaultException<Proxy.SessionFault> fault)
-            when (Enum.IsDefined(typeof(Proxy.SessionFailure), fault.Detail.Reason))
-        {
-            return new SessionResult<GuestAccountSession>(MapSessionStatus(fault.Detail.Reason));
-        }
-        catch (Exception exception) when (RemoteCall.IsConnectionFailure(exception))
-        {
-            return new SessionResult<GuestAccountSession>(SessionStatus.ServiceUnavailable);
+            return _openingVersion == openingVersion ? status : SessionStatus.InvalidSession;
         }
     }
 
     public async Task<SessionStatus> CloseSession(string sessionToken)
     {
+        SessionStatus status = await SendSessionOperation(
+            client => client.CloseSessionAsync(sessionToken)).ConfigureAwait(false);
+        if (status is SessionStatus.Success or SessionStatus.InvalidSession
+            or SessionStatus.MissingSessionToken)
+        {
+            lock (_sessionDataLock)
+            {
+                if (_authenticatedSession?.SessionToken == sessionToken)
+                {
+                    _authenticatedSession = null;
+                }
+                if (_guestSession?.SessionToken == sessionToken)
+                {
+                    _guestSession = null;
+                }
+            }
+        }
+        return status;
+    }
+
+    public AuthenticatedAccountSession ReadAuthenticatedSession()
+    {
+        lock (_sessionDataLock)
+        {
+            return _authenticatedSession ?? throw new InvalidOperationException(
+                "No authenticated session has been confirmed.");
+        }
+    }
+
+    public GuestAccountSession ReadGuestSession()
+    {
+        lock (_sessionDataLock)
+        {
+            return _guestSession ?? throw new InvalidOperationException(
+                "No guest session has been confirmed.");
+        }
+    }
+
+    public void DiscardSession()
+    {
+        ResetConfirmedSession();
+    }
+
+    private int ResetConfirmedSession()
+    {
+        lock (_sessionDataLock)
+        {
+            _authenticatedSession = null;
+            _guestSession = null;
+            _openingVersion++;
+            return _openingVersion;
+        }
+    }
+
+    private async Task<SessionStatus> SendSessionOperation(
+        Func<Proxy.SessionServiceClient, Task> operation)
+    {
+        Proxy.SessionServiceClient client = _createClient();
         try
         {
-            await SendSessionOperation(client => client.CloseSessionAsync(sessionToken));
+            await RemoteCall.SendServiceCall(client, () => operation(client), _logger)
+                .ConfigureAwait(false);
             return SessionStatus.Success;
         }
         catch (FaultException<Proxy.SessionFault> fault)
@@ -105,19 +158,6 @@ internal sealed class SessionClient : ISessionClient
         {
             return SessionStatus.ServiceUnavailable;
         }
-    }
-
-    private Task<TResult> SendSessionOperation<TResult>(
-        Func<Proxy.SessionServiceClient, Task<TResult>> operation)
-    {
-        Proxy.SessionServiceClient client = _createClient();
-        return RemoteCall.SendServiceCall(client, () => operation(client), _logger);
-    }
-
-    private Task SendSessionOperation(Func<Proxy.SessionServiceClient, Task> operation)
-    {
-        Proxy.SessionServiceClient client = _createClient();
-        return RemoteCall.SendServiceCall(client, () => operation(client), _logger);
     }
 
     private static AuthenticatedAccountSession CreateAuthenticatedSession(

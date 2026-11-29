@@ -6,11 +6,17 @@ internal interface ISessionClient
 {
     Task<SessionStatus> RequestLoginCode(string loginIdentifier, string password);
 
-    Task<SessionResult<AuthenticatedAccountSession>> CompleteLogin(
+    Task<SessionStatus> CompleteLogin(
         string loginIdentifier,
         string verificationCode);
 
-    Task<SessionResult<GuestAccountSession>> OpenGuestSession(string displayName);
+    Task<SessionStatus> OpenGuestSession(string displayName);
 
     Task<SessionStatus> CloseSession(string sessionToken);
+
+    AuthenticatedAccountSession ReadAuthenticatedSession();
+
+    GuestAccountSession ReadGuestSession();
+
+    void DiscardSession();
 }

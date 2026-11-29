@@ -1,7 +1,6 @@
 using System;
 using System.IO;
 using System.Linq;
-using System.ServiceModel;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
@@ -10,12 +9,12 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Localization;
 using ReversiGameSystem.Matches;
 using ReversiGameSystem.Services;
 using ReversiGameSystem.Views;
 using Proxy = ReversiGameSystem.ServerProxy;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace ReversiGameSystem.Client.Tests;
 
@@ -229,15 +228,17 @@ public sealed class MatchScreenTests
         string login,
         string verificationCode)
     {
-        SessionResult<AuthenticatedAccountSession> result = sessions.CompleteLogin(
+        SessionStatus status = sessions.CompleteLogin(
             login,
             verificationCode).GetAwaiter().GetResult();
-        Assert.AreEqual(SessionStatus.Success, result.Status);
-        return TestAssert.IsNotNull(result.Value);
+        Assert.AreEqual(SessionStatus.Success, status);
+        return sessions.ReadAuthenticatedSession();
     }
 
-    private static T Control<T>(FrameworkElement owner, string name) where T : FrameworkElement =>
-        (T)(owner.FindName(name) ?? throw new InvalidOperationException("Missing screen control: " + name));
+    private static T Control<T>(FrameworkElement owner, string name) where T : FrameworkElement
+    {
+        return (T)(owner.FindName(name) ?? throw new InvalidOperationException("Missing screen control: " + name));
+    }
 
     private static void AwaitUi(Task request)
     {

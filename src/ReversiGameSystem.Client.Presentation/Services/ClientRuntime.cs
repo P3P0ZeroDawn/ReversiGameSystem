@@ -173,6 +173,10 @@ internal static class ClientRuntime
 
     private static void OnSessionChanged()
     {
+        if (CurrentSession.SessionToken == null && Session.IsValueCreated)
+        {
+            Session.Value.DiscardSession();
+        }
         if (Friendship.IsValueCreated)
         {
             Friendship.Value.Close();

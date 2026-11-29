@@ -2,9 +2,9 @@ using System;
 using System.ServiceModel;
 using System.Threading;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Services;
 using Proxy = ReversiGameSystem.ServerProxy;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace ReversiGameSystem.Client.Tests;
 
@@ -134,11 +134,11 @@ public sealed class FriendshipEndToEndTests
         string login,
         string verificationCode)
     {
-        SessionResult<AuthenticatedAccountSession> result = sessions.CompleteLogin(
+        SessionStatus status = sessions.CompleteLogin(
             login,
             verificationCode).GetAwaiter().GetResult();
-        Assert.AreEqual(SessionStatus.Success, result.Status);
-        return TestAssert.IsNotNull(result.Value);
+        Assert.AreEqual(SessionStatus.Success, status);
+        return sessions.ReadAuthenticatedSession();
     }
 
     private static NetTcpBinding CreateBinding()

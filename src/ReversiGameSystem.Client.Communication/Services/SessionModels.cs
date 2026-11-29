@@ -14,31 +14,8 @@ internal enum SessionStatus
     GuestNameUnavailable,
     MissingSessionToken,
     InvalidSession,
-    ServiceUnavailable
-}
-
-internal sealed class SessionResult<T>
-{
-    internal SessionResult(T value)
-    {
-        Value = value ?? throw new ArgumentNullException(nameof(value));
-        Status = SessionStatus.Success;
-    }
-
-    internal SessionResult(SessionStatus status)
-    {
-        if (status == SessionStatus.Success)
-        {
-            throw new ArgumentOutOfRangeException(nameof(status));
-        }
-
-        Status = status;
-        Value = default;
-    }
-
-    internal SessionStatus Status { get; }
-
-    internal T? Value { get; }
+    ServiceUnavailable,
+    SubmissionInProgress
 }
 
 internal sealed class AuthenticatedAccountSession

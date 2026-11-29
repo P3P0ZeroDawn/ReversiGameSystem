@@ -1,7 +1,7 @@
 using System;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Localization;
 using ReversiGameSystem.Services;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace ReversiGameSystem.Client.Tests;
 
@@ -9,33 +9,49 @@ namespace ReversiGameSystem.Client.Tests;
 public sealed class SessionModelsTests
 {
     [TestMethod]
-    public void SuccessfulResult_PreservesSession()
+    public void StartAuthenticated_ConfirmedSession_PreservesAccountIdentity()
     {
-        AuthenticatedAccountSession session = CreateSession();
+        AuthenticatedAccountSession confirmed = CreateSession();
+        ClientSession session = new ClientSession();
 
-        SessionResult<AuthenticatedAccountSession> result =
-            new SessionResult<AuthenticatedAccountSession>(session);
+        session.StartAuthenticated(confirmed);
 
-        Assert.AreEqual(SessionStatus.Success, result.Status);
-        Assert.AreEqual(session, result.Value);
+        Assert.AreEqual(confirmed.SessionToken, session.SessionToken);
+        Assert.AreEqual(confirmed.AccountId, session.AccountId);
+        Assert.AreEqual(confirmed.Username, session.Username);
+        Assert.AreEqual(confirmed.EmailAddress, session.Email);
+        Assert.IsFalse(session.IsGuest);
     }
 
     [TestMethod]
-    public void FailureResult_DoesNotContainSession()
+    public void Clear_AuthenticatedSession_DiscardsIdentity()
     {
-        SessionResult<AuthenticatedAccountSession> result =
-            new SessionResult<AuthenticatedAccountSession>(
-                SessionStatus.InvalidCredentials);
+        ClientSession session = new ClientSession();
+        session.StartAuthenticated(CreateSession());
 
-        Assert.AreEqual(SessionStatus.InvalidCredentials, result.Status);
-        Assert.AreEqual<AuthenticatedAccountSession?>(null, result.Value);
+        session.Clear();
+
+        Assert.IsNull(session.SessionToken);
+        Assert.IsNull(session.AccountId);
+        Assert.IsNull(session.Username);
+        Assert.IsNull(session.Email);
     }
 
     [TestMethod]
-    public void SuccessStatusWithoutValue_IsRejected()
+    public void StartGuest_PreviousAccount_DoesNotRetainAccountIdentity()
     {
-        Assert.Throws<ArgumentOutOfRangeException>(() =>
-            new SessionResult<AuthenticatedAccountSession>(SessionStatus.Success));
+        ClientSession session = new ClientSession();
+        session.StartAuthenticated(CreateSession());
+        GuestAccountSession guest = new GuestAccountSession("guest-token", "Guest-Player",
+            DateTime.UtcNow.AddMinutes(10));
+
+        session.StartGuest(guest);
+
+        Assert.AreEqual(guest.SessionToken, session.SessionToken);
+        Assert.AreEqual(guest.DisplayName, session.GuestName);
+        Assert.IsTrue(session.IsGuest);
+        Assert.IsNull(session.AccountId);
+        Assert.IsNull(session.Email);
     }
 
     [TestMethod]

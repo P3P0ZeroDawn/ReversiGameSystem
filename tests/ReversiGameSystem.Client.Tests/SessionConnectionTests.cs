@@ -1,13 +1,11 @@
 using System;
-using System.ServiceModel;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Services;
 using Proxy = ReversiGameSystem.ServerProxy;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace ReversiGameSystem.Client.Tests;
 
-/// <summary>Checks the actual client adapter and generated proxy against a running host.</summary>
 [TestClass]
 [TestCategory("Integration")]
 public sealed class SessionConnectionTests
@@ -22,10 +20,10 @@ public sealed class SessionConnectionTests
                 InMemoryClientWcfHost.CreateBinding(),
                 host.SessionEndpoint));
         string name = "Test_" + Guid.NewGuid().ToString("N").Substring(0, 12);
-        SessionResult<GuestAccountSession> firstResult =
+        SessionStatus firstStatus =
             client.OpenGuestSession(name).GetAwaiter().GetResult();
-        Assert.AreEqual(SessionStatus.Success, firstResult.Status);
-        GuestAccountSession first = TestAssert.IsNotNull(firstResult.Value);
+        Assert.AreEqual(SessionStatus.Success, firstStatus);
+        GuestAccountSession first = client.ReadGuestSession();
         try
         {
             Assert.AreEqual("Guest-" + name, first.DisplayName);
@@ -33,10 +31,10 @@ public sealed class SessionConnectionTests
             AssertNameReserved(client, name);
             client.CloseSession(first.SessionToken).GetAwaiter().GetResult();
             client.CloseSession(first.SessionToken).GetAwaiter().GetResult();
-            SessionResult<GuestAccountSession> secondResult =
+            SessionStatus secondStatus =
                 client.OpenGuestSession(name).GetAwaiter().GetResult();
-            Assert.AreEqual(SessionStatus.Success, secondResult.Status);
-            GuestAccountSession second = TestAssert.IsNotNull(secondResult.Value);
+            Assert.AreEqual(SessionStatus.Success, secondStatus);
+            GuestAccountSession second = client.ReadGuestSession();
             try
             {
                 Assert.AreEqual("Guest-" + name, second.DisplayName);
@@ -55,8 +53,8 @@ public sealed class SessionConnectionTests
 
     private static void AssertNameReserved(SessionClient client, string name)
     {
-        SessionResult<GuestAccountSession> result =
+        SessionStatus status =
             client.OpenGuestSession(name).GetAwaiter().GetResult();
-        Assert.AreEqual(SessionStatus.GuestNameUnavailable, result.Status);
+        Assert.AreEqual(SessionStatus.GuestNameUnavailable, status);
     }
 }

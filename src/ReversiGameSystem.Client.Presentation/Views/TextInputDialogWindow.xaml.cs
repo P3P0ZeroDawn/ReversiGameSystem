@@ -44,6 +44,12 @@ internal partial class TextInputDialogWindow : Window
     internal async Task<bool?> ShowDuringRequest<TStatus>(
         Task<TStatus> request, TStatus acceptedStatus)
     {
+        if (request.Status == TaskStatus.RanToCompletion)
+        {
+            TStatus status = await request;
+            bool accepted = EqualityComparer<TStatus>.Default.Equals(status, acceptedStatus);
+            return accepted ? ShowDialog() : false;
+        }
         _requestPending = true;
         UpdateConfirmButtonState();
         string readyMessage = dialogMessageTextBlock.Text;

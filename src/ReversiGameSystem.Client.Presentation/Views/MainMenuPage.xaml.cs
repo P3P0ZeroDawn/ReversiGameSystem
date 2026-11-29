@@ -8,6 +8,7 @@ using System.Windows.Controls;
 using System.Windows.Data;
 using Microsoft.Extensions.Logging;
 using ReversiGameSystem.Features.Friendships;
+using ReversiGameSystem.Features.Authentication;
 using ReversiGameSystem.Features.Leaderboards;
 using ReversiGameSystem.Features.Matches;
 using ReversiGameSystem.Game;
@@ -22,6 +23,8 @@ public partial class MainMenuPage : Page
     private const int LeaderboardEntryLimit = 10;
 
     private readonly string? _guestName;
+    private readonly SessionViewModel _sessionViewModel = new SessionViewModel(
+        ClientRuntime.SessionService, ClientRuntime.CurrentSession);
     private readonly DialogService _dialogService =
         new DialogService(LocalizationManager.Instance);
     private readonly InstructionsService _instructionsService =
@@ -52,6 +55,7 @@ public partial class MainMenuPage : Page
 
     private async void OnLoaded(object sender, RoutedEventArgs e)
     {
+        _sessionViewModel.StartSessionOperations();
         _leaderboardViewModel.EnableLeaderboardLoading();
         if (_guestName == null)
         {
@@ -141,6 +145,7 @@ public partial class MainMenuPage : Page
 
     private void OnUnloaded(object sender, RoutedEventArgs e)
     {
+        _sessionViewModel.StopSessionOperations();
         _leaderboardViewModel.StopLoadingLeaderboard();
         _friendsViewModel.IsActive = false;
         if (_friendsSubscribed)
@@ -417,11 +422,10 @@ public partial class MainMenuPage : Page
         IsEnabled = false;
         try
         {
-            string? sessionToken = ClientRuntime.CurrentSession.SessionToken;
-            SessionStatus status = SessionStatus.Success;
-            if (sessionToken != null && !string.IsNullOrWhiteSpace(sessionToken))
+            SessionStatus status = await _sessionViewModel.CloseCurrentSession();
+            if (!IsLoaded)
             {
-                status = await ClientRuntime.SessionService.CloseSession(sessionToken);
+                return;
             }
             if (status == SessionStatus.ServiceUnavailable)
             {
@@ -429,8 +433,14 @@ public partial class MainMenuPage : Page
                     "Session_CloseFailedTitle", "Session_CloseFailedMessage");
                 return;
             }
-            ClientRuntime.CurrentSession.Clear();
-            NavigationService?.Navigate(new LoginScreenPage());
+            if (ClientRuntime.CurrentSession.SessionToken == null)
+            {
+                NavigationService?.Navigate(new LoginScreenPage());
+            }
+        }
+        catch (FaultException<ServerProxy.ServiceFault> exception)
+        {
+            ReportMenuOperationFailure(exception, nameof(OnLogoutClick));
         }
         finally
         {

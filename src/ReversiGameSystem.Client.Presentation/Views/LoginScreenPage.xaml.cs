@@ -7,7 +7,7 @@ using System.Windows;
 using System.Windows.Controls;
 using ReversiGameSystem.Features.Preferences;
 using ReversiGameSystem.Localization;
-using ReversiGameSystem.Presentation.Authentication;
+using ReversiGameSystem.Features.Authentication;
 using ReversiGameSystem.Services;
 using ReversiGameSystem.Validation;
 
@@ -15,27 +15,38 @@ namespace ReversiGameSystem.Views;
 
 public partial class LoginScreenPage : Page
 {
-    private const string SavedLanguageUnavailableMessage
-        = "The saved language could not be applied.";
     private readonly DialogService _dialogService = new DialogService(LocalizationManager.Instance);
-    private readonly LoginViewModel _viewModel;
+    private readonly SessionViewModel _viewModel;
     private readonly AccountViewModel _accountViewModel = new AccountViewModel(
         ClientRuntime.AccountService, ClientRuntime.CurrentSession);
 
-    public LoginScreenPage() : this(new LoginViewModel(ClientRuntime.SessionService))
+    public LoginScreenPage() : this(new SessionViewModel(
+        ClientRuntime.SessionService, ClientRuntime.CurrentSession))
     {
-        Loaded += (_, _) => ClientRuntime.WarmUpSessionChannel();
     }
 
-    internal LoginScreenPage(LoginViewModel viewModel)
+    internal LoginScreenPage(SessionViewModel viewModel)
     {
         _viewModel = viewModel ?? throw new ArgumentNullException(nameof(viewModel));
         InitializeComponent();
+        Loaded += OnSessionPageLoaded;
+        Unloaded += OnSessionPageUnloaded;
     }
 
     internal LoginScreenPage(string initialLogin) : this()
     {
         loginTextBox.Text = initialLogin;
+    }
+
+    private void OnSessionPageLoaded(object sender, RoutedEventArgs args)
+    {
+        _viewModel.StartSessionOperations();
+        ClientRuntime.WarmUpSessionChannel();
+    }
+
+    private void OnSessionPageUnloaded(object sender, RoutedEventArgs args)
+    {
+        _viewModel.StopSessionOperations();
     }
 
     private void OnCreateAccountClick(object sender, RoutedEventArgs e)
@@ -80,82 +91,70 @@ public partial class LoginScreenPage : Page
             RequireText = true,
             ExactDigitCount = VerificationCodePolicy.Length
         };
-        bool firstAttempt = true;
         while (IsLoaded)
         {
             TextInputDialogWindow dialog = new TextInputDialogWindow(
                 options, LocalizationManager.Instance) { Owner = Window.GetWindow(this) };
-            bool? confirmed;
-            if (firstAttempt)
+            bool? confirmed = await dialog.ShowDuringRequest(request, SessionStatus.Success);
+            SessionStatus requested = await request;
+            if (!IsLoaded)
             {
-                firstAttempt = false;
-                confirmed = await dialog.ShowDuringRequest(request, SessionStatus.Success);
-                SessionStatus requested = await request;
-                if (!IsLoaded)
-                {
-                    return;
-                }
-                if (requested == SessionStatus.MissingCredentials)
-                {
-                    _dialogService.ShowWarning(this, "LoginScreen_MissingCredentialsTitle",
-                        "LoginScreen_MissingCredentialsMessage");
-                    return;
-                }
-                if (requested != SessionStatus.Success)
-                {
-                    ShowSessionRejection(requested);
-                    return;
-                }
-                passwordBox.Clear();
+                return;
             }
-            else
+            if (requested == SessionStatus.MissingCredentials)
             {
-                confirmed = dialog.ShowDialog();
+                _dialogService.ShowWarning(this, "LoginScreen_MissingCredentialsTitle",
+                    "LoginScreen_MissingCredentialsMessage");
+                return;
             }
+            if (requested != SessionStatus.Success)
+            {
+                ShowSessionRejection(requested);
+                return;
+            }
+            passwordBox.Clear();
             if (confirmed != true)
             {
                 return;
             }
             string code = dialog.EnteredText;
-            SessionResult<AuthenticatedAccountSession> result =
-                await _viewModel.CompleteLogin(login, code);
-            if (result.Status == SessionStatus.Success)
+            SessionStatus status = await _viewModel.CompleteLogin(login, code);
+            if (!IsLoaded)
             {
-                AuthenticatedAccountSession session = result.Value
-                    ?? throw new InvalidOperationException(
-                        "A successful session result must contain its value.");
-                LanguageChangeResult languageStatus = LocalizationManager.Instance.TrySetCulture(
-                    session.PreferredLocaleCode);
-                if (languageStatus != LanguageChangeResult.Success)
-                {
-                    throw new InvalidOperationException(SavedLanguageUnavailableMessage);
-                }
-                ClientRuntime.CurrentSession.StartAuthenticated(session);
-                SettingsViewModel preferences = new SettingsViewModel(
-                    ClientRuntime.PreferencesService, ClientRuntime.CurrentSession);
-                PreferencesStatus preferencesStatus = await preferences.LoadPreferences();
-                if (ClientRuntime.CurrentSession.SessionToken != session.SessionToken)
-                {
-                    return;
-                }
-                if (preferencesStatus != PreferencesStatus.Success)
-                {
-                    ShowLoginError("Settings_PersistenceErrorTitle",
-                        "Settings_PersistenceErrorMessage");
-                }
-                NavigationService?.Navigate(new MainMenuPage());
+                return;
+            }
+            if (status == SessionStatus.Success)
+            {
+                await OpenAuthenticatedMenu();
                 return;
             }
 
-            if (result.Status == SessionStatus.InvalidVerificationCode)
+            if (status == SessionStatus.InvalidVerificationCode)
             {
                 ShowLoginError("LoginScreen_InvalidCodeTitle", "LoginScreen_InvalidCodeMessage");
                 continue;
             }
 
-            ShowSessionRejection(result.Status);
+            ShowSessionRejection(status);
             return;
         }
+    }
+
+    private async Task OpenAuthenticatedMenu()
+    {
+        string? sessionToken = ClientRuntime.CurrentSession.SessionToken;
+        SettingsViewModel preferences = new SettingsViewModel(
+            ClientRuntime.PreferencesService, ClientRuntime.CurrentSession);
+        PreferencesStatus status = await preferences.LoadPreferences();
+        if (!IsLoaded || ClientRuntime.CurrentSession.SessionToken != sessionToken)
+        {
+            return;
+        }
+        if (status != PreferencesStatus.Success)
+        {
+            ShowLoginError("Settings_PersistenceErrorTitle", "Settings_PersistenceErrorMessage");
+        }
+        NavigationService?.Navigate(new MainMenuPage());
     }
 
     private void ShowLoginError(string titleKey, string messageKey)
@@ -176,22 +175,41 @@ public partial class LoginScreenPage : Page
         SetSessionActionsEnabled(false);
         try
         {
-            while (_dialogService.TryGetText(this, options, out string guestName))
+            while (IsLoaded)
             {
-                SessionResult<GuestAccountSession> result =
-                    await _viewModel.OpenGuestSession(guestName);
-                if (result.Status == SessionStatus.Success)
+                TextInputDialogWindow dialog = new TextInputDialogWindow(
+                    options, LocalizationManager.Instance) { Owner = Window.GetWindow(this) };
+                if (dialog.ShowDialog() != true)
                 {
-                    GuestAccountSession session = result.Value
-                        ?? throw new InvalidOperationException(
-                            "A successful guest session result must contain its value.");
-                    ClientRuntime.CurrentSession.StartGuest(session);
-                    NavigationService?.Navigate(new MainMenuPage(session.DisplayName));
                     return;
                 }
-
-                ShowSessionRejection(result.Status);
+                string guestName = dialog.EnteredText;
+                SessionStatus status = await _viewModel.OpenGuestSession(guestName);
+                if (!IsLoaded)
+                {
+                    return;
+                }
+                if (status == SessionStatus.Success)
+                {
+                    string confirmedGuestName = ClientRuntime.CurrentSession.GuestName
+                        ?? throw new InvalidOperationException("A guest session is required.");
+                    NavigationService?.Navigate(new MainMenuPage(confirmedGuestName));
+                    return;
+                }
+                ShowSessionRejection(status);
                 options.InitialText = guestName;
+            }
+        }
+        catch (FaultException<ServerProxy.ServiceFault> exception)
+        {
+            if (IsLoaded)
+            {
+                ClientRuntime.Errors.ReportOperationFailure(exception, nameof(LoginScreenPage));
+            }
+            else
+            {
+                ClientRuntime.Errors.RecordFailure(
+                    exception, nameof(LoginScreenPage), LogLevel.Error);
             }
         }
         finally
@@ -314,30 +332,20 @@ public partial class LoginScreenPage : Page
             MessageArguments = new object[] { emailAddress }
         };
         Task<AccountStatus> request = _accountViewModel.RequestPasswordResetCode(emailAddress);
-        bool firstAttempt = true;
         while (IsLoaded)
         {
             TextInputDialogWindow codeDialog = new TextInputDialogWindow(
                 options, LocalizationManager.Instance) { Owner = Window.GetWindow(this) };
-            bool? confirmed;
-            if (firstAttempt)
+            bool? confirmed = await codeDialog.ShowDuringRequest(request, AccountStatus.Success);
+            AccountStatus requested = await request;
+            if (!IsLoaded)
             {
-                firstAttempt = false;
-                confirmed = await codeDialog.ShowDuringRequest(request, AccountStatus.Success);
-                AccountStatus requested = await request;
-                if (!IsLoaded)
-                {
-                    return;
-                }
-                if (requested != AccountStatus.Success)
-                {
-                    _dialogService.ShowAccountFailure(this, requested);
-                    return;
-                }
+                return;
             }
-            else
+            if (requested != AccountStatus.Success)
             {
-                confirmed = codeDialog.ShowDialog();
+                _dialogService.ShowAccountFailure(this, requested);
+                return;
             }
             if (confirmed != true)
             {

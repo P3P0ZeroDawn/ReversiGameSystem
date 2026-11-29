@@ -28,9 +28,11 @@ El guardado del idioma y su recuperación al iniciar sesión están comprobados 
    e informar los fallos sin cerrar la aplicación, restaurar controles y conservar el
    estado confirmado. Mantener el cierre global para errores no recuperados.
 
-6. Al finalizar las migraciones y la revisión de pruebas, revisar y corregir SonarCloud.
-   Resolver los problemas del análisis y del quality gate, verificando que la cobertura
-   y las exclusiones de código generado representen correctamente el proyecto.
+6. Inmediatamente después de cerrar la migración de servicios, reparar los escaneos de
+   SonarCloud que fallan en el pipeline, antes de abordar los demás pendientes. Diagnosticar
+   el fallo y restablecer el análisis y la publicación de cobertura; después revisar el
+   quality gate y las exclusiones de código generado. La revisión general de las pruebas
+   sigue pendiente: los resultados actuales no sustituyen esa revisión.
 
 La verificación debe cubrir gameplay/MVVM, rival automático e inactividad, reconexión de 30 segundos,
 chat (muteo y límite de mensajes), idioma persistente, cierre de sesión, clasificación de excepciones
