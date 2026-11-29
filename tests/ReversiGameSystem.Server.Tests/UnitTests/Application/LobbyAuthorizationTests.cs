@@ -82,7 +82,7 @@ public sealed class LobbyAuthorizationTests
         int expectedAvailableCalls = 0;
 
         FaultException<MatchFault> failure = Assert.Throws<FaultException<MatchFault>>(
-            () => service.OpenLobbyChannel(context.Player.SessionToken));
+            () => service.OpenLobbyChannel(context.Player.SessionToken, 1L));
 
         Assert.AreEqual(expectedReason, failure.Detail.Reason);
         Assert.AreEqual(expectedAuthCalls, context.Store.AuthorizationCalls);
@@ -103,7 +103,7 @@ public sealed class LobbyAuthorizationTests
         int expectedAvailableCalls = 0;
 
         FaultException<SessionFault> failure = Assert.Throws<FaultException<SessionFault>>(
-            () => service.OpenLobbyChannel(string.Empty));
+            () => service.OpenLobbyChannel(string.Empty, 1L));
 
         Assert.AreEqual(expectedReason, failure.Detail.Reason);
         Assert.AreEqual(expectedAuthCalls, context.Store.AuthorizationCalls);
@@ -195,7 +195,13 @@ public sealed class LobbyAuthorizationTests
 
         public MatchResult<Match> LoadParticipantMatch(MatchPlayer player, long matchId)
         {
-            throw new NotSupportedException();
+            AuthorizationCalls++;
+            if (!Active)
+            {
+                return new MatchResult<Match>(MatchStatus.InactiveAccount);
+            }
+
+            return new MatchResult<Match>(MatchStatus.MatchNotFound);
         }
 
         public MatchResult<Match> ChangeTurnDuration(MatchPlayer player, long matchId, int seconds)

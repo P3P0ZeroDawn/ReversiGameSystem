@@ -17,6 +17,7 @@ internal static class ServiceFaultFactory
             nameof(ISessionService) => "SESSION_OPERATION_FAILURE",
             nameof(ILeaderboardService) => "LEADERBOARD_OPERATION_FAILURE",
             nameof(IMatchLobbyService) => "MATCH_LOBBY_OPERATION_FAILURE",
+            nameof(IMatchCatalogService) => "MATCH_CATALOG_OPERATION_FAILURE",
             nameof(IGameplayMatchService) => "GAMEPLAY_OPERATION_FAILURE",
             nameof(IMatchChatService) => "MATCH_CHAT_OPERATION_FAILURE",
             nameof(IFriendshipService) => "FRIENDSHIP_OPERATION_FAILURE",

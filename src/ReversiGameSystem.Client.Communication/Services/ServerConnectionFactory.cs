@@ -30,6 +30,7 @@ internal static class ServerConnectionFactory
             ["MatchLobbyEndpoint"] = (8095, "/ReversiGameSystem/MatchLobby"),
             ["GameplayMatchEndpoint"] = (8096, "/ReversiGameSystem/GameplayMatch"),
             ["MatchChatEndpoint"] = (8097, "/ReversiGameSystem/MatchChat"),
+            ["MatchCatalogEndpoint"] = (8099, "/ReversiGameSystem/MatchCatalog"),
             [PreferencesEndpoint] = (PreferencesPort, PreferencesPath)
         };
 
@@ -194,6 +195,20 @@ internal static class ServerConnectionFactory
             callbackContext,
             "MatchChatEndpoint",
             CreateEndpointAddress("MatchChatEndpoint"));
+    }
+
+    internal static Proxy.MatchCatalogServiceClient CreateMatchCatalogClient(
+        InstanceContext callbackContext)
+    {
+        if (callbackContext == null)
+        {
+            throw new ArgumentNullException(nameof(callbackContext));
+        }
+
+        return new Proxy.MatchCatalogServiceClient(
+            callbackContext,
+            "MatchCatalogEndpoint",
+            CreateEndpointAddress("MatchCatalogEndpoint"));
     }
 
 }

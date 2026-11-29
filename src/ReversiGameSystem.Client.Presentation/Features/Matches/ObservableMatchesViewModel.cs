@@ -9,20 +9,20 @@ namespace ReversiGameSystem.Features.Matches;
 
 internal sealed class ObservableMatchesViewModel : INotifyPropertyChanged
 {
-    private readonly GameplayClient? _gameplay;
+    private readonly MatchCatalogClient? _catalog;
     private readonly ClientSession _session;
     private readonly string? _sessionToken;
     private readonly CancellationTokenSource _lifetime = new CancellationTokenSource();
     private readonly CancellationToken _cancellationToken;
     private bool _closed;
 
-    internal ObservableMatchesViewModel(ClientSession session, GameplayClient? gameplay)
+    internal ObservableMatchesViewModel(ClientSession session, MatchCatalogClient? catalog)
     {
         _session = session;
         _cancellationToken = _lifetime.Token;
         _sessionToken = session.SessionToken;
-        _gameplay = gameplay;
-        CanObserve = !session.IsGuest && session.AccountId.HasValue && gameplay != null;
+        _catalog = catalog;
+        CanObserve = !session.IsGuest && session.AccountId.HasValue && catalog != null;
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -36,18 +36,18 @@ internal sealed class ObservableMatchesViewModel : INotifyPropertyChanged
         {
             return MatchStatus.Unauthorized;
         }
-        GameplayClient gameplay = _gameplay
+        MatchCatalogClient catalog = _catalog
             ?? throw new InvalidOperationException(
-                "An authenticated observer requires a gameplay client.");
+                "An authenticated observer requires a catalog client.");
         ObservableMatches = Array.Empty<MatchInformation>();
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ObservableMatches)));
-        MatchStatus status = await gameplay.LoadObservableMatches(_cancellationToken);
+        MatchStatus status = await catalog.LoadObservableMatches(_cancellationToken);
         if (!IsCurrentSession())
         {
             return MatchStatus.InvalidSession;
         }
         ObservableMatches = status == MatchStatus.Success
-            ? gameplay.ReadObservableMatches() : Array.Empty<MatchInformation>();
+            ? catalog.ReadObservableMatches() : Array.Empty<MatchInformation>();
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ObservableMatches)));
         return status;
     }

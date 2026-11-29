@@ -202,6 +202,21 @@ internal sealed class SystemTestHost : IDisposable
             matchApplicationService,
             lobbySubscriptions);
 
+        MatchCallbackSubscriptions<IMatchCatalogServiceCallback> catalogSubscriptions =
+            new MatchCallbackSubscriptions<IMatchCatalogServiceCallback>(
+                (token, _) => matchApplicationService.EvaluateLobbyAccess(token)
+                    == MatchStatus.Success,
+                NullLogger<MatchCallbackSubscriptions<IMatchCatalogServiceCallback>>.Instance);
+        _disposables.Add(catalogSubscriptions);
+        MatchCatalogService matchCatalogService = new MatchCatalogService(
+            matchApplicationService,
+            gameplayApplicationService,
+            catalogSubscriptions);
+        matchApplicationService.AvailableMatchesChanged +=
+            matchCatalogService.NotifyAvailableMatchesChanged;
+        gameplayApplicationService.ObservableMatchesChanged +=
+            matchCatalogService.NotifyObservableMatchesChanged;
+
         GameplayMatchPresence gameplayPresence = new GameplayMatchPresence(NullLogger<GameplayMatchPresence>.Instance);
         MatchCallbackSubscriptions<IGameplayMatchServiceCallback> gameplaySubscriptions =
             new MatchCallbackSubscriptions<IGameplayMatchServiceCallback>(
@@ -231,6 +246,7 @@ internal sealed class SystemTestHost : IDisposable
 
         matchApplicationService.MatchStarted += gameplayApplicationService.TrackStartedMatch;
         sessions.SessionRevoked += lobbySubscriptions.RemoveSession;
+        sessions.SessionRevoked += catalogSubscriptions.RemoveSession;
         sessions.SessionRevoked += gameplaySubscriptions.RemoveSession;
         sessions.SessionRevoked += chatSubscriptions.RemoveSession;
 
@@ -243,6 +259,7 @@ internal sealed class SystemTestHost : IDisposable
         OpenServiceHost<ILeaderboardService>(leaderboardService, "LeaderboardService");
         OpenServiceHost<IFriendshipService>(friendshipService, "FriendshipService");
         OpenServiceHost<IMatchLobbyService>(matchLobbyService, "MatchLobbyService");
+        OpenServiceHost<IMatchCatalogService>(matchCatalogService, "MatchCatalogService");
         OpenServiceHost<IGameplayMatchService>(gameplayMatchService, "GameplayMatchService");
         OpenServiceHost<IMatchChatService>(matchChatService, "MatchChatService");
     }

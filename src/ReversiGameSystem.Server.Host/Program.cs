@@ -217,6 +217,22 @@ internal static class Program
                                         loggerFactory.CreateLogger<
                                             MatchCallbackSubscriptions<
                                                 IMatchChatServiceCallback>>());
+                                using MatchCallbackSubscriptions<IMatchCatalogServiceCallback>
+                                    catalogSubscriptions =
+                                    new MatchCallbackSubscriptions<IMatchCatalogServiceCallback>(
+                                        (token, _) => matchApplicationService.EvaluateLobbyAccess(
+                                            token) == MatchStatus.Success,
+                                        loggerFactory.CreateLogger<
+                                            MatchCallbackSubscriptions<
+                                                IMatchCatalogServiceCallback>>());
+                                MatchCatalogService matchCatalogService = new MatchCatalogService(
+                                    matchApplicationService,
+                                    gameplayMatchApplicationService,
+                                    catalogSubscriptions);
+                                matchApplicationService.AvailableMatchesChanged +=
+                                    matchCatalogService.NotifyAvailableMatchesChanged;
+                                gameplayMatchApplicationService.ObservableMatchesChanged +=
+                                    matchCatalogService.NotifyObservableMatchesChanged;
                                 MatchChatService matchChatService = new MatchChatService(
                                     chatApplicationService,
                                     chatSubscriptions);
@@ -243,6 +259,7 @@ internal static class Program
                                 };
                                 sessions.SessionRevoked += gameplaySubscriptions.RemoveSession;
                                 sessions.SessionRevoked += chatSubscriptions.RemoveSession;
+                                sessions.SessionRevoked += catalogSubscriptions.RemoveSession;
                                 ServiceHost[] hosts =
                                 {
                                     CreateServiceHost(accountService, loggerFactory),
@@ -260,6 +277,7 @@ internal static class Program
                                         loggerFactory),
                                     CreateServiceHost(friendship, loggerFactory),
                                     CreateServiceHost(matchLobbyService, loggerFactory),
+                                    CreateServiceHost(matchCatalogService, loggerFactory),
                                     CreateServiceHost(gameplayMatchService, loggerFactory),
                                     CreateServiceHost(matchChatService, loggerFactory)
                                 };

@@ -49,6 +49,31 @@ public static class MatchContractMapper
         return lobby;
     }
 
+    internal static MatchInformation MapInformation(Match match, int? assignedSeatNumber)
+    {
+        MatchInformation information = new MatchInformation
+        {
+            MatchId = match.Id,
+            Participants = MapParticipants(match),
+            TurnDurationSeconds = match.TurnDurationSeconds,
+            AssignedSeatNumber = assignedSeatNumber
+        };
+        return information;
+    }
+
+    internal static AvailableMatch MapAvailableMatch(Match match)
+    {
+        AvailableMatch available = new AvailableMatch
+        {
+            MatchCode = match.Code
+                ?? throw new InvalidOperationException(
+                    "An available match must have a join code."),
+            CreatorDisplayName = match.Participants[0].DisplayName,
+            TurnDurationSeconds = match.TurnDurationSeconds
+        };
+        return available;
+    }
+
     /// <summary>Maps an internal match state into a WCF state snapshot.</summary>
     /// <param name="match">The domain match.</param>
     /// <returns>The mapped WCF match state snapshot.</returns>

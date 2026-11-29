@@ -35,9 +35,10 @@ public sealed class MatchLobbyService : IMatchLobbyService
     }
 
     /// <summary>
-    /// Authorizes the caller and opens the duplex callback channel for lobby notifications.
+    /// Authorizes the caller and opens the duplex callback channel for a waiting lobby.
     /// </summary>
     /// <param name="sessionToken">The opaque session token identifying the caller.</param>
+    /// <param name="matchId">The persistent match identifier.</param>
     /// <exception cref="FaultException{SessionFault}">
     /// A declared session rejection occurred.
     /// </exception>
@@ -47,10 +48,10 @@ public sealed class MatchLobbyService : IMatchLobbyService
     /// <exception cref="FaultException{ServiceFault}">
     /// A controlled technical failure prevented the server from completing the operation.
     /// </exception>
-    public void OpenLobbyChannel(string sessionToken)
+    public void OpenLobbyChannel(string sessionToken, long matchId)
     {
-        ThrowFaultIfFailed(_applicationService.EvaluateLobbyAccess(sessionToken));
-        _callbackSubscriptions.RegisterForAllMatches(sessionToken);
+        RequireValue(_applicationService.GetParticipantMatch(sessionToken, matchId));
+        _callbackSubscriptions.Register(sessionToken, matchId);
     }
 
     /// <summary>
@@ -72,6 +73,11 @@ public sealed class MatchLobbyService : IMatchLobbyService
     {
         MatchSettings? settings = configuration == null ? null : MapSettings(configuration);
         Match match = RequireValue(_applicationService.CreateMatch(sessionToken, settings));
+        if (OperationContext.Current != null)
+        {
+            _callbackSubscriptions.Register(sessionToken, match.Id);
+        }
+
         return MatchContractMapper.MapLobby(match);
     }
 
@@ -104,27 +110,12 @@ public sealed class MatchLobbyService : IMatchLobbyService
             sessionToken,
             friendAccountId,
             settings));
-        return MatchContractMapper.MapLobby(match);
-    }
+        if (OperationContext.Current != null)
+        {
+            _callbackSubscriptions.Register(sessionToken, match.Id);
+        }
 
-    /// <summary>
-    /// Lists public waiting matches available for the caller to join.
-    /// </summary>
-    /// <param name="sessionToken">The opaque session token identifying the caller.</param>
-    /// <returns>The available waiting matches.</returns>
-    /// <exception cref="FaultException{SessionFault}">
-    /// A declared session rejection occurred.
-    /// </exception>
-    /// <exception cref="FaultException{MatchFault}">
-    /// A declared match rejection occurred.
-    /// </exception>
-    /// <exception cref="FaultException{ServiceFault}">
-    /// A controlled technical failure prevented the server from completing the operation.
-    /// </exception>
-    public AvailableMatch[] GetAvailableMatches(string sessionToken)
-    {
-        Match[] matches = RequireValue(_applicationService.GetAvailableMatches(sessionToken));
-        return matches.Select(MapAvailableMatch).ToArray();
+        return MatchContractMapper.MapLobby(match);
     }
 
     /// <summary>
@@ -244,19 +235,6 @@ public sealed class MatchLobbyService : IMatchLobbyService
             OpponentKind = configuration.OpponentKind.ToString()
         };
         return settings;
-    }
-
-    private static AvailableMatch MapAvailableMatch(Match match)
-    {
-        AvailableMatch available = new AvailableMatch
-        {
-            MatchCode = match.Code
-                ?? throw new InvalidOperationException(
-                    "An available match must have a join code."),
-            CreatorDisplayName = match.Participants[0].DisplayName,
-            TurnDurationSeconds = match.TurnDurationSeconds
-        };
-        return available;
     }
 
     private void PublishClosedToParticipant(

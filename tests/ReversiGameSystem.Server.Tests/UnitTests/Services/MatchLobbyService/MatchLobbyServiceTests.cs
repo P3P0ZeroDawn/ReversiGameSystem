@@ -36,7 +36,7 @@ public sealed class MatchLobbyServiceTests : MatchLobbyServiceTestBase
         string? sessionToken,
         SessionFailure expectedFailure)
     {
-        Action action = () => Service.OpenLobbyChannel(sessionToken!);
+        Action action = () => Service.OpenLobbyChannel(sessionToken!, 1L);
 
         FaultException<SessionFault> exception =
             Assert.Throws<FaultException<SessionFault>>(action);
@@ -106,39 +106,6 @@ public sealed class MatchLobbyServiceTests : MatchLobbyServiceTestBase
         FriendshipFailure actualFailure = exception.Detail.Reason;
 
         Assert.AreEqual(expectedFailure, actualFailure);
-    }
-
-    [TestMethod]
-    public void GetAvailableMatches_ValidSession_ReturnsMappedAvailableMatches()
-    {
-        string token = AddAuthenticatedSession(10L, "PlayerOne");
-        string expectedCode = "XYZ789";
-        Matches.AvailableMatchesResult = new MatchResult<Match[]>(new Match[]
-        {
-            new Match
-            {
-                Id = 55L,
-                Code = expectedCode,
-                TurnDurationSeconds = 30,
-                Participants = new MatchParticipant[]
-                {
-                    new MatchParticipant
-                    {
-                        SeatNumber = 1,
-                        AccountId = 20L,
-                        DisplayName = "HostPlayer"
-                    }
-                }
-            }
-        });
-        int expectedCount = 1;
-
-        AvailableMatch[] actualMatches = Service.GetAvailableMatches(token);
-        int actualCount = actualMatches.Length;
-        string actualCode = actualMatches[0].MatchCode;
-
-        Assert.AreEqual(expectedCount, actualCount);
-        Assert.AreEqual(expectedCode, actualCode);
     }
 
     [TestMethod]

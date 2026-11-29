@@ -21,7 +21,6 @@ internal sealed class GameplayClient : IDisposable, Proxy.IGameplayMatchServiceC
     private MatchRecord[] _matchHistory = Array.Empty<MatchRecord>();
     private readonly Dictionary<long, MatchRecording> _recordings =
         new Dictionary<long, MatchRecording>();
-    private MatchInformation[] _observableMatches = Array.Empty<MatchInformation>();
     private readonly HashSet<long> _observedMatches = new HashSet<long>();
     private readonly Dictionary<long, MatchMove[]> _moves = new Dictionary<long, MatchMove[]>();
     private readonly HashSet<long> _subscribedMatches = new HashSet<long>();
@@ -158,29 +157,6 @@ internal sealed class GameplayClient : IDisposable, Proxy.IGameplayMatchServiceC
         }
     }
 
-    internal Task<MatchStatus> LoadObservableMatches(CancellationToken cancellation = default)
-    {
-        async Task LoadMatches(Proxy.GameplayMatchServiceClient client)
-        {
-            Proxy.MatchInformation[] matches = await client.GetObservableMatchesAsync(
-                _sessionToken).ConfigureAwait(false);
-            MatchInformation[] information = matches.Select(MapInformation).ToArray();
-            lock (_matchDataLock)
-            {
-                _observableMatches = information;
-            }
-        }
-        return SendMatchOperation(LoadMatches, cancellation);
-    }
-
-    internal MatchInformation[] ReadObservableMatches()
-    {
-        lock (_matchDataLock)
-        {
-            return (MatchInformation[])_observableMatches.Clone();
-        }
-    }
-
     internal Task<MatchStatus> ObserveMatch(long matchId, CancellationToken cancellation = default)
     {
         async Task ObserveState(Proxy.GameplayMatchServiceClient client)
@@ -193,7 +169,7 @@ internal sealed class GameplayClient : IDisposable, Proxy.IGameplayMatchServiceC
             {
                 _observedMatches.Add(matchId);
                 _subscribedMatches.Add(matchId);
-                _information[matchId] = MapInformation(information);
+                _information[matchId] = MatchContractMapper.MapInformation(information);
             }
             StoreState(MatchContractMapper.MapState(state));
         }
@@ -249,7 +225,7 @@ internal sealed class GameplayClient : IDisposable, Proxy.IGameplayMatchServiceC
                 .ConfigureAwait(false);
             lock (_matchDataLock)
             {
-                _information[matchId] = MapInformation(information);
+                _information[matchId] = MatchContractMapper.MapInformation(information);
             }
         }
         return SendMatchOperation(LoadInformation, cancellation);
@@ -407,16 +383,6 @@ internal sealed class GameplayClient : IDisposable, Proxy.IGameplayMatchServiceC
         }
 
         ParticipantConnectionChanged?.Invoke(matchId);
-    }
-    private static MatchInformation MapInformation(Proxy.MatchInformation information)
-    {
-        MatchParticipant[] participants = information.Participants
-            .Select(MatchContractMapper.MapParticipant).ToArray();
-        return new MatchInformation(
-            information.MatchId,
-            participants,
-            information.AssignedSeatNumber,
-            information.TurnDurationSeconds);
     }
     public void OnMatchStateChanged(Proxy.MatchStateSnapshot state)
     {

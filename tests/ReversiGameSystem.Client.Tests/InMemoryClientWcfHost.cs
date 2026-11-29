@@ -42,6 +42,9 @@ internal sealed class InMemoryClientWcfHost : IDisposable
             _preferencesBackend,
             "PlayerPreferences");
         MatchLobbyEndpoint = OpenHost<IMatchLobbyHostContract>(_matchBackend, "MatchLobby");
+        MatchCatalogEndpoint = OpenHost<IMatchCatalogHostContract>(
+            _matchBackend,
+            "MatchCatalog");
         GameplayMatchEndpoint = OpenHost<IGameplayMatchHostContract>(
             _matchBackend,
             "GameplayMatch");
@@ -55,6 +58,8 @@ internal sealed class InMemoryClientWcfHost : IDisposable
     internal EndpointAddress PlayerPreferencesEndpoint { get; }
 
     internal EndpointAddress MatchLobbyEndpoint { get; }
+
+    internal EndpointAddress MatchCatalogEndpoint { get; }
 
     internal EndpointAddress GameplayMatchEndpoint { get; }
 
@@ -221,7 +226,7 @@ internal sealed class InMemoryClientWcfHost : IDisposable
         [FaultContract(typeof(Proxy.MatchFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.SessionFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = DiagnosticsNamespace)]
-        void OpenLobbyChannel(string sessionToken);
+        void OpenLobbyChannel(string sessionToken, long matchId);
 
         [OperationContract]
         [FaultContract(typeof(Proxy.MatchFault), Namespace = ContractsNamespace)]
@@ -273,6 +278,37 @@ internal sealed class InMemoryClientWcfHost : IDisposable
         [FaultContract(typeof(Proxy.SessionFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = DiagnosticsNamespace)]
         void CancelMatch(string sessionToken, long matchId);
+    }
+
+    [ServiceContract(
+        Name = "IMatchCatalogService",
+        Namespace = ServicesNamespace,
+        CallbackContract = typeof(Proxy.IMatchCatalogServiceCallback))]
+    private interface IMatchCatalogHostContract
+    {
+        [OperationContract]
+        [FaultContract(typeof(Proxy.MatchFault), Namespace = ContractsNamespace)]
+        [FaultContract(typeof(Proxy.SessionFault), Namespace = ContractsNamespace)]
+        [FaultContract(typeof(Proxy.ServiceFault), Namespace = DiagnosticsNamespace)]
+        void OpenCatalogChannel(string sessionToken);
+
+        [OperationContract]
+        [FaultContract(typeof(Proxy.MatchFault), Namespace = ContractsNamespace)]
+        [FaultContract(typeof(Proxy.SessionFault), Namespace = ContractsNamespace)]
+        [FaultContract(typeof(Proxy.ServiceFault), Namespace = DiagnosticsNamespace)]
+        void CloseCatalogChannel(string sessionToken);
+
+        [OperationContract]
+        [FaultContract(typeof(Proxy.MatchFault), Namespace = ContractsNamespace)]
+        [FaultContract(typeof(Proxy.SessionFault), Namespace = ContractsNamespace)]
+        [FaultContract(typeof(Proxy.ServiceFault), Namespace = DiagnosticsNamespace)]
+        Proxy.AvailableMatch[] GetAvailableMatches(string sessionToken);
+
+        [OperationContract]
+        [FaultContract(typeof(Proxy.MatchFault), Namespace = ContractsNamespace)]
+        [FaultContract(typeof(Proxy.SessionFault), Namespace = ContractsNamespace)]
+        [FaultContract(typeof(Proxy.ServiceFault), Namespace = DiagnosticsNamespace)]
+        Proxy.MatchInformation[] GetObservableMatches(string sessionToken);
     }
 
     [ServiceContract(
@@ -679,7 +715,8 @@ internal sealed class InMemoryClientWcfHost : IDisposable
     private sealed class InMemoryMatchBackend :
         IMatchLobbyHostContract,
         IGameplayMatchHostContract,
-        IMatchChatHostContract
+        IMatchChatHostContract,
+        IMatchCatalogHostContract
     {
         private sealed class MatchRecordState
         {
@@ -712,7 +749,7 @@ internal sealed class InMemoryClientWcfHost : IDisposable
             _sessions = sessions;
         }
 
-        public void OpenLobbyChannel(string sessionToken)
+        public void OpenLobbyChannel(string sessionToken, long matchId)
         {
             long accountId = _sessions.RequireAuthenticatedAccount(sessionToken);
             Proxy.IMatchLobbyServiceCallback callback =
@@ -723,13 +760,26 @@ internal sealed class InMemoryClientWcfHost : IDisposable
             }
         }
 
+        public void OpenCatalogChannel(string sessionToken)
+        {
+            _sessions.RequireAuthenticatedAccount(sessionToken);
+        }
+
+        public void CloseCatalogChannel(string sessionToken)
+        {
+            _sessions.RequireAuthenticatedAccount(sessionToken);
+        }
+
         public Proxy.LobbySnapshot CreateMatch(
             string sessionToken,
             Proxy.MatchConfiguration configuration)
         {
             long accountId = _sessions.RequireAuthenticatedAccount(sessionToken);
+            Proxy.IMatchLobbyServiceCallback callback =
+                OperationContext.Current.GetCallbackChannel<Proxy.IMatchLobbyServiceCallback>();
             lock (_sync)
             {
+                _lobbyCallbacks[accountId] = callback;
                 long matchId = ++_nextMatchId;
                 MatchRecordState match = new MatchRecordState
                 {

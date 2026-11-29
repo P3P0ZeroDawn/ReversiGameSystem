@@ -34,9 +34,24 @@ internal interface IObservableGameplayTestService
     public Proxy.MoveRecord[] GetMoveHistory(string sessionToken, long matchId);
 }
 
+[ServiceContract(Name = "IMatchCatalogService", Namespace = "urn:reversi:services:v1",
+    CallbackContract = typeof(Proxy.IMatchCatalogServiceCallback))]
+internal interface IObservableCatalogTestService
+{
+    [OperationContract]
+    public void OpenCatalogChannel(string sessionToken);
+    [OperationContract]
+    public void CloseCatalogChannel(string sessionToken);
+    [OperationContract]
+    public Proxy.AvailableMatch[] GetAvailableMatches(string sessionToken);
+    [OperationContract]
+    public Proxy.MatchInformation[] GetObservableMatches(string sessionToken);
+}
+
 [ServiceBehavior(InstanceContextMode = InstanceContextMode.Single,
     ConcurrencyMode = ConcurrencyMode.Multiple, UseSynchronizationContext = false)]
-internal sealed class ObservableGameplayServiceStub : IObservableGameplayTestService, IDisposable
+internal sealed class ObservableGameplayServiceStub
+    : IObservableGameplayTestService, IObservableCatalogTestService, IDisposable
 {
     private readonly ServiceHost _host;
     internal ObservableGameplayServiceStub()
@@ -46,15 +61,35 @@ internal sealed class ObservableGameplayServiceStub : IObservableGameplayTestSer
         int port = ((IPEndPoint)listener.LocalEndpoint).Port;
         listener.Stop();
         string address = "net.tcp://localhost:" + port + "/ObservableGameplayTest";
+        string catalogAddress = "net.tcp://localhost:" + port + "/ObservableCatalogTest";
         _host = new ServiceHost(this);
         _host.AddServiceEndpoint(typeof(IObservableGameplayTestService),
             new NetTcpBinding(SecurityMode.None), address);
+        _host.AddServiceEndpoint(typeof(IObservableCatalogTestService),
+            new NetTcpBinding(SecurityMode.None), catalogAddress);
         _host.Open();
         Gameplay = new GameplayClient("observer-test-session", address,
             NullLogger<GameplayClient>.Instance);
+        Catalog = new MatchCatalogClient("observer-test-session", catalogAddress,
+            NullLogger<MatchCatalogClient>.Instance);
     }
 
     internal GameplayClient Gameplay { get; }
+
+    internal MatchCatalogClient Catalog { get; }
+
+    public void OpenCatalogChannel(string sessionToken)
+    {
+    }
+
+    public void CloseCatalogChannel(string sessionToken)
+    {
+    }
+
+    public Proxy.AvailableMatch[] GetAvailableMatches(string sessionToken)
+    {
+        return Array.Empty<Proxy.AvailableMatch>();
+    }
     internal int HistoryCalls { get; private set; }
     internal int DetailsCalls { get; private set; }
     internal int OpenCalls { get; private set; }

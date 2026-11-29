@@ -25,6 +25,8 @@ public sealed class GameplayMatchApplicationService
         new Dictionary<string, HashSet<long>>(StringComparer.Ordinal);
     private DateTime _nextPersistenceRetryUtc;
 
+    public event Action? ObservableMatchesChanged;
+
     public GameplayMatchApplicationService(
         SessionStore sessions,
         IGameplayRepository matches,
@@ -56,6 +58,7 @@ public sealed class GameplayMatchApplicationService
         }
 
         _logger.LogInformation("Gameplay tracking started for match {MatchId}.", match.Id);
+        ObservableMatchesChanged?.Invoke();
     }
 
     public MatchResult<Match> PlacePiece(string sessionToken, MatchPlacement? placement)
@@ -94,6 +97,7 @@ public sealed class GameplayMatchApplicationService
                     transitionResult.Value.Id,
                     transitionResult.Value.EndReason,
                     transitionResult.Value.WinnerSeatNumber);
+                ObservableMatchesChanged?.Invoke();
             }
         }
         else if (transitionResult.Status == MatchStatus.Unauthorized)
@@ -267,6 +271,8 @@ public sealed class GameplayMatchApplicationService
                     seatNumber,
                     snapshot.WinnerSeatNumber);
             }
+
+            ObservableMatchesChanged?.Invoke();
         }
 
         return new MatchResult<Match>(snapshot);
@@ -581,6 +587,7 @@ public sealed class GameplayMatchApplicationService
                 snapshot.Id,
                 snapshot.EndReason,
                 snapshot.WinnerSeatNumber);
+            ObservableMatchesChanged?.Invoke();
         }
 
         return snapshot;

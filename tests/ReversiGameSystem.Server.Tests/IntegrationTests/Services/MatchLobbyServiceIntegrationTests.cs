@@ -165,7 +165,7 @@ public sealed class MatchLobbyServiceIntegrationTests
             Id = expectedClosedMatchId,
             State = "Cancelled"
         });
-        _channel.OpenLobbyChannel(_sessionToken);
+        _channel.OpenLobbyChannel(_sessionToken, expectedClosedMatchId);
 
         _channel.CancelMatch(_sessionToken, expectedClosedMatchId);
 
@@ -175,23 +175,6 @@ public sealed class MatchLobbyServiceIntegrationTests
         long actualClosedMatchId = _callback.ClosedMatchId;
         Assert.IsTrue(received);
         Assert.AreEqual(expectedClosedMatchId, actualClosedMatchId);
-    }
-
-    [TestMethod]
-    public void GetAvailableMatches_RepositoryFailureThroughWcf_ReturnsSanitizedServiceFault()
-    {
-        _matches.ThrowOnGetAvailableMatches = true;
-        bool expectedHasCorrelation = true;
-        bool expectedContainsSecret = false;
-        Action action = () => _channel.GetAvailableMatches(_sessionToken);
-
-        FaultException<ServiceFault> fault =
-            Assert.Throws<FaultException<ServiceFault>>(action);
-        bool actualHasCorrelation = !string.IsNullOrWhiteSpace(fault.Detail.CorrelationId);
-        bool actualContainsSecret = fault.ToString().Contains(PrivateProviderMessage);
-
-        Assert.AreEqual(expectedHasCorrelation, actualHasCorrelation);
-        Assert.AreEqual(expectedContainsSecret, actualContainsSecret);
     }
 
     [CallbackBehavior(

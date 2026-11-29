@@ -118,6 +118,19 @@ internal static class MatchContractMapper
         };
     }
 
+    internal static MatchInformation MapInformation(Proxy.MatchInformation information)
+    {
+        MatchParticipant[] participants = information.Participants
+            .Select(MapParticipant)
+            .ToArray();
+        MatchInformation mapped = new MatchInformation(
+            information.MatchId,
+            participants,
+            information.AssignedSeatNumber,
+            information.TurnDurationSeconds);
+        return mapped;
+    }
+
     internal static bool CanMapFailure(CommunicationException exception)
     {
         bool recognized = exception is FaultException<Proxy.SessionFault> session

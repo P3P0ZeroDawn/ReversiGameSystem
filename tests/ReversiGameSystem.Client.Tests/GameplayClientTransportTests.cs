@@ -114,18 +114,6 @@ public sealed class GameplayClientTransportTests
     }
 
     [TestMethod]
-    public void LoadObservableMatches_RemoteList_StoresConfirmedMatchInformation()
-    {
-        using GameplayHost host = new GameplayHost();
-        using GameplayClient client = host.CreateClient();
-
-        MatchStatus status = client.LoadObservableMatches().GetAwaiter().GetResult();
-
-        Assert.AreEqual(MatchStatus.Success, status);
-        Assert.AreEqual(MatchId, client.ReadObservableMatches()[0].MatchId);
-    }
-
-    [TestMethod]
     public void ObserveMatch_ReadOnlyEntry_DoesNotOpenParticipantPresenceChannel()
     {
         using GameplayHost host = new GameplayHost();

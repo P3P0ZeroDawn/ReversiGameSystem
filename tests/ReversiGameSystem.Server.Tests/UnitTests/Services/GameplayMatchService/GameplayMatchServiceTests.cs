@@ -222,22 +222,6 @@ public sealed class GameplayMatchServiceTests : GameplayMatchServiceTestBase
     }
 
     [TestMethod]
-    public void GetObservableMatches_ValidSession_ReturnsMappedMatchInformation()
-    {
-        string token = AddAuthenticatedSession(30L, "Spectator");
-        long expectedMatchId = 100L;
-        ApplicationService.TrackStartedMatch(CreateTwoPlayerMatch(expectedMatchId));
-        int expectedCount = 1;
-
-        MatchInformation[] actualMatches = Service.GetObservableMatches(token);
-        int actualCount = actualMatches.Length;
-        long actualMatchId = actualMatches[0].MatchId;
-
-        Assert.AreEqual(expectedCount, actualCount);
-        Assert.AreEqual(expectedMatchId, actualMatchId);
-    }
-
-    [TestMethod]
     public void GetMatchDetails_AfterOpeningMove_ReturnsDetailsWithMovesAndBoardFrames()
     {
         string token = AddAuthenticatedSession(10L, "PlayerOne");

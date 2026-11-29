@@ -18,8 +18,12 @@ public sealed class GetObservableMatchesTests
 {
     private static GameplayTestContext _context = null!;
     private static ServiceHost _host = null!;
+    private static ServiceHost _catalogHost = null!;
     private static Uri _address = null!;
+    private static Uri _catalogAddress = null!;
     private static MatchCallbackSubscriptions<IGameplayMatchServiceCallback> _subscriptions = null!;
+    private static MatchCallbackSubscriptions<IMatchCatalogServiceCallback>
+        _catalogSubscriptions = null!;
 
     [ClassInitialize]
     public static void Initialize(TestContext testContext)
@@ -28,40 +32,68 @@ public sealed class GetObservableMatchesTests
         _context.ApplicationService.TrackStartedMatch(_context.CreateMatch(40));
         _subscriptions = new MatchCallbackSubscriptions<IGameplayMatchServiceCallback>(
             (_, _) => true, NullLogger.Instance);
+        _catalogSubscriptions = new MatchCallbackSubscriptions<IMatchCatalogServiceCallback>(
+            (_, _) => true, NullLogger.Instance);
         ReversiGameSystem.Server.ServiceApi.GameplayMatchService service =
             new ReversiGameSystem.Server.ServiceApi.GameplayMatchService(
                 _context.ApplicationService,
                 new GameplayMatchPresence(NullLogger<GameplayMatchPresence>.Instance),
                 _subscriptions,
                 NullLogger<ReversiGameSystem.Server.ServiceApi.GameplayMatchService>.Instance);
-        _address = new Uri("net.pipe://localhost/ReversiSpectatorTests/"
-            + Guid.NewGuid().ToString("N") + "/Gameplay");
+        ReversiGameSystem.Server.Application.Matches.MatchApplicationService lobbyApp =
+            new ReversiGameSystem.Server.Application.Matches.MatchApplicationService(
+                _context.Sessions,
+                new ReversiGameSystem.Server.Tests.TestDoubles.MatchRepositoryStub(),
+                _context.Clock,
+                NullLogger<ReversiGameSystem.Server.Application.Matches.MatchApplicationService>
+                    .Instance);
+        MatchCatalogService catalogService = new MatchCatalogService(
+            lobbyApp,
+            _context.ApplicationService,
+            _catalogSubscriptions);
+        string pipeRoot = "net.pipe://localhost/ReversiSpectatorTests/"
+            + Guid.NewGuid().ToString("N");
+        _address = new Uri(pipeRoot + "/Gameplay");
+        _catalogAddress = new Uri(pipeRoot + "/Catalog");
         _host = new ServiceHost(service);
         _host.Description.Behaviors.Add(
             new ServiceErrorBehavior(NullLogger<ServiceErrorBehavior>.Instance));
         _host.AddServiceEndpoint(typeof(IGameplayMatchService),
             new NetNamedPipeBinding(NetNamedPipeSecurityMode.None), _address);
         _host.Open();
+        _catalogHost = new ServiceHost(catalogService);
+        _catalogHost.Description.Behaviors.Add(
+            new ServiceErrorBehavior(NullLogger<ServiceErrorBehavior>.Instance));
+        _catalogHost.AddServiceEndpoint(typeof(IMatchCatalogService),
+            new NetNamedPipeBinding(NetNamedPipeSecurityMode.None), _catalogAddress);
+        _catalogHost.Open();
     }
 
     [ClassCleanup]
     public static void Cleanup()
     {
         _subscriptions.Dispose();
-        if (_host.State == CommunicationState.Faulted)
+        _catalogSubscriptions.Dispose();
+        CloseHost(_host);
+        CloseHost(_catalogHost);
+    }
+
+    private static void CloseHost(ServiceHost host)
+    {
+        if (host.State == CommunicationState.Faulted)
         {
-            _host.Abort();
+            host.Abort();
         }
         else
         {
-            _host.Close();
+            host.Close();
         }
     }
 
     [TestMethod]
     public void GetObservableMatches_Spectator_SerializesNullSeat()
     {
-        WithChannel(channel =>
+        WithCatalogChannel(channel =>
         {
             MatchInformation[] matches =
                 channel.GetObservableMatches(_context.Spectator.SessionToken);
@@ -73,7 +105,7 @@ public sealed class GetObservableMatchesTests
     [TestMethod]
     public void GetObservableMatches_Participant_SerializesActualSeat()
     {
-        WithChannel(channel =>
+        WithCatalogChannel(channel =>
         {
             MatchInformation[] matches =
                 channel.GetObservableMatches(_context.PlayerTwo.SessionToken);
@@ -85,7 +117,7 @@ public sealed class GetObservableMatchesTests
     [TestMethod]
     public void GetObservableMatches_InvalidSession_ReturnsDeclaredFaultOnUsableChannel()
     {
-        WithChannel(channel =>
+        WithCatalogChannel(channel =>
         {
             Assert.Throws<FaultException<SessionFault>>(() =>
                 channel.GetObservableMatches("invalid"));
@@ -100,7 +132,7 @@ public sealed class GetObservableMatchesTests
         _context.Repository.ListUnavailable = true;
         try
         {
-            WithChannel(channel =>
+            WithCatalogChannel(channel =>
             {
                 Assert.Throws<FaultException<ServiceFault>>(() =>
                     channel.GetObservableMatches(_context.Spectator.SessionToken));
@@ -162,6 +194,27 @@ public sealed class GetObservableMatchesTests
         }
     }
 
+    private static void WithCatalogChannel(Action<IMatchCatalogService> action)
+    {
+        DuplexChannelFactory<IMatchCatalogService> factory =
+            new DuplexChannelFactory<IMatchCatalogService>(new CatalogCallback(),
+                new NetNamedPipeBinding(NetNamedPipeSecurityMode.None),
+                new EndpointAddress(_catalogAddress));
+        IMatchCatalogService channel = factory.CreateChannel();
+        try
+        {
+            action(channel);
+            ((ICommunicationObject)channel).Close();
+            factory.Close();
+        }
+        catch
+        {
+            ((ICommunicationObject)channel).Abort();
+            factory.Abort();
+            throw;
+        }
+    }
+
     private sealed class Callback : IGameplayMatchServiceCallback
     {
         public void OnMatchStateChanged(MatchStateSnapshot state)
@@ -169,6 +222,17 @@ public sealed class GetObservableMatchesTests
         }
 
         public void OnParticipantConnectionChanged(long matchId, int seatNumber, bool isConnected)
+        {
+        }
+    }
+
+    private sealed class CatalogCallback : IMatchCatalogServiceCallback
+    {
+        public void OnAvailableMatchesChanged()
+        {
+        }
+
+        public void OnObservableMatchesChanged()
         {
         }
     }

@@ -88,7 +88,13 @@ public sealed class MatchBoundaryTests
         MatchLobbyService service = CreateLobby(handler);
 
         InvalidOperationException failure = Assert.Throws<InvalidOperationException>(
-            () => service.GetAvailableMatches(ValidToken));
+            () => service.CreateMatch(
+                ValidToken,
+                new MatchConfiguration
+                {
+                    OpponentKind = OpponentKind.Human,
+                    TurnDurationSeconds = 30
+                }));
 
         Assert.IsTrue(
             failure.Message.Contains(StorageFailureMessage),
@@ -328,7 +334,7 @@ public sealed class MatchBoundaryTests
             MatchSettings settings,
             DateTime now)
         {
-            throw new NotSupportedException();
+            throw new InvalidOperationException(StorageFailureMessage);
         }
 
         public MatchResult<Match[]> GetObservableMatches(long accountId)

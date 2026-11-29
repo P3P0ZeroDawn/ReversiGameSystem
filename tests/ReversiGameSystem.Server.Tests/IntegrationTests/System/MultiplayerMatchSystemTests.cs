@@ -77,6 +77,9 @@ public sealed class MultiplayerMatchSystemTests
         using SystemTestHost.ClientChannelScope<IMatchLobbyService> lobbyTwo =
             _host.OpenDuplexChannel<IMatchLobbyService, IMatchLobbyServiceCallback>(
                 lobbyTwoCallback);
+        using SystemTestHost.ClientChannelScope<IMatchCatalogService> catalogTwo =
+            _host.OpenDuplexChannel<IMatchCatalogService, IMatchCatalogServiceCallback>(
+                new RecordingCatalogCallback());
         using SystemTestHost.ClientChannelScope<IGameplayMatchService> gameplayOne =
             _host.OpenDuplexChannel<IGameplayMatchService, IGameplayMatchServiceCallback>(
                 gameplayOneCallback);
@@ -92,8 +95,6 @@ public sealed class MultiplayerMatchSystemTests
         using SystemTestHost.ClientChannelScope<ILeaderboardService> leaderboard =
             _host.OpenChannel<ILeaderboardService>();
 
-        lobbyOne.Channel.OpenLobbyChannel(playerOne.SessionToken);
-        lobbyTwo.Channel.OpenLobbyChannel(playerTwo.SessionToken);
         LobbySnapshot createdLobby = lobbyOne.Channel.CreateMatch(
             playerOne.SessionToken,
             new MatchConfiguration
@@ -102,7 +103,7 @@ public sealed class MultiplayerMatchSystemTests
                 TurnDurationSeconds = 30,
                 CountsTowardStatistics = false
             });
-        AvailableMatch[] availableMatches = lobbyTwo.Channel.GetAvailableMatches(
+        AvailableMatch[] availableMatches = catalogTwo.Channel.GetAvailableMatches(
             playerTwo.SessionToken);
         string matchCode = createdLobby.MatchCode ?? string.Empty;
         lobbyTwo.Channel.JoinMatch(playerTwo.SessionToken, matchCode);
@@ -167,6 +168,17 @@ public sealed class MultiplayerMatchSystemTests
         }
 
         public void OnLobbyClosed(long matchId)
+        {
+        }
+    }
+
+    private sealed class RecordingCatalogCallback : IMatchCatalogServiceCallback
+    {
+        public void OnAvailableMatchesChanged()
+        {
+        }
+
+        public void OnObservableMatchesChanged()
         {
         }
     }

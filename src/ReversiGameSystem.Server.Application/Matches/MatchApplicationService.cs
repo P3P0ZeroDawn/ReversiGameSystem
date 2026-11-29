@@ -27,6 +27,8 @@ public sealed class MatchApplicationService
 
     public event Action<Match>? MatchStarted;
 
+    public event Action? AvailableMatchesChanged;
+
     public MatchApplicationService(
         SessionStore sessions,
         IMatchRepository matches,
@@ -87,6 +89,7 @@ public sealed class MatchApplicationService
                 creationResult.Value.Id,
                 FormatActor(player),
                 settings.TurnDurationSeconds);
+            AvailableMatchesChanged?.Invoke();
         }
 
         return creationResult;
@@ -221,6 +224,8 @@ public sealed class MatchApplicationService
             {
                 handler(joinResult.Value);
             }
+
+            AvailableMatchesChanged?.Invoke();
         }
 
         return joinResult;
@@ -310,6 +315,7 @@ public sealed class MatchApplicationService
                 "Match {MatchId} cancelled by {Actor}.",
                 matchId,
                 FormatActor(playerResult.Value));
+            AvailableMatchesChanged?.Invoke();
         }
 
         return status;
@@ -329,6 +335,7 @@ public sealed class MatchApplicationService
             _logger.LogInformation(
                 "Cancelled {MatchCount} waiting lobby match(es) for closed session.",
                 cancelledIds.Length);
+            AvailableMatchesChanged?.Invoke();
         }
 
         return cancelledIds;
@@ -356,6 +363,7 @@ public sealed class MatchApplicationService
             _logger.LogInformation(
                 "Cancelled {MatchCount} expired waiting lobby match(es).",
                 cancelled.Count);
+            AvailableMatchesChanged?.Invoke();
         }
 
         return cancelled.ToArray();

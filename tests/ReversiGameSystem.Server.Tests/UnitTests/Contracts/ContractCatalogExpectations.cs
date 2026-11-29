@@ -66,10 +66,9 @@ internal static class ContractCatalogExpectations
         },
         ["IMatchLobbyService"] = new[]
         {
-            "void OpenLobbyChannel(string sessionToken)",
+            "void OpenLobbyChannel(string sessionToken, long matchId)",
             "LobbySnapshot CreateMatch(string sessionToken, "
                 + "MatchConfiguration configuration)",
-            "AvailableMatch[] GetAvailableMatches(string sessionToken)",
             "LobbySnapshot JoinMatch(string sessionToken, string matchCode)",
             "LobbySnapshot ChangeTurnDuration(string sessionToken, long matchId, "
                 + "int turnDurationSeconds)",
@@ -83,11 +82,22 @@ internal static class ContractCatalogExpectations
             "void OnMatchStarted(MatchStateSnapshot state)",
             "void OnLobbyClosed(long matchId)",
         },
+        ["IMatchCatalogService"] = new[]
+        {
+            "void OpenCatalogChannel(string sessionToken)",
+            "void CloseCatalogChannel(string sessionToken)",
+            "AvailableMatch[] GetAvailableMatches(string sessionToken)",
+            "MatchInformation[] GetObservableMatches(string sessionToken)",
+        },
+        ["IMatchCatalogServiceCallback"] = new[]
+        {
+            "void OnAvailableMatchesChanged()",
+            "void OnObservableMatchesChanged()",
+        },
         ["IGameplayMatchService"] = new[]
         {
             "void OpenMatchChannel(string sessionToken, long matchId)",
             "MatchInformation GetMatchInformation(string sessionToken, long matchId)",
-            "MatchInformation[] GetObservableMatches(string sessionToken)",
             "MatchStateSnapshot GetMatchState(string sessionToken, long matchId)",
             "MatchStateSnapshot PlacePiece(string sessionToken, PiecePlacement placement)",
             "MatchConclusion ForfeitMatch(string sessionToken, long matchId)",

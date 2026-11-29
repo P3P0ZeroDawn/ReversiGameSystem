@@ -15,10 +15,13 @@ namespace ReversiGameSystem.Server.Contracts.Services;
 public interface IMatchLobbyService
 {
     /// <summary>
-    /// Registers the current callback channel for authorized lobby notifications.
+    /// Registers the current callback channel for authorized notifications of a waiting lobby.
     /// </summary>
     /// <param name="sessionToken">
     /// The opaque session token identifying the caller.
+    /// </param>
+    /// <param name="matchId">
+    /// The stable positive match identifier of the waiting lobby.
     /// </param>
     /// <exception cref="FaultException{MatchFault}">
     /// A declared match rejection occurred.
@@ -33,7 +36,7 @@ public interface IMatchLobbyService
     [FaultContract(typeof(MatchFault), Namespace = ContractNamespaces.Data)]
     [FaultContract(typeof(SessionFault), Namespace = ContractNamespaces.Data)]
     [FaultContract(typeof(ServiceFault), Namespace = ContractNamespaces.Diagnostics)]
-    public void OpenLobbyChannel(string sessionToken);
+    public void OpenLobbyChannel(string sessionToken, long matchId);
 
     /// <summary>
     /// Creates a waiting match and assigns the creator to its first seat.
@@ -99,30 +102,6 @@ public interface IMatchLobbyService
         string sessionToken,
         long friendAccountId,
         MatchConfiguration configuration);
-
-    /// <summary>
-    /// Retrieves waiting human-opponent lobbies that the session may join.
-    /// </summary>
-    /// <param name="sessionToken">
-    /// The opaque session token identifying the caller.
-    /// </param>
-    /// <returns>
-    /// The available lobbies, or an empty array when there are none.
-    /// </returns>
-    /// <exception cref="FaultException{MatchFault}">
-    /// A declared match rejection occurred.
-    /// </exception>
-    /// <exception cref="FaultException{SessionFault}">
-    /// A declared session rejection occurred.
-    /// </exception>
-    /// <exception cref="FaultException{ServiceFault}">
-    /// A controlled technical failure prevented the server from completing the operation.
-    /// </exception>
-    [OperationContract]
-    [FaultContract(typeof(MatchFault), Namespace = ContractNamespaces.Data)]
-    [FaultContract(typeof(SessionFault), Namespace = ContractNamespaces.Data)]
-    [FaultContract(typeof(ServiceFault), Namespace = ContractNamespaces.Diagnostics)]
-    public AvailableMatch[] GetAvailableMatches(string sessionToken);
 
     /// <summary>
     /// Joins a waiting lobby by code and starts the match with its second participant.

@@ -31,12 +31,16 @@ public sealed class MatchEndToEndTests
             Console.WriteLine("PASS: language persisted through the real preferences proxy.");
             using MatchLobbyClient firstLobby = new(alpha.SessionToken,
                 host.MatchLobbyEndpoint.Uri.AbsoluteUri, NullLogger<MatchLobbyClient>.Instance);
+            using MatchCatalogClient firstCatalog = new(alpha.SessionToken,
+                host.MatchCatalogEndpoint.Uri.AbsoluteUri, NullLogger<MatchCatalogClient>.Instance);
             using GameplayClient first = new(alpha.SessionToken,
                 host.GameplayMatchEndpoint.Uri.AbsoluteUri, NullLogger<GameplayClient>.Instance);
             using MatchChatClient firstChat = new(alpha.SessionToken,
                 host.MatchChatEndpoint.Uri.AbsoluteUri, NullLogger<MatchChatClient>.Instance);
             using MatchLobbyClient secondLobby = new(beta.SessionToken,
                 host.MatchLobbyEndpoint.Uri.AbsoluteUri, NullLogger<MatchLobbyClient>.Instance);
+            using MatchCatalogClient secondCatalog = new(beta.SessionToken,
+                host.MatchCatalogEndpoint.Uri.AbsoluteUri, NullLogger<MatchCatalogClient>.Instance);
             using GameplayClient second = new(beta.SessionToken,
                 host.GameplayMatchEndpoint.Uri.AbsoluteUri, NullLogger<GameplayClient>.Instance);
             using MatchChatClient secondChat = new(beta.SessionToken,
@@ -46,9 +50,9 @@ public sealed class MatchEndToEndTests
             int started = 0;
             firstLobby.MatchStarted += _ => Interlocked.Increment(ref started);
             LobbySnapshot waiting = CreateMatch(firstLobby);
-            Assert.AreEqual(false, LoadMatches(firstLobby)
+            Assert.AreEqual(false, LoadMatches(firstCatalog)
                 .Any(match => match.MatchCode == waiting.MatchCode));
-            Assert.AreEqual(true, LoadMatches(secondLobby)
+            Assert.AreEqual(true, LoadMatches(secondCatalog)
                 .Any(match => match.MatchCode == waiting.MatchCode && match.CreatorDisplayName == "ReviewAlpha"));
 
             LobbySnapshot joined = JoinMatch(secondLobby, waiting.MatchCode);
@@ -216,7 +220,7 @@ public sealed class MatchEndToEndTests
         return client.ReadCurrentLobby();
     }
 
-    private static AvailableMatch[] LoadMatches(MatchLobbyClient client)
+    private static AvailableMatch[] LoadMatches(MatchCatalogClient client)
     {
         Assert.AreEqual(MatchStatus.Success, client.LoadAvailableMatches().GetAwaiter().GetResult());
         return client.ReadAvailableMatches();

@@ -18,7 +18,6 @@ internal sealed class MatchLobbyClient : IDisposable, Proxy.IMatchLobbyServiceCa
         _channel;
 
     private LobbySnapshot? _currentLobby;
-    private AvailableMatch[] _availableMatches = Array.Empty<AvailableMatch>();
     private bool _hasLobbySubscription;
 
     internal MatchLobbyClient(string sessionToken, ILogger<MatchLobbyClient> logger)
@@ -56,11 +55,11 @@ internal sealed class MatchLobbyClient : IDisposable, Proxy.IMatchLobbyServiceCa
     internal event Action<MatchStateSnapshot>? MatchStarted;
     internal event Action<long>? LobbyClosed;
 
-    private async Task OpenLobbyChannel(Proxy.MatchLobbyServiceClient client)
+    private async Task OpenLobbyChannel(Proxy.MatchLobbyServiceClient client, long matchId)
     {
         if (!_hasLobbySubscription)
         {
-            await client.OpenLobbyChannelAsync(_sessionToken).ConfigureAwait(false);
+            await client.OpenLobbyChannelAsync(_sessionToken, matchId).ConfigureAwait(false);
             _hasLobbySubscription = true;
         }
     }
@@ -74,23 +73,15 @@ internal sealed class MatchLobbyClient : IDisposable, Proxy.IMatchLobbyServiceCa
         }
     }
 
-    internal AvailableMatch[] ReadAvailableMatches()
-    {
-        lock (_lobbyDataLock)
-        {
-            return (AvailableMatch[])_availableMatches.Clone();
-        }
-    }
-
     internal Task<MatchStatus> CreateMatch(
         int turnDurationSeconds, CancellationToken cancellation = default)
     {
         async Task UpdateLobby(Proxy.MatchLobbyServiceClient client)
         {
-            await OpenLobbyChannel(client).ConfigureAwait(false);
             Proxy.LobbySnapshot lobby = await client.CreateMatchAsync(
                 _sessionToken, CreateConfiguration(turnDurationSeconds))
                 .ConfigureAwait(false);
+            _hasLobbySubscription = true;
             lock (_lobbyDataLock)
             {
                 _currentLobby = MapLobby(lobby);
@@ -104,10 +95,10 @@ internal sealed class MatchLobbyClient : IDisposable, Proxy.IMatchLobbyServiceCa
     {
         async Task UpdateLobby(Proxy.MatchLobbyServiceClient client)
         {
-            await OpenLobbyChannel(client).ConfigureAwait(false);
             Proxy.LobbySnapshot lobby = await client.InviteToMatchAsync(
                 _sessionToken, friendAccountId, CreateConfiguration(turnDurationSeconds))
                 .ConfigureAwait(false);
+            _hasLobbySubscription = true;
             lock (_lobbyDataLock)
             {
                 _currentLobby = MapLobby(lobby);
@@ -121,7 +112,6 @@ internal sealed class MatchLobbyClient : IDisposable, Proxy.IMatchLobbyServiceCa
     {
         async Task UpdateLobby(Proxy.MatchLobbyServiceClient client)
         {
-            await OpenLobbyChannel(client).ConfigureAwait(false);
             Proxy.LobbySnapshot lobby = await client.JoinMatchAsync(_sessionToken, matchCode)
                 .ConfigureAwait(false);
             lock (_lobbyDataLock)
@@ -137,7 +127,7 @@ internal sealed class MatchLobbyClient : IDisposable, Proxy.IMatchLobbyServiceCa
     {
         async Task UpdateLobby(Proxy.MatchLobbyServiceClient client)
         {
-            await OpenLobbyChannel(client).ConfigureAwait(false);
+            await OpenLobbyChannel(client, matchId).ConfigureAwait(false);
             Proxy.LobbySnapshot lobby = await client.ChangeTurnDurationAsync(
                 _sessionToken, matchId, turnDurationSeconds)
                 .ConfigureAwait(false);
@@ -147,21 +137,6 @@ internal sealed class MatchLobbyClient : IDisposable, Proxy.IMatchLobbyServiceCa
             }
         }
         return SendMatchOperation(UpdateLobby, cancellation);
-    }
-
-    internal Task<MatchStatus> LoadAvailableMatches(CancellationToken cancellation = default)
-    {
-        async Task LoadMatches(Proxy.MatchLobbyServiceClient client)
-        {
-            await OpenLobbyChannel(client).ConfigureAwait(false);
-            Proxy.AvailableMatch[] matches = await client.GetAvailableMatchesAsync(_sessionToken)
-                .ConfigureAwait(false);
-            lock (_lobbyDataLock)
-            {
-                _availableMatches = matches.Select(MapAvailableMatch).ToArray();
-            }
-        }
-        return SendMatchOperation(LoadMatches, cancellation);
     }
 
     internal Task<MatchStatus> CancelMatch(long matchId, CancellationToken cancellation = default)
@@ -207,13 +182,6 @@ internal sealed class MatchLobbyClient : IDisposable, Proxy.IMatchLobbyServiceCa
             lobby.MatchId,
             lobby.MatchCode,
             lobby.Configuration.TurnDurationSeconds);
-    }
-    private static AvailableMatch MapAvailableMatch(Proxy.AvailableMatch match)
-    {
-        return new AvailableMatch(
-            match.MatchCode,
-            match.CreatorDisplayName,
-            match.TurnDurationSeconds);
     }
     private async Task<MatchStatus> SendMatchOperation(
         Func<Proxy.MatchLobbyServiceClient, Task> operation, CancellationToken cancellation)

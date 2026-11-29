@@ -12,6 +12,8 @@ internal static class ClientRuntime
 {
     private static MatchLobbyClient? s_lobby;
 
+    private static MatchCatalogClient? s_catalog;
+
     private static GameplayClient? s_gameplay;
 
     private static MatchChatClient? s_chat;
@@ -130,6 +132,19 @@ internal static class ClientRuntime
         return s_lobby;
     }
 
+    internal static MatchCatalogClient GetMatchCatalogClient(bool guest)
+    {
+        string token = ValidateMatchSession(guest);
+        if (s_catalog == null)
+        {
+            s_catalog = new MatchCatalogClient(
+                token,
+                Logging.Value.CreateLogger<MatchCatalogClient>());
+        }
+
+        return s_catalog;
+    }
+
     internal static GameplayClient GetGameplayClient(bool guest)
     {
         string token = ValidateMatchSession(guest);
@@ -161,9 +176,11 @@ internal static class ClientRuntime
         if (s_matchToken != token)
         {
             s_lobby?.Dispose();
+            s_catalog?.Dispose();
             s_gameplay?.Dispose();
             s_chat?.Dispose();
             s_lobby = null;
+            s_catalog = null;
             s_gameplay = null;
             s_chat = null;
             s_matchToken = token;
@@ -203,6 +220,7 @@ internal static class ClientRuntime
     {
         OnSessionChanged();
         s_lobby?.Dispose();
+        s_catalog?.Dispose();
         s_gameplay?.Dispose();
         s_chat?.Dispose();
         if (Friendship.IsValueCreated)

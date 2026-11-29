@@ -21,6 +21,7 @@ public partial class AvailableMatchesPage : Page
     private readonly DialogService _dialogService = new DialogService(LocalizationManager.Instance);
 
     private bool _loading;
+    private MatchCatalogClient? _catalogClient;
     private ObservableMatchesViewModel? _viewModel;
     private CancellationTokenSource _lifetime = new CancellationTokenSource();
 
@@ -46,19 +47,31 @@ public partial class AvailableMatchesPage : Page
         _lifetime = new CancellationTokenSource();
         ClientSession session = ClientRuntime.CurrentSession;
         bool canObserve = _guestName == null && !session.IsGuest && session.AccountId.HasValue;
+        MatchCatalogClient catalogClient = ClientRuntime.GetMatchCatalogClient(_guestName != null);
+        _catalogClient = catalogClient;
+        catalogClient.AvailableMatchesChanged += OnAvailableMatchesChanged;
+        catalogClient.ObservableMatchesChanged += OnObservableMatchesChanged;
         _viewModel = new ObservableMatchesViewModel(session,
-            canObserve ? ClientRuntime.GetGameplayClient(false) : null);
+            canObserve ? catalogClient : null);
         spectatorSection.Visibility = canObserve ? Visibility.Visible : Visibility.Collapsed;
         spectatorTitle.Visibility = spectatorSection.Visibility;
         spectatorRow.MinHeight = canObserve ? 60 : 0;
         spectatorRow.Height = canObserve ? new GridLength(2, GridUnitType.Star) : new GridLength(0);
         spectatableMatchesItemsControl.SetBinding(ItemsControl.ItemsSourceProperty,
             new Binding(nameof(ObservableMatchesViewModel.ObservableMatches)) { Source = _viewModel });
+        await catalogClient.OpenCatalogChannel(_lifetime.Token);
         await LoadMatches();
     }
 
     private void OnPageUnloaded(object sender, RoutedEventArgs e)
     {
+        if (_catalogClient != null)
+        {
+            _catalogClient.AvailableMatchesChanged -= OnAvailableMatchesChanged;
+            _catalogClient.ObservableMatchesChanged -= OnObservableMatchesChanged;
+            _ = _catalogClient.CloseCatalogChannel();
+            _catalogClient = null;
+        }
         if (!_lifetime.IsCancellationRequested)
         {
             _lifetime.Cancel();
@@ -118,7 +131,8 @@ public partial class AvailableMatchesPage : Page
         IsEnabled = false;
         LocalizationManager localization = LocalizationManager.Instance;
         List<AvailableMatchItem> items = new List<AvailableMatchItem>();
-        MatchLobbyClient client = ClientRuntime.GetMatchLobbyClient(_guestName != null);
+        MatchCatalogClient client = _catalogClient
+            ?? ClientRuntime.GetMatchCatalogClient(_guestName != null);
         try
         {
             MatchStatus status = await client.LoadAvailableMatches(cancellation);
@@ -182,9 +196,27 @@ public partial class AvailableMatchesPage : Page
         }
     }
 
-    private async void OnRefreshMatchesClick(object sender, RoutedEventArgs e)
+    private void OnAvailableMatchesChanged()
     {
-        await LoadMatches();
+        Dispatcher.InvokeAsync(async () =>
+        {
+            if (!_lifetime.IsCancellationRequested)
+            {
+                await LoadMatches();
+            }
+        });
+    }
+
+    private void OnObservableMatchesChanged()
+    {
+        Dispatcher.InvokeAsync(async () =>
+        {
+            ObservableMatchesViewModel? viewModel = _viewModel;
+            if (!_lifetime.IsCancellationRequested && viewModel != null && viewModel.CanObserve)
+            {
+                await viewModel.LoadObservableMatches();
+            }
+        });
     }
 
     private async void OnJoinMatchClick(object sender, RoutedEventArgs e)

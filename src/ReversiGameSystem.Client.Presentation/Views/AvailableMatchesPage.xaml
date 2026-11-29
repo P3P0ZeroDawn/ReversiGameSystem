@@ -69,18 +69,12 @@
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="{Binding [AvailableMatches_Intro]}"
                                Style="{StaticResource AuthenticationSupportingTextStyle}"
                                TextWrapping="Wrap" VerticalAlignment="Center"
                                Margin="0,0,16,0" />
-                    <Button x:Name="refreshMatchesButton" Grid.Column="1"
-                            Content="{Binding [AvailableMatches_RefreshButton]}"
-                            Click="OnRefreshMatchesClick"
-                            Style="{StaticResource AuthenticationSecondaryButtonStyle}"
-                            MinWidth="120" Margin="0,0,10,0" />
-                    <Button x:Name="joinWithCodeButton" Grid.Column="2"
+                    <Button x:Name="joinWithCodeButton" Grid.Column="1"
                             Content="{Binding [AvailableMatches_JoinWithCodeButton]}"
                             Click="OnJoinWithCodeClick"
                             Style="{StaticResource AuthenticationPrimaryButtonStyle}"
