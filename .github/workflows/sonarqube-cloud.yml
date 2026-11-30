@@ -105,7 +105,8 @@ jobs:
           $testProject = `
             "tests/ReversiGameSystem.Server.Tests/ReversiGameSystem.Server.Tests.csproj"
           $testCommand = `
-            "dotnet run --project $testProject --configuration Release --no-build"
+            "dotnet test $testProject --configuration Release --no-build --no-restore " +
+            "--filter TestCategory!=Database"
           dotnet-coverage collect $testCommand -f coverage -o coverage-isolated.coverage
 
       - name: Start LocalDB
@@ -118,7 +119,8 @@ jobs:
           $testProject = `
             "tests/ReversiGameSystem.Server.Tests/ReversiGameSystem.Server.Tests.csproj"
           $testCommand = `
-            "dotnet run --project $testProject --configuration Release --no-build -- --match-database"
+            "dotnet test $testProject --configuration Release --no-build --no-restore " +
+            "--filter TestCategory=Database"
           dotnet-coverage collect $testCommand `
             -f coverage `
             -o coverage-database.coverage
@@ -129,8 +131,19 @@ jobs:
           $testProject = `
             "tests/ReversiGameSystem.Client.Tests/ReversiGameSystem.Client.Tests.csproj"
           $testCommand = `
-            "dotnet run --project $testProject --configuration Release --no-build"
+            "dotnet test $testProject --configuration Release --no-build --no-restore " +
+            "--filter FullyQualifiedName!~MatchScreenTests"
           dotnet-coverage collect $testCommand -f coverage -o coverage-client.coverage
+
+      - name: Run client screen tests in a separate process with coverage
+        shell: pwsh
+        run: |
+          $testProject = `
+            "tests/ReversiGameSystem.Client.Tests/ReversiGameSystem.Client.Tests.csproj"
+          $testCommand = `
+            "dotnet test $testProject --configuration Release --no-build --no-restore " +
+            "--filter FullyQualifiedName~MatchScreenTests"
+          dotnet-coverage collect $testCommand -f coverage -o coverage-client-screen.coverage
 
       - name: Merge solution coverage
         shell: pwsh
@@ -139,6 +152,7 @@ jobs:
             coverage-isolated.coverage `
             coverage-database.coverage `
             coverage-client.coverage `
+            coverage-client-screen.coverage `
             -f xml `
             -o coverage.xml
 
