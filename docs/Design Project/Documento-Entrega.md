@@ -9,9 +9,9 @@ Diseño de Software
 | Proyecto             | Reversi                         |
 | -------------------- | ------------------------------- |
 | Equipo e integrantes | César Daniel Ortega Castillejos<br>Pedro Enrique Sánchez Rodríguez |
-| Versión del documento | v0.3 |
-| Entrega | Tercer corte |
-| Fecha | 22/11/2026 |
+| Versión del documento | v0.4 |
+| Entrega | Cuarto corte |
+| Fecha | 29/11/2026 |
 
 # Documento de Arquitectura de Software (SAD)
 
@@ -27,11 +27,12 @@ Diseño de Software
 | Audiencia | Autoridad docente para evaluar la solidez y trazabilidad del diseño; equipo de desarrollo para guiar la construcción e integración de módulos; y testers (QA) para derivar las pruebas de verificación de los escenarios de calidad. |
 | Alcance | Cubre el diseño integral del cliente de escritorio (WPF), el servidor autoritativo de partidas y sesiones (WCF) y la persistencia relacional (SQL Server). Quedan fuera del alcance el servicio de transporte de correo electrónico (dependencia externa), clientes web/móviles y el modo de juego local fuera de línea. |
 
-| **Versión** | **Fecha**  | **Cambios principales**                                                                                                                                                                                                                      |
-| ----------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| v0.1        | 10/10/2026 | Primera entrega parcial: definición de frontera, interesados, drivers de calidad, árbol de utilidad, ASR prioritarios, decisiones ADR (001 a 006), catálogo de módulos C-01 a C-14, vistas V-01/V-02 y riesgos iniciales.                    |
-| v0.2        | 15/11/2026 | Segundo avance. Se conciliaron los escenarios de calidad y los ASR. Se actualizaron los ADR y el catálogo de elementos a partir de las iteraciones ADD. Se documentaron las reglas de dependencia y se justificó la selección de vistas 4+1. |
-| v0.3        | 22/11/2026 | Tercer corte. Se incorpora IT11 de preferencias de idioma, se documentan los contratos de los nueve drivers y la arquitectura en ejecución y se incorporan las fichas lógica y de procesos.                                                  |
+| **Versión** | **Fecha**  | **Cambios principales**                                                                                                                                                                                                                                                                                                                                                             |
+| ----------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| v0.1        | 10/10/2026 | Primera entrega parcial: definición de frontera, interesados, drivers de calidad, árbol de utilidad, ASR prioritarios, decisiones ADR (001 a 006), catálogo de módulos C-01 a C-14, vistas V-01/V-02 y riesgos iniciales.                                                                                                                                                           |
+| v0.2        | 15/11/2026 | Segundo avance. Se conciliaron los escenarios de calidad y los ASR. Se actualizaron los ADR y el catálogo de elementos a partir de las iteraciones ADD. Se documentaron las reglas de dependencia y se justificó la selección de vistas 4+1.                                                                                                                                        |
+| v0.3        | 22/11/2026 | Tercer avance. Se incorpora IT11 de preferencias de idioma, se documentan los contratos de los nueve drivers y la arquitectura en ejecución y se incorporan las fichas lógica y de procesos.                                                                                                                                                                                        |
+| v0.4        | 29/11/2026 | Cuarto avance. Se incorporan las vistas adicionales de V-05 (ASR-02 y ASR-06) y leyendas numeradas en los diagramas (Figuras 1 a 22), se completa la matriz de evaluación y trazabilidad de los ASR (7.1) y se registran las evidencias EV-01 a EV-06 (7.2), incluyendo la verificación empírica MSTest (EV-02) y la comprobación de conformidad de dependencias `.csproj` (EV-03). |
 
 ### 1.2 Resumen de la arquitectura
 
@@ -585,6 +586,8 @@ Para documentar la arquitectura de Reversi usaremos las vistas lógica, de desar
 
 ![Contexto del sistema](Documento-Entrega/Context-dark.png)
 
+*Figura 1. V-01 — Vista de contexto del sistema (`Context-dark.png`).*
+
 ---
 
 | V-02 Vista de estructura de módulos |  |
@@ -596,6 +599,8 @@ Para documentar la arquitectura de Reversi usaremos las vistas lógica, de desar
 | **Se corresponde con** | Cliente, servidor y base de datos corresponden al interior del sistema delimitado en V-01. Los módulos y contratos se identifican mediante el catálogo C de 4.1. |
 
 ![Reversi Módulos](Documento-Entrega/Reversi%20Módulos.png)
+
+*Figura 2. V-02 — Vista de estructura de módulos (`Reversi Módulos.png`).*
 
 Correspondencia de V-02 con 4.1. Los flujos de presentación de la figura son C-16 a C-23; los clientes remotos son C-24 a C-29 y C-42 (preferencias); los servicios son C-30 a C-37 y C-43 (preferencias de jugador). «Módulo de juego» en la capa de negocio del cliente corresponde a C-02, Módulo validador de interfaz. En el servidor, «Módulo de juego» corresponde a C-05 y el área de preferencias corresponde a C-44. Los módulos de datos por área corresponden a C-38 a C-41 y C-45 (preferencias).
 
@@ -611,6 +616,8 @@ Correspondencia de V-02 con 4.1. Los flujos de presentación de la figura son C-
 
 ![[docs/Design Project/Documento-Entrega/Reversi despliegue.png]]
 
+*Figura 3. V-03 — Vista de despliegue (`Reversi despliegue.png`).*
+
 ---
 
 | V-04 Vista lógica de la partida | |
@@ -623,6 +630,8 @@ Correspondencia de V-02 con 4.1. Los flujos de presentación de la figura son C-
 
 ![[docs/Design Project/Documento-Entrega/V-04_Vista_logica_partida.png]]
 
+*Figura 4. V-04 — Vista lógica de la partida (`V-04_Vista_logica_partida.png`).*
+
 | V-05 Vista de procesos de una jugada | |
 | --- | --- |
 | Tipo de vista | Ejecución |
@@ -633,7 +642,19 @@ Correspondencia de V-02 con 4.1. Los flujos de presentación de la figura son C-
 
 ![Validación de la versión](Octava%20iteración/Validación%20de%20la%20versión%20al%20realizar%20una%20jugada%20válida.png)
 
+*Figura 5. V-05 — Validación de la versión al realizar una jugada válida (`Validación de la versión al realizar una jugada válida.png`).*
+
 ![Propagación del estado confirmado](Décima%20iteración/Propagación%20del%20estado%20confirmado%20después%20de%20una%20jugada.png)
+
+*Figura 6. V-05 — Propagación del estado confirmado después de una jugada (`Propagación del estado confirmado después de una jugada.png`).*
+
+![[docs/Design Project/Documento-Entrega/ASR-02_Reincorporacion_desconexion.png]]
+
+*Figura 7. V-05 (ASR-02) — Reincorporación tras desconexión en ventana de 30 s (`ASR-02_Reincorporacion_desconexion.png`).*
+
+![[docs/Design Project/Documento-Entrega/ASR-06_Indicar_posiciones_validas.png]]
+
+*Figura 8. V-05 (ASR-06) — Cálculo e indicación local de posiciones válidas (`ASR-06_Indicar_posiciones_validas.png`).*
 
 #### Procesos adicionales de los contratos críticos (4.2)
 
@@ -641,37 +662,61 @@ Correspondencia de V-02 con 4.1. Los flujos de presentación de la figura son C-
 
 ![[docs/Design Project/Documento-Entrega/CU-01_Solicitar_codigo.png]]
 
+*Figura 9. CU-01 — Solicitar código de verificación (`CU-01_Solicitar_codigo.png`).*
+
 ![[docs/Design Project/Documento-Entrega/CU-01_Completar_registro.png]]
+
+*Figura 10. CU-01 — Completar registro (`CU-01_Completar_registro.png`).*
 
 **CU-09 Cambiar idioma**
 
 ![[docs/Design Project/Documento-Entrega/CU-09_Cambiar_idioma_cuenta.png]]
 
+*Figura 11. CU-09 — Cambiar idioma de cuenta (`CU-09_Cambiar_idioma_cuenta.png`).*
+
 ![[docs/Design Project/Documento-Entrega/CU-09_Cambiar_idioma_invitado.png]]
+
+*Figura 12. CU-09 — Cambiar idioma como invitado (`CU-09_Cambiar_idioma_invitado.png`).*
 
 **CU-11 y CU-15 Crear y unirse a partida**
 
 ![[docs/Design Project/Documento-Entrega/CU-11_Crear_sala.png]]
 
+*Figura 13. CU-11 — Crear sala de partida (`CU-11_Crear_sala.png`).*
+
 ![[docs/Design Project/Documento-Entrega/CU-11_Acciones_sala_espera.png]]
 
+*Figura 14. CU-11 — Acciones en sala de espera (`CU-11_Acciones_sala_espera.png`).*
+
 ![[docs/Design Project/Documento-Entrega/CU-15_Unirse_partida.png]]
+
+*Figura 15. CU-15 — Unirse a partida (`CU-15_Unirse_partida.png`).*
 
 **CU-21 y CU-23 Enviar y responder amistad**
 
 ![[docs/Design Project/Documento-Entrega/CU-21_Enviar_amistad.png]]
 
+*Figura 16. CU-21 — Enviar solicitud de amistad (`CU-21_Enviar_amistad.png`).*
+
 ![[docs/Design Project/Documento-Entrega/CU-23_Responder_amistad.png]]
+
+*Figura 17. CU-23 — Responder solicitud de amistad (`CU-23_Responder_amistad.png`).*
 
 **CU-26 Enviar mensaje**
 
 ![[docs/Design Project/Documento-Entrega/CU-26_Enviar_mensaje_muteo.png]]
 
+*Figura 18. CU-26 — Enviar mensaje y validación de muteo (`CU-26_Enviar_mensaje_muteo.png`).*
+
 ![[docs/Design Project/Documento-Entrega/CU-26_Moderacion_chat.png]]
+
+*Figura 19. CU-26 — Moderación del chat (`CU-26_Moderacion_chat.png`).*
 
 **CU-28 Entrar como invitado**
 
 ![[docs/Design Project/Documento-Entrega/CU-28_Entrar_invitado.png]]
+
+*Figura 20. CU-28 — Entrar como invitado (`CU-28_Entrar_invitado.png`).*
 
 El escenario principal del +1 es CU-16. STK-01 elige una posición sobre un estado confirmado. En V-04, el movimiento pertenece a una partida y un participante. En V-02 intervienen el Cliente de partidas, el servicio y los módulos de juego. V-05 muestra la comprobación y la entrega del resultado. V-03 ubica esos participantes en el dispositivo cliente y el dispositivo servidor. Una versión obsoleta produce rechazo y consulta del estado vigente. La pérdida de respuesta deja el resultado desconocido para el cliente hasta esa consulta. La reincorporación dentro de 30 segundos complementa el recorrido conforme a ASR-02.
 
@@ -681,42 +726,55 @@ El escenario principal del +1 es CU-16. STK-01 elige una posición sobre un esta
 
 ### 7.1 Evaluación y trazabilidad de los ASR
 
-*Entrega final*
-
 Una fila por ASR. Esta tabla es la matriz de trazabilidad: no la repitan en otro lugar. En «Resultado» no escriban sólo «cumple»: digan qué mostró la evidencia.
 
 | ASR | ADR | Elementos | Vista | Evidencia | Resultado | Riesgo residual |
 | --- | --- | --- | --- | --- | --- | --- |
-| ASR-01 | […] | […] | V-_ | [EV-_] | [Qué mostró la evidencia] | [R-_] |
+| **ASR-01** | ADR-005, ADR-011 | C-05, C-06, C-07, C-36 | V-02, V-04, V-05 | EV-02 | 68 de 68 pruebas unitarias ejecutadas en C-06 y C-05/C-07 (2,0184 s) confirman la validación de jugadas legales/ilegales, captura multidireccional y rechazo de versiones obsoletas o fuera de turno. | Ninguno identificado |
+| **ASR-02** | ADR-006 | C-05, C-07, C-36 | V-02, V-05 | EV-04 | Revisión por escenario sobre V-05 (ASR-02) y ADR-006 confirma el mantenimiento del estado en RAM (C-07) durante la ventana de 30 s, la reincorporación sin acceso inmediato a BD y el cierre automático al expirar el plazo. | R-01 |
+| **ASR-03** | ADR-004, ADR-006, ADR-013 | C-05, C-07, C-29, C-36 | V-03, V-05 | EV-01 | El cálculo con supuestos de IT10 estima 49,2 ms (favorable) y 393,2 ms (extremo) de transmisión para 4 partidas a 1 Mbit/s; queda pendiente la medición de extremo a extremo al 95 %. | R-03 |
+| **ASR-04** | ADR-007, ADR-014 | C-08, C-11, C-30 | V-01, V-02, V-03, V-05 | EV-05 | Revisión por escenario sobre V-05 (CU-01) y ADR-014 confirma que el corte de 5 s en C-11 hacia DEP-01 libera el hilo y devuelve fallo controlado sin bloquear ni afectar partidas activas en C-07. | Ninguno identificado |
+| **ASR-05** | ADR-003, ADR-004, ADR-008, ADR-010, ADR-015 | C-03, C-04, C-12, C-14 | V-01, V-02, V-03 | EV-03 | La inspección de archivos `.csproj` confirma aislamiento total en servidor (`Application` solo referencia `Domain`, sin EF ni WCF; `ServiceApi` no referencia `Persistence`) y revela una desviación menor en cliente: `Client.Presentation` referencia `System.ServiceModel`. | Ninguno identificado |
+| **ASR-06** | ADR-005, ADR-009 | C-01 (C-21), C-02, C-29 | V-02, V-05 | EV-06 | Revisión por escenario sobre V-05 (ASR-06), V-02 y ADR-005/ADR-009 confirma que C-21 calcula localmente las casillas válidas mediante C-02 en el cliente antes de enviar la jugada al servidor. | R-02 |
+| **ASR-07** | ADR-007, ADR-008 | C-05, C-06, C-07, C-15 | V-02 | EV-02, EV-03 | Las 68 pruebas unitarias sobre C-06 y C-05/C-07 se ejecutaron sin WPF, WCF, BD ni SMTP en 2,0184 s (< 5 s); los `.csproj` confirman que `Domain` y `Application` carecen de dependencias de infraestructura. | Ninguno identificado |
 
 ### 7.2 Evidencias
-
-*Entrega final*
 
 Registren aquí cada EV que citen. Una evidencia puede ser una revisión por escenario, una medición, una prueba o un análisis. Es obligatorio incluir al menos una verificación empírica ejecutada y una comprobación de conformidad.
 
 | EV | Tipo | Qué se hizo y qué resultó | Archivo o referencia |
 | --- | --- | --- | --- |
-| EV-01 | [Revisión / Medición / Prueba / Análisis] | […] | [evidencia/…] |
+| **EV-01** | Análisis | Cálculo de tamaño de mensaje y transmisión para el envío del estado completo (IT10) bajo 8 jugadores en 4 partidas a 1 Mbit/s: 512 B (49,2 ms por ráfaga) en caso favorable y 4 096 B (393,2 ms por ráfaga) en caso extremo, manteniendo margen dentro de 1 s. Límite: predice bajo supuestos de red; falta medición de extremo a extremo al 95 % (R-03). | `Décima iteración.md` |
+| **EV-02** | Prueba | Ejecución de 68 pruebas unitarias MSTest (`ReversiEngineTests` sobre C-06 y `GameplayMatch` sobre C-05/C-07) sin WPF, WCF, BD ni SMTP: 68 correctas, 0 fallidas, 0 omitidas en 2,0184 s (< 5 s de ASR-07). Límite: valida reglas y control de versión en memoria con dobles; no mide latencia de red ni concurrencia WCF real. | `EV-02_resultados_mstest.txt`, Figura 21 (`Evidencia_ReversiEngineTests.png`), Figura 22 (`Evidencia_GameplayMatch.png`) |
+| **EV-03** | Comprobación de conformidad | Inspección de referencias en los 9 archivos `.csproj` respecto a las reglas de 4.3. El servidor cumple al 100 % (`Domain` sin dependencias; `Application` solo referencia `Domain`; `ServiceApi` sin `Persistence` ni `EF`). En el cliente, `Client.Presentation` no referencia proyectos `Server.*`, pero sí `System.ServiceModel` (desviación menor a corregir en 7.4). | `EV-03_csproj_consolidado.md` |
+| **EV-04** | Revisión | Recorrido por escenario de ASR-02 en `V-05` (Figura 7), `V-02` y `ADR-006`: ante desconexión, `C-07` conserva el estado en RAM por 30 s, reincorpora al jugador sin consulta inmediata a BD y cierra la partida al expirar el plazo. Criterio de refutación: pérdida de estado o bloqueo por BD en esos 30 s. Límite: verificación de diseño; sujeta a riesgo `R-01` si cae el proceso del servidor. | `Figura 7 (ASR-02_Reincorporacion_desconexion.png)` |
+| **EV-05** | Revisión | Recorrido por escenario de ASR-04 en `V-05` (Figura 9), `V-03` y `ADR-014`: la llamada de `C-11` hacia `DEP-01` aplica un corte máximo de 5 s y se ejecuta aislada del ciclo de partidas en `C-07`, devolviendo fallo controlado sin bloquear turnos activos. Criterio de refutación: espera mayor a 5 s o caída/bloqueo de `C-07` ante indisponibilidad de `DEP-01`. Límite: verificación de contrato y secuencia; requiere prueba con SMTP simulado en Construcción. | `Figura 9 (CU-01_Solicitar_codigo.png)` |
+| **EV-06** | Revisión | Recorrido por escenario de ASR-06 en `V-05` (Figura 8), `V-02`, `ADR-005` y `ADR-009`: al recibir el turno en `C-21`, el cliente invoca localmente a `C-02` para calcular y resaltar casillas válidas sin llamada síncrona al servidor. Criterio de refutación: viaje de red para calcular el resaltado o divergencia con `C-06`. Límite: verificación de flujo y responsabilidades; la paridad de reglas se controla con `R-02`. | `Figura 8 (ASR-06_Indicar_posiciones_validas.png)` |
 
-#### Verificación empírica. EV-_
+#### Verificación empírica. EV-02
 
-| Verificación empírica. EV-_ |  |
-| --- | --- |
-| Afirmación que se pone a prueba | [Qué esperan de la arquitectura] |
-| Cómo se probó | [Prototipo pequeño (spike), medición o prueba; condiciones] |
-| Resultado | [Qué se observó, con números] |
-| Qué cambia en la arquitectura | [Se confirma, se matiza o se refuta; ajuste realizado] |
+| Verificación empírica. EV-02    |                                                                                                                                                                                                                                                                               |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Afirmación que se pone a prueba | C-06 y C-05/C-07 validan reglas de Reversi, capturas y control de versión optimista en memoria sin requerir WPF, WCF, SQL Server ni SMTP, completando la suite en menos de 5 s (`ASR-01`, `ASR-07`).                                                                          |
+| Cómo se probó                   | El 29/11/2026 se ejecutó `vstest.console.exe` sobre `ReversiGameSystem.Server.Tests.dll` con el filtro `FullyQualifiedName~ReversiEngineTests\|FullyQualifiedName~UnitTests.Application.GameplayMatch`, usando dobles en memoria sin base de datos ni red.                    |
+| Resultado                       | 68 pruebas ejecutadas: 68 correctas, 0 fallidas, 0 omitidas; tiempo total 2,0184 s (< 5 s). <br>Incluye validación de jugadas ilegales, capturas multidireccionales, rechazo de versión negativa/obsoleta, bloqueo fuera de turno y seguimiento en RAM ante BD no disponible. |
+| Qué cambia en la arquitectura   | Se confirman `ADR-005`, `ADR-007`, `ADR-008` y `ADR-011` en los módulos probados sin ajustes estructurales.                                                                                                                                                                   |
 
-*No necesitan construir el sistema completo: un prototipo pequeño basta si pone a prueba la afirmación.*
+![[docs/Design Project/evidencia/Evidencia_ReversiEngineTests.png]]
 
-#### Comprobación de conformidad. EV-_
+*Figura 21. EV-02 — Ejecución de pruebas unitarias `ReversiEngineTests` (C-06) en Test Explorer (`Evidencia_ReversiEngineTests.png`).*
 
-| Comprobación de conformidad. EV-_ |  |
-| --- | --- |
-| Decisión que protege | [ADR o regla de dependencia] |
-| Procedimiento | [Pasos que otra persona puede repetir. Automatizarlo es deseable, no obligatorio] |
-| Resultado esperado | [Cuándo se considera que la regla se violó] |
+![[docs/Design Project/evidencia/Evidencia_GameplayMatch.png]]
+
+*Figura 22. EV-02 — Ejecución de pruebas unitarias `GameplayMatch` (C-05/C-07) en Test Explorer (`Evidencia_GameplayMatch.png`).*
+
+#### Comprobación de conformidad. EV-03
+
+| Comprobación de conformidad. EV-03 |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Decisión que protege               | Reglas de dependencia de la sección 4.3 (`ADR-003`, `ADR-004`, `ADR-008`, `ADR-010`, `ADR-015`) para mantener `ASR-05` y `ASR-07`.                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Procedimiento                      | Inspección directa de etiquetas `<ProjectReference>` y `<Reference>`/`<PackageReference>` en los 9 archivos `.csproj` bajo `src/` (consolidados con su XML íntegro en `EV-03_csproj_consolidado.md`).                                                                                                                                                                                                                                                                                                                                |
+| Resultado esperado                 | La regla se viola si `Domain` referencia otro proyecto/infraestructura, si `Application` referencia `Persistence`, `EF` o `ServiceModel`, si `ServiceApi` referencia `Persistence`, o si `Client.Presentation` referencia `Server.*` o `System.ServiceModel`. <br>Resultado observado: el servidor cumple al 100 %; en el cliente no hay referencias a `Server.*`, pero `Client.Presentation` sí referencia `System.ServiceModel` (presente en 12 archivos `*.xaml.cs`), lo cual se registra como desviación menor a limpiar en 7.4. |
 
 ### 7.3 Riesgos y pendientes
 
