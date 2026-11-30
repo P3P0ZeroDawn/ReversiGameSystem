@@ -1,8 +1,8 @@
 using System;
 using System.Reflection;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Services;
 using ReversiGameSystem.Validation;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace ReversiGameSystem.Client.Tests;
 
@@ -39,6 +39,20 @@ public sealed class ClientArchitectureTests
             validation,
             "ReversiGameSystem.Client.Presentation",
             "ReversiGameSystem.Client.Communication");
+    }
+
+    [TestMethod]
+    [DataRow("ReversiGameSystem.Services.PrototypeMatchStore")]
+    [DataRow("ReversiGameSystem.Services.MatchSession")]
+    [DataRow("ReversiGameSystem.Services.GuestSessionStore")]
+    [DataRow("ReversiGameSystem.Services.ChatStore")]
+    public void Assemblies_ProductionRuntime_ExcludesPrototypeState(string typeName)
+    {
+        Assembly presentation = typeof(MainWindow).Assembly;
+
+        Type? prototype = presentation.GetType(typeName);
+
+        Assert.IsNull(prototype);
     }
 
     private static void AssertReferences(Assembly assembly)

@@ -72,8 +72,7 @@ internal sealed class MatchCreationViewModel
             return MatchStatus.SubmissionInProgress;
         }
         if (!int.TryParse(turnDuration, NumberStyles.None, CultureInfo.InvariantCulture,
-            out int seconds) || seconds < TurnTimePolicy.MinimumSeconds
-            || seconds > TurnTimePolicy.MaximumSeconds)
+            out int seconds) || !TurnTimePolicy.IsValid(seconds))
         {
             return MatchStatus.InvalidTurnDuration;
         }

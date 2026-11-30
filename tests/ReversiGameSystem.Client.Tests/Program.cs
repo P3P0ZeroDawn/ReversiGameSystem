@@ -124,8 +124,8 @@ internal static class Program
             matchInvitationClientTests.RemoteMatchMessages_MatchFaultMatchNotWaiting_ResolvesExpectedResourceKey,
             matchInvitationClientTests.RemoteMatchMessages_ServiceUnavailable_ResolvesConnectionFailedKey,
             matchInvitationClientTests.LocalizationResources_InvitationKeys_ArePresentInAllSupportedCultures,
-            matchInvitationClientTests.TurnTimePolicy_ValidRange_ParsesConfiguredSeconds,
-            matchInvitationClientTests.TurnTimePolicy_OutOfRangeOrNonNumeric_RejectsInput,
+            matchInvitationClientTests.TurnTimePolicy_ValidRange_AcceptsConfiguredSeconds,
+            matchInvitationClientTests.TurnTimePolicy_OutOfRange_RejectsDuration,
             matchInvitationClientTests.MatchLobbyClient_InviteToMatch_CommunicationException_AbortsWithoutAutoRetry,
             connectionFactoryTests.GetServerHost_VariableAbsent_ReturnsLocalhost,
             connectionFactoryTests.GetServerHost_EnvironmentVariableProvided_ReturnsConfiguredHost,
@@ -141,7 +141,7 @@ internal static class Program
     {
         System.Collections.Generic.List<Action> tests =
             new System.Collections.Generic.List<Action>(currentTests);
-        tests.AddRange(LegacyTestSuite.CreateTests());
+        tests.AddRange(ClientTestSuite.CreateTests());
         return tests.ToArray();
     }
 

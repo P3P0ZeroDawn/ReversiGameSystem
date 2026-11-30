@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Linq;
 using System.Windows;
 using System.Windows.Input;
@@ -7,15 +8,9 @@ using ReversiGameSystem.Services;
 
 namespace ReversiGameSystem.Views;
 
-/// <summary>
-/// Collects a new turn duration for a match that has not started.
-/// </summary>
 internal partial class MatchSettingsDialogWindow : Window
 {
     private readonly DialogService _dialogService;
-    private readonly MatchSession? _session;
-    private readonly string? _requestingPlayerName;
-    private readonly MatchSettingsService? _matchSettingsService;
 
     internal MatchSettingsDialogWindow(
         LocalizationManager localization,
@@ -26,22 +21,6 @@ internal partial class MatchSettingsDialogWindow : Window
         _dialogService = dialogService;
         SelectedTurnTimeSeconds = currentTurnTimeSeconds;
         InitializeContent(localization, currentTurnTimeSeconds);
-    }
-
-    internal MatchSettingsDialogWindow(
-        LocalizationManager localization,
-        DialogService dialogService,
-        MatchSession session,
-        string requestingPlayerName,
-        MatchSettingsService matchSettingsService)
-    {
-        InitializeComponent();
-        _dialogService = dialogService;
-        _session = session;
-        _requestingPlayerName = requestingPlayerName;
-        _matchSettingsService = matchSettingsService;
-        SelectedTurnTimeSeconds = session.TurnTimeSeconds;
-        InitializeContent(localization, session.TurnTimeSeconds);
     }
 
     internal int SelectedTurnTimeSeconds { get; private set; }
@@ -81,51 +60,16 @@ internal partial class MatchSettingsDialogWindow : Window
 
     private void OnSaveClick(object sender, RoutedEventArgs e)
     {
-        if (!TurnTimePolicy.TryParse(turnTimeTextBox.Text, out int turnTimeSeconds))
+        if (!int.TryParse(turnTimeTextBox.Text, NumberStyles.None, CultureInfo.InvariantCulture,
+            out int turnTimeSeconds) || !TurnTimePolicy.IsValid(turnTimeSeconds))
         {
             ShowWarning("InvalidTurnTime");
             FocusTurnTime();
             return;
         }
 
-        if (_session == null || _matchSettingsService == null || _requestingPlayerName == null)
-        {
-            SelectedTurnTimeSeconds = turnTimeSeconds;
-            DialogResult = true;
-            return;
-        }
-
-        MatchSettingsModificationResult result = _matchSettingsService.ChangeTurnTime(
-            _session,
-            _requestingPlayerName,
-            turnTimeSeconds);
-
-        switch (result)
-        {
-            case MatchSettingsModificationResult.Success:
-                DialogResult = true;
-                break;
-            case MatchSettingsModificationResult.AlreadyStarted:
-                ShowWarning("AlreadyStarted");
-                DialogResult = false;
-                break;
-            case MatchSettingsModificationResult.Unauthorized:
-                ShowWarning("Unauthorized");
-                DialogResult = false;
-                break;
-            case MatchSettingsModificationResult.InvalidTurnTime:
-                ShowWarning("InvalidTurnTime");
-                FocusTurnTime();
-                break;
-            case MatchSettingsModificationResult.PersistenceError:
-                ShowError("PersistenceError");
-                DialogResult = false;
-                break;
-            default:
-                ShowError("ServerConnectionFailed");
-                DialogResult = false;
-                break;
-        }
+        SelectedTurnTimeSeconds = turnTimeSeconds;
+        DialogResult = true;
     }
 
     private void FocusTurnTime()
@@ -137,14 +81,6 @@ internal partial class MatchSettingsDialogWindow : Window
     private void ShowWarning(string resourceName)
     {
         _dialogService.ShowWarning(
-            this,
-            $"MatchSettings_{resourceName}Title",
-            $"MatchSettings_{resourceName}Message");
-    }
-
-    private void ShowError(string resourceName)
-    {
-        _dialogService.ShowError(
             this,
             $"MatchSettings_{resourceName}Title",
             $"MatchSettings_{resourceName}Message");

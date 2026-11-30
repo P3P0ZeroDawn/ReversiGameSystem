@@ -1,9 +1,6 @@
 
 namespace ReversiGameSystem.Validation;
 
-/// <summary>
-/// Normalizes the name supplied for a temporary guest session.
-/// </summary>
 internal static class GuestUsernamePolicy
 {
     internal static UsernameValidationError Validate(string name)
@@ -15,5 +12,4 @@ internal static class GuestUsernamePolicy
     {
         return name?.Trim() ?? string.Empty;
     }
-
 }

@@ -5,9 +5,6 @@ using ReversiGameSystem.Services;
 
 namespace ReversiGameSystem.Views;
 
-/// <summary>
-/// Presents two explicit actions and a cancel option.
-/// </summary>
 internal partial class ActionChoiceDialogWindow : Window
 {
     internal ActionChoiceDialogWindow(

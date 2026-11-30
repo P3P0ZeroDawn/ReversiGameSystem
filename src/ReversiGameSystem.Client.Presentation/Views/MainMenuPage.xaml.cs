@@ -463,7 +463,7 @@ public partial class MainMenuPage : Page
         try
         {
             InstructionsContent content = _instructionsService.LoadGeneral();
-            _dialogService.ShowInformationText(this, content.Title, content.Message);
+            DialogService.ShowInformationText(this, content.Title, content.Message);
         }
         catch (Exception exception) when (exception is MissingManifestResourceException
             or MissingSatelliteAssemblyException)

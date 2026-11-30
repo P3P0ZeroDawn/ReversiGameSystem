@@ -4,14 +4,14 @@ using ReversiGameSystem.Client.Tests.TestDoubles;
 using ReversiGameSystem.Features.Matches;
 using ReversiGameSystem.Services;
 
-namespace ReversiGameSystem.Client.Tests.MatchInformationViewModelTests;
+namespace ReversiGameSystem.Client.Tests.MatchObservationViewModelTests;
 
 [TestClass]
 [TestCategory("Integration")]
-public sealed class ActivateTests
+public sealed class StartObservingMatchTests
 {
     [TestMethod]
-    public void Activate_Guest_DoesNotOpenObserverChannel()
+    public void StartObservingMatch_Guest_DoesNotOpenObserverChannel()
     {
         using ObservableGameplayServiceStub service = new ObservableGameplayServiceStub();
         ClientSession session = new ClientSession();
@@ -26,7 +26,7 @@ public sealed class ActivateTests
     }
 
     [TestMethod]
-    public void Activate_ParticipantChoosingObservation_UsesObserverOperation()
+    public void StartObservingMatch_ParticipantChoosingObservation_UsesObserverOperation()
     {
         using ObservableGameplayServiceStub service = new ObservableGameplayServiceStub();
         MatchObservationViewModel model = new MatchObservationViewModel(service.Gameplay,

@@ -27,7 +27,7 @@ internal sealed class DialogService
             MessageBoxImage.Information);
     }
 
-    internal void ShowInformationText(
+    internal static void ShowInformationText(
         DependencyObject source,
         string title,
         string message)
@@ -125,27 +125,6 @@ internal sealed class DialogService
         return dialog.SelectedAction;
     }
 
-    internal bool TryGetText(
-        DependencyObject source,
-        TextInputDialogOptions options,
-        out string text)
-    {
-        TextInputDialogWindow dialog = new TextInputDialogWindow(options, _localization);
-        Window? owner = Window.GetWindow(source);
-        if (owner != null)
-        {
-            dialog.Owner = owner;
-        }
-        else
-        {
-            dialog.WindowStartupLocation = WindowStartupLocation.CenterScreen;
-        }
-
-        bool accepted = dialog.ShowDialog() == true;
-        text = accepted ? dialog.EnteredText : string.Empty;
-        return accepted;
-    }
-
     internal void ShowFriendshipFailure(DependencyObject source, FriendshipStatus status)
     {
         string resourcePrefix = status switch
@@ -197,30 +176,6 @@ internal sealed class DialogService
             _localization,
             this,
             new AccountViewModel(ClientRuntime.AccountService, ClientRuntime.CurrentSession));
-        Window? owner = Window.GetWindow(source);
-        if (owner != null)
-        {
-            dialog.Owner = owner;
-        }
-        else
-        {
-            dialog.WindowStartupLocation = WindowStartupLocation.CenterScreen;
-        }
-
-        return dialog.ShowDialog() == true;
-    }
-
-    internal bool TryModifyMatchSettings(
-        DependencyObject source,
-        MatchSession session,
-        string requestingPlayerName)
-    {
-        MatchSettingsDialogWindow dialog = new MatchSettingsDialogWindow(
-            _localization,
-            this,
-            session,
-            requestingPlayerName,
-            new MatchSettingsService());
         Window? owner = Window.GetWindow(source);
         if (owner != null)
         {

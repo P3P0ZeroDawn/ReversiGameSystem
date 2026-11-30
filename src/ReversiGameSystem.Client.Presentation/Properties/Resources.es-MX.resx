@@ -1051,7 +1051,6 @@
     <value>Victoria de “{0}”.</value>
   </data>
   <data name="AvailableMatches_SpectateButton" xml:space="preserve"><value>Espectar</value></data>
-  <data name="AvailableMatches_PrototypeCreatedAgo" xml:space="preserve"><value>Inició hace unos momentos</value></data>
   <data name="MatchHistory_Title" xml:space="preserve"><value>Partidas anteriores</value></data>
   <data name="MatchHistory_Description" xml:space="preserve"><value>Consulta tus partidas registradas y selecciona una para revisar su información.</value></data>
   <data name="MatchHistory_ViewButton" xml:space="preserve"><value>Ver</value></data>

@@ -6,7 +6,7 @@ using ReversiGameSystem.Features.Matches;
 using ReversiGameSystem.Matches;
 using ReversiGameSystem.Services;
 
-namespace ReversiGameSystem.Client.Tests.AvailableMatchesViewModelTests;
+namespace ReversiGameSystem.Client.Tests.ObservableMatchesViewModelTests;
 
 [TestClass]
 [TestCategory("Integration")]

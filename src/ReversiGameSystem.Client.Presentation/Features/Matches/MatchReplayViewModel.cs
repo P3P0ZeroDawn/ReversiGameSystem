@@ -4,7 +4,6 @@ using System.Linq;
 using ReversiGameSystem.Game;
 using ReversiGameSystem.Localization;
 using ReversiGameSystem.Matches;
-using MatchMove = ReversiGameSystem.Matches.MatchMove;
 
 namespace ReversiGameSystem.Features.Matches;
 

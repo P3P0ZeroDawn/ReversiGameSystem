@@ -42,6 +42,10 @@ public sealed class MatchLobbyViewModelTests
     [DataRow("9")]
     [DataRow("121")]
     [DataRow("invalid")]
+    [DataRow("40.5")]
+    [DataRow("forty")]
+    [DataRow("-10")]
+    [DataRow("")]
     public async Task CreateMatch_InvalidDuration_DoesNotCallServer(string duration)
     {
         using LobbyHost host = new LobbyHost();
@@ -295,7 +299,7 @@ public sealed class MatchLobbyViewModelTests
     {
         [OperationContract]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = "urn:reversi:diagnostics:v1")]
-        public void OpenLobbyChannel(string sessionToken);
+        public void OpenLobbyChannel(string sessionToken, long matchId);
         [OperationContract]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = "urn:reversi:diagnostics:v1")]
         public Proxy.LobbySnapshot CreateMatch(string sessionToken,
@@ -306,9 +310,7 @@ public sealed class MatchLobbyViewModelTests
             Proxy.MatchConfiguration configuration);
         [OperationContract]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = "urn:reversi:diagnostics:v1")]
-        public Proxy.AvailableMatch[] GetAvailableMatches(string sessionToken);
-        [OperationContract]
-        [FaultContract(typeof(Proxy.ServiceFault), Namespace = "urn:reversi:diagnostics:v1")]
+        [FaultContract(typeof(Proxy.MatchFault), Namespace = "urn:reversi:contracts:v1")]
         public Proxy.LobbySnapshot JoinMatch(string sessionToken, string matchCode);
         [OperationContract]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = "urn:reversi:diagnostics:v1")]
@@ -322,17 +324,43 @@ public sealed class MatchLobbyViewModelTests
         public void CancelMatch(string sessionToken, long matchId);
     }
 
+    [ServiceContract(Name = "IMatchCatalogService", Namespace = "urn:reversi:services:v1",
+        CallbackContract = typeof(Proxy.IMatchCatalogServiceCallback))]
+    public interface ICatalogTestService
+    {
+        [OperationContract]
+        [FaultContract(typeof(Proxy.ServiceFault), Namespace = "urn:reversi:diagnostics:v1")]
+        public void OpenCatalogChannel(string sessionToken);
+        [OperationContract]
+        [FaultContract(typeof(Proxy.ServiceFault), Namespace = "urn:reversi:diagnostics:v1")]
+        public void CloseCatalogChannel(string sessionToken);
+        [OperationContract]
+        [FaultContract(typeof(Proxy.ServiceFault), Namespace = "urn:reversi:diagnostics:v1")]
+        public Proxy.AvailableMatch[] GetAvailableMatches(string sessionToken);
+        [OperationContract]
+        [FaultContract(typeof(Proxy.ServiceFault), Namespace = "urn:reversi:diagnostics:v1")]
+        public Proxy.MatchInformation[] GetObservableMatches(string sessionToken);
+    }
+
     [ServiceBehavior(InstanceContextMode = InstanceContextMode.Single,
         ConcurrencyMode = ConcurrencyMode.Multiple, UseSynchronizationContext = false)]
-    private sealed class LobbyHost : ILobbyTestService, IDisposable
+    internal sealed class LobbyHost : ILobbyTestService, ICatalogTestService, IDisposable
     {
         private readonly ServiceHost _host;
         internal MatchLobbyClient Client { get; }
+        internal MatchCatalogClient Catalog { get; }
         internal int CreationCount { get; private set; }
         internal long InvitedAccountId { get; private set; }
         internal long CancelledMatchId { get; private set; }
         internal Action? BeforeCreation { get; set; }
         internal bool FailCreation { get; set; }
+        internal int ListCalls { get; private set; }
+        internal int JoinCalls { get; private set; }
+        internal string JoinedCode { get; private set; } = string.Empty;
+        internal Action? BeforeListReply { get; set; }
+        internal Action? BeforeJoinReply { get; set; }
+        internal bool RejectJoining { get; set; }
+        internal bool FailListing { get; set; }
 
         internal LobbyHost()
         {
@@ -341,16 +369,34 @@ public sealed class MatchLobbyViewModelTests
             int port = ((IPEndPoint)listener.LocalEndpoint).Port;
             listener.Stop();
             string endpoint = "net.tcp://localhost:" + port + "/LobbyViewModelTests";
+            string catalogEndpoint = "net.tcp://localhost:" + port + "/CatalogViewModelTests";
             _host = new ServiceHost(this);
             _host.AddServiceEndpoint(typeof(ILobbyTestService),
                 new NetTcpBinding(SecurityMode.None), endpoint);
+            _host.AddServiceEndpoint(typeof(ICatalogTestService),
+                new NetTcpBinding(SecurityMode.None), catalogEndpoint);
             _host.Open();
             Client = new MatchLobbyClient(SessionToken, endpoint,
                 NullLogger<MatchLobbyClient>.Instance);
+            Catalog = new MatchCatalogClient(SessionToken, catalogEndpoint,
+                NullLogger<MatchCatalogClient>.Instance);
         }
 
-        public void OpenLobbyChannel(string sessionToken)
+        public void OpenLobbyChannel(string sessionToken, long matchId)
         {
+        }
+
+        public void OpenCatalogChannel(string sessionToken)
+        {
+        }
+
+        public void CloseCatalogChannel(string sessionToken)
+        {
+        }
+
+        public Proxy.MatchInformation[] GetObservableMatches(string sessionToken)
+        {
+            return Array.Empty<Proxy.MatchInformation>();
         }
 
         public Proxy.LobbySnapshot CreateMatch(string sessionToken,
@@ -390,11 +436,34 @@ public sealed class MatchLobbyViewModelTests
 
         public Proxy.AvailableMatch[] GetAvailableMatches(string sessionToken)
         {
-            return Array.Empty<Proxy.AvailableMatch>();
+            ListCalls++;
+            if (FailListing)
+            {
+                throw new FaultException<Proxy.ServiceFault>(new Proxy.ServiceFault());
+            }
+            BeforeListReply?.Invoke();
+            return new[]
+            {
+                new Proxy.AvailableMatch
+                {
+                    MatchCode = "AN4B2C", CreatorDisplayName = "Host",
+                    TurnDurationSeconds = InitialTurnSeconds
+                }
+            };
         }
 
         public Proxy.LobbySnapshot JoinMatch(string sessionToken, string matchCode)
         {
+            JoinCalls++;
+            JoinedCode = matchCode;
+            BeforeJoinReply?.Invoke();
+            if (RejectJoining)
+            {
+                throw new FaultException<Proxy.MatchFault>(new Proxy.MatchFault
+                {
+                    Reason = Proxy.MatchFailure.MatchCodeUnavailable
+                });
+            }
             return CreateSnapshot(InitialTurnSeconds);
         }
 
@@ -411,6 +480,7 @@ public sealed class MatchLobbyViewModelTests
 
         public void Dispose()
         {
+            Catalog.Dispose();
             Client.Dispose();
             _host.Abort();
         }

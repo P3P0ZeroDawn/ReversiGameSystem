@@ -3,33 +3,22 @@ using System.Globalization;
 
 namespace ReversiGameSystem.Validation;
 
-/// <summary>
-/// Defines the password preventive client input rules; the server validates independently.
-/// </summary>
 public static class PasswordPolicy
 {
-    /// <summary>
-    /// Represents the minimum length.
-    /// </summary>
+    private const int MaximumCodeUnitsPerCharacter = 2;
+
     public const int MinimumLength = 8;
-    /// <summary>
-    /// Represents the maximum length.
-    /// </summary>
     public const int MaximumLength = 128;
 
-    public const int MaximumInputLength = MaximumLength * 2;
+    public const int MaximumInputLength = MaximumLength * MaximumCodeUnitsPerCharacter;
 
-    /// <summary>
-    /// Performs the validate operation.
-    /// </summary>
-    /// <param name="password">The password.</param>
-    /// <returns>The result of the operation.</returns>
     public static PasswordValidationError Validate(string password)
     {
         int characterCount = 0;
         PasswordCharacterClasses characterClasses = PasswordCharacterClasses.None;
 
-        for (int index = 0; index < password.Length; index++)
+        int index = 0;
+        while (index < password.Length)
         {
             if (!IsSupportedCodePoint(password, index))
             {
@@ -38,10 +27,7 @@ public static class PasswordPolicy
 
             characterClasses |= GetCharacterClass(password, index);
 
-            if (char.IsHighSurrogate(password[index]))
-            {
-                index++;
-            }
+            index += char.IsHighSurrogate(password[index]) ? MaximumCodeUnitsPerCharacter : 1;
 
             characterCount++;
             if (characterCount > MaximumLength)
@@ -61,22 +47,24 @@ public static class PasswordPolicy
     private static PasswordValidationError ValidateCharacterClasses(
         PasswordCharacterClasses characterClasses)
     {
-        if ((characterClasses & PasswordCharacterClasses.UppercaseLetter) == 0)
+        if ((characterClasses & PasswordCharacterClasses.UppercaseLetter)
+            == PasswordCharacterClasses.None)
         {
             return PasswordValidationError.MissingUppercaseLetter;
         }
 
-        if ((characterClasses & PasswordCharacterClasses.LowercaseLetter) == 0)
+        if ((characterClasses & PasswordCharacterClasses.LowercaseLetter)
+            == PasswordCharacterClasses.None)
         {
             return PasswordValidationError.MissingLowercaseLetter;
         }
 
-        if ((characterClasses & PasswordCharacterClasses.Digit) == 0)
+        if ((characterClasses & PasswordCharacterClasses.Digit) == PasswordCharacterClasses.None)
         {
             return PasswordValidationError.MissingDigit;
         }
 
-        return (characterClasses & PasswordCharacterClasses.Symbol) == 0
+        return (characterClasses & PasswordCharacterClasses.Symbol) == PasswordCharacterClasses.None
             ? PasswordValidationError.MissingSymbol
             : PasswordValidationError.None;
     }
@@ -136,41 +124,14 @@ public static class PasswordPolicy
     }
 }
 
-/// <summary>
-/// Defines the supported password validation error values.
-/// </summary>
 public enum PasswordValidationError
 {
-    /// <summary>
-    /// Represents none.
-    /// </summary>
     None,
-    /// <summary>
-    /// Represents too short.
-    /// </summary>
     TooShort,
-    /// <summary>
-    /// Represents too long.
-    /// </summary>
     TooLong,
-    /// <summary>
-    /// Represents unsupported character.
-    /// </summary>
     UnsupportedCharacter,
-    /// <summary>
-    /// Represents missing uppercase letter.
-    /// </summary>
     MissingUppercaseLetter,
-    /// <summary>
-    /// Represents missing lowercase letter.
-    /// </summary>
     MissingLowercaseLetter,
-    /// <summary>
-    /// Represents missing digit.
-    /// </summary>
     MissingDigit,
-    /// <summary>
-    /// Represents missing symbol.
-    /// </summary>
     MissingSymbol
 }

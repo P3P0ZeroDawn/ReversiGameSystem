@@ -2,14 +2,8 @@ using System.Windows.Navigation;
 
 namespace ReversiGameSystem;
 
-/// <summary>
-/// Hosts application pages and prevents backward or forward navigation.
-/// </summary>
 public partial class MainWindow : NavigationWindow
 {
-    /// <summary>
-    /// Initializes the main navigation window.
-    /// </summary>
     public MainWindow()
     {
         InitializeComponent();

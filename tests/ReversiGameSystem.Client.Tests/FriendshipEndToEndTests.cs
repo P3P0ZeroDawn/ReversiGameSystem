@@ -1,5 +1,4 @@
 using System;
-using System.ServiceModel;
 using System.Threading;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -8,7 +7,6 @@ using Proxy = ReversiGameSystem.ServerProxy;
 
 namespace ReversiGameSystem.Client.Tests;
 
-/// <summary>Checks generated consumers against the disposable real net.tcp host.</summary>
 [TestClass]
 [TestCategory("Integration")]
 public sealed class FriendshipEndToEndTests
@@ -30,15 +28,13 @@ public sealed class FriendshipEndToEndTests
             first.LoadFriends(alpha.SessionToken).GetAwaiter().GetResult();
             AssertSingleFriend(first.ReadFriends(), "ReviewBeta", false);
 
-            // Act
             second.LoadFriends(beta.SessionToken).GetAwaiter().GetResult();
             FriendSummary[] betaFriends = second.ReadFriends();
 
-            // Assert
             AssertSingleFriend(betaFriends, "ReviewAlpha", true);
             WaitForPresence(first, true);
-            Assert.AreEqual(true, first.IsConnected);
-            Assert.AreEqual(true, second.IsConnected);
+            Assert.IsTrue(first.IsConnected);
+            Assert.IsTrue(second.IsConnected);
             CloseSession_ActiveFriend_PublishesOffline(first, secondSession, beta.SessionToken);
             InvalidToken_RealBoundary_RejectsSession(host);
         }
@@ -66,34 +62,29 @@ public sealed class FriendshipEndToEndTests
     private static void CloseSession_ActiveFriend_PublishesOffline(FriendshipClient observer,
         SessionClient session, string token)
     {
-        // Arrange
         AssertSingleFriend(observer.ReadFriends(), "ReviewBeta", true);
 
-        // Act
         session.CloseSession(token).GetAwaiter().GetResult();
 
-        // Assert
         WaitForPresence(observer, false);
-        Assert.AreEqual(true, observer.IsConnected);
+        Assert.IsTrue(observer.IsConnected);
     }
 
     private static void InvalidToken_RealBoundary_RejectsSession(InMemoryClientWcfHost host)
     {
         using FriendshipClient invalid = CreateFriendshipClient(host);
 
-        // Act
         FriendshipStatus result = invalid.LoadFriends("synthetic-invalid-session")
             .GetAwaiter().GetResult();
 
-        // Assert
         Assert.AreEqual(FriendshipStatus.InvalidSession, result);
-        Assert.AreEqual(false, invalid.IsConnected);
+        Assert.IsFalse(invalid.IsConnected);
     }
 
     private static void WaitForPresence(FriendshipClient observer, bool online)
     {
         // Read the local snapshot only: success requires a delivered duplex notification.
-        Assert.AreEqual(true, SpinWait.SpinUntil(() =>
+        Assert.IsTrue(SpinWait.SpinUntil(() =>
         {
             FriendSummary[] friends = observer.ReadFriends();
             return friends.Length == 1 && friends[0].Username == "ReviewBeta"
@@ -106,7 +97,7 @@ public sealed class FriendshipEndToEndTests
     {
         Assert.AreEqual(1, friends.Length);
         Assert.AreEqual(username, friends[0].Username);
-        Assert.AreEqual(true, friends[0].AccountId > 0);
+        Assert.IsTrue(friends[0].AccountId > 0);
         Assert.AreEqual(online, friends[0].IsOnline);
     }
 
@@ -141,15 +132,4 @@ public sealed class FriendshipEndToEndTests
         return sessions.ReadAuthenticatedSession();
     }
 
-    private static NetTcpBinding CreateBinding()
-    {
-        NetTcpBinding binding = new NetTcpBinding(SecurityMode.None)
-        {
-            OpenTimeout = TimeSpan.FromSeconds(10),
-            CloseTimeout = TimeSpan.FromSeconds(5),
-            SendTimeout = TimeSpan.FromSeconds(10),
-            ReceiveTimeout = TimeSpan.FromSeconds(15)
-        };
-        return binding;
-    }
 }
