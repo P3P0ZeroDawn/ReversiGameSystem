@@ -14,6 +14,7 @@ internal static class RemoteMatchMessages
         string resourceKey = status switch
         {
             MatchStatus.Success => string.Empty,
+            MatchStatus.SubmissionInProgress => "RemoteMatch_SubmissionInProgress",
             MatchStatus.InvalidSession => guest ? GuestSessionUnavailableKey : SessionExpiredKey,
             MatchStatus.InvalidMatchId => "RemoteMatch_InvalidMatchId",
             MatchStatus.InvalidConfiguration => "RemoteMatch_InvalidConfiguration",

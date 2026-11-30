@@ -1416,4 +1416,7 @@
   <data name="Common_RequestingCodeMessage" xml:space="preserve">
     <value>Requesting code…</value>
   </data>
+  <data name="RemoteMatch_SubmissionInProgress" xml:space="preserve">
+    <value>An operation is already in progress. Please wait.</value>
+  </data>
 </root>
