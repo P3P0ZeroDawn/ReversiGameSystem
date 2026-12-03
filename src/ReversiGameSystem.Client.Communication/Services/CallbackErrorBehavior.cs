@@ -6,8 +6,13 @@ using System.ServiceModel.Dispatcher;
 
 namespace ReversiGameSystem.Services;
 
-internal sealed class CallbackErrorBehavior : IEndpointBehavior, IErrorHandler
+internal sealed class CallbackErrorBehavior :
+    IEndpointBehavior,
+    IErrorHandler,
+    IClientMessageInspector
 {
+    private const string CorrelationHeader = "CorrelationId";
+    private const string DiagnosticsNamespace = "urn:reversi:diagnostics:v1";
     private const string CallbackFailureMessage = "An unexpected client callback failure occurred.";
     private const string CallbackFailureOperation = "CallbackFailureReporting";
     private static readonly EmergencyFailureLog EmergencyLog = new EmergencyFailureLog();
@@ -18,6 +23,25 @@ internal sealed class CallbackErrorBehavior : IEndpointBehavior, IErrorHandler
         System.ServiceModel.Dispatcher.ClientRuntime clientRuntime)
     {
         clientRuntime.CallbackDispatchRuntime.ChannelDispatcher.ErrorHandlers.Add(this);
+        clientRuntime.ClientMessageInspectors.Add(this);
+    }
+
+    public object? BeforeSendRequest(ref Message request, IClientChannel channel)
+    {
+        if (request.Headers.FindHeader(CorrelationHeader, DiagnosticsNamespace) < 0)
+        {
+            request.Headers.Add(MessageHeader.CreateHeader(
+                CorrelationHeader,
+                DiagnosticsNamespace,
+                Guid.NewGuid().ToString("D")));
+        }
+
+        return null;
+    }
+
+    public void AfterReceiveReply(ref Message reply, object correlationState)
+    {
+        // Required by IClientMessageInspector; client replies need no header inspection.
     }
 
     public void AddBindingParameters(ServiceEndpoint endpoint,

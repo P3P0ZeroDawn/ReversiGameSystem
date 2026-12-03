@@ -364,9 +364,13 @@ internal sealed class DuplexChannel<TClient, TContract> : IDisposable
             lock (_channelLock)
             {
                 _pendingCalls--;
-                if (_disposed && _pendingCalls == 0)
+                if (_pendingCalls == 0)
                 {
-                    _requests.Dispose();
+                    Monitor.PulseAll(_channelLock);
+                    if (_disposed)
+                    {
+                        _requests.Dispose();
+                    }
                 }
             }
         }
@@ -603,6 +607,17 @@ internal sealed class DuplexChannel<TClient, TContract> : IDisposable
 
         client?.Abort();
         UpdateConnectionState(ChannelConnectionState.Disconnected);
+    }
+
+    internal void WaitForPendingCalls()
+    {
+        lock (_channelLock)
+        {
+            while (_pendingCalls > 0)
+            {
+                Monitor.Wait(_channelLock);
+            }
+        }
     }
 
     public void Dispose()

@@ -209,6 +209,10 @@ internal static class ClientRuntime
         s_catalog?.NotifyNetworkRecovered();
         s_gameplay?.NotifyNetworkRecovered();
         s_chat?.NotifyNetworkRecovered();
+        if (Friendship.IsValueCreated)
+        {
+            Friendship.Value.NotifyNetworkRecovered();
+        }
     }
 
     private static void OnSessionChanged()

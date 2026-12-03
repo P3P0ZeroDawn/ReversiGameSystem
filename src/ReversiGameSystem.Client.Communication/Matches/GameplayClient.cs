@@ -58,7 +58,7 @@ internal sealed class GameplayClient : IDisposable, Proxy.IGameplayMatchServiceC
         _channel = new DuplexChannel<Proxy.GameplayMatchServiceClient, Proxy.IGameplayMatchService>(
             CreateClient, logger);
         _channel.ChannelCreated += OnChannelCreated;
-        _channel.ConnectionLost += OnConnectionLost;
+        _channel.ConnectionLost += () => ConnectionLost?.Invoke();
     }
 
     internal event Action<MatchStateSnapshot>? StateChanged;
@@ -154,11 +154,6 @@ internal sealed class GameplayClient : IDisposable, Proxy.IGameplayMatchServiceC
         {
             _subscribedMatches.Clear();
         }
-    }
-
-    private void OnConnectionLost()
-    {
-        ConnectionLost?.Invoke();
     }
 
     private async Task OpenGameplayChannel(Proxy.GameplayMatchServiceClient client, long matchId)
@@ -287,16 +282,6 @@ internal sealed class GameplayClient : IDisposable, Proxy.IGameplayMatchServiceC
             }
             return (MatchMove[])_moves[matchId].Clone();
         }
-    }
-
-    internal void StopObservingMatch(long matchId)
-    {
-        lock (_matchDataLock)
-        {
-            _observedMatches.Remove(matchId);
-            _subscribedMatches.Remove(matchId);
-        }
-        _channel.ResetConnection();
     }
 
     internal Task<MatchStatus> LoadMatchInformation(

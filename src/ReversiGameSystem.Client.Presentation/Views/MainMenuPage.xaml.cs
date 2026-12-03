@@ -138,7 +138,7 @@ public partial class MainMenuPage : Page
             return;
         }
         ClientRuntime.FriendshipService.FriendsChanged += OnFriendsChanged;
-        ClientRuntime.FriendshipService.ConnectionLost += OnFriendshipConnectionLost;
+        ClientRuntime.FriendshipService.ConnectionStateChanged += OnFriendshipConnectionStateChanged;
         ClientRuntime.FriendshipService.MembershipChanged += OnMembershipChanged;
         _friendsSubscribed = true;
     }
@@ -151,9 +151,11 @@ public partial class MainMenuPage : Page
         if (_friendsSubscribed)
         {
             ClientRuntime.FriendshipService.FriendsChanged -= OnFriendsChanged;
-            ClientRuntime.FriendshipService.ConnectionLost -= OnFriendshipConnectionLost;
+            ClientRuntime.FriendshipService.ConnectionStateChanged -=
+                OnFriendshipConnectionStateChanged;
             ClientRuntime.FriendshipService.MembershipChanged -= OnMembershipChanged;
             _friendsSubscribed = false;
+            _ = ClientRuntime.FriendshipService.StopFriends();
         }
     }
 
@@ -226,11 +228,27 @@ public partial class MainMenuPage : Page
         }));
     }
 
-    private void OnFriendshipConnectionLost()
+    private void OnFriendshipConnectionStateChanged(ChannelConnectionState state)
     {
+        if (state is not (ChannelConnectionState.Reconnecting
+            or ChannelConnectionState.Failed
+            or ChannelConnectionState.Connected))
+        {
+            return;
+        }
+
         Dispatcher.BeginInvoke(new Action(() =>
         {
-            if (_friendsSubscribed)
+            if (!_friendsSubscribed)
+            {
+                return;
+            }
+
+            if (state == ChannelConnectionState.Connected)
+            {
+                RenderFriends();
+            }
+            else
             {
                 ShowFriendsUnavailable("Friends_PresenceUnavailable");
             }

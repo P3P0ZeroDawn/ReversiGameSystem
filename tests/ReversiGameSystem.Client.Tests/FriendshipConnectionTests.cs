@@ -107,6 +107,52 @@ public sealed class FriendshipConnectionTests
         }
     }
 
+    [TestMethod]
+    public void LoadFriends_ChannelClosed_ReSubscribesSilentlyWithoutReconnectingState()
+    {
+        string address = "net.pipe://localhost/ReversiFriendshipTests/"
+            + Guid.NewGuid().ToString("N");
+        FriendshipStubService service = new();
+        ServiceHost host = new(service, new Uri(address));
+        try
+        {
+            ServiceEndpoint endpoint = host.AddServiceEndpoint(
+                typeof(Proxy.IFriendshipService), CreateBinding(), "");
+            foreach (OperationDescription operation in endpoint.Contract.Operations)
+            {
+                operation.TaskMethod = null;
+            }
+            host.Open();
+            Proxy.FriendshipServiceClient? latestClient = null;
+            using FriendshipClient client = new(NullLogger<FriendshipClient>.Instance,
+                context =>
+                {
+                    latestClient = new Proxy.FriendshipServiceClient(
+                        context, CreateBinding(), new EndpointAddress(address));
+                    return latestClient;
+                });
+            System.Collections.Generic.List<ChannelConnectionState> states =
+                new System.Collections.Generic.List<ChannelConnectionState>();
+            client.ConnectionStateChanged += states.Add;
+            client.LoadFriends("test-session").GetAwaiter().GetResult();
+            int initialRequests = service.RequestCount;
+
+            latestClient!.Close();
+            bool reconnected = SpinWait.SpinUntil(
+                () => service.RequestCount > initialRequests,
+                TimeSpan.FromSeconds(5));
+
+            Assert.IsTrue(reconnected);
+            Assert.IsFalse(states.Contains(ChannelConnectionState.Reconnecting));
+            Assert.IsTrue(client.IsConnected);
+            host.Close();
+        }
+        finally
+        {
+            host.Abort();
+        }
+    }
+
     private static NetNamedPipeBinding CreateBinding() => new(NetNamedPipeSecurityMode.None)
     {
         OpenTimeout = TimeSpan.FromSeconds(5),

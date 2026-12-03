@@ -136,7 +136,10 @@ internal sealed class MatchCatalogClient : IDisposable, Proxy.IMatchCatalogServi
             }
         }
 
-        return SendCatalogOperation(LoadMatches, cancellation);
+        return ExecuteCatalogCall(
+            () => _channel.SendServiceCall(LoadMatches, cancellation),
+            cancellation,
+            resetSubscriptionOnFailure: false);
     }
 
     internal Task<MatchStatus> LoadObservableMatches(CancellationToken cancellation = default)
@@ -153,7 +156,10 @@ internal sealed class MatchCatalogClient : IDisposable, Proxy.IMatchCatalogServi
             }
         }
 
-        return SendCatalogOperation(LoadMatches, cancellation);
+        return ExecuteCatalogCall(
+            () => _channel.SendServiceCall(LoadMatches, cancellation),
+            cancellation,
+            resetSubscriptionOnFailure: false);
     }
 
     internal AvailableMatch[] ReadAvailableMatches()
@@ -189,16 +195,6 @@ internal sealed class MatchCatalogClient : IDisposable, Proxy.IMatchCatalogServi
             match.CreatorDisplayName,
             match.TurnDurationSeconds);
         return mapped;
-    }
-
-    private Task<MatchStatus> SendCatalogOperation(
-        Func<Proxy.MatchCatalogServiceClient, Task> operation,
-        CancellationToken cancellation)
-    {
-        return ExecuteCatalogCall(
-            () => _channel.SendServiceCall(operation, cancellation),
-            cancellation,
-            resetSubscriptionOnFailure: false);
     }
 
     private async Task<MatchStatus> ExecuteCatalogCall(
