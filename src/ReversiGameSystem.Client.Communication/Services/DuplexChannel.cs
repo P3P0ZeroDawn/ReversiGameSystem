@@ -183,7 +183,6 @@ internal sealed class DuplexChannel<TClient, TContract> : IDisposable
         }
 
         CancelRetryDelay(retryDelayCancellation);
-        recoveryCancellation?.Cancel();
 
         if (closeOnServer != null && client?.State == CommunicationState.Opened)
         {
@@ -200,6 +199,7 @@ internal sealed class DuplexChannel<TClient, TContract> : IDisposable
             }
         }
 
+        recoveryCancellation?.Cancel();
         client?.Abort();
         if (recoveryTask != null)
         {

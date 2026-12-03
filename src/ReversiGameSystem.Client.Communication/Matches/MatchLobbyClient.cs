@@ -53,7 +53,31 @@ internal sealed class MatchLobbyClient : IDisposable, Proxy.IMatchLobbyServiceCa
     }
 
     internal event Action<MatchStateSnapshot>? MatchStarted;
+
     internal event Action<long>? LobbyClosed;
+
+    internal event Action<ChannelConnectionState>? ConnectionStateChanged
+    {
+        add { _channel.ConnectionStateChanged += value; }
+        remove { _channel.ConnectionStateChanged -= value; }
+    }
+
+    internal event Action<Exception>? RecoveryFailed
+    {
+        add { _channel.RecoveryFailed += value; }
+        remove { _channel.RecoveryFailed -= value; }
+    }
+
+    internal Task StopLobby()
+    {
+        _hasLobbySubscription = false;
+        return _channel.DeactivateSubscription();
+    }
+
+    internal void NotifyNetworkRecovered()
+    {
+        _channel.NotifyNetworkRecovered();
+    }
 
     private async Task OpenLobbyChannel(Proxy.MatchLobbyServiceClient client, long matchId)
     {
@@ -76,35 +100,65 @@ internal sealed class MatchLobbyClient : IDisposable, Proxy.IMatchLobbyServiceCa
     internal Task<MatchStatus> CreateMatch(
         int turnDurationSeconds, CancellationToken cancellation = default)
     {
-        async Task UpdateLobby(Proxy.MatchLobbyServiceClient client)
-        {
-            Proxy.LobbySnapshot lobby = await client.CreateMatchAsync(
-                _sessionToken, CreateConfiguration(turnDurationSeconds))
-                .ConfigureAwait(false);
-            _hasLobbySubscription = true;
-            lock (_lobbyDataLock)
-            {
-                _currentLobby = MapLobby(lobby);
-            }
-        }
-        return SendMatchOperation(UpdateLobby, cancellation);
+        return CreateLobbyMatch(
+            client => client.CreateMatchAsync(
+                _sessionToken, CreateConfiguration(turnDurationSeconds)),
+            cancellation);
     }
 
     internal Task<MatchStatus> InviteToMatch(
         long friendAccountId, int turnDurationSeconds, CancellationToken cancellation = default)
     {
+        return CreateLobbyMatch(
+            client => client.InviteToMatchAsync(
+                _sessionToken, friendAccountId, CreateConfiguration(turnDurationSeconds)),
+            cancellation);
+    }
+
+    private Task<MatchStatus> CreateLobbyMatch(
+        Func<Proxy.MatchLobbyServiceClient, Task<Proxy.LobbySnapshot>> openLobby,
+        CancellationToken cancellation)
+    {
         async Task UpdateLobby(Proxy.MatchLobbyServiceClient client)
         {
-            Proxy.LobbySnapshot lobby = await client.InviteToMatchAsync(
-                _sessionToken, friendAccountId, CreateConfiguration(turnDurationSeconds))
-                .ConfigureAwait(false);
+            Proxy.LobbySnapshot lobby = await openLobby(client).ConfigureAwait(false);
             _hasLobbySubscription = true;
             lock (_lobbyDataLock)
             {
                 _currentLobby = MapLobby(lobby);
             }
+
+            _channel.RegisterActiveSubscription(
+                (channelClient, token) =>
+                    RestoreLobbySubscription(channelClient, lobby.MatchId, token));
         }
+
         return SendMatchOperation(UpdateLobby, cancellation);
+    }
+
+    private async Task RestoreLobbySubscription(
+        Proxy.MatchLobbyServiceClient client,
+        long matchId,
+        CancellationToken cancellation)
+    {
+        cancellation.ThrowIfCancellationRequested();
+        await client.OpenLobbyChannelAsync(_sessionToken, matchId).ConfigureAwait(false);
+        _hasLobbySubscription = true;
+        Proxy.LobbySnapshot? snapshot = await client.GetLobbyStateAsync(_sessionToken, matchId)
+            .ConfigureAwait(false);
+        if (snapshot == null || snapshot.State == Proxy.MatchState.Cancelled)
+        {
+            LobbyClosed?.Invoke(matchId);
+            return;
+        }
+
+        if (snapshot.State == Proxy.MatchState.Waiting)
+        {
+            lock (_lobbyDataLock)
+            {
+                _currentLobby = MapLobby(snapshot);
+            }
+        }
     }
 
     internal Task<MatchStatus> JoinMatch(

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Resources;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -147,6 +148,63 @@ public sealed class MatchClientsTests
             ?? throw new InvalidOperationException("Expected confirmed match conclusion.");
         Assert.AreEqual(RemoteMatchEndReason.Abandonment, conclusion.Reason);
         Assert.AreEqual(2, conclusion.WinnerSeatNumber);
+    }
+
+    [TestMethod]
+    public void MatchCatalogClient_StartThenStopCatalog_TransitionsToConnectedThenDisconnected()
+    {
+        using InMemoryClientWcfHost host = new InMemoryClientWcfHost();
+        string token = OpenAuthenticatedToken(host);
+        using MatchCatalogClient catalog = new MatchCatalogClient(
+            token,
+            host.MatchCatalogEndpoint.Uri.ToString(),
+            NullLogger<MatchCatalogClient>.Instance);
+        List<ChannelConnectionState> states = new List<ChannelConnectionState>();
+        catalog.ConnectionStateChanged += states.Add;
+
+        MatchStatus startStatus = catalog.StartCatalog().GetAwaiter().GetResult();
+        catalog.StopCatalog().GetAwaiter().GetResult();
+
+        Assert.AreEqual(MatchStatus.Success, startStatus);
+        CollectionAssert.AreEqual(
+            new[] { ChannelConnectionState.Connected, ChannelConnectionState.Disconnected },
+            states);
+    }
+
+    [TestMethod]
+    public void MatchLobbyClient_CreateMatchThenStopLobby_TransitionsToConnectedThenDisconnected()
+    {
+        using InMemoryClientWcfHost host = new InMemoryClientWcfHost();
+        string token = OpenAuthenticatedToken(host);
+        using MatchLobbyClient lobby = new MatchLobbyClient(
+            token,
+            host.MatchLobbyEndpoint.Uri.ToString(),
+            NullLogger<MatchLobbyClient>.Instance);
+        List<ChannelConnectionState> states = new List<ChannelConnectionState>();
+        lobby.ConnectionStateChanged += states.Add;
+
+        MatchStatus createStatus = lobby.CreateMatch(60).GetAwaiter().GetResult();
+        lobby.StopLobby().GetAwaiter().GetResult();
+
+        Assert.AreEqual(MatchStatus.Success, createStatus);
+        CollectionAssert.AreEqual(
+            new[] { ChannelConnectionState.Connected, ChannelConnectionState.Disconnected },
+            states);
+    }
+
+    private static string OpenAuthenticatedToken(InMemoryClientWcfHost host)
+    {
+        SessionClient sessionClient = new SessionClient(
+            NullLogger<SessionClient>.Instance,
+            () => new Proxy.SessionServiceClient(
+                InMemoryClientWcfHost.CreateBinding(),
+                host.SessionEndpoint));
+        SessionStatus status = sessionClient
+            .CompleteLogin("ReviewAlpha", "000001")
+            .GetAwaiter()
+            .GetResult();
+        Assert.AreEqual(SessionStatus.Success, status);
+        return sessionClient.ReadAuthenticatedSession().SessionToken;
     }
 
     internal static GameplayClient CreateGameplay(string token)

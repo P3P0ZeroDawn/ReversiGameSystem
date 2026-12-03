@@ -56,6 +56,7 @@ internal static class ClientRuntime
     static ClientRuntime()
     {
         CurrentSession.SessionChanged += OnSessionChanged;
+        NetworkRecovered += OnNetworkRecovered;
     }
 
     internal static event Action? NetworkRecovered;
@@ -200,6 +201,13 @@ internal static class ClientRuntime
             s_matchToken = token;
         }
         return token;
+    }
+
+    private static void OnNetworkRecovered()
+    {
+        s_lobby?.NotifyNetworkRecovered();
+        s_catalog?.NotifyNetworkRecovered();
+        s_chat?.NotifyNetworkRecovered();
     }
 
     private static void OnSessionChanged()

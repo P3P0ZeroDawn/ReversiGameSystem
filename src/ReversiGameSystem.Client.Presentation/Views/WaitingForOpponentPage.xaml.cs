@@ -17,6 +17,7 @@ public partial class WaitingForOpponentPage : Page
     private const string ServerConnectionFailedTitleKey =
         "AvailableMatches_ServerConnectionFailedTitle";
     private readonly GameplayClient _gameplayClient;
+    private readonly MatchLobbyClient _lobbyClient;
     private readonly MatchLobbyViewModel _viewModel;
     private readonly string? _guestName;
     private readonly DialogService _dialogs =
@@ -27,6 +28,7 @@ public partial class WaitingForOpponentPage : Page
     internal WaitingForOpponentPage(MatchLobbyClient client, LobbySnapshot lobby, string? guestName)
     {
         InitializeComponent();
+        _lobbyClient = client;
         _gameplayClient = ClientRuntime.GetGameplayClient(guestName != null);
         _viewModel = new MatchLobbyViewModel(
             client, _gameplayClient, ClientRuntime.CurrentSession, lobby);
@@ -54,6 +56,7 @@ public partial class WaitingForOpponentPage : Page
         _viewModel.StopMonitoringLobby();
         _viewModel.MatchStarted -= OnMatchStarted;
         _viewModel.LobbyClosed -= OnLobbyClosed;
+        _ = _lobbyClient.StopLobby();
     }
 
     private void OnMatchStarted()

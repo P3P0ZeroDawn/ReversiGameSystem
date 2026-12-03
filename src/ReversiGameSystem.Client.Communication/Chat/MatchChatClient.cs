@@ -49,7 +49,47 @@ internal sealed class MatchChatClient : IDisposable, Proxy.IMatchChatServiceCall
     }
 
     internal event Action<long>? MessagesChanged;
+
     internal event Action? MuteChanged;
+
+    internal event Action<ChannelConnectionState>? ConnectionStateChanged
+    {
+        add { _channel.ConnectionStateChanged += value; }
+        remove { _channel.ConnectionStateChanged -= value; }
+    }
+
+    internal Task<ChatStatus> StartMatchChat(
+        long matchId,
+        CancellationToken cancellation = default)
+    {
+        bool initialConnect = true;
+        async Task RestoreChatSubscription(
+            Proxy.MatchChatServiceClient client,
+            CancellationToken token)
+        {
+            token.ThrowIfCancellationRequested();
+            await client.OpenChatChannelAsync(_sessionToken, matchId).ConfigureAwait(false);
+            if (!initialConnect)
+            {
+                await ReadAndStoreHistory(client, matchId).ConfigureAwait(false);
+            }
+
+            initialConnect = false;
+        }
+
+        return ExecuteChatCall(
+            () => _channel.ActivateSubscription(RestoreChatSubscription, null, cancellation));
+    }
+
+    internal Task StopMatchChat()
+    {
+        return _channel.DeactivateSubscription();
+    }
+
+    internal void NotifyNetworkRecovered()
+    {
+        _channel.NotifyNetworkRecovered();
+    }
 
     internal DateTime? MuteEndsAtUtc
     {
@@ -65,24 +105,15 @@ internal sealed class MatchChatClient : IDisposable, Proxy.IMatchChatServiceCall
     internal Task<ChatStatus> OpenChatChannel(
         long matchId, CancellationToken cancellation = default)
     {
-        return SendChatOperation(
-            client => client.OpenChatChannelAsync(_sessionToken, matchId), cancellation);
+        return ExecuteChatCall(() => _channel.SendServiceCall(
+            client => client.OpenChatChannelAsync(_sessionToken, matchId), cancellation));
     }
 
     internal Task<ChatStatus> LoadChatHistory(
         long matchId, CancellationToken cancellation = default)
     {
-        async Task LoadMessages(Proxy.MatchChatServiceClient client)
-        {
-            Proxy.MatchChatEntry[] messageHistory = await client.GetChatHistoryAsync(
-                _sessionToken, matchId)
-                .ConfigureAwait(false);
-            foreach (Proxy.MatchChatEntry message in messageHistory)
-            {
-                StoreMessage(MapMessage(message));
-            }
-        }
-        return SendChatOperation(LoadMessages, cancellation);
+        return ExecuteChatCall(() => _channel.SendServiceCall(
+            client => ReadAndStoreHistory(client, matchId), cancellation));
     }
 
     internal Task<ChatStatus> SendChatMessage(
@@ -94,16 +125,27 @@ internal sealed class MatchChatClient : IDisposable, Proxy.IMatchChatServiceCall
                 _sessionToken, matchId, content.Trim()).ConfigureAwait(false);
             StoreMessage(MapMessage(message));
         }
-        return SendChatOperation(SubmitMessage, cancellation);
+
+        return ExecuteChatCall(() => _channel.SendServiceCall(SubmitMessage, cancellation));
     }
 
-    private async Task<ChatStatus> SendChatOperation(
-        Func<Proxy.MatchChatServiceClient, Task> operation, CancellationToken cancellation)
+    private async Task ReadAndStoreHistory(Proxy.MatchChatServiceClient client, long matchId)
+    {
+        Proxy.MatchChatEntry[] messageHistory = await client.GetChatHistoryAsync(
+            _sessionToken,
+            matchId).ConfigureAwait(false);
+        foreach (Proxy.MatchChatEntry message in messageHistory)
+        {
+            StoreMessage(MapMessage(message));
+        }
+    }
+
+    private async Task<ChatStatus> ExecuteChatCall(Func<Task> action)
     {
         ChatStatus status;
         try
         {
-            await _channel.SendServiceCall(operation, cancellation).ConfigureAwait(false);
+            await action().ConfigureAwait(false);
             status = ChatStatus.Success;
         }
         catch (FaultException<Proxy.ChatFault> fault)
@@ -127,6 +169,7 @@ internal sealed class MatchChatClient : IDisposable, Proxy.IMatchChatServiceCall
         {
             status = ChatStatus.ServiceUnavailable;
         }
+
         return status;
     }
 

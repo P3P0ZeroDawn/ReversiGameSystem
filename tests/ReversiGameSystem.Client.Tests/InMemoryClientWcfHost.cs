@@ -283,6 +283,12 @@ internal sealed class InMemoryClientWcfHost : IDisposable
         [FaultContract(typeof(Proxy.SessionFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = DiagnosticsNamespace)]
         void CancelMatch(string sessionToken, long matchId);
+
+        [OperationContract]
+        [FaultContract(typeof(Proxy.MatchFault), Namespace = ContractsNamespace)]
+        [FaultContract(typeof(Proxy.SessionFault), Namespace = ContractsNamespace)]
+        [FaultContract(typeof(Proxy.ServiceFault), Namespace = DiagnosticsNamespace)]
+        Proxy.LobbySnapshot? GetLobbyState(string sessionToken, long matchId);
     }
 
     [ServiceContract(
@@ -945,6 +951,16 @@ internal sealed class InMemoryClientWcfHost : IDisposable
             {
                 MatchRecordState match = RequireParticipantMatch(accountId, matchId);
                 match.State = Proxy.MatchState.Cancelled;
+            }
+        }
+
+        public Proxy.LobbySnapshot? GetLobbyState(string sessionToken, long matchId)
+        {
+            long accountId = _sessions.RequireAuthenticatedAccount(sessionToken);
+            lock (_sync)
+            {
+                MatchRecordState match = RequireParticipantMatch(accountId, matchId);
+                return ToLobbySnapshot(match);
             }
         }
 

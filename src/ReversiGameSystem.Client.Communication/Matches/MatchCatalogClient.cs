@@ -65,40 +65,62 @@ internal sealed class MatchCatalogClient : IDisposable, Proxy.IMatchCatalogServi
 
     internal event Action? ObservableMatchesChanged;
 
-    internal Task<MatchStatus> OpenCatalogChannel(CancellationToken cancellation = default)
+    internal event Action<ChannelConnectionState>? ConnectionStateChanged
     {
-        async Task Subscribe(Proxy.MatchCatalogServiceClient client)
-        {
-            if (!_hasCatalogSubscription)
-            {
-                await client.OpenCatalogChannelAsync(_sessionToken).ConfigureAwait(false);
-                _hasCatalogSubscription = true;
-            }
-        }
-
-        return SendCatalogOperation(Subscribe, cancellation);
+        add { _channel.ConnectionStateChanged += value; }
+        remove { _channel.ConnectionStateChanged -= value; }
     }
 
-    internal Task<MatchStatus> CloseCatalogChannel(CancellationToken cancellation = default)
+    internal Task<MatchStatus> StartCatalog(CancellationToken cancellation = default)
     {
-        async Task Unsubscribe(Proxy.MatchCatalogServiceClient client)
+        bool initialConnect = true;
+        async Task SubscribeCatalog(
+            Proxy.MatchCatalogServiceClient client,
+            CancellationToken token)
         {
-            if (!_hasCatalogSubscription)
+            token.ThrowIfCancellationRequested();
+            _hasCatalogSubscription = true;
+            await client.OpenCatalogChannelAsync(_sessionToken).ConfigureAwait(false);
+            if (!initialConnect)
             {
-                return;
+                AvailableMatchesChanged?.Invoke();
+                ObservableMatchesChanged?.Invoke();
             }
 
-            try
-            {
-                await client.CloseCatalogChannelAsync(_sessionToken).ConfigureAwait(false);
-            }
-            finally
-            {
-                _hasCatalogSubscription = false;
-            }
+            initialConnect = false;
         }
 
-        return SendCatalogOperation(Unsubscribe, cancellation);
+        return ExecuteCatalogCall(
+            () => _channel.ActivateSubscription(SubscribeCatalog, null, cancellation),
+            cancellation,
+            resetSubscriptionOnFailure: true);
+    }
+
+    internal Task StopCatalog()
+    {
+        return _channel.DeactivateSubscription(CloseCatalogOnServer);
+    }
+
+    internal void NotifyNetworkRecovered()
+    {
+        _channel.NotifyNetworkRecovered();
+    }
+
+    private async Task CloseCatalogOnServer(Proxy.MatchCatalogServiceClient client)
+    {
+        if (!_hasCatalogSubscription)
+        {
+            return;
+        }
+
+        try
+        {
+            await client.CloseCatalogChannelAsync(_sessionToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            _hasCatalogSubscription = false;
+        }
     }
 
     internal Task<MatchStatus> LoadAvailableMatches(CancellationToken cancellation = default)
@@ -169,15 +191,31 @@ internal sealed class MatchCatalogClient : IDisposable, Proxy.IMatchCatalogServi
         return mapped;
     }
 
-    private async Task<MatchStatus> SendCatalogOperation(
+    private Task<MatchStatus> SendCatalogOperation(
         Func<Proxy.MatchCatalogServiceClient, Task> operation,
         CancellationToken cancellation)
+    {
+        return ExecuteCatalogCall(
+            () => _channel.SendServiceCall(operation, cancellation),
+            cancellation,
+            resetSubscriptionOnFailure: false);
+    }
+
+    private async Task<MatchStatus> ExecuteCatalogCall(
+        Func<Task> action,
+        CancellationToken cancellation,
+        bool resetSubscriptionOnFailure)
     {
         MatchStatus status;
         try
         {
-            await _channel.SendServiceCall(operation, cancellation).ConfigureAwait(false);
-            status = MatchStatus.Success;
+            await action().ConfigureAwait(false);
+            return MatchStatus.Success;
+        }
+        catch (OperationCanceledException)
+            when (resetSubscriptionOnFailure && !cancellation.IsCancellationRequested)
+        {
+            status = MatchStatus.ServiceUnavailable;
         }
         catch (CommunicationException exception)
             when (MatchContractMapper.CanMapFailure(exception))
@@ -191,6 +229,11 @@ internal sealed class MatchCatalogClient : IDisposable, Proxy.IMatchCatalogServi
         catch (TimeoutException)
         {
             status = MatchStatus.ServiceUnavailable;
+        }
+
+        if (resetSubscriptionOnFailure)
+        {
+            _hasCatalogSubscription = false;
         }
 
         return status;

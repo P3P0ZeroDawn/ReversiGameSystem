@@ -78,7 +78,7 @@ public partial class AvailableMatchesPage : Page
 
         if (!IsLoaded)
         {
-            _ = catalogClient.CloseCatalogChannel(CancellationToken.None);
+            _ = catalogClient.StopCatalog();
             return;
         }
 
@@ -109,7 +109,7 @@ public partial class AvailableMatchesPage : Page
     {
         try
         {
-            await catalogClient.OpenCatalogChannel(CancellationToken.None);
+            await catalogClient.StartCatalog(CancellationToken.None);
             return true;
         }
         catch (FaultException<ServerProxy.ServiceFault> exception)
@@ -132,7 +132,7 @@ public partial class AvailableMatchesPage : Page
         {
             _catalogClient.AvailableMatchesChanged -= OnAvailableMatchesChanged;
             _catalogClient.ObservableMatchesChanged -= OnObservableMatchesChanged;
-            _ = _catalogClient.CloseCatalogChannel(CancellationToken.None);
+            _ = _catalogClient.StopCatalog();
             _catalogClient = null;
         }
         _joining?.StopJoiningMatches();
