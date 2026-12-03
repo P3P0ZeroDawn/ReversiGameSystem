@@ -156,6 +156,8 @@ internal sealed class WcfChannelScope<TContract> : IDisposable
         Host = host;
         Factory = factory;
         Channel = channel;
+        ContextChannel = channel as IContextChannel
+            ?? throw new ArgumentException("A WCF context channel is required.", nameof(channel));
         EndpointAddress = endpointAddress;
     }
 
@@ -165,13 +167,15 @@ internal sealed class WcfChannelScope<TContract> : IDisposable
 
     internal TContract Channel { get; }
 
+    internal IContextChannel ContextChannel { get; }
+
     internal Uri EndpointAddress { get; }
 
     internal CommunicationState ChannelState
     {
         get
         {
-            return ((ICommunicationObject)Channel).State;
+            return ContextChannel.State;
         }
     }
 

@@ -10,9 +10,6 @@ namespace ReversiGameSystem.Server.Persistence.Mail;
 public sealed class SmtpEmailSender : IEmailSender
 {
     private const int DeliveryTimeoutMilliseconds = 5000;
-    private const int MaximumConcurrentDeliveries = 2;
-    private static readonly SemaphoreSlim DeliverySlots =
-        new SemaphoreSlim(MaximumConcurrentDeliveries);
     private readonly MailSettings _settings;
 
     public SmtpEmailSender(MailSettings settings)
@@ -27,24 +24,11 @@ public sealed class SmtpEmailSender : IEmailSender
             throw new ArgumentNullException(nameof(message));
         }
 
-        MimeMessage mimeMessage = CreateMimeMessage(message);
-        if (!DeliverySlots.Wait(0))
+        using MimeMessage mimeMessage = CreateMimeMessage(message);
+        using (CancellationTokenSource deadline = new CancellationTokenSource(
+            DeliveryTimeoutMilliseconds))
         {
-            throw new InvalidOperationException(
-                "The mail delivery capacity is temporarily occupied.");
-        }
-
-        try
-        {
-            using (CancellationTokenSource deadline = new CancellationTokenSource(
-                DeliveryTimeoutMilliseconds))
-            {
-                DeliverAsync(mimeMessage, deadline.Token).GetAwaiter().GetResult();
-            }
-        }
-        finally
-        {
-            DeliverySlots.Release();
+            DeliverAsync(mimeMessage, deadline.Token).GetAwaiter().GetResult();
         }
     }
 

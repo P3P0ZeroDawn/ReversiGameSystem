@@ -10,6 +10,7 @@ using ReversiGameSystem.Server.Contracts.Callbacks;
 using ReversiGameSystem.Server.Contracts.Faults;
 using ReversiGameSystem.Server.Contracts.Matches;
 using ReversiGameSystem.Server.ServiceApi;
+using ReversiGameSystem.Server.Tests.TestDoubles;
 using AppGameplayMatchService =
     ReversiGameSystem.Server.Application.Matches.GameplayMatchApplicationService;
 using AppMatchService = ReversiGameSystem.Server.Application.Matches.MatchApplicationService;
@@ -23,10 +24,20 @@ public sealed class MatchBoundaryTests
     private const string StorageFailureMessage = "private storage failure";
     private const string ValidToken = "valid";
 
+    private MatchCallbackSubscriptions<IGameplayMatchServiceCallback>? _gameplaySubscriptions;
+    private MatchCallbackSubscriptions<IMatchLobbyServiceCallback>? _lobbySubscriptions;
+
+    [TestCleanup]
+    public void DisposeCallbackSubscriptions()
+    {
+        _gameplaySubscriptions?.Dispose();
+        _lobbySubscriptions?.Dispose();
+    }
+
     [TestMethod]
     public void Gameplay_UnauthorizedParticipant_PreservesDeclaredRejection()
     {
-        BoundaryStore store = new BoundaryStore();
+        MatchRepositoryStub store = new MatchRepositoryStub();
         GameplayMatchService service = CreateGameplay(store);
         MatchFailure expectedReason = MatchFailure.Unauthorized;
 
@@ -39,7 +50,7 @@ public sealed class MatchBoundaryTests
     [TestMethod]
     public void Gameplay_InitialState_PreservesMatchIdentifier()
     {
-        BoundaryStore store = new BoundaryStore { AllowRead = true };
+        MatchRepositoryStub store = new MatchRepositoryStub { AllowRead = true };
         GameplayMatchService service = CreateGameplay(store);
         long expectedMatchId = 7L;
 
@@ -52,7 +63,7 @@ public sealed class MatchBoundaryTests
     [TestMethod]
     public void Gameplay_InitialState_StartsAtVersionZero()
     {
-        BoundaryStore store = new BoundaryStore { AllowRead = true };
+        MatchRepositoryStub store = new MatchRepositoryStub { AllowRead = true };
         GameplayMatchService service = CreateGameplay(store);
         long expectedVersion = 0L;
 
@@ -65,7 +76,7 @@ public sealed class MatchBoundaryTests
     [TestMethod]
     public void Gameplay_InitialState_CreatesCompleteBoard()
     {
-        BoundaryStore store = new BoundaryStore { AllowRead = true };
+        MatchRepositoryStub store = new MatchRepositoryStub { AllowRead = true };
         GameplayMatchService service = CreateGameplay(store);
         int expectedCellCount = 64;
 
@@ -78,7 +89,7 @@ public sealed class MatchBoundaryTests
     [TestMethod]
     public void Gameplay_InitialState_StartsWithCreatorTurn()
     {
-        BoundaryStore store = new BoundaryStore { AllowRead = true };
+        MatchRepositoryStub store = new MatchRepositoryStub { AllowRead = true };
         GameplayMatchService service = CreateGameplay(store);
         int? expectedTurnSeat = 1;
 
@@ -97,7 +108,7 @@ public sealed class MatchBoundaryTests
         BoardCellState expectedColor)
     {
         const int BoardWidth = 8;
-        BoundaryStore store = new BoundaryStore { AllowRead = true };
+        MatchRepositoryStub store = new MatchRepositoryStub { AllowRead = true };
         GameplayMatchService service = CreateGameplay(store);
 
         MatchStateSnapshot matchState = service.GetMatchState(ValidToken, 7);
@@ -111,7 +122,7 @@ public sealed class MatchBoundaryTests
     [DataRow(BoardCellState.White)]
     public void Gameplay_InitialState_StartsWithTwoPiecesPerPlayer(BoardCellState color)
     {
-        BoundaryStore store = new BoundaryStore { AllowRead = true };
+        MatchRepositoryStub store = new MatchRepositoryStub { AllowRead = true };
         GameplayMatchService service = CreateGameplay(store);
         int expectedPieceCount = 2;
 
@@ -125,7 +136,7 @@ public sealed class MatchBoundaryTests
     [TestMethod]
     public void Gameplay_StoreFailure_PropagatesToGlobalHandler()
     {
-        BoundaryStore store = new BoundaryStore { FailStorage = true };
+        MatchRepositoryStub store = new MatchRepositoryStub { FailStorage = true };
         GameplayMatchService service = CreateGameplay(store);
 
         InvalidOperationException failure = Assert.Throws<InvalidOperationException>(
@@ -138,11 +149,11 @@ public sealed class MatchBoundaryTests
     [TestMethod]
     public void Lobby_StoreFailure_PropagatesToGlobalHandler()
     {
-        BoundaryStore store = new BoundaryStore();
+        MatchRepositoryStub store = new MatchRepositoryStub();
         AppMatchService handler = new AppMatchService(
             CreateValidSessionStore(),
             store,
-            new BoundaryClock(),
+            new BoundaryClockStub(),
             NullLogger<AppMatchService>.Instance);
         MatchLobbyService service = CreateLobby(handler);
 
@@ -162,8 +173,8 @@ public sealed class MatchBoundaryTests
     [TestMethod]
     public void InviteToMatch_GuestSession_ReturnsMatchFaultUnauthorized()
     {
-        BoundaryStore store = new BoundaryStore();
-        BoundaryClock clock = new BoundaryClock();
+        MatchRepositoryStub store = new MatchRepositoryStub();
+        BoundaryClockStub clock = new BoundaryClockStub();
         SessionStore sessions = new SessionStore(clock, NullLogger<SessionStore>.Instance);
         GuestSession guest = new GuestSession(
             "guest-token",
@@ -174,7 +185,7 @@ public sealed class MatchBoundaryTests
             sessions,
             store,
             clock,
-            new BoundaryMailer(),
+            new BoundaryEmailSenderStub(),
             NullLogger<AppMatchService>.Instance);
         MatchLobbyService service = CreateLobby(handler);
         MatchFailure expectedReason = MatchFailure.Unauthorized;
@@ -191,13 +202,13 @@ public sealed class MatchBoundaryTests
     [TestMethod]
     public void InviteToMatch_SelfInvitation_ReturnsMatchFaultUnauthorized()
     {
-        BoundaryStore store = new BoundaryStore();
+        MatchRepositoryStub store = new MatchRepositoryStub();
         SessionStore sessions = CreateValidSessionStore();
         AppMatchService handler = new AppMatchService(
             sessions,
             store,
-            new BoundaryClock(),
-            new BoundaryMailer(),
+            new BoundaryClockStub(),
+            new BoundaryEmailSenderStub(),
             NullLogger<AppMatchService>.Instance);
         MatchLobbyService service = CreateLobby(handler);
         MatchFailure expectedReason = MatchFailure.Unauthorized;
@@ -214,13 +225,13 @@ public sealed class MatchBoundaryTests
     [TestMethod]
     public void InviteToMatch_InvalidFriendId_ReturnsFriendshipFaultInvalidAccountId()
     {
-        BoundaryStore store = new BoundaryStore();
+        MatchRepositoryStub store = new MatchRepositoryStub();
         SessionStore sessions = CreateValidSessionStore();
         AppMatchService handler = new AppMatchService(
             sessions,
             store,
-            new BoundaryClock(),
-            new BoundaryMailer(),
+            new BoundaryClockStub(),
+            new BoundaryEmailSenderStub(),
             NullLogger<AppMatchService>.Instance);
         MatchLobbyService service = CreateLobby(handler);
         FriendshipFailure expectedReason = FriendshipFailure.InvalidAccountId;
@@ -237,13 +248,13 @@ public sealed class MatchBoundaryTests
     [TestMethod]
     public void InviteToMatch_AccountUnavailable_ReturnsFriendshipFaultAccountUnavailable()
     {
-        BoundaryStore store = new BoundaryStore();
+        MatchRepositoryStub store = new MatchRepositoryStub();
         SessionStore sessions = CreateValidSessionStore();
         AppMatchService handler = new AppMatchService(
             sessions,
             store,
-            new BoundaryClock(),
-            new BoundaryMailer(),
+            new BoundaryClockStub(),
+            new BoundaryEmailSenderStub(),
             NullLogger<AppMatchService>.Instance);
         MatchLobbyService service = CreateLobby(handler);
         FriendshipFailure expectedReason = FriendshipFailure.AccountUnavailable;
@@ -260,13 +271,13 @@ public sealed class MatchBoundaryTests
     [TestMethod]
     public void InviteToMatch_FriendshipNotFound_ReturnsFriendshipFaultFriendshipNotFound()
     {
-        BoundaryStore store = new BoundaryStore();
+        MatchRepositoryStub store = new MatchRepositoryStub();
         SessionStore sessions = CreateValidSessionStore();
         AppMatchService handler = new AppMatchService(
             sessions,
             store,
-            new BoundaryClock(),
-            new BoundaryMailer(),
+            new BoundaryClockStub(),
+            new BoundaryEmailSenderStub(),
             NullLogger<AppMatchService>.Instance);
         MatchLobbyService service = CreateLobby(handler);
         FriendshipFailure expectedReason = FriendshipFailure.FriendshipNotFound;
@@ -283,13 +294,13 @@ public sealed class MatchBoundaryTests
     [TestMethod]
     public void InviteToMatch_StoreFailure_PropagatesToGlobalHandler()
     {
-        BoundaryStore store = new BoundaryStore();
+        MatchRepositoryStub store = new MatchRepositoryStub();
         SessionStore sessions = CreateValidSessionStore();
         AppMatchService handler = new AppMatchService(
             sessions,
             store,
-            new BoundaryClock(),
-            new BoundaryMailer(),
+            new BoundaryClockStub(),
+            new BoundaryEmailSenderStub(),
             NullLogger<AppMatchService>.Instance);
         MatchLobbyService service = CreateLobby(handler);
 
@@ -303,9 +314,9 @@ public sealed class MatchBoundaryTests
             "The service must preserve the technical failure for ServiceErrorBehavior.");
     }
 
-    private static GameplayMatchService CreateGameplay(BoundaryStore store)
+    private GameplayMatchService CreateGameplay(MatchRepositoryStub store)
     {
-        BoundaryClock clock = new BoundaryClock();
+        BoundaryClockStub clock = new BoundaryClockStub();
         SessionStore sessions = CreateValidSessionStore();
         AppGameplayMatchService applicationService =
             new AppGameplayMatchService(
@@ -313,31 +324,29 @@ public sealed class MatchBoundaryTests
                 store,
                 clock,
                 NullLogger<AppGameplayMatchService>.Instance);
-        MatchCallbackSubscriptions<IGameplayMatchServiceCallback> subscriptions =
-            new MatchCallbackSubscriptions<IGameplayMatchServiceCallback>(
-                (_, _) => true,
-                NullLogger.Instance);
+        _gameplaySubscriptions = new MatchCallbackSubscriptions<IGameplayMatchServiceCallback>(
+            (_, _) => true,
+            NullLogger.Instance);
         return new GameplayMatchService(
             applicationService,
             new GameplayMatchPresence(
                 clock, NullLogger<GameplayMatchPresence>.Instance),
-            subscriptions,
+            _gameplaySubscriptions,
             NullLogger<GameplayMatchService>.Instance);
     }
 
-    private static MatchLobbyService CreateLobby(AppMatchService handler)
+    private MatchLobbyService CreateLobby(AppMatchService handler)
     {
-        MatchCallbackSubscriptions<IMatchLobbyServiceCallback> subscriptions =
-            new MatchCallbackSubscriptions<IMatchLobbyServiceCallback>(
-                (_, _) => true,
-                NullLogger.Instance);
-        return new MatchLobbyService(handler, subscriptions);
+        _lobbySubscriptions = new MatchCallbackSubscriptions<IMatchLobbyServiceCallback>(
+            (_, _) => true,
+            NullLogger.Instance);
+        return new MatchLobbyService(handler, _lobbySubscriptions);
     }
 
     private static SessionStore CreateValidSessionStore()
     {
         SessionStore sessions = new SessionStore(
-            new BoundaryClock(),
+            new BoundaryClockStub(),
             NullLogger<SessionStore>.Instance);
         sessions.TryAddAuthenticated(new AuthenticatedSession(
             ValidToken,
@@ -349,8 +358,18 @@ public sealed class MatchBoundaryTests
         return sessions;
     }
 
-    private sealed class BoundaryMailer : ITemplatedEmailSender
+    private sealed class BoundaryEmailSenderStub : ITemplatedEmailSender
     {
+        public IEmailDelivery ReserveTemplatedEmail(
+            string recipientAddress,
+            string templateName,
+            IReadOnlyDictionary<string, string> templateValues,
+            DateTime? expiresAtUtc = null)
+        {
+            return new EmailDeliveryStub(
+                () => SendTemplatedEmail(recipientAddress, templateName, templateValues));
+        }
+
         public void SendTemplatedEmail(
             string recipientAddress,
             string templateName,
@@ -359,7 +378,7 @@ public sealed class MatchBoundaryTests
         }
     }
 
-    private sealed class BoundaryClock : IUtcClock
+    private sealed class BoundaryClockStub : IUtcClock
     {
         public DateTime UtcNow
         {
@@ -367,7 +386,7 @@ public sealed class MatchBoundaryTests
         }
     }
 
-    private sealed class BoundaryStore : IMatchRepository, IGameplayRepository
+    private sealed class MatchRepositoryStub : IMatchRepository, IGameplayRepository
     {
         internal bool AllowRead { get; set; }
 
@@ -438,7 +457,7 @@ public sealed class MatchBoundaryTests
                 Id = matchId,
                 State = "InProgress",
                 TurnDurationSeconds = 40,
-                StartedAtUtc = new BoundaryClock().UtcNow,
+                StartedAtUtc = new BoundaryClockStub().UtcNow,
                 Participants = new[] { new MatchParticipant { AccountId = 1, SeatNumber = 1 } }
             };
             return new MatchResult<Match>(match);
@@ -538,7 +557,7 @@ public sealed class MatchBoundaryTests
                 Id = matchId,
                 State = "InProgress",
                 TurnDurationSeconds = 40,
-                StartedAtUtc = new BoundaryClock().UtcNow,
+                StartedAtUtc = new BoundaryClockStub().UtcNow,
                 Participants = new[] { new MatchParticipant { AccountId = 1, SeatNumber = 1 } }
             };
             return new MatchResult<Match>(match);

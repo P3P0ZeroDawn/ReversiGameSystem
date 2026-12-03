@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace ReversiGameSystem.Server.Application.Common;
@@ -12,7 +13,13 @@ public static class EmailTemplateNames
 
 public interface ITemplatedEmailSender
 {
-    void SendTemplatedEmail(
+    public IEmailDelivery ReserveTemplatedEmail(
+        string recipientAddress,
+        string templateName,
+        IReadOnlyDictionary<string, string> templateValues,
+        DateTime? expiresAtUtc = null);
+
+    public void SendTemplatedEmail(
         string recipientAddress,
         string templateName,
         IReadOnlyDictionary<string, string> templateValues);

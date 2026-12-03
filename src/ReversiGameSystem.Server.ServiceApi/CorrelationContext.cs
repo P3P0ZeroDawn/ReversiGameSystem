@@ -6,11 +6,14 @@ using ReversiGameSystem.Server.Contracts;
 
 namespace ReversiGameSystem.Server.ServiceApi;
 
-internal static class CorrelationContext
+/// <summary>Provides normalized correlation identifiers for server operations.</summary>
+public static class CorrelationContext
 {
     private const string HeaderName = "CorrelationId";
 
-    internal static string GetOrCreate()
+    /// <summary>Reads or creates the current WCF operation correlation identifier.</summary>
+    /// <returns>The normalized identifier attached to the operation response.</returns>
+    public static string GetOrCreate()
     {
         OperationContext? operationContext = OperationContext.Current;
         string? outgoingCorrelationId = Read(operationContext?.OutgoingMessageHeaders);

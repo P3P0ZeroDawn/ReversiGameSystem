@@ -1,11 +1,13 @@
 using System;
 using System.ServiceModel;
+using System.ServiceModel.Channels;
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Server.Application.Accounts;
 using ReversiGameSystem.Server.Application.Common;
 using ReversiGameSystem.Server.Application.Verification;
+using ReversiGameSystem.Server.Contracts;
 using ReversiGameSystem.Server.Contracts.Common;
 using ReversiGameSystem.Server.Contracts.Faults;
 using ReversiGameSystem.Server.Contracts.Services;
@@ -32,7 +34,7 @@ public sealed class SessionServiceIntegrationTests
     [TestInitialize]
     public void Initialize()
     {
-        _context = new SessionTestContext();
+        _context = new SessionTestContext(CorrelationContext.GetOrCreate);
         SessionService service = new SessionService(
             _context.ApplicationService,
             NullLogger<SessionService>.Instance);
@@ -44,6 +46,21 @@ public sealed class SessionServiceIntegrationTests
     public void Cleanup()
     {
         _scope.Dispose();
+    }
+
+    [TestMethod]
+    public void RequestLoginCode_WcfCorrelation_IsPreservedInEmail()
+    {
+        const string ExpectedCorrelationId = "512b234b-c915-4ab8-924b-98abb1e5133a";
+        using OperationContextScope context = new OperationContextScope(_scope.ContextChannel);
+        MessageHeader header = MessageHeader.CreateHeader(
+            "CorrelationId", ContractNamespaces.Diagnostics, ExpectedCorrelationId);
+        OperationContext.Current.OutgoingMessageHeaders.Add(header);
+
+        _channel.RequestLoginCode(DefaultUsername, DefaultPassword);
+        EmailMessage actualEmail = TestAssert.IsNotNull(_context.Email);
+
+        Assert.AreEqual(ExpectedCorrelationId, actualEmail.CorrelationId);
     }
 
     [TestMethod]

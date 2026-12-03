@@ -8,7 +8,9 @@ public sealed class EmailMessage
         string recipientAddress,
         string subject,
         string body,
-        bool isHtml = false)
+        bool isHtml = false,
+        DateTime? expiresAtUtc = null,
+        string? correlationId = null)
     {
         if (string.IsNullOrWhiteSpace(recipientAddress))
         {
@@ -31,10 +33,18 @@ public sealed class EmailMessage
                 nameof(body));
         }
 
+        string suppliedCorrelationId = correlationId ?? Guid.NewGuid().ToString("D");
+        if (!Guid.TryParse(suppliedCorrelationId, out Guid parsedCorrelationId))
+        {
+            throw new ArgumentException("A valid correlation identifier is required.",
+                nameof(correlationId));
+        }
+        CorrelationId = parsedCorrelationId.ToString("D");
         RecipientAddress = recipientAddress;
         Subject = subject;
         Body = body;
         IsHtml = isHtml;
+        ExpiresAtUtc = expiresAtUtc;
     }
 
     public string RecipientAddress { get; }
@@ -44,6 +54,10 @@ public sealed class EmailMessage
     public string Body { get; }
 
     public bool IsHtml { get; }
+
+    public DateTime? ExpiresAtUtc { get; }
+
+    public string CorrelationId { get; }
 }
 
 public interface IEmailSender

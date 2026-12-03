@@ -58,7 +58,7 @@ internal static class Program
     private const int MaximumFriendshipSweepChannels = 64;
     private const string PersistentLogOutputTemplate =
         "{" + UtcTimestampPropertyName + "} [{Level:u3}] "
-        + "{SourceContext} {Message:lj}{NewLine}{Exception}";
+        + "{SourceContext} {Message:lj}{NewLine}";
 
     private static int Main()
     {
@@ -68,12 +68,12 @@ internal static class Program
             .MinimumLevel.Information()
             .Enrich.With(new UtcTimestampEnricher())
             .WriteTo.File(
+                new SafeFileFormatter(PersistentLogOutputTemplate),
                 Path.Combine(logDirectory, LogFileNamePattern),
                 rollingInterval: RollingInterval.Day,
                 fileSizeLimitBytes: MaximumLogFileSizeBytes,
                 rollOnFileSizeLimit: true,
-                retainedFileCountLimit: RetainedLogFileCount,
-                outputTemplate: PersistentLogOutputTemplate)
+                retainedFileCountLimit: RetainedLogFileCount)
             .CreateLogger();
 
         using (fileLogger)
@@ -99,10 +99,15 @@ internal static class Program
                         clock,
                         loggerFactory.CreateLogger<SessionStore>());
                     SmtpEmailSender emailSender = new SmtpEmailSender(MailSettings.Load());
+                    using EmailDeliveryBuffer emailBuffer = new EmailDeliveryBuffer();
+                    using EmailDeliveryWorker emailWorker = new EmailDeliveryWorker(
+                        emailBuffer, emailSender, clock,
+                        loggerFactory.CreateLogger<EmailDeliveryWorker>());
                     HtmlEmailTemplateRenderer templateRenderer = new HtmlEmailTemplateRenderer();
                     TemplatedEmailSender templatedEmailSender = new TemplatedEmailSender(
                         templateRenderer,
-                        emailSender);
+                        emailBuffer,
+                        CorrelationContext.GetOrCreate);
                     AccountRepository accountRepository = new AccountRepository(clock);
                     VerificationCodeService verificationCodes = CreateVerificationCodeService(
                         templatedEmailSender, clock);

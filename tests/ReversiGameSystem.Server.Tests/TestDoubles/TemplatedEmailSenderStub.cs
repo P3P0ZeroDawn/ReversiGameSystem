@@ -16,6 +16,20 @@ internal sealed class TemplatedEmailSenderStub : ITemplatedEmailSender
 
     internal int SendCallCount { get; private set; }
 
+    public IEmailDelivery ReserveTemplatedEmail(
+        string recipientAddress,
+        string templateName,
+        IReadOnlyDictionary<string, string> templateValues,
+        DateTime? expiresAtUtc = null)
+    {
+        if (Failure != null)
+        {
+            throw Failure;
+        }
+        return new EmailDeliveryStub(
+            () => SendTemplatedEmail(recipientAddress, templateName, templateValues));
+    }
+
     public void SendTemplatedEmail(
         string recipientAddress,
         string templateName,

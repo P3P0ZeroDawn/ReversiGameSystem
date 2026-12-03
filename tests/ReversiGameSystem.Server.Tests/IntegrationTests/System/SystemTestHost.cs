@@ -46,7 +46,7 @@ internal sealed class SystemTestHost : IDisposable
     private readonly string _tempRootDirectory;
     private readonly string _profileImagesDirectory;
     private readonly string _boardBackgroundsDirectory;
-    private readonly CapturingTemplatedEmailSender _emailSender;
+    private readonly CapturingTemplatedEmailSenderStub _emailSender;
     private readonly List<ServiceHost> _hosts = new List<ServiceHost>();
     private readonly List<IDisposable> _disposables = new List<IDisposable>();
     private readonly Dictionary<Type, Uri> _endpoints = new Dictionary<Type, Uri>();
@@ -61,7 +61,7 @@ internal sealed class SystemTestHost : IDisposable
         _boardBackgroundsDirectory = Path.Combine(_tempRootDirectory, BoardBackgroundsFolderName);
         Directory.CreateDirectory(_profileImagesDirectory);
         Directory.CreateDirectory(_boardBackgroundsDirectory);
-        _emailSender = new CapturingTemplatedEmailSender();
+        _emailSender = new CapturingTemplatedEmailSenderStub();
         InitializeServices();
     }
 
@@ -366,10 +366,20 @@ internal sealed class SystemTestHost : IDisposable
         }
     }
 
-    private sealed class CapturingTemplatedEmailSender : ITemplatedEmailSender
+    private sealed class CapturingTemplatedEmailSenderStub : ITemplatedEmailSender
     {
         private readonly ConcurrentDictionary<string, string> _latestCodes =
             new ConcurrentDictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+        public IEmailDelivery ReserveTemplatedEmail(
+            string recipientAddress,
+            string templateName,
+            IReadOnlyDictionary<string, string> templateValues,
+            DateTime? expiresAtUtc = null)
+        {
+            return new EmailDeliveryStub(
+                () => SendTemplatedEmail(recipientAddress, templateName, templateValues));
+        }
 
         public void SendTemplatedEmail(
             string recipientAddress,
