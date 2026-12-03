@@ -6,6 +6,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Localization;
 using ReversiGameSystem.Services;
 using ReversiGameSystem.Views;
+using ReversiGameSystem.Views.Controls;
 
 namespace ReversiGameSystem.Client.Tests;
 
@@ -52,10 +53,11 @@ public sealed class PasswordRecoveryDialogTests
             LocalizationManager localization = LocalizationManager.Instance;
             NewPasswordDialogWindow dialog = new NewPasswordDialogWindow(
                 localization, new DialogService(localization));
-            TextBox code = (TextBox)dialog.FindName("verificationCodeTextBox");
-            PasswordBox password = (PasswordBox)dialog.FindName("newPasswordBox");
-            PasswordBox confirmation = (PasswordBox)dialog.FindName("confirmationBox");
-            code.Text = VerificationCode;
+            CodeInput code = (CodeInput)dialog.FindName("verificationCodeInput");
+            PasswordInput password = (PasswordInput)dialog.FindName("newPasswordInput");
+            PasswordInput confirmation =
+                (PasswordInput)dialog.FindName("confirmationPasswordInput");
+            code.ReplaceCode(VerificationCode);
             password.Password = NewPassword;
             confirmation.Password = NewPassword;
             dialog.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(Confirm));

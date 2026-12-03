@@ -11,6 +11,7 @@ using ReversiGameSystem.Game;
 using ReversiGameSystem.Localization;
 using ReversiGameSystem.Matches;
 using ReversiGameSystem.Services;
+using ReversiGameSystem.Views.Controls;
 
 namespace ReversiGameSystem.Views;
 
@@ -158,7 +159,7 @@ public partial class AvailableMatchesPage : Page
             {
                 ConfirmButtonKey = "AvailableMatches_JoinButton",
                 RequireText = true,
-                MaximumLength = MatchCodePolicy.Length,
+                CodeKind = CodeKind.Match,
                 InitialText = initialText
             };
 

@@ -35,7 +35,7 @@ internal partial class NewPasswordDialogWindow : Window
 
     private void OnDialogLoaded(object sender, RoutedEventArgs e)
     {
-        verificationCodeTextBox.Focus();
+        verificationCodeInput.FocusCode();
     }
 
     private void OnTitleMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -48,14 +48,14 @@ internal partial class NewPasswordDialogWindow : Window
 
     private void OnConfirmClick(object sender, RoutedEventArgs e)
     {
-        string verificationCode = verificationCodeTextBox.Text.Trim();
+        string verificationCode = verificationCodeInput.Code;
         if (!VerificationCodePolicy.IsValid(verificationCode))
         {
             _dialogService.ShowAccountFailure(this, AccountStatus.InvalidVerificationCode);
             return;
         }
-        string password = newPasswordBox.Password;
-        string confirmation = confirmationBox.Password;
+        string password = newPasswordInput.Password;
+        string confirmation = confirmationPasswordInput.Password;
 
         if (string.IsNullOrWhiteSpace(password) || string.IsNullOrWhiteSpace(confirmation))
         {

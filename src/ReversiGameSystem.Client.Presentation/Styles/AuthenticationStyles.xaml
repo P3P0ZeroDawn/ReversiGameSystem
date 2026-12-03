@@ -109,7 +109,8 @@
                             <Setter TargetName="pictureEllipse" Property="Opacity" Value="0.9" />
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="pictureEllipse" Property="StrokeThickness" Value="2" />
+                            <Setter TargetName="pictureEllipse"
+                                Property="StrokeThickness" Value="2" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -117,7 +118,7 @@
         </Setter>
     </Style>
 
-    <Style x:Key="AuthenticationActionButtonStyle" TargetType="Button">
+    <Style x:Key="AuthenticationActionButtonStyle" TargetType="ButtonBase">
         <Setter Property="Height" Value="40" />
         <Setter Property="Padding" Value="16,6" />
         <Setter Property="Margin" Value="0,0,0,10" />
@@ -126,7 +127,7 @@
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Template">
             <Setter.Value>
-                <ControlTemplate TargetType="Button">
+                <ControlTemplate TargetType="ButtonBase">
                     <Border x:Name="buttonBorder"
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
@@ -145,7 +146,8 @@
                             <Setter TargetName="buttonBorder" Property="Opacity" Value="0.8" />
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="buttonBorder" Property="BorderThickness" Value="2" />
+                            <Setter TargetName="buttonBorder"
+                                Property="BorderThickness" Value="2" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="buttonBorder" Property="Opacity" Value="0.5" />
@@ -164,7 +166,7 @@
         <Setter Property="BorderThickness" Value="1" />
     </Style>
 
-    <Style x:Key="AuthenticationSecondaryButtonStyle" TargetType="Button"
+    <Style x:Key="AuthenticationSecondaryButtonStyle" TargetType="ButtonBase"
            BasedOn="{StaticResource AuthenticationActionButtonStyle}">
         <Setter Property="Background" Value="White" />
         <Setter Property="Foreground" Value="#176A49" />
@@ -194,15 +196,17 @@
                             BorderBrush="#176A49"
                             BorderThickness="0"
                             Padding="{TemplateBinding Padding}">
-                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                          VerticalAlignment="Center" />
+                        <ContentPresenter
+                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalAlignment="Center" />
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter Property="Foreground" Value="#0F4E35" />
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="linkBorder" Property="BorderThickness" Value="0,0,0,2" />
+                            <Setter TargetName="linkBorder"
+                                Property="BorderThickness" Value="0,0,0,2" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -241,7 +245,8 @@
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="track" Property="Background" Value="#176A49" />
                             <Setter TargetName="track" Property="BorderBrush" Value="#176A49" />
-                            <Setter TargetName="thumb" Property="HorizontalAlignment" Value="Right" />
+                            <Setter TargetName="thumb"
+                                Property="HorizontalAlignment" Value="Right" />
                             <Setter TargetName="thumb" Property="Margin" Value="0,0,3,0" />
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">

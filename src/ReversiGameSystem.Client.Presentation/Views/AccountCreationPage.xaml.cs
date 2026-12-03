@@ -6,10 +6,11 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using Microsoft.Extensions.Logging;
-using ReversiGameSystem.Localization;
 using ReversiGameSystem.Features.AccountCreation;
+using ReversiGameSystem.Localization;
 using ReversiGameSystem.Services;
 using ReversiGameSystem.Validation;
+using ReversiGameSystem.Views.Controls;
 
 namespace ReversiGameSystem.Views;
 
@@ -105,13 +106,16 @@ public partial class AccountCreationPage : Page
             "AccountCreation_VerificationCodeDialogLabel")
         {
             RequireText = true,
-            ExactDigitCount = VerificationCodePolicy.Length,
+            CodeKind = CodeKind.Verification,
             MessageArguments = new object[] { _viewModel.EmailAddress }
         };
         while (IsLoaded)
         {
             TextInputDialogWindow dialog = new TextInputDialogWindow(
-                options, LocalizationManager.Instance) { Owner = Window.GetWindow(this) };
+                options, LocalizationManager.Instance)
+            {
+                Owner = Window.GetWindow(this)
+            };
             bool? confirmed = await dialog.ShowDuringRequest(request, AccountStatus.Success);
             AccountStatus requested = await request;
             if (!IsLoaded || requested == AccountStatus.OperationDiscarded)
@@ -144,16 +148,16 @@ public partial class AccountCreationPage : Page
     private void OnPageUnloaded(object sender, RoutedEventArgs e)
     {
         _viewModel.ClearRegistration();
-        passwordBox.Clear();
-        confirmPasswordBox.Clear();
+        passwordInput.ClearPassword();
+        confirmationPasswordInput.ClearPassword();
     }
 
     private void CopyFormToViewModel()
     {
         _viewModel.Username = usernameTextBox.Text;
         _viewModel.EmailAddress = emailTextBox.Text;
-        _viewModel.Password = passwordBox.Password;
-        _viewModel.PasswordConfirmation = confirmPasswordBox.Password;
+        _viewModel.Password = passwordInput.Password;
+        _viewModel.PasswordConfirmation = confirmationPasswordInput.Password;
         _viewModel.LocaleCode = LocalizationManager.Instance.CultureName;
     }
 

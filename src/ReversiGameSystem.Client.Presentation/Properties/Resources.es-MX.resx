@@ -1420,4 +1420,13 @@
   <data name="RemoteMatch_SubmissionInProgress" xml:space="preserve">
     <value>Ya hay una operación en curso. Espera a que termine.</value>
   </data>
+  <data name="Common_ShowPassword" xml:space="preserve">
+    <value>Mostrar</value>
+  </data>
+  <data name="Common_HidePassword" xml:space="preserve">
+    <value>Ocultar</value>
+  </data>
+  <data name="Common_CodeCharacterLabel" xml:space="preserve">
+    <value>Carácter {0} de {1}</value>
+  </data>
 </root>

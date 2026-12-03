@@ -10,6 +10,7 @@ using ReversiGameSystem.Features.Preferences;
 using ReversiGameSystem.Localization;
 using ReversiGameSystem.Services;
 using ReversiGameSystem.Validation;
+using ReversiGameSystem.Views.Controls;
 
 namespace ReversiGameSystem.Views;
 
@@ -61,7 +62,7 @@ public partial class LoginScreenPage : Page
         SetSessionActionsEnabled(false);
         try
         {
-            SessionStatus status = await _viewModel.RequestLoginCode(login, passwordBox.Password);
+            SessionStatus status = await _viewModel.RequestLoginCode(login, passwordInput.Password);
             if (!IsLoaded)
             {
                 return;
@@ -77,7 +78,7 @@ public partial class LoginScreenPage : Page
                 ShowSessionRejection(status);
                 return;
             }
-            passwordBox.Clear();
+            passwordInput.ClearPassword();
             await ConfirmLogin(login);
         }
         catch (FaultException<ServerProxy.ServiceFault> exception)
@@ -106,7 +107,7 @@ public partial class LoginScreenPage : Page
             "LoginScreen_VerificationCodeDialogLabel")
         {
             RequireText = true,
-            ExactDigitCount = VerificationCodePolicy.Length
+            CodeKind = CodeKind.Verification
         };
         while (IsLoaded)
         {
@@ -365,7 +366,7 @@ public partial class LoginScreenPage : Page
                 _dialogService.ShowInformation(
                     this, "PasswordReset_SuccessTitle", "PasswordReset_SuccessMessage");
                 loginTextBox.Text = emailAddress;
-                passwordBox.Clear();
+                passwordInput.ClearPassword();
                 return;
             }
             _dialogService.ShowAccountFailure(this, status);

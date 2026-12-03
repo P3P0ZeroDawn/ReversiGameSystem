@@ -1,7 +1,6 @@
 using System.Windows;
 using System.Windows.Input;
 using ReversiGameSystem.Localization;
-using ReversiGameSystem.Validation;
 
 namespace ReversiGameSystem.Views;
 
@@ -10,14 +9,13 @@ internal partial class CurrentPasswordDialogWindow : Window
     internal CurrentPasswordDialogWindow(LocalizationManager localization)
     {
         InitializeComponent();
-        currentPasswordBox.MaxLength = PasswordPolicy.MaximumInputLength;
         Title = localization["AccountDeactivation_PasswordTitle"];
         dialogTitleTextBlock.Text = Title;
         dialogMessageTextBlock.Text = localization["AccountDeactivation_PasswordMessage"];
         currentPasswordLabel.Content = localization["PasswordModification_CurrentPasswordLabel"];
         confirmButton.Content = localization["Common_ConfirmButton"];
         cancelButton.Content = localization["Common_CancelButton"];
-        currentPasswordBox.PasswordChanged += OnPasswordChanged;
+        currentPasswordInput.PasswordChanged += OnPasswordChanged;
         confirmButton.IsEnabled = false;
         Loaded += OnDialogLoaded;
     }
@@ -27,17 +25,17 @@ internal partial class CurrentPasswordDialogWindow : Window
     internal void ClearPassword()
     {
         CurrentPassword = string.Empty;
-        currentPasswordBox.Clear();
+        currentPasswordInput.ClearPassword();
     }
 
     private void OnDialogLoaded(object sender, RoutedEventArgs e)
     {
-        currentPasswordBox.Focus();
+        currentPasswordInput.FocusPassword();
     }
 
     private void OnPasswordChanged(object sender, RoutedEventArgs e)
     {
-        confirmButton.IsEnabled = !string.IsNullOrEmpty(currentPasswordBox.Password);
+        confirmButton.IsEnabled = !string.IsNullOrEmpty(currentPasswordInput.Password);
     }
 
     private void OnTitleMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -54,8 +52,8 @@ internal partial class CurrentPasswordDialogWindow : Window
         {
             return;
         }
-        CurrentPassword = currentPasswordBox.Password;
-        currentPasswordBox.Clear();
+        CurrentPassword = currentPasswordInput.Password;
+        currentPasswordInput.ClearPassword();
         DialogResult = true;
     }
 

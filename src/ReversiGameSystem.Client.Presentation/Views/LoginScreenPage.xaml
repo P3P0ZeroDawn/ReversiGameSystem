@@ -1,5 +1,6 @@
 <Page x:Class="ReversiGameSystem.Views.LoginScreenPage"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:controls="clr-namespace:ReversiGameSystem.Views.Controls"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:validation="clr-namespace:ReversiGameSystem.Validation;assembly=ReversiGameSystem.Client.Validation"
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -33,7 +34,8 @@
                               Style="{StaticResource LanguageComboBoxStyle}"
                               SelectedValuePath="Tag"
                               SelectionChanged="OnLanguageSelectionChanged"
-                              SelectedValue="{Binding CultureName, Mode=TwoWay, UpdateSourceTrigger=Explicit}">
+                              SelectedValue="{Binding CultureName, Mode=TwoWay,
+                                  UpdateSourceTrigger=Explicit}">
                         <ComboBoxItem Tag="en-US" Content="{Binding [Language_English]}" />
                         <ComboBoxItem Tag="es-MX" Content="{Binding [Language_Spanish]}" />
                     </ComboBox>
@@ -54,9 +56,7 @@
                              Style="{StaticResource AuthenticationTextBoxStyle}" />
                     <Label x:Name="passwordLabel" Content="{Binding [Common_PasswordLabel]}"
                            Style="{StaticResource AuthenticationFieldLabelStyle}" />
-                    <PasswordBox x:Name="passwordBox"
-                             MaxLength="{x:Static validation:PasswordPolicy.MaximumInputLength}"
-                                 Style="{StaticResource AuthenticationPasswordBoxStyle}" />
+                    <controls:PasswordInput x:Name="passwordInput" />
                     <Button x:Name="forgotPasswordButton"
                             Content="{Binding [LoginScreen_ForgotPasswordText]}"
                             Click="OnForgotPasswordClick"

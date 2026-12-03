@@ -12,9 +12,14 @@ internal static class MatchCodePolicy
         return (text ?? string.Empty).Trim().ToUpperInvariant();
     }
 
+    internal static bool IsAllowedCharacter(char character)
+    {
+        return AllowedCharacters.IndexOf(character) >= 0;
+    }
+
     internal static bool IsValid(string code)
     {
         return code.Length == Length
-            && code.All(character => AllowedCharacters.IndexOf(character) >= 0);
+            && code.All(IsAllowedCharacter);
     }
 }

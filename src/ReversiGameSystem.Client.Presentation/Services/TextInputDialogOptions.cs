@@ -1,4 +1,5 @@
 using System;
+using ReversiGameSystem.Views.Controls;
 
 namespace ReversiGameSystem.Services;
 
@@ -27,7 +28,7 @@ internal sealed class TextInputDialogOptions
 
     internal bool RequireText { get; set; }
 
-    internal int ExactDigitCount { get; set; }
+    internal CodeKind? CodeKind { get; set; }
 
     internal int MaximumLength { get; set; } = DefaultMaximumLength;
 

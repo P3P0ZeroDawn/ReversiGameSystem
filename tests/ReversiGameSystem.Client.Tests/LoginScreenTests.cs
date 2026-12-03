@@ -8,6 +8,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Features.Authentication;
 using ReversiGameSystem.Services;
 using ReversiGameSystem.Views;
+using ReversiGameSystem.Views.Controls;
 
 namespace ReversiGameSystem.Client.Tests;
 
@@ -57,7 +58,7 @@ public sealed class LoginScreenTests
                 }
                 page.Loaded -= OnPageLoaded;
                 TextBox login = (TextBox)page.FindName("loginTextBox");
-                PasswordBox password = (PasswordBox)page.FindName("passwordBox");
+                PasswordInput password = (PasswordInput)page.FindName("passwordInput");
                 Button submit = (Button)page.FindName("loginButton");
                 login.Text = LoginIdentifier;
                 password.Password = Password;
