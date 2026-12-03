@@ -9,7 +9,11 @@ namespace ReversiGameSystem.Server.Application.Verification;
 public sealed class VerificationCodeService
 {
     private const int VerificationCodeLength = 6;
-    private const int MaxFailedAttempts = 5;
+    private const int MaximumFailedAttempts = 5;
+    private const int RandomSampleByteLength = 4;
+    private const uint VerificationCodeRange = 1000000;
+    private const uint UnbiasedRandomLimit =
+        uint.MaxValue - (uint.MaxValue % VerificationCodeRange);
     private static readonly TimeSpan CodeLifetime = TimeSpan.FromMinutes(5);
     private readonly VerificationCodeProtector _protector;
     private readonly IVerificationCodeRepository _repository;
@@ -54,8 +58,10 @@ public sealed class VerificationCodeService
             ExpiresAtUtc = expiresAtUtc
         };
 
-        SendVerificationEmail(identity, verificationCode, expiresAtUtc);
+        using IEmailDelivery delivery = ReserveVerificationEmail(
+            identity, verificationCode, expiresAtUtc);
         _repository.SavePendingCode(pendingCode);
+        delivery.ConfirmDelivery();
         return expiresAtUtc;
     }
 
@@ -72,7 +78,8 @@ public sealed class VerificationCodeService
             normalizedCandidateCode = string.Empty;
         }
 
-        byte[] candidateDigest = _protector.ComputeCodeDigest(identity.Key, normalizedCandidateCode);
+        byte[] candidateDigest = _protector.ComputeCodeDigest(
+            identity.Key, normalizedCandidateCode);
         DateTime evaluationTimeUtc = _clock.UtcNow;
         VerificationStatus status = _repository.ProcessVerificationAttempt(
             identity.Key,
@@ -80,7 +87,7 @@ public sealed class VerificationCodeService
         return status;
     }
 
-    private void SendVerificationEmail(
+    private IEmailDelivery ReserveVerificationEmail(
         VerificationIdentity identity,
         string verificationCode,
         DateTime expiresAtUtc)
@@ -89,17 +96,19 @@ public sealed class VerificationCodeService
         string formattedExpiration = expiresAtUtc
             .ToUniversalTime()
             .ToString("yyyy-MM-dd HH:mm:ss 'UTC'", CultureInfo.InvariantCulture);
-        Dictionary<string, string> templateValues = new Dictionary<string, string>(StringComparer.Ordinal)
+        Dictionary<string, string> templateValues =
+            new Dictionary<string, string>(StringComparer.Ordinal)
         {
             { "Locale", identity.PreferredLocaleCode },
             { "VerificationCode", verificationCode },
             { "ExpiresAtUtc", formattedExpiration }
         };
 
-        _emailSender.SendTemplatedEmail(
+        return _emailSender.ReserveTemplatedEmail(
             identity.RecipientAddress,
             templateName,
-            templateValues);
+            templateValues,
+            expiresAtUtc);
     }
 
     private static VerificationEvaluationResult EvaluateAttempt(
@@ -110,7 +119,7 @@ public sealed class VerificationCodeService
         if (!storedCode.Exists
             || storedCode.UsedAtUtc.HasValue
             || storedCode.InvalidatedAtUtc.HasValue
-            || storedCode.FailedAttempts >= MaxFailedAttempts)
+            || storedCode.FailedAttempts >= MaximumFailedAttempts)
         {
             return new VerificationEvaluationResult(VerificationStatus.Invalid);
         }
@@ -128,7 +137,7 @@ public sealed class VerificationCodeService
         }
 
         int updatedFailedAttempts = storedCode.FailedAttempts + 1;
-        DateTime? invalidatedAtUtc = updatedFailedAttempts >= MaxFailedAttempts
+        DateTime? invalidatedAtUtc = updatedFailedAttempts >= MaximumFailedAttempts
             ? evaluationTimeUtc
             : (DateTime?)null;
         VerificationEvaluationResult failedResult = new VerificationEvaluationResult(
@@ -154,21 +163,22 @@ public sealed class VerificationCodeService
         return isMatch;
     }
 
-    private static string GetTemplateName(VerificationPurpose purpose) => purpose switch
+    private static string GetTemplateName(VerificationPurpose purpose)
     {
-        VerificationPurpose.Login => EmailTemplateNames.VerificationLogin,
-        VerificationPurpose.Registration => EmailTemplateNames.VerificationRegistration,
-        VerificationPurpose.PasswordReset => EmailTemplateNames.VerificationPasswordReset,
-        _ => throw new ArgumentOutOfRangeException(
-            nameof(purpose),
-            "Unsupported verification purpose.")
-    };
+        string templateName = purpose switch
+        {
+            VerificationPurpose.Login => EmailTemplateNames.VerificationLogin,
+            VerificationPurpose.Registration => EmailTemplateNames.VerificationRegistration,
+            VerificationPurpose.PasswordReset => EmailTemplateNames.VerificationPasswordReset,
+            _ => throw new ArgumentOutOfRangeException(
+                nameof(purpose), "Unsupported verification purpose.")
+        };
+        return templateName;
+    }
 
     private static string GenerateSixDigitCode()
     {
-        const uint Range = 1000000;
-        const uint Limit = uint.MaxValue - (uint.MaxValue % Range);
-        byte[] bytes = new byte[4];
+        byte[] bytes = new byte[RandomSampleByteLength];
         using (RandomNumberGenerator random = RandomNumberGenerator.Create())
         {
             uint value;
@@ -177,9 +187,11 @@ public sealed class VerificationCodeService
                 random.GetBytes(bytes);
                 value = BitConverter.ToUInt32(bytes, 0);
             }
-            while (value >= Limit);
+            while (value >= UnbiasedRandomLimit);
 
-            string formattedCode = (value % Range).ToString("D6", CultureInfo.InvariantCulture);
+            string formattedCode = (value % VerificationCodeRange).ToString(
+                "D" + VerificationCodeLength.ToString(CultureInfo.InvariantCulture),
+                CultureInfo.InvariantCulture);
             return formattedCode;
         }
     }

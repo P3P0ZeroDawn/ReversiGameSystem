@@ -12,6 +12,9 @@ internal sealed class WpfTestApplication
 {
     private const string StyleResourcePrefix =
         "pack://application:,,,/ReversiGameSystem.Client.Presentation;component/Styles/";
+    private const double TestWindowWidth = 420;
+    private const double TestWindowHeight = 160;
+    private const double OffscreenPosition = -20000;
     private static readonly TimeSpan StartupTimeout = TimeSpan.FromSeconds(15);
     private static readonly TimeSpan OperationTimeout = TimeSpan.FromSeconds(55);
     private static readonly Lazy<WpfTestApplication> SharedApplication =
@@ -35,7 +38,10 @@ internal sealed class WpfTestApplication
 
     internal static WpfTestApplication Current
     {
-        get { return SharedApplication.Value; }
+        get
+        {
+            return SharedApplication.Value;
+        }
     }
 
     internal static void CloseSharedApplication()
@@ -72,6 +78,48 @@ internal sealed class WpfTestApplication
         dispatcher.Invoke(VerifyAndCloseWindows, DispatcherPriority.Normal,
             CancellationToken.None, OperationTimeout);
         _applicationFailure?.Throw();
+    }
+
+    internal void VerifyLoadedControl(
+        Func<FrameworkElement> createControl, Action<FrameworkElement, Window> verification)
+    {
+        void VerifyLoadedContent()
+        {
+            FrameworkElement control = createControl();
+            Window window = new Window
+            {
+                Content = control,
+                Width = TestWindowWidth,
+                Height = TestWindowHeight,
+                ShowInTaskbar = false,
+                ShowActivated = false,
+                Left = OffscreenPosition,
+                Top = OffscreenPosition
+            };
+            DispatcherFrame loading = new DispatcherFrame();
+            control.Loaded += OnControlLoaded;
+            try
+            {
+                window.Show();
+                if (!control.IsLoaded)
+                {
+                    Dispatcher.PushFrame(loading);
+                }
+                verification(control, window);
+            }
+            finally
+            {
+                control.Loaded -= OnControlLoaded;
+                window.Content = null;
+                window.Close();
+            }
+
+            void OnControlLoaded(object sender, RoutedEventArgs args)
+            {
+                loading.Continue = false;
+            }
+        }
+        VerifyScreen(VerifyLoadedContent);
     }
 
     private void CloseApplication()

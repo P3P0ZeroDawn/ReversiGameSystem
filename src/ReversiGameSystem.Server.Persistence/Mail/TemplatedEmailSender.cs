@@ -7,15 +7,19 @@ namespace ReversiGameSystem.Server.Persistence.Mail;
 public sealed class TemplatedEmailSender : ITemplatedEmailSender
 {
     private readonly HtmlEmailTemplateRenderer _templateRenderer;
-    private readonly IEmailSender _emailSender;
+    private readonly IEmailDeliveryReservationSource _deliveryReservations;
+    private readonly Func<string>? _correlationIdProvider;
 
     public TemplatedEmailSender(
         HtmlEmailTemplateRenderer templateRenderer,
-        IEmailSender emailSender)
+        IEmailDeliveryReservationSource deliveryReservations,
+        Func<string>? correlationIdProvider = null)
     {
         _templateRenderer = templateRenderer
             ?? throw new ArgumentNullException(nameof(templateRenderer));
-        _emailSender = emailSender ?? throw new ArgumentNullException(nameof(emailSender));
+        _deliveryReservations = deliveryReservations
+            ?? throw new ArgumentNullException(nameof(deliveryReservations));
+        _correlationIdProvider = correlationIdProvider;
     }
 
     public void SendTemplatedEmail(
@@ -23,12 +27,25 @@ public sealed class TemplatedEmailSender : ITemplatedEmailSender
         string templateName,
         IReadOnlyDictionary<string, string> templateValues)
     {
+        using IEmailDelivery delivery = ReserveTemplatedEmail(
+            recipientAddress, templateName, templateValues);
+        delivery.ConfirmDelivery();
+    }
+
+    public IEmailDelivery ReserveTemplatedEmail(
+        string recipientAddress,
+        string templateName,
+        IReadOnlyDictionary<string, string> templateValues,
+        DateTime? expiresAtUtc = null)
+    {
         RenderedEmailTemplate rendered = _templateRenderer.Render(templateName, templateValues);
         EmailMessage emailMessage = new EmailMessage(
             recipientAddress,
             rendered.Subject,
             rendered.HtmlBody,
-            isHtml: true);
-        _emailSender.Send(emailMessage);
+            isHtml: true,
+            expiresAtUtc: expiresAtUtc,
+            correlationId: _correlationIdProvider?.Invoke());
+        return _deliveryReservations.ReserveDelivery(emailMessage);
     }
 }

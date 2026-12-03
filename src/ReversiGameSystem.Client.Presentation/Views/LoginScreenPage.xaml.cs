@@ -1,15 +1,16 @@
 using System;
-using Microsoft.Extensions.Logging;
-using System.Threading.Tasks;
 using System.ServiceModel;
-using ReversiGameSystem.Features.Accounts;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using Microsoft.Extensions.Logging;
+using ReversiGameSystem.Features.Accounts;
+using ReversiGameSystem.Features.Authentication;
 using ReversiGameSystem.Features.Preferences;
 using ReversiGameSystem.Localization;
-using ReversiGameSystem.Features.Authentication;
 using ReversiGameSystem.Services;
 using ReversiGameSystem.Validation;
+using ReversiGameSystem.Views.Controls;
 
 namespace ReversiGameSystem.Views;
 
@@ -61,8 +62,24 @@ public partial class LoginScreenPage : Page
         SetSessionActionsEnabled(false);
         try
         {
-            Task<SessionStatus> request = _viewModel.RequestLoginCode(login, passwordBox.Password);
-            await ConfirmLogin(login, request);
+            SessionStatus status = await _viewModel.RequestLoginCode(login, passwordInput.Password);
+            if (!IsLoaded)
+            {
+                return;
+            }
+            if (status == SessionStatus.MissingCredentials)
+            {
+                _dialogService.ShowWarning(this, "LoginScreen_MissingCredentialsTitle",
+                    "LoginScreen_MissingCredentialsMessage");
+                return;
+            }
+            if (status != SessionStatus.Success)
+            {
+                ShowSessionRejection(status);
+                return;
+            }
+            passwordInput.ClearPassword();
+            await ConfirmLogin(login);
         }
         catch (FaultException<ServerProxy.ServiceFault> exception)
         {
@@ -82,7 +99,7 @@ public partial class LoginScreenPage : Page
         }
     }
 
-    private async Task ConfirmLogin(string login, Task<SessionStatus> request)
+    private async Task ConfirmLogin(string login)
     {
         TextInputDialogOptions options = new TextInputDialogOptions(
             "LoginScreen_VerificationCodeDialogTitle",
@@ -90,7 +107,7 @@ public partial class LoginScreenPage : Page
             "LoginScreen_VerificationCodeDialogLabel")
         {
             RequireText = true,
-            ExactDigitCount = VerificationCodePolicy.Length
+            CodeKind = CodeKind.Verification
         };
         while (IsLoaded)
         {
@@ -99,24 +116,11 @@ public partial class LoginScreenPage : Page
             {
                 Owner = Window.GetWindow(this)
             };
-            bool? confirmed = await dialog.ShowDuringRequest(request, SessionStatus.Success);
-            SessionStatus requested = await request;
+            bool? confirmed = dialog.ShowDialog();
             if (!IsLoaded)
             {
                 return;
             }
-            if (requested == SessionStatus.MissingCredentials)
-            {
-                _dialogService.ShowWarning(this, "LoginScreen_MissingCredentialsTitle",
-                    "LoginScreen_MissingCredentialsMessage");
-                return;
-            }
-            if (requested != SessionStatus.Success)
-            {
-                ShowSessionRejection(requested);
-                return;
-            }
-            passwordBox.Clear();
             if (confirmed != true)
             {
                 return;
@@ -330,37 +334,18 @@ public partial class LoginScreenPage : Page
 
     private async Task CompletePasswordRecovery(string emailAddress)
     {
-        TextInputDialogOptions options = new TextInputDialogOptions(
-            "PasswordReset_CodeDialogTitle", "PasswordReset_CodeDialogMessage",
-            "PasswordReset_CodeDialogLabel")
+        AccountStatus requested = await _accountViewModel.RequestPasswordResetCode(emailAddress);
+        if (!CanContinuePasswordRecovery(requested))
         {
-            RequireText = true,
-            ExactDigitCount = VerificationCodePolicy.Length,
-            MessageArguments = new object[] { emailAddress }
-        };
-        Task<AccountStatus> request = _accountViewModel.RequestPasswordResetCode(emailAddress);
+            return;
+        }
+        if (requested != AccountStatus.Success)
+        {
+            _dialogService.ShowAccountFailure(this, requested);
+            return;
+        }
         while (IsLoaded)
         {
-            TextInputDialogWindow codeDialog = new TextInputDialogWindow(
-                options, LocalizationManager.Instance)
-            {
-                Owner = Window.GetWindow(this)
-            };
-            bool? confirmed = await codeDialog.ShowDuringRequest(request, AccountStatus.Success);
-            AccountStatus requested = await request;
-            if (!CanContinuePasswordRecovery(requested))
-            {
-                return;
-            }
-            if (requested != AccountStatus.Success)
-            {
-                _dialogService.ShowAccountFailure(this, requested);
-                return;
-            }
-            if (confirmed != true)
-            {
-                return;
-            }
             NewPasswordDialogWindow passwordDialog = new NewPasswordDialogWindow(
                 LocalizationManager.Instance, _dialogService)
             {
@@ -371,7 +356,7 @@ public partial class LoginScreenPage : Page
                 return;
             }
             AccountStatus status = await _accountViewModel.ResetPassword(
-                codeDialog.EnteredText, passwordDialog.NewPassword);
+                passwordDialog.VerificationCode, passwordDialog.NewPassword);
             if (!CanContinuePasswordRecovery(status))
             {
                 return;
@@ -381,7 +366,7 @@ public partial class LoginScreenPage : Page
                 _dialogService.ShowInformation(
                     this, "PasswordReset_SuccessTitle", "PasswordReset_SuccessMessage");
                 loginTextBox.Text = emailAddress;
-                passwordBox.Clear();
+                passwordInput.ClearPassword();
                 return;
             }
             _dialogService.ShowAccountFailure(this, status);

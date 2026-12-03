@@ -26,6 +26,7 @@
                       Version="7.0.0" />
   </ItemGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="ReversiGameSystem.Server.Tests" />
     <Reference Include="System.ServiceModel" />
   </ItemGroup>
 </Project>

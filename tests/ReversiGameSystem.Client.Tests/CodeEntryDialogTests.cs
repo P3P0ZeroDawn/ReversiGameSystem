@@ -7,8 +7,8 @@ using System.Windows.Threading;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Localization;
 using ReversiGameSystem.Services;
-using ReversiGameSystem.Validation;
 using ReversiGameSystem.Views;
+using ReversiGameSystem.Views.Controls;
 
 namespace ReversiGameSystem.Client.Tests;
 
@@ -36,9 +36,9 @@ public sealed class CodeEntryDialogTests
 
             void OnLoaded(object sender, RoutedEventArgs args)
             {
-                TextBox input = (TextBox)dialog.FindName("inputTextBox");
+                CodeInput input = (CodeInput)dialog.FindName("codeInput");
                 Button confirm = (Button)dialog.FindName("confirmButton");
-                input.Text = "123456";
+                input.ReplaceCode("123456");
                 blockedWhilePending = !confirm.IsEnabled;
                 request.SetResult(true);
                 dialog.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle,
@@ -154,9 +154,9 @@ public sealed class CodeEntryDialogTests
 
             void OnLoaded(object sender, RoutedEventArgs args)
             {
-                TextBox input = (TextBox)dialog.FindName("inputTextBox");
+                CodeInput input = (CodeInput)dialog.FindName("codeInput");
                 Button confirm = (Button)dialog.FindName("confirmButton");
-                input.Text = "123456";
+                input.ReplaceCode("123456");
                 enabledOnLoad = confirm.IsEnabled;
                 confirm.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             }
@@ -199,7 +199,7 @@ public sealed class CodeEntryDialogTests
             "LoginScreen_VerificationCodeDialogLabel")
         {
             RequireText = true,
-            ExactDigitCount = VerificationCodePolicy.Length
+            CodeKind = CodeKind.Verification
         };
         return new TextInputDialogWindow(options, LocalizationManager.Instance);
     }

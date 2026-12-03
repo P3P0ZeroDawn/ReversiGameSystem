@@ -1,9 +1,9 @@
 using System;
 using System.Windows;
 using System.Windows.Input;
-using ReversiGameSystem.Validation;
 using ReversiGameSystem.Localization;
 using ReversiGameSystem.Services;
+using ReversiGameSystem.Validation;
 
 namespace ReversiGameSystem.Views;
 
@@ -18,7 +18,8 @@ internal partial class NewPasswordDialogWindow : Window
         _dialogService = dialogService;
         Title = localization["PasswordReset_NewPasswordDialogTitle"];
         dialogTitleTextBlock.Text = Title;
-        dialogMessageTextBlock.Text = localization["PasswordReset_NewPasswordDialogMessage"];
+        dialogMessageTextBlock.Text = localization["PasswordReset_CodeSentMessage"];
+        verificationCodeLabel.Content = localization["PasswordReset_CodeDialogLabel"];
         newPasswordLabel.Content = localization["PasswordReset_NewPasswordLabel"];
         confirmationLabel.Content = localization["PasswordReset_ConfirmationLabel"];
         passwordHintTextBlock.Text = localization["PasswordReset_PasswordHint"];
@@ -30,9 +31,11 @@ internal partial class NewPasswordDialogWindow : Window
 
     internal string NewPassword { get; private set; } = string.Empty;
 
+    internal string VerificationCode { get; private set; } = string.Empty;
+
     private void OnDialogLoaded(object sender, RoutedEventArgs e)
     {
-        newPasswordBox.Focus();
+        verificationCodeInput.FocusCode();
     }
 
     private void OnTitleMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -45,8 +48,14 @@ internal partial class NewPasswordDialogWindow : Window
 
     private void OnConfirmClick(object sender, RoutedEventArgs e)
     {
-        string password = newPasswordBox.Password;
-        string confirmation = confirmationBox.Password;
+        string verificationCode = verificationCodeInput.Code;
+        if (!VerificationCodePolicy.IsValid(verificationCode))
+        {
+            _dialogService.ShowAccountFailure(this, AccountStatus.InvalidVerificationCode);
+            return;
+        }
+        string password = newPasswordInput.Password;
+        string confirmation = confirmationPasswordInput.Password;
 
         if (string.IsNullOrWhiteSpace(password) || string.IsNullOrWhiteSpace(confirmation))
         {
@@ -71,6 +80,7 @@ internal partial class NewPasswordDialogWindow : Window
             return;
         }
 
+        VerificationCode = verificationCode;
         NewPassword = password;
         DialogResult = true;
     }

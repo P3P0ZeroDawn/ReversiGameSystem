@@ -37,7 +37,7 @@ internal partial class PasswordModificationDialogWindow : Window
 
     private void OnDialogLoaded(object sender, RoutedEventArgs e)
     {
-        currentPasswordBox.Focus();
+        currentPasswordInput.FocusPassword();
     }
 
     private void OnTitleMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -58,7 +58,8 @@ internal partial class PasswordModificationDialogWindow : Window
         try
         {
             AccountStatus status = await _viewModel.ChangePassword(
-                currentPasswordBox.Password, newPasswordBox.Password, confirmationBox.Password);
+                currentPasswordInput.Password, newPasswordInput.Password,
+                confirmationPasswordInput.Password);
             if (status == AccountStatus.Success)
             {
                 DialogResult = true;
@@ -66,7 +67,7 @@ internal partial class PasswordModificationDialogWindow : Window
             else
             {
                 _dialogService.ShowAccountFailure(this, status);
-                currentPasswordBox.Clear();
+                currentPasswordInput.ClearPassword();
             }
         }
         catch (FaultException<ServerProxy.ServiceFault> exception)
@@ -76,9 +77,9 @@ internal partial class PasswordModificationDialogWindow : Window
         }
         finally
         {
-            currentPasswordBox.Clear();
-            newPasswordBox.Clear();
-            confirmationBox.Clear();
+            currentPasswordInput.ClearPassword();
+            newPasswordInput.ClearPassword();
+            confirmationPasswordInput.ClearPassword();
             IsEnabled = true;
         }
     }
@@ -88,9 +89,9 @@ internal partial class PasswordModificationDialogWindow : Window
         e.Cancel = _viewModel.IsSubmitting;
         if (!e.Cancel)
         {
-            currentPasswordBox.Clear();
-            newPasswordBox.Clear();
-            confirmationBox.Clear();
+            currentPasswordInput.ClearPassword();
+            newPasswordInput.ClearPassword();
+            confirmationPasswordInput.ClearPassword();
         }
     }
 

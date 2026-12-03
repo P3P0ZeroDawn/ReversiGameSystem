@@ -1,28 +1,25 @@
-using Microsoft.Extensions.Logging.Abstractions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using MimeKit;
 using ReversiGameSystem.Server.Application.Accounts;
 using ReversiGameSystem.Server.Application.Common;
 using ReversiGameSystem.Server.Application.Matches;
-using AppMatchService = ReversiGameSystem.Server.Application.Matches.MatchApplicationService;
-using ReversiGameSystem.Server.Contracts.Common;
-using ReversiGameSystem.Server.Contracts.Matches;
 using ReversiGameSystem.Server.Persistence.Mail;
+using ReversiGameSystem.Server.Tests.TestDoubles;
+using AppMatchService = ReversiGameSystem.Server.Application.Matches.MatchApplicationService;
 
 namespace ReversiGameSystem.Server.Tests.UnitTests.Application;
 
-/// <summary>
-/// Unit test suite for private match invitations across application and mail layers.
-/// </summary>
 [TestClass]
 [TestCategory("Unit")]
 public sealed class MatchInvitationTests
 {
+    private const int ConcurrentJoinAttempts = 3;
     private const string ExpectedMandatoryLegend =
         "«Puedes unirte con este código mientras el creador siga esperando»";
     private const string AlphaUsername = "AlphaPlayer";
@@ -32,15 +29,17 @@ public sealed class MatchInvitationTests
     private const string WaitingState = "Waiting";
     private const string InProgressState = "InProgress";
 
+    public TestContext TestContext { get; set; } = null!;
+
     [TestMethod]
     public void Invite_ConnectedFriend_DeliversEmailAndReturnsWaitingSnapshot()
     {
         SessionTestContext context = new SessionTestContext();
         AuthenticatedSession creator = CreatePlayer(context, 10, AlphaUsername);
         _ = CreatePlayer(context, 20, BetaUsername);
-        InvitationMockStore store = new InvitationMockStore();
+        InvitationRepositoryStub store = new InvitationRepositoryStub();
         store.RegisterFriendship(10, 20, BetaEmail);
-        InMemoryInvitationSender mailer = new InMemoryInvitationSender();
+        InvitationEmailSenderFake mailer = new InvitationEmailSenderFake();
         AppMatchService handler = new AppMatchService(
             context.Sessions,
             store,
@@ -55,14 +54,14 @@ public sealed class MatchInvitationTests
 
         Assert.AreEqual(WaitingState, result.State);
         Assert.IsTrue(result.IsPrivate);
-        Assert.AreEqual(expectedEmailCount, mailer.SentEmails.Count);
+        Assert.HasCount(expectedEmailCount, mailer.SentEmails);
         EmailMessage sent = mailer.SentEmails[0];
         Assert.AreEqual(BetaEmail, sent.RecipientAddress);
-        Assert.IsTrue(
-            sent.Body.Contains(AlphaUsername),
+        Assert.Contains(
+            AlphaUsername, sent.Body,
             "Email body should contain inviter username.");
-        Assert.IsTrue(
-            sent.Body.Contains(result.Code ?? string.Empty),
+        Assert.Contains(
+            result.Code ?? string.Empty, sent.Body,
             "Email body should contain match code.");
     }
 
@@ -71,9 +70,9 @@ public sealed class MatchInvitationTests
     {
         SessionTestContext context = new SessionTestContext();
         AuthenticatedSession creator = CreatePlayer(context, 10, AlphaUsername);
-        InvitationMockStore store = new InvitationMockStore();
+        InvitationRepositoryStub store = new InvitationRepositoryStub();
         store.RegisterFriendship(10, 30, GammaEmail);
-        InMemoryInvitationSender mailer = new InMemoryInvitationSender();
+        InvitationEmailSenderFake mailer = new InvitationEmailSenderFake();
         AppMatchService handler = new AppMatchService(
             context.Sessions,
             store,
@@ -88,7 +87,7 @@ public sealed class MatchInvitationTests
 
         Assert.AreEqual(WaitingState, result.State);
         Assert.IsTrue(result.IsPrivate);
-        Assert.AreEqual(expectedEmailCount, mailer.SentEmails.Count);
+        Assert.HasCount(expectedEmailCount, mailer.SentEmails);
         Assert.AreEqual(GammaEmail, mailer.SentEmails[0].RecipientAddress);
     }
 
@@ -98,8 +97,8 @@ public sealed class MatchInvitationTests
         SessionTestContext context = new SessionTestContext();
         GuestSession guest = TestAssert.IsNotNull(
             context.ApplicationService.OpenGuestSession("GuestAlpha").Value);
-        InvitationMockStore store = new InvitationMockStore();
-        InMemoryInvitationSender mailer = new InMemoryInvitationSender();
+        InvitationRepositoryStub store = new InvitationRepositoryStub();
+        InvitationEmailSenderFake mailer = new InvitationEmailSenderFake();
         AppMatchService handler = new AppMatchService(
             context.Sessions,
             store,
@@ -114,7 +113,7 @@ public sealed class MatchInvitationTests
             new MatchSettings());
 
         Assert.AreEqual(expectedStatus, result.Status);
-        Assert.AreEqual(expectedEmailCount, mailer.SentEmails.Count);
+        Assert.HasCount(expectedEmailCount, mailer.SentEmails);
     }
 
     [TestMethod]
@@ -122,8 +121,8 @@ public sealed class MatchInvitationTests
     {
         SessionTestContext context = new SessionTestContext();
         AuthenticatedSession creator = CreatePlayer(context, 10, AlphaUsername);
-        InvitationMockStore store = new InvitationMockStore();
-        InMemoryInvitationSender mailer = new InMemoryInvitationSender();
+        InvitationRepositoryStub store = new InvitationRepositoryStub();
+        InvitationEmailSenderFake mailer = new InvitationEmailSenderFake();
         AppMatchService handler = new AppMatchService(
             context.Sessions,
             store,
@@ -138,7 +137,7 @@ public sealed class MatchInvitationTests
             new MatchSettings());
 
         Assert.AreEqual(expectedStatus, result.Status);
-        Assert.AreEqual(expectedEmailCount, mailer.SentEmails.Count);
+        Assert.HasCount(expectedEmailCount, mailer.SentEmails);
     }
 
     [TestMethod]
@@ -146,8 +145,8 @@ public sealed class MatchInvitationTests
     {
         SessionTestContext context = new SessionTestContext();
         AuthenticatedSession creator = CreatePlayer(context, 10, AlphaUsername);
-        InvitationMockStore store = new InvitationMockStore();
-        InMemoryInvitationSender mailer = new InMemoryInvitationSender();
+        InvitationRepositoryStub store = new InvitationRepositoryStub();
+        InvitationEmailSenderFake mailer = new InvitationEmailSenderFake();
         AppMatchService handler = new AppMatchService(
             context.Sessions,
             store,
@@ -173,8 +172,8 @@ public sealed class MatchInvitationTests
     {
         SessionTestContext context = new SessionTestContext();
         AuthenticatedSession creator = CreatePlayer(context, 10, AlphaUsername);
-        InvitationMockStore store = new InvitationMockStore();
-        InMemoryInvitationSender mailer = new InMemoryInvitationSender();
+        InvitationRepositoryStub store = new InvitationRepositoryStub();
+        InvitationEmailSenderFake mailer = new InvitationEmailSenderFake();
         AppMatchService handler = new AppMatchService(
             context.Sessions,
             store,
@@ -189,7 +188,7 @@ public sealed class MatchInvitationTests
             new MatchSettings());
 
         Assert.AreEqual(expectedStatus, result.Status);
-        Assert.AreEqual(expectedEmailCount, mailer.SentEmails.Count);
+        Assert.HasCount(expectedEmailCount, mailer.SentEmails);
     }
 
     [TestMethod]
@@ -197,9 +196,9 @@ public sealed class MatchInvitationTests
     {
         SessionTestContext context = new SessionTestContext();
         AuthenticatedSession creator = CreatePlayer(context, 10, AlphaUsername);
-        InvitationMockStore store = new InvitationMockStore();
+        InvitationRepositoryStub store = new InvitationRepositoryStub();
         store.RegisterAccount(50, "inactive@example.com", true);
-        InMemoryInvitationSender mailer = new InMemoryInvitationSender();
+        InvitationEmailSenderFake mailer = new InvitationEmailSenderFake();
         AppMatchService handler = new AppMatchService(
             context.Sessions,
             store,
@@ -214,7 +213,7 @@ public sealed class MatchInvitationTests
             new MatchSettings());
 
         Assert.AreEqual(expectedStatus, result.Status);
-        Assert.AreEqual(expectedEmailCount, mailer.SentEmails.Count);
+        Assert.HasCount(expectedEmailCount, mailer.SentEmails);
     }
 
     [TestMethod]
@@ -225,10 +224,10 @@ public sealed class MatchInvitationTests
             context.Sessions,
             10,
             "InactiveAlpha");
-        InvitationMockStore store = new InvitationMockStore();
+        InvitationRepositoryStub store = new InvitationRepositoryStub();
         store.RegisterFriendship(10, 20, BetaEmail);
         store.RegisterAccount(10, "alpha@example.com", false);
-        InMemoryInvitationSender mailer = new InMemoryInvitationSender();
+        InvitationEmailSenderFake mailer = new InvitationEmailSenderFake();
         AppMatchService handler = new AppMatchService(
             context.Sessions,
             store,
@@ -243,7 +242,7 @@ public sealed class MatchInvitationTests
             new MatchSettings());
 
         Assert.AreEqual(expectedStatus, result.Status);
-        Assert.AreEqual(expectedEmailCount, mailer.SentEmails.Count);
+        Assert.HasCount(expectedEmailCount, mailer.SentEmails);
     }
 
     [TestMethod]
@@ -251,8 +250,8 @@ public sealed class MatchInvitationTests
     {
         SessionTestContext context = new SessionTestContext();
         AuthenticatedSession creator = CreatePlayer(context, 10, AlphaUsername);
-        InvitationMockStore store = new InvitationMockStore();
-        InMemoryInvitationSender mailer = new InMemoryInvitationSender();
+        InvitationRepositoryStub store = new InvitationRepositoryStub();
+        InvitationEmailSenderFake mailer = new InvitationEmailSenderFake();
         AppMatchService handler = new AppMatchService(
             context.Sessions,
             store,
@@ -278,8 +277,8 @@ public sealed class MatchInvitationTests
     {
         SessionTestContext context = new SessionTestContext();
         AuthenticatedSession creator = CreatePlayer(context, 10, AlphaUsername);
-        InvitationMockStore store = new InvitationMockStore();
-        InMemoryInvitationSender mailer = new InMemoryInvitationSender();
+        InvitationRepositoryStub store = new InvitationRepositoryStub();
+        InvitationEmailSenderFake mailer = new InvitationEmailSenderFake();
         AppMatchService handler = new AppMatchService(
             context.Sessions,
             store,
@@ -300,8 +299,8 @@ public sealed class MatchInvitationTests
     {
         SessionTestContext context = new SessionTestContext();
         AuthenticatedSession creator = CreatePlayer(context, 10, AlphaUsername);
-        InvitationMockStore store = new InvitationMockStore();
-        InMemoryInvitationSender mailer = new InMemoryInvitationSender();
+        InvitationRepositoryStub store = new InvitationRepositoryStub();
+        InvitationEmailSenderFake mailer = new InvitationEmailSenderFake();
         AppMatchService handler = new AppMatchService(
             context.Sessions,
             store,
@@ -322,9 +321,9 @@ public sealed class MatchInvitationTests
     {
         SessionTestContext context = new SessionTestContext();
         AuthenticatedSession creator = CreatePlayer(context, 10, AlphaUsername);
-        InvitationMockStore store = new InvitationMockStore();
+        InvitationRepositoryStub store = new InvitationRepositoryStub();
         store.RegisterFriendship(10, 20, BetaEmail);
-        InMemoryInvitationSender mailer = new InMemoryInvitationSender { FailSend = true };
+        InvitationEmailSenderFake mailer = new InvitationEmailSenderFake { FailSend = true };
         AppMatchService handler = new AppMatchService(
             context.Sessions,
             store,
@@ -345,9 +344,9 @@ public sealed class MatchInvitationTests
     {
         SessionTestContext context = new SessionTestContext();
         AuthenticatedSession creator = CreatePlayer(context, 10, AlphaUsername);
-        InvitationMockStore store = new InvitationMockStore { FailCancel = true };
+        InvitationRepositoryStub store = new InvitationRepositoryStub { FailCancel = true };
         store.RegisterFriendship(10, 20, BetaEmail);
-        InMemoryInvitationSender mailer = new InMemoryInvitationSender { FailSend = true };
+        InvitationEmailSenderFake mailer = new InvitationEmailSenderFake { FailSend = true };
         AppMatchService handler = new AppMatchService(
             context.Sessions,
             store,
@@ -358,8 +357,8 @@ public sealed class MatchInvitationTests
         Assert.Throws<AggregateException>(() =>
             handler.InviteToMatch(creator.SessionToken, 20, new MatchSettings()));
 
-        Assert.AreEqual(expectedRowCount, store.Rows.Count);
-        MockMatchRow row = store.Rows.Values.First();
+        Assert.HasCount(expectedRowCount, store.Rows);
+        StoredInvitation row = store.Rows.Values.First();
         Assert.IsFalse(row.IsConfirmed, "Match must not be confirmed.");
     }
 
@@ -368,9 +367,9 @@ public sealed class MatchInvitationTests
     {
         SessionTestContext context = new SessionTestContext();
         AuthenticatedSession creator = CreatePlayer(context, 10, AlphaUsername);
-        InvitationMockStore store = new InvitationMockStore();
+        InvitationRepositoryStub store = new InvitationRepositoryStub();
         store.RegisterFriendship(10, 20, BetaEmail);
-        InMemoryInvitationSender mailer = new InMemoryInvitationSender();
+        InvitationEmailSenderFake mailer = new InvitationEmailSenderFake();
         AppMatchService handler = new AppMatchService(
             context.Sessions,
             store,
@@ -399,9 +398,9 @@ public sealed class MatchInvitationTests
         AuthenticatedSession creator = CreatePlayer(context, 10, AlphaUsername);
         AuthenticatedSession friend = CreatePlayer(context, 20, BetaUsername);
         AuthenticatedSession stranger = CreatePlayer(context, 99, "StrangerPlayer");
-        InvitationMockStore store = new InvitationMockStore();
+        InvitationRepositoryStub store = new InvitationRepositoryStub();
         store.RegisterFriendship(10, 20, BetaEmail);
-        InMemoryInvitationSender mailer = new InMemoryInvitationSender();
+        InvitationEmailSenderFake mailer = new InvitationEmailSenderFake();
         AppMatchService handler = new AppMatchService(
             context.Sessions,
             store,
@@ -419,11 +418,11 @@ public sealed class MatchInvitationTests
         Match[] forStranger = TestAssert.IsNotNull(
             handler.GetAvailableMatches(stranger.SessionToken).Value);
 
-        Assert.AreEqual(expectedCount, forCreator.Length);
+        Assert.HasCount(expectedCount, forCreator);
         Assert.IsFalse(forCreator[0].IsPrivate);
-        Assert.AreEqual(expectedCount, forFriend.Length);
+        Assert.HasCount(expectedCount, forFriend);
         Assert.IsFalse(forFriend[0].IsPrivate);
-        Assert.AreEqual(expectedCount, forStranger.Length);
+        Assert.HasCount(expectedCount, forStranger);
         Assert.IsFalse(forStranger[0].IsPrivate);
     }
 
@@ -433,9 +432,9 @@ public sealed class MatchInvitationTests
         SessionTestContext context = new SessionTestContext();
         AuthenticatedSession creator = CreatePlayer(context, 10, AlphaUsername);
         AuthenticatedSession friend = CreatePlayer(context, 20, BetaUsername);
-        InvitationMockStore store = new InvitationMockStore();
+        InvitationRepositoryStub store = new InvitationRepositoryStub();
         store.RegisterFriendship(10, 20, BetaEmail);
-        InMemoryInvitationSender mailer = new InMemoryInvitationSender();
+        InvitationEmailSenderFake mailer = new InvitationEmailSenderFake();
         AppMatchService handler = new AppMatchService(
             context.Sessions,
             store,
@@ -452,7 +451,7 @@ public sealed class MatchInvitationTests
             handler.JoinMatch(friend.SessionToken, waiting.Code ?? string.Empty).Value);
 
         Assert.AreEqual(InProgressState, joined.State);
-        Assert.AreEqual(expectedParticipantCount, joined.Participants.Length);
+        Assert.HasCount(expectedParticipantCount, joined.Participants);
         Assert.AreEqual(expectedSecondAccountId, joined.Participants[1].AccountId);
     }
 
@@ -463,9 +462,9 @@ public sealed class MatchInvitationTests
         AuthenticatedSession creator = CreatePlayer(context, 10, AlphaUsername);
         _ = CreatePlayer(context, 20, BetaUsername);
         AuthenticatedSession stranger = CreatePlayer(context, 99, "StrangerPlayer");
-        InvitationMockStore store = new InvitationMockStore();
+        InvitationRepositoryStub store = new InvitationRepositoryStub();
         store.RegisterFriendship(10, 20, BetaEmail);
-        InMemoryInvitationSender mailer = new InMemoryInvitationSender();
+        InvitationEmailSenderFake mailer = new InvitationEmailSenderFake();
         AppMatchService handler = new AppMatchService(
             context.Sessions,
             store,
@@ -489,9 +488,9 @@ public sealed class MatchInvitationTests
     {
         SessionTestContext context = new SessionTestContext();
         AuthenticatedSession creator = CreatePlayer(context, 10, AlphaUsername);
-        InvitationMockStore store = new InvitationMockStore();
+        InvitationRepositoryStub store = new InvitationRepositoryStub();
         store.RegisterFriendship(10, 20, BetaEmail);
-        InMemoryInvitationSender mailer = new InMemoryInvitationSender();
+        InvitationEmailSenderFake mailer = new InvitationEmailSenderFake();
         AppMatchService handler = new AppMatchService(
             context.Sessions,
             store,
@@ -503,7 +502,8 @@ public sealed class MatchInvitationTests
             new MatchSettings()).Value);
         MatchStatus expectedStatus = MatchStatus.Unauthorized;
 
-        GuestSession guest = new GuestSession("private-guest", "Guest", DateTime.UtcNow.AddHours(1));
+        GuestSession guest = new GuestSession(
+            "private-guest", "Guest", DateTime.UtcNow.AddHours(1));
         MatchStatus status = store.JoinMatch(new MatchPlayer(guest),
             waiting.Code ?? string.Empty, DateTime.UtcNow).Status;
 
@@ -515,7 +515,7 @@ public sealed class MatchInvitationTests
     {
         SessionTestContext context = new SessionTestContext();
         AuthenticatedSession friend = CreatePlayer(context, 20, BetaUsername);
-        InvitationMockStore store = new InvitationMockStore();
+        InvitationRepositoryStub store = new InvitationRepositoryStub();
         Match unconfirmed = new Match
         {
             Id = 55,
@@ -532,7 +532,7 @@ public sealed class MatchInvitationTests
                 }
             }
         };
-        store.Rows[55] = new MockMatchRow
+        store.Rows[55] = new StoredInvitation
         {
             Match = unconfirmed,
             InvitedAccountId = 20,
@@ -540,7 +540,8 @@ public sealed class MatchInvitationTests
         };
         MatchStatus expectedStatus = MatchStatus.MatchCodeUnavailable;
 
-        MatchResult<Match> result = store.JoinMatch(new MatchPlayer(friend), "AB2324", DateTime.UtcNow);
+        MatchResult<Match> result = store.JoinMatch(
+            new MatchPlayer(friend), "AB2324", DateTime.UtcNow);
 
         Assert.AreEqual(expectedStatus, result.Status);
     }
@@ -550,7 +551,7 @@ public sealed class MatchInvitationTests
     {
         SessionTestContext context = new SessionTestContext();
         AuthenticatedSession friend = CreatePlayer(context, 20, BetaUsername);
-        InvitationMockStore store = new InvitationMockStore();
+        InvitationRepositoryStub store = new InvitationRepositoryStub();
         Match cancelled = new Match
         {
             Id = 56,
@@ -567,7 +568,7 @@ public sealed class MatchInvitationTests
                 }
             }
         };
-        store.Rows[56] = new MockMatchRow
+        store.Rows[56] = new StoredInvitation
         {
             Match = cancelled,
             InvitedAccountId = 20,
@@ -575,7 +576,8 @@ public sealed class MatchInvitationTests
         };
         MatchStatus expectedStatus = MatchStatus.MatchCodeUnavailable;
 
-        MatchResult<Match> result = store.JoinMatch(new MatchPlayer(friend), "AB2325", DateTime.UtcNow);
+        MatchResult<Match> result = store.JoinMatch(
+            new MatchPlayer(friend), "AB2325", DateTime.UtcNow);
 
         Assert.AreEqual(expectedStatus, result.Status);
     }
@@ -586,9 +588,9 @@ public sealed class MatchInvitationTests
         SessionTestContext context = new SessionTestContext();
         AuthenticatedSession creator = CreatePlayer(context, 10, AlphaUsername);
         AuthenticatedSession friend = CreatePlayer(context, 20, BetaUsername);
-        InvitationMockStore store = new InvitationMockStore();
+        InvitationRepositoryStub store = new InvitationRepositoryStub();
         store.RegisterFriendship(10, 20, BetaEmail);
-        InMemoryInvitationSender mailer = new InMemoryInvitationSender();
+        InvitationEmailSenderFake mailer = new InvitationEmailSenderFake();
         AppMatchService handler = new AppMatchService(
             context.Sessions,
             store,
@@ -600,17 +602,22 @@ public sealed class MatchInvitationTests
             new MatchSettings()).Value);
         int expectedSuccesses = 1;
 
-        Task<bool>[] attempts = Enumerable.Range(0, 3).Select(_ => Task.Run(() =>
+        Task<bool>[] attempts = new Task<bool>[ConcurrentJoinAttempts];
+        for (int index = 0; index < attempts.Length; index++)
         {
-            MatchResult<Match> result = handler.JoinMatch(
-                friend.SessionToken,
-                waiting.Code ?? string.Empty);
-            return result.Status == MatchStatus.Success;
-        })).ToArray();
-        Task.WaitAll(attempts);
+            attempts[index] = Task.Run(JoinWaitingMatch, TestContext.CancellationToken);
+        }
+        Task.WaitAll(attempts, TestContext.CancellationToken);
 
         int successes = attempts.Count(task => task.Result);
         Assert.AreEqual(expectedSuccesses, successes);
+
+        bool JoinWaitingMatch()
+        {
+            MatchResult<Match> result = handler.JoinMatch(
+                friend.SessionToken, waiting.Code ?? string.Empty);
+            return result.Status == MatchStatus.Success;
+        }
     }
 
     [TestMethod]
@@ -618,9 +625,9 @@ public sealed class MatchInvitationTests
     {
         SessionTestContext context = new SessionTestContext();
         AuthenticatedSession creator = CreatePlayer(context, 10, AlphaUsername);
-        InvitationMockStore store = new InvitationMockStore();
+        InvitationRepositoryStub store = new InvitationRepositoryStub();
         store.RegisterFriendship(10, 20, BetaEmail);
-        InMemoryInvitationSender mailer = new InMemoryInvitationSender();
+        InvitationEmailSenderFake mailer = new InvitationEmailSenderFake();
         AppMatchService handler = new AppMatchService(
             context.Sessions,
             store,
@@ -635,11 +642,11 @@ public sealed class MatchInvitationTests
 
         long[] cancelled = handler.CancelWaitingForSession(creator.SessionToken);
 
-        Assert.AreEqual(expectedCancelledCount, cancelled.Length);
+        Assert.HasCount(expectedCancelledCount, cancelled);
         Assert.AreEqual(waiting.Id, cancelled[0]);
-        Assert.AreEqual(
+        Assert.HasCount(
             expectedRemainingCount,
-            handler.CancelWaitingForSession(creator.SessionToken).Length);
+            handler.CancelWaitingForSession(creator.SessionToken));
     }
 
     [TestMethod]
@@ -647,9 +654,9 @@ public sealed class MatchInvitationTests
     {
         SessionTestContext context = new SessionTestContext();
         AuthenticatedSession creatorSession1 = CreatePlayer(context, 10, AlphaUsername);
-        InvitationMockStore store = new InvitationMockStore();
+        InvitationRepositoryStub store = new InvitationRepositoryStub();
         store.RegisterFriendship(10, 20, BetaEmail);
-        InMemoryInvitationSender mailer = new InMemoryInvitationSender();
+        InvitationEmailSenderFake mailer = new InvitationEmailSenderFake();
         AppMatchService handler = new AppMatchService(
             context.Sessions,
             store,
@@ -665,11 +672,11 @@ public sealed class MatchInvitationTests
 
         long[] cancelled = handler.CancelWaitingForSession(creatorSession1.SessionToken);
 
-        Assert.AreEqual(expectedCancelledCount, cancelled.Length);
+        Assert.HasCount(expectedCancelledCount, cancelled);
         Assert.AreEqual(waiting.Id, cancelled[0]);
-        Assert.AreEqual(
+        Assert.HasCount(
             expectedRemainingCount,
-            handler.CancelWaitingForSession(creatorSession2.SessionToken).Length);
+            handler.CancelWaitingForSession(creatorSession2.SessionToken));
     }
 
     [TestMethod]
@@ -702,12 +709,12 @@ public sealed class MatchInvitationTests
             MimeMessage message = (MimeMessage)TestAssert.IsNotNull(rawResult);
             string body = TestAssert.IsNotNull(message.HtmlBody);
 
-            Assert.IsTrue(
-                body.Contains(ExpectedMandatoryLegend),
+            Assert.Contains(
+                ExpectedMandatoryLegend, body,
                 "Body must contain mandatory legend.");
-            Assert.IsTrue(body.Contains("REV999"), "Body must contain the match code.");
-            Assert.IsTrue(
-                body.Contains(AlphaUsername),
+            Assert.Contains("REV999", body, "Body must contain the match code.");
+            Assert.Contains(
+                AlphaUsername, body,
                 "Body must contain creator display name.");
         });
     }
@@ -752,11 +759,12 @@ public sealed class MatchInvitationTests
         return TestSessionHelper.CreateSession(context.Sessions, accountId, username);
     }
 
-    private sealed class InMemoryInvitationSender : ITemplatedEmailSender, IEmailSender
+    private sealed class InvitationEmailSenderFake :
+        ITemplatedEmailSender, IEmailDeliveryReservationSource
     {
         private readonly TemplatedEmailSender _templatedSender;
 
-        internal InMemoryInvitationSender()
+        internal InvitationEmailSenderFake()
         {
             _templatedSender = new TemplatedEmailSender(
                 new HtmlEmailTemplateRenderer(),
@@ -769,6 +777,16 @@ public sealed class MatchInvitationTests
 
         internal Action? BeforeSendCallback { get; set; }
 
+        public IEmailDelivery ReserveTemplatedEmail(
+            string recipientAddress,
+            string templateName,
+            IReadOnlyDictionary<string, string> templateValues,
+            DateTime? expiresAtUtc = null)
+        {
+            return _templatedSender.ReserveTemplatedEmail(
+                recipientAddress, templateName, templateValues, expiresAtUtc);
+        }
+
         public void SendTemplatedEmail(
             string recipientAddress,
             string templateName,
@@ -778,6 +796,11 @@ public sealed class MatchInvitationTests
                 recipientAddress,
                 templateName,
                 templateValues);
+        }
+
+        public IEmailDelivery ReserveDelivery(EmailMessage message)
+        {
+            return new EmailDeliveryStub(() => Send(message));
         }
 
         public void Send(EmailMessage email)
@@ -792,7 +815,7 @@ public sealed class MatchInvitationTests
         }
     }
 
-    internal sealed class MockMatchRow
+    internal sealed class StoredInvitation
     {
         internal Match Match { get; set; } = new Match();
 
@@ -801,13 +824,13 @@ public sealed class MatchInvitationTests
         internal bool IsConfirmed { get; set; }
     }
 
-    private sealed class InvitationMockStore : IMatchRepository
+    private sealed class InvitationRepositoryStub : IMatchRepository
     {
         private readonly object _sync = new object();
         private long _nextId = 100;
 
-        internal Dictionary<long, MockMatchRow> Rows { get; } =
-            new Dictionary<long, MockMatchRow>();
+        internal Dictionary<long, StoredInvitation> Rows { get; } =
+            new Dictionary<long, StoredInvitation>();
 
         internal Dictionary<long, (string Email, bool IsActive)> Accounts { get; } =
             new Dictionary<long, (string Email, bool IsActive)>();
@@ -876,7 +899,7 @@ public sealed class MatchInvitationTests
                         }
                     }
                 };
-                Rows[id] = new MockMatchRow { Match = match, IsConfirmed = true };
+                Rows[id] = new StoredInvitation { Match = match, IsConfirmed = true };
                 return new MatchResult<Match>(match);
             }
         }
@@ -897,7 +920,7 @@ public sealed class MatchInvitationTests
         {
             lock (_sync)
             {
-                MockMatchRow? row = Rows.Values.FirstOrDefault(r => r.Match.Code == code);
+                StoredInvitation? row = Rows.Values.FirstOrDefault(r => r.Match.Code == code);
                 if (row == null || row.Match.State != WaitingState)
                 {
                     return new MatchResult<Match>(MatchStatus.MatchCodeUnavailable);
@@ -934,7 +957,7 @@ public sealed class MatchInvitationTests
         }
 
         public MatchResult<MatchInvitationPreparation> PreparePrivateInvitation(
-            AuthenticatedSession creator,
+            AuthenticatedSession player,
             long friendAccountId,
             MatchSettings settings,
             DateTime now)
@@ -942,7 +965,7 @@ public sealed class MatchInvitationTests
             lock (_sync)
             {
                 if (Accounts.TryGetValue(
-                    creator.AccountId,
+                    player.AccountId,
                     out (string Email, bool IsActive) creatorInfo) && !creatorInfo.IsActive)
                 {
                     return new MatchResult<MatchInvitationPreparation>(
@@ -955,7 +978,7 @@ public sealed class MatchInvitationTests
                         MatchStatus.FriendAccountUnavailable);
                 }
 
-                if (friendAccountId == creator.AccountId)
+                if (friendAccountId == player.AccountId)
                 {
                     return new MatchResult<MatchInvitationPreparation>(MatchStatus.Unauthorized);
                 }
@@ -968,7 +991,7 @@ public sealed class MatchInvitationTests
                         MatchStatus.FriendAccountUnavailable);
                 }
 
-                if (!Friendships.Contains((creator.AccountId, friendAccountId)))
+                if (!Friendships.Contains((player.AccountId, friendAccountId)))
                 {
                     return new MatchResult<MatchInvitationPreparation>(
                         MatchStatus.FriendshipNotFound);
@@ -988,13 +1011,13 @@ public sealed class MatchInvitationTests
                     {
                         new MatchParticipant
                         {
-                            AccountId = creator.AccountId,
+                            AccountId = player.AccountId,
                             SeatNumber = 1,
-                            DisplayName = creator.Username
+                            DisplayName = player.Username
                         }
                     }
                 };
-                Rows[id] = new MockMatchRow
+                Rows[id] = new StoredInvitation
                 {
                     Match = match,
                     InvitedAccountId = friendAccountId,
@@ -1015,7 +1038,7 @@ public sealed class MatchInvitationTests
         {
             lock (_sync)
             {
-                if (!Rows.TryGetValue(matchId, out MockMatchRow? row)
+                if (!Rows.TryGetValue(matchId, out StoredInvitation? row)
                     || row.Match.State != WaitingState)
                 {
                     return new MatchResult<Match>(MatchStatus.MatchNotWaiting);
@@ -1038,7 +1061,7 @@ public sealed class MatchInvitationTests
                     throw new InvalidOperationException("Simulated cancel failure.");
                 }
 
-                if (Rows.TryGetValue(matchId, out MockMatchRow? row))
+                if (Rows.TryGetValue(matchId, out StoredInvitation? row))
                 {
                     row.Match.State = "Cancelled";
                 }
@@ -1051,58 +1074,13 @@ public sealed class MatchInvitationTests
         {
             lock (_sync)
             {
-                if (!Rows.TryGetValue(matchId, out MockMatchRow? row))
+                if (!Rows.TryGetValue(matchId, out StoredInvitation? row))
                 {
                     return new MatchResult<Match>(MatchStatus.MatchNotFound);
                 }
 
                 return new MatchResult<Match>(row.Match);
             }
-        }
-
-        public MatchStatus SaveMove(
-            long matchId,
-            MatchMove move,
-            int consecutiveTimeouts,
-            int nextTurnSeatNumber,
-            DateTime turnStartedAtUtc)
-        {
-            throw new NotSupportedException();
-        }
-
-        public MatchStatus SaveMoveAndConclude(
-            long matchId,
-            MatchMove move,
-            int consecutiveTimeouts,
-            string endReason,
-            int? winnerSeatNumber,
-            int blackPieceCount,
-            int whitePieceCount,
-            DateTime endedAtUtc)
-        {
-            throw new NotSupportedException();
-        }
-
-        public MatchStatus ConcludeMatch(
-            long matchId,
-            string endReason,
-            int? winnerSeatNumber,
-            int? abandoningSeatNumber,
-            int blackPieceCount,
-            int whitePieceCount,
-            DateTime endedAtUtc)
-        {
-            throw new NotSupportedException();
-        }
-
-        public MatchResult<Match[]> GetMatchHistory(long accountId)
-        {
-            throw new NotSupportedException();
-        }
-
-        public MatchResult<Match> GetForObservation(long accountId, long matchId)
-        {
-            throw new NotSupportedException();
         }
 
         public MatchResult<Match> ChangeTurnDuration(MatchPlayer player, long matchId, int seconds)

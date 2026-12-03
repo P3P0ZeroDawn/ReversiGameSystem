@@ -1,6 +1,6 @@
-using Microsoft.Extensions.Logging.Abstractions;
 using System;
 using System.Collections.Generic;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Server.Application.Accounts;
 using ReversiGameSystem.Server.Application.Common;
@@ -18,7 +18,7 @@ public sealed class MatchApplicationServiceLifecycleTests
     {
         SessionTestContext context = new SessionTestContext();
         AuthenticatedSession player = CreatePlayer(context);
-        LifecycleStore store = new LifecycleStore { FailCancel = true };
+        MatchRepositoryStub store = new MatchRepositoryStub { FailCancel = true };
         AppMatchService handler = new AppMatchService(
             context.Sessions,
             store,
@@ -33,9 +33,9 @@ public sealed class MatchApplicationServiceLifecycleTests
         store.FailCancel = false;
         long[] cancelled = handler.CancelExpiredWaitingSessions();
 
-        Assert.AreEqual(expectedCancelledCount, cancelled.Length);
+        Assert.HasCount(expectedCancelledCount, cancelled);
         Assert.AreEqual(expectedMatchId, cancelled[0]);
-        Assert.AreEqual(expectedRemainingCount, handler.CancelExpiredWaitingSessions().Length);
+        Assert.HasCount(expectedRemainingCount, handler.CancelExpiredWaitingSessions());
     }
 
     [TestMethod]
@@ -43,7 +43,7 @@ public sealed class MatchApplicationServiceLifecycleTests
     {
         SessionTestContext context = new SessionTestContext();
         AuthenticatedSession player = CreatePlayer(context);
-        LifecycleStore store = new LifecycleStore { FailCancel = true };
+        MatchRepositoryStub store = new MatchRepositoryStub { FailCancel = true };
         AppMatchService handler = new AppMatchService(
             context.Sessions,
             store,
@@ -59,11 +59,11 @@ public sealed class MatchApplicationServiceLifecycleTests
         store.FailCancel = false;
         long[] cancelled = handler.CancelWaitingForSession(player.SessionToken);
 
-        Assert.AreEqual(expectedCancelledCount, cancelled.Length);
+        Assert.HasCount(expectedCancelledCount, cancelled);
         Assert.AreEqual(expectedMatchId, cancelled[0]);
-        Assert.AreEqual(
+        Assert.HasCount(
             expectedRemainingCount,
-            handler.CancelWaitingForSession(player.SessionToken).Length);
+            handler.CancelWaitingForSession(player.SessionToken));
     }
 
     [TestMethod]
@@ -71,7 +71,7 @@ public sealed class MatchApplicationServiceLifecycleTests
     {
         SessionTestContext context = new SessionTestContext();
         AuthenticatedSession player = CreatePlayer(context);
-        LifecycleStore store = new LifecycleStore { Started = true };
+        MatchRepositoryStub store = new MatchRepositoryStub { Started = true };
         AppMatchService handler = new AppMatchService(
             context.Sessions,
             store,
@@ -82,10 +82,10 @@ public sealed class MatchApplicationServiceLifecycleTests
 
         long[] cancelled = handler.CancelWaitingForSession(player.SessionToken);
 
-        Assert.AreEqual(expectedCancelledCount, cancelled.Length);
-        Assert.AreEqual(
+        Assert.HasCount(expectedCancelledCount, cancelled);
+        Assert.HasCount(
             expectedCancelledCount,
-            handler.CancelWaitingForSession(player.SessionToken).Length);
+            handler.CancelWaitingForSession(player.SessionToken));
         Assert.AreEqual(expectedCancelAttempts, store.CancelAttempts);
     }
 
@@ -94,7 +94,7 @@ public sealed class MatchApplicationServiceLifecycleTests
     {
         SessionTestContext context = new SessionTestContext();
         AuthenticatedSession player = CreatePlayer(context);
-        LifecycleStore store = new LifecycleStore();
+        MatchRepositoryStub store = new MatchRepositoryStub();
         AppMatchService handler = new AppMatchService(
             context.Sessions,
             store,
@@ -116,8 +116,8 @@ public sealed class MatchApplicationServiceLifecycleTests
     {
         SessionTestContext context = new SessionTestContext();
         AuthenticatedSession player = CreatePlayer(context);
-        LifecycleStore store = new LifecycleStore();
-        FailingInvitationEmailSender mailer = new FailingInvitationEmailSender();
+        MatchRepositoryStub store = new MatchRepositoryStub();
+        FailingInvitationEmailSenderStub mailer = new FailingInvitationEmailSenderStub();
         AppMatchService handler = new AppMatchService(
             context.Sessions,
             store,
@@ -137,8 +137,8 @@ public sealed class MatchApplicationServiceLifecycleTests
         SessionTestContext context = new SessionTestContext();
         GuestSession guest = context.ApplicationService.OpenGuestSession("GuestPlayer").Value
             ?? throw new InvalidOperationException("Guest session expected.");
-        LifecycleStore store = new LifecycleStore();
-        FailingInvitationEmailSender mailer = new FailingInvitationEmailSender();
+        MatchRepositoryStub store = new MatchRepositoryStub();
+        FailingInvitationEmailSenderStub mailer = new FailingInvitationEmailSenderStub();
         AppMatchService handler = new AppMatchService(
             context.Sessions,
             store,
@@ -159,8 +159,17 @@ public sealed class MatchApplicationServiceLifecycleTests
         return TestSessionHelper.CreateSession(context.Sessions, 42, "PlayerOne");
     }
 
-    private sealed class FailingInvitationEmailSender : ITemplatedEmailSender
+    private sealed class FailingInvitationEmailSenderStub : ITemplatedEmailSender
     {
+        public IEmailDelivery ReserveTemplatedEmail(
+            string recipientAddress,
+            string templateName,
+            IReadOnlyDictionary<string, string> templateValues,
+            DateTime? expiresAtUtc = null)
+        {
+            throw new InvalidOperationException("Simulated provider outage.");
+        }
+
         public void SendTemplatedEmail(
             string recipientAddress,
             string templateName,
@@ -170,7 +179,7 @@ public sealed class MatchApplicationServiceLifecycleTests
         }
     }
 
-    private sealed class LifecycleStore : IMatchRepository
+    private sealed class MatchRepositoryStub : IMatchRepository
     {
         internal bool FailCancel { get; set; }
 
@@ -236,7 +245,7 @@ public sealed class MatchApplicationServiceLifecycleTests
         }
 
         public MatchResult<MatchInvitationPreparation> PreparePrivateInvitation(
-            AuthenticatedSession creator,
+            AuthenticatedSession player,
             long friendAccountId,
             MatchSettings settings,
             DateTime now)
@@ -252,9 +261,9 @@ public sealed class MatchApplicationServiceLifecycleTests
                 {
                     new MatchParticipant
                     {
-                        AccountId = creator.AccountId,
+                        AccountId = player.AccountId,
                         SeatNumber = 1,
-                        DisplayName = creator.Username
+                        DisplayName = player.Username
                     }
                 }
             };
@@ -290,49 +299,5 @@ public sealed class MatchApplicationServiceLifecycleTests
         }
 
 
-        public MatchStatus SaveMove(
-            long matchId,
-            MatchMove move,
-            int consecutiveTimeouts,
-            int nextTurnSeatNumber,
-            DateTime turnStartedAtUtc)
-        {
-            throw new NotSupportedException();
-        }
-
-        public MatchStatus SaveMoveAndConclude(
-            long matchId,
-            MatchMove move,
-            int consecutiveTimeouts,
-            string endReason,
-            int? winnerSeatNumber,
-            int blackPieceCount,
-            int whitePieceCount,
-            DateTime endedAtUtc)
-        {
-            throw new NotSupportedException();
-        }
-
-        public MatchStatus ConcludeMatch(
-            long matchId,
-            string endReason,
-            int? winnerSeatNumber,
-            int? abandoningSeatNumber,
-            int blackPieceCount,
-            int whitePieceCount,
-            DateTime endedAtUtc)
-        {
-            throw new NotSupportedException();
-        }
-
-        public MatchResult<Match[]> GetMatchHistory(long accountId)
-        {
-            throw new NotSupportedException();
-        }
-
-        public MatchResult<Match> GetForObservation(long accountId, long matchId)
-        {
-            throw new NotSupportedException();
-        }
     }
 }

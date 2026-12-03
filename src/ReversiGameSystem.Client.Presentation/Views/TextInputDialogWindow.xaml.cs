@@ -1,9 +1,7 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using System.Linq;
 using System.Windows;
 using System.Windows.Automation;
-using System.Windows.Controls;
 using System.Windows.Input;
 using ReversiGameSystem.Localization;
 using ReversiGameSystem.Services;
@@ -14,14 +12,14 @@ internal partial class TextInputDialogWindow : Window
 {
     private bool _requestPending;
     private readonly bool _requireText;
-    private readonly int _exactDigitCount;
+    private readonly bool _usesCodeInput;
 
     internal TextInputDialogWindow(TextInputDialogOptions options, LocalizationManager localization)
     {
         InitializeComponent();
 
         _requireText = options.RequireText;
-        _exactDigitCount = options.ExactDigitCount;
+        _usesCodeInput = options.CodeKind.HasValue;
 
         Title = localization[options.TitleKey];
         dialogTitleTextBlock.Text = Title;
@@ -30,15 +28,36 @@ internal partial class TextInputDialogWindow : Window
         inputLabel.Content = localization[options.LabelKey];
         cancelButton.Content = localization[options.CancelButtonKey];
         confirmButton.Content = localization[options.ConfirmButtonKey];
-        inputTextBox.MaxLength = _exactDigitCount > 0
-            ? _exactDigitCount
-            : options.MaximumLength;
+        inputTextBox.MaxLength = options.MaximumLength;
         inputTextBox.TextChanged += OnInputTextChanged;
-        inputTextBox.Text = options.InitialText;
-        AutomationProperties.SetName(inputTextBox, localization[options.LabelKey]);
+        codeInput.CodeChanged += OnInputTextChanged;
+        if (options.CodeKind.HasValue)
+        {
+            codeInput.Kind = options.CodeKind.Value;
+            codeInput.Visibility = Visibility.Visible;
+            inputTextBox.Visibility = Visibility.Collapsed;
+            codeInput.ReplaceCode(options.InitialText);
+            inputLabel.Target = codeInput;
+            AutomationProperties.SetName(codeInput, localization[options.LabelKey]);
+        }
+        else
+        {
+            inputTextBox.Text = options.InitialText;
+            AutomationProperties.SetName(inputTextBox, localization[options.LabelKey]);
+        }
         UpdateConfirmButtonState();
 
         Loaded += OnDialogLoaded;
+    }
+
+    internal string EnteredText { get; private set; } = string.Empty;
+
+    private string InputText
+    {
+        get
+        {
+            return _usesCodeInput ? codeInput.Code : inputTextBox.Text;
+        }
     }
 
     internal async Task<bool?> ShowDuringRequest<TStatus>(
@@ -84,12 +103,17 @@ internal partial class TextInputDialogWindow : Window
         }
     }
 
-    internal string EnteredText { get; private set; } = string.Empty;
-
     private void OnDialogLoaded(object sender, RoutedEventArgs e)
     {
-        inputTextBox.Focus();
-        inputTextBox.SelectAll();
+        if (_usesCodeInput)
+        {
+            codeInput.FocusCode();
+        }
+        else
+        {
+            inputTextBox.Focus();
+            inputTextBox.SelectAll();
+        }
     }
 
     private void OnTitleMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -100,38 +124,16 @@ internal partial class TextInputDialogWindow : Window
         }
     }
 
-    private void OnInputTextChanged(object sender, TextChangedEventArgs e)
+    private void OnInputTextChanged(object sender, RoutedEventArgs args)
     {
-        if (_exactDigitCount > 0)
-        {
-            string currentText = inputTextBox.Text;
-            string digits = new string(currentText.Where(IsAsciiDigit)
-                .Take(_exactDigitCount).ToArray());
-            if (digits != currentText)
-            {
-                int caretIndex = inputTextBox.CaretIndex;
-                int precedingDigits = currentText.Take(caretIndex).Count(IsAsciiDigit);
-                inputTextBox.Text = digits;
-                inputTextBox.CaretIndex = System.Math.Min(precedingDigits, digits.Length);
-                return;
-            }
-        }
-
         UpdateConfirmButtonState();
     }
 
     private void UpdateConfirmButtonState()
     {
-        string text = inputTextBox.Text;
-        bool hasRequiredText = !_requireText || !string.IsNullOrWhiteSpace(text);
-        bool hasExactDigits = _exactDigitCount == 0
-            || (text.Length == _exactDigitCount && text.All(IsAsciiDigit));
-        confirmButton.IsEnabled = !_requestPending && hasRequiredText && hasExactDigits;
-    }
-
-    private static bool IsAsciiDigit(char character)
-    {
-        return character >= '0' && character <= '9';
+        bool hasRequiredText = !_requireText || !string.IsNullOrWhiteSpace(InputText);
+        bool hasCompleteCode = !_usesCodeInput || codeInput.IsComplete;
+        confirmButton.IsEnabled = !_requestPending && hasRequiredText && hasCompleteCode;
     }
 
     private void OnConfirmClick(object sender, RoutedEventArgs e)
@@ -141,7 +143,7 @@ internal partial class TextInputDialogWindow : Window
             return;
         }
 
-        EnteredText = inputTextBox.Text;
+        EnteredText = InputText;
         DialogResult = true;
     }
 

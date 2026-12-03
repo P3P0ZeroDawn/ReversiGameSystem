@@ -71,10 +71,7 @@ public sealed class ServiceErrorBehavior : IServiceBehavior, IErrorHandler
         }
 
         string? storedOperation = error.Data[OperationDataKey] as string;
-        if (storedOperation == null
-            && (error is CommunicationException
-                || error is TimeoutException
-                || error is ObjectDisposedException))
+        if (storedOperation == null && IsChannelFailure(error))
         {
             return true;
         }
@@ -158,6 +155,11 @@ public sealed class ServiceErrorBehavior : IServiceBehavior, IErrorHandler
         return action.Substring(separatorIndex + 1);
     }
 
+    private static bool IsChannelFailure(Exception error)
+    {
+        return error is CommunicationException or TimeoutException or ObjectDisposedException;
+    }
+
     private static bool IsDeclaredFault(Exception error)
     {
         Type errorType = error.GetType();
@@ -179,7 +181,10 @@ public sealed class ServiceErrorBehavior : IServiceBehavior, IErrorHandler
         }
     }
 
-    private static bool IsFatalException(Exception error)
+    /// <summary>Identifies errors that cannot be treated as recoverable failures.</summary>
+    /// <param name="error">The failure being classified.</param>
+    /// <returns>Whether the error belongs to a known fatal exception category.</returns>
+    public static bool IsFatalException(Exception error)
     {
         return error is OutOfMemoryException
             or StackOverflowException

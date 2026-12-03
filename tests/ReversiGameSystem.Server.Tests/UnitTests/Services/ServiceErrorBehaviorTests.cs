@@ -23,7 +23,7 @@ public sealed class ServiceErrorBehaviorTests
     [TestMethod]
     public void ProvideFault_DeclaredBusinessFault_LeavesFaultMessageNull()
     {
-        RecordingLogger logger = new RecordingLogger();
+        RecordingLoggerStub logger = new RecordingLoggerStub();
         ServiceErrorBehavior behavior = new ServiceErrorBehavior(logger);
         FaultException<SessionFault> error = new FaultException<SessionFault>(
             new SessionFault
@@ -41,7 +41,7 @@ public sealed class ServiceErrorBehaviorTests
     [TestMethod]
     public void ProvideFault_UnexpectedException_CreatesFaultMessageWithoutPrivateDetails()
     {
-        RecordingLogger logger = new RecordingLogger();
+        RecordingLoggerStub logger = new RecordingLoggerStub();
         ServiceErrorBehavior behavior = new ServiceErrorBehavior(logger);
         InvalidOperationException error =
             new InvalidOperationException("private-provider-secret");
@@ -61,7 +61,7 @@ public sealed class ServiceErrorBehaviorTests
     [TestMethod]
     public void HandleError_DeclaredBusinessFault_ReturnsTrueWithoutLogging()
     {
-        RecordingLogger logger = new RecordingLogger();
+        RecordingLoggerStub logger = new RecordingLoggerStub();
         ServiceErrorBehavior behavior = new ServiceErrorBehavior(logger);
         FaultException<SessionFault> error = new FaultException<SessionFault>(
             new SessionFault
@@ -81,7 +81,7 @@ public sealed class ServiceErrorBehaviorTests
     [TestMethod]
     public void HandleError_UnexpectedException_LogsOnceEvenIfInvokedTwice()
     {
-        RecordingLogger logger = new RecordingLogger();
+        RecordingLoggerStub logger = new RecordingLoggerStub();
         ServiceErrorBehavior behavior = new ServiceErrorBehavior(logger);
         InvalidOperationException error = new InvalidOperationException("Boom");
         int expectedLogCount = 1;
@@ -98,7 +98,7 @@ public sealed class ServiceErrorBehaviorTests
     [TestMethod]
     public void HandleError_FatalException_LogsAndReturnsFalse()
     {
-        RecordingLogger logger = new RecordingLogger();
+        RecordingLoggerStub logger = new RecordingLoggerStub();
         ServiceErrorBehavior behavior = new ServiceErrorBehavior(logger);
         OutOfMemoryException error = new OutOfMemoryException("Out of memory");
         int expectedLogCount = 1;
@@ -110,7 +110,42 @@ public sealed class ServiceErrorBehaviorTests
         Assert.AreEqual(expectedLogCount, actualLogCount);
     }
 
-    private sealed class RecordingLogger : ILogger<ServiceErrorBehavior>
+    [TestMethod]
+    public void HandleError_UnmappedCommunicationFailure_DoesNotLogOperationFailure()
+    {
+        RecordingLoggerStub logger = new RecordingLoggerStub();
+        ServiceErrorBehavior behavior = new ServiceErrorBehavior(logger);
+
+        behavior.HandleError(new CommunicationException("The channel closed."));
+        int actualLogCount = logger.ErrorCount;
+
+        Assert.AreEqual(0, actualLogCount);
+    }
+
+    [TestMethod]
+    public void HandleError_UnmappedTimeout_ReturnsHandled()
+    {
+        RecordingLoggerStub logger = new RecordingLoggerStub();
+        ServiceErrorBehavior behavior = new ServiceErrorBehavior(logger);
+
+        bool actualHandled = behavior.HandleError(new TimeoutException("The channel timed out."));
+
+        Assert.IsTrue(actualHandled);
+    }
+
+    [TestMethod]
+    public void HandleError_UnmappedDisposedChannel_DoesNotLogOperationFailure()
+    {
+        RecordingLoggerStub logger = new RecordingLoggerStub();
+        ServiceErrorBehavior behavior = new ServiceErrorBehavior(logger);
+
+        behavior.HandleError(new ObjectDisposedException("channel"));
+        int actualLogCount = logger.ErrorCount;
+
+        Assert.AreEqual(0, actualLogCount);
+    }
+
+    private sealed class RecordingLoggerStub : ILogger<ServiceErrorBehavior>
     {
         internal int ErrorCount { get; private set; }
 

@@ -1,6 +1,7 @@
 <Window x:Class="ReversiGameSystem.Views.TextInputDialogWindow"
         x:ClassModifier="internal"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:controls="clr-namespace:ReversiGameSystem.Views.Controls"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="" Width="580" SizeToContent="Height"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
@@ -25,6 +26,7 @@
             <TextBox x:Name="inputTextBox"
                      Style="{StaticResource AuthenticationTextBoxStyle}"
                      Margin="0,0,0,24" />
+            <controls:CodeInput x:Name="codeInput" Visibility="Collapsed" Margin="0,0,0,24" />
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button x:Name="cancelButton" MinWidth="120" IsCancel="True"
                         Style="{StaticResource AuthenticationSecondaryButtonStyle}"

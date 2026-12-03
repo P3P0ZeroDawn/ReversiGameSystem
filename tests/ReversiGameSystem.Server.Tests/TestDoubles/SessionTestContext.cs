@@ -1,22 +1,25 @@
 using System;
-using Microsoft.Extensions.Logging.Abstractions;
 using System.Collections.Generic;
+using Microsoft.Extensions.Logging.Abstractions;
 using ReversiGameSystem.Server.Application.Accounts;
 using ReversiGameSystem.Server.Application.Common;
 using ReversiGameSystem.Server.Application.Verification;
 using ReversiGameSystem.Server.Persistence.Mail;
+using ReversiGameSystem.Server.Tests.TestDoubles;
 
 namespace ReversiGameSystem.Server.Tests;
 
-internal sealed class SessionTestContext : IUtcClock, IEmailSender, ITemplatedEmailSender,
+internal sealed class SessionTestContext :
+    IUtcClock, IEmailDeliveryReservationSource, ITemplatedEmailSender,
     IVerificationCodeRepository, IAccountRepository
 {
     private static readonly string TestPasswordHash = PasswordHasher.Hash("Password1!");
     private readonly TemplatedEmailSender _templatedSender;
 
-    internal SessionTestContext()
+    internal SessionTestContext(Func<string>? correlationIdProvider = null)
     {
-        _templatedSender = new TemplatedEmailSender(new HtmlEmailTemplateRenderer(), this);
+        _templatedSender = new TemplatedEmailSender(
+            new HtmlEmailTemplateRenderer(), this, correlationIdProvider);
         Protector = new VerificationCodeProtector(new byte[32]);
         Codes = new VerificationCodeService(Protector, this, this, this);
         Sessions = new SessionStore(this, NullLogger<SessionStore>.Instance);
@@ -40,6 +43,16 @@ internal sealed class SessionTestContext : IUtcClock, IEmailSender, ITemplatedEm
     internal bool Unavailable { get; set; }
     internal VerificationStatus? ConsumeStatus { get; set; }
 
+    public IEmailDelivery ReserveTemplatedEmail(
+        string recipientAddress,
+        string templateName,
+        IReadOnlyDictionary<string, string> templateValues,
+        DateTime? expiresAtUtc = null)
+    {
+        return _templatedSender.ReserveTemplatedEmail(
+            recipientAddress, templateName, templateValues, expiresAtUtc);
+    }
+
     public void SendTemplatedEmail(
         string recipientAddress,
         string templateName,
@@ -49,6 +62,15 @@ internal sealed class SessionTestContext : IUtcClock, IEmailSender, ITemplatedEm
             recipientAddress,
             templateName,
             templateValues);
+    }
+
+    public IEmailDelivery ReserveDelivery(EmailMessage message)
+    {
+        if (FailDelivery)
+        {
+            throw new TimeoutException("Private provider diagnostic.");
+        }
+        return new EmailDeliveryStub(() => Send(message));
     }
 
     public void Send(EmailMessage email)
@@ -99,7 +121,7 @@ internal sealed class SessionTestContext : IUtcClock, IEmailSender, ITemplatedEm
         return result.Status;
     }
 
-    public AccountResult<LoginAccount> FindByLogin(string login)
+    public AccountResult<LoginAccount> FindByLogin(string loginIdentifier)
     {
         if (Unavailable)
         {

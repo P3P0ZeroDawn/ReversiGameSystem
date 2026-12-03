@@ -1,7 +1,7 @@
 using System;
-using Microsoft.Extensions.Logging.Abstractions;
 using System.Collections.Generic;
 using System.ServiceModel;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Server.Application.Accounts;
 using ReversiGameSystem.Server.Application.Common;
@@ -13,6 +13,7 @@ using ReversiGameSystem.Server.Contracts.Faults;
 using ReversiGameSystem.Server.Contracts.Services;
 using ReversiGameSystem.Server.Domain.Accounts;
 using ReversiGameSystem.Server.ServiceApi;
+using ReversiGameSystem.Server.Tests.TestDoubles;
 
 namespace ReversiGameSystem.Server.Tests.IntegrationTests.Services;
 
@@ -232,6 +233,16 @@ public sealed class AccountServiceIntegrationTests
             Func<StoredVerificationCode, VerificationEvaluationResult> evaluateAttempt)
         {
             return VerificationStatus.Accepted;
+        }
+
+        public IEmailDelivery ReserveTemplatedEmail(
+            string recipientAddress,
+            string templateName,
+            IReadOnlyDictionary<string, string> templateValues,
+            DateTime? expiresAtUtc = null)
+        {
+            return new EmailDeliveryStub(
+                () => SendTemplatedEmail(recipientAddress, templateName, templateValues));
         }
 
         public void SendTemplatedEmail(

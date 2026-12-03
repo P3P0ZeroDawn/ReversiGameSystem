@@ -32,6 +32,13 @@ con la implementación y con César antes de usarlos para decidir qué falta imp
 - Primera comprobación manual: arranque y recorridos con BD vacía en un entorno desechable.
   Definir si «BD en cero» significa esquema vacío de datos o instalación desde cero, verificar
   migraciones y datos mínimos necesarios, y registrar el resultado sin borrar la BD de trabajo.
+- Probar también un esquema instalado con tablas sin datos y una BD con datos malformados
+  o inconsistentes. Preparar los casos en una copia desechable y comprobar el diagnóstico
+  del servidor, la respuesta del cliente y que no se produzcan escrituras parciales indebidas.
+- Incluir modificación de paquetes en la red y suplantación de identidad (spoofing) en un
+  entorno de prueba autorizado. Precisar qué identidad se suplanta y qué protección ofrece
+  la configuración WCF efectiva; registrar las limitaciones sin presuponer cifrado o
+  autenticación de transporte. Comprobar autorización por sesión y manejo de mensajes inválidos.
 - Probar indisponibilidad de BD y red, configuración e IP inválidas, permisos denegados y
   fallos del sistema operativo o filesystem. Incluir entradas truncadas, typos y contraseñas
   débiles. Revisar las consultas y validaciones frente a inyecciones.

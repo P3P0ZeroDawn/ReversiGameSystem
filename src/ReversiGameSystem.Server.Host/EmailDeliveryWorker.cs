@@ -1,0 +1,195 @@
+using System;
+using System.IO;
+using System.Net.Sockets;
+using System.Threading;
+using System.Threading.Tasks;
+using MailKit.Net.Smtp;
+using Microsoft.Extensions.Logging;
+using ReversiGameSystem.Server.Application.Common;
+using ReversiGameSystem.Server.Persistence.Mail;
+using ReversiGameSystem.Server.ServiceApi;
+
+namespace ReversiGameSystem.Server.Host;
+
+internal sealed class EmailDeliveryWorker : IDisposable
+{
+    private const int MaximumConcurrentDeliveries = 2;
+    private const int MaximumDeliveryAttempts = 3;
+    private const int FirstTemporaryStatusCode = 400;
+    private const int FirstPermanentStatusCode = 500;
+    private static readonly TimeSpan RetryDelay = TimeSpan.FromSeconds(1);
+    private readonly EmailDeliveryBuffer _emailBuffer;
+    private readonly IEmailSender _sender;
+    private readonly IUtcClock _clock;
+    private readonly ILogger<EmailDeliveryWorker> _logger;
+    private readonly CancellationTokenSource _shutdown = new CancellationTokenSource();
+    private readonly Task[] _workers = new Task[MaximumConcurrentDeliveries];
+    private int _disposed;
+
+    internal EmailDeliveryWorker(
+        EmailDeliveryBuffer emailBuffer,
+        IEmailSender sender,
+        IUtcClock clock,
+        ILogger<EmailDeliveryWorker> logger)
+    {
+        _emailBuffer = emailBuffer ?? throw new ArgumentNullException(nameof(emailBuffer));
+        _sender = sender ?? throw new ArgumentNullException(nameof(sender));
+        _clock = clock ?? throw new ArgumentNullException(nameof(clock));
+        _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        for (int index = 0; index < _workers.Length; index++)
+        {
+            _workers[index] = Task.Factory.StartNew(
+                ConsumePendingEmails, CancellationToken.None,
+                TaskCreationOptions.LongRunning, TaskScheduler.Default);
+        }
+    }
+
+    public void Dispose()
+    {
+        if (Interlocked.Exchange(ref _disposed, 1) != 0)
+        {
+            return;
+        }
+        try
+        {
+            _shutdown.Cancel();
+            Task.WaitAll(_workers, CancellationToken.None);
+        }
+        finally
+        {
+            _shutdown.Dispose();
+        }
+    }
+
+    private void ConsumePendingEmails()
+    {
+        OperationCanceledException? shutdownCancellation = null;
+        while (!_shutdown.IsCancellationRequested)
+        {
+            string correlationId = Guid.NewGuid().ToString("D");
+            bool hasPendingEmail = false;
+            try
+            {
+                EmailMessage message = _emailBuffer.TakeNextEmail(_shutdown.Token);
+                hasPendingEmail = true;
+                correlationId = message.CorrelationId;
+                DeliverEmail(message, correlationId);
+            }
+            catch (OperationCanceledException exception) when (_shutdown.IsCancellationRequested)
+            {
+                shutdownCancellation = exception;
+                break;
+            }
+            catch (Exception exception)
+            {
+                if (ServiceErrorBehavior.IsFatalException(exception))
+                {
+                    _shutdown.Cancel();
+                    RecordDeliveryFailure(exception, correlationId, LogLevel.Critical);
+                    throw;
+                }
+                LogLevel level = hasPendingEmail ? LogLevel.Error : LogLevel.Critical;
+                RecordDeliveryFailure(exception, correlationId, level);
+                if (!hasPendingEmail)
+                {
+                    break;
+                }
+            }
+        }
+        RecordWorkerShutdown(shutdownCancellation);
+    }
+
+    private void RecordWorkerShutdown(OperationCanceledException? shutdownCancellation)
+    {
+        try
+        {
+            _logger.LogInformation(shutdownCancellation, "The email delivery worker stopped.");
+        }
+        catch (Exception loggingFailure)
+        {
+            if (ServiceErrorBehavior.IsFatalException(loggingFailure))
+            {
+                _shutdown.Cancel();
+                throw;
+            }
+            FailureDiagnostics.WriteLoggerFallback(
+                "The email worker shutdown logger failed.", shutdownCancellation, loggingFailure);
+        }
+    }
+
+    private void DeliverEmail(EmailMessage message, string correlationId)
+    {
+        for (int attempt = 1; attempt <= MaximumDeliveryAttempts; attempt++)
+        {
+            _shutdown.Token.ThrowIfCancellationRequested();
+            if (message.ExpiresAtUtc.HasValue && message.ExpiresAtUtc.Value <= _clock.UtcNow)
+            {
+                _logger.LogWarning("An expired email was discarded. CorrelationId: {CorrelationId}",
+                    correlationId);
+                return;
+            }
+            Exception? retryFailure = null;
+            try
+            {
+                _sender.Send(message);
+            }
+            catch (Exception exception) when (
+                attempt < MaximumDeliveryAttempts && IsTemporaryDeliveryFailure(exception))
+            {
+                retryFailure = exception;
+            }
+            if (retryFailure == null)
+            {
+                _logger.LogInformation("Email accepted by provider. CorrelationId: {CorrelationId}",
+                    correlationId);
+                return;
+            }
+            RecordDeliveryFailure(retryFailure, correlationId, LogLevel.Warning);
+            TimeSpan delay = TimeSpan.FromTicks(RetryDelay.Ticks * attempt);
+            if (_shutdown.Token.WaitHandle.WaitOne(delay))
+            {
+                _shutdown.Token.ThrowIfCancellationRequested();
+            }
+        }
+    }
+
+    private static bool IsTemporaryDeliveryFailure(Exception exception)
+    {
+        bool isTemporary;
+        if (exception is SmtpCommandException commandFailure)
+        {
+            int statusCode = (int)commandFailure.StatusCode;
+            isTemporary = statusCode >= FirstTemporaryStatusCode
+                && statusCode < FirstPermanentStatusCode;
+        }
+        else
+        {
+            isTemporary = exception is IOException || exception is SocketException
+                || exception is TimeoutException || exception is OperationCanceledException
+                || exception is SmtpProtocolException;
+        }
+        return isTemporary;
+    }
+
+    private void RecordDeliveryFailure(
+        Exception exception, string correlationId, LogLevel level)
+    {
+        try
+        {
+            _logger.Log(level, exception,
+                "The email delivery operation failed. CorrelationId: {CorrelationId}",
+                correlationId);
+        }
+        catch (Exception loggingFailure)
+        {
+            if (ServiceErrorBehavior.IsFatalException(loggingFailure))
+            {
+                _shutdown.Cancel();
+                throw;
+            }
+            FailureDiagnostics.WriteLoggerFallback(
+                "The email delivery logger failed. CorrelationId: " + correlationId,
+                exception, loggingFailure);
+        }
+    }
+}

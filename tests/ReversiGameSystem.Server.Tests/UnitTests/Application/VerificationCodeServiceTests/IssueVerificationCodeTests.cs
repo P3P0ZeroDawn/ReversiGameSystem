@@ -84,14 +84,31 @@ public sealed class IssueVerificationCodeTests : VerificationCodeServiceTestBase
     }
 
     [TestMethod]
-    public void IssueVerificationCode_EmailDeliveryFails_ThrowsAndSkipsRepositorySave()
+    public void IssueVerificationCode_SaveFailure_DoesNotRequestEmail()
+    {
+        VerificationIdentity identity = CreateLoginIdentity();
+        Repository.SaveFailure = new InvalidOperationException("The code could not be saved.");
+        int actualEmailRequests;
+        try
+        {
+            Service.IssueVerificationCode(identity);
+            throw new AssertFailedException("The repository failure was not propagated.");
+        }
+        catch (InvalidOperationException)
+        {
+            actualEmailRequests = EmailSender.SendCallCount;
+        }
+
+        Assert.AreEqual(0, actualEmailRequests);
+    }
+
+    [TestMethod]
+    public void IssueVerificationCode_EmailQueueRejects_PropagatesFailure()
     {
         VerificationIdentity identity = CreateLoginIdentity();
         EmailSender.Failure = new TimeoutException("SMTP timeout.");
-        int expectedSaveCount = 0;
         Action action = () => Service.IssueVerificationCode(identity);
 
         Assert.Throws<TimeoutException>(action);
-        Assert.AreEqual(expectedSaveCount, Repository.SaveCallCount);
     }
 }
