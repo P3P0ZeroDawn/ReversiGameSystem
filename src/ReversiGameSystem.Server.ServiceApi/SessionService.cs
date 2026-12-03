@@ -126,6 +126,22 @@ public sealed class SessionService : ISessionService
         NotifySessionClosed(sessionToken);
     }
 
+    /// <summary>
+    /// Records an active client heartbeat to keep session connectivity and presence alive.
+    /// </summary>
+    /// <param name="sessionToken">The opaque session token identifying the caller.</param>
+    /// <exception cref="FaultException{SessionFault}">
+    /// A declared session rejection occurred.
+    /// </exception>
+    /// <exception cref="FaultException{ServiceFault}">
+    /// A controlled technical failure prevented the server from completing the operation.
+    /// </exception>
+    public void ReportSessionHeartbeat(string sessionToken)
+    {
+        SessionStatus status = _applicationService.ReportSessionHeartbeat(sessionToken);
+        ThrowFaultIfFailed(status);
+    }
+
     private void NotifySessionClosed(string sessionToken)
     {
         Action<string>? handlers = SessionClosed;

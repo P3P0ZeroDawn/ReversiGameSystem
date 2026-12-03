@@ -441,546 +441,6 @@ namespace ReversiGameSystem.ServerProxy
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="AuthenticatedSession", Namespace="urn:reversi:contracts:v1")]
-    public partial class AuthenticatedSession : object, System.Runtime.Serialization.IExtensibleDataObject
-    {
-        
-        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
-        
-        private string SessionTokenField;
-        
-        private ReversiGameSystem.ServerProxy.AccountReference AccountField;
-        
-        private string EmailAddressField;
-        
-        private string PreferredLocaleCodeField;
-        
-        private System.DateTime ExpiresAtUtcField;
-        
-        public System.Runtime.Serialization.ExtensionDataObject ExtensionData
-        {
-            get
-            {
-                return this.extensionDataField;
-            }
-            set
-            {
-                this.extensionDataField = value;
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true)]
-        public string SessionToken
-        {
-            get
-            {
-                return this.SessionTokenField;
-            }
-            set
-            {
-                this.SessionTokenField = value;
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true, Order=1)]
-        public ReversiGameSystem.ServerProxy.AccountReference Account
-        {
-            get
-            {
-                return this.AccountField;
-            }
-            set
-            {
-                this.AccountField = value;
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true, Order=2)]
-        public string EmailAddress
-        {
-            get
-            {
-                return this.EmailAddressField;
-            }
-            set
-            {
-                this.EmailAddressField = value;
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true, Order=3)]
-        public string PreferredLocaleCode
-        {
-            get
-            {
-                return this.PreferredLocaleCodeField;
-            }
-            set
-            {
-                this.PreferredLocaleCodeField = value;
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true, Order=4)]
-        public System.DateTime ExpiresAtUtc
-        {
-            get
-            {
-                return this.ExpiresAtUtcField;
-            }
-            set
-            {
-                this.ExpiresAtUtcField = value;
-            }
-        }
-    }
-    
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="GuestSession", Namespace="urn:reversi:contracts:v1")]
-    public partial class GuestSession : object, System.Runtime.Serialization.IExtensibleDataObject
-    {
-        
-        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
-        
-        private string SessionTokenField;
-        
-        private string DisplayNameField;
-        
-        private System.DateTime ExpiresAtUtcField;
-        
-        public System.Runtime.Serialization.ExtensionDataObject ExtensionData
-        {
-            get
-            {
-                return this.extensionDataField;
-            }
-            set
-            {
-                this.extensionDataField = value;
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true)]
-        public string SessionToken
-        {
-            get
-            {
-                return this.SessionTokenField;
-            }
-            set
-            {
-                this.SessionTokenField = value;
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true, Order=1)]
-        public string DisplayName
-        {
-            get
-            {
-                return this.DisplayNameField;
-            }
-            set
-            {
-                this.DisplayNameField = value;
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true, Order=2)]
-        public System.DateTime ExpiresAtUtc
-        {
-            get
-            {
-                return this.ExpiresAtUtcField;
-            }
-            set
-            {
-                this.ExpiresAtUtcField = value;
-            }
-        }
-    }
-    
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="PlayerProfile", Namespace="urn:reversi:contracts:v1")]
-    public partial class PlayerProfile : object, System.Runtime.Serialization.IExtensibleDataObject
-    {
-        
-        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
-        
-        private ReversiGameSystem.ServerProxy.AccountReference AccountField;
-        
-        private bool HasProfileImageField;
-        
-        private ReversiGameSystem.ServerProxy.PlayerStatistics StatisticsField;
-        
-        public System.Runtime.Serialization.ExtensionDataObject ExtensionData
-        {
-            get
-            {
-                return this.extensionDataField;
-            }
-            set
-            {
-                this.extensionDataField = value;
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true)]
-        public ReversiGameSystem.ServerProxy.AccountReference Account
-        {
-            get
-            {
-                return this.AccountField;
-            }
-            set
-            {
-                this.AccountField = value;
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true)]
-        public bool HasProfileImage
-        {
-            get
-            {
-                return this.HasProfileImageField;
-            }
-            set
-            {
-                this.HasProfileImageField = value;
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true)]
-        public ReversiGameSystem.ServerProxy.PlayerStatistics Statistics
-        {
-            get
-            {
-                return this.StatisticsField;
-            }
-            set
-            {
-                this.StatisticsField = value;
-            }
-        }
-    }
-    
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="PlayerStatistics", Namespace="urn:reversi:contracts:v1")]
-    public partial class PlayerStatistics : object, System.Runtime.Serialization.IExtensibleDataObject
-    {
-        
-        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
-        
-        private int MatchesPlayedField;
-        
-        private int WinsField;
-        
-        private int LossesField;
-        
-        private int DrawsField;
-        
-        private double WinRateField;
-        
-        public System.Runtime.Serialization.ExtensionDataObject ExtensionData
-        {
-            get
-            {
-                return this.extensionDataField;
-            }
-            set
-            {
-                this.extensionDataField = value;
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true)]
-        public int MatchesPlayed
-        {
-            get
-            {
-                return this.MatchesPlayedField;
-            }
-            set
-            {
-                this.MatchesPlayedField = value;
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true)]
-        public int Wins
-        {
-            get
-            {
-                return this.WinsField;
-            }
-            set
-            {
-                this.WinsField = value;
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true, Order=2)]
-        public int Losses
-        {
-            get
-            {
-                return this.LossesField;
-            }
-            set
-            {
-                this.LossesField = value;
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true, Order=3)]
-        public int Draws
-        {
-            get
-            {
-                return this.DrawsField;
-            }
-            set
-            {
-                this.DrawsField = value;
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true, Order=4)]
-        public double WinRate
-        {
-            get
-            {
-                return this.WinRateField;
-            }
-            set
-            {
-                this.WinRateField = value;
-            }
-        }
-    }
-    
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="ProfileFault", Namespace="urn:reversi:contracts:v1")]
-    public partial class ProfileFault : object, System.Runtime.Serialization.IExtensibleDataObject
-    {
-        
-        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
-        
-        private ReversiGameSystem.ServerProxy.ProfileFailure ReasonField;
-        
-        public System.Runtime.Serialization.ExtensionDataObject ExtensionData
-        {
-            get
-            {
-                return this.extensionDataField;
-            }
-            set
-            {
-                this.extensionDataField = value;
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true)]
-        public ReversiGameSystem.ServerProxy.ProfileFailure Reason
-        {
-            get
-            {
-                return this.ReasonField;
-            }
-            set
-            {
-                this.ReasonField = value;
-            }
-        }
-    }
-    
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="ProfileFailure", Namespace="urn:reversi:contracts:v1")]
-    public enum ProfileFailure : int
-    {
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        InvalidAccountId = 0,
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        AccountNotFound = 1,
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        InvalidUsername = 2,
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        UsernameUnavailable = 3,
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        InvalidImage = 4,
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        InactiveAccount = 5,
-    }
-    
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="LeaderboardEntry", Namespace="urn:reversi:contracts:v1")]
-    public partial class LeaderboardEntry : object, System.Runtime.Serialization.IExtensibleDataObject
-    {
-        
-        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
-        
-        private int PositionField;
-        
-        private ReversiGameSystem.ServerProxy.AccountReference AccountField;
-        
-        private bool HasProfileImageField;
-        
-        private int MatchesPlayedField;
-        
-        private int WinsField;
-        
-        private double WinRateField;
-        
-        public System.Runtime.Serialization.ExtensionDataObject ExtensionData
-        {
-            get
-            {
-                return this.extensionDataField;
-            }
-            set
-            {
-                this.extensionDataField = value;
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true)]
-        public int Position
-        {
-            get
-            {
-                return this.PositionField;
-            }
-            set
-            {
-                this.PositionField = value;
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true, Order=1)]
-        public ReversiGameSystem.ServerProxy.AccountReference Account
-        {
-            get
-            {
-                return this.AccountField;
-            }
-            set
-            {
-                this.AccountField = value;
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true, Order=2)]
-        public bool HasProfileImage
-        {
-            get
-            {
-                return this.HasProfileImageField;
-            }
-            set
-            {
-                this.HasProfileImageField = value;
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true, Order=3)]
-        public int MatchesPlayed
-        {
-            get
-            {
-                return this.MatchesPlayedField;
-            }
-            set
-            {
-                this.MatchesPlayedField = value;
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true, Order=4)]
-        public int Wins
-        {
-            get
-            {
-                return this.WinsField;
-            }
-            set
-            {
-                this.WinsField = value;
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true, Order=5)]
-        public double WinRate
-        {
-            get
-            {
-                return this.WinRateField;
-            }
-            set
-            {
-                this.WinRateField = value;
-            }
-        }
-    }
-    
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="LeaderboardFault", Namespace="urn:reversi:contracts:v1")]
-    public partial class LeaderboardFault : object, System.Runtime.Serialization.IExtensibleDataObject
-    {
-        
-        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
-        
-        private ReversiGameSystem.ServerProxy.LeaderboardFailure ReasonField;
-        
-        public System.Runtime.Serialization.ExtensionDataObject ExtensionData
-        {
-            get
-            {
-                return this.extensionDataField;
-            }
-            set
-            {
-                this.extensionDataField = value;
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true)]
-        public ReversiGameSystem.ServerProxy.LeaderboardFailure Reason
-        {
-            get
-            {
-                return this.ReasonField;
-            }
-            set
-            {
-                this.ReasonField = value;
-            }
-        }
-    }
-    
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="LeaderboardFailure", Namespace="urn:reversi:contracts:v1")]
-    public enum LeaderboardFailure : int
-    {
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        InvalidMaximumEntries = 0,
-    }
-    
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
     [System.Runtime.Serialization.DataContractAttribute(Name="PlayerSummary", Namespace="urn:reversi:contracts:v1")]
     public partial class PlayerSummary : object, System.Runtime.Serialization.IExtensibleDataObject
     {
@@ -1266,99 +726,19 @@ namespace ReversiGameSystem.ServerProxy
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="MatchConfiguration", Namespace="urn:reversi:contracts:v1")]
-    public partial class MatchConfiguration : object, System.Runtime.Serialization.IExtensibleDataObject
-    {
-        
-        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
-        
-        private int TurnDurationSecondsField;
-        
-        private ReversiGameSystem.ServerProxy.OpponentKind OpponentKindField;
-        
-        private bool CountsTowardStatisticsField;
-        
-        public System.Runtime.Serialization.ExtensionDataObject ExtensionData
-        {
-            get
-            {
-                return this.extensionDataField;
-            }
-            set
-            {
-                this.extensionDataField = value;
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true)]
-        public int TurnDurationSeconds
-        {
-            get
-            {
-                return this.TurnDurationSecondsField;
-            }
-            set
-            {
-                this.TurnDurationSecondsField = value;
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true, Order=1)]
-        public ReversiGameSystem.ServerProxy.OpponentKind OpponentKind
-        {
-            get
-            {
-                return this.OpponentKindField;
-            }
-            set
-            {
-                this.OpponentKindField = value;
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true, Order=2)]
-        public bool CountsTowardStatistics
-        {
-            get
-            {
-                return this.CountsTowardStatisticsField;
-            }
-            set
-            {
-                this.CountsTowardStatisticsField = value;
-            }
-        }
-    }
-    
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="OpponentKind", Namespace="urn:reversi:contracts:v1")]
-    public enum OpponentKind : int
-    {
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        Human = 0,
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        System = 1,
-    }
-    
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="LobbySnapshot", Namespace="urn:reversi:contracts:v1")]
-    public partial class LobbySnapshot : object, System.Runtime.Serialization.IExtensibleDataObject
+    [System.Runtime.Serialization.DataContractAttribute(Name="MatchInformation", Namespace="urn:reversi:contracts:v1")]
+    public partial class MatchInformation : object, System.Runtime.Serialization.IExtensibleDataObject
     {
         
         private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
         
         private long MatchIdField;
         
-        private string MatchCodeField;
-        
         private ReversiGameSystem.ServerProxy.MatchParticipantSummary[] ParticipantsField;
         
-        private ReversiGameSystem.ServerProxy.MatchConfiguration ConfigurationField;
+        private System.Nullable<int> AssignedSeatNumberField;
         
-        private ReversiGameSystem.ServerProxy.MatchState StateField;
+        private int TurnDurationSecondsField;
         
         public System.Runtime.Serialization.ExtensionDataObject ExtensionData
         {
@@ -1385,20 +765,7 @@ namespace ReversiGameSystem.ServerProxy
             }
         }
         
-        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=1)]
-        public string MatchCode
-        {
-            get
-            {
-                return this.MatchCodeField;
-            }
-            set
-            {
-                this.MatchCodeField = value;
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true, Order=2)]
+        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true)]
         public ReversiGameSystem.ServerProxy.MatchParticipantSummary[] Participants
         {
             get
@@ -1411,29 +778,29 @@ namespace ReversiGameSystem.ServerProxy
             }
         }
         
-        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true, Order=3)]
-        public ReversiGameSystem.ServerProxy.MatchConfiguration Configuration
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=2)]
+        public System.Nullable<int> AssignedSeatNumber
         {
             get
             {
-                return this.ConfigurationField;
+                return this.AssignedSeatNumberField;
             }
             set
             {
-                this.ConfigurationField = value;
+                this.AssignedSeatNumberField = value;
             }
         }
         
-        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true, Order=4)]
-        public ReversiGameSystem.ServerProxy.MatchState State
+        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true, Order=3)]
+        public int TurnDurationSeconds
         {
             get
             {
-                return this.StateField;
+                return this.TurnDurationSecondsField;
             }
             set
             {
-                this.StateField = value;
+                this.TurnDurationSecondsField = value;
             }
         }
     }
@@ -1517,24 +884,6 @@ namespace ReversiGameSystem.ServerProxy
                 this.DisplayNameField = value;
             }
         }
-    }
-    
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="MatchState", Namespace="urn:reversi:contracts:v1")]
-    public enum MatchState : int
-    {
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        Waiting = 0,
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        InProgress = 1,
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        Finished = 2,
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        Cancelled = 3,
     }
     
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
@@ -2006,6 +1355,24 @@ namespace ReversiGameSystem.ServerProxy
     }
     
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="MatchState", Namespace="urn:reversi:contracts:v1")]
+    public enum MatchState : int
+    {
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        Waiting = 0,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        InProgress = 1,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        Finished = 2,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        Cancelled = 3,
+    }
+    
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
     [System.Runtime.Serialization.DataContractAttribute(Name="BoardCellState", Namespace="urn:reversi:contracts:v1")]
     public enum BoardCellState : int
     {
@@ -2048,180 +1415,6 @@ namespace ReversiGameSystem.ServerProxy
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
         Abandonment = 2,
-    }
-    
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="MatchFault", Namespace="urn:reversi:contracts:v1")]
-    public partial class MatchFault : object, System.Runtime.Serialization.IExtensibleDataObject
-    {
-        
-        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
-        
-        private ReversiGameSystem.ServerProxy.MatchFailure ReasonField;
-        
-        public System.Runtime.Serialization.ExtensionDataObject ExtensionData
-        {
-            get
-            {
-                return this.extensionDataField;
-            }
-            set
-            {
-                this.extensionDataField = value;
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true)]
-        public ReversiGameSystem.ServerProxy.MatchFailure Reason
-        {
-            get
-            {
-                return this.ReasonField;
-            }
-            set
-            {
-                this.ReasonField = value;
-            }
-        }
-    }
-    
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="MatchFailure", Namespace="urn:reversi:contracts:v1")]
-    public enum MatchFailure : int
-    {
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        InvalidMatchId = 0,
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        InvalidConfiguration = 1,
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        InvalidTurnDuration = 2,
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        MatchNotFound = 3,
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        CannotJoinOwnMatch = 4,
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        InvalidMatchCode = 5,
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        MatchCodeUnavailable = 6,
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        Unauthorized = 7,
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        MatchNotWaiting = 8,
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        InactiveAccount = 9,
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        MissingPlacement = 10,
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        InvalidMatchStateVersion = 11,
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        StaleMatchStateVersion = 12,
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        MatchNotInProgress = 13,
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        NotPlayersTurn = 14,
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        InvalidPosition = 15,
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        SpectatingUnavailable = 16,
-    }
-    
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="MatchInformation", Namespace="urn:reversi:contracts:v1")]
-    public partial class MatchInformation : object, System.Runtime.Serialization.IExtensibleDataObject
-    {
-        
-        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
-        
-        private long MatchIdField;
-        
-        private ReversiGameSystem.ServerProxy.MatchParticipantSummary[] ParticipantsField;
-        
-        private System.Nullable<int> AssignedSeatNumberField;
-        
-        private int TurnDurationSecondsField;
-        
-        public System.Runtime.Serialization.ExtensionDataObject ExtensionData
-        {
-            get
-            {
-                return this.extensionDataField;
-            }
-            set
-            {
-                this.extensionDataField = value;
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true)]
-        public long MatchId
-        {
-            get
-            {
-                return this.MatchIdField;
-            }
-            set
-            {
-                this.MatchIdField = value;
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true)]
-        public ReversiGameSystem.ServerProxy.MatchParticipantSummary[] Participants
-        {
-            get
-            {
-                return this.ParticipantsField;
-            }
-            set
-            {
-                this.ParticipantsField = value;
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=2)]
-        public System.Nullable<int> AssignedSeatNumber
-        {
-            get
-            {
-                return this.AssignedSeatNumberField;
-            }
-            set
-            {
-                this.AssignedSeatNumberField = value;
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true, Order=3)]
-        public int TurnDurationSeconds
-        {
-            get
-            {
-                return this.TurnDurationSecondsField;
-            }
-            set
-            {
-                this.TurnDurationSecondsField = value;
-            }
-        }
     }
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
@@ -2604,6 +1797,321 @@ namespace ReversiGameSystem.ServerProxy
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="MatchFault", Namespace="urn:reversi:contracts:v1")]
+    public partial class MatchFault : object, System.Runtime.Serialization.IExtensibleDataObject
+    {
+        
+        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
+        
+        private ReversiGameSystem.ServerProxy.MatchFailure ReasonField;
+        
+        public System.Runtime.Serialization.ExtensionDataObject ExtensionData
+        {
+            get
+            {
+                return this.extensionDataField;
+            }
+            set
+            {
+                this.extensionDataField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true)]
+        public ReversiGameSystem.ServerProxy.MatchFailure Reason
+        {
+            get
+            {
+                return this.ReasonField;
+            }
+            set
+            {
+                this.ReasonField = value;
+            }
+        }
+    }
+    
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="MatchFailure", Namespace="urn:reversi:contracts:v1")]
+    public enum MatchFailure : int
+    {
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        InvalidMatchId = 0,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        InvalidConfiguration = 1,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        InvalidTurnDuration = 2,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        MatchNotFound = 3,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        CannotJoinOwnMatch = 4,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        InvalidMatchCode = 5,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        MatchCodeUnavailable = 6,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        Unauthorized = 7,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        MatchNotWaiting = 8,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        InactiveAccount = 9,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        MissingPlacement = 10,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        InvalidMatchStateVersion = 11,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        StaleMatchStateVersion = 12,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        MatchNotInProgress = 13,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        NotPlayersTurn = 14,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        InvalidPosition = 15,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        SpectatingUnavailable = 16,
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="LeaderboardEntry", Namespace="urn:reversi:contracts:v1")]
+    public partial class LeaderboardEntry : object, System.Runtime.Serialization.IExtensibleDataObject
+    {
+        
+        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
+        
+        private int PositionField;
+        
+        private ReversiGameSystem.ServerProxy.AccountReference AccountField;
+        
+        private bool HasProfileImageField;
+        
+        private int MatchesPlayedField;
+        
+        private int WinsField;
+        
+        private double WinRateField;
+        
+        public System.Runtime.Serialization.ExtensionDataObject ExtensionData
+        {
+            get
+            {
+                return this.extensionDataField;
+            }
+            set
+            {
+                this.extensionDataField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true)]
+        public int Position
+        {
+            get
+            {
+                return this.PositionField;
+            }
+            set
+            {
+                this.PositionField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true, Order=1)]
+        public ReversiGameSystem.ServerProxy.AccountReference Account
+        {
+            get
+            {
+                return this.AccountField;
+            }
+            set
+            {
+                this.AccountField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true, Order=2)]
+        public bool HasProfileImage
+        {
+            get
+            {
+                return this.HasProfileImageField;
+            }
+            set
+            {
+                this.HasProfileImageField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true, Order=3)]
+        public int MatchesPlayed
+        {
+            get
+            {
+                return this.MatchesPlayedField;
+            }
+            set
+            {
+                this.MatchesPlayedField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true, Order=4)]
+        public int Wins
+        {
+            get
+            {
+                return this.WinsField;
+            }
+            set
+            {
+                this.WinsField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true, Order=5)]
+        public double WinRate
+        {
+            get
+            {
+                return this.WinRateField;
+            }
+            set
+            {
+                this.WinRateField = value;
+            }
+        }
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="LeaderboardFault", Namespace="urn:reversi:contracts:v1")]
+    public partial class LeaderboardFault : object, System.Runtime.Serialization.IExtensibleDataObject
+    {
+        
+        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
+        
+        private ReversiGameSystem.ServerProxy.LeaderboardFailure ReasonField;
+        
+        public System.Runtime.Serialization.ExtensionDataObject ExtensionData
+        {
+            get
+            {
+                return this.extensionDataField;
+            }
+            set
+            {
+                this.extensionDataField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true)]
+        public ReversiGameSystem.ServerProxy.LeaderboardFailure Reason
+        {
+            get
+            {
+                return this.ReasonField;
+            }
+            set
+            {
+                this.ReasonField = value;
+            }
+        }
+    }
+    
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="LeaderboardFailure", Namespace="urn:reversi:contracts:v1")]
+    public enum LeaderboardFailure : int
+    {
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        InvalidMaximumEntries = 0,
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="AvailableMatch", Namespace="urn:reversi:contracts:v1")]
+    public partial class AvailableMatch : object, System.Runtime.Serialization.IExtensibleDataObject
+    {
+        
+        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
+        
+        private string MatchCodeField;
+        
+        private string CreatorDisplayNameField;
+        
+        private int TurnDurationSecondsField;
+        
+        public System.Runtime.Serialization.ExtensionDataObject ExtensionData
+        {
+            get
+            {
+                return this.extensionDataField;
+            }
+            set
+            {
+                this.extensionDataField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true)]
+        public string MatchCode
+        {
+            get
+            {
+                return this.MatchCodeField;
+            }
+            set
+            {
+                this.MatchCodeField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true, Order=1)]
+        public string CreatorDisplayName
+        {
+            get
+            {
+                return this.CreatorDisplayNameField;
+            }
+            set
+            {
+                this.CreatorDisplayNameField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true, Order=2)]
+        public int TurnDurationSeconds
+        {
+            get
+            {
+                return this.TurnDurationSecondsField;
+            }
+            set
+            {
+                this.TurnDurationSecondsField = value;
+            }
+        }
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
     [System.Runtime.Serialization.DataContractAttribute(Name="MatchChatEntry", Namespace="urn:reversi:contracts:v1")]
     public partial class MatchChatEntry : object, System.Runtime.Serialization.IExtensibleDataObject
     {
@@ -2853,6 +2361,180 @@ namespace ReversiGameSystem.ServerProxy
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="MatchConfiguration", Namespace="urn:reversi:contracts:v1")]
+    public partial class MatchConfiguration : object, System.Runtime.Serialization.IExtensibleDataObject
+    {
+        
+        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
+        
+        private int TurnDurationSecondsField;
+        
+        private ReversiGameSystem.ServerProxy.OpponentKind OpponentKindField;
+        
+        private bool CountsTowardStatisticsField;
+        
+        public System.Runtime.Serialization.ExtensionDataObject ExtensionData
+        {
+            get
+            {
+                return this.extensionDataField;
+            }
+            set
+            {
+                this.extensionDataField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true)]
+        public int TurnDurationSeconds
+        {
+            get
+            {
+                return this.TurnDurationSecondsField;
+            }
+            set
+            {
+                this.TurnDurationSecondsField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true, Order=1)]
+        public ReversiGameSystem.ServerProxy.OpponentKind OpponentKind
+        {
+            get
+            {
+                return this.OpponentKindField;
+            }
+            set
+            {
+                this.OpponentKindField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true, Order=2)]
+        public bool CountsTowardStatistics
+        {
+            get
+            {
+                return this.CountsTowardStatisticsField;
+            }
+            set
+            {
+                this.CountsTowardStatisticsField = value;
+            }
+        }
+    }
+    
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="OpponentKind", Namespace="urn:reversi:contracts:v1")]
+    public enum OpponentKind : int
+    {
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        Human = 0,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        System = 1,
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="LobbySnapshot", Namespace="urn:reversi:contracts:v1")]
+    public partial class LobbySnapshot : object, System.Runtime.Serialization.IExtensibleDataObject
+    {
+        
+        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
+        
+        private long MatchIdField;
+        
+        private string MatchCodeField;
+        
+        private ReversiGameSystem.ServerProxy.MatchParticipantSummary[] ParticipantsField;
+        
+        private ReversiGameSystem.ServerProxy.MatchConfiguration ConfigurationField;
+        
+        private ReversiGameSystem.ServerProxy.MatchState StateField;
+        
+        public System.Runtime.Serialization.ExtensionDataObject ExtensionData
+        {
+            get
+            {
+                return this.extensionDataField;
+            }
+            set
+            {
+                this.extensionDataField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true)]
+        public long MatchId
+        {
+            get
+            {
+                return this.MatchIdField;
+            }
+            set
+            {
+                this.MatchIdField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=1)]
+        public string MatchCode
+        {
+            get
+            {
+                return this.MatchCodeField;
+            }
+            set
+            {
+                this.MatchCodeField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true, Order=2)]
+        public ReversiGameSystem.ServerProxy.MatchParticipantSummary[] Participants
+        {
+            get
+            {
+                return this.ParticipantsField;
+            }
+            set
+            {
+                this.ParticipantsField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true, Order=3)]
+        public ReversiGameSystem.ServerProxy.MatchConfiguration Configuration
+        {
+            get
+            {
+                return this.ConfigurationField;
+            }
+            set
+            {
+                this.ConfigurationField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true, Order=4)]
+        public ReversiGameSystem.ServerProxy.MatchState State
+        {
+            get
+            {
+                return this.StateField;
+            }
+            set
+            {
+                this.StateField = value;
+            }
+        }
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
     [System.Runtime.Serialization.DataContractAttribute(Name="PlayerPreferences", Namespace="urn:reversi:contracts:v1")]
     public partial class PlayerPreferences : object, System.Runtime.Serialization.IExtensibleDataObject
     {
@@ -2994,17 +2676,17 @@ namespace ReversiGameSystem.ServerProxy
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="AvailableMatch", Namespace="urn:reversi:contracts:v1")]
-    public partial class AvailableMatch : object, System.Runtime.Serialization.IExtensibleDataObject
+    [System.Runtime.Serialization.DataContractAttribute(Name="PlayerProfile", Namespace="urn:reversi:contracts:v1")]
+    public partial class PlayerProfile : object, System.Runtime.Serialization.IExtensibleDataObject
     {
         
         private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
         
-        private string MatchCodeField;
+        private ReversiGameSystem.ServerProxy.AccountReference AccountField;
         
-        private string CreatorDisplayNameField;
+        private bool HasProfileImageField;
         
-        private int TurnDurationSecondsField;
+        private ReversiGameSystem.ServerProxy.PlayerStatistics StatisticsField;
         
         public System.Runtime.Serialization.ExtensionDataObject ExtensionData
         {
@@ -3019,41 +2701,359 @@ namespace ReversiGameSystem.ServerProxy
         }
         
         [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true)]
-        public string MatchCode
+        public ReversiGameSystem.ServerProxy.AccountReference Account
         {
             get
             {
-                return this.MatchCodeField;
+                return this.AccountField;
             }
             set
             {
-                this.MatchCodeField = value;
+                this.AccountField = value;
             }
         }
         
-        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true, Order=1)]
-        public string CreatorDisplayName
+        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true)]
+        public bool HasProfileImage
         {
             get
             {
-                return this.CreatorDisplayNameField;
+                return this.HasProfileImageField;
             }
             set
             {
-                this.CreatorDisplayNameField = value;
+                this.HasProfileImageField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true)]
+        public ReversiGameSystem.ServerProxy.PlayerStatistics Statistics
+        {
+            get
+            {
+                return this.StatisticsField;
+            }
+            set
+            {
+                this.StatisticsField = value;
+            }
+        }
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="PlayerStatistics", Namespace="urn:reversi:contracts:v1")]
+    public partial class PlayerStatistics : object, System.Runtime.Serialization.IExtensibleDataObject
+    {
+        
+        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
+        
+        private int MatchesPlayedField;
+        
+        private int WinsField;
+        
+        private int LossesField;
+        
+        private int DrawsField;
+        
+        private double WinRateField;
+        
+        public System.Runtime.Serialization.ExtensionDataObject ExtensionData
+        {
+            get
+            {
+                return this.extensionDataField;
+            }
+            set
+            {
+                this.extensionDataField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true)]
+        public int MatchesPlayed
+        {
+            get
+            {
+                return this.MatchesPlayedField;
+            }
+            set
+            {
+                this.MatchesPlayedField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true)]
+        public int Wins
+        {
+            get
+            {
+                return this.WinsField;
+            }
+            set
+            {
+                this.WinsField = value;
             }
         }
         
         [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true, Order=2)]
-        public int TurnDurationSeconds
+        public int Losses
         {
             get
             {
-                return this.TurnDurationSecondsField;
+                return this.LossesField;
             }
             set
             {
-                this.TurnDurationSecondsField = value;
+                this.LossesField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true, Order=3)]
+        public int Draws
+        {
+            get
+            {
+                return this.DrawsField;
+            }
+            set
+            {
+                this.DrawsField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true, Order=4)]
+        public double WinRate
+        {
+            get
+            {
+                return this.WinRateField;
+            }
+            set
+            {
+                this.WinRateField = value;
+            }
+        }
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="ProfileFault", Namespace="urn:reversi:contracts:v1")]
+    public partial class ProfileFault : object, System.Runtime.Serialization.IExtensibleDataObject
+    {
+        
+        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
+        
+        private ReversiGameSystem.ServerProxy.ProfileFailure ReasonField;
+        
+        public System.Runtime.Serialization.ExtensionDataObject ExtensionData
+        {
+            get
+            {
+                return this.extensionDataField;
+            }
+            set
+            {
+                this.extensionDataField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true)]
+        public ReversiGameSystem.ServerProxy.ProfileFailure Reason
+        {
+            get
+            {
+                return this.ReasonField;
+            }
+            set
+            {
+                this.ReasonField = value;
+            }
+        }
+    }
+    
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="ProfileFailure", Namespace="urn:reversi:contracts:v1")]
+    public enum ProfileFailure : int
+    {
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        InvalidAccountId = 0,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        AccountNotFound = 1,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        InvalidUsername = 2,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        UsernameUnavailable = 3,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        InvalidImage = 4,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        InactiveAccount = 5,
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="AuthenticatedSession", Namespace="urn:reversi:contracts:v1")]
+    public partial class AuthenticatedSession : object, System.Runtime.Serialization.IExtensibleDataObject
+    {
+        
+        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
+        
+        private string SessionTokenField;
+        
+        private ReversiGameSystem.ServerProxy.AccountReference AccountField;
+        
+        private string EmailAddressField;
+        
+        private string PreferredLocaleCodeField;
+        
+        private System.DateTime ExpiresAtUtcField;
+        
+        public System.Runtime.Serialization.ExtensionDataObject ExtensionData
+        {
+            get
+            {
+                return this.extensionDataField;
+            }
+            set
+            {
+                this.extensionDataField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true)]
+        public string SessionToken
+        {
+            get
+            {
+                return this.SessionTokenField;
+            }
+            set
+            {
+                this.SessionTokenField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true, Order=1)]
+        public ReversiGameSystem.ServerProxy.AccountReference Account
+        {
+            get
+            {
+                return this.AccountField;
+            }
+            set
+            {
+                this.AccountField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true, Order=2)]
+        public string EmailAddress
+        {
+            get
+            {
+                return this.EmailAddressField;
+            }
+            set
+            {
+                this.EmailAddressField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true, Order=3)]
+        public string PreferredLocaleCode
+        {
+            get
+            {
+                return this.PreferredLocaleCodeField;
+            }
+            set
+            {
+                this.PreferredLocaleCodeField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true, Order=4)]
+        public System.DateTime ExpiresAtUtc
+        {
+            get
+            {
+                return this.ExpiresAtUtcField;
+            }
+            set
+            {
+                this.ExpiresAtUtcField = value;
+            }
+        }
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="GuestSession", Namespace="urn:reversi:contracts:v1")]
+    public partial class GuestSession : object, System.Runtime.Serialization.IExtensibleDataObject
+    {
+        
+        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
+        
+        private string SessionTokenField;
+        
+        private string DisplayNameField;
+        
+        private System.DateTime ExpiresAtUtcField;
+        
+        public System.Runtime.Serialization.ExtensionDataObject ExtensionData
+        {
+            get
+            {
+                return this.extensionDataField;
+            }
+            set
+            {
+                this.extensionDataField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true)]
+        public string SessionToken
+        {
+            get
+            {
+                return this.SessionTokenField;
+            }
+            set
+            {
+                this.SessionTokenField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true, Order=1)]
+        public string DisplayName
+        {
+            get
+            {
+                return this.DisplayNameField;
+            }
+            set
+            {
+                this.DisplayNameField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true, Order=2)]
+        public System.DateTime ExpiresAtUtc
+        {
+            get
+            {
+                return this.ExpiresAtUtcField;
+            }
+            set
+            {
+                this.ExpiresAtUtcField = value;
             }
         }
     }
@@ -3208,298 +3208,6 @@ namespace ReversiGameSystem.ServerProxy
         public System.Threading.Tasks.Task DeactivateAccountAsync(string sessionToken, string currentPassword)
         {
             return base.Channel.DeactivateAccountAsync(sessionToken, currentPassword);
-        }
-    }
-    
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-    [System.ServiceModel.ServiceContractAttribute(Namespace="urn:reversi:services:v1", ConfigurationName="ReversiGameSystem.ServerProxy.ISessionService")]
-    public interface ISessionService
-    {
-        
-        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/ISessionService/RequestLoginCode", ReplyAction="urn:reversi:services:v1/ISessionService/RequestLoginCodeResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.SessionFault), Action="urn:reversi:services:v1/ISessionService/RequestLoginCodeSessionFaultFault", Name="SessionFault", Namespace="urn:reversi:contracts:v1")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ServiceFault), Action="urn:reversi:services:v1/ISessionService/RequestLoginCodeServiceFaultFault", Name="ServiceFault", Namespace="urn:reversi:diagnostics:v1")]
-        System.DateTime RequestLoginCode(string loginIdentifier, string password);
-        
-        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/ISessionService/RequestLoginCode", ReplyAction="urn:reversi:services:v1/ISessionService/RequestLoginCodeResponse")]
-        System.Threading.Tasks.Task<System.DateTime> RequestLoginCodeAsync(string loginIdentifier, string password);
-        
-        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/ISessionService/CompleteLogin", ReplyAction="urn:reversi:services:v1/ISessionService/CompleteLoginResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.SessionFault), Action="urn:reversi:services:v1/ISessionService/CompleteLoginSessionFaultFault", Name="SessionFault", Namespace="urn:reversi:contracts:v1")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ServiceFault), Action="urn:reversi:services:v1/ISessionService/CompleteLoginServiceFaultFault", Name="ServiceFault", Namespace="urn:reversi:diagnostics:v1")]
-        ReversiGameSystem.ServerProxy.AuthenticatedSession CompleteLogin(string loginIdentifier, string verificationCode);
-        
-        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/ISessionService/CompleteLogin", ReplyAction="urn:reversi:services:v1/ISessionService/CompleteLoginResponse")]
-        System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.AuthenticatedSession> CompleteLoginAsync(string loginIdentifier, string verificationCode);
-        
-        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/ISessionService/OpenGuestSession", ReplyAction="urn:reversi:services:v1/ISessionService/OpenGuestSessionResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.SessionFault), Action="urn:reversi:services:v1/ISessionService/OpenGuestSessionSessionFaultFault", Name="SessionFault", Namespace="urn:reversi:contracts:v1")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ServiceFault), Action="urn:reversi:services:v1/ISessionService/OpenGuestSessionServiceFaultFault", Name="ServiceFault", Namespace="urn:reversi:diagnostics:v1")]
-        ReversiGameSystem.ServerProxy.GuestSession OpenGuestSession(string displayName);
-        
-        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/ISessionService/OpenGuestSession", ReplyAction="urn:reversi:services:v1/ISessionService/OpenGuestSessionResponse")]
-        System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.GuestSession> OpenGuestSessionAsync(string displayName);
-        
-        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/ISessionService/CloseSession", ReplyAction="urn:reversi:services:v1/ISessionService/CloseSessionResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.SessionFault), Action="urn:reversi:services:v1/ISessionService/CloseSessionSessionFaultFault", Name="SessionFault", Namespace="urn:reversi:contracts:v1")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ServiceFault), Action="urn:reversi:services:v1/ISessionService/CloseSessionServiceFaultFault", Name="ServiceFault", Namespace="urn:reversi:diagnostics:v1")]
-        void CloseSession(string sessionToken);
-        
-        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/ISessionService/CloseSession", ReplyAction="urn:reversi:services:v1/ISessionService/CloseSessionResponse")]
-        System.Threading.Tasks.Task CloseSessionAsync(string sessionToken);
-    }
-    
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-    public interface ISessionServiceChannel : ReversiGameSystem.ServerProxy.ISessionService, System.ServiceModel.IClientChannel
-    {
-    }
-    
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-    public partial class SessionServiceClient : System.ServiceModel.ClientBase<ReversiGameSystem.ServerProxy.ISessionService>, ReversiGameSystem.ServerProxy.ISessionService
-    {
-        
-        public SessionServiceClient()
-        {
-        }
-        
-        public SessionServiceClient(string endpointConfigurationName) : 
-                base(endpointConfigurationName)
-        {
-        }
-        
-        public SessionServiceClient(string endpointConfigurationName, string remoteAddress) : 
-                base(endpointConfigurationName, remoteAddress)
-        {
-        }
-        
-        public SessionServiceClient(string endpointConfigurationName, System.ServiceModel.EndpointAddress remoteAddress) : 
-                base(endpointConfigurationName, remoteAddress)
-        {
-        }
-        
-        public SessionServiceClient(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) : 
-                base(binding, remoteAddress)
-        {
-        }
-        
-        public System.DateTime RequestLoginCode(string loginIdentifier, string password)
-        {
-            return base.Channel.RequestLoginCode(loginIdentifier, password);
-        }
-        
-        public System.Threading.Tasks.Task<System.DateTime> RequestLoginCodeAsync(string loginIdentifier, string password)
-        {
-            return base.Channel.RequestLoginCodeAsync(loginIdentifier, password);
-        }
-        
-        public ReversiGameSystem.ServerProxy.AuthenticatedSession CompleteLogin(string loginIdentifier, string verificationCode)
-        {
-            return base.Channel.CompleteLogin(loginIdentifier, verificationCode);
-        }
-        
-        public System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.AuthenticatedSession> CompleteLoginAsync(string loginIdentifier, string verificationCode)
-        {
-            return base.Channel.CompleteLoginAsync(loginIdentifier, verificationCode);
-        }
-        
-        public ReversiGameSystem.ServerProxy.GuestSession OpenGuestSession(string displayName)
-        {
-            return base.Channel.OpenGuestSession(displayName);
-        }
-        
-        public System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.GuestSession> OpenGuestSessionAsync(string displayName)
-        {
-            return base.Channel.OpenGuestSessionAsync(displayName);
-        }
-        
-        public void CloseSession(string sessionToken)
-        {
-            base.Channel.CloseSession(sessionToken);
-        }
-        
-        public System.Threading.Tasks.Task CloseSessionAsync(string sessionToken)
-        {
-            return base.Channel.CloseSessionAsync(sessionToken);
-        }
-    }
-    
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-    [System.ServiceModel.ServiceContractAttribute(Namespace="urn:reversi:services:v1", ConfigurationName="ReversiGameSystem.ServerProxy.IPlayerProfileService")]
-    public interface IPlayerProfileService
-    {
-        
-        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IPlayerProfileService/GetPlayerProfile", ReplyAction="urn:reversi:services:v1/IPlayerProfileService/GetPlayerProfileResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ProfileFault), Action="urn:reversi:services:v1/IPlayerProfileService/GetPlayerProfileProfileFaultFault", Name="ProfileFault", Namespace="urn:reversi:contracts:v1")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.SessionFault), Action="urn:reversi:services:v1/IPlayerProfileService/GetPlayerProfileSessionFaultFault", Name="SessionFault", Namespace="urn:reversi:contracts:v1")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ServiceFault), Action="urn:reversi:services:v1/IPlayerProfileService/GetPlayerProfileServiceFaultFault", Name="ServiceFault", Namespace="urn:reversi:diagnostics:v1")]
-        ReversiGameSystem.ServerProxy.PlayerProfile GetPlayerProfile(string sessionToken, System.Nullable<long> targetAccountId);
-        
-        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IPlayerProfileService/GetPlayerProfile", ReplyAction="urn:reversi:services:v1/IPlayerProfileService/GetPlayerProfileResponse")]
-        System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.PlayerProfile> GetPlayerProfileAsync(string sessionToken, System.Nullable<long> targetAccountId);
-        
-        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IPlayerProfileService/GetProfileImage", ReplyAction="urn:reversi:services:v1/IPlayerProfileService/GetProfileImageResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ProfileFault), Action="urn:reversi:services:v1/IPlayerProfileService/GetProfileImageProfileFaultFault", Name="ProfileFault", Namespace="urn:reversi:contracts:v1")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.SessionFault), Action="urn:reversi:services:v1/IPlayerProfileService/GetProfileImageSessionFaultFault", Name="SessionFault", Namespace="urn:reversi:contracts:v1")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ServiceFault), Action="urn:reversi:services:v1/IPlayerProfileService/GetProfileImageServiceFaultFault", Name="ServiceFault", Namespace="urn:reversi:diagnostics:v1")]
-        ReversiGameSystem.ServerProxy.ImageContent GetProfileImage(string sessionToken, System.Nullable<long> targetAccountId);
-        
-        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IPlayerProfileService/GetProfileImage", ReplyAction="urn:reversi:services:v1/IPlayerProfileService/GetProfileImageResponse")]
-        System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.ImageContent> GetProfileImageAsync(string sessionToken, System.Nullable<long> targetAccountId);
-        
-        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IPlayerProfileService/ChangeUsername", ReplyAction="urn:reversi:services:v1/IPlayerProfileService/ChangeUsernameResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ProfileFault), Action="urn:reversi:services:v1/IPlayerProfileService/ChangeUsernameProfileFaultFault", Name="ProfileFault", Namespace="urn:reversi:contracts:v1")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.SessionFault), Action="urn:reversi:services:v1/IPlayerProfileService/ChangeUsernameSessionFaultFault", Name="SessionFault", Namespace="urn:reversi:contracts:v1")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ServiceFault), Action="urn:reversi:services:v1/IPlayerProfileService/ChangeUsernameServiceFaultFault", Name="ServiceFault", Namespace="urn:reversi:diagnostics:v1")]
-        void ChangeUsername(string sessionToken, string username);
-        
-        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IPlayerProfileService/ChangeUsername", ReplyAction="urn:reversi:services:v1/IPlayerProfileService/ChangeUsernameResponse")]
-        System.Threading.Tasks.Task ChangeUsernameAsync(string sessionToken, string username);
-        
-        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IPlayerProfileService/UpdateProfileImage", ReplyAction="urn:reversi:services:v1/IPlayerProfileService/UpdateProfileImageResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ProfileFault), Action="urn:reversi:services:v1/IPlayerProfileService/UpdateProfileImageProfileFaultFault" +
-            "", Name="ProfileFault", Namespace="urn:reversi:contracts:v1")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.SessionFault), Action="urn:reversi:services:v1/IPlayerProfileService/UpdateProfileImageSessionFaultFault" +
-            "", Name="SessionFault", Namespace="urn:reversi:contracts:v1")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ServiceFault), Action="urn:reversi:services:v1/IPlayerProfileService/UpdateProfileImageServiceFaultFault" +
-            "", Name="ServiceFault", Namespace="urn:reversi:diagnostics:v1")]
-        void UpdateProfileImage(string sessionToken, ReversiGameSystem.ServerProxy.ImageContent image);
-        
-        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IPlayerProfileService/UpdateProfileImage", ReplyAction="urn:reversi:services:v1/IPlayerProfileService/UpdateProfileImageResponse")]
-        System.Threading.Tasks.Task UpdateProfileImageAsync(string sessionToken, ReversiGameSystem.ServerProxy.ImageContent image);
-    }
-    
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-    public interface IPlayerProfileServiceChannel : ReversiGameSystem.ServerProxy.IPlayerProfileService, System.ServiceModel.IClientChannel
-    {
-    }
-    
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-    public partial class PlayerProfileServiceClient : System.ServiceModel.ClientBase<ReversiGameSystem.ServerProxy.IPlayerProfileService>, ReversiGameSystem.ServerProxy.IPlayerProfileService
-    {
-        
-        public PlayerProfileServiceClient()
-        {
-        }
-        
-        public PlayerProfileServiceClient(string endpointConfigurationName) : 
-                base(endpointConfigurationName)
-        {
-        }
-        
-        public PlayerProfileServiceClient(string endpointConfigurationName, string remoteAddress) : 
-                base(endpointConfigurationName, remoteAddress)
-        {
-        }
-        
-        public PlayerProfileServiceClient(string endpointConfigurationName, System.ServiceModel.EndpointAddress remoteAddress) : 
-                base(endpointConfigurationName, remoteAddress)
-        {
-        }
-        
-        public PlayerProfileServiceClient(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) : 
-                base(binding, remoteAddress)
-        {
-        }
-        
-        public ReversiGameSystem.ServerProxy.PlayerProfile GetPlayerProfile(string sessionToken, System.Nullable<long> targetAccountId)
-        {
-            return base.Channel.GetPlayerProfile(sessionToken, targetAccountId);
-        }
-        
-        public System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.PlayerProfile> GetPlayerProfileAsync(string sessionToken, System.Nullable<long> targetAccountId)
-        {
-            return base.Channel.GetPlayerProfileAsync(sessionToken, targetAccountId);
-        }
-        
-        public ReversiGameSystem.ServerProxy.ImageContent GetProfileImage(string sessionToken, System.Nullable<long> targetAccountId)
-        {
-            return base.Channel.GetProfileImage(sessionToken, targetAccountId);
-        }
-        
-        public System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.ImageContent> GetProfileImageAsync(string sessionToken, System.Nullable<long> targetAccountId)
-        {
-            return base.Channel.GetProfileImageAsync(sessionToken, targetAccountId);
-        }
-        
-        public void ChangeUsername(string sessionToken, string username)
-        {
-            base.Channel.ChangeUsername(sessionToken, username);
-        }
-        
-        public System.Threading.Tasks.Task ChangeUsernameAsync(string sessionToken, string username)
-        {
-            return base.Channel.ChangeUsernameAsync(sessionToken, username);
-        }
-        
-        public void UpdateProfileImage(string sessionToken, ReversiGameSystem.ServerProxy.ImageContent image)
-        {
-            base.Channel.UpdateProfileImage(sessionToken, image);
-        }
-        
-        public System.Threading.Tasks.Task UpdateProfileImageAsync(string sessionToken, ReversiGameSystem.ServerProxy.ImageContent image)
-        {
-            return base.Channel.UpdateProfileImageAsync(sessionToken, image);
-        }
-    }
-    
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-    [System.ServiceModel.ServiceContractAttribute(Namespace="urn:reversi:services:v1", ConfigurationName="ReversiGameSystem.ServerProxy.ILeaderboardService")]
-    public interface ILeaderboardService
-    {
-        
-        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/ILeaderboardService/GetLeaderboard", ReplyAction="urn:reversi:services:v1/ILeaderboardService/GetLeaderboardResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.LeaderboardFault), Action="urn:reversi:services:v1/ILeaderboardService/GetLeaderboardLeaderboardFaultFault", Name="LeaderboardFault", Namespace="urn:reversi:contracts:v1")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ServiceFault), Action="urn:reversi:services:v1/ILeaderboardService/GetLeaderboardServiceFaultFault", Name="ServiceFault", Namespace="urn:reversi:diagnostics:v1")]
-        ReversiGameSystem.ServerProxy.LeaderboardEntry[] GetLeaderboard(int maximumEntries);
-        
-        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/ILeaderboardService/GetLeaderboard", ReplyAction="urn:reversi:services:v1/ILeaderboardService/GetLeaderboardResponse")]
-        System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.LeaderboardEntry[]> GetLeaderboardAsync(int maximumEntries);
-    }
-    
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-    public interface ILeaderboardServiceChannel : ReversiGameSystem.ServerProxy.ILeaderboardService, System.ServiceModel.IClientChannel
-    {
-    }
-    
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-    public partial class LeaderboardServiceClient : System.ServiceModel.ClientBase<ReversiGameSystem.ServerProxy.ILeaderboardService>, ReversiGameSystem.ServerProxy.ILeaderboardService
-    {
-        
-        public LeaderboardServiceClient()
-        {
-        }
-        
-        public LeaderboardServiceClient(string endpointConfigurationName) : 
-                base(endpointConfigurationName)
-        {
-        }
-        
-        public LeaderboardServiceClient(string endpointConfigurationName, string remoteAddress) : 
-                base(endpointConfigurationName, remoteAddress)
-        {
-        }
-        
-        public LeaderboardServiceClient(string endpointConfigurationName, System.ServiceModel.EndpointAddress remoteAddress) : 
-                base(endpointConfigurationName, remoteAddress)
-        {
-        }
-        
-        public LeaderboardServiceClient(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) : 
-                base(binding, remoteAddress)
-        {
-        }
-        
-        public ReversiGameSystem.ServerProxy.LeaderboardEntry[] GetLeaderboard(int maximumEntries)
-        {
-            return base.Channel.GetLeaderboard(maximumEntries);
-        }
-        
-        public System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.LeaderboardEntry[]> GetLeaderboardAsync(int maximumEntries)
-        {
-            return base.Channel.GetLeaderboardAsync(maximumEntries);
         }
     }
     
@@ -3698,193 +3406,6 @@ namespace ReversiGameSystem.ServerProxy
         public System.Threading.Tasks.Task RemoveFriendAsync(string sessionToken, long friendAccountId)
         {
             return base.Channel.RemoveFriendAsync(sessionToken, friendAccountId);
-        }
-    }
-    
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-    [System.ServiceModel.ServiceContractAttribute(Namespace="urn:reversi:services:v1", ConfigurationName="ReversiGameSystem.ServerProxy.IMatchLobbyService", CallbackContract=typeof(ReversiGameSystem.ServerProxy.IMatchLobbyServiceCallback))]
-    public interface IMatchLobbyService
-    {
-        
-        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IMatchLobbyService/OpenLobbyChannel", ReplyAction="urn:reversi:services:v1/IMatchLobbyService/OpenLobbyChannelResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.MatchFault), Action="urn:reversi:services:v1/IMatchLobbyService/OpenLobbyChannelMatchFaultFault", Name="MatchFault", Namespace="urn:reversi:contracts:v1")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.SessionFault), Action="urn:reversi:services:v1/IMatchLobbyService/OpenLobbyChannelSessionFaultFault", Name="SessionFault", Namespace="urn:reversi:contracts:v1")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ServiceFault), Action="urn:reversi:services:v1/IMatchLobbyService/OpenLobbyChannelServiceFaultFault", Name="ServiceFault", Namespace="urn:reversi:diagnostics:v1")]
-        void OpenLobbyChannel(string sessionToken, long matchId);
-        
-        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IMatchLobbyService/OpenLobbyChannel", ReplyAction="urn:reversi:services:v1/IMatchLobbyService/OpenLobbyChannelResponse")]
-        System.Threading.Tasks.Task OpenLobbyChannelAsync(string sessionToken, long matchId);
-        
-        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IMatchLobbyService/CreateMatch", ReplyAction="urn:reversi:services:v1/IMatchLobbyService/CreateMatchResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.MatchFault), Action="urn:reversi:services:v1/IMatchLobbyService/CreateMatchMatchFaultFault", Name="MatchFault", Namespace="urn:reversi:contracts:v1")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.SessionFault), Action="urn:reversi:services:v1/IMatchLobbyService/CreateMatchSessionFaultFault", Name="SessionFault", Namespace="urn:reversi:contracts:v1")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ServiceFault), Action="urn:reversi:services:v1/IMatchLobbyService/CreateMatchServiceFaultFault", Name="ServiceFault", Namespace="urn:reversi:diagnostics:v1")]
-        ReversiGameSystem.ServerProxy.LobbySnapshot CreateMatch(string sessionToken, ReversiGameSystem.ServerProxy.MatchConfiguration configuration);
-        
-        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IMatchLobbyService/CreateMatch", ReplyAction="urn:reversi:services:v1/IMatchLobbyService/CreateMatchResponse")]
-        System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.LobbySnapshot> CreateMatchAsync(string sessionToken, ReversiGameSystem.ServerProxy.MatchConfiguration configuration);
-        
-        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IMatchLobbyService/InviteToMatch", ReplyAction="urn:reversi:services:v1/IMatchLobbyService/InviteToMatchResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.MatchFault), Action="urn:reversi:services:v1/IMatchLobbyService/InviteToMatchMatchFaultFault", Name="MatchFault", Namespace="urn:reversi:contracts:v1")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.FriendshipFault), Action="urn:reversi:services:v1/IMatchLobbyService/InviteToMatchFriendshipFaultFault", Name="FriendshipFault", Namespace="urn:reversi:contracts:v1")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.SessionFault), Action="urn:reversi:services:v1/IMatchLobbyService/InviteToMatchSessionFaultFault", Name="SessionFault", Namespace="urn:reversi:contracts:v1")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ServiceFault), Action="urn:reversi:services:v1/IMatchLobbyService/InviteToMatchServiceFaultFault", Name="ServiceFault", Namespace="urn:reversi:diagnostics:v1")]
-        ReversiGameSystem.ServerProxy.LobbySnapshot InviteToMatch(string sessionToken, long friendAccountId, ReversiGameSystem.ServerProxy.MatchConfiguration configuration);
-        
-        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IMatchLobbyService/InviteToMatch", ReplyAction="urn:reversi:services:v1/IMatchLobbyService/InviteToMatchResponse")]
-        System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.LobbySnapshot> InviteToMatchAsync(string sessionToken, long friendAccountId, ReversiGameSystem.ServerProxy.MatchConfiguration configuration);
-        
-        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IMatchLobbyService/JoinMatch", ReplyAction="urn:reversi:services:v1/IMatchLobbyService/JoinMatchResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.MatchFault), Action="urn:reversi:services:v1/IMatchLobbyService/JoinMatchMatchFaultFault", Name="MatchFault", Namespace="urn:reversi:contracts:v1")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.SessionFault), Action="urn:reversi:services:v1/IMatchLobbyService/JoinMatchSessionFaultFault", Name="SessionFault", Namespace="urn:reversi:contracts:v1")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ServiceFault), Action="urn:reversi:services:v1/IMatchLobbyService/JoinMatchServiceFaultFault", Name="ServiceFault", Namespace="urn:reversi:diagnostics:v1")]
-        ReversiGameSystem.ServerProxy.LobbySnapshot JoinMatch(string sessionToken, string matchCode);
-        
-        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IMatchLobbyService/JoinMatch", ReplyAction="urn:reversi:services:v1/IMatchLobbyService/JoinMatchResponse")]
-        System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.LobbySnapshot> JoinMatchAsync(string sessionToken, string matchCode);
-        
-        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IMatchLobbyService/ChangeTurnDuration", ReplyAction="urn:reversi:services:v1/IMatchLobbyService/ChangeTurnDurationResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.MatchFault), Action="urn:reversi:services:v1/IMatchLobbyService/ChangeTurnDurationMatchFaultFault", Name="MatchFault", Namespace="urn:reversi:contracts:v1")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.SessionFault), Action="urn:reversi:services:v1/IMatchLobbyService/ChangeTurnDurationSessionFaultFault", Name="SessionFault", Namespace="urn:reversi:contracts:v1")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ServiceFault), Action="urn:reversi:services:v1/IMatchLobbyService/ChangeTurnDurationServiceFaultFault", Name="ServiceFault", Namespace="urn:reversi:diagnostics:v1")]
-        ReversiGameSystem.ServerProxy.LobbySnapshot ChangeTurnDuration(string sessionToken, long matchId, int turnDurationSeconds);
-        
-        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IMatchLobbyService/ChangeTurnDuration", ReplyAction="urn:reversi:services:v1/IMatchLobbyService/ChangeTurnDurationResponse")]
-        System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.LobbySnapshot> ChangeTurnDurationAsync(string sessionToken, long matchId, int turnDurationSeconds);
-        
-        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IMatchLobbyService/StartSystemMatch", ReplyAction="urn:reversi:services:v1/IMatchLobbyService/StartSystemMatchResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.MatchFault), Action="urn:reversi:services:v1/IMatchLobbyService/StartSystemMatchMatchFaultFault", Name="MatchFault", Namespace="urn:reversi:contracts:v1")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.SessionFault), Action="urn:reversi:services:v1/IMatchLobbyService/StartSystemMatchSessionFaultFault", Name="SessionFault", Namespace="urn:reversi:contracts:v1")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ServiceFault), Action="urn:reversi:services:v1/IMatchLobbyService/StartSystemMatchServiceFaultFault", Name="ServiceFault", Namespace="urn:reversi:diagnostics:v1")]
-        ReversiGameSystem.ServerProxy.MatchStateSnapshot StartSystemMatch(string sessionToken, long matchId);
-        
-        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IMatchLobbyService/StartSystemMatch", ReplyAction="urn:reversi:services:v1/IMatchLobbyService/StartSystemMatchResponse")]
-        System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.MatchStateSnapshot> StartSystemMatchAsync(string sessionToken, long matchId);
-        
-        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IMatchLobbyService/CancelMatch", ReplyAction="urn:reversi:services:v1/IMatchLobbyService/CancelMatchResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.MatchFault), Action="urn:reversi:services:v1/IMatchLobbyService/CancelMatchMatchFaultFault", Name="MatchFault", Namespace="urn:reversi:contracts:v1")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.SessionFault), Action="urn:reversi:services:v1/IMatchLobbyService/CancelMatchSessionFaultFault", Name="SessionFault", Namespace="urn:reversi:contracts:v1")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ServiceFault), Action="urn:reversi:services:v1/IMatchLobbyService/CancelMatchServiceFaultFault", Name="ServiceFault", Namespace="urn:reversi:diagnostics:v1")]
-        void CancelMatch(string sessionToken, long matchId);
-        
-        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IMatchLobbyService/CancelMatch", ReplyAction="urn:reversi:services:v1/IMatchLobbyService/CancelMatchResponse")]
-        System.Threading.Tasks.Task CancelMatchAsync(string sessionToken, long matchId);
-    }
-    
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-    public interface IMatchLobbyServiceCallback
-    {
-        
-        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="urn:reversi:services:v1/IMatchLobbyService/OnMatchStarted")]
-        void OnMatchStarted(ReversiGameSystem.ServerProxy.MatchStateSnapshot state);
-        
-        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="urn:reversi:services:v1/IMatchLobbyService/OnLobbyClosed")]
-        void OnLobbyClosed(long matchId);
-    }
-    
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-    public interface IMatchLobbyServiceChannel : ReversiGameSystem.ServerProxy.IMatchLobbyService, System.ServiceModel.IClientChannel
-    {
-    }
-    
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-    public partial class MatchLobbyServiceClient : System.ServiceModel.DuplexClientBase<ReversiGameSystem.ServerProxy.IMatchLobbyService>, ReversiGameSystem.ServerProxy.IMatchLobbyService
-    {
-        
-        public MatchLobbyServiceClient(System.ServiceModel.InstanceContext callbackInstance) : 
-                base(callbackInstance)
-        {
-        }
-        
-        public MatchLobbyServiceClient(System.ServiceModel.InstanceContext callbackInstance, string endpointConfigurationName) : 
-                base(callbackInstance, endpointConfigurationName)
-        {
-        }
-        
-        public MatchLobbyServiceClient(System.ServiceModel.InstanceContext callbackInstance, string endpointConfigurationName, string remoteAddress) : 
-                base(callbackInstance, endpointConfigurationName, remoteAddress)
-        {
-        }
-        
-        public MatchLobbyServiceClient(System.ServiceModel.InstanceContext callbackInstance, string endpointConfigurationName, System.ServiceModel.EndpointAddress remoteAddress) : 
-                base(callbackInstance, endpointConfigurationName, remoteAddress)
-        {
-        }
-        
-        public MatchLobbyServiceClient(System.ServiceModel.InstanceContext callbackInstance, System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) : 
-                base(callbackInstance, binding, remoteAddress)
-        {
-        }
-        
-        public void OpenLobbyChannel(string sessionToken, long matchId)
-        {
-            base.Channel.OpenLobbyChannel(sessionToken, matchId);
-        }
-        
-        public System.Threading.Tasks.Task OpenLobbyChannelAsync(string sessionToken, long matchId)
-        {
-            return base.Channel.OpenLobbyChannelAsync(sessionToken, matchId);
-        }
-        
-        public ReversiGameSystem.ServerProxy.LobbySnapshot CreateMatch(string sessionToken, ReversiGameSystem.ServerProxy.MatchConfiguration configuration)
-        {
-            return base.Channel.CreateMatch(sessionToken, configuration);
-        }
-        
-        public System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.LobbySnapshot> CreateMatchAsync(string sessionToken, ReversiGameSystem.ServerProxy.MatchConfiguration configuration)
-        {
-            return base.Channel.CreateMatchAsync(sessionToken, configuration);
-        }
-        
-        public ReversiGameSystem.ServerProxy.LobbySnapshot InviteToMatch(string sessionToken, long friendAccountId, ReversiGameSystem.ServerProxy.MatchConfiguration configuration)
-        {
-            return base.Channel.InviteToMatch(sessionToken, friendAccountId, configuration);
-        }
-        
-        public System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.LobbySnapshot> InviteToMatchAsync(string sessionToken, long friendAccountId, ReversiGameSystem.ServerProxy.MatchConfiguration configuration)
-        {
-            return base.Channel.InviteToMatchAsync(sessionToken, friendAccountId, configuration);
-        }
-        
-        public ReversiGameSystem.ServerProxy.LobbySnapshot JoinMatch(string sessionToken, string matchCode)
-        {
-            return base.Channel.JoinMatch(sessionToken, matchCode);
-        }
-        
-        public System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.LobbySnapshot> JoinMatchAsync(string sessionToken, string matchCode)
-        {
-            return base.Channel.JoinMatchAsync(sessionToken, matchCode);
-        }
-        
-        public ReversiGameSystem.ServerProxy.LobbySnapshot ChangeTurnDuration(string sessionToken, long matchId, int turnDurationSeconds)
-        {
-            return base.Channel.ChangeTurnDuration(sessionToken, matchId, turnDurationSeconds);
-        }
-        
-        public System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.LobbySnapshot> ChangeTurnDurationAsync(string sessionToken, long matchId, int turnDurationSeconds)
-        {
-            return base.Channel.ChangeTurnDurationAsync(sessionToken, matchId, turnDurationSeconds);
-        }
-        
-        public ReversiGameSystem.ServerProxy.MatchStateSnapshot StartSystemMatch(string sessionToken, long matchId)
-        {
-            return base.Channel.StartSystemMatch(sessionToken, matchId);
-        }
-        
-        public System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.MatchStateSnapshot> StartSystemMatchAsync(string sessionToken, long matchId)
-        {
-            return base.Channel.StartSystemMatchAsync(sessionToken, matchId);
-        }
-        
-        public void CancelMatch(string sessionToken, long matchId)
-        {
-            base.Channel.CancelMatch(sessionToken, matchId);
-        }
-        
-        public System.Threading.Tasks.Task CancelMatchAsync(string sessionToken, long matchId)
-        {
-            return base.Channel.CancelMatchAsync(sessionToken, matchId);
         }
     }
     
@@ -4115,244 +3636,61 @@ namespace ReversiGameSystem.ServerProxy
     }
     
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-    [System.ServiceModel.ServiceContractAttribute(Namespace="urn:reversi:services:v1", ConfigurationName="ReversiGameSystem.ServerProxy.IMatchChatService", CallbackContract=typeof(ReversiGameSystem.ServerProxy.IMatchChatServiceCallback))]
-    public interface IMatchChatService
+    [System.ServiceModel.ServiceContractAttribute(Namespace="urn:reversi:services:v1", ConfigurationName="ReversiGameSystem.ServerProxy.ILeaderboardService")]
+    public interface ILeaderboardService
     {
         
-        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IMatchChatService/OpenChatChannel", ReplyAction="urn:reversi:services:v1/IMatchChatService/OpenChatChannelResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.SessionFault), Action="urn:reversi:services:v1/IMatchChatService/OpenChatChannelSessionFaultFault", Name="SessionFault", Namespace="urn:reversi:contracts:v1")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.MatchFault), Action="urn:reversi:services:v1/IMatchChatService/OpenChatChannelMatchFaultFault", Name="MatchFault", Namespace="urn:reversi:contracts:v1")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ServiceFault), Action="urn:reversi:services:v1/IMatchChatService/OpenChatChannelServiceFaultFault", Name="ServiceFault", Namespace="urn:reversi:diagnostics:v1")]
-        void OpenChatChannel(string sessionToken, long matchId);
+        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/ILeaderboardService/GetLeaderboard", ReplyAction="urn:reversi:services:v1/ILeaderboardService/GetLeaderboardResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.LeaderboardFault), Action="urn:reversi:services:v1/ILeaderboardService/GetLeaderboardLeaderboardFaultFault", Name="LeaderboardFault", Namespace="urn:reversi:contracts:v1")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ServiceFault), Action="urn:reversi:services:v1/ILeaderboardService/GetLeaderboardServiceFaultFault", Name="ServiceFault", Namespace="urn:reversi:diagnostics:v1")]
+        ReversiGameSystem.ServerProxy.LeaderboardEntry[] GetLeaderboard(int maximumEntries);
         
-        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IMatchChatService/OpenChatChannel", ReplyAction="urn:reversi:services:v1/IMatchChatService/OpenChatChannelResponse")]
-        System.Threading.Tasks.Task OpenChatChannelAsync(string sessionToken, long matchId);
-        
-        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IMatchChatService/SendChatMessage", ReplyAction="urn:reversi:services:v1/IMatchChatService/SendChatMessageResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ChatFault), Action="urn:reversi:services:v1/IMatchChatService/SendChatMessageChatFaultFault", Name="ChatFault", Namespace="urn:reversi:contracts:v1")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.SessionFault), Action="urn:reversi:services:v1/IMatchChatService/SendChatMessageSessionFaultFault", Name="SessionFault", Namespace="urn:reversi:contracts:v1")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.MatchFault), Action="urn:reversi:services:v1/IMatchChatService/SendChatMessageMatchFaultFault", Name="MatchFault", Namespace="urn:reversi:contracts:v1")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ServiceFault), Action="urn:reversi:services:v1/IMatchChatService/SendChatMessageServiceFaultFault", Name="ServiceFault", Namespace="urn:reversi:diagnostics:v1")]
-        ReversiGameSystem.ServerProxy.MatchChatEntry SendChatMessage(string sessionToken, long matchId, string content);
-        
-        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IMatchChatService/SendChatMessage", ReplyAction="urn:reversi:services:v1/IMatchChatService/SendChatMessageResponse")]
-        System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.MatchChatEntry> SendChatMessageAsync(string sessionToken, long matchId, string content);
-        
-        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IMatchChatService/GetChatHistory", ReplyAction="urn:reversi:services:v1/IMatchChatService/GetChatHistoryResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.SessionFault), Action="urn:reversi:services:v1/IMatchChatService/GetChatHistorySessionFaultFault", Name="SessionFault", Namespace="urn:reversi:contracts:v1")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.MatchFault), Action="urn:reversi:services:v1/IMatchChatService/GetChatHistoryMatchFaultFault", Name="MatchFault", Namespace="urn:reversi:contracts:v1")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ServiceFault), Action="urn:reversi:services:v1/IMatchChatService/GetChatHistoryServiceFaultFault", Name="ServiceFault", Namespace="urn:reversi:diagnostics:v1")]
-        ReversiGameSystem.ServerProxy.MatchChatEntry[] GetChatHistory(string sessionToken, long matchId);
-        
-        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IMatchChatService/GetChatHistory", ReplyAction="urn:reversi:services:v1/IMatchChatService/GetChatHistoryResponse")]
-        System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.MatchChatEntry[]> GetChatHistoryAsync(string sessionToken, long matchId);
+        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/ILeaderboardService/GetLeaderboard", ReplyAction="urn:reversi:services:v1/ILeaderboardService/GetLeaderboardResponse")]
+        System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.LeaderboardEntry[]> GetLeaderboardAsync(int maximumEntries);
     }
     
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-    public interface IMatchChatServiceCallback
-    {
-        
-        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="urn:reversi:services:v1/IMatchChatService/OnChatMessageReceived")]
-        void OnChatMessageReceived(ReversiGameSystem.ServerProxy.MatchChatEntry message);
-        
-        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="urn:reversi:services:v1/IMatchChatService/OnPlayerMuted")]
-        void OnPlayerMuted(ReversiGameSystem.ServerProxy.ChatMuteNotification mute);
-    }
-    
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-    public interface IMatchChatServiceChannel : ReversiGameSystem.ServerProxy.IMatchChatService, System.ServiceModel.IClientChannel
+    public interface ILeaderboardServiceChannel : ReversiGameSystem.ServerProxy.ILeaderboardService, System.ServiceModel.IClientChannel
     {
     }
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-    public partial class MatchChatServiceClient : System.ServiceModel.DuplexClientBase<ReversiGameSystem.ServerProxy.IMatchChatService>, ReversiGameSystem.ServerProxy.IMatchChatService
+    public partial class LeaderboardServiceClient : System.ServiceModel.ClientBase<ReversiGameSystem.ServerProxy.ILeaderboardService>, ReversiGameSystem.ServerProxy.ILeaderboardService
     {
         
-        public MatchChatServiceClient(System.ServiceModel.InstanceContext callbackInstance) : 
-                base(callbackInstance)
+        public LeaderboardServiceClient()
         {
         }
         
-        public MatchChatServiceClient(System.ServiceModel.InstanceContext callbackInstance, string endpointConfigurationName) : 
-                base(callbackInstance, endpointConfigurationName)
-        {
-        }
-        
-        public MatchChatServiceClient(System.ServiceModel.InstanceContext callbackInstance, string endpointConfigurationName, string remoteAddress) : 
-                base(callbackInstance, endpointConfigurationName, remoteAddress)
-        {
-        }
-        
-        public MatchChatServiceClient(System.ServiceModel.InstanceContext callbackInstance, string endpointConfigurationName, System.ServiceModel.EndpointAddress remoteAddress) : 
-                base(callbackInstance, endpointConfigurationName, remoteAddress)
-        {
-        }
-        
-        public MatchChatServiceClient(System.ServiceModel.InstanceContext callbackInstance, System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) : 
-                base(callbackInstance, binding, remoteAddress)
-        {
-        }
-        
-        public void OpenChatChannel(string sessionToken, long matchId)
-        {
-            base.Channel.OpenChatChannel(sessionToken, matchId);
-        }
-        
-        public System.Threading.Tasks.Task OpenChatChannelAsync(string sessionToken, long matchId)
-        {
-            return base.Channel.OpenChatChannelAsync(sessionToken, matchId);
-        }
-        
-        public ReversiGameSystem.ServerProxy.MatchChatEntry SendChatMessage(string sessionToken, long matchId, string content)
-        {
-            return base.Channel.SendChatMessage(sessionToken, matchId, content);
-        }
-        
-        public System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.MatchChatEntry> SendChatMessageAsync(string sessionToken, long matchId, string content)
-        {
-            return base.Channel.SendChatMessageAsync(sessionToken, matchId, content);
-        }
-        
-        public ReversiGameSystem.ServerProxy.MatchChatEntry[] GetChatHistory(string sessionToken, long matchId)
-        {
-            return base.Channel.GetChatHistory(sessionToken, matchId);
-        }
-        
-        public System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.MatchChatEntry[]> GetChatHistoryAsync(string sessionToken, long matchId)
-        {
-            return base.Channel.GetChatHistoryAsync(sessionToken, matchId);
-        }
-    }
-    
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-    [System.ServiceModel.ServiceContractAttribute(Namespace="urn:reversi:services:v1", ConfigurationName="ReversiGameSystem.ServerProxy.IPlayerPreferencesService")]
-    public interface IPlayerPreferencesService
-    {
-        
-        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IPlayerPreferencesService/GetPlayerPreferences", ReplyAction="urn:reversi:services:v1/IPlayerPreferencesService/GetPlayerPreferencesResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.PreferencesFault), Action="urn:reversi:services:v1/IPlayerPreferencesService/GetPlayerPreferencesPreferences" +
-            "FaultFault", Name="PreferencesFault", Namespace="urn:reversi:contracts:v1")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.SessionFault), Action="urn:reversi:services:v1/IPlayerPreferencesService/GetPlayerPreferencesSessionFaul" +
-            "tFault", Name="SessionFault", Namespace="urn:reversi:contracts:v1")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ServiceFault), Action="urn:reversi:services:v1/IPlayerPreferencesService/GetPlayerPreferencesServiceFaul" +
-            "tFault", Name="ServiceFault", Namespace="urn:reversi:diagnostics:v1")]
-        ReversiGameSystem.ServerProxy.PlayerPreferences GetPlayerPreferences(string sessionToken);
-        
-        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IPlayerPreferencesService/GetPlayerPreferences", ReplyAction="urn:reversi:services:v1/IPlayerPreferencesService/GetPlayerPreferencesResponse")]
-        System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.PlayerPreferences> GetPlayerPreferencesAsync(string sessionToken);
-        
-        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IPlayerPreferencesService/UpdatePlayerPreferences", ReplyAction="urn:reversi:services:v1/IPlayerPreferencesService/UpdatePlayerPreferencesResponse" +
-            "")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.PreferencesFault), Action="urn:reversi:services:v1/IPlayerPreferencesService/UpdatePlayerPreferencesPreferen" +
-            "cesFaultFault", Name="PreferencesFault", Namespace="urn:reversi:contracts:v1")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.SessionFault), Action="urn:reversi:services:v1/IPlayerPreferencesService/UpdatePlayerPreferencesSessionF" +
-            "aultFault", Name="SessionFault", Namespace="urn:reversi:contracts:v1")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ServiceFault), Action="urn:reversi:services:v1/IPlayerPreferencesService/UpdatePlayerPreferencesServiceF" +
-            "aultFault", Name="ServiceFault", Namespace="urn:reversi:diagnostics:v1")]
-        void UpdatePlayerPreferences(string sessionToken, ReversiGameSystem.ServerProxy.PlayerPreferences preferences);
-        
-        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IPlayerPreferencesService/UpdatePlayerPreferences", ReplyAction="urn:reversi:services:v1/IPlayerPreferencesService/UpdatePlayerPreferencesResponse" +
-            "")]
-        System.Threading.Tasks.Task UpdatePlayerPreferencesAsync(string sessionToken, ReversiGameSystem.ServerProxy.PlayerPreferences preferences);
-        
-        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IPlayerPreferencesService/GetBoardBackground", ReplyAction="urn:reversi:services:v1/IPlayerPreferencesService/GetBoardBackgroundResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.PreferencesFault), Action="urn:reversi:services:v1/IPlayerPreferencesService/GetBoardBackgroundPreferencesFa" +
-            "ultFault", Name="PreferencesFault", Namespace="urn:reversi:contracts:v1")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.SessionFault), Action="urn:reversi:services:v1/IPlayerPreferencesService/GetBoardBackgroundSessionFaultF" +
-            "ault", Name="SessionFault", Namespace="urn:reversi:contracts:v1")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ServiceFault), Action="urn:reversi:services:v1/IPlayerPreferencesService/GetBoardBackgroundServiceFaultF" +
-            "ault", Name="ServiceFault", Namespace="urn:reversi:diagnostics:v1")]
-        ReversiGameSystem.ServerProxy.ImageContent GetBoardBackground(string sessionToken);
-        
-        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IPlayerPreferencesService/GetBoardBackground", ReplyAction="urn:reversi:services:v1/IPlayerPreferencesService/GetBoardBackgroundResponse")]
-        System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.ImageContent> GetBoardBackgroundAsync(string sessionToken);
-        
-        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IPlayerPreferencesService/ChangeBoardBackground", ReplyAction="urn:reversi:services:v1/IPlayerPreferencesService/ChangeBoardBackgroundResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.PreferencesFault), Action="urn:reversi:services:v1/IPlayerPreferencesService/ChangeBoardBackgroundPreference" +
-            "sFaultFault", Name="PreferencesFault", Namespace="urn:reversi:contracts:v1")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.SessionFault), Action="urn:reversi:services:v1/IPlayerPreferencesService/ChangeBoardBackgroundSessionFau" +
-            "ltFault", Name="SessionFault", Namespace="urn:reversi:contracts:v1")]
-        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ServiceFault), Action="urn:reversi:services:v1/IPlayerPreferencesService/ChangeBoardBackgroundServiceFau" +
-            "ltFault", Name="ServiceFault", Namespace="urn:reversi:diagnostics:v1")]
-        void ChangeBoardBackground(string sessionToken, ReversiGameSystem.ServerProxy.ImageContent image);
-        
-        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IPlayerPreferencesService/ChangeBoardBackground", ReplyAction="urn:reversi:services:v1/IPlayerPreferencesService/ChangeBoardBackgroundResponse")]
-        System.Threading.Tasks.Task ChangeBoardBackgroundAsync(string sessionToken, ReversiGameSystem.ServerProxy.ImageContent image);
-    }
-    
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-    public interface IPlayerPreferencesServiceChannel : ReversiGameSystem.ServerProxy.IPlayerPreferencesService, System.ServiceModel.IClientChannel
-    {
-    }
-    
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-    public partial class PlayerPreferencesServiceClient : System.ServiceModel.ClientBase<ReversiGameSystem.ServerProxy.IPlayerPreferencesService>, ReversiGameSystem.ServerProxy.IPlayerPreferencesService
-    {
-        
-        public PlayerPreferencesServiceClient()
-        {
-        }
-        
-        public PlayerPreferencesServiceClient(string endpointConfigurationName) : 
+        public LeaderboardServiceClient(string endpointConfigurationName) : 
                 base(endpointConfigurationName)
         {
         }
         
-        public PlayerPreferencesServiceClient(string endpointConfigurationName, string remoteAddress) : 
+        public LeaderboardServiceClient(string endpointConfigurationName, string remoteAddress) : 
                 base(endpointConfigurationName, remoteAddress)
         {
         }
         
-        public PlayerPreferencesServiceClient(string endpointConfigurationName, System.ServiceModel.EndpointAddress remoteAddress) : 
+        public LeaderboardServiceClient(string endpointConfigurationName, System.ServiceModel.EndpointAddress remoteAddress) : 
                 base(endpointConfigurationName, remoteAddress)
         {
         }
         
-        public PlayerPreferencesServiceClient(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) : 
+        public LeaderboardServiceClient(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) : 
                 base(binding, remoteAddress)
         {
         }
         
-        public ReversiGameSystem.ServerProxy.PlayerPreferences GetPlayerPreferences(string sessionToken)
+        public ReversiGameSystem.ServerProxy.LeaderboardEntry[] GetLeaderboard(int maximumEntries)
         {
-            return base.Channel.GetPlayerPreferences(sessionToken);
+            return base.Channel.GetLeaderboard(maximumEntries);
         }
         
-        public System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.PlayerPreferences> GetPlayerPreferencesAsync(string sessionToken)
+        public System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.LeaderboardEntry[]> GetLeaderboardAsync(int maximumEntries)
         {
-            return base.Channel.GetPlayerPreferencesAsync(sessionToken);
-        }
-        
-        public void UpdatePlayerPreferences(string sessionToken, ReversiGameSystem.ServerProxy.PlayerPreferences preferences)
-        {
-            base.Channel.UpdatePlayerPreferences(sessionToken, preferences);
-        }
-        
-        public System.Threading.Tasks.Task UpdatePlayerPreferencesAsync(string sessionToken, ReversiGameSystem.ServerProxy.PlayerPreferences preferences)
-        {
-            return base.Channel.UpdatePlayerPreferencesAsync(sessionToken, preferences);
-        }
-        
-        public ReversiGameSystem.ServerProxy.ImageContent GetBoardBackground(string sessionToken)
-        {
-            return base.Channel.GetBoardBackground(sessionToken);
-        }
-        
-        public System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.ImageContent> GetBoardBackgroundAsync(string sessionToken)
-        {
-            return base.Channel.GetBoardBackgroundAsync(sessionToken);
-        }
-        
-        public void ChangeBoardBackground(string sessionToken, ReversiGameSystem.ServerProxy.ImageContent image)
-        {
-            base.Channel.ChangeBoardBackground(sessionToken, image);
-        }
-        
-        public System.Threading.Tasks.Task ChangeBoardBackgroundAsync(string sessionToken, ReversiGameSystem.ServerProxy.ImageContent image)
-        {
-            return base.Channel.ChangeBoardBackgroundAsync(sessionToken, image);
+            return base.Channel.GetLeaderboardAsync(maximumEntries);
         }
     }
     
@@ -4488,6 +3826,1069 @@ namespace ReversiGameSystem.ServerProxy
         public System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.MatchInformation[]> GetObservableMatchesAsync(string sessionToken)
         {
             return base.Channel.GetObservableMatchesAsync(sessionToken);
+        }
+    }
+    
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    [System.ServiceModel.ServiceContractAttribute(Namespace="urn:reversi:services:v1", ConfigurationName="ReversiGameSystem.ServerProxy.IMatchChatService", CallbackContract=typeof(ReversiGameSystem.ServerProxy.IMatchChatServiceCallback))]
+    public interface IMatchChatService
+    {
+        
+        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IMatchChatService/OpenChatChannel", ReplyAction="urn:reversi:services:v1/IMatchChatService/OpenChatChannelResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.SessionFault), Action="urn:reversi:services:v1/IMatchChatService/OpenChatChannelSessionFaultFault", Name="SessionFault", Namespace="urn:reversi:contracts:v1")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.MatchFault), Action="urn:reversi:services:v1/IMatchChatService/OpenChatChannelMatchFaultFault", Name="MatchFault", Namespace="urn:reversi:contracts:v1")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ServiceFault), Action="urn:reversi:services:v1/IMatchChatService/OpenChatChannelServiceFaultFault", Name="ServiceFault", Namespace="urn:reversi:diagnostics:v1")]
+        void OpenChatChannel(string sessionToken, long matchId);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IMatchChatService/OpenChatChannel", ReplyAction="urn:reversi:services:v1/IMatchChatService/OpenChatChannelResponse")]
+        System.Threading.Tasks.Task OpenChatChannelAsync(string sessionToken, long matchId);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IMatchChatService/SendChatMessage", ReplyAction="urn:reversi:services:v1/IMatchChatService/SendChatMessageResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ChatFault), Action="urn:reversi:services:v1/IMatchChatService/SendChatMessageChatFaultFault", Name="ChatFault", Namespace="urn:reversi:contracts:v1")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.SessionFault), Action="urn:reversi:services:v1/IMatchChatService/SendChatMessageSessionFaultFault", Name="SessionFault", Namespace="urn:reversi:contracts:v1")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.MatchFault), Action="urn:reversi:services:v1/IMatchChatService/SendChatMessageMatchFaultFault", Name="MatchFault", Namespace="urn:reversi:contracts:v1")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ServiceFault), Action="urn:reversi:services:v1/IMatchChatService/SendChatMessageServiceFaultFault", Name="ServiceFault", Namespace="urn:reversi:diagnostics:v1")]
+        ReversiGameSystem.ServerProxy.MatchChatEntry SendChatMessage(string sessionToken, long matchId, string content);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IMatchChatService/SendChatMessage", ReplyAction="urn:reversi:services:v1/IMatchChatService/SendChatMessageResponse")]
+        System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.MatchChatEntry> SendChatMessageAsync(string sessionToken, long matchId, string content);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IMatchChatService/GetChatHistory", ReplyAction="urn:reversi:services:v1/IMatchChatService/GetChatHistoryResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.SessionFault), Action="urn:reversi:services:v1/IMatchChatService/GetChatHistorySessionFaultFault", Name="SessionFault", Namespace="urn:reversi:contracts:v1")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.MatchFault), Action="urn:reversi:services:v1/IMatchChatService/GetChatHistoryMatchFaultFault", Name="MatchFault", Namespace="urn:reversi:contracts:v1")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ServiceFault), Action="urn:reversi:services:v1/IMatchChatService/GetChatHistoryServiceFaultFault", Name="ServiceFault", Namespace="urn:reversi:diagnostics:v1")]
+        ReversiGameSystem.ServerProxy.MatchChatEntry[] GetChatHistory(string sessionToken, long matchId);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IMatchChatService/GetChatHistory", ReplyAction="urn:reversi:services:v1/IMatchChatService/GetChatHistoryResponse")]
+        System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.MatchChatEntry[]> GetChatHistoryAsync(string sessionToken, long matchId);
+    }
+    
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    public interface IMatchChatServiceCallback
+    {
+        
+        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="urn:reversi:services:v1/IMatchChatService/OnChatMessageReceived")]
+        void OnChatMessageReceived(ReversiGameSystem.ServerProxy.MatchChatEntry message);
+        
+        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="urn:reversi:services:v1/IMatchChatService/OnPlayerMuted")]
+        void OnPlayerMuted(ReversiGameSystem.ServerProxy.ChatMuteNotification mute);
+    }
+    
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    public interface IMatchChatServiceChannel : ReversiGameSystem.ServerProxy.IMatchChatService, System.ServiceModel.IClientChannel
+    {
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    public partial class MatchChatServiceClient : System.ServiceModel.DuplexClientBase<ReversiGameSystem.ServerProxy.IMatchChatService>, ReversiGameSystem.ServerProxy.IMatchChatService
+    {
+        
+        public MatchChatServiceClient(System.ServiceModel.InstanceContext callbackInstance) : 
+                base(callbackInstance)
+        {
+        }
+        
+        public MatchChatServiceClient(System.ServiceModel.InstanceContext callbackInstance, string endpointConfigurationName) : 
+                base(callbackInstance, endpointConfigurationName)
+        {
+        }
+        
+        public MatchChatServiceClient(System.ServiceModel.InstanceContext callbackInstance, string endpointConfigurationName, string remoteAddress) : 
+                base(callbackInstance, endpointConfigurationName, remoteAddress)
+        {
+        }
+        
+        public MatchChatServiceClient(System.ServiceModel.InstanceContext callbackInstance, string endpointConfigurationName, System.ServiceModel.EndpointAddress remoteAddress) : 
+                base(callbackInstance, endpointConfigurationName, remoteAddress)
+        {
+        }
+        
+        public MatchChatServiceClient(System.ServiceModel.InstanceContext callbackInstance, System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) : 
+                base(callbackInstance, binding, remoteAddress)
+        {
+        }
+        
+        public void OpenChatChannel(string sessionToken, long matchId)
+        {
+            base.Channel.OpenChatChannel(sessionToken, matchId);
+        }
+        
+        public System.Threading.Tasks.Task OpenChatChannelAsync(string sessionToken, long matchId)
+        {
+            return base.Channel.OpenChatChannelAsync(sessionToken, matchId);
+        }
+        
+        public ReversiGameSystem.ServerProxy.MatchChatEntry SendChatMessage(string sessionToken, long matchId, string content)
+        {
+            return base.Channel.SendChatMessage(sessionToken, matchId, content);
+        }
+        
+        public System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.MatchChatEntry> SendChatMessageAsync(string sessionToken, long matchId, string content)
+        {
+            return base.Channel.SendChatMessageAsync(sessionToken, matchId, content);
+        }
+        
+        public ReversiGameSystem.ServerProxy.MatchChatEntry[] GetChatHistory(string sessionToken, long matchId)
+        {
+            return base.Channel.GetChatHistory(sessionToken, matchId);
+        }
+        
+        public System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.MatchChatEntry[]> GetChatHistoryAsync(string sessionToken, long matchId)
+        {
+            return base.Channel.GetChatHistoryAsync(sessionToken, matchId);
+        }
+    }
+    
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    [System.ServiceModel.ServiceContractAttribute(Namespace="urn:reversi:services:v1", ConfigurationName="ReversiGameSystem.ServerProxy.IMatchLobbyService", CallbackContract=typeof(ReversiGameSystem.ServerProxy.IMatchLobbyServiceCallback))]
+    public interface IMatchLobbyService
+    {
+        
+        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IMatchLobbyService/OpenLobbyChannel", ReplyAction="urn:reversi:services:v1/IMatchLobbyService/OpenLobbyChannelResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.MatchFault), Action="urn:reversi:services:v1/IMatchLobbyService/OpenLobbyChannelMatchFaultFault", Name="MatchFault", Namespace="urn:reversi:contracts:v1")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.SessionFault), Action="urn:reversi:services:v1/IMatchLobbyService/OpenLobbyChannelSessionFaultFault", Name="SessionFault", Namespace="urn:reversi:contracts:v1")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ServiceFault), Action="urn:reversi:services:v1/IMatchLobbyService/OpenLobbyChannelServiceFaultFault", Name="ServiceFault", Namespace="urn:reversi:diagnostics:v1")]
+        void OpenLobbyChannel(string sessionToken, long matchId);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IMatchLobbyService/OpenLobbyChannel", ReplyAction="urn:reversi:services:v1/IMatchLobbyService/OpenLobbyChannelResponse")]
+        System.Threading.Tasks.Task OpenLobbyChannelAsync(string sessionToken, long matchId);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IMatchLobbyService/CreateMatch", ReplyAction="urn:reversi:services:v1/IMatchLobbyService/CreateMatchResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.MatchFault), Action="urn:reversi:services:v1/IMatchLobbyService/CreateMatchMatchFaultFault", Name="MatchFault", Namespace="urn:reversi:contracts:v1")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.SessionFault), Action="urn:reversi:services:v1/IMatchLobbyService/CreateMatchSessionFaultFault", Name="SessionFault", Namespace="urn:reversi:contracts:v1")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ServiceFault), Action="urn:reversi:services:v1/IMatchLobbyService/CreateMatchServiceFaultFault", Name="ServiceFault", Namespace="urn:reversi:diagnostics:v1")]
+        ReversiGameSystem.ServerProxy.LobbySnapshot CreateMatch(string sessionToken, ReversiGameSystem.ServerProxy.MatchConfiguration configuration);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IMatchLobbyService/CreateMatch", ReplyAction="urn:reversi:services:v1/IMatchLobbyService/CreateMatchResponse")]
+        System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.LobbySnapshot> CreateMatchAsync(string sessionToken, ReversiGameSystem.ServerProxy.MatchConfiguration configuration);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IMatchLobbyService/InviteToMatch", ReplyAction="urn:reversi:services:v1/IMatchLobbyService/InviteToMatchResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.MatchFault), Action="urn:reversi:services:v1/IMatchLobbyService/InviteToMatchMatchFaultFault", Name="MatchFault", Namespace="urn:reversi:contracts:v1")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.FriendshipFault), Action="urn:reversi:services:v1/IMatchLobbyService/InviteToMatchFriendshipFaultFault", Name="FriendshipFault", Namespace="urn:reversi:contracts:v1")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.SessionFault), Action="urn:reversi:services:v1/IMatchLobbyService/InviteToMatchSessionFaultFault", Name="SessionFault", Namespace="urn:reversi:contracts:v1")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ServiceFault), Action="urn:reversi:services:v1/IMatchLobbyService/InviteToMatchServiceFaultFault", Name="ServiceFault", Namespace="urn:reversi:diagnostics:v1")]
+        ReversiGameSystem.ServerProxy.LobbySnapshot InviteToMatch(string sessionToken, long friendAccountId, ReversiGameSystem.ServerProxy.MatchConfiguration configuration);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IMatchLobbyService/InviteToMatch", ReplyAction="urn:reversi:services:v1/IMatchLobbyService/InviteToMatchResponse")]
+        System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.LobbySnapshot> InviteToMatchAsync(string sessionToken, long friendAccountId, ReversiGameSystem.ServerProxy.MatchConfiguration configuration);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IMatchLobbyService/JoinMatch", ReplyAction="urn:reversi:services:v1/IMatchLobbyService/JoinMatchResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.MatchFault), Action="urn:reversi:services:v1/IMatchLobbyService/JoinMatchMatchFaultFault", Name="MatchFault", Namespace="urn:reversi:contracts:v1")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.SessionFault), Action="urn:reversi:services:v1/IMatchLobbyService/JoinMatchSessionFaultFault", Name="SessionFault", Namespace="urn:reversi:contracts:v1")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ServiceFault), Action="urn:reversi:services:v1/IMatchLobbyService/JoinMatchServiceFaultFault", Name="ServiceFault", Namespace="urn:reversi:diagnostics:v1")]
+        ReversiGameSystem.ServerProxy.LobbySnapshot JoinMatch(string sessionToken, string matchCode);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IMatchLobbyService/JoinMatch", ReplyAction="urn:reversi:services:v1/IMatchLobbyService/JoinMatchResponse")]
+        System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.LobbySnapshot> JoinMatchAsync(string sessionToken, string matchCode);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IMatchLobbyService/ChangeTurnDuration", ReplyAction="urn:reversi:services:v1/IMatchLobbyService/ChangeTurnDurationResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.MatchFault), Action="urn:reversi:services:v1/IMatchLobbyService/ChangeTurnDurationMatchFaultFault", Name="MatchFault", Namespace="urn:reversi:contracts:v1")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.SessionFault), Action="urn:reversi:services:v1/IMatchLobbyService/ChangeTurnDurationSessionFaultFault", Name="SessionFault", Namespace="urn:reversi:contracts:v1")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ServiceFault), Action="urn:reversi:services:v1/IMatchLobbyService/ChangeTurnDurationServiceFaultFault", Name="ServiceFault", Namespace="urn:reversi:diagnostics:v1")]
+        ReversiGameSystem.ServerProxy.LobbySnapshot ChangeTurnDuration(string sessionToken, long matchId, int turnDurationSeconds);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IMatchLobbyService/ChangeTurnDuration", ReplyAction="urn:reversi:services:v1/IMatchLobbyService/ChangeTurnDurationResponse")]
+        System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.LobbySnapshot> ChangeTurnDurationAsync(string sessionToken, long matchId, int turnDurationSeconds);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IMatchLobbyService/StartSystemMatch", ReplyAction="urn:reversi:services:v1/IMatchLobbyService/StartSystemMatchResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.MatchFault), Action="urn:reversi:services:v1/IMatchLobbyService/StartSystemMatchMatchFaultFault", Name="MatchFault", Namespace="urn:reversi:contracts:v1")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.SessionFault), Action="urn:reversi:services:v1/IMatchLobbyService/StartSystemMatchSessionFaultFault", Name="SessionFault", Namespace="urn:reversi:contracts:v1")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ServiceFault), Action="urn:reversi:services:v1/IMatchLobbyService/StartSystemMatchServiceFaultFault", Name="ServiceFault", Namespace="urn:reversi:diagnostics:v1")]
+        ReversiGameSystem.ServerProxy.MatchStateSnapshot StartSystemMatch(string sessionToken, long matchId);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IMatchLobbyService/StartSystemMatch", ReplyAction="urn:reversi:services:v1/IMatchLobbyService/StartSystemMatchResponse")]
+        System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.MatchStateSnapshot> StartSystemMatchAsync(string sessionToken, long matchId);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IMatchLobbyService/CancelMatch", ReplyAction="urn:reversi:services:v1/IMatchLobbyService/CancelMatchResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.MatchFault), Action="urn:reversi:services:v1/IMatchLobbyService/CancelMatchMatchFaultFault", Name="MatchFault", Namespace="urn:reversi:contracts:v1")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.SessionFault), Action="urn:reversi:services:v1/IMatchLobbyService/CancelMatchSessionFaultFault", Name="SessionFault", Namespace="urn:reversi:contracts:v1")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ServiceFault), Action="urn:reversi:services:v1/IMatchLobbyService/CancelMatchServiceFaultFault", Name="ServiceFault", Namespace="urn:reversi:diagnostics:v1")]
+        void CancelMatch(string sessionToken, long matchId);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IMatchLobbyService/CancelMatch", ReplyAction="urn:reversi:services:v1/IMatchLobbyService/CancelMatchResponse")]
+        System.Threading.Tasks.Task CancelMatchAsync(string sessionToken, long matchId);
+    }
+    
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    public interface IMatchLobbyServiceCallback
+    {
+        
+        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="urn:reversi:services:v1/IMatchLobbyService/OnMatchStarted")]
+        void OnMatchStarted(ReversiGameSystem.ServerProxy.MatchStateSnapshot state);
+        
+        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="urn:reversi:services:v1/IMatchLobbyService/OnLobbyClosed")]
+        void OnLobbyClosed(long matchId);
+    }
+    
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    public interface IMatchLobbyServiceChannel : ReversiGameSystem.ServerProxy.IMatchLobbyService, System.ServiceModel.IClientChannel
+    {
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    public partial class MatchLobbyServiceClient : System.ServiceModel.DuplexClientBase<ReversiGameSystem.ServerProxy.IMatchLobbyService>, ReversiGameSystem.ServerProxy.IMatchLobbyService
+    {
+        
+        public MatchLobbyServiceClient(System.ServiceModel.InstanceContext callbackInstance) : 
+                base(callbackInstance)
+        {
+        }
+        
+        public MatchLobbyServiceClient(System.ServiceModel.InstanceContext callbackInstance, string endpointConfigurationName) : 
+                base(callbackInstance, endpointConfigurationName)
+        {
+        }
+        
+        public MatchLobbyServiceClient(System.ServiceModel.InstanceContext callbackInstance, string endpointConfigurationName, string remoteAddress) : 
+                base(callbackInstance, endpointConfigurationName, remoteAddress)
+        {
+        }
+        
+        public MatchLobbyServiceClient(System.ServiceModel.InstanceContext callbackInstance, string endpointConfigurationName, System.ServiceModel.EndpointAddress remoteAddress) : 
+                base(callbackInstance, endpointConfigurationName, remoteAddress)
+        {
+        }
+        
+        public MatchLobbyServiceClient(System.ServiceModel.InstanceContext callbackInstance, System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) : 
+                base(callbackInstance, binding, remoteAddress)
+        {
+        }
+        
+        public void OpenLobbyChannel(string sessionToken, long matchId)
+        {
+            base.Channel.OpenLobbyChannel(sessionToken, matchId);
+        }
+        
+        public System.Threading.Tasks.Task OpenLobbyChannelAsync(string sessionToken, long matchId)
+        {
+            return base.Channel.OpenLobbyChannelAsync(sessionToken, matchId);
+        }
+        
+        public ReversiGameSystem.ServerProxy.LobbySnapshot CreateMatch(string sessionToken, ReversiGameSystem.ServerProxy.MatchConfiguration configuration)
+        {
+            return base.Channel.CreateMatch(sessionToken, configuration);
+        }
+        
+        public System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.LobbySnapshot> CreateMatchAsync(string sessionToken, ReversiGameSystem.ServerProxy.MatchConfiguration configuration)
+        {
+            return base.Channel.CreateMatchAsync(sessionToken, configuration);
+        }
+        
+        public ReversiGameSystem.ServerProxy.LobbySnapshot InviteToMatch(string sessionToken, long friendAccountId, ReversiGameSystem.ServerProxy.MatchConfiguration configuration)
+        {
+            return base.Channel.InviteToMatch(sessionToken, friendAccountId, configuration);
+        }
+        
+        public System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.LobbySnapshot> InviteToMatchAsync(string sessionToken, long friendAccountId, ReversiGameSystem.ServerProxy.MatchConfiguration configuration)
+        {
+            return base.Channel.InviteToMatchAsync(sessionToken, friendAccountId, configuration);
+        }
+        
+        public ReversiGameSystem.ServerProxy.LobbySnapshot JoinMatch(string sessionToken, string matchCode)
+        {
+            return base.Channel.JoinMatch(sessionToken, matchCode);
+        }
+        
+        public System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.LobbySnapshot> JoinMatchAsync(string sessionToken, string matchCode)
+        {
+            return base.Channel.JoinMatchAsync(sessionToken, matchCode);
+        }
+        
+        public ReversiGameSystem.ServerProxy.LobbySnapshot ChangeTurnDuration(string sessionToken, long matchId, int turnDurationSeconds)
+        {
+            return base.Channel.ChangeTurnDuration(sessionToken, matchId, turnDurationSeconds);
+        }
+        
+        public System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.LobbySnapshot> ChangeTurnDurationAsync(string sessionToken, long matchId, int turnDurationSeconds)
+        {
+            return base.Channel.ChangeTurnDurationAsync(sessionToken, matchId, turnDurationSeconds);
+        }
+        
+        public ReversiGameSystem.ServerProxy.MatchStateSnapshot StartSystemMatch(string sessionToken, long matchId)
+        {
+            return base.Channel.StartSystemMatch(sessionToken, matchId);
+        }
+        
+        public System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.MatchStateSnapshot> StartSystemMatchAsync(string sessionToken, long matchId)
+        {
+            return base.Channel.StartSystemMatchAsync(sessionToken, matchId);
+        }
+        
+        public void CancelMatch(string sessionToken, long matchId)
+        {
+            base.Channel.CancelMatch(sessionToken, matchId);
+        }
+        
+        public System.Threading.Tasks.Task CancelMatchAsync(string sessionToken, long matchId)
+        {
+            return base.Channel.CancelMatchAsync(sessionToken, matchId);
+        }
+    }
+    
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    [System.ServiceModel.ServiceContractAttribute(Namespace="urn:reversi:services:v1", ConfigurationName="ReversiGameSystem.ServerProxy.IPlayerPreferencesService")]
+    public interface IPlayerPreferencesService
+    {
+        
+        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IPlayerPreferencesService/GetPlayerPreferences", ReplyAction="urn:reversi:services:v1/IPlayerPreferencesService/GetPlayerPreferencesResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.PreferencesFault), Action="urn:reversi:services:v1/IPlayerPreferencesService/GetPlayerPreferencesPreferences" +
+            "FaultFault", Name="PreferencesFault", Namespace="urn:reversi:contracts:v1")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.SessionFault), Action="urn:reversi:services:v1/IPlayerPreferencesService/GetPlayerPreferencesSessionFaul" +
+            "tFault", Name="SessionFault", Namespace="urn:reversi:contracts:v1")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ServiceFault), Action="urn:reversi:services:v1/IPlayerPreferencesService/GetPlayerPreferencesServiceFaul" +
+            "tFault", Name="ServiceFault", Namespace="urn:reversi:diagnostics:v1")]
+        ReversiGameSystem.ServerProxy.PlayerPreferences GetPlayerPreferences(string sessionToken);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IPlayerPreferencesService/GetPlayerPreferences", ReplyAction="urn:reversi:services:v1/IPlayerPreferencesService/GetPlayerPreferencesResponse")]
+        System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.PlayerPreferences> GetPlayerPreferencesAsync(string sessionToken);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IPlayerPreferencesService/UpdatePlayerPreferences", ReplyAction="urn:reversi:services:v1/IPlayerPreferencesService/UpdatePlayerPreferencesResponse" +
+            "")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.PreferencesFault), Action="urn:reversi:services:v1/IPlayerPreferencesService/UpdatePlayerPreferencesPreferen" +
+            "cesFaultFault", Name="PreferencesFault", Namespace="urn:reversi:contracts:v1")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.SessionFault), Action="urn:reversi:services:v1/IPlayerPreferencesService/UpdatePlayerPreferencesSessionF" +
+            "aultFault", Name="SessionFault", Namespace="urn:reversi:contracts:v1")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ServiceFault), Action="urn:reversi:services:v1/IPlayerPreferencesService/UpdatePlayerPreferencesServiceF" +
+            "aultFault", Name="ServiceFault", Namespace="urn:reversi:diagnostics:v1")]
+        void UpdatePlayerPreferences(string sessionToken, ReversiGameSystem.ServerProxy.PlayerPreferences preferences);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IPlayerPreferencesService/UpdatePlayerPreferences", ReplyAction="urn:reversi:services:v1/IPlayerPreferencesService/UpdatePlayerPreferencesResponse" +
+            "")]
+        System.Threading.Tasks.Task UpdatePlayerPreferencesAsync(string sessionToken, ReversiGameSystem.ServerProxy.PlayerPreferences preferences);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IPlayerPreferencesService/GetBoardBackground", ReplyAction="urn:reversi:services:v1/IPlayerPreferencesService/GetBoardBackgroundResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.PreferencesFault), Action="urn:reversi:services:v1/IPlayerPreferencesService/GetBoardBackgroundPreferencesFa" +
+            "ultFault", Name="PreferencesFault", Namespace="urn:reversi:contracts:v1")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.SessionFault), Action="urn:reversi:services:v1/IPlayerPreferencesService/GetBoardBackgroundSessionFaultF" +
+            "ault", Name="SessionFault", Namespace="urn:reversi:contracts:v1")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ServiceFault), Action="urn:reversi:services:v1/IPlayerPreferencesService/GetBoardBackgroundServiceFaultF" +
+            "ault", Name="ServiceFault", Namespace="urn:reversi:diagnostics:v1")]
+        ReversiGameSystem.ServerProxy.ImageContent GetBoardBackground(string sessionToken);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IPlayerPreferencesService/GetBoardBackground", ReplyAction="urn:reversi:services:v1/IPlayerPreferencesService/GetBoardBackgroundResponse")]
+        System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.ImageContent> GetBoardBackgroundAsync(string sessionToken);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IPlayerPreferencesService/ChangeBoardBackground", ReplyAction="urn:reversi:services:v1/IPlayerPreferencesService/ChangeBoardBackgroundResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.PreferencesFault), Action="urn:reversi:services:v1/IPlayerPreferencesService/ChangeBoardBackgroundPreference" +
+            "sFaultFault", Name="PreferencesFault", Namespace="urn:reversi:contracts:v1")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.SessionFault), Action="urn:reversi:services:v1/IPlayerPreferencesService/ChangeBoardBackgroundSessionFau" +
+            "ltFault", Name="SessionFault", Namespace="urn:reversi:contracts:v1")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ServiceFault), Action="urn:reversi:services:v1/IPlayerPreferencesService/ChangeBoardBackgroundServiceFau" +
+            "ltFault", Name="ServiceFault", Namespace="urn:reversi:diagnostics:v1")]
+        void ChangeBoardBackground(string sessionToken, ReversiGameSystem.ServerProxy.ImageContent image);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IPlayerPreferencesService/ChangeBoardBackground", ReplyAction="urn:reversi:services:v1/IPlayerPreferencesService/ChangeBoardBackgroundResponse")]
+        System.Threading.Tasks.Task ChangeBoardBackgroundAsync(string sessionToken, ReversiGameSystem.ServerProxy.ImageContent image);
+    }
+    
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    public interface IPlayerPreferencesServiceChannel : ReversiGameSystem.ServerProxy.IPlayerPreferencesService, System.ServiceModel.IClientChannel
+    {
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    public partial class PlayerPreferencesServiceClient : System.ServiceModel.ClientBase<ReversiGameSystem.ServerProxy.IPlayerPreferencesService>, ReversiGameSystem.ServerProxy.IPlayerPreferencesService
+    {
+        
+        public PlayerPreferencesServiceClient()
+        {
+        }
+        
+        public PlayerPreferencesServiceClient(string endpointConfigurationName) : 
+                base(endpointConfigurationName)
+        {
+        }
+        
+        public PlayerPreferencesServiceClient(string endpointConfigurationName, string remoteAddress) : 
+                base(endpointConfigurationName, remoteAddress)
+        {
+        }
+        
+        public PlayerPreferencesServiceClient(string endpointConfigurationName, System.ServiceModel.EndpointAddress remoteAddress) : 
+                base(endpointConfigurationName, remoteAddress)
+        {
+        }
+        
+        public PlayerPreferencesServiceClient(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) : 
+                base(binding, remoteAddress)
+        {
+        }
+        
+        public ReversiGameSystem.ServerProxy.PlayerPreferences GetPlayerPreferences(string sessionToken)
+        {
+            return base.Channel.GetPlayerPreferences(sessionToken);
+        }
+        
+        public System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.PlayerPreferences> GetPlayerPreferencesAsync(string sessionToken)
+        {
+            return base.Channel.GetPlayerPreferencesAsync(sessionToken);
+        }
+        
+        public void UpdatePlayerPreferences(string sessionToken, ReversiGameSystem.ServerProxy.PlayerPreferences preferences)
+        {
+            base.Channel.UpdatePlayerPreferences(sessionToken, preferences);
+        }
+        
+        public System.Threading.Tasks.Task UpdatePlayerPreferencesAsync(string sessionToken, ReversiGameSystem.ServerProxy.PlayerPreferences preferences)
+        {
+            return base.Channel.UpdatePlayerPreferencesAsync(sessionToken, preferences);
+        }
+        
+        public ReversiGameSystem.ServerProxy.ImageContent GetBoardBackground(string sessionToken)
+        {
+            return base.Channel.GetBoardBackground(sessionToken);
+        }
+        
+        public System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.ImageContent> GetBoardBackgroundAsync(string sessionToken)
+        {
+            return base.Channel.GetBoardBackgroundAsync(sessionToken);
+        }
+        
+        public void ChangeBoardBackground(string sessionToken, ReversiGameSystem.ServerProxy.ImageContent image)
+        {
+            base.Channel.ChangeBoardBackground(sessionToken, image);
+        }
+        
+        public System.Threading.Tasks.Task ChangeBoardBackgroundAsync(string sessionToken, ReversiGameSystem.ServerProxy.ImageContent image)
+        {
+            return base.Channel.ChangeBoardBackgroundAsync(sessionToken, image);
+        }
+    }
+    
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    [System.ServiceModel.ServiceContractAttribute(Namespace="urn:reversi:services:v1", ConfigurationName="ReversiGameSystem.ServerProxy.IPlayerProfileService")]
+    public interface IPlayerProfileService
+    {
+        
+        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IPlayerProfileService/GetPlayerProfile", ReplyAction="urn:reversi:services:v1/IPlayerProfileService/GetPlayerProfileResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ProfileFault), Action="urn:reversi:services:v1/IPlayerProfileService/GetPlayerProfileProfileFaultFault", Name="ProfileFault", Namespace="urn:reversi:contracts:v1")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.SessionFault), Action="urn:reversi:services:v1/IPlayerProfileService/GetPlayerProfileSessionFaultFault", Name="SessionFault", Namespace="urn:reversi:contracts:v1")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ServiceFault), Action="urn:reversi:services:v1/IPlayerProfileService/GetPlayerProfileServiceFaultFault", Name="ServiceFault", Namespace="urn:reversi:diagnostics:v1")]
+        ReversiGameSystem.ServerProxy.PlayerProfile GetPlayerProfile(string sessionToken, System.Nullable<long> targetAccountId);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IPlayerProfileService/GetPlayerProfile", ReplyAction="urn:reversi:services:v1/IPlayerProfileService/GetPlayerProfileResponse")]
+        System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.PlayerProfile> GetPlayerProfileAsync(string sessionToken, System.Nullable<long> targetAccountId);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IPlayerProfileService/GetProfileImage", ReplyAction="urn:reversi:services:v1/IPlayerProfileService/GetProfileImageResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ProfileFault), Action="urn:reversi:services:v1/IPlayerProfileService/GetProfileImageProfileFaultFault", Name="ProfileFault", Namespace="urn:reversi:contracts:v1")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.SessionFault), Action="urn:reversi:services:v1/IPlayerProfileService/GetProfileImageSessionFaultFault", Name="SessionFault", Namespace="urn:reversi:contracts:v1")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ServiceFault), Action="urn:reversi:services:v1/IPlayerProfileService/GetProfileImageServiceFaultFault", Name="ServiceFault", Namespace="urn:reversi:diagnostics:v1")]
+        ReversiGameSystem.ServerProxy.ImageContent GetProfileImage(string sessionToken, System.Nullable<long> targetAccountId);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IPlayerProfileService/GetProfileImage", ReplyAction="urn:reversi:services:v1/IPlayerProfileService/GetProfileImageResponse")]
+        System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.ImageContent> GetProfileImageAsync(string sessionToken, System.Nullable<long> targetAccountId);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IPlayerProfileService/ChangeUsername", ReplyAction="urn:reversi:services:v1/IPlayerProfileService/ChangeUsernameResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ProfileFault), Action="urn:reversi:services:v1/IPlayerProfileService/ChangeUsernameProfileFaultFault", Name="ProfileFault", Namespace="urn:reversi:contracts:v1")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.SessionFault), Action="urn:reversi:services:v1/IPlayerProfileService/ChangeUsernameSessionFaultFault", Name="SessionFault", Namespace="urn:reversi:contracts:v1")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ServiceFault), Action="urn:reversi:services:v1/IPlayerProfileService/ChangeUsernameServiceFaultFault", Name="ServiceFault", Namespace="urn:reversi:diagnostics:v1")]
+        void ChangeUsername(string sessionToken, string username);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IPlayerProfileService/ChangeUsername", ReplyAction="urn:reversi:services:v1/IPlayerProfileService/ChangeUsernameResponse")]
+        System.Threading.Tasks.Task ChangeUsernameAsync(string sessionToken, string username);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IPlayerProfileService/UpdateProfileImage", ReplyAction="urn:reversi:services:v1/IPlayerProfileService/UpdateProfileImageResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ProfileFault), Action="urn:reversi:services:v1/IPlayerProfileService/UpdateProfileImageProfileFaultFault" +
+            "", Name="ProfileFault", Namespace="urn:reversi:contracts:v1")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.SessionFault), Action="urn:reversi:services:v1/IPlayerProfileService/UpdateProfileImageSessionFaultFault" +
+            "", Name="SessionFault", Namespace="urn:reversi:contracts:v1")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ServiceFault), Action="urn:reversi:services:v1/IPlayerProfileService/UpdateProfileImageServiceFaultFault" +
+            "", Name="ServiceFault", Namespace="urn:reversi:diagnostics:v1")]
+        void UpdateProfileImage(string sessionToken, ReversiGameSystem.ServerProxy.ImageContent image);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IPlayerProfileService/UpdateProfileImage", ReplyAction="urn:reversi:services:v1/IPlayerProfileService/UpdateProfileImageResponse")]
+        System.Threading.Tasks.Task UpdateProfileImageAsync(string sessionToken, ReversiGameSystem.ServerProxy.ImageContent image);
+    }
+    
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    public interface IPlayerProfileServiceChannel : ReversiGameSystem.ServerProxy.IPlayerProfileService, System.ServiceModel.IClientChannel
+    {
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    public partial class PlayerProfileServiceClient : System.ServiceModel.ClientBase<ReversiGameSystem.ServerProxy.IPlayerProfileService>, ReversiGameSystem.ServerProxy.IPlayerProfileService
+    {
+        
+        public PlayerProfileServiceClient()
+        {
+        }
+        
+        public PlayerProfileServiceClient(string endpointConfigurationName) : 
+                base(endpointConfigurationName)
+        {
+        }
+        
+        public PlayerProfileServiceClient(string endpointConfigurationName, string remoteAddress) : 
+                base(endpointConfigurationName, remoteAddress)
+        {
+        }
+        
+        public PlayerProfileServiceClient(string endpointConfigurationName, System.ServiceModel.EndpointAddress remoteAddress) : 
+                base(endpointConfigurationName, remoteAddress)
+        {
+        }
+        
+        public PlayerProfileServiceClient(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) : 
+                base(binding, remoteAddress)
+        {
+        }
+        
+        public ReversiGameSystem.ServerProxy.PlayerProfile GetPlayerProfile(string sessionToken, System.Nullable<long> targetAccountId)
+        {
+            return base.Channel.GetPlayerProfile(sessionToken, targetAccountId);
+        }
+        
+        public System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.PlayerProfile> GetPlayerProfileAsync(string sessionToken, System.Nullable<long> targetAccountId)
+        {
+            return base.Channel.GetPlayerProfileAsync(sessionToken, targetAccountId);
+        }
+        
+        public ReversiGameSystem.ServerProxy.ImageContent GetProfileImage(string sessionToken, System.Nullable<long> targetAccountId)
+        {
+            return base.Channel.GetProfileImage(sessionToken, targetAccountId);
+        }
+        
+        public System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.ImageContent> GetProfileImageAsync(string sessionToken, System.Nullable<long> targetAccountId)
+        {
+            return base.Channel.GetProfileImageAsync(sessionToken, targetAccountId);
+        }
+        
+        public void ChangeUsername(string sessionToken, string username)
+        {
+            base.Channel.ChangeUsername(sessionToken, username);
+        }
+        
+        public System.Threading.Tasks.Task ChangeUsernameAsync(string sessionToken, string username)
+        {
+            return base.Channel.ChangeUsernameAsync(sessionToken, username);
+        }
+        
+        public void UpdateProfileImage(string sessionToken, ReversiGameSystem.ServerProxy.ImageContent image)
+        {
+            base.Channel.UpdateProfileImage(sessionToken, image);
+        }
+        
+        public System.Threading.Tasks.Task UpdateProfileImageAsync(string sessionToken, ReversiGameSystem.ServerProxy.ImageContent image)
+        {
+            return base.Channel.UpdateProfileImageAsync(sessionToken, image);
+        }
+    }
+    
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    [System.ServiceModel.ServiceContractAttribute(Namespace="urn:reversi:services:v1", ConfigurationName="ReversiGameSystem.ServerProxy.ISessionService")]
+    public interface ISessionService
+    {
+        
+        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/ISessionService/RequestLoginCode", ReplyAction="urn:reversi:services:v1/ISessionService/RequestLoginCodeResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.SessionFault), Action="urn:reversi:services:v1/ISessionService/RequestLoginCodeSessionFaultFault", Name="SessionFault", Namespace="urn:reversi:contracts:v1")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ServiceFault), Action="urn:reversi:services:v1/ISessionService/RequestLoginCodeServiceFaultFault", Name="ServiceFault", Namespace="urn:reversi:diagnostics:v1")]
+        System.DateTime RequestLoginCode(string loginIdentifier, string password);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/ISessionService/RequestLoginCode", ReplyAction="urn:reversi:services:v1/ISessionService/RequestLoginCodeResponse")]
+        System.Threading.Tasks.Task<System.DateTime> RequestLoginCodeAsync(string loginIdentifier, string password);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/ISessionService/CompleteLogin", ReplyAction="urn:reversi:services:v1/ISessionService/CompleteLoginResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.SessionFault), Action="urn:reversi:services:v1/ISessionService/CompleteLoginSessionFaultFault", Name="SessionFault", Namespace="urn:reversi:contracts:v1")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ServiceFault), Action="urn:reversi:services:v1/ISessionService/CompleteLoginServiceFaultFault", Name="ServiceFault", Namespace="urn:reversi:diagnostics:v1")]
+        ReversiGameSystem.ServerProxy.AuthenticatedSession CompleteLogin(string loginIdentifier, string verificationCode);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/ISessionService/CompleteLogin", ReplyAction="urn:reversi:services:v1/ISessionService/CompleteLoginResponse")]
+        System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.AuthenticatedSession> CompleteLoginAsync(string loginIdentifier, string verificationCode);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/ISessionService/OpenGuestSession", ReplyAction="urn:reversi:services:v1/ISessionService/OpenGuestSessionResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.SessionFault), Action="urn:reversi:services:v1/ISessionService/OpenGuestSessionSessionFaultFault", Name="SessionFault", Namespace="urn:reversi:contracts:v1")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ServiceFault), Action="urn:reversi:services:v1/ISessionService/OpenGuestSessionServiceFaultFault", Name="ServiceFault", Namespace="urn:reversi:diagnostics:v1")]
+        ReversiGameSystem.ServerProxy.GuestSession OpenGuestSession(string displayName);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/ISessionService/OpenGuestSession", ReplyAction="urn:reversi:services:v1/ISessionService/OpenGuestSessionResponse")]
+        System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.GuestSession> OpenGuestSessionAsync(string displayName);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/ISessionService/CloseSession", ReplyAction="urn:reversi:services:v1/ISessionService/CloseSessionResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.SessionFault), Action="urn:reversi:services:v1/ISessionService/CloseSessionSessionFaultFault", Name="SessionFault", Namespace="urn:reversi:contracts:v1")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ServiceFault), Action="urn:reversi:services:v1/ISessionService/CloseSessionServiceFaultFault", Name="ServiceFault", Namespace="urn:reversi:diagnostics:v1")]
+        void CloseSession(string sessionToken);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/ISessionService/CloseSession", ReplyAction="urn:reversi:services:v1/ISessionService/CloseSessionResponse")]
+        System.Threading.Tasks.Task CloseSessionAsync(string sessionToken);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/ISessionService/ReportSessionHeartbeat", ReplyAction="urn:reversi:services:v1/ISessionService/ReportSessionHeartbeatResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.SessionFault), Action="urn:reversi:services:v1/ISessionService/ReportSessionHeartbeatSessionFaultFault", Name="SessionFault", Namespace="urn:reversi:contracts:v1")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ServiceFault), Action="urn:reversi:services:v1/ISessionService/ReportSessionHeartbeatServiceFaultFault", Name="ServiceFault", Namespace="urn:reversi:diagnostics:v1")]
+        void ReportSessionHeartbeat(string sessionToken);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/ISessionService/ReportSessionHeartbeat", ReplyAction="urn:reversi:services:v1/ISessionService/ReportSessionHeartbeatResponse")]
+        System.Threading.Tasks.Task ReportSessionHeartbeatAsync(string sessionToken);
+    }
+    
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    public interface ISessionServiceChannel : ReversiGameSystem.ServerProxy.ISessionService, System.ServiceModel.IClientChannel
+    {
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    public partial class SessionServiceClient : System.ServiceModel.ClientBase<ReversiGameSystem.ServerProxy.ISessionService>, ReversiGameSystem.ServerProxy.ISessionService
+    {
+        
+        public SessionServiceClient()
+        {
+        }
+        
+        public SessionServiceClient(string endpointConfigurationName) : 
+                base(endpointConfigurationName)
+        {
+        }
+        
+        public SessionServiceClient(string endpointConfigurationName, string remoteAddress) : 
+                base(endpointConfigurationName, remoteAddress)
+        {
+        }
+        
+        public SessionServiceClient(string endpointConfigurationName, System.ServiceModel.EndpointAddress remoteAddress) : 
+                base(endpointConfigurationName, remoteAddress)
+        {
+        }
+        
+        public SessionServiceClient(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) : 
+                base(binding, remoteAddress)
+        {
+        }
+        
+        public System.DateTime RequestLoginCode(string loginIdentifier, string password)
+        {
+            return base.Channel.RequestLoginCode(loginIdentifier, password);
+        }
+        
+        public System.Threading.Tasks.Task<System.DateTime> RequestLoginCodeAsync(string loginIdentifier, string password)
+        {
+            return base.Channel.RequestLoginCodeAsync(loginIdentifier, password);
+        }
+        
+        public ReversiGameSystem.ServerProxy.AuthenticatedSession CompleteLogin(string loginIdentifier, string verificationCode)
+        {
+            return base.Channel.CompleteLogin(loginIdentifier, verificationCode);
+        }
+        
+        public System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.AuthenticatedSession> CompleteLoginAsync(string loginIdentifier, string verificationCode)
+        {
+            return base.Channel.CompleteLoginAsync(loginIdentifier, verificationCode);
+        }
+        
+        public ReversiGameSystem.ServerProxy.GuestSession OpenGuestSession(string displayName)
+        {
+            return base.Channel.OpenGuestSession(displayName);
+        }
+        
+        public System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.GuestSession> OpenGuestSessionAsync(string displayName)
+        {
+            return base.Channel.OpenGuestSessionAsync(displayName);
+        }
+        
+        public void CloseSession(string sessionToken)
+        {
+            base.Channel.CloseSession(sessionToken);
+        }
+        
+        public System.Threading.Tasks.Task CloseSessionAsync(string sessionToken)
+        {
+            return base.Channel.CloseSessionAsync(sessionToken);
+        }
+        
+        public void ReportSessionHeartbeat(string sessionToken)
+        {
+            base.Channel.ReportSessionHeartbeat(sessionToken);
+        }
+        
+        public System.Threading.Tasks.Task ReportSessionHeartbeatAsync(string sessionToken)
+        {
+            return base.Channel.ReportSessionHeartbeatAsync(sessionToken);
+        }
+    }
+    
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    [System.ServiceModel.ServiceContractAttribute(Name="IFriendshipServiceCallback", Namespace="urn:reversi:services:v1", ConfigurationName="ReversiGameSystem.ServerProxy.IFriendshipServiceCallback1")]
+    public interface IFriendshipServiceCallback1
+    {
+        
+        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="urn:reversi:services:v1/IFriendshipServiceCallback/OnFriendRequestReceived")]
+        void OnFriendRequestReceived(ReversiGameSystem.ServerProxy.FriendRequest request);
+        
+        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="urn:reversi:services:v1/IFriendshipServiceCallback/OnFriendRequestReceived")]
+        System.Threading.Tasks.Task OnFriendRequestReceivedAsync(ReversiGameSystem.ServerProxy.FriendRequest request);
+        
+        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="urn:reversi:services:v1/IFriendshipServiceCallback/OnFriendRequestResponded")]
+        void OnFriendRequestResponded(string requestId, bool accepted);
+        
+        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="urn:reversi:services:v1/IFriendshipServiceCallback/OnFriendRequestResponded")]
+        System.Threading.Tasks.Task OnFriendRequestRespondedAsync(string requestId, bool accepted);
+        
+        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="urn:reversi:services:v1/IFriendshipServiceCallback/OnFriendChanged")]
+        void OnFriendChanged(long accountId, ReversiGameSystem.ServerProxy.FriendChange change);
+        
+        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="urn:reversi:services:v1/IFriendshipServiceCallback/OnFriendChanged")]
+        System.Threading.Tasks.Task OnFriendChangedAsync(long accountId, ReversiGameSystem.ServerProxy.FriendChange change);
+    }
+    
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    public interface IFriendshipServiceCallback1Channel : ReversiGameSystem.ServerProxy.IFriendshipServiceCallback1, System.ServiceModel.IClientChannel
+    {
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    public partial class FriendshipServiceCallback1Client : System.ServiceModel.ClientBase<ReversiGameSystem.ServerProxy.IFriendshipServiceCallback1>, ReversiGameSystem.ServerProxy.IFriendshipServiceCallback1
+    {
+        
+        public FriendshipServiceCallback1Client()
+        {
+        }
+        
+        public FriendshipServiceCallback1Client(string endpointConfigurationName) : 
+                base(endpointConfigurationName)
+        {
+        }
+        
+        public FriendshipServiceCallback1Client(string endpointConfigurationName, string remoteAddress) : 
+                base(endpointConfigurationName, remoteAddress)
+        {
+        }
+        
+        public FriendshipServiceCallback1Client(string endpointConfigurationName, System.ServiceModel.EndpointAddress remoteAddress) : 
+                base(endpointConfigurationName, remoteAddress)
+        {
+        }
+        
+        public FriendshipServiceCallback1Client(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) : 
+                base(binding, remoteAddress)
+        {
+        }
+        
+        public void OnFriendRequestReceived(ReversiGameSystem.ServerProxy.FriendRequest request)
+        {
+            base.Channel.OnFriendRequestReceived(request);
+        }
+        
+        public System.Threading.Tasks.Task OnFriendRequestReceivedAsync(ReversiGameSystem.ServerProxy.FriendRequest request)
+        {
+            return base.Channel.OnFriendRequestReceivedAsync(request);
+        }
+        
+        public void OnFriendRequestResponded(string requestId, bool accepted)
+        {
+            base.Channel.OnFriendRequestResponded(requestId, accepted);
+        }
+        
+        public System.Threading.Tasks.Task OnFriendRequestRespondedAsync(string requestId, bool accepted)
+        {
+            return base.Channel.OnFriendRequestRespondedAsync(requestId, accepted);
+        }
+        
+        public void OnFriendChanged(long accountId, ReversiGameSystem.ServerProxy.FriendChange change)
+        {
+            base.Channel.OnFriendChanged(accountId, change);
+        }
+        
+        public System.Threading.Tasks.Task OnFriendChangedAsync(long accountId, ReversiGameSystem.ServerProxy.FriendChange change)
+        {
+            return base.Channel.OnFriendChangedAsync(accountId, change);
+        }
+    }
+    
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    [System.ServiceModel.ServiceContractAttribute(Name="IGameplayMatchServiceCallback", Namespace="urn:reversi:services:v1", ConfigurationName="ReversiGameSystem.ServerProxy.IGameplayMatchServiceCallback1")]
+    public interface IGameplayMatchServiceCallback1
+    {
+        
+        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="urn:reversi:services:v1/IGameplayMatchServiceCallback/OnMatchStateChanged")]
+        void OnMatchStateChanged(ReversiGameSystem.ServerProxy.MatchStateSnapshot state);
+        
+        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="urn:reversi:services:v1/IGameplayMatchServiceCallback/OnMatchStateChanged")]
+        System.Threading.Tasks.Task OnMatchStateChangedAsync(ReversiGameSystem.ServerProxy.MatchStateSnapshot state);
+        
+        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="urn:reversi:services:v1/IGameplayMatchServiceCallback/OnParticipantConnectionChan" +
+            "ged")]
+        void OnParticipantConnectionChanged(long matchId, int seatNumber, bool isConnected);
+        
+        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="urn:reversi:services:v1/IGameplayMatchServiceCallback/OnParticipantConnectionChan" +
+            "ged")]
+        System.Threading.Tasks.Task OnParticipantConnectionChangedAsync(long matchId, int seatNumber, bool isConnected);
+    }
+    
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    public interface IGameplayMatchServiceCallback1Channel : ReversiGameSystem.ServerProxy.IGameplayMatchServiceCallback1, System.ServiceModel.IClientChannel
+    {
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    public partial class GameplayMatchServiceCallback1Client : System.ServiceModel.ClientBase<ReversiGameSystem.ServerProxy.IGameplayMatchServiceCallback1>, ReversiGameSystem.ServerProxy.IGameplayMatchServiceCallback1
+    {
+        
+        public GameplayMatchServiceCallback1Client()
+        {
+        }
+        
+        public GameplayMatchServiceCallback1Client(string endpointConfigurationName) : 
+                base(endpointConfigurationName)
+        {
+        }
+        
+        public GameplayMatchServiceCallback1Client(string endpointConfigurationName, string remoteAddress) : 
+                base(endpointConfigurationName, remoteAddress)
+        {
+        }
+        
+        public GameplayMatchServiceCallback1Client(string endpointConfigurationName, System.ServiceModel.EndpointAddress remoteAddress) : 
+                base(endpointConfigurationName, remoteAddress)
+        {
+        }
+        
+        public GameplayMatchServiceCallback1Client(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) : 
+                base(binding, remoteAddress)
+        {
+        }
+        
+        public void OnMatchStateChanged(ReversiGameSystem.ServerProxy.MatchStateSnapshot state)
+        {
+            base.Channel.OnMatchStateChanged(state);
+        }
+        
+        public System.Threading.Tasks.Task OnMatchStateChangedAsync(ReversiGameSystem.ServerProxy.MatchStateSnapshot state)
+        {
+            return base.Channel.OnMatchStateChangedAsync(state);
+        }
+        
+        public void OnParticipantConnectionChanged(long matchId, int seatNumber, bool isConnected)
+        {
+            base.Channel.OnParticipantConnectionChanged(matchId, seatNumber, isConnected);
+        }
+        
+        public System.Threading.Tasks.Task OnParticipantConnectionChangedAsync(long matchId, int seatNumber, bool isConnected)
+        {
+            return base.Channel.OnParticipantConnectionChangedAsync(matchId, seatNumber, isConnected);
+        }
+    }
+    
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    [System.ServiceModel.ServiceContractAttribute(Name="IMatchCatalogServiceCallback", Namespace="urn:reversi:services:v1", ConfigurationName="ReversiGameSystem.ServerProxy.IMatchCatalogServiceCallback1")]
+    public interface IMatchCatalogServiceCallback1
+    {
+        
+        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="urn:reversi:services:v1/IMatchCatalogServiceCallback/OnAvailableMatchesChanged")]
+        void OnAvailableMatchesChanged();
+        
+        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="urn:reversi:services:v1/IMatchCatalogServiceCallback/OnAvailableMatchesChanged")]
+        System.Threading.Tasks.Task OnAvailableMatchesChangedAsync();
+        
+        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="urn:reversi:services:v1/IMatchCatalogServiceCallback/OnObservableMatchesChanged")]
+        void OnObservableMatchesChanged();
+        
+        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="urn:reversi:services:v1/IMatchCatalogServiceCallback/OnObservableMatchesChanged")]
+        System.Threading.Tasks.Task OnObservableMatchesChangedAsync();
+    }
+    
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    public interface IMatchCatalogServiceCallback1Channel : ReversiGameSystem.ServerProxy.IMatchCatalogServiceCallback1, System.ServiceModel.IClientChannel
+    {
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    public partial class MatchCatalogServiceCallback1Client : System.ServiceModel.ClientBase<ReversiGameSystem.ServerProxy.IMatchCatalogServiceCallback1>, ReversiGameSystem.ServerProxy.IMatchCatalogServiceCallback1
+    {
+        
+        public MatchCatalogServiceCallback1Client()
+        {
+        }
+        
+        public MatchCatalogServiceCallback1Client(string endpointConfigurationName) : 
+                base(endpointConfigurationName)
+        {
+        }
+        
+        public MatchCatalogServiceCallback1Client(string endpointConfigurationName, string remoteAddress) : 
+                base(endpointConfigurationName, remoteAddress)
+        {
+        }
+        
+        public MatchCatalogServiceCallback1Client(string endpointConfigurationName, System.ServiceModel.EndpointAddress remoteAddress) : 
+                base(endpointConfigurationName, remoteAddress)
+        {
+        }
+        
+        public MatchCatalogServiceCallback1Client(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) : 
+                base(binding, remoteAddress)
+        {
+        }
+        
+        public void OnAvailableMatchesChanged()
+        {
+            base.Channel.OnAvailableMatchesChanged();
+        }
+        
+        public System.Threading.Tasks.Task OnAvailableMatchesChangedAsync()
+        {
+            return base.Channel.OnAvailableMatchesChangedAsync();
+        }
+        
+        public void OnObservableMatchesChanged()
+        {
+            base.Channel.OnObservableMatchesChanged();
+        }
+        
+        public System.Threading.Tasks.Task OnObservableMatchesChangedAsync()
+        {
+            return base.Channel.OnObservableMatchesChangedAsync();
+        }
+    }
+    
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    [System.ServiceModel.ServiceContractAttribute(Name="IMatchChatServiceCallback", Namespace="urn:reversi:services:v1", ConfigurationName="ReversiGameSystem.ServerProxy.IMatchChatServiceCallback1")]
+    public interface IMatchChatServiceCallback1
+    {
+        
+        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="urn:reversi:services:v1/IMatchChatServiceCallback/OnChatMessageReceived")]
+        void OnChatMessageReceived(ReversiGameSystem.ServerProxy.MatchChatEntry message);
+        
+        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="urn:reversi:services:v1/IMatchChatServiceCallback/OnChatMessageReceived")]
+        System.Threading.Tasks.Task OnChatMessageReceivedAsync(ReversiGameSystem.ServerProxy.MatchChatEntry message);
+        
+        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="urn:reversi:services:v1/IMatchChatServiceCallback/OnPlayerMuted")]
+        void OnPlayerMuted(ReversiGameSystem.ServerProxy.ChatMuteNotification mute);
+        
+        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="urn:reversi:services:v1/IMatchChatServiceCallback/OnPlayerMuted")]
+        System.Threading.Tasks.Task OnPlayerMutedAsync(ReversiGameSystem.ServerProxy.ChatMuteNotification mute);
+    }
+    
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    public interface IMatchChatServiceCallback1Channel : ReversiGameSystem.ServerProxy.IMatchChatServiceCallback1, System.ServiceModel.IClientChannel
+    {
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    public partial class MatchChatServiceCallback1Client : System.ServiceModel.ClientBase<ReversiGameSystem.ServerProxy.IMatchChatServiceCallback1>, ReversiGameSystem.ServerProxy.IMatchChatServiceCallback1
+    {
+        
+        public MatchChatServiceCallback1Client()
+        {
+        }
+        
+        public MatchChatServiceCallback1Client(string endpointConfigurationName) : 
+                base(endpointConfigurationName)
+        {
+        }
+        
+        public MatchChatServiceCallback1Client(string endpointConfigurationName, string remoteAddress) : 
+                base(endpointConfigurationName, remoteAddress)
+        {
+        }
+        
+        public MatchChatServiceCallback1Client(string endpointConfigurationName, System.ServiceModel.EndpointAddress remoteAddress) : 
+                base(endpointConfigurationName, remoteAddress)
+        {
+        }
+        
+        public MatchChatServiceCallback1Client(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) : 
+                base(binding, remoteAddress)
+        {
+        }
+        
+        public void OnChatMessageReceived(ReversiGameSystem.ServerProxy.MatchChatEntry message)
+        {
+            base.Channel.OnChatMessageReceived(message);
+        }
+        
+        public System.Threading.Tasks.Task OnChatMessageReceivedAsync(ReversiGameSystem.ServerProxy.MatchChatEntry message)
+        {
+            return base.Channel.OnChatMessageReceivedAsync(message);
+        }
+        
+        public void OnPlayerMuted(ReversiGameSystem.ServerProxy.ChatMuteNotification mute)
+        {
+            base.Channel.OnPlayerMuted(mute);
+        }
+        
+        public System.Threading.Tasks.Task OnPlayerMutedAsync(ReversiGameSystem.ServerProxy.ChatMuteNotification mute)
+        {
+            return base.Channel.OnPlayerMutedAsync(mute);
+        }
+    }
+    
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    [System.ServiceModel.ServiceContractAttribute(Name="IMatchLobbyServiceCallback", Namespace="urn:reversi:services:v1", ConfigurationName="ReversiGameSystem.ServerProxy.IMatchLobbyServiceCallback1")]
+    public interface IMatchLobbyServiceCallback1
+    {
+        
+        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="urn:reversi:services:v1/IMatchLobbyServiceCallback/OnMatchStarted")]
+        void OnMatchStarted(ReversiGameSystem.ServerProxy.MatchStateSnapshot state);
+        
+        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="urn:reversi:services:v1/IMatchLobbyServiceCallback/OnMatchStarted")]
+        System.Threading.Tasks.Task OnMatchStartedAsync(ReversiGameSystem.ServerProxy.MatchStateSnapshot state);
+        
+        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="urn:reversi:services:v1/IMatchLobbyServiceCallback/OnLobbyClosed")]
+        void OnLobbyClosed(long matchId);
+        
+        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="urn:reversi:services:v1/IMatchLobbyServiceCallback/OnLobbyClosed")]
+        System.Threading.Tasks.Task OnLobbyClosedAsync(long matchId);
+    }
+    
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    public interface IMatchLobbyServiceCallback1Channel : ReversiGameSystem.ServerProxy.IMatchLobbyServiceCallback1, System.ServiceModel.IClientChannel
+    {
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    public partial class MatchLobbyServiceCallback1Client : System.ServiceModel.ClientBase<ReversiGameSystem.ServerProxy.IMatchLobbyServiceCallback1>, ReversiGameSystem.ServerProxy.IMatchLobbyServiceCallback1
+    {
+        
+        public MatchLobbyServiceCallback1Client()
+        {
+        }
+        
+        public MatchLobbyServiceCallback1Client(string endpointConfigurationName) : 
+                base(endpointConfigurationName)
+        {
+        }
+        
+        public MatchLobbyServiceCallback1Client(string endpointConfigurationName, string remoteAddress) : 
+                base(endpointConfigurationName, remoteAddress)
+        {
+        }
+        
+        public MatchLobbyServiceCallback1Client(string endpointConfigurationName, System.ServiceModel.EndpointAddress remoteAddress) : 
+                base(endpointConfigurationName, remoteAddress)
+        {
+        }
+        
+        public MatchLobbyServiceCallback1Client(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) : 
+                base(binding, remoteAddress)
+        {
+        }
+        
+        public void OnMatchStarted(ReversiGameSystem.ServerProxy.MatchStateSnapshot state)
+        {
+            base.Channel.OnMatchStarted(state);
+        }
+        
+        public System.Threading.Tasks.Task OnMatchStartedAsync(ReversiGameSystem.ServerProxy.MatchStateSnapshot state)
+        {
+            return base.Channel.OnMatchStartedAsync(state);
+        }
+        
+        public void OnLobbyClosed(long matchId)
+        {
+            base.Channel.OnLobbyClosed(matchId);
+        }
+        
+        public System.Threading.Tasks.Task OnLobbyClosedAsync(long matchId)
+        {
+            return base.Channel.OnLobbyClosedAsync(matchId);
         }
     }
 }

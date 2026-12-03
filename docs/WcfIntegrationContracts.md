@@ -17,6 +17,7 @@ DateTime RequestLoginCode(string loginIdentifier, string password);
 AuthenticatedSession CompleteLogin(string loginIdentifier, string verificationCode);
 GuestSession OpenGuestSession(string displayName);
 void CloseSession(string sessionToken);
+void ReportSessionHeartbeat(string sessionToken);
 ```
 
 Todas las operaciones declaran `SessionFault` y `ServiceFault`.

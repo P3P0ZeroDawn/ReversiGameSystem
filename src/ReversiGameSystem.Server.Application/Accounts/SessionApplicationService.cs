@@ -142,6 +142,11 @@ public sealed class SessionApplicationService
         return SessionStatus.Success;
     }
 
+    public SessionStatus ReportSessionHeartbeat(string sessionToken)
+    {
+        return _sessions.RecordSessionHeartbeat(sessionToken);
+    }
+
     private SessionResult<LoginAccount> ValidateCredentials(
         string loginIdentifier,
         string password)

@@ -16,6 +16,7 @@ internal static class ContractCatalogExpectations
                 + "string verificationCode)",
             "GuestSession OpenGuestSession(string displayName)",
             "void CloseSession(string sessionToken)",
+            "void ReportSessionHeartbeat(string sessionToken)",
         },
         ["IAccountService"] = new[]
         {

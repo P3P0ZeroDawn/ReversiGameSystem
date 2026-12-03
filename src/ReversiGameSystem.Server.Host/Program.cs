@@ -48,7 +48,7 @@ internal static class Program
     private const int TurnTimeoutCheckIntervalSeconds = 1;
     private const int FriendshipSweepIntervalSeconds = 5;
     private const int LobbyExpiryCheckIntervalSeconds = 5;
-    private const int SessionExpiryCheckIntervalSeconds = 30;
+    private const int SessionExpiryCheckIntervalSeconds = 5;
     private const string UtcTimestampFormat = "yyyy-MM-dd HH:mm:ss.fff 'Z'";
     private const string UtcTimestampPropertyName = "UtcTimestamp";
     private const string BoardBackgroundDirectoryName = "board-backgrounds";
@@ -316,9 +316,9 @@ internal static class Program
                                             lobbySubscriptions),
                                         loggerFactory.CreateLogger<PeriodicTaskRunner>()),
                                     new PeriodicTaskRunner(
-                                        nameof(SessionStore.RemoveExpiredSessions),
+                                        nameof(SessionStore.ProcessConnectivityAndExpirations),
                                         TimeSpan.FromSeconds(SessionExpiryCheckIntervalSeconds),
-                                        sessions.RemoveExpiredSessions,
+                                        sessions.ProcessConnectivityAndExpirations,
                                         loggerFactory.CreateLogger<PeriodicTaskRunner>())
                                 };
                                 return Run(hosts, runners, hostLogger);

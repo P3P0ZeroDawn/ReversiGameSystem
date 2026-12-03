@@ -94,4 +94,21 @@ public interface ISessionService
     [FaultContract(typeof(SessionFault), Namespace = ContractNamespaces.Data)]
     [FaultContract(typeof(ServiceFault), Namespace = ContractNamespaces.Diagnostics)]
     public void CloseSession(string sessionToken);
+
+    /// <summary>
+    /// Records an active client liveness pulse to keep session connectivity alive.
+    /// </summary>
+    /// <param name="sessionToken">
+    /// The opaque session token identifying the caller.
+    /// </param>
+    /// <exception cref="FaultException{SessionFault}">
+    /// A declared session rejection occurred.
+    /// </exception>
+    /// <exception cref="FaultException{ServiceFault}">
+    /// A controlled technical failure prevented the server from completing the operation.
+    /// </exception>
+    [OperationContract]
+    [FaultContract(typeof(SessionFault), Namespace = ContractNamespaces.Data)]
+    [FaultContract(typeof(ServiceFault), Namespace = ContractNamespaces.Diagnostics)]
+    public void ReportSessionHeartbeat(string sessionToken);
 }
