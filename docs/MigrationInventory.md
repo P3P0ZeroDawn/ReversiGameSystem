@@ -18,6 +18,8 @@ El guardado del idioma y su recuperación al iniciar sesión están comprobados 
    identificar y cubrir los flujos importantes, incluidos fallos y recuperación, y comprobar
    su ejecución individual en Visual Studio. Las pruebas actuales siguen pendientes de esta
    revisión aunque estén pasando; evitar reorganizarlas parcialmente durante cada migración.
+   En un paso posterior, documentar todas las pruebas existentes, qué comportamiento verifica
+   cada una y su nivel; validar la cobertura real por flujo e identificar los escenarios ausentes.
 
 4. Revisar qué se registra en los logs, por qué y con qué nivel. Durante una partida,
    registrar la pérdida de conexión, los intentos de recuperación, la reconexión lograda
@@ -53,6 +55,13 @@ y registros sin datos sensibles. Incluir fallos durante la reconexión y al escr
    adoptadas. Revisar los métodos pendientes con complejidad mayor que 10 por responsabilidad,
    sin crear intermediarios para reducir la métrica, y alinear el umbral de los analizadores
    locales con Sonar. Validar cualquier propuesta de cambio antes de modificar el estándar.
+
+Tras cerrar la revisión de pruebas, continuar en este orden:
+
+1. Recorrer todos los flujos del cliente y revisar el manejo de excepciones: propagación,
+   recuperación, mensajes al usuario y registros; comprobar que no se oculten fallos.
+2. Revisar la consistencia de todo el código del cliente frente al estándar y al diseño
+   acordado, incluyendo responsabilidades de Page, ViewModel y Client, nombrado y duplicación.
 
 La ampliación a todas las preferencias queda pendiente de validar el diseño antes de implementar.
 Los recorridos manuales pendientes de los alcances recientes fueron confirmados por Pedro.

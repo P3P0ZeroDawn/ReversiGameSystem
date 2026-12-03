@@ -15,13 +15,18 @@ internal static class Program
         }
         if (args.Length == 1 && args[0] == "--match-end-to-end")
         {
-            return Run(new Action[] { new MatchEndToEndTests().TwoPlayers_RealServer_StartsConfirmedBoardAndExchangesChat });
+            return Run(new Action[]
+            {
+                new MatchEndToEndTests()
+                    .TwoPlayers_RealServer_StartsConfirmedBoardAndExchangesChat
+            });
         }
         if (args.Length == 1 && args[0] == "--friendship-end-to-end")
         {
             return Run(new Action[]
             {
-                new FriendshipEndToEndTests().Presence_RealAccounts_ReceivesLoginAndSessionClosureCallbacks
+                new FriendshipEndToEndTests()
+                    .Presence_RealAccounts_ReceivesLoginAndSessionClosureCallbacks
             });
         }
         if (args.Length == 1 && args[0] == "--session-integration")
@@ -34,7 +39,8 @@ internal static class Program
         if (args.Length != 0)
         {
             Console.Error.WriteLine("Usage: Client.Tests.exe "
-                + "[--session-integration|--friendship-end-to-end|--match-end-to-end|--match-screen]");
+                + "[--session-integration|--friendship-end-to-end"
+            + "|--match-end-to-end|--match-screen]");
             return 2;
         }
         SessionModelsTests sessionModelsTests = new SessionModelsTests();
@@ -46,10 +52,13 @@ internal static class Program
         RemoteMatchMessagesTests remoteMatchMessagesTests = new RemoteMatchMessagesTests();
         LobbySettingsTests lobbySettingsTests = new LobbySettingsTests();
         ClientErrorHandlerTests clientErrorHandlerTests = new ClientErrorHandlerTests();
-        PlayerPreferencesClientTests playerPreferencesClientTests = new PlayerPreferencesClientTests();
-        GameViewModelRecoveryTests gameViewModelRecoveryTests = new GameViewModelRecoveryTests();
+        PlayerPreferencesClientTests playerPreferencesClientTests =
+            new PlayerPreferencesClientTests();
+        GameViewModelRecoveryIntegrationTests gameplayRecoveryTests =
+            new GameViewModelRecoveryIntegrationTests();
         GameViewModelTests gameViewModelTests = new GameViewModelTests();
-        GameplayClientTransportTests gameplayClientTransportTests = new GameplayClientTransportTests();
+        GameplayClientTransportTests gameplayClientTransportTests =
+            new GameplayClientTransportTests();
         MatchClientsTests matchClientsTests = new MatchClientsTests();
         ClientArchitectureTests clientArchitectureTests = new ClientArchitectureTests();
         FailureDiagnosticsTests failureDiagnosticsTests = new FailureDiagnosticsTests();
@@ -79,10 +88,12 @@ internal static class Program
             clientErrorHandlerTests.ReportFatalFailure_ProgrammingError_DisplaysFatalMessage,
             clientErrorHandlerTests.ReportFatalFailure_UnhandledDeclaredFault_DisplaysFatalMessage,
             clientErrorHandlerTests.IsConnectionFailure_UnknownFault_DoesNotTreatAsDisconnection,
-            clientErrorHandlerTests.IsConnectionFailure_ProgrammingError_DoesNotTreatAsDisconnection,
+            clientErrorHandlerTests
+                .IsConnectionFailure_ProgrammingError_DoesNotTreatAsDisconnection,
             clientErrorHandlerTests.CanMapFailure_UnknownMatchCode_DoesNotInventStatus,
             clientErrorHandlerTests.FileLogger_AggregateFailure_PreservesCausesWithoutSecrets,
-            clientErrorHandlerTests.RecordFailure_PrimaryLoggerFails_PersistsBothCausesAndCorrelation,
+            clientErrorHandlerTests
+                .RecordFailure_PrimaryLoggerFails_PersistsBothCausesAndCorrelation,
             clientErrorHandlerTests.FileLogger_PrimaryFileUnavailable_PersistsOriginalEventInBackup,
             clientErrorHandlerTests.RecordFailure_AllMediaUnavailable_ReportsUnavailableDiagnostics,
             playerPreferencesClientTests.ChangeLanguage_ExistingPreferences_PreservesOtherSettings,
@@ -90,16 +101,25 @@ internal static class Program
             playerPreferencesClientTests.ChangeLanguage_RejectedWrite_DoesNotRetry,
             playerPreferencesClientTests.ChangeLanguage_UnknownFault_PropagatesFailure,
             playerPreferencesClientTests.ChangeLanguage_ServiceFault_PreservesServerCorrelation,
-            playerPreferencesClientTests.ChangeLanguage_InvalidClientConfiguration_PropagatesFailure,
+            playerPreferencesClientTests
+                .ChangeLanguage_InvalidClientConfiguration_PropagatesFailure,
             playerPreferencesClientTests.CreatePreferencesClient_CustomHost_UsesPreferencesEndpoint,
-            gameViewModelRecoveryTests.ConnectionLost_UnexpectedRecoveryFault_ReportsBeforeViewDeactivation,
+            gameplayRecoveryTests
+                .RecoverMatchConnection_UnexpectedServiceFault_ReportsOriginalFaultType,
+            gameplayRecoveryTests
+                .RecoverMatchConnection_UnexpectedServiceFault_PreservesServerCorrelation,
+            gameplayRecoveryTests
+                .RecoverMatchConnection_UnexpectedServiceFault_DoesNotReportConnectionTimeout,
+            gameplayRecoveryTests
+                .RecoverMatchConnection_UnexpectedServiceFault_ClearsReconnectionIndicator,
             gameViewModelTests.UpdateClock_ActiveMute_MarksPlayerMuted,
             gameViewModelTests.UpdateClock_ExpiredMute_ClearsMute,
             gameViewModelTests.SendChatMessage_MutedPlayer_ReturnsPlayerMuted,
             gameplayClientTransportTests.Callback_ProcessingFailure_ReachesErrorBoundary,
             gameplayClientTransportTests.RestoreMatchConnection_FinishedMatch_LoadsFinalState,
             gameplayClientTransportTests.LoadMatchState_CancelledRequest_CanRestoreChannel,
-            gameplayClientTransportTests.PlacePiece_ConfirmedVersion_PreservesPlacementAtRemoteBoundary,
+            gameplayClientTransportTests
+                .PlacePiece_ConfirmedVersion_PreservesPlacementAtRemoteBoundary,
             matchClientsTests.Callbacks_StaleVersionsAndDuplicateMessages_PreserveConfirmedState,
             matchClientsTests.Callbacks_ConclusionSnapshot_PreservesWinnerAndAbandonmentReason,
             matchClientsTests.Faults_SupportedCultures_ResolveLocalizedRecoveryAndRejectionMessages,
@@ -115,23 +135,35 @@ internal static class Program
             sessionModelsTests.Clear_AuthenticatedSession_DiscardsIdentity,
             sessionModelsTests.StartGuest_PreviousAccount_DoesNotRetainAccountIdentity,
             sessionModelsTests.SessionMessages_SupportedCultures_AreAvailable,
-            matchInvitationClientTests.RemoteMatchMessages_FriendshipFaultAccountUnavailable_ResolvesExpectedResourceKey,
-            matchInvitationClientTests.RemoteMatchMessages_FriendshipFaultFriendshipNotFound_ResolvesExpectedResourceKey,
-            matchInvitationClientTests.RemoteMatchMessages_FriendshipFaultInvalidAccountId_ResolvesExpectedResourceKey,
-            matchInvitationClientTests.RemoteMatchMessages_FriendshipFaultInactiveAccount_ResolvesExpectedResourceKey,
-            matchInvitationClientTests.RemoteMatchMessages_MatchFaultUnauthorized_ResolvesExpectedResourceKey,
-            matchInvitationClientTests.RemoteMatchMessages_MatchFaultInactiveAccount_ResolvesExpectedResourceKey,
-            matchInvitationClientTests.RemoteMatchMessages_MatchFaultMatchNotWaiting_ResolvesExpectedResourceKey,
-            matchInvitationClientTests.RemoteMatchMessages_ServiceUnavailable_ResolvesConnectionFailedKey,
-            matchInvitationClientTests.LocalizationResources_InvitationKeys_ArePresentInAllSupportedCultures,
+            matchInvitationClientTests
+                .RemoteMatchMessages_FriendshipFaultAccountUnavailable_ResolvesExpectedResourceKey,
+            matchInvitationClientTests
+                .RemoteMatchMessages_FriendshipFaultFriendshipNotFound_ResolvesExpectedResourceKey,
+            matchInvitationClientTests
+                .RemoteMatchMessages_FriendshipFaultInvalidAccountId_ResolvesExpectedResourceKey,
+            matchInvitationClientTests
+                .RemoteMatchMessages_FriendshipFaultInactiveAccount_ResolvesExpectedResourceKey,
+            matchInvitationClientTests
+                .RemoteMatchMessages_MatchFaultUnauthorized_ResolvesExpectedResourceKey,
+            matchInvitationClientTests
+                .RemoteMatchMessages_MatchFaultInactiveAccount_ResolvesExpectedResourceKey,
+            matchInvitationClientTests
+                .RemoteMatchMessages_MatchFaultMatchNotWaiting_ResolvesExpectedResourceKey,
+            matchInvitationClientTests
+                .RemoteMatchMessages_ServiceUnavailable_ResolvesConnectionFailedKey,
+            matchInvitationClientTests
+                .LocalizationResources_InvitationKeys_ArePresentInAllSupportedCultures,
             matchInvitationClientTests.TurnTimePolicy_ValidRange_AcceptsConfiguredSeconds,
             matchInvitationClientTests.TurnTimePolicy_OutOfRange_RejectsDuration,
-            matchInvitationClientTests.MatchLobbyClient_InviteToMatch_CommunicationException_AbortsWithoutAutoRetry,
+            matchInvitationClientTests
+                .MatchLobbyClient_InviteToMatch_CommunicationException_AbortsWithoutAutoRetry,
             connectionFactoryTests.GetServerHost_VariableAbsent_ReturnsLocalhost,
             connectionFactoryTests.GetServerHost_EnvironmentVariableProvided_ReturnsConfiguredHost,
-            connectionFactoryTests.CreateEndpointAddress_ValidHost_RewritesAddressPreservingPortAndPath,
+            connectionFactoryTests
+                .CreateEndpointAddress_ValidHost_RewritesAddressPreservingPortAndPath,
             connectionFactoryTests.CreateMatchClients_CustomHost_PreservesConfiguredPortsAndPaths,
-            connectionFactoryTests.GetServerHost_WhitespaceOrInvalidHost_ThrowsInvalidOperationException
+            connectionFactoryTests
+                .GetServerHost_WhitespaceOrInvalidHost_ThrowsInvalidOperationException
         };
 
         return Run(CombineTests(tests));

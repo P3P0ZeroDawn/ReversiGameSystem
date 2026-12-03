@@ -22,7 +22,7 @@ public sealed class FriendshipViewModelTests
 
         await viewModel.FindPlayers("  ");
 
-        Assert.AreEqual(0, client.Searches.Count);
+        Assert.IsEmpty(client.Searches);
     }
 
     [TestMethod]
@@ -57,7 +57,7 @@ public sealed class FriendshipViewModelTests
         completion.SetResult(FriendshipStatus.Success);
         await search;
 
-        Assert.AreEqual(0, viewModel.Players.Length);
+        Assert.IsEmpty(viewModel.Players);
     }
 
     [TestMethod]
@@ -70,7 +70,7 @@ public sealed class FriendshipViewModelTests
         await viewModel.FindPlayers("Bob");
         await initialSearch;
 
-        CollectionAssert.AreEqual(new[] { "Bob" }, client.Searches);
+        Assert.AreSequenceEqual(new[] { "Bob" }, client.Searches);
     }
 
     [TestMethod]
@@ -87,7 +87,7 @@ public sealed class FriendshipViewModelTests
         completion.SetResult(FriendshipStatus.Success);
         await search;
 
-        Assert.AreEqual(0, viewModel.Players.Length);
+        Assert.IsEmpty(viewModel.Players);
     }
 
     [TestMethod]
@@ -100,24 +100,35 @@ public sealed class FriendshipViewModelTests
         viewModel.IsActive = false;
         await search;
 
-        Assert.AreEqual(0, client.Searches.Count);
+        Assert.IsEmpty(client.Searches);
     }
 
     [TestMethod]
     public async Task FindPlayers_TechnicalFailure_PropagatesOriginalFailure()
     {
-        InvalidOperationException failure = new InvalidOperationException("Search test failure.");
+        InvalidOperationException expectedFailure =
+            new InvalidOperationException("Search test failure.");
         FriendshipClientStub client = new FriendshipClientStub
         {
-            SearchDelay = Task.FromException<FriendshipStatus>(failure)
+            SearchDelay = Task.FromException<FriendshipStatus>(expectedFailure)
         };
         FriendshipViewModel viewModel = new FriendshipViewModel(client, CreateSession());
+        InvalidOperationException? actualFailure = null;
 
-        InvalidOperationException reported =
-            await Assert.ThrowsExactlyAsync<InvalidOperationException>(
-                () => viewModel.FindPlayers("Bob"));
+        try
+        {
+            await viewModel.FindPlayers("Bob");
+        }
+        catch (InvalidOperationException failure)
+        {
+            actualFailure = failure;
+        }
+        finally
+        {
+            viewModel.IsActive = false;
+        }
 
-        Assert.AreSame(failure, reported);
+        Assert.AreSame(expectedFailure, actualFailure);
     }
 
     [TestMethod]
@@ -130,7 +141,7 @@ public sealed class FriendshipViewModelTests
 
         await viewModel.FindPlayers("Bob");
 
-        Assert.AreEqual(0, client.Searches.Count);
+        Assert.IsEmpty(client.Searches);
     }
 
     [TestMethod]
@@ -148,7 +159,7 @@ public sealed class FriendshipViewModelTests
 
         await viewModel.LoadPendingRequests();
 
-        CollectionAssert.AreEqual(new[] { "incoming" },
+        Assert.AreSequenceEqual(new[] { "incoming" },
             Array.ConvertAll(viewModel.IncomingRequests, item => item.Request.RequestId));
     }
 
@@ -235,7 +246,7 @@ public sealed class FriendshipViewModelTests
 
         session.Clear();
 
-        Assert.AreEqual(0, viewModel.IncomingRequests.Length);
+        Assert.IsEmpty(viewModel.IncomingRequests);
     }
 
     private static ClientSession CreateSession()
