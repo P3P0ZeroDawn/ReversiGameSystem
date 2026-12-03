@@ -1,3 +1,5 @@
+using System;
+
 namespace ReversiGameSystem.Services;
 
 internal enum LeaderboardStatus
@@ -11,19 +13,16 @@ internal enum LeaderboardStatus
 
 internal sealed class LeaderboardEntry
 {
-    internal LeaderboardEntry(long accountId, int position, string username, int wins)
+    internal LeaderboardEntry(PlayerAccount account, int position, int wins)
     {
-        AccountId = accountId;
+        Account = account ?? throw new ArgumentNullException(nameof(account));
         Position = position;
-        Username = username;
         Wins = wins;
     }
 
-    internal long AccountId { get; }
+    internal PlayerAccount Account { get; }
 
     internal int Position { get; }
-
-    internal string Username { get; }
 
     internal int Wins { get; }
 }

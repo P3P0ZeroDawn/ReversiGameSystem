@@ -7,8 +7,8 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using Microsoft.Extensions.Logging;
-using ReversiGameSystem.Features.Friendships;
 using ReversiGameSystem.Features.Authentication;
+using ReversiGameSystem.Features.Friendships;
 using ReversiGameSystem.Features.Leaderboards;
 using ReversiGameSystem.Features.Matches;
 using ReversiGameSystem.Game;
@@ -33,11 +33,12 @@ public partial class MainMenuPage : Page
         ClientRuntime.FriendshipService, ClientRuntime.CurrentSession);
     private bool _friendsSubscribed;
     private readonly LeaderboardViewModel _leaderboardViewModel =
-        new LeaderboardViewModel(ClientRuntime.LeaderboardService);
+        new LeaderboardViewModel(ClientRuntime.LeaderboardService, ClientRuntime.Errors);
 
     public MainMenuPage()
     {
         InitializeComponent();
+        topWinnersItemsControl.DataContext = _leaderboardViewModel;
         friendsItemsControl.SetBinding(ItemsControl.ItemsSourceProperty,
             new Binding(nameof(FriendshipViewModel.Friends)) { Source = _friendsViewModel });
     }
@@ -56,7 +57,7 @@ public partial class MainMenuPage : Page
     private async void OnLoaded(object sender, RoutedEventArgs e)
     {
         _sessionViewModel.StartSessionOperations();
-        _leaderboardViewModel.EnableLeaderboardLoading();
+        _leaderboardViewModel.EnableLeaderboardLoading(_guestName == null);
         if (_guestName == null)
         {
             _friendsViewModel.IsActive = true;
@@ -64,10 +65,11 @@ public partial class MainMenuPage : Page
             await LoadFriends();
         }
 
-        if (IsLoaded && !_leaderboardViewModel.IsLoaded)
+        if (!IsLoaded)
         {
-            await LoadLeaderboard();
+            return;
         }
+        await LoadLeaderboard();
     }
 
     private async Task LoadLeaderboard()
@@ -90,6 +92,7 @@ public partial class MainMenuPage : Page
                 return;
             }
             RenderLeaderboard();
+            await LoadLeaderboardPictures();
         }
         catch (CommunicationException exception)
         {
@@ -99,6 +102,17 @@ public partial class MainMenuPage : Page
         {
             ReportMenuOperationFailure(exception, nameof(LeaderboardViewModel));
         }
+    }
+
+    private async Task LoadLeaderboardPictures()
+    {
+        if (ClientRuntime.CurrentSession.IsGuest
+            || ClientRuntime.CurrentSession.SessionToken == null || !IsLoaded)
+        {
+            return;
+        }
+        await _leaderboardViewModel.LoadPlayerPictures(
+            ClientRuntime.ProfileService, ClientRuntime.CurrentSession);
     }
 
     private void ReportMenuOperationFailure(Exception exception, string operation)
@@ -344,6 +358,16 @@ public partial class MainMenuPage : Page
     private void OnFriendRequestsClick(object sender, RoutedEventArgs e)
     {
         NavigationService?.Navigate(new FriendRequestsPage());
+    }
+
+    private void OnLeaderboardProfileClick(object sender, RoutedEventArgs e)
+    {
+        if (_leaderboardViewModel.CanViewProfiles
+            && sender is Button button && button.DataContext is LeaderboardItem player)
+        {
+            NavigationService?.Navigate(new AccountInformationPage(
+                player.Entry.Account, AccountInformationReturnTarget.MainMenu));
+        }
     }
 
     private void OnFriendProfileClick(object sender, RoutedEventArgs e)

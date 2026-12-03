@@ -231,6 +231,9 @@ son mejoras o defectos pendientes; no forman parte de esa comprobación satisfac
   conservando la correlación entre equipos y sin alterar fechas UTC de la lógica de negocio.
   El logger de archivo del cliente utiliza actualmente UTC con formato ISO 8601.
 - Incluir pruebas proporcionales de los cambios y verificación manual de las interfaces.
+- Antes del cierre, revisar archivos residuales y datos sin uso en la base de datos.
+  Contrastar sus referencias y finalidad antes de eliminarlos; distinguir datos de prueba
+  descartables de información histórica que debe conservarse.
 
 ## Observación de partidas
 

@@ -24,185 +24,187 @@
         </Style>
     </Page.Resources>
 
-    <Grid Margin="24,14">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-        </Grid.RowDefinitions>
+    <Viewbox Stretch="Uniform" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+        <Grid Width="1280" Height="800" Margin="32,24">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
 
-        <Grid Grid.Row="0" Style="{StaticResource ApplicationHeaderStyle}">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="220" />
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="220" />
-            </Grid.ColumnDefinitions>
-            <Button x:Name="informationButton" Grid.Column="0" Content="i"
-                    Width="40" Height="40" FontSize="22"
-                    HorizontalAlignment="Left" VerticalAlignment="Center"
-                    FontWeight="Bold" Padding="0"
-                    Style="{StaticResource AuthenticationSecondaryButtonStyle}"
-                    Margin="0" Click="OnInformationClick"
-                    ToolTip="{Binding Source={x:Static localization:LocalizationManager.Instance}, Path=[Game_InformationButtonToolTip]}" />
-            <TextBlock Grid.Column="1" Text="{Binding Source={x:Static localization:LocalizationManager.Instance}, Path=[Application_Name]}"
-                       Style="{StaticResource AuthenticationBrandStyle}" />
-            <StackPanel Grid.Column="2" Style="{StaticResource LanguagePanelStyle}">
-                <Label Content="{Binding Source={x:Static localization:LocalizationManager.Instance}, Path=[Common_LanguageLabel]}"
-                       Style="{StaticResource LanguageLabelStyle}" />
-                <ComboBox x:Name="languageComboBox"
-                          Style="{StaticResource LanguageComboBoxStyle}"
-                          SelectedValuePath="Tag"
-                          SelectionChanged="OnLanguageSelectionChanged"
-                          SelectedValue="{Binding Source={x:Static localization:LocalizationManager.Instance}, Path=CultureName, Mode=TwoWay, UpdateSourceTrigger=Explicit}">
-                    <ComboBoxItem Tag="en-US" Content="{Binding Source={x:Static localization:LocalizationManager.Instance}, Path=[Language_English]}" />
-                    <ComboBoxItem Tag="es-MX" Content="{Binding Source={x:Static localization:LocalizationManager.Instance}, Path=[Language_Spanish]}" />
-                </ComboBox>
-            </StackPanel>
-        </Grid>
-
-        <Grid Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Stretch"
-              Margin="0,6,0,10" MaxWidth="1180">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="280" />
-                <ColumnDefinition Width="24" />
-                <ColumnDefinition Width="*" MinWidth="380" MaxWidth="520" />
-                <ColumnDefinition x:Name="chatSpacingColumn" Width="24" />
-                <ColumnDefinition x:Name="chatColumn" Width="280" />
-            </Grid.ColumnDefinitions>
-
-            <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                <Border Style="{StaticResource GamePlayerCardStyle}">
-                    <StackPanel>
-                        <Grid Margin="0,0,0,10">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Viewbox x:Name="creatorPieceViewbox"
-                                     Width="28" Height="28" Stretch="Uniform"
-                                     VerticalAlignment="Center" Margin="0,0,10,0" />
-                            <TextBlock x:Name="creatorNameTextBlock" Grid.Column="1"
-                                       Style="{StaticResource GamePlayerNameStyle}" />
-                        </Grid>
-                        <TextBlock x:Name="creatorScoreTextBlock" FontSize="15"
-                                   Foreground="#52685B" />
-                        <TextBlock x:Name="creatorConnectionTextBlock" FontSize="13"
-                                   Foreground="Gray" Visibility="Collapsed" />
-                    </StackPanel>
-                </Border>
-
-                <Border Style="{StaticResource GamePlayerCardStyle}" Margin="0">
-                    <StackPanel>
-                        <Grid Margin="0,0,0,10">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Viewbox x:Name="opponentPieceViewbox"
-                                     Width="28" Height="28" Stretch="Uniform"
-                                     VerticalAlignment="Center" Margin="0,0,10,0" />
-                            <TextBlock x:Name="opponentNameTextBlock" Grid.Column="1"
-                                       Style="{StaticResource GamePlayerNameStyle}" />
-                        </Grid>
-                        <TextBlock x:Name="opponentScoreTextBlock" FontSize="15"
-                                   Foreground="#52685B" />
-                        <TextBlock x:Name="opponentConnectionTextBlock" FontSize="13"
-                                   Foreground="Gray" Visibility="Collapsed" />
-                    </StackPanel>
-                </Border>
-            </StackPanel>
-
-            <Grid Grid.Column="2" HorizontalAlignment="Center" VerticalAlignment="Stretch">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" MinHeight="260" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
-
-                <StackPanel Grid.Row="0" Margin="0,0,0,6">
-                    <TextBlock x:Name="turnTextBlock" FontSize="20"
-                               FontWeight="SemiBold" Foreground="#20342A"
-                               TextAlignment="Center" Margin="0,0,0,2" />
-                    <TextBlock x:Name="turnTimeTextBlock" FontSize="14"
-                               Text="{Binding Countdown.RemainingTime}"
-                               Foreground="#52685B" TextAlignment="Center"
-                               Margin="0,0,0,2" />
-                    <TextBlock x:Name="turnStatusTextBlock" FontSize="13"
-                               Text="{Binding StatusText}"
-                               Foreground="#6B5940" TextAlignment="Center"
-                               TextWrapping="Wrap" MinHeight="18" />
-                </StackPanel>
-
-                <Viewbox Grid.Row="1" Stretch="Uniform"
-                         HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <views:ReversiBoardControl x:Name="gameBoardControl" />
-                </Viewbox>
-
-                <StackPanel Grid.Row="2" HorizontalAlignment="Center">
-                    <Button x:Name="leaveMatchButton" IsEnabled="{Binding CanLeave}"
-                            Content="{Binding Source={x:Static localization:LocalizationManager.Instance}, Path=[Game_LeaveMatchButton]}"
-                            Style="{StaticResource MainMenuLogoutButtonStyle}"
-                            Click="OnLeaveMatchClick"
-                            MinWidth="180" HorizontalAlignment="Center"
-                            Padding="14,8" Margin="0,10,0,0" />
+            <Grid Grid.Row="0" Style="{StaticResource ApplicationHeaderStyle}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="220" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="220" />
+                </Grid.ColumnDefinitions>
+                <Button x:Name="informationButton" Grid.Column="0" Content="i"
+                        Width="40" Height="40" FontSize="22"
+                        HorizontalAlignment="Left" VerticalAlignment="Center"
+                        FontWeight="Bold" Padding="0"
+                        Style="{StaticResource AuthenticationSecondaryButtonStyle}"
+                        Margin="0" Click="OnInformationClick"
+                        ToolTip="{Binding Source={x:Static localization:LocalizationManager.Instance}, Path=[Game_InformationButtonToolTip]}" />
+                <TextBlock Grid.Column="1" Text="{Binding Source={x:Static localization:LocalizationManager.Instance}, Path=[Application_Name]}"
+                           Style="{StaticResource AuthenticationBrandStyle}" />
+                <StackPanel Grid.Column="2" Style="{StaticResource LanguagePanelStyle}">
+                    <Label Content="{Binding Source={x:Static localization:LocalizationManager.Instance}, Path=[Common_LanguageLabel]}"
+                           Style="{StaticResource LanguageLabelStyle}" />
+                    <ComboBox x:Name="languageComboBox"
+                              Style="{StaticResource LanguageComboBoxStyle}"
+                              SelectedValuePath="Tag"
+                              SelectionChanged="OnLanguageSelectionChanged"
+                              SelectedValue="{Binding Source={x:Static localization:LocalizationManager.Instance}, Path=CultureName, Mode=TwoWay, UpdateSourceTrigger=Explicit}">
+                        <ComboBoxItem Tag="en-US" Content="{Binding Source={x:Static localization:LocalizationManager.Instance}, Path=[Language_English]}" />
+                        <ComboBoxItem Tag="es-MX" Content="{Binding Source={x:Static localization:LocalizationManager.Instance}, Path=[Language_Spanish]}" />
+                    </ComboBox>
                 </StackPanel>
             </Grid>
 
-            <Border x:Name="chatPanel" Grid.Column="4"
-                    Style="{StaticResource MainMenuCardStyle}"
-                    Padding="18" VerticalAlignment="Stretch"
-                    MaxHeight="540">
-                <Grid>
+            <Grid Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Stretch"
+                  Margin="0,6,0,10" MaxWidth="1180">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="280" />
+                    <ColumnDefinition Width="24" />
+                    <ColumnDefinition Width="*" MinWidth="380" MaxWidth="520" />
+                    <ColumnDefinition x:Name="chatSpacingColumn" Width="24" />
+                    <ColumnDefinition x:Name="chatColumn" Width="280" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                    <Border Style="{StaticResource GamePlayerCardStyle}">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Viewbox x:Name="creatorPieceViewbox"
+                                         Width="28" Height="28" Stretch="Uniform"
+                                         VerticalAlignment="Center" Margin="0,0,10,0" />
+                                <TextBlock x:Name="creatorNameTextBlock" Grid.Column="1"
+                                           Style="{StaticResource GamePlayerNameStyle}" />
+                            </Grid>
+                            <TextBlock x:Name="creatorScoreTextBlock" FontSize="15"
+                                       Foreground="#52685B" />
+                            <TextBlock x:Name="creatorConnectionTextBlock" FontSize="13"
+                                       Foreground="Gray" Visibility="Collapsed" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource GamePlayerCardStyle}" Margin="0">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Viewbox x:Name="opponentPieceViewbox"
+                                         Width="28" Height="28" Stretch="Uniform"
+                                         VerticalAlignment="Center" Margin="0,0,10,0" />
+                                <TextBlock x:Name="opponentNameTextBlock" Grid.Column="1"
+                                           Style="{StaticResource GamePlayerNameStyle}" />
+                            </Grid>
+                            <TextBlock x:Name="opponentScoreTextBlock" FontSize="15"
+                                       Foreground="#52685B" />
+                            <TextBlock x:Name="opponentConnectionTextBlock" FontSize="13"
+                                       Foreground="Gray" Visibility="Collapsed" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <Grid Grid.Column="2" HorizontalAlignment="Center" VerticalAlignment="Stretch">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
+                        <RowDefinition Height="*" MinHeight="260" />
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
-                    <TextBlock Text="{Binding Source={x:Static localization:LocalizationManager.Instance}, Path=[Game_ChatTitle]}"
-                               Style="{StaticResource MainMenuSectionTitleStyle}"
-                               Margin="0,0,0,8" />
-                    <ListBox x:Name="chatMessagesListBox" Grid.Row="1"
-                             BorderThickness="0" Background="#F7FAF8"
-                             Padding="8" Margin="0,0,0,12"
-                             HorizontalContentAlignment="Stretch"
-                             ScrollViewer.VerticalScrollBarVisibility="Auto"
-                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                             ScrollViewer.ScrollChanged="OnChatScrollChanged">
-                        <ListBox.ItemContainerStyle>
-                            <Style TargetType="ListBoxItem">
-                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                                <Setter Property="Padding" Value="0,2" />
-                            </Style>
-                        </ListBox.ItemContainerStyle>
-                        <ListBox.ItemTemplate>
-                            <DataTemplate>
-                                <TextBlock Text="{Binding}" TextWrapping="Wrap" />
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
-                    <Grid x:Name="chatComposerGrid" Grid.Row="2">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <TextBox x:Name="chatMessageTextBox" Height="36"
-                                 Text="{Binding MessageText, UpdateSourceTrigger=PropertyChanged}"
-                                 IsEnabled="{Binding CanWriteMessage}"
-                                 IsReadOnly="{Binding IsMessageReadOnly}" Padding="10,6"
-                                 Style="{StaticResource AuthenticationTextBoxStyle}"
-                                 Margin="0"
-                                 VerticalContentAlignment="Center"
-                                 KeyDown="OnChatMessageKeyDown" />
-                        <Button x:Name="sendMessageButton" Grid.Column="1"
-                                IsEnabled="{Binding CanSendMessage}"
-                                Content="&#x279C;" Width="40" Height="36"
-                                Margin="8,0,0,0" Padding="0"
-                                Style="{StaticResource AuthenticationPrimaryButtonStyle}"
-                                Click="OnSendMessageClick"
-                                ToolTip="{Binding Source={x:Static localization:LocalizationManager.Instance}, Path=[Game_SendMessageButtonToolTip]}" />
-                    </Grid>
+
+                    <StackPanel Grid.Row="0" Margin="0,0,0,6">
+                        <TextBlock x:Name="turnTextBlock" FontSize="20"
+                                   FontWeight="SemiBold" Foreground="#20342A"
+                                   TextAlignment="Center" Margin="0,0,0,2" />
+                        <TextBlock x:Name="turnTimeTextBlock" FontSize="14"
+                                   Text="{Binding Countdown.RemainingTime}"
+                                   Foreground="#52685B" TextAlignment="Center"
+                                   Margin="0,0,0,2" />
+                        <TextBlock x:Name="turnStatusTextBlock" FontSize="13"
+                                   Text="{Binding StatusText}"
+                                   Foreground="#6B5940" TextAlignment="Center"
+                                   TextWrapping="Wrap" MinHeight="18" />
+                    </StackPanel>
+
+                    <Viewbox Grid.Row="1" Stretch="Uniform"
+                             HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <views:ReversiBoardControl x:Name="gameBoardControl" />
+                    </Viewbox>
+
+                    <StackPanel Grid.Row="2" HorizontalAlignment="Center">
+                        <Button x:Name="leaveMatchButton" IsEnabled="{Binding CanLeave}"
+                                Content="{Binding Source={x:Static localization:LocalizationManager.Instance}, Path=[Game_LeaveMatchButton]}"
+                                Style="{StaticResource MainMenuLogoutButtonStyle}"
+                                Click="OnLeaveMatchClick"
+                                MinWidth="180" HorizontalAlignment="Center"
+                                Padding="14,8" Margin="0,10,0,0" />
+                    </StackPanel>
                 </Grid>
-            </Border>
+
+                <Border x:Name="chatPanel" Grid.Column="4"
+                        Style="{StaticResource MainMenuCardStyle}"
+                        Padding="18" VerticalAlignment="Stretch"
+                        MaxHeight="540">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="{Binding Source={x:Static localization:LocalizationManager.Instance}, Path=[Game_ChatTitle]}"
+                                   Style="{StaticResource MainMenuSectionTitleStyle}"
+                                   Margin="0,0,0,8" />
+                        <ListBox x:Name="chatMessagesListBox" Grid.Row="1"
+                                 BorderThickness="0" Background="#F7FAF8"
+                                 Padding="8" Margin="0,0,0,12"
+                                 HorizontalContentAlignment="Stretch"
+                                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                 ScrollViewer.ScrollChanged="OnChatScrollChanged">
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem">
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                    <Setter Property="Padding" Value="0,2" />
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}" TextWrapping="Wrap" />
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <Grid x:Name="chatComposerGrid" Grid.Row="2">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="chatMessageTextBox" Height="36"
+                                     Text="{Binding MessageText, UpdateSourceTrigger=PropertyChanged}"
+                                     IsEnabled="{Binding CanWriteMessage}"
+                                     IsReadOnly="{Binding IsMessageReadOnly}" Padding="10,6"
+                                     Style="{StaticResource AuthenticationTextBoxStyle}"
+                                     Margin="0"
+                                     VerticalContentAlignment="Center"
+                                     KeyDown="OnChatMessageKeyDown" />
+                            <Button x:Name="sendMessageButton" Grid.Column="1"
+                                    IsEnabled="{Binding CanSendMessage}"
+                                    Content="&#x279C;" Width="40" Height="36"
+                                    Margin="8,0,0,0" Padding="0"
+                                    Style="{StaticResource AuthenticationPrimaryButtonStyle}"
+                                    Click="OnSendMessageClick"
+                                    ToolTip="{Binding Source={x:Static localization:LocalizationManager.Instance}, Path=[Game_SendMessageButtonToolTip]}" />
+                        </Grid>
+                    </Grid>
+                </Border>
+            </Grid>
         </Grid>
-    </Grid>
+    </Viewbox>
 </Page>
 

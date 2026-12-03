@@ -15,12 +15,13 @@ namespace ReversiGameSystem.Client.Tests;
 
 [TestClass]
 [DoNotParallelize]
-public sealed class LeaderboardViewModelTests
+public sealed partial class LeaderboardViewModelTests
 {
     [TestMethod]
     [DataRow("en-US", "4 wins")]
     [DataRow("es-MX", "4 victorias")]
-    public async Task LoadLeaderboard_PublicTransport_FormatsConfirmedRows(string culture, string expectedWins)
+    public async Task LoadLeaderboard_PublicTransport_FormatsConfirmedRows(
+        string culture, string expectedWins)
     {
         string previousCulture = LocalizationManager.Instance.CultureName;
         using LeaderboardHost host = new LeaderboardHost();
@@ -28,17 +29,17 @@ public sealed class LeaderboardViewModelTests
         {
             LocalizationManager.Instance.TrySetCulture(culture);
             LeaderboardClient client = host.CreateClient();
-            LeaderboardViewModel model = new LeaderboardViewModel(client);
+            LeaderboardViewModel model = CreateLeaderboardViewModel(client);
             model.EnableLeaderboardLoading();
             LeaderboardStatus status = await model.LoadLeaderboard(10);
             Assert.AreEqual(LeaderboardStatus.Success, status);
             Assert.AreEqual("#1", model.Rows[0].Position);
             Assert.AreEqual("Player", model.Rows[0].Username);
             Assert.AreEqual(expectedWins, model.Rows[0].WinsText);
-            Assert.AreEqual(7L, client.ReadLeaderboard()[0].AccountId);
+            Assert.AreEqual(7L, client.ReadLeaderboard()[0].Account.AccountId);
             LeaderboardEntry[] copy = client.ReadLeaderboard();
-            copy[0] = new LeaderboardEntry(9, 2, "Other", 0);
-            Assert.AreEqual(7L, client.ReadLeaderboard()[0].AccountId);
+            copy[0] = new LeaderboardEntry(new PlayerAccount(9, "Other", false), 2, 0);
+            Assert.AreEqual(7L, client.ReadLeaderboard()[0].Account.AccountId);
         }
         finally
         {
@@ -50,7 +51,7 @@ public sealed class LeaderboardViewModelTests
     public async Task LoadLeaderboard_DeactivatedDuringTransport_DiscardsRowsAndCanReactivate()
     {
         using LeaderboardHost host = new LeaderboardHost();
-        LeaderboardViewModel model = new LeaderboardViewModel(host.CreateClient());
+        LeaderboardViewModel model = CreateLeaderboardViewModel(host.CreateClient());
         model.EnableLeaderboardLoading();
         host.Service.BeforeResponse = model.StopLoadingLeaderboard;
         LeaderboardStatus discarded = await model.LoadLeaderboard(10);
@@ -69,7 +70,7 @@ public sealed class LeaderboardViewModelTests
     {
         using LeaderboardHost host = new LeaderboardHost();
         host.Service.TechnicalFailure = true;
-        LeaderboardViewModel model = new LeaderboardViewModel(host.CreateClient());
+        LeaderboardViewModel model = CreateLeaderboardViewModel(host.CreateClient());
         model.EnableLeaderboardLoading();
         await Assert.ThrowsExactlyAsync<FaultException<Proxy.ServiceFault>>(
             () => model.LoadLeaderboard(10));
@@ -82,7 +83,7 @@ public sealed class LeaderboardViewModelTests
     {
         using LeaderboardHost host = new LeaderboardHost();
         host.Service.Entries = Array.Empty<Proxy.LeaderboardEntry>();
-        LeaderboardViewModel model = new LeaderboardViewModel(host.CreateClient());
+        LeaderboardViewModel model = CreateLeaderboardViewModel(host.CreateClient());
         model.EnableLeaderboardLoading();
         Assert.AreEqual(LeaderboardStatus.Success, await model.LoadLeaderboard(10));
         Assert.IsTrue(model.IsLoaded);
@@ -104,7 +105,7 @@ public sealed class LeaderboardViewModelTests
                 throw new TimeoutException("The leaderboard test response was not released.");
             }
         };
-        LeaderboardViewModel model = new LeaderboardViewModel(host.CreateClient());
+        LeaderboardViewModel model = CreateLeaderboardViewModel(host.CreateClient());
         model.EnableLeaderboardLoading();
         Task<LeaderboardStatus> pending = model.LoadLeaderboard(10);
         try
@@ -124,7 +125,7 @@ public sealed class LeaderboardViewModelTests
     public async Task LoadLeaderboard_Inactive_DoesNotSendRequest()
     {
         using LeaderboardHost host = new LeaderboardHost();
-        LeaderboardViewModel model = new LeaderboardViewModel(host.CreateClient());
+        LeaderboardViewModel model = CreateLeaderboardViewModel(host.CreateClient());
         Assert.AreEqual(LeaderboardStatus.Inactive, await model.LoadLeaderboard(10));
         Assert.AreEqual(0, host.Service.Reads);
     }
@@ -137,7 +138,7 @@ public sealed class LeaderboardViewModelTests
         await client.LoadLeaderboard(10);
         LeaderboardStatus status = await client.LoadLeaderboard(0);
         Assert.AreEqual(LeaderboardStatus.InvalidMaximumEntries, status);
-        Assert.AreEqual(7L, client.ReadLeaderboard()[0].AccountId);
+        Assert.AreEqual(7L, client.ReadLeaderboard()[0].Account.AccountId);
     }
 
     [ServiceContract(Name = "ILeaderboardService", Namespace = "urn:reversi:services:v1")]
@@ -156,7 +157,8 @@ public sealed class LeaderboardViewModelTests
 
     [ServiceBehavior(InstanceContextMode = InstanceContextMode.Single,
         ConcurrencyMode = ConcurrencyMode.Multiple, UseSynchronizationContext = false)]
-    public sealed class LeaderboardServiceStub : ILeaderboardTestService
+    public sealed class LeaderboardServiceStub :
+        ILeaderboardTestService, ILeaderboardImageTestService
     {
         internal Action? BeforeResponse { get; set; }
         internal bool TechnicalFailure { get; set; }
@@ -169,6 +171,33 @@ public sealed class LeaderboardViewModelTests
                 Position = 1, Wins = 4
             }
         };
+
+        internal int ImageReads { get; private set; }
+        internal Action? BeforeImageResponse { get; set; }
+        internal Proxy.ProfileFailure? ImageFailure { get; set; }
+        internal bool FailImageTechnically { get; set; }
+
+        public Proxy.ImageContent GetProfileImage(string sessionToken, long? targetAccountId)
+        {
+            ImageReads++;
+            BeforeImageResponse?.Invoke();
+            if (FailImageTechnically)
+            {
+                throw new FaultException<Proxy.ServiceFault>(new Proxy.ServiceFault());
+            }
+            if (ImageFailure.HasValue)
+            {
+                throw new FaultException<Proxy.ProfileFault>(new Proxy.ProfileFault
+                {
+                    Reason = ImageFailure.Value
+                });
+            }
+            return new Proxy.ImageContent
+            {
+                Content = CreatePlayerPicture(),
+                MediaType = "image/png"
+            };
+        }
 
         public Proxy.LeaderboardEntry[] GetLeaderboard(int maximumEntries)
         {
@@ -205,6 +234,8 @@ public sealed class LeaderboardViewModelTests
             _host = new ServiceHost(Service, new Uri(_address));
             _host.AddServiceEndpoint(typeof(ILeaderboardTestService),
                 new NetTcpBinding(SecurityMode.None), string.Empty);
+            _host.AddServiceEndpoint(typeof(ILeaderboardImageTestService),
+                new NetTcpBinding(SecurityMode.None), "profiles");
             _host.Open();
         }
 
@@ -213,6 +244,14 @@ public sealed class LeaderboardViewModelTests
             return new LeaderboardClient(NullLogger<LeaderboardClient>.Instance,
                 () => new Proxy.LeaderboardServiceClient(new NetTcpBinding(SecurityMode.None),
                     new EndpointAddress(_address)));
+        }
+
+        internal PlayerProfileClient CreateProfiles()
+        {
+            return new PlayerProfileClient(PictureSessionToken,
+                NullLogger<PlayerProfileClient>.Instance,
+                () => new Proxy.PlayerProfileServiceClient(new NetTcpBinding(SecurityMode.None),
+                    new EndpointAddress(_address + "/profiles")));
         }
 
         public void Dispose()
