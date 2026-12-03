@@ -89,6 +89,40 @@ public sealed class GameplayMatchPresenceTests
     }
 
     [TestMethod]
+    public void RemoveConnection_UnknownSessionInTrackedMatch_ReturnsEmpty()
+    {
+        _presence.RegisterConnection(_match, CreatorSeat, CreatorToken);
+
+        KeyValuePair<int, bool>[] actualSnapshot =
+            _presence.RemoveConnection(OpponentToken, MatchId, (_, _) => false);
+
+        Assert.IsEmpty(actualSnapshot);
+    }
+
+    [TestMethod]
+    public void RemoveConnection_AnotherConnectionRemains_ReturnsEmpty()
+    {
+        _presence.RegisterConnection(_match, CreatorSeat, CreatorToken);
+        _presence.RegisterConnection(_match, CreatorSeat, ReplacementCreatorToken);
+
+        KeyValuePair<int, bool>[] actualSnapshot =
+            _presence.RemoveConnection(CreatorToken, MatchId, (_, _) => false);
+
+        Assert.IsEmpty(actualSnapshot);
+    }
+
+    [TestMethod]
+    public void RemoveConnection_AlreadyDisconnectedSession_ReturnsEmpty()
+    {
+        DisconnectCreator();
+
+        KeyValuePair<int, bool>[] actualSnapshot =
+            _presence.RemoveConnection(CreatorToken, MatchId, (_, _) => false);
+
+        Assert.IsEmpty(actualSnapshot);
+    }
+
+    [TestMethod]
     public void RemoveConnection_LastCreatorConnection_MarksCreatorDisconnected()
     {
         _presence.RegisterConnection(_match, CreatorSeat, CreatorToken);
@@ -180,15 +214,57 @@ public sealed class GameplayMatchPresenceTests
     }
 
     [TestMethod]
-    public void CollectExpiredReconnections_DeadlineAlreadyCollected_DoesNotRepeatSeat()
+    public void CollectExpiredReconnections_DeadlineNotProcessed_KeepsSeatPending()
     {
         DisconnectCreator();
         _clock.UtcNow = _clock.UtcNow.Add(RequiredReconnectionWindow);
         _presence.CollectExpiredReconnections();
 
+        (long MatchId, int SeatNumber)[] expectedExpired = { (MatchId, CreatorSeat) };
+
+        (long MatchId, int SeatNumber)[] actualExpired = _presence.CollectExpiredReconnections();
+
+        Assert.AreSequenceEqual(expectedExpired, actualExpired);
+    }
+
+    [TestMethod]
+    public void RegisterConnection_DeadlineCollectedButNotProcessed_RejectsReconnection()
+    {
+        DisconnectCreator();
+        _clock.UtcNow = _clock.UtcNow.Add(RequiredReconnectionWindow);
+        _presence.CollectExpiredReconnections();
+
+        MatchConnectionState actualConnection =
+            _presence.RegisterConnection(_match, CreatorSeat, ReplacementCreatorToken);
+
+        Assert.AreEqual(MatchConnectionStatus.ReconnectionExpired, actualConnection.Status);
+    }
+
+    [TestMethod]
+    public void RemoveProcessedReconnection_ProcessedDeadline_DoesNotRepeatSeat()
+    {
+        DisconnectCreator();
+        _clock.UtcNow = _clock.UtcNow.Add(RequiredReconnectionWindow);
+        _presence.CollectExpiredReconnections();
+
+        _presence.RemoveProcessedReconnection(MatchId, CreatorSeat);
         (long MatchId, int SeatNumber)[] actualExpired = _presence.CollectExpiredReconnections();
 
         Assert.IsEmpty(actualExpired);
+    }
+
+    [TestMethod]
+    public void RemoveProcessedReconnection_BothSeatsExpired_PreservesOtherSeat()
+    {
+        DisconnectCreator();
+        _presence.RemoveConnection(OpponentToken, MatchId, (_, _) => false);
+        _clock.UtcNow = _clock.UtcNow.Add(RequiredReconnectionWindow);
+        (long MatchId, int SeatNumber)[] expectedExpired = { (MatchId, OpponentSeat) };
+
+        _presence.RemoveProcessedReconnection(MatchId, CreatorSeat);
+        (long MatchId, int SeatNumber)[] actualExpired = _presence.CollectExpiredReconnections();
+
+        Assert.AreSequenceEqual(expectedExpired, actualExpired);
     }
 
     [TestMethod]

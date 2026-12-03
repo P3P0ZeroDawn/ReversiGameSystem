@@ -71,18 +71,26 @@ public sealed class GameplayMatchService : IGameplayMatchService
             throw ServiceFaultFactory.CreateMatchFault(MatchFailure.MatchNotInProgress);
         }
 
-        _callbackSubscriptions.Register(sessionToken, matchId);
+        MatchCallbackSubscriptions<IGameplayMatchServiceCallback>.Subscription subscription =
+            _callbackSubscriptions.Register(sessionToken, matchId);
         MatchConnectionState connectionState = _presence.RegisterConnection(
             match,
             participant.SeatNumber,
             sessionToken);
         if (connectionState.Status == MatchConnectionStatus.ReconnectionExpired)
         {
+            _callbackSubscriptions.Remove(subscription, notify: false);
             _logger.LogWarning(
                 "Participant seat {SeatNumber} failed to reconnect to match {MatchId} "
                 + "because the reconnection window expired.",
                 participant.SeatNumber,
                 matchId);
+            throw ServiceFaultFactory.CreateMatchFault(MatchFailure.MatchNotInProgress);
+        }
+
+        if (!_applicationService.IsTrackedMatchInProgress(matchId))
+        {
+            _callbackSubscriptions.Remove(subscription, notify: true);
             throw ServiceFaultFactory.CreateMatchFault(MatchFailure.MatchNotInProgress);
         }
 
@@ -174,12 +182,12 @@ public sealed class GameplayMatchService : IGameplayMatchService
     /// </exception>
     public MatchStateSnapshot PlacePiece(string sessionToken, PiecePlacement placement)
     {
-        MatchPlacement? domainPlacement = MapPlacement(placement);
-        if (domainPlacement == null)
+        if (placement == null)
         {
             throw ServiceFaultFactory.CreateMatchFault(MatchFailure.MissingPlacement);
         }
 
+        MatchPlacement domainPlacement = MapPlacement(placement);
         MatchResult<Match> result = _applicationService.PlacePiece(
             sessionToken,
             domainPlacement);
@@ -362,13 +370,8 @@ public sealed class GameplayMatchService : IGameplayMatchService
                 "A successful match result must contain its value.");
     }
 
-    private static MatchPlacement? MapPlacement(PiecePlacement? placement)
+    private static MatchPlacement MapPlacement(PiecePlacement placement)
     {
-        if (placement == null)
-        {
-            return null;
-        }
-
         return new MatchPlacement(
             placement.MatchId,
             placement.ExpectedMatchStateVersion,

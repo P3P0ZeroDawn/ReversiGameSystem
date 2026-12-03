@@ -64,7 +64,7 @@ public sealed class MatchCallbackSubscriptions<TCallback> : IDisposable
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
 
-    internal void Register(string token, long matchId)
+    internal Subscription Register(string token, long matchId)
     {
         TCallback callback = OperationContext.Current.GetCallbackChannel<TCallback>();
         Subscription channel = new Subscription(token, matchId, callback);
@@ -88,6 +88,8 @@ public sealed class MatchCallbackSubscriptions<TCallback> : IDisposable
             channel.Communication.Closed += channel.Terminated;
             channel.Communication.Faulted += channel.Terminated;
         }
+
+        return channel;
     }
 
     internal void RegisterForAllMatches(string token)
@@ -217,7 +219,7 @@ public sealed class MatchCallbackSubscriptions<TCallback> : IDisposable
         }
     }
 
-    private void Remove(Subscription channel, bool notify)
+    internal void Remove(Subscription channel, bool notify)
     {
         lock (_subscriptionsSync)
         {
@@ -317,7 +319,7 @@ public sealed class MatchCallbackSubscriptions<TCallback> : IDisposable
         }
     }
 
-    private sealed class Subscription
+    internal sealed class Subscription
     {
         internal Subscription(string token, long matchId, TCallback callback)
         {

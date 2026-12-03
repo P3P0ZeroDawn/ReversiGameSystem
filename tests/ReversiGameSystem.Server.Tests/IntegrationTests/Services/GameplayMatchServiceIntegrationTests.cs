@@ -4,6 +4,7 @@ using System.Threading;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Server.Application.Accounts;
+using ReversiGameSystem.Server.Application.Common;
 using ReversiGameSystem.Server.Application.Matches;
 using ReversiGameSystem.Server.Contracts.Callbacks;
 using ReversiGameSystem.Server.Contracts.Common;
@@ -22,11 +23,14 @@ public sealed class GameplayMatchServiceIntegrationTests
 {
     private const string PrivateProviderMessage = "private-storage-failure";
     private static readonly TimeSpan CallbackWaitTimeout = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan RequiredReconnectionWindow = TimeSpan.FromSeconds(30);
 
     private UtcClockStub _clock = null!;
     private SessionStore _sessions = null!;
     private GameplayRepositoryStub _matches = null!;
     private GameplayMatchApplicationService _applicationService = null!;
+    private GameplayMatchPresence _presence = null!;
+    private UtcClockCallbackStub _presenceClock = null!;
     private MatchCallbackSubscriptions<IGameplayMatchServiceCallback> _subscriptions = null!;
     private WcfChannelScope<IGameplayMatchService> _scope = null!;
     private IGameplayMatchService _channel = null!;
@@ -46,10 +50,12 @@ public sealed class GameplayMatchServiceIntegrationTests
         _subscriptions = new MatchCallbackSubscriptions<IGameplayMatchServiceCallback>(
             (_, _) => true,
             NullLogger.Instance);
+        _presenceClock = new UtcClockCallbackStub(_clock);
+        _presence = new GameplayMatchPresence(
+            _presenceClock, NullLogger<GameplayMatchPresence>.Instance);
         WcfGameplayMatchService service = new WcfGameplayMatchService(
             _applicationService,
-            new GameplayMatchPresence(
-                _clock, NullLogger<GameplayMatchPresence>.Instance),
+            _presence,
             _subscriptions,
             NullLogger<WcfGameplayMatchService>.Instance);
         _scope = WcfTestHostHelper
@@ -80,6 +86,108 @@ public sealed class GameplayMatchServiceIntegrationTests
         long actualMatchId = actualSnapshot.MatchId;
 
         Assert.AreEqual(expectedMatchId, actualMatchId);
+    }
+
+    [TestMethod]
+    public void OpenMatchChannel_ExpiredReconnection_ReturnsMatchNotInProgress()
+    {
+        Match match = ExpireCreatorReconnection();
+        MatchFailure expectedFailure = MatchFailure.MatchNotInProgress;
+
+        FaultException<MatchFault> actualFault =
+            WcfTestHostHelper.CaptureDeclaredFault<MatchFault>(() =>
+                _channel.OpenMatchChannel(_playerOneToken, match.Id));
+        MatchFailure actualFailure = actualFault.Detail.Reason;
+
+        Assert.AreEqual(expectedFailure, actualFailure);
+    }
+
+    [TestMethod]
+    public void OpenMatchChannel_ExpiredReconnection_RemovesRejectedSubscription()
+    {
+        Match match = ExpireCreatorReconnection();
+
+        WcfTestHostHelper.CaptureDeclaredFault<MatchFault>(() =>
+            _channel.OpenMatchChannel(_playerOneToken, match.Id));
+        bool actualHasSubscription = _subscriptions.HasSubscription(_playerOneToken, match.Id);
+
+        Assert.IsFalse(actualHasSubscription);
+    }
+
+    [TestMethod]
+    public void OpenMatchChannel_CollectedDeadline_RejectsReconnection()
+    {
+        Match match = ExpireCreatorReconnection();
+        _presence.CollectExpiredReconnections();
+        MatchFailure expectedFailure = MatchFailure.MatchNotInProgress;
+
+        FaultException<MatchFault> actualFault =
+            WcfTestHostHelper.CaptureDeclaredFault<MatchFault>(() =>
+                _channel.OpenMatchChannel(_playerOneToken, match.Id));
+        MatchFailure actualFailure = actualFault.Detail.Reason;
+
+        Assert.AreEqual(expectedFailure, actualFailure);
+    }
+
+    [TestMethod]
+    public void OpenMatchChannel_AbandonmentProcessedAndDeadlineRemoved_RejectsReconnection()
+    {
+        const int CreatorSeat = 1;
+        Match match = ExpireCreatorReconnection();
+        _applicationService.ForfeitDisconnectedParticipant(match.Id, CreatorSeat);
+        _presence.RemoveProcessedReconnection(match.Id, CreatorSeat);
+        MatchFailure expectedFailure = MatchFailure.MatchNotInProgress;
+
+        FaultException<MatchFault> actualFault =
+            WcfTestHostHelper.CaptureDeclaredFault<MatchFault>(() =>
+                _channel.OpenMatchChannel(_playerOneToken, match.Id));
+        MatchFailure actualFailure = actualFault.Detail.Reason;
+
+        Assert.AreEqual(expectedFailure, actualFailure);
+    }
+
+    [TestMethod]
+    public void OpenMatchChannel_MatchConcludesDuringRegistration_RemovesRejectedSubscription()
+    {
+        const int CreatorSeat = 1;
+        Match match = ExpireCreatorReconnection();
+        _clock.UtcNow = _clock.UtcNow.AddTicks(-1);
+        _presenceClock.BeforeNextRead = () =>
+            _applicationService.ForfeitDisconnectedParticipant(match.Id, CreatorSeat);
+
+        WcfTestHostHelper.CaptureDeclaredFault<MatchFault>(() =>
+            _channel.OpenMatchChannel(_playerOneToken, match.Id));
+        bool actualHasSubscription = _subscriptions.HasSubscription(_playerOneToken, match.Id);
+
+        Assert.IsFalse(actualHasSubscription);
+    }
+
+    [TestMethod]
+    public void OpenMatchChannel_ExpiredReconnection_PreservesOtherParticipantSubscription()
+    {
+        Match match = ExpireCreatorReconnection();
+        _channel.OpenMatchChannel(_playerTwoToken, match.Id);
+
+        WcfTestHostHelper.CaptureDeclaredFault<MatchFault>(() =>
+            _channel.OpenMatchChannel(_playerOneToken, match.Id));
+        bool actualHasSubscription = _subscriptions.HasSubscription(_playerTwoToken, match.Id);
+
+        Assert.IsTrue(actualHasSubscription);
+    }
+
+    [TestMethod]
+    public void OpenMatchChannel_ExpiredReconnection_PreservesSameSessionInOtherMatch()
+    {
+        const long OtherMatchId = 200L;
+        Match expiredMatch = ExpireCreatorReconnection();
+        _applicationService.TrackStartedMatch(CreateTwoPlayerMatch(OtherMatchId));
+        _channel.OpenMatchChannel(_playerOneToken, OtherMatchId);
+
+        WcfTestHostHelper.CaptureDeclaredFault<MatchFault>(() =>
+            _channel.OpenMatchChannel(_playerOneToken, expiredMatch.Id));
+        bool actualHasSubscription = _subscriptions.HasSubscription(_playerOneToken, OtherMatchId);
+
+        Assert.IsTrue(actualHasSubscription);
     }
 
     [TestMethod]
@@ -247,6 +355,17 @@ public sealed class GameplayMatchServiceIntegrationTests
         Assert.DoesNotContain(PrivateProviderMessage, actualFaultText);
     }
 
+    private Match ExpireCreatorReconnection()
+    {
+        const int CreatorSeat = 1;
+        Match match = CreateTwoPlayerMatch(100L);
+        _applicationService.TrackStartedMatch(match);
+        _presence.RegisterConnection(match, CreatorSeat, _playerOneToken);
+        _presence.RemoveConnection(_playerOneToken, match.Id, (_, _) => false);
+        _clock.UtcNow = _clock.UtcNow.Add(RequiredReconnectionWindow);
+        return match;
+    }
+
     private PiecePlacement CreateOpeningPlacement()
     {
         const int OpeningRow = 2;
@@ -286,6 +405,29 @@ public sealed class GameplayMatchServiceIntegrationTests
                 }
             }
         };
+    }
+
+    private sealed class UtcClockCallbackStub : IUtcClock
+    {
+        private readonly IUtcClock _clock;
+
+        internal UtcClockCallbackStub(IUtcClock clock)
+        {
+            _clock = clock;
+        }
+
+        internal Action? BeforeNextRead { get; set; }
+
+        public DateTime UtcNow
+        {
+            get
+            {
+                Action? beforeRead = BeforeNextRead;
+                BeforeNextRead = null;
+                beforeRead?.Invoke();
+                return _clock.UtcNow;
+            }
+        }
     }
 
     [CallbackBehavior(

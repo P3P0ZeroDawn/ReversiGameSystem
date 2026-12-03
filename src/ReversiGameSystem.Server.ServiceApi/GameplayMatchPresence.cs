@@ -101,6 +101,11 @@ public sealed class GameplayMatchPresence
                 }
             }
 
+            if (disconnectedSeats == null)
+            {
+                return Array.Empty<KeyValuePair<int, bool>>();
+            }
+
             snapshot = CreatePresenceSnapshot(matchPresence);
             if (!matchPresence.Values.Any(tokens => tokens.Count > 0))
             {
@@ -108,23 +113,20 @@ public sealed class GameplayMatchPresence
             }
         }
 
-        if (disconnectedSeats != null)
+        for (int index = 0; index < disconnectedSeats.Count; index++)
         {
-            for (int index = 0; index < disconnectedSeats.Count; index++)
-            {
-                _logger.LogWarning(
-                    "Participant seat {SeatNumber} disconnected from match {MatchId}; "
-                    + "30s reconnection window started.",
-                    disconnectedSeats[index],
-                    matchId);
-            }
+            _logger.LogWarning(
+                "Participant seat {SeatNumber} disconnected from match {MatchId}; "
+                + "30s reconnection window started.",
+                disconnectedSeats[index],
+                matchId);
         }
 
         return snapshot;
     }
 
     /// <summary>
-    /// Collects and removes participant seats whose reconnection window has expired.
+    /// Returns participant seats whose reconnection window has expired without removing them.
     /// </summary>
     /// <returns>The expired match and seat pairs ordered by deadline.</returns>
     public (long MatchId, int SeatNumber)[] CollectExpiredReconnections()
@@ -137,12 +139,20 @@ public sealed class GameplayMatchPresence
                 .OrderBy(entry => entry.Value)
                 .Select(entry => entry.Key)
                 .ToArray();
-            foreach ((long MatchId, int SeatNumber) key in expiredSeats)
-            {
-                _reconnectionDeadlines.Remove(key);
-            }
-
             return expiredSeats;
+        }
+    }
+
+    /// <summary>
+    /// Removes a reconnection deadline after its match has concluded or is no longer tracked.
+    /// </summary>
+    /// <param name="matchId">The processed match identifier.</param>
+    /// <param name="seatNumber">The processed participant seat.</param>
+    public void RemoveProcessedReconnection(long matchId, int seatNumber)
+    {
+        lock (_presenceLock)
+        {
+            _reconnectionDeadlines.Remove((matchId, seatNumber));
         }
     }
 

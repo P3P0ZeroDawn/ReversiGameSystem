@@ -555,6 +555,11 @@ internal static class Program
             MatchResult<Match> result = applicationService.ForfeitDisconnectedParticipant(
                 key.MatchId,
                 key.SeatNumber);
+            if (!applicationService.IsTrackedMatchInProgress(key.MatchId))
+            {
+                presence.RemoveProcessedReconnection(key.MatchId, key.SeatNumber);
+            }
+
             if (result.Status == MatchStatus.Success && result.Value != null)
             {
                 MatchStateSnapshot snapshot = MatchContractMapper.MapState(result.Value);
