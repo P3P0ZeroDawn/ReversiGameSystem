@@ -26,6 +26,7 @@ internal interface IObservableGameplayTestService
     [OperationContract]
     public Proxy.MatchInformation[] GetObservableMatches(string sessionToken);
     [OperationContract]
+    [FaultContract(typeof(Proxy.MatchFault))]
     public Proxy.MatchStateSnapshot ObserveMatch(string sessionToken, long matchId);
     [OperationContract]
     public Proxy.MatchInformation GetMatchInformation(string sessionToken, long matchId);
@@ -105,6 +106,20 @@ internal sealed class ObservableGameplayServiceStub
     internal int WhitePieceCount { get; set; } = 2;
     internal Proxy.MoveRecord[] Moves { get; set; } = Array.Empty<Proxy.MoveRecord>();
     internal bool DisconnectNextStateRead { get; set; }
+    internal Proxy.MatchFailure? ObservationFailure { get; set; }
+    internal Action? BeforeMoveHistoryResponse { get; set; }
+    internal bool IsObserverChannelOpen
+    {
+        get
+        {
+            if (Volatile.Read(ref _observerCallback) is not ICommunicationObject channel)
+            {
+                throw new InvalidOperationException("The observer channel is unavailable.");
+            }
+
+            return channel.State == CommunicationState.Opened;
+        }
+    }
     internal Proxy.MatchFailure? HistoryFailure { get; set; }
     internal bool DetailsTechnicalFailure { get; set; }
     internal Action? BeforeHistoryResponse { get; set; }
@@ -218,6 +233,12 @@ internal sealed class ObservableGameplayServiceStub
     public Proxy.MatchStateSnapshot ObserveMatch(string sessionToken, long matchId)
     {
         ObserveCalls++;
+        if (ObservationFailure.HasValue)
+        {
+            throw new FaultException<Proxy.MatchFault>(
+                new Proxy.MatchFault { Reason = ObservationFailure.Value });
+        }
+
         Volatile.Write(ref _observerCallback,
             OperationContext.Current.GetCallbackChannel<Proxy.IGameplayMatchServiceCallback>());
         return GetMatchState(sessionToken, matchId);
@@ -258,6 +279,7 @@ internal sealed class ObservableGameplayServiceStub
     public Proxy.MoveRecord[] GetMoveHistory(string sessionToken, long matchId)
     {
         MoveHistoryCalls++;
+        BeforeMoveHistoryResponse?.Invoke();
         return Moves;
     }
 

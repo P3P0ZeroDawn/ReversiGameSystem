@@ -195,6 +195,100 @@ public sealed partial class MatchScreenTests
         VerifySpectatorScreen(VerifyRecoveryMessage);
     }
 
+    [TestMethod]
+    public void Spectator_ReconnectionRejected_ShowsLocalizedFailure()
+    {
+        void VerifyRejection(MatchInformationPage page, ObservableGameplayServiceStub service)
+        {
+            service.ObservationFailure = Proxy.MatchFailure.InactiveAccount;
+            service.DisconnectNextStateRead = true;
+            string expectedMessage = LocalizationManager.Instance["RemoteMatch_InactiveAccount"];
+
+            PumpUntil(() => Control<TextBlock>(page, "framePositionTextBlock").Text
+                == expectedMessage);
+            string actualMessage = Control<TextBlock>(page, "framePositionTextBlock").Text;
+
+            Assert.AreEqual(expectedMessage, actualMessage);
+        }
+
+        VerifySpectatorScreen(VerifyRejection);
+    }
+
+    [TestMethod]
+    public void Spectator_ReconnectionRejected_PreservesConfirmedBoard()
+    {
+        void VerifyBoard(MatchInformationPage page, ObservableGameplayServiceStub service)
+        {
+            PrepareNextObserverState(service);
+            service.ObservationFailure = Proxy.MatchFailure.InactiveAccount;
+            service.DisconnectNextStateRead = true;
+            string rejectionMessage = LocalizationManager.Instance["RemoteMatch_InactiveAccount"];
+            int expectedPieceCount = 4;
+
+            PumpUntil(() => Control<TextBlock>(page, "framePositionTextBlock").Text
+                == rejectionMessage);
+            ReversiBoardControl board = Control<ReversiBoardControl>(page, "matchBoardControl");
+            int actualPieceCount = Control<Grid>(board, "piecesGrid").Children.Count;
+
+            Assert.AreEqual(expectedPieceCount, actualPieceCount);
+        }
+
+        VerifySpectatorScreen(VerifyBoard);
+    }
+
+    [TestMethod]
+    public void Spectator_PageUnloadedDuringHistoryRead_ClosesObserverChannel()
+    {
+        void VerifyUnloadedPage(MatchInformationPage page, ObservableGameplayServiceStub service)
+        {
+            void UnloadPage()
+            {
+                Window owner = Window.GetWindow(page)
+                    ?? throw new InvalidOperationException("The spectator window is unavailable.");
+                owner.Content = null;
+            }
+
+            service.BeforeMoveHistoryResponse = () => page.Dispatcher.Invoke(UnloadPage);
+            PrepareNextObserverState(service);
+
+            service.PublishMatchState(ObservedMatchId);
+            PumpUntil(() => !service.IsObserverChannelOpen);
+            bool actualIsChannelOpen = service.IsObserverChannelOpen;
+
+            Assert.IsFalse(actualIsChannelOpen);
+        }
+
+        VerifySpectatorScreen(VerifyUnloadedPage);
+    }
+
+    [TestMethod]
+    public void Spectator_SessionChangedDuringHistoryRead_DoesNotDisplayLateMoves()
+    {
+        void VerifyLateResponse(MatchInformationPage page, ObservableGameplayServiceStub service)
+        {
+            service.Moves = new[]
+            {
+                new Proxy.MoveRecord
+                {
+                    MoveNumber = 1, SeatNumber = BlackSeat, Row = 2, Column = 3
+                }
+            };
+            service.BeforeMoveHistoryResponse = () =>
+                page.Dispatcher.Invoke(ClientRuntime.CurrentSession.Clear);
+            PrepareNextObserverState(service);
+            int expectedMoveCount = 0;
+
+            service.PublishMatchState(ObservedMatchId);
+            PumpUntil(() => ClientRuntime.CurrentSession.SessionToken == null);
+            PumpUntil(() => service.Gameplay.ReadMoveHistory(ObservedMatchId).Length == 1);
+            int actualMoveCount = Control<ListBox>(page, "movesListBox").Items.Count;
+
+            Assert.AreEqual(expectedMoveCount, actualMoveCount);
+        }
+
+        VerifySpectatorScreen(VerifyLateResponse);
+    }
+
     private static void PrepareNextObserverState(ObservableGameplayServiceStub service)
     {
         service.Board = CreateReplayRecording().BoardFrames[1]
