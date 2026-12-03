@@ -34,6 +34,7 @@ public sealed class FriendshipPresenceIntegrationTests
         int expectedStrangerFriendCount = 0;
         int expectedStrangerEventCount = 0;
 
+        context.AddSession(TokenTwo, 2L);
         FriendshipPresenceTestClient two = context.Connect(TokenTwo);
         FriendSummary[] friends = one.Channel.GetFriends(TokenOne);
 
@@ -57,6 +58,7 @@ public sealed class FriendshipPresenceIntegrationTests
     {
         using FriendshipPresenceTestContext context = new FriendshipPresenceTestContext();
         FriendshipPresenceTestClient observer = context.Connect(TokenOne);
+        context.AddSession(TokenTwo, 2L);
         context.AddSession(TokenTwoB, 2L);
         context.AddSession(TokenTwoC, 2L);
         context.Connect(TokenTwo);
@@ -87,6 +89,7 @@ public sealed class FriendshipPresenceIntegrationTests
     {
         using FriendshipPresenceTestContext context = new FriendshipPresenceTestContext();
         FriendshipPresenceTestClient observer = context.Connect(TokenOne);
+        context.AddSession(TokenTwo, 2L);
         FriendshipPresenceTestClient oldClient = context.Connect(TokenTwo);
         Wait(() => observer.Count(2L, FriendChange.Connected) == 1);
         int expectedDisconnectAfterReplace = 0;
@@ -101,6 +104,11 @@ public sealed class FriendshipPresenceIntegrationTests
         Assert.IsTrue(actualOnlineAfterReplace);
         Assert.AreEqual(expectedDisconnectAfterReplace, actualDisconnectAfterReplace);
         replacement.Close();
+        bool actualOnlineAfterChannelClose = observer.Channel.GetFriends(TokenOne)[0].IsOnline;
+        int actualDisconnectAfterChannelClose = observer.Count(2L, FriendChange.Disconnected);
+        Assert.IsTrue(actualOnlineAfterChannelClose);
+        Assert.AreEqual(expectedDisconnectAfterReplace, actualDisconnectAfterChannelClose);
+        context.Expire(TokenTwo);
         Wait(() => observer.Count(2L, FriendChange.Disconnected) == 1);
     }
 
@@ -205,6 +213,7 @@ public sealed class FriendshipPresenceIntegrationTests
         FriendshipPresenceTestClient live = context.Connect("one-live");
         int expectedRevokedCount = 0;
 
+        context.AddSession(TokenTwo, 2L);
         FriendshipPresenceTestClient two = context.Connect(TokenTwo);
         two.Channel.GetFriends(TokenTwo);
 
@@ -218,6 +227,7 @@ public sealed class FriendshipPresenceIntegrationTests
     {
         using FriendshipPresenceTestContext context = new FriendshipPresenceTestContext();
         FriendshipPresenceTestClient observer = context.Connect(TokenOne);
+        context.AddSession(TokenTwo, 2L);
         context.Connect(TokenTwo);
         Wait(() => observer.Count(2L, FriendChange.Connected) == 1);
 
@@ -236,6 +246,7 @@ public sealed class FriendshipPresenceIntegrationTests
         int initialChecks = context.RelationshipChecks;
         int expectedConnectedCount = 0;
 
+        context.AddSession(TokenTwo, 2L);
         context.Connect(TokenTwo);
 
         Wait(() => context.RelationshipChecks > initialChecks);
@@ -251,6 +262,7 @@ public sealed class FriendshipPresenceIntegrationTests
         context.FailRelationshipChecks = true;
         CommunicationState expectedObserverState = CommunicationState.Opened;
 
+        context.AddSession(TokenTwo, 2L);
         FriendshipPresenceTestClient friend = context.Connect(TokenTwo);
         Wait(() => context.FailedRelationshipChecks > 0);
         CommunicationState actualObserverState = observer.ChannelState;

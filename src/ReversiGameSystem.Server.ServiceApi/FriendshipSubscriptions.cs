@@ -39,12 +39,10 @@ public sealed class FriendshipSubscriptions : IDisposable
     /// <param name="token">The authenticated session token.</param>
     /// <param name="accountId">The account identifier.</param>
     /// <param name="callback">The duplex callback channel.</param>
-    /// <param name="presenceRegistration">The presence registration bound to the channel.</param>
     internal void Register(
         string token,
         long accountId,
-        IFriendshipServiceCallback callback,
-        IDisposable presenceRegistration)
+        IFriendshipServiceCallback callback)
     {
         Channel? existingChannel = null;
         Channel newChannel;
@@ -65,7 +63,6 @@ public sealed class FriendshipSubscriptions : IDisposable
                 token,
                 accountId,
                 callback,
-                presenceRegistration,
                 OnChannelClosed);
 
             _channels[token] = newChannel;
@@ -319,15 +316,12 @@ public sealed class FriendshipSubscriptions : IDisposable
             string token,
             long accountId,
             IFriendshipServiceCallback callback,
-            IDisposable presenceRegistration,
             Action<Channel>? onClosed)
         {
             Token = token ?? throw new ArgumentNullException(nameof(token));
             AccountId = accountId;
             Callback = callback ?? throw new ArgumentNullException(nameof(callback));
             Communication = (ICommunicationObject)callback;
-            PresenceRegistration = presenceRegistration
-                ?? throw new ArgumentNullException(nameof(presenceRegistration));
             _onClosed = onClosed;
 
             Terminated = (_, _) => Close();
@@ -342,8 +336,6 @@ public sealed class FriendshipSubscriptions : IDisposable
         internal IFriendshipServiceCallback? Callback { get; private set; }
 
         internal ICommunicationObject Communication { get; }
-
-        private IDisposable? PresenceRegistration { get; set; }
 
         private EventHandler? Terminated { get; set; }
 
@@ -360,9 +352,6 @@ public sealed class FriendshipSubscriptions : IDisposable
                 Communication.Faulted -= Terminated;
                 Terminated = null;
             }
-
-            PresenceRegistration?.Dispose();
-            PresenceRegistration = null;
 
             Callback = null;
 

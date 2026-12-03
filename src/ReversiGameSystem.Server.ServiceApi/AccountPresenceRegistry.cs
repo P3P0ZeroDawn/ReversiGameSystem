@@ -48,17 +48,21 @@ public sealed class AccountPresenceRegistry
 
         lock (_gate)
         {
+            if (_sessionRegistrations.TryGetValue(sessionToken, out HashSet<long>? existingSet)
+                && existingSet.Count > 0)
+            {
+                return NoOpDisposable.Instance;
+            }
+
             registrationId = Interlocked.Increment(ref _nextRegistrationId);
             PresenceEntry entry = new PresenceEntry(registrationId, sessionToken, accountId);
             _registrations[registrationId] = entry;
 
-            if (!_sessionRegistrations.TryGetValue(sessionToken, out HashSet<long>? registrationSet))
+            HashSet<long> registrationSet = new HashSet<long>
             {
-                registrationSet = new HashSet<long>();
-                _sessionRegistrations[sessionToken] = registrationSet;
-            }
-
-            registrationSet.Add(registrationId);
+                registrationId
+            };
+            _sessionRegistrations[sessionToken] = registrationSet;
 
             if (_accountConnectionCounts.TryGetValue(accountId, out int count))
             {
@@ -223,6 +227,15 @@ public sealed class AccountPresenceRegistry
             {
                 _registry.UnregisterRegistration(_registrationId);
             }
+        }
+    }
+
+    private sealed class NoOpDisposable : IDisposable
+    {
+        internal static NoOpDisposable Instance { get; } = new NoOpDisposable();
+
+        public void Dispose()
+        {
         }
     }
 }

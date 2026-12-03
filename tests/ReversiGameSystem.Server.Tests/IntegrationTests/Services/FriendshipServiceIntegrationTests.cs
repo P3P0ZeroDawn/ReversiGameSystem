@@ -43,6 +43,32 @@ public sealed class FriendshipServiceIntegrationTests
         _presence = new AccountPresenceRegistry();
         _subscriptions = new FriendshipSubscriptions(
             NullLogger<FriendshipSubscriptions>.Instance);
+        _sessions.SessionOpened += (sessionToken, accountId) =>
+        {
+            if (accountId.HasValue)
+            {
+                _ = _presence.Register(sessionToken, accountId.Value);
+            }
+        };
+        _sessions.SessionConnectivityChanged += (sessionToken, accountId, isConnected) =>
+        {
+            if (isConnected)
+            {
+                if (accountId.HasValue)
+                {
+                    _ = _presence.Register(sessionToken, accountId.Value);
+                }
+            }
+            else
+            {
+                _presence.Unregister(sessionToken);
+            }
+        };
+        _sessions.SessionRevoked += sessionToken =>
+        {
+            _presence.Unregister(sessionToken);
+            _subscriptions.Remove(sessionToken);
+        };
         FriendshipApplicationService applicationService =
             new FriendshipApplicationService(_sessions, _friendships);
         _service = new FriendshipService(applicationService, _presence, _subscriptions);

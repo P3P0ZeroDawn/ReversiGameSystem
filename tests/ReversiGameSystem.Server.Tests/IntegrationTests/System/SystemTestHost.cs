@@ -287,7 +287,32 @@ internal sealed class SystemTestHost : IDisposable
                     callback => callback.OnFriendChanged(accountId, change));
             }
         };
-        sessions.SessionRevoked += subscriptions.Remove;
+        sessions.SessionOpened += (sessionToken, accountId) =>
+        {
+            if (accountId.HasValue)
+            {
+                _ = presenceRegistry.Register(sessionToken, accountId.Value);
+            }
+        };
+        sessions.SessionConnectivityChanged += (sessionToken, accountId, isConnected) =>
+        {
+            if (isConnected)
+            {
+                if (accountId.HasValue)
+                {
+                    _ = presenceRegistry.Register(sessionToken, accountId.Value);
+                }
+            }
+            else
+            {
+                presenceRegistry.Unregister(sessionToken);
+            }
+        };
+        sessions.SessionRevoked += sessionToken =>
+        {
+            presenceRegistry.Unregister(sessionToken);
+            subscriptions.Remove(sessionToken);
+        };
         return new FriendshipService(applicationService, presenceRegistry, subscriptions);
     }
 

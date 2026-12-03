@@ -249,7 +249,34 @@ internal static class Program
                                     verificationCodes,
                                     sessions,
                                     loggerFactory.CreateLogger<AccountApplicationService>());
-                                sessions.SessionRevoked += friendshipSubscriptions.Remove;
+                                sessions.SessionOpened += (sessionToken, accountId) =>
+                                {
+                                    if (accountId.HasValue)
+                                    {
+                                        _ = presenceRegistry.Register(sessionToken, accountId.Value);
+                                    }
+                                };
+                                sessions.SessionConnectivityChanged += (sessionToken, accountId, isConnected) =>
+                                {
+                                    if (isConnected)
+                                    {
+                                        if (accountId.HasValue)
+                                        {
+                                            _ = presenceRegistry.Register(
+                                                sessionToken,
+                                                accountId.Value);
+                                        }
+                                    }
+                                    else
+                                    {
+                                        presenceRegistry.Unregister(sessionToken);
+                                    }
+                                };
+                                sessions.SessionRevoked += sessionToken =>
+                                {
+                                    presenceRegistry.Unregister(sessionToken);
+                                    friendshipSubscriptions.Remove(sessionToken);
+                                };
                                 sessions.SessionRevoked += sessionToken =>
                                 {
                                     lobbySubscriptions.RemoveSession(sessionToken);

@@ -67,14 +67,10 @@ public sealed class FriendshipService : IFriendshipService
         IFriendshipServiceCallback callback = OperationContext.Current
             .GetCallbackChannel<IFriendshipServiceCallback>();
 
-        IDisposable presenceRegistration =
-            _presenceRegistry.Register(sessionToken, session.AccountId);
-
         _subscriptions.Register(
             sessionToken,
             session.AccountId,
-            callback,
-            presenceRegistration);
+            callback);
     }
 
     /// <summary>

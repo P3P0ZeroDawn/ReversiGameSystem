@@ -148,6 +148,28 @@ public sealed class AccountPresenceRegistryTests
     }
 
     [TestMethod]
+    public void Register_SameSessionTokenTwice_DoesNotDoubleCountConnection()
+    {
+        AccountPresenceRegistry registry = new AccountPresenceRegistry();
+        List<KeyValuePair<long, bool>> events = new List<KeyValuePair<long, bool>>();
+        registry.PresenceChanged += (accountId, isOnline) =>
+            events.Add(new KeyValuePair<long, bool>(accountId, isOnline));
+        IDisposable first = registry.Register("token-1", 10L);
+        IDisposable second = registry.Register("token-1", 10L);
+        int expectedEventCountAfterDuplicate = 1;
+
+        second.Dispose();
+        bool actualOnlineAfterDuplicateDispose = registry.IsOnline(10L);
+        int actualEventCountAfterDuplicate = events.Count;
+        first.Dispose();
+        bool actualOnlineAfterFirstDispose = registry.IsOnline(10L);
+
+        Assert.IsTrue(actualOnlineAfterDuplicateDispose);
+        Assert.AreEqual(expectedEventCountAfterDuplicate, actualEventCountAfterDuplicate);
+        Assert.IsFalse(actualOnlineAfterFirstDispose);
+    }
+
+    [TestMethod]
     [DataRow(null)]
     [DataRow("")]
     [DataRow("   ")]

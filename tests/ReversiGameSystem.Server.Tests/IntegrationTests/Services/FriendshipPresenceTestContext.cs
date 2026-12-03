@@ -162,6 +162,32 @@ internal sealed class FriendshipPresenceTestContext : IDisposable, IFriendshipRe
             null,
             TimeSpan.FromSeconds(1),
             TimeSpan.FromSeconds(1));
+        _sessions.SessionOpened += (sessionToken, accountId) =>
+        {
+            if (accountId.HasValue)
+            {
+                _ = PresenceRegistry.Register(sessionToken, accountId.Value);
+            }
+        };
+        _sessions.SessionConnectivityChanged += (sessionToken, accountId, isConnected) =>
+        {
+            if (isConnected)
+            {
+                if (accountId.HasValue)
+                {
+                    _ = PresenceRegistry.Register(sessionToken, accountId.Value);
+                }
+            }
+            else
+            {
+                PresenceRegistry.Unregister(sessionToken);
+            }
+        };
+        _sessions.SessionRevoked += sessionToken =>
+        {
+            PresenceRegistry.Unregister(sessionToken);
+            Subscriptions.Remove(sessionToken);
+        };
         Service = new FriendshipService(ApplicationService, PresenceRegistry, Subscriptions);
         _host = new ServiceHost(Service, _address);
         _host.Description.Behaviors.Add(new ServiceErrorBehavior(
@@ -169,7 +195,6 @@ internal sealed class FriendshipPresenceTestContext : IDisposable, IFriendshipRe
         _host.AddServiceEndpoint(typeof(IFriendshipService), Binding(), string.Empty);
         _host.Open();
         AddSession("one", 1);
-        AddSession("two", 2);
         AddSession("stranger", 3);
     }
 
