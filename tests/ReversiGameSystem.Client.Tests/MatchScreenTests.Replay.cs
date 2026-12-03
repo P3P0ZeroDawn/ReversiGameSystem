@@ -154,16 +154,7 @@ public sealed partial class MatchScreenTests
             ClientRuntime.CurrentSession.StartGuest(new GuestAccountSession(
                 "replay-screen-session", "Guest", DateTime.UtcNow.Add(ReplaySessionLifetime)));
             MatchInformationPage page = new MatchInformationPage(CreateReplayRecording());
-            Window window = new Window
-            {
-                Content = new Frame { Content = page },
-                Width = ScreenWidth,
-                Height = ScreenHeight,
-                ShowInTaskbar = false,
-                WindowStartupLocation = WindowStartupLocation.Manual,
-                Left = OffscreenPosition,
-                Top = OffscreenPosition
-            };
+            Window window = CreateScreenWindow(page);
             try
             {
                 window.Show();
@@ -172,9 +163,7 @@ public sealed partial class MatchScreenTests
             }
             finally
             {
-                window.Content = null;
-                PumpUntil(() => !page.IsLoaded);
-                window.Close();
+                CloseScreenWindow(window, page);
                 ClientRuntime.CurrentSession.Clear();
                 LocalizationManager.Instance.CultureName = previousCulture;
             }

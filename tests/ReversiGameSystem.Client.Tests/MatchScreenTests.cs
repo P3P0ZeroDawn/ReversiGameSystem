@@ -223,6 +223,27 @@ public sealed partial class MatchScreenTests
             ?? throw new InvalidOperationException("Missing screen control: " + name));
     }
 
+    private static Window CreateScreenWindow(Page page)
+    {
+        return new Window
+        {
+            Content = new Frame { Content = page },
+            Width = ScreenWidth,
+            Height = ScreenHeight,
+            ShowInTaskbar = false,
+            WindowStartupLocation = WindowStartupLocation.Manual,
+            Left = OffscreenPosition,
+            Top = OffscreenPosition
+        };
+    }
+
+    private static void CloseScreenWindow(Window window, FrameworkElement page)
+    {
+        window.Content = null;
+        PumpUntil(() => !page.IsLoaded);
+        window.Close();
+    }
+
     private static void AwaitUi(Task request)
     {
         PumpUntil(() => request.IsCompleted);

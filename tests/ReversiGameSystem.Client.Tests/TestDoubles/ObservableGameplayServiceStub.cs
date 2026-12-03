@@ -2,6 +2,7 @@ using System;
 using System.Net;
 using System.Net.Sockets;
 using System.ServiceModel;
+using System.Threading;
 using Microsoft.Extensions.Logging.Abstractions;
 using ReversiGameSystem.Services;
 using Proxy = ReversiGameSystem.ServerProxy;
@@ -53,7 +54,9 @@ internal interface IObservableCatalogTestService
 internal sealed class ObservableGameplayServiceStub
     : IObservableGameplayTestService, IObservableCatalogTestService, IDisposable
 {
+    private const int BoardCellCount = 64;
     private readonly ServiceHost _host;
+    private Proxy.IGameplayMatchServiceCallback? _observerCallback;
     internal ObservableGameplayServiceStub()
     {
         TcpListener listener = new TcpListener(IPAddress.Loopback, 0);
@@ -95,6 +98,12 @@ internal sealed class ObservableGameplayServiceStub
     internal int OpenCalls { get; private set; }
     internal int MoveHistoryCalls { get; private set; }
     internal long StateVersion { get; set; } = 1;
+    internal Proxy.MatchState MatchState { get; set; } = Proxy.MatchState.InProgress;
+    internal Proxy.MatchConclusion? Conclusion { get; set; }
+    internal Proxy.BoardCellState[] Board { get; set; } = new Proxy.BoardCellState[BoardCellCount];
+    internal int BlackPieceCount { get; set; } = 2;
+    internal int WhitePieceCount { get; set; } = 2;
+    internal Proxy.MoveRecord[] Moves { get; set; } = Array.Empty<Proxy.MoveRecord>();
     internal bool DisconnectNextStateRead { get; set; }
     internal Proxy.MatchFailure? HistoryFailure { get; set; }
     internal bool DetailsTechnicalFailure { get; set; }
@@ -146,7 +155,6 @@ internal sealed class ObservableGameplayServiceStub
 
     private static Proxy.MatchDetails CreateRecording()
     {
-        const int BoardCellCount = 64;
         const int RecordedCellIndex = 7;
         Proxy.BoardCellState[] first = new Proxy.BoardCellState[BoardCellCount];
         Proxy.BoardCellState[] final = new Proxy.BoardCellState[BoardCellCount];
@@ -210,7 +218,16 @@ internal sealed class ObservableGameplayServiceStub
     public Proxy.MatchStateSnapshot ObserveMatch(string sessionToken, long matchId)
     {
         ObserveCalls++;
+        Volatile.Write(ref _observerCallback,
+            OperationContext.Current.GetCallbackChannel<Proxy.IGameplayMatchServiceCallback>());
         return GetMatchState(sessionToken, matchId);
+    }
+
+    internal void PublishMatchState(long matchId)
+    {
+        Proxy.IGameplayMatchServiceCallback callback = Volatile.Read(ref _observerCallback)
+            ?? throw new InvalidOperationException("No observer channel has been registered.");
+        callback.OnMatchStateChanged(GetMatchState(string.Empty, matchId));
     }
 
     public Proxy.MatchInformation GetMatchInformation(string sessionToken, long matchId)
@@ -229,10 +246,11 @@ internal sealed class ObservableGameplayServiceStub
         {
             MatchId = matchId,
             MatchStateVersion = StateVersion,
-            State = Proxy.MatchState.InProgress,
-            Board = new Proxy.BoardCellState[64],
-            BlackPieceCount = 2,
-            WhitePieceCount = 2,
+            State = MatchState,
+            Board = Board,
+            BlackPieceCount = BlackPieceCount,
+            WhitePieceCount = WhitePieceCount,
+            Conclusion = Conclusion,
             CurrentTurnSeatNumber = 1
         };
     }
@@ -240,12 +258,13 @@ internal sealed class ObservableGameplayServiceStub
     public Proxy.MoveRecord[] GetMoveHistory(string sessionToken, long matchId)
     {
         MoveHistoryCalls++;
-        return Array.Empty<Proxy.MoveRecord>();
+        return Moves;
     }
 
     public void Dispose()
     {
         Gameplay.Dispose();
+        Catalog.Dispose();
         _host.Abort();
     }
 }

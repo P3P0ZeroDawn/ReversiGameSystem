@@ -1,0 +1,239 @@
+using System;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using ReversiGameSystem.Client.Tests.TestDoubles;
+using ReversiGameSystem.Localization;
+using ReversiGameSystem.Services;
+using ReversiGameSystem.Views;
+using Proxy = ReversiGameSystem.ServerProxy;
+
+namespace ReversiGameSystem.Client.Tests;
+
+public sealed partial class MatchScreenTests
+{
+    private const long ObservedMatchId = 19;
+    private const long UpdatedObserverVersion = 2;
+    private const string ObserverSessionToken = "observer-test-session";
+
+    [TestMethod]
+    [DataRow("blackPlayerTextBlock", "MatchInformation_BlackPlayerFormat", "Creator")]
+    [DataRow("whitePlayerTextBlock", "MatchInformation_WhitePlayerFormat", "Opponent")]
+    public void Spectator_InitialLoad_ShowsConfirmedPlayer(
+        string controlName, string resourceKey, string playerName)
+    {
+        void VerifyPlayer(MatchInformationPage page, ObservableGameplayServiceStub _)
+        {
+            string expectedText = string.Format(
+                LocalizationManager.Instance[resourceKey], playerName);
+            string actualText = Control<TextBlock>(page, controlName).Text;
+
+            Assert.AreEqual(expectedText, actualText);
+        }
+
+        VerifySpectatorScreen(VerifyPlayer);
+    }
+
+    [TestMethod]
+    public void Spectator_InitialLoad_HidesReplayControls()
+    {
+        void VerifyReplayControls(MatchInformationPage page, ObservableGameplayServiceStub _)
+        {
+            Visibility expectedVisibility = Visibility.Collapsed;
+            Visibility actualVisibility =
+                Control<StackPanel>(page, "replayControlsPanel").Visibility;
+
+            Assert.AreEqual(expectedVisibility, actualVisibility);
+        }
+
+        VerifySpectatorScreen(VerifyReplayControls);
+    }
+
+    [TestMethod]
+    public void Spectator_InitialLoad_RendersConfirmedBoard()
+    {
+        void VerifyBoard(MatchInformationPage page, ObservableGameplayServiceStub _)
+        {
+            int expectedPieceCount = 4;
+            ReversiBoardControl board = Control<ReversiBoardControl>(page, "matchBoardControl");
+            int actualPieceCount = Control<Grid>(board, "piecesGrid").Children.Count;
+
+            Assert.AreEqual(expectedPieceCount, actualPieceCount);
+        }
+
+        VerifySpectatorScreen(VerifyBoard);
+    }
+
+    [TestMethod]
+    public void Spectator_StateCallback_UpdatesDisplayedScore()
+    {
+        void VerifyScore(MatchInformationPage page, ObservableGameplayServiceStub service)
+        {
+            PrepareNextObserverState(service);
+            string expectedScore = string.Format(
+                LocalizationManager.Instance["MatchInformation_ScoreFormat"], 4, 1);
+
+            service.PublishMatchState(ObservedMatchId);
+            PumpUntil(() => Control<TextBlock>(page, "scoreTextBlock").Text == expectedScore);
+            string actualScore = Control<TextBlock>(page, "scoreTextBlock").Text;
+
+            Assert.AreEqual(expectedScore, actualScore);
+        }
+
+        VerifySpectatorScreen(VerifyScore);
+    }
+
+    [TestMethod]
+    public void Spectator_StateCallback_RendersUpdatedBoard()
+    {
+        void VerifyUpdatedBoard(MatchInformationPage page, ObservableGameplayServiceStub service)
+        {
+            PrepareNextObserverState(service);
+            int expectedPieceCount = 5;
+            ReversiBoardControl board = Control<ReversiBoardControl>(page, "matchBoardControl");
+            Grid pieces = Control<Grid>(board, "piecesGrid");
+
+            service.PublishMatchState(ObservedMatchId);
+            PumpUntil(() => pieces.Children.Count == expectedPieceCount);
+            int actualPieceCount = pieces.Children.Count;
+
+            Assert.AreEqual(expectedPieceCount, actualPieceCount);
+        }
+
+        VerifySpectatorScreen(VerifyUpdatedBoard);
+    }
+
+    [TestMethod]
+    public void Spectator_StateCallback_RefreshesDisplayedMoveHistory()
+    {
+        void VerifyMoves(MatchInformationPage page, ObservableGameplayServiceStub service)
+        {
+            PrepareNextObserverState(service);
+            service.Moves = new[]
+            {
+                new Proxy.MoveRecord
+                {
+                    MoveNumber = 1, SeatNumber = BlackSeat, Row = 2, Column = 3
+                }
+            };
+            int expectedMoveCount = 1;
+            ListBox moves = Control<ListBox>(page, "movesListBox");
+
+            service.PublishMatchState(ObservedMatchId);
+            PumpUntil(() => moves.Items.Count == expectedMoveCount);
+            int actualMoveCount = moves.Items.Count;
+
+            Assert.AreEqual(expectedMoveCount, actualMoveCount);
+        }
+
+        VerifySpectatorScreen(VerifyMoves);
+    }
+
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void Spectator_FinishedMatchCallback_ShowsConclusion(bool isDraw)
+    {
+        void VerifyConclusion(MatchInformationPage page, ObservableGameplayServiceStub service)
+        {
+            service.StateVersion = UpdatedObserverVersion;
+            service.MatchState = Proxy.MatchState.Finished;
+            service.Conclusion = new Proxy.MatchConclusion
+            {
+                WinnerSeatNumber = isDraw ? null : BlackSeat
+            };
+            LocalizationManager localization = LocalizationManager.Instance;
+            string expectedConclusion = isDraw ? localization["MatchInformation_DrawResult"]
+                : string.Format(localization["MatchInformation_WinnerFormat"], "Creator");
+
+            service.PublishMatchState(ObservedMatchId);
+            PumpUntil(() => Control<TextBlock>(page, "resultTextBlock").Text == expectedConclusion);
+            string actualConclusion = Control<TextBlock>(page, "resultTextBlock").Text;
+
+            Assert.AreEqual(expectedConclusion, actualConclusion);
+        }
+
+        VerifySpectatorScreen(VerifyConclusion);
+    }
+
+    [TestMethod]
+    public void Spectator_PeriodicCheckDetectsDisconnection_RecoversDisplayedScore()
+    {
+        void VerifyRecovery(MatchInformationPage page, ObservableGameplayServiceStub service)
+        {
+            PrepareNextObserverState(service);
+            service.DisconnectNextStateRead = true;
+            string expectedScore = string.Format(
+                LocalizationManager.Instance["MatchInformation_ScoreFormat"], 4, 1);
+
+            PumpUntil(() => service.ObserveCalls > 1);
+            PumpUntil(() => Control<TextBlock>(page, "scoreTextBlock").Text == expectedScore);
+            string actualScore = Control<TextBlock>(page, "scoreTextBlock").Text;
+
+            Assert.AreEqual(expectedScore, actualScore);
+        }
+
+        VerifySpectatorScreen(VerifyRecovery);
+    }
+
+    [TestMethod]
+    public void Spectator_PeriodicCheckDetectsDisconnection_ClearsRecoveryMessage()
+    {
+        void VerifyRecoveryMessage(MatchInformationPage page, ObservableGameplayServiceStub service)
+        {
+            service.DisconnectNextStateRead = true;
+            string expectedMessage = string.Empty;
+
+            PumpUntil(() => service.ObserveCalls > 1);
+            PumpUntil(() => Control<TextBlock>(page, "framePositionTextBlock").Text.Length == 0);
+            string actualMessage = Control<TextBlock>(page, "framePositionTextBlock").Text;
+
+            Assert.AreEqual(expectedMessage, actualMessage);
+        }
+
+        VerifySpectatorScreen(VerifyRecoveryMessage);
+    }
+
+    private static void PrepareNextObserverState(ObservableGameplayServiceStub service)
+    {
+        service.Board = CreateReplayRecording().BoardFrames[1]
+            .Select(cell => (Proxy.BoardCellState)cell).ToArray();
+        service.BlackPieceCount = 4;
+        service.WhitePieceCount = 1;
+        service.StateVersion = UpdatedObserverVersion;
+    }
+
+    private static void VerifySpectatorScreen(
+        Action<MatchInformationPage, ObservableGameplayServiceStub> verification)
+    {
+        void VerifySpectator()
+        {
+            string previousCulture = LocalizationManager.Instance.CultureName;
+            ClientRuntime.CurrentSession.Clear();
+            ClientRuntime.CurrentSession.StartAuthenticated(new AuthenticatedAccountSession(
+                ObserverSessionToken, 1, "Observer", "observer@example.test", "en-US",
+                DateTime.UtcNow.Add(ReplaySessionLifetime)));
+            using ObservableGameplayServiceStub service = new ObservableGameplayServiceStub();
+            service.Board = CreateReplayRecording().BoardFrames[0]
+                .Select(cell => (Proxy.BoardCellState)cell).ToArray();
+            MatchInformationPage page = new MatchInformationPage(service.Gameplay, ObservedMatchId);
+            Window window = CreateScreenWindow(page);
+            try
+            {
+                window.Show();
+                string readyText = LocalizationManager.Instance["MatchInformation_SpectatorMode"];
+                PumpUntil(() => Control<TextBlock>(page, "modeTextBlock").Text == readyText);
+                verification(page, service);
+            }
+            finally
+            {
+                CloseScreenWindow(window, page);
+                ClientRuntime.CurrentSession.Clear();
+                LocalizationManager.Instance.CultureName = previousCulture;
+            }
+        }
+
+        WpfTestApplication.Current.VerifyScreen(VerifySpectator);
+    }
+}
