@@ -1111,7 +1111,8 @@
   <data name="MatchInformation_RetrievalErrorMessage" xml:space="preserve"><value>We couldn't retrieve the selected match data. Try again later.</value></data>
   <data name="AvailableMatches_RefreshButton" xml:space="preserve"><value>Refresh</value></data>
   <data name="AvailableMatches_SpectatableTitle" xml:space="preserve"><value>Matches in progress</value></data>
-  <data name="AvailableMatches_NoSpectatableMessage" xml:space="preserve"><value>There are no matches available to spectate right now.</value></data>
+  <data name="AvailableMatches_NoSpectatableMessage" xml:space="preserve"><value>There are no matches in progress.</value></data>
+  <data name="AvailableMatches_LoadingMessage" xml:space="preserve"><value>Loading matches...</value></data>
   <data name="AvailableMatches_TurnTimeFormat" xml:space="preserve"><value>{0} seconds per turn</value></data>
   <data name="AvailableMatches_WaitingState" xml:space="preserve"><value>Waiting for a second player</value></data>
   <data name="AvailableMatches_ServerConnectionFailedTitle" xml:space="preserve"><value>Match service unavailable</value></data>

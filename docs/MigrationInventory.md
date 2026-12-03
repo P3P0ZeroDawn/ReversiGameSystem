@@ -3,6 +3,71 @@
 Este inventario muestra únicamente el estado vigente y el siguiente trabajo. El historial
 de cambios permanece en Git y no se repite aquí.
 
+## Cierre de entrega del 4 de diciembre de 2026
+
+Objetivo solicitado por Pedro: cerrar el plan durante el 3 de diciembre para la entrega del
+día siguiente. Estas indicaciones amplían los pendientes existentes, no los sustituyen.
+Las notas mencionan acceso a ordinario con proyecto completo, pruebas completas y documentación
+al 80–90 %. Las fechas de revisión final del 10 u 11 de diciembre quedan por confirmar.
+
+Estado verificado: 421 pruebas del cliente pasan juntas en un proceso. SonarCloud analizó
+`286ea7a`: cobertura nueva 71,8 % frente al 80 % requerido; las demás condiciones del gate
+cumplen. Quedan pendientes caminos de error, cobertura y la revisión general de las pruebas.
+La tabla histórica de migraciones y el bloque de trabajo futuro requieren reconciliación
+con la implementación y con César antes de usarlos para decidir qué falta implementar.
+
+### Orden de cierre
+
+1. Contrastar los casos de uso con lo implementado y acordar con César los archivos compartidos.
+   Identificar funcionalidad ausente o rota antes de dedicar el cierre solo a una métrica.
+2. Revisar primero los casos de mal uso y fallos de infraestructura descritos abajo. Corregir
+   los defectos y verificar el estándar en cada alcance, con evidencia reproducible.
+3. Completar las pruebas y revisar excepciones y logs. Continuar la cobertura y emitir el
+   informe de SonarCloud del commit final; el gate no sustituye las pruebas funcionales.
+4. Consolidar los entregables vigentes en un documento y ensayar la defensa individual.
+   Comprobar cada pendiente anterior antes de marcar el plan como terminado.
+
+### Indicaciones adicionales de la revisión académica
+
+- Primera comprobación manual: arranque y recorridos con BD vacía en un entorno desechable.
+  Definir si «BD en cero» significa esquema vacío de datos o instalación desde cero, verificar
+  migraciones y datos mínimos necesarios, y registrar el resultado sin borrar la BD de trabajo.
+- Probar indisponibilidad de BD y red, configuración e IP inválidas, permisos denegados y
+  fallos del sistema operativo o filesystem. Incluir entradas truncadas, typos y contraseñas
+  débiles. Revisar las consultas y validaciones frente a inyecciones.
+- Documentar los casos por funcionalidad: precondiciones, postcondiciones, procedimiento,
+  resultado esperado y obtenido, flujo normal, al menos tres flujos alternos y todos los
+  flujos de excepción aplicables. Relacionarlos con las pruebas automatizadas y manuales.
+- Revisar permisos efectivos del usuario de persistencia en SQL y los permisos del filesystem.
+  Verificar mecanismos explícitos de protección de secretos, distinguir hash de contraseñas
+  de cifrado de secretos recuperables y comprobar la protección de las claves necesarias.
+- Los mensajes del cliente deben ser comprensibles y no técnicos. Los logs conservarán
+  diagnóstico suficiente y correlación, sin información confidencial. «Todo el detalle»
+  no autoriza a registrar credenciales, tokens ni valores sensibles de excepciones.
+- Revisar guardas de constructores y cuándo corresponde ArgumentNullException,
+  ArgumentException o ArgumentOutOfRangeException. Justificar la relación con constantes
+  y DRY, distinguiendo límites de negocio de nombres de parámetros expresados con nameof.
+  Preparar la propuesta de estándar antes de editarlo, con fuentes y ejemplos simples.
+- Revisar agrupamiento semántico de parámetros y documentación de contratos públicos.
+  Eliminar comentarios innecesarios y justificar los patrones retirados, sin añadir clases
+  o intermediarios para cumplir métricas. Mantener el estándar agnóstico al proyecto y con
+  prácticas justificadas; aclarar la nota «sin reglas» antes de convertirla en una instrucción.
+- La consolidación documental debe incluir requisitos, modelo de dominio, casos de uso,
+  prototipos y diagramas vigentes. Justificar los frameworks frente a las restricciones,
+  incorporar seguridad y pruebas y adjuntar el informe de análisis estático.
+- El documento integrado necesita portada, índice, introducción a la problemática y
+  referencias finales. El despliegue va en anexos; cada figura debe tener pie y referencia
+  desde el texto. Acordar con César el documento de destino y la responsabilidad de edición.
+- Incorporar conclusiones del equipo y conclusiones individuales con lecciones aprendidas,
+  incluido el uso de IA. Declarar explícitamente en qué apartados y actividades se utilizó.
+- Evidenciar actividad real del repositorio desde el inicio, diversidad de cambios y
+  contribución de cada integrante. No asignar porcentajes sin contrastarlos con el trabajo.
+- Ensayar sin IA: cada integrante debe localizar el código, explicar los flujos, modificarlo
+  manualmente y justificar sus decisiones. Preparar también los fallos y su recorrido al log.
+  La comprensión pendiente de ejercitar no se considera demostrada por una prueba que pasa.
+- Condiciones señaladas como excluyentes: proyecto incompleto, incumplimientos del estándar,
+  código que no pueda explicarse, duplicación, complejidad excesiva y clases innecesarias.
+
 ## Prioridad inmediata del cliente
 
 El guardado del idioma y su recuperación al iniciar sesión están comprobados manualmente.
@@ -20,6 +85,10 @@ El guardado del idioma y su recuperación al iniciar sesión están comprobados 
    revisión aunque estén pasando; evitar reorganizarlas parcialmente durante cada migración.
    En un paso posterior, documentar todas las pruebas existentes, qué comportamiento verifica
    cada una y su nivel; validar la cobertura real por flujo e identificar los escenarios ausentes.
+   Criterio confirmado el 3 de diciembre: preferir una sola aserción por prueba. Permitir varias
+   únicamente en casos excepcionales que comprueben el mismo resultado y cuya separación
+   introduzca preparación realmente redundante. Revisar también las pruebas heredadas con
+   este criterio, compatible con la sección 9.4; conservar la atomicidad como prioridad.
 
 4. Revisar qué se registra en los logs, por qué y con qué nivel. Durante una partida,
    registrar la pérdida de conexión, los intentos de recuperación, la reconexión lograda
@@ -30,10 +99,8 @@ El guardado del idioma y su recuperación al iniciar sesión están comprobados 
    e informar los fallos sin cerrar la aplicación, restaurar controles y conservar el
    estado confirmado. Mantener el cierre global para errores no recuperados.
 
-6. Inmediatamente después de cerrar la migración de servicios, reparar los escaneos de
-   SonarCloud que fallan en el pipeline, antes de abordar los demás pendientes. Diagnosticar
-   el fallo y restablecer el análisis y la publicación de cobertura; después revisar el
-   quality gate y las exclusiones de código generado. La revisión general de las pruebas
+6. El pipeline de SonarCloud y la publicación de cobertura ya funcionan. Continuar con el
+   quality gate y revisar las exclusiones de código generado. La revisión general de las pruebas
    sigue pendiente: los resultados actuales no sustituyen esa revisión.
 
 La verificación debe cubrir gameplay/MVVM, rival automático e inactividad, reconexión de 30 segundos,

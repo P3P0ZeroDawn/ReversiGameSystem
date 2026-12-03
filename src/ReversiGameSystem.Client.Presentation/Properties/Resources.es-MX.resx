@@ -1111,7 +1111,8 @@
   <data name="MatchInformation_RetrievalErrorMessage" xml:space="preserve"><value>No pudimos recuperar los datos de la partida seleccionada. Inténtalo de nuevo más tarde.</value></data>
   <data name="AvailableMatches_RefreshButton" xml:space="preserve"><value>Actualizar</value></data>
   <data name="AvailableMatches_SpectatableTitle" xml:space="preserve"><value>Partidas en curso</value></data>
-  <data name="AvailableMatches_NoSpectatableMessage" xml:space="preserve"><value>No hay partidas disponibles para espectar por ahora.</value></data>
+  <data name="AvailableMatches_NoSpectatableMessage" xml:space="preserve"><value>No hay partidas en curso.</value></data>
+  <data name="AvailableMatches_LoadingMessage" xml:space="preserve"><value>Cargando partidas...</value></data>
   <data name="AvailableMatches_TurnTimeFormat" xml:space="preserve"><value>{0} segundos por turno</value></data>
   <data name="AvailableMatches_WaitingState" xml:space="preserve"><value>Esperando a un segundo jugador</value></data>
   <data name="AvailableMatches_ServerConnectionFailedTitle" xml:space="preserve"><value>Servicio de partidas no disponible</value></data>

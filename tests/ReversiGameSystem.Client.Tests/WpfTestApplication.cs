@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Runtime.ExceptionServices;
 using System.Threading;
 using System.Windows;
@@ -47,10 +48,28 @@ internal sealed class WpfTestApplication
 
     internal void VerifyScreen(Action verification)
     {
+        void VerifyAndCloseWindows()
+        {
+            Window[] previousWindows = Application.Current.Windows.Cast<Window>().ToArray();
+            try
+            {
+                verification();
+            }
+            finally
+            {
+                Window[] createdWindows = Application.Current.Windows.Cast<Window>()
+                    .Where(window => !previousWindows.Contains(window)).ToArray();
+                foreach (Window window in createdWindows)
+                {
+                    window.Close();
+                }
+            }
+        }
+
         _applicationFailure?.Throw();
         Dispatcher dispatcher = _dispatcher
             ?? throw new InvalidOperationException("The WPF test dispatcher is unavailable.");
-        dispatcher.Invoke(verification, DispatcherPriority.Normal,
+        dispatcher.Invoke(VerifyAndCloseWindows, DispatcherPriority.Normal,
             CancellationToken.None, OperationTimeout);
         _applicationFailure?.Throw();
     }
@@ -80,6 +99,11 @@ internal sealed class WpfTestApplication
     {
         try
         {
+            if (Application.ResourceAssembly == null)
+            {
+                Application.ResourceAssembly = typeof(App).Assembly;
+            }
+
             Application application = new Application
             {
                 ShutdownMode = ShutdownMode.OnExplicitShutdown

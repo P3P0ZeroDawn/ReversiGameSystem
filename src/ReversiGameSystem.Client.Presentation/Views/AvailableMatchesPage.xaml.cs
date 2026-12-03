@@ -20,6 +20,7 @@ public partial class AvailableMatchesPage : Page
     private const int SpectatorSectionRowWeight = 2;
 
     private readonly string? _guestName;
+    private readonly MatchCatalogClient? _providedCatalog;
     private readonly DialogService _dialogService = new DialogService(LocalizationManager.Instance);
 
     private bool _loading;
@@ -27,25 +28,35 @@ public partial class AvailableMatchesPage : Page
     private ObservableMatchesViewModel? _observation;
     private MatchJoiningViewModel? _joining;
 
-    public AvailableMatchesPage()
+    public AvailableMatchesPage() : this(null, null)
     {
+    }
+
+    public AvailableMatchesPage(string guestName) : this(null, guestName)
+    {
+    }
+
+    internal AvailableMatchesPage(MatchCatalogClient? catalogClient, string? guestName)
+    {
+        _providedCatalog = catalogClient;
+        _guestName = guestName;
         InitializeComponent();
         Loaded += OnPageLoaded;
         Unloaded += OnPageUnloaded;
-    }
-
-    public AvailableMatchesPage(string guestName) : this()
-    {
-        _guestName = guestName;
-        UpdateGuestIdentity();
-        guestIdentityPanel.Visibility = Visibility.Visible;
+        if (guestName != null)
+        {
+            UpdateGuestIdentity();
+            guestIdentityPanel.Visibility = Visibility.Visible;
+        }
     }
 
     private async void OnPageLoaded(object sender, RoutedEventArgs e)
     {
         ClientSession session = ClientRuntime.CurrentSession;
         bool canObserve = _guestName == null && !session.IsGuest && session.AccountId.HasValue;
-        _catalogClient = ClientRuntime.GetMatchCatalogClient(_guestName != null);
+        MatchCatalogClient catalogClient = _providedCatalog
+            ?? ClientRuntime.GetMatchCatalogClient(_guestName != null);
+        _catalogClient = catalogClient;
         _catalogClient.AvailableMatchesChanged += OnAvailableMatchesChanged;
         _catalogClient.ObservableMatchesChanged += OnObservableMatchesChanged;
         _joining = new MatchJoiningViewModel(
@@ -59,14 +70,14 @@ public partial class AvailableMatchesPage : Page
             canObserve ? _catalogClient : null);
         ConfigureSpectatorSection(canObserve);
 
-        if (!await OpenCatalogChannel(_catalogClient))
+        if (!await OpenCatalogChannel(catalogClient))
         {
             return;
         }
 
         if (!IsLoaded)
         {
-            _ = _catalogClient.CloseCatalogChannel(CancellationToken.None);
+            _ = catalogClient.CloseCatalogChannel(CancellationToken.None);
             return;
         }
 
@@ -236,14 +247,29 @@ public partial class AvailableMatchesPage : Page
         }
         try
         {
+            emptyObservableMatchesTextBlock.SetBinding(TextBlock.TextProperty,
+                new Binding("[AvailableMatches_LoadingMessage]")
+                {
+                    Source = LocalizationManager.Instance
+                });
             MatchStatus status = await observation.LoadObservableMatches();
-            if (IsLoaded && observation.IsCurrentSession() && status != MatchStatus.Success)
+            if (!IsLoaded || !observation.IsCurrentSession())
+            {
+                return;
+            }
+
+            string messageKey = status == MatchStatus.Success
+                ? "AvailableMatches_NoSpectatableMessage"
+                : RemoteMatchMessages.GetMessageResourceKey(status, false);
+            emptyObservableMatchesTextBlock.SetBinding(TextBlock.TextProperty,
+                new Binding("[" + messageKey + "]") { Source = LocalizationManager.Instance });
+            if (status != MatchStatus.Success)
             {
                 _dialogService.ShowError(this, "AvailableMatches_RetrievalErrorTitle",
                     RemoteMatchMessages.GetMessageResourceKey(status, false));
             }
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException) when (!observation.IsCurrentSession())
         {
             observation.StopLoadingMatches();
         }
@@ -251,6 +277,11 @@ public partial class AvailableMatchesPage : Page
         {
             if (IsLoaded)
             {
+                emptyObservableMatchesTextBlock.SetBinding(TextBlock.TextProperty,
+                    new Binding("[AvailableMatches_RetrievalErrorMessage]")
+                    {
+                        Source = LocalizationManager.Instance
+                    });
                 ClientRuntime.Errors.ReportOperationFailure(
                     exception,
                     nameof(LoadObservableMatches));
@@ -267,24 +298,28 @@ public partial class AvailableMatchesPage : Page
 
     private void OnAvailableMatchesChanged()
     {
-        Dispatcher.BeginInvoke(new Action(async () =>
+        async void RefreshAvailableMatches()
         {
             if (IsLoaded)
             {
                 await LoadMatches(false);
             }
-        }));
+        }
+
+        Dispatcher.BeginInvoke(new Action(RefreshAvailableMatches));
     }
 
     private void OnObservableMatchesChanged()
     {
-        Dispatcher.BeginInvoke(new Action(async () =>
+        async void RefreshObservableMatches()
         {
             if (IsLoaded && _observation != null)
             {
                 await LoadObservableMatches(_observation);
             }
-        }));
+        }
+
+        Dispatcher.BeginInvoke(new Action(RefreshObservableMatches));
     }
 
     private async void OnJoinMatchClick(object sender, RoutedEventArgs e)

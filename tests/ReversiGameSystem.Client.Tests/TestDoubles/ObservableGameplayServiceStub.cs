@@ -58,6 +58,8 @@ internal sealed class ObservableGameplayServiceStub
     private const int BoardCellCount = 64;
     private readonly ServiceHost _host;
     private Proxy.IGameplayMatchServiceCallback? _observerCallback;
+    private Proxy.IMatchCatalogServiceCallback? _catalogCallback;
+    private ICommunicationObject? _catalogConnection;
     internal ObservableGameplayServiceStub()
     {
         TcpListener listener = new TcpListener(IPAddress.Loopback, 0);
@@ -84,16 +86,40 @@ internal sealed class ObservableGameplayServiceStub
 
     public void OpenCatalogChannel(string sessionToken)
     {
+        CatalogOpenCalls++;
+        Volatile.Write(ref _catalogCallback,
+            OperationContext.Current.GetCallbackChannel<Proxy.IMatchCatalogServiceCallback>());
+        Volatile.Write(ref _catalogConnection, OperationContext.Current.Channel);
+        BeforeCatalogOpenResponse?.Invoke();
     }
 
     public void CloseCatalogChannel(string sessionToken)
     {
+        CatalogCloseCalls++;
     }
 
     public Proxy.AvailableMatch[] GetAvailableMatches(string sessionToken)
     {
-        return Array.Empty<Proxy.AvailableMatch>();
+        AvailableListCalls++;
+        BeforeAvailableListResponse?.Invoke();
+        return AvailableMatches;
     }
+    internal int CatalogOpenCalls { get; private set; }
+    internal int CatalogCloseCalls { get; private set; }
+    internal int AvailableListCalls { get; private set; }
+    internal Action? BeforeAvailableListResponse { get; set; }
+    internal Action? BeforeCatalogOpenResponse { get; set; }
+    internal bool IsCatalogChannelOpen
+    {
+        get
+        {
+            ICommunicationObject connection = Volatile.Read(ref _catalogConnection)
+                ?? throw new InvalidOperationException("The catalog channel is unavailable.");
+            return connection.State == CommunicationState.Opened;
+        }
+    }
+    internal Proxy.AvailableMatch[] AvailableMatches { get; set; } =
+        Array.Empty<Proxy.AvailableMatch>();
     internal int HistoryCalls { get; private set; }
     internal int DetailsCalls { get; private set; }
     internal int OpenCalls { get; private set; }
@@ -110,15 +136,7 @@ internal sealed class ObservableGameplayServiceStub
     internal Action? BeforeMoveHistoryResponse { get; set; }
     internal bool IsObserverChannelOpen
     {
-        get
-        {
-            if (Volatile.Read(ref _observerCallback) is not ICommunicationObject channel)
-            {
-                throw new InvalidOperationException("The observer channel is unavailable.");
-            }
-
-            return channel.State == CommunicationState.Opened;
-        }
+        get { return IsCallbackChannelOpen(Volatile.Read(ref _observerCallback)); }
     }
     internal Proxy.MatchFailure? HistoryFailure { get; set; }
     internal bool DetailsTechnicalFailure { get; set; }
@@ -230,6 +248,14 @@ internal sealed class ObservableGameplayServiceStub
         return Matches;
     }
 
+    internal void PublishCatalogChanges()
+    {
+        Proxy.IMatchCatalogServiceCallback callback = Volatile.Read(ref _catalogCallback)
+            ?? throw new InvalidOperationException("No catalog channel has been registered.");
+        callback.OnAvailableMatchesChanged();
+        callback.OnObservableMatchesChanged();
+    }
+
     public Proxy.MatchStateSnapshot ObserveMatch(string sessionToken, long matchId)
     {
         ObserveCalls++;
@@ -281,6 +307,16 @@ internal sealed class ObservableGameplayServiceStub
         MoveHistoryCalls++;
         BeforeMoveHistoryResponse?.Invoke();
         return Moves;
+    }
+
+    private static bool IsCallbackChannelOpen(object? callback)
+    {
+        if (callback is not ICommunicationObject channel)
+        {
+            throw new InvalidOperationException("The callback channel is unavailable.");
+        }
+
+        return channel.State == CommunicationState.Opened;
     }
 
     public void Dispose()

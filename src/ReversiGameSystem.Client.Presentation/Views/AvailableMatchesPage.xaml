@@ -223,7 +223,8 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                         </ScrollViewer>
-                        <TextBlock Text="{Binding [RemoteMatch_NotAvailable]}"
+                        <TextBlock x:Name="emptyObservableMatchesTextBlock"
+                                   Text="{Binding [AvailableMatches_LoadingMessage]}"
                                    TextAlignment="Center" TextWrapping="Wrap"
                                    VerticalAlignment="Center" HorizontalAlignment="Center">
                             <TextBlock.Style>
