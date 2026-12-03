@@ -1,6 +1,5 @@
 using System;
 using System.ServiceModel;
-using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -17,160 +16,183 @@ namespace ReversiGameSystem.Client.Tests;
 [DoNotParallelize]
 public sealed class CodeEntryDialogTests
 {
-    [STATestMethod]
+    [TestMethod]
     public void ShowDuringRequest_PendingCode_DisablesConfirmationUntilAccepted()
     {
-        TextInputDialogWindow dialog = CreateDialog();
-        TaskCompletionSource<bool> request = new TaskCompletionSource<bool>();
-        bool blockedWhilePending = false;
-        bool enabledAfterAcceptance = false;
-        dialog.Loaded += OnLoaded;
-
-        bool? confirmed = dialog.ShowDuringRequest(request.Task, true).GetAwaiter().GetResult();
-
-        Assert.IsTrue(blockedWhilePending);
-        Assert.IsTrue(enabledAfterAcceptance);
-        Assert.AreEqual(true, confirmed);
-        Assert.AreEqual("123456", dialog.EnteredText);
-
-        void OnLoaded(object sender, RoutedEventArgs args)
+        void VerifyDialog()
         {
-            TextBox input = (TextBox)dialog.FindName("inputTextBox");
-            Button confirm = (Button)dialog.FindName("confirmButton");
-            input.Text = "123456";
-            blockedWhilePending = !confirm.IsEnabled;
-            request.SetResult(true);
-            dialog.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle,
-                new Action(ConfirmCode));
+            TextInputDialogWindow dialog = CreateDialog();
+            TaskCompletionSource<bool> request = new TaskCompletionSource<bool>();
+            bool blockedWhilePending = false;
+            bool enabledAfterAcceptance = false;
+            dialog.Loaded += OnLoaded;
+
+            bool? confirmed = dialog.ShowDuringRequest(request.Task, true).GetAwaiter().GetResult();
+
+            Assert.IsTrue(blockedWhilePending);
+            Assert.IsTrue(enabledAfterAcceptance);
+            Assert.IsTrue(confirmed);
+            Assert.AreEqual("123456", dialog.EnteredText);
+
+            void OnLoaded(object sender, RoutedEventArgs args)
+            {
+                TextBox input = (TextBox)dialog.FindName("inputTextBox");
+                Button confirm = (Button)dialog.FindName("confirmButton");
+                input.Text = "123456";
+                blockedWhilePending = !confirm.IsEnabled;
+                request.SetResult(true);
+                dialog.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle,
+                    new Action(ConfirmCode));
+            }
+
+            void ConfirmCode()
+            {
+                Button confirm = (Button)dialog.FindName("confirmButton");
+                enabledAfterAcceptance = confirm.IsEnabled;
+                confirm.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            }
         }
 
-        void ConfirmCode()
-        {
-            Button confirm = (Button)dialog.FindName("confirmButton");
-            enabledAfterAcceptance = confirm.IsEnabled;
-            confirm.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-        }
+        WpfTestApplication.Current.VerifyScreen(VerifyDialog);
     }
 
-    [STATestMethod]
+    [TestMethod]
     public void ShowDuringRequest_RejectedRequest_ClosesWithoutConfirmation()
     {
-        TextInputDialogWindow dialog = CreateDialog();
-        TaskCompletionSource<bool> request = new TaskCompletionSource<bool>();
-        dialog.Loaded += OnLoaded;
-
-        bool? confirmed = dialog.ShowDuringRequest(request.Task, true).GetAwaiter().GetResult();
-
-        Assert.AreEqual(false, confirmed);
-        Assert.AreEqual(string.Empty, dialog.EnteredText);
-
-        void OnLoaded(object sender, RoutedEventArgs args)
+        void VerifyDialog()
         {
-            request.SetResult(false);
+            TextInputDialogWindow dialog = CreateDialog();
+            TaskCompletionSource<bool> request = new TaskCompletionSource<bool>();
+            dialog.Loaded += OnLoaded;
+
+            bool? confirmed = dialog.ShowDuringRequest(request.Task, true).GetAwaiter().GetResult();
+
+            Assert.IsFalse(confirmed);
+            Assert.AreEqual(string.Empty, dialog.EnteredText);
+
+            void OnLoaded(object sender, RoutedEventArgs args)
+            {
+                request.SetResult(false);
+            }
         }
+
+        WpfTestApplication.Current.VerifyScreen(VerifyDialog);
     }
 
-    [STATestMethod]
+    [TestMethod]
     public void ShowDuringRequest_ServiceFault_PropagatesOriginalFailure()
     {
-        TextInputDialogWindow dialog = CreateDialog();
-        TaskCompletionSource<bool> request = new TaskCompletionSource<bool>();
-        FaultException failure = new FaultException("Delivery failed.");
-        dialog.Loaded += OnLoaded;
-
-        FaultException actual = Assert.ThrowsExactly<FaultException>(() =>
-            dialog.ShowDuringRequest(request.Task, true).GetAwaiter().GetResult());
-
-        Assert.AreSame(failure, actual);
-        Assert.IsFalse(dialog.IsVisible);
-
-        void OnLoaded(object sender, RoutedEventArgs args)
+        void VerifyDialog()
         {
-            request.SetException(failure);
+            TextInputDialogWindow dialog = CreateDialog();
+            TaskCompletionSource<bool> request = new TaskCompletionSource<bool>();
+            FaultException failure = new FaultException("Delivery failed.");
+            dialog.Loaded += OnLoaded;
+
+            FaultException actual = Assert.ThrowsExactly<FaultException>(() =>
+                dialog.ShowDuringRequest(request.Task, true).GetAwaiter().GetResult());
+
+            Assert.AreSame(failure, actual);
+            Assert.IsFalse(dialog.IsVisible);
+
+            void OnLoaded(object sender, RoutedEventArgs args)
+            {
+                request.SetException(failure);
+            }
         }
+
+        WpfTestApplication.Current.VerifyScreen(VerifyDialog);
     }
 
-    [STATestMethod]
+    [TestMethod]
     public void ShowDuringRequest_CancelledBeforeResponse_DoesNotReopenDialog()
     {
-        TextInputDialogWindow dialog = CreateDialog();
-        TaskCompletionSource<bool> request = new TaskCompletionSource<bool>();
-        dialog.Loaded += OnLoaded;
-
-        Task<bool?> operation = dialog.ShowDuringRequest(request.Task, true);
-        if (!operation.IsCompleted)
+        void VerifyDialog()
         {
-            DispatcherFrame frame = new DispatcherFrame();
-            operation.GetAwaiter().OnCompleted(() => frame.Continue = false);
-            Dispatcher.PushFrame(frame);
-        }
-        bool? confirmed = operation.GetAwaiter().GetResult();
+            TextInputDialogWindow dialog = CreateDialog();
+            TaskCompletionSource<bool> request = new TaskCompletionSource<bool>();
+            dialog.Loaded += OnLoaded;
 
-        Assert.AreEqual(false, confirmed);
-        Assert.IsFalse(dialog.IsVisible);
-        Assert.AreEqual(string.Empty, dialog.EnteredText);
+            Task<bool?> operation = dialog.ShowDuringRequest(request.Task, true);
+            if (!operation.IsCompleted)
+            {
+                DispatcherFrame frame = new DispatcherFrame();
+                operation.GetAwaiter().OnCompleted(() => frame.Continue = false);
+                Dispatcher.PushFrame(frame);
+            }
+            bool? confirmed = operation.GetAwaiter().GetResult();
 
-        void OnLoaded(object sender, RoutedEventArgs args)
-        {
-            dialog.Close();
-            request.SetResult(true);
+            Assert.IsFalse(confirmed);
+            Assert.IsFalse(dialog.IsVisible);
+            Assert.AreEqual(string.Empty, dialog.EnteredText);
+
+            void OnLoaded(object sender, RoutedEventArgs args)
+            {
+                dialog.Close();
+                request.SetResult(true);
+            }
         }
+
+        WpfTestApplication.Current.VerifyScreen(VerifyDialog);
     }
 
-    [STATestMethod]
+    [TestMethod]
     public void ShowDuringRequest_AlreadyAcceptedRequest_AllowsConfirmationImmediately()
     {
-        TextInputDialogWindow dialog = CreateDialog();
-        bool enabledOnLoad = false;
-        dialog.Loaded += OnLoaded;
-
-        bool? confirmed = dialog.ShowDuringRequest(Task.FromResult(true), true)
-            .GetAwaiter().GetResult();
-
-        Assert.AreEqual(true, confirmed);
-        Assert.IsTrue(enabledOnLoad);
-        Assert.AreEqual("123456", dialog.EnteredText);
-
-        void OnLoaded(object sender, RoutedEventArgs args)
+        void VerifyDialog()
         {
-            TextBox input = (TextBox)dialog.FindName("inputTextBox");
-            Button confirm = (Button)dialog.FindName("confirmButton");
-            input.Text = "123456";
-            enabledOnLoad = confirm.IsEnabled;
-            confirm.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            TextInputDialogWindow dialog = CreateDialog();
+            bool enabledOnLoad = false;
+            dialog.Loaded += OnLoaded;
+
+            bool? confirmed = dialog.ShowDuringRequest(Task.FromResult(true), true)
+                .GetAwaiter().GetResult();
+
+            Assert.IsTrue(confirmed);
+            Assert.IsTrue(enabledOnLoad);
+            Assert.AreEqual("123456", dialog.EnteredText);
+
+            void OnLoaded(object sender, RoutedEventArgs args)
+            {
+                TextBox input = (TextBox)dialog.FindName("inputTextBox");
+                Button confirm = (Button)dialog.FindName("confirmButton");
+                input.Text = "123456";
+                enabledOnLoad = confirm.IsEnabled;
+                confirm.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            }
         }
+
+        WpfTestApplication.Current.VerifyScreen(VerifyDialog);
     }
 
-    [STATestMethod]
+    [TestMethod]
     public void ShowDuringRequest_AlreadyRejectedRequest_DoesNotOpenDialog()
     {
-        TextInputDialogWindow dialog = CreateDialog();
-        bool loaded = false;
-        dialog.Loaded += OnLoaded;
-
-        bool? confirmed = dialog.ShowDuringRequest(Task.FromResult(false), true)
-            .GetAwaiter().GetResult();
-
-        Assert.AreEqual(false, confirmed);
-        Assert.IsFalse(loaded);
-        Assert.IsFalse(dialog.IsVisible);
-
-        void OnLoaded(object sender, RoutedEventArgs args)
+        void VerifyDialog()
         {
-            loaded = true;
-            dialog.Close();
+            TextInputDialogWindow dialog = CreateDialog();
+            bool loaded = false;
+            dialog.Loaded += OnLoaded;
+
+            bool? confirmed = dialog.ShowDuringRequest(Task.FromResult(false), true)
+                .GetAwaiter().GetResult();
+
+            Assert.IsFalse(confirmed);
+            Assert.IsFalse(loaded);
+            Assert.IsFalse(dialog.IsVisible);
+
+            void OnLoaded(object sender, RoutedEventArgs args)
+            {
+                loaded = true;
+                dialog.Close();
+            }
         }
+
+        WpfTestApplication.Current.VerifyScreen(VerifyDialog);
     }
 
     private static TextInputDialogWindow CreateDialog()
     {
-        if (Application.Current == null)
-        {
-            App application = new App { ShutdownMode = ShutdownMode.OnExplicitShutdown };
-            application.InitializeComponent();
-        }
-        SynchronizationContext.SetSynchronizationContext(
-            new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
         TextInputDialogOptions options = new TextInputDialogOptions(
             "LoginScreen_VerificationCodeDialogTitle",
             "LoginScreen_VerificationCodeDialogMessage",

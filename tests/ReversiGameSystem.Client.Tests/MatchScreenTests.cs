@@ -20,41 +20,25 @@ namespace ReversiGameSystem.Client.Tests;
 
 [TestClass]
 [TestCategory("Integration")]
-public sealed class MatchScreenTests
+[DoNotParallelize]
+public sealed partial class MatchScreenTests
 {
+    private const int ScreenWidth = 1280;
+    private const int ScreenHeight = 850;
+    private const int OffscreenPosition = -20000;
+    private static readonly TimeSpan ScreenUpdateTimeout = TimeSpan.FromSeconds(15);
+    private static readonly TimeSpan ScreenPollInterval = TimeSpan.FromMilliseconds(20);
+
     [TestMethod]
     public void ExistingGamePage_RealMatch_RendersPlayersBoardAndChat()
     {
-        Exception? failure = null;
-        Thread ui = new Thread(() =>
-        {
-            try
-            {
-                RunScreen();
-            }
-            catch (Exception exception)
-            {
-                failure = exception;
-            }
-        })
-        { IsBackground = true };
-        ui.SetApartmentState(ApartmentState.STA);
-        ui.Start();
-        if (!ui.Join(TimeSpan.FromSeconds(55)))
-        {
-            throw new TimeoutException("The game screen integration did not finish.");
-        }
-        if (failure != null)
-        {
-            throw new InvalidOperationException("The original game screen integration failed.", failure);
-        }
+        WpfTestApplication.Current.VerifyScreen(RunScreen);
     }
 
     private static void RunScreen()
     {
+        SynchronizationContext.SetSynchronizationContext(null);
         using InMemoryClientWcfHost host = new InMemoryClientWcfHost();
-        App app = new App { ShutdownMode = ShutdownMode.OnExplicitShutdown };
-        app.InitializeComponent();
         SessionClient sessions = new SessionClient(NullLogger<SessionClient>.Instance,
             () => new Proxy.SessionServiceClient(
                 InMemoryClientWcfHost.CreateBinding(), host.SessionEndpoint));
@@ -75,12 +59,12 @@ public sealed class MatchScreenTests
             host.MatchChatEndpoint.Uri.AbsoluteUri, NullLogger<MatchChatClient>.Instance);
         Window window = new Window
         {
-            Width = 1280,
-            Height = 850,
+            Width = ScreenWidth,
+            Height = ScreenHeight,
             ShowInTaskbar = false,
             WindowStartupLocation = WindowStartupLocation.Manual,
-            Left = -20000,
-            Top = -20000
+            Left = OffscreenPosition,
+            Top = OffscreenPosition
         };
         try
         {
@@ -113,7 +97,7 @@ public sealed class MatchScreenTests
             foreach (Grid pieceContainer in Control<Grid>(board, "piecesGrid").Children)
             {
                 Image piece = pieceContainer.Children.OfType<Image>().Single();
-                Assert.IsTrue(((BitmapSource)piece.Source).PixelWidth > 0);
+                Assert.IsGreaterThan(0, ((BitmapSource)piece.Source).PixelWidth);
             }
             Grid interaction = Control<Grid>(board, "interactionGrid");
             Assert.IsTrue(interaction.IsHitTestVisible);
@@ -159,12 +143,15 @@ public sealed class MatchScreenTests
                 PumpUntil(() => messages.Items.Count == 2);
                 Assert.AreEqual(string.Format(LocalizationManager.Instance["Game_ScoreFormat"], 4),
                     Control<TextBlock>(page, "creatorScoreTextBlock").Text);
-                Assert.IsTrue(messages.Items.Cast<object>().Any(item =>
-                    item.ToString().Contains("Reply from the second player")));
+                string[] displayedMessages = messages.Items.Cast<object>()
+                    .Select(item => item.ToString()).ToArray();
+                Assert.Contains(
+                    "Reply from the second player", string.Join("\n", displayedMessages));
                 SavePreview(page, culture);
             }
             AssertSystemOpponentLocalization(window, firstLobby, first, firstChat);
-            Console.WriteLine("Passed original GamePage rendering and two-way UI chat in en-US and es-MX.");
+            Console.WriteLine(
+                "Passed original GamePage rendering and two-way UI chat in en-US and es-MX.");
         }
         finally
         {
@@ -174,11 +161,9 @@ public sealed class MatchScreenTests
                 PumpUntil(() => !activePage.IsLoaded);
             }
             window.Close();
-            SynchronizationContext.SetSynchronizationContext(null);
             ClientRuntime.CurrentSession.Clear();
             sessions.CloseSession(beta.SessionToken).GetAwaiter().GetResult();
             sessions.CloseSession(alpha.SessionToken).GetAwaiter().GetResult();
-            app.Shutdown();
         }
     }
 
@@ -234,7 +219,8 @@ public sealed class MatchScreenTests
 
     private static T Control<T>(FrameworkElement owner, string name) where T : FrameworkElement
     {
-        return (T)(owner.FindName(name) ?? throw new InvalidOperationException("Missing screen control: " + name));
+        return (T)(owner.FindName(name)
+            ?? throw new InvalidOperationException("Missing screen control: " + name));
     }
 
     private static void AwaitUi(Task request)
@@ -245,11 +231,11 @@ public sealed class MatchScreenTests
 
     private static void PumpUntil(Func<bool> condition)
     {
-        DateTime deadline = DateTime.UtcNow.AddSeconds(15);
+        DateTime deadline = DateTime.UtcNow.Add(ScreenUpdateTimeout);
         do
         {
             DispatcherFrame frame = new DispatcherFrame();
-            DispatcherTimer timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(20) };
+            DispatcherTimer timer = new DispatcherTimer { Interval = ScreenPollInterval };
             timer.Tick += (_, _) => { timer.Stop(); frame.Continue = false; };
             timer.Start();
             Dispatcher.PushFrame(frame);
@@ -258,7 +244,8 @@ public sealed class MatchScreenTests
                 return;
             }
         } while (DateTime.UtcNow < deadline);
-        throw new TimeoutException("The existing screen did not receive its confirmed remote data.");
+        throw new TimeoutException(
+            "The existing screen did not receive its confirmed remote data.");
     }
 
     private static void SavePreview(FrameworkElement page, string culture)

@@ -8,10 +8,17 @@ internal static class Program
     {
         if (args.Length == 1 && args[0] == "--match-screen")
         {
-            return Run(new Action[]
+            try
             {
-                new MatchScreenTests().ExistingGamePage_RealMatch_RendersPlayersBoardAndChat
-            });
+                return Run(new Action[]
+                {
+                    new MatchScreenTests().ExistingGamePage_RealMatch_RendersPlayersBoardAndChat
+                });
+            }
+            finally
+            {
+                WpfTestApplication.CloseSharedApplication();
+            }
         }
         if (args.Length == 1 && args[0] == "--match-end-to-end")
         {
