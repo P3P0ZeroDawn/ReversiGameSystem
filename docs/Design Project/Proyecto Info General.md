@@ -749,6 +749,8 @@ El Módulo de persistencia conserva las responsabilidades de almacenamiento. El 
 
 #### Evolución estructural de las iteraciones
 
+La entrega final del SAD (v1.0, 01/12/2026) reúne las decisiones de las once iteraciones. La evidencia registra 68 pruebas seleccionadas y una revisión de dependencias. La transición a construcción conserva como pendientes la cobertura completa de la suite de reglas y las mediciones de reconexión, correo, interfaz y propagación del estado. Los riesgos y las tareas se mantienen en 7.3 y 7.4 del SAD.
+
 La undécima iteración incorpora las preferencias de idioma. El Cliente de preferencias consume el Servicio de preferencias de jugador, que delega en el Módulo de preferencias y su Contrato de persistencia de preferencias. Para una cuenta, el guardado precede a la aplicación visual. Un fallo posterior de recursos puede dejar temporalmente distinto el idioma mostrado y el guardado. Para esta entrega, el alcance es el idioma.
 
 - La primera iteración define las capas de presentación, negocio, datos y servicios. Todavía no descompone esas capas en módulos.
@@ -1150,4 +1152,4 @@ Drivers con mayor peso arquitectónico y que encapsulan la funcionalidad primari
 
 [Iteración 5 -Refinamiento](Iteraci%C3%B3n%205%20-Refinamiento.md)
 
-[Documento-Entrega](Documento-Entrega.md)
+[Documento de Arquitectura de Software](Documento%20de%20Arquitectura%20de%20Software.md)

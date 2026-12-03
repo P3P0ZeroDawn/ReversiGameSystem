@@ -41,7 +41,7 @@ none is an automatic consequence of implementing a feature.
 
 **Use when:** authority, rules, state, dependencies, concurrency, or deployment changes.
 
-Consult the [historical SAD](../Design%20Project/Documento-Entrega.md), relevant
+Consult the [historical SAD](../Design%20Project/Documento%20de%20Arquitectura%20de%20Software.md), relevant
 [ADD history](../DocumentationIndex.md), [observations](../Academic%20Observations/Observaciones.md),
 affected use cases, and actual dependencies. Trace who makes the authoritative decision,
 owns active state, persists results, and provides UI feedback. Assess compatibility with

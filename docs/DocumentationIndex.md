@@ -19,7 +19,7 @@ pruebas deben consultarse para confirmar el estado implementado.
 ## Entregables y diseño histórico
 
 - [Información general](Design%20Project/Proyecto%20Info%20General.md).
-- [Documento de arquitectura entregado](Design%20Project/Documento-Entrega.md).
+- [Documento de arquitectura entregado](Design%20Project/Documento%20de%20Arquitectura%20de%20Software.md).
 - [Plantilla académica](Design%20Project/documento_de_arquitectura_de_software_plantilla.md).
 - [Primera entrega](Project%20Specs/PRIMERA%20ENTREGA%20PROYECTO.md).
 - [Segunda entrega](Project%20Specs/SEGUNDA%20ENTREGA%20PROYECTO.md).

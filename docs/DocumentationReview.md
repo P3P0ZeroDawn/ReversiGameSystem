@@ -52,7 +52,7 @@ No fue necesario reparar referencias de imágenes.
 Fuentes: [información general](Design%20Project/Proyecto%20Info%20General.md), secciones
 «Supuestos», «Acuerdos con STK-06» y «Revisar entradas»;
 [quinta iteración](Design%20Project/Iteraci%C3%B3n%205%20-Refinamiento.md);
-[SAD](Design%20Project/Documento-Entrega.md), secciones 1.2 y 3.1.
+[SAD](Design%20Project/Documento%20de%20Arquitectura%20de%20Software.md), secciones 1.2 y 3.1.
 
 El documento general actualiza el alcance a 8 jugadores y pospone el modo offline,
 pero vuelve a enumerar al final los supuestos de 20 jugadores y modo offline sin
@@ -109,7 +109,7 @@ en una exención permanente ni afirmar cumplimiento actual sin examinar el códi
 ### DOC-06: apartados todavía sin completar
 
 Fuentes: [estándar](./Coding%20Standard/CSharp%20Video%20Game%20Development%20Standard.md),
-secciones 10 y 11; [SAD](Design%20Project/Documento-Entrega.md), secciones 4.3, 5 y 7;
+secciones 10 y 11; [SAD](Design%20Project/Documento%20de%20Arquitectura%20de%20Software.md), secciones 4.3, 5 y 7;
 [información general](Design%20Project/Proyecto%20Info%20General.md), «Definition of Done».
 
 Las secciones de colaboración y cumplimiento automatizado del estándar están vacías.
@@ -146,7 +146,7 @@ No inventar requisitos para sustituir las referencias ausentes.
 ### DOC-08: separar alcance esperado de evidencia de funcionamiento
 
 Fuentes: [observaciones](Academic%20Observations/Observaciones.md), revisión 1;
-[SAD](Design%20Project/Documento-Entrega.md), secciones 2.6 y 7;
+[SAD](Design%20Project/Documento%20de%20Arquitectura%20de%20Software.md), secciones 2.6 y 7;
 [catálogo WCF](WcfIntegrationContracts.md), sección 5.1;
 [avance de internacionalización y datos](Project%20Specs/Internacionalizaci%C3%B3n%20de%20Aplicaciones%20WPF%20con%20Acces.md).
 
