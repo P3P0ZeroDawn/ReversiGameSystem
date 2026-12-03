@@ -21,6 +21,7 @@ namespace ReversiGameSystem.Server.Tests.IntegrationTests.Services;
 public sealed class GameplayMatchServiceIntegrationTests
 {
     private const string PrivateProviderMessage = "private-storage-failure";
+    private static readonly TimeSpan CallbackWaitTimeout = TimeSpan.FromSeconds(5);
 
     private UtcClockStub _clock = null!;
     private SessionStore _sessions = null!;
@@ -39,13 +40,16 @@ public sealed class GameplayMatchServiceIntegrationTests
         _clock = new UtcClockStub();
         _sessions = new SessionStore(_clock, NullLogger<SessionStore>.Instance);
         _matches = new GameplayRepositoryStub();
-        _applicationService = new GameplayMatchApplicationService(_sessions, _matches, _clock, NullLogger<GameplayMatchApplicationService>.Instance);
+        _applicationService =
+            new GameplayMatchApplicationService(_sessions, _matches, _clock,
+                NullLogger<GameplayMatchApplicationService>.Instance);
         _subscriptions = new MatchCallbackSubscriptions<IGameplayMatchServiceCallback>(
             (_, _) => true,
             NullLogger.Instance);
         WcfGameplayMatchService service = new WcfGameplayMatchService(
             _applicationService,
-            new GameplayMatchPresence(NullLogger<GameplayMatchPresence>.Instance),
+            new GameplayMatchPresence(
+                _clock, NullLogger<GameplayMatchPresence>.Instance),
             _subscriptions,
             NullLogger<WcfGameplayMatchService>.Instance);
         _scope = WcfTestHostHelper
@@ -67,45 +71,63 @@ public sealed class GameplayMatchServiceIntegrationTests
     }
 
     [TestMethod]
-    public void GetMatchState_ThroughWcf_ReturnsInitialBoardSnapshot()
+    public void GetMatchState_ThroughWcf_PreservesMatchIdentifier()
     {
+        _applicationService.TrackStartedMatch(CreateTwoPlayerMatch(100L));
         long expectedMatchId = 100L;
-        int expectedBoardLength = 64;
-        int expectedTurnSeat = 1;
-        _applicationService.TrackStartedMatch(CreateTwoPlayerMatch(expectedMatchId));
 
-        MatchStateSnapshot actualSnapshot =
-            _channel.GetMatchState(_playerOneToken, expectedMatchId);
+        MatchStateSnapshot actualSnapshot = _channel.GetMatchState(_playerOneToken, 100L);
         long actualMatchId = actualSnapshot.MatchId;
-        int actualBoardLength = actualSnapshot.Board.Length;
-        int? actualTurnSeat = actualSnapshot.CurrentTurnSeatNumber;
 
         Assert.AreEqual(expectedMatchId, actualMatchId);
-        Assert.AreEqual(expectedBoardLength, actualBoardLength);
+    }
+
+    [TestMethod]
+    public void GetMatchState_ThroughWcf_CreatesCompleteBoard()
+    {
+        _applicationService.TrackStartedMatch(CreateTwoPlayerMatch(100L));
+        int expectedCellCount = 64;
+
+        MatchStateSnapshot actualSnapshot = _channel.GetMatchState(_playerOneToken, 100L);
+        int actualCellCount = actualSnapshot.Board.Length;
+
+        Assert.AreEqual(expectedCellCount, actualCellCount);
+    }
+
+    [TestMethod]
+    public void GetMatchState_ThroughWcf_StartsWithCreatorTurn()
+    {
+        _applicationService.TrackStartedMatch(CreateTwoPlayerMatch(100L));
+        int? expectedTurnSeat = 1;
+
+        MatchStateSnapshot actualSnapshot = _channel.GetMatchState(_playerOneToken, 100L);
+        int? actualTurnSeat = actualSnapshot.CurrentTurnSeatNumber;
+
         Assert.AreEqual(expectedTurnSeat, actualTurnSeat);
     }
 
     [TestMethod]
-    public void PlacePiece_ValidOpeningMoveThroughWcf_AdvancesVersionAndSwitchesTurn()
+    public void PlacePiece_ValidOpeningMoveThroughWcf_AdvancesVersion()
     {
-        Match match = CreateTwoPlayerMatch(100L);
-        _applicationService.TrackStartedMatch(match);
-        long expectedVersion = match.MatchStateVersion + 1;
-        int expectedNextTurnSeat = 2;
-        PiecePlacement placement = new PiecePlacement
-        {
-            MatchId = 100L,
-            ExpectedMatchStateVersion = match.MatchStateVersion,
-            Row = 2,
-            Column = 3
-        };
+        PiecePlacement placement = CreateOpeningPlacement();
+        long expectedVersion = 1L;
 
         MatchStateSnapshot actualSnapshot = _channel.PlacePiece(_playerOneToken, placement);
         long actualVersion = actualSnapshot.MatchStateVersion;
-        int? actualNextTurnSeat = actualSnapshot.CurrentTurnSeatNumber;
 
         Assert.AreEqual(expectedVersion, actualVersion);
-        Assert.AreEqual(expectedNextTurnSeat, actualNextTurnSeat);
+    }
+
+    [TestMethod]
+    public void PlacePiece_ValidOpeningMoveThroughWcf_SwitchesTurn()
+    {
+        PiecePlacement placement = CreateOpeningPlacement();
+        int? expectedTurnSeat = 2;
+
+        MatchStateSnapshot actualSnapshot = _channel.PlacePiece(_playerOneToken, placement);
+        int? actualTurnSeat = actualSnapshot.CurrentTurnSeatNumber;
+
+        Assert.AreEqual(expectedTurnSeat, actualTurnSeat);
     }
 
     [TestMethod]
@@ -138,11 +160,8 @@ public sealed class GameplayMatchServiceIntegrationTests
             bool received = SpinWait.SpinUntil(
                 () => playerTwoCallback.LastState != null
                     && playerTwoCallback.LastState.MatchStateVersion == expectedVersion,
-                5000);
+                CallbackWaitTimeout);
             Assert.IsTrue(received);
-            MatchStateSnapshot callbackState = TestAssert.IsNotNull(playerTwoCallback.LastState);
-            long actualVersion = callbackState.MatchStateVersion;
-            Assert.AreEqual(expectedVersion, actualVersion);
         }
         finally
         {
@@ -152,60 +171,95 @@ public sealed class GameplayMatchServiceIntegrationTests
     }
 
     [TestMethod]
-    public void PlacePiece_UnauthorizedParticipantThroughWcf_ReturnsTypedFaultAndKeepsOpen()
+    public void PlacePiece_UnauthorizedParticipantThroughWcf_ReturnsUnauthorized()
     {
-        Match match = CreateTwoPlayerMatch(100L);
-        _applicationService.TrackStartedMatch(match);
+        PiecePlacement placement = CreateOpeningPlacement();
         MatchFailure expectedReason = MatchFailure.Unauthorized;
-        CommunicationState expectedChannelState = CommunicationState.Opened;
-        PiecePlacement placement = new PiecePlacement
-        {
-            MatchId = 100L,
-            ExpectedMatchStateVersion = match.MatchStateVersion,
-            Row = 2,
-            Column = 3
-        };
-        Action action = () => _channel.PlacePiece(_outsiderToken, placement);
 
-        FaultException<MatchFault> fault =
-            Assert.Throws<FaultException<MatchFault>>(action);
-        MatchFailure actualReason = fault.Detail.Reason;
-        CommunicationState actualChannelState = _scope.ChannelState;
+        FaultException<MatchFault> actualFault =
+            WcfTestHostHelper.CaptureDeclaredFault<MatchFault>(() =>
+                _channel.PlacePiece(_outsiderToken, placement));
+        MatchFailure actualReason = actualFault.Detail.Reason;
 
         Assert.AreEqual(expectedReason, actualReason);
+    }
+
+    [TestMethod]
+    public void PlacePiece_UnauthorizedParticipantThroughWcf_KeepsChannelUsable()
+    {
+        PiecePlacement placement = CreateOpeningPlacement();
+        CommunicationState expectedChannelState = CommunicationState.Opened;
+
+        WcfTestHostHelper.CaptureDeclaredFault<MatchFault>(() =>
+            _channel.PlacePiece(_outsiderToken, placement));
+        CommunicationState actualChannelState = _scope.ChannelState;
+
         Assert.AreEqual(expectedChannelState, actualChannelState);
     }
 
     [TestMethod]
-    public void ForfeitMatch_ThroughWcf_ReturnsAbandonmentConclusion()
+    public void ForfeitMatch_ThroughWcf_RecordsAbandonment()
     {
         _applicationService.TrackStartedMatch(CreateTwoPlayerMatch(100L));
         MatchEndReason expectedReason = MatchEndReason.Abandonment;
-        int expectedWinnerSeat = 2;
 
         MatchConclusion actualConclusion = _channel.ForfeitMatch(_playerOneToken, 100L);
         MatchEndReason actualReason = actualConclusion.Reason;
-        int? actualWinnerSeat = actualConclusion.WinnerSeatNumber;
 
         Assert.AreEqual(expectedReason, actualReason);
+    }
+
+    [TestMethod]
+    public void ForfeitMatch_ThroughWcf_AwardsOpponentVictory()
+    {
+        _applicationService.TrackStartedMatch(CreateTwoPlayerMatch(100L));
+        int expectedWinnerSeat = 2;
+
+        MatchConclusion actualConclusion = _channel.ForfeitMatch(_playerOneToken, 100L);
+        int? actualWinnerSeat = actualConclusion.WinnerSeatNumber;
+
         Assert.AreEqual(expectedWinnerSeat, actualWinnerSeat);
     }
 
     [TestMethod]
-    public void GetMatchState_RepositoryFailureThroughWcf_ReturnsSanitizedServiceFault()
+    public void GetMatchState_RepositoryFailureThroughWcf_ProvidesCorrelation()
     {
         _matches.ThrowOnLoadMatch = true;
-        bool expectedHasCorrelation = true;
-        bool expectedContainsSecret = false;
-        Action action = () => _channel.GetMatchState(_playerOneToken, 100L);
 
-        FaultException<ServiceFault> fault =
-            Assert.Throws<FaultException<ServiceFault>>(action);
-        bool actualHasCorrelation = !string.IsNullOrWhiteSpace(fault.Detail.CorrelationId);
-        bool actualContainsSecret = fault.ToString().Contains(PrivateProviderMessage);
+        FaultException<ServiceFault> actualFault =
+            WcfTestHostHelper.CaptureDeclaredFault<ServiceFault>(() =>
+                _channel.GetMatchState(_playerOneToken, 100L));
+        string actualCorrelation = actualFault.Detail.CorrelationId;
 
-        Assert.AreEqual(expectedHasCorrelation, actualHasCorrelation);
-        Assert.AreEqual(expectedContainsSecret, actualContainsSecret);
+        Assert.IsFalse(string.IsNullOrWhiteSpace(actualCorrelation));
+    }
+
+    [TestMethod]
+    public void GetMatchState_RepositoryFailureThroughWcf_OmitsProviderDetails()
+    {
+        _matches.ThrowOnLoadMatch = true;
+
+        FaultException<ServiceFault> actualFault =
+            WcfTestHostHelper.CaptureDeclaredFault<ServiceFault>(() =>
+                _channel.GetMatchState(_playerOneToken, 100L));
+        string actualFaultText = actualFault.ToString();
+
+        Assert.DoesNotContain(PrivateProviderMessage, actualFaultText);
+    }
+
+    private PiecePlacement CreateOpeningPlacement()
+    {
+        const int OpeningRow = 2;
+        const int OpeningColumn = 3;
+        Match match = CreateTwoPlayerMatch(100L);
+        _applicationService.TrackStartedMatch(match);
+        return new PiecePlacement
+        {
+            MatchId = match.Id,
+            ExpectedMatchStateVersion = match.MatchStateVersion,
+            Row = OpeningRow,
+            Column = OpeningColumn
+        };
     }
 
     private static Match CreateTwoPlayerMatch(long matchId)

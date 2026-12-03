@@ -1,22 +1,22 @@
 using System;
-using System.Linq;
 using System.IO;
+using System.Linq;
 using System.ServiceModel;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Server.Application.Accounts;
 using ReversiGameSystem.Server.Application.Chat;
-using ReversiGameSystem.Server.Persistence.Chat;
 using ReversiGameSystem.Server.Application.Matches;
 using ReversiGameSystem.Server.Domain.Matches;
+using ReversiGameSystem.Server.Persistence.Chat;
 using ReversiGameSystem.Server.Persistence.Matches;
 using ReversiGameSystem.Server.Persistence.Model;
 using ReversiGameSystem.Server.ServiceApi;
 using ReversiGameSystem.Server.Tests.IntegrationTests.Services;
-using WireGameplay = ReversiGameSystem.Server.Contracts.Services.IGameplayMatchService;
-using WireCallback = ReversiGameSystem.Server.Contracts.Callbacks.IGameplayMatchServiceCallback;
-using WireState = ReversiGameSystem.Server.Contracts.Matches.MatchStateSnapshot;
 using MatchParticipant = ReversiGameSystem.Server.Application.Matches.MatchParticipant;
+using WireCallback = ReversiGameSystem.Server.Contracts.Callbacks.IGameplayMatchServiceCallback;
+using WireGameplay = ReversiGameSystem.Server.Contracts.Services.IGameplayMatchService;
+using WireState = ReversiGameSystem.Server.Contracts.Matches.MatchStateSnapshot;
 
 namespace ReversiGameSystem.Server.Tests.IntegrationTests.Repository;
 
@@ -28,7 +28,7 @@ public sealed class GuestMatchIntegrationTests : RepositoryIntegrationTestBase
 {
     private const int CreatorSeat = 1;
     private const int OpponentSeat = 2;
-    private static LocalDbTestDatabase? _database;
+    private static LocalDbTestDatabase? s_database;
     private TestUtcClock _clock = null!;
     private SessionStore _sessions = null!;
     private MatchRepository _repository = null!;
@@ -38,24 +38,28 @@ public sealed class GuestMatchIntegrationTests : RepositoryIntegrationTestBase
     [ClassInitialize]
     public static void Initialize(TestContext context)
     {
-        _database = InitializeDatabase();
+        s_database = InitializeDatabase();
     }
 
     [ClassCleanup]
     public static void Cleanup()
     {
-        CleanupDatabase(_database);
+        CleanupDatabase(s_database);
     }
 
     [TestInitialize]
     public void InitializeTest()
     {
-        _database!.ResetMutableTables();
+        s_database!.ResetMutableTables();
         _clock = new TestUtcClock();
         _sessions = new SessionStore(_clock, NullLogger<SessionStore>.Instance);
         _repository = new MatchRepository(NullLogger<MatchRepository>.Instance);
-        _lobby = new MatchApplicationService(_sessions, _repository, _clock, NullLogger<MatchApplicationService>.Instance);
-        _gameplay = new GameplayMatchApplicationService(_sessions, _repository, _clock, NullLogger<GameplayMatchApplicationService>.Instance);
+        _lobby =
+            new MatchApplicationService(_sessions, _repository, _clock,
+                NullLogger<MatchApplicationService>.Instance);
+        _gameplay =
+            new GameplayMatchApplicationService(_sessions, _repository, _clock,
+                NullLogger<GameplayMatchApplicationService>.Instance);
         _lobby.MatchStarted += _gameplay.TrackStartedMatch;
     }
 
@@ -80,7 +84,6 @@ public sealed class GuestMatchIntegrationTests : RepositoryIntegrationTestBase
         using ReversiGameSystemEntities context = CreateFreshContext();
         ReversiGameSystem.Server.Persistence.Model.MatchParticipant participant =
             context.MatchParticipant.Single(row => row.matchId == match.Id);
-        Assert.AreEqual("GUEST", participant.participantTypeCode);
         Assert.IsNull(participant.accountId);
     }
 
@@ -95,8 +98,6 @@ public sealed class GuestMatchIntegrationTests : RepositoryIntegrationTestBase
         MatchStatus status = PlayLegalMove(opponent.SessionToken, match.Id);
 
         Assert.AreEqual(MatchStatus.Success, status);
-        Assert.AreEqual(OpponentSeat,
-            _gameplay.GetAuthorizedParticipant(opponent.SessionToken, match.Id).Value!.SeatNumber);
     }
 
     [TestMethod]
@@ -176,6 +177,19 @@ public sealed class GuestMatchIntegrationTests : RepositoryIntegrationTestBase
     }
 
     [TestMethod]
+    public void JoinMatch_TwoGuestSessions_AssignsOpponentSeat()
+    {
+        GuestSession creator = AddGuest("Creator");
+        GuestSession opponent = AddGuest("Opponent");
+        Match match = StartMatch(creator.SessionToken, opponent.SessionToken);
+
+        MatchResult<MatchParticipant> actualParticipant =
+            _gameplay.GetAuthorizedParticipant(opponent.SessionToken, match.Id);
+
+        Assert.AreEqual(OpponentSeat, actualParticipant.Value?.SeatNumber);
+    }
+
+    [TestMethod]
     public void StartSystemMatch_GuestCreator_AllowsSystemOpponent()
     {
         GuestSession creator = AddGuest("Creator");
@@ -183,8 +197,37 @@ public sealed class GuestMatchIntegrationTests : RepositoryIntegrationTestBase
 
         Match started = _lobby.StartSystemMatch(creator.SessionToken, waiting.Id).Value!;
 
-        Assert.IsTrue(started.Participants.Single(player => player.SeatNumber == OpponentSeat).IsSystem);
-        Assert.IsTrue(started.Participants.Single(player => player.SeatNumber == CreatorSeat).IsGuest);
+        bool actualOpponentIsSystem =
+            started.Participants.Single(player => player.SeatNumber == OpponentSeat).IsSystem;
+        Assert.IsTrue(actualOpponentIsSystem);
+    }
+
+    [TestMethod]
+    public void CreateMatch_GuestSession_PersistsGuestParticipantType()
+    {
+        GuestSession guest = AddGuest("Creator");
+        string expectedParticipantType = "GUEST";
+
+        Match match = CreateLobby(guest.SessionToken);
+
+        using ReversiGameSystemEntities context = CreateFreshContext();
+        string actualParticipantType = context.MatchParticipant
+            .Single(participant => participant.matchId == match.Id).participantTypeCode;
+        Assert.AreEqual(expectedParticipantType, actualParticipantType);
+    }
+
+    [TestMethod]
+    public void StartSystemMatch_GuestCreator_PreservesGuestCreator()
+    {
+        GuestSession creator = AddGuest("Creator");
+        Match waiting = CreateLobby(creator.SessionToken);
+
+        Match started = _lobby.StartSystemMatch(creator.SessionToken, waiting.Id).Value
+            ?? throw new InvalidOperationException("The system match was not started.");
+        bool actualCreatorIsGuest =
+            started.Participants.Single(player => player.SeatNumber == CreatorSeat).IsGuest;
+
+        Assert.IsTrue(actualCreatorIsGuest);
     }
 
     [TestMethod]
@@ -216,13 +259,27 @@ public sealed class GuestMatchIntegrationTests : RepositoryIntegrationTestBase
     public void GetAvailableMatches_GuestSession_ExcludesOwnLobby()
     {
         GuestSession creator = AddGuest("Creator");
+        CreateLobby(creator.SessionToken);
+
+        Match[] actualLobbies = _lobby.GetAvailableMatches(creator.SessionToken).Value
+            ?? throw new InvalidOperationException("The lobby query did not provide its matches.");
+
+        Assert.IsEmpty(actualLobbies);
+    }
+
+    [TestMethod]
+    public void GetAvailableMatches_GuestSession_IncludesOtherGuestLobby()
+    {
+        GuestSession creator = AddGuest("Creator");
         GuestSession other = AddGuest("Other");
         Match waiting = CreateLobby(creator.SessionToken);
+        long expectedMatchId = waiting.Id;
 
-        Match[] available = _lobby.GetAvailableMatches(other.SessionToken).Value!;
+        Match[] actualLobbies = _lobby.GetAvailableMatches(other.SessionToken).Value
+            ?? throw new InvalidOperationException("The lobby query did not provide its matches.");
+        long actualMatchId = actualLobbies.Single().Id;
 
-        Assert.AreEqual(waiting.Id, available.Single().Id);
-        Assert.AreEqual(0, _lobby.GetAvailableMatches(creator.SessionToken).Value!.Length);
+        Assert.AreEqual(expectedMatchId, actualMatchId);
     }
 
     [TestMethod]
@@ -264,7 +321,7 @@ public sealed class GuestMatchIntegrationTests : RepositoryIntegrationTestBase
 
         long[] cancelled = _lobby.CancelExpiredWaitingSessions();
 
-        Assert.AreEqual(0, cancelled.Length);
+        Assert.IsEmpty(cancelled);
     }
 
     [TestMethod]
@@ -278,9 +335,10 @@ public sealed class GuestMatchIntegrationTests : RepositoryIntegrationTestBase
         _gameplay.SynchronizePendingMatches();
 
         using ReversiGameSystemEntities context = CreateFreshContext();
-        string result = context.MatchParticipant.Single(participant => participant.matchId == match.Id
+        string actualWinnerResultCode = context.MatchParticipant
+            .Single(participant => participant.matchId == match.Id
             && participant.seatNumber == OpponentSeat).resultCode;
-        Assert.AreEqual("WIN", result);
+        Assert.AreEqual("WIN", actualWinnerResultCode);
     }
 
     [TestMethod]
@@ -299,41 +357,81 @@ public sealed class GuestMatchIntegrationTests : RepositoryIntegrationTestBase
     }
 
     [TestMethod]
-    public void OpenMatchChannel_GuestReconnect_RestoresSeatAndConfirmedBoard()
+    public void OpenMatchChannel_GuestReconnect_RestoresSeat()
     {
         GuestSession creator = AddGuest("Creator");
         GuestSession opponent = AddGuest("Opponent");
         Match match = StartMatch(creator.SessionToken, opponent.SessionToken);
-        GameplayMatchPresence presence = new GameplayMatchPresence(NullLogger<GameplayMatchPresence>.Instance);
-        MatchCallbackSubscriptions<WireCallback> subscriptions = null!;
+
+        VerifyGuestReconnection(creator, match, replacement =>
+        {
+            int? actualSeat = replacement.GetMatchInformation(creator.SessionToken, match.Id)
+                .AssignedSeatNumber;
+            Assert.AreEqual(CreatorSeat, actualSeat);
+        });
+    }
+
+    [TestMethod]
+    public void OpenMatchChannel_GuestReconnect_RestoresConfirmedBoardVersion()
+    {
+        GuestSession creator = AddGuest("Creator");
+        GuestSession opponent = AddGuest("Opponent");
+        Match match = StartMatch(creator.SessionToken, opponent.SessionToken);
+        long expectedVersion = 1;
+
+        VerifyGuestReconnection(creator, match, replacement =>
+        {
+            WireState actualState = replacement.GetMatchState(creator.SessionToken, match.Id);
+            Assert.AreEqual(expectedVersion, actualState.MatchStateVersion);
+        });
+    }
+
+    private void VerifyGuestReconnection(GuestSession creator, Match match,
+        Action<WireGameplay> verifyReconnection)
+    {
+        GameplayMatchPresence presence = new GameplayMatchPresence(
+            _clock, NullLogger<GameplayMatchPresence>.Instance);
+        MatchCallbackSubscriptions<WireCallback>? subscriptions = null;
+        void RemoveDisconnectedGuestSession(string sessionToken, long matchId)
+        {
+            if (subscriptions == null)
+            {
+                throw new InvalidOperationException("The gameplay subscriptions are not ready.");
+            }
+            presence.RemoveConnection(sessionToken, matchId, subscriptions.HasSubscription);
+        }
         subscriptions = new MatchCallbackSubscriptions<WireCallback>(
             (token, matchId) => _gameplay.GetAuthorizedParticipant(token, matchId).Status
                 == MatchStatus.Success,
-            (token, matchId) => presence.RemoveConnection(token, matchId,
-                subscriptions.HasSubscription), NullLogger.Instance);
+            RemoveDisconnectedGuestSession, NullLogger.Instance);
         using (subscriptions)
         {
-            GameplayMatchService service = new GameplayMatchService(_gameplay, presence, subscriptions, NullLogger<GameplayMatchService>.Instance);
+            GameplayMatchService service = new GameplayMatchService(_gameplay, presence,
+                subscriptions, NullLogger<GameplayMatchService>.Instance);
             using WcfChannelScope<WireGameplay> scope =
                 WcfTestHostHelper.OpenDuplexChannel<WireGameplay, WireCallback>(
                     service, "GuestGameplay", new GuestGameplayCallback());
             scope.Channel.OpenMatchChannel(creator.SessionToken, match.Id);
             PlayLegalMove(creator.SessionToken, match.Id);
-            ((ICommunicationObject)scope.Channel).Abort();
+            if (scope.Channel is not ICommunicationObject disconnectedChannel)
+            {
+                throw new InvalidOperationException("The gameplay proxy has no channel lifecycle.");
+            }
+            disconnectedChannel.Abort();
             WireGameplay replacement = scope.Factory.CreateChannel();
+            if (replacement is not ICommunicationObject replacementChannel)
+            {
+                throw new InvalidOperationException(
+                    "The replacement proxy has no channel lifecycle.");
+            }
             try
             {
                 replacement.OpenMatchChannel(creator.SessionToken, match.Id);
-                int? seat = replacement.GetMatchInformation(creator.SessionToken, match.Id)
-                    .AssignedSeatNumber;
-                WireState state = replacement.GetMatchState(creator.SessionToken, match.Id);
-
-                Assert.AreEqual(CreatorSeat, seat);
-                Assert.AreEqual(1L, state.MatchStateVersion);
+                verifyReconnection(replacement);
             }
             finally
             {
-                ((ICommunicationObject)replacement).Abort();
+                replacementChannel.Abort();
             }
         }
     }

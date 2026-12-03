@@ -130,7 +130,8 @@ internal static class Program
                         if (interruptedMatches > 0)
                         {
                             hostLogger.LogWarning(
-                                "Cancelled {MatchCount} unfinished matches from a previous server run.",
+                                "Cancelled {MatchCount} unfinished matches "
+                                    + "from a previous server run.",
                                 interruptedMatches);
                         }
                         ReversiGameSystemEntities.WarmUp();
@@ -173,7 +174,7 @@ internal static class Program
                                 matchApplicationService,
                                 lobbySubscriptions);
                             GameplayMatchPresence gameplayPresence = new GameplayMatchPresence(
-                                loggerFactory.CreateLogger<GameplayMatchPresence>());
+                                clock, loggerFactory.CreateLogger<GameplayMatchPresence>());
                             MatchCallbackSubscriptions<IGameplayMatchServiceCallback>?
                                 gameplaySubscriptions = null;
                             gameplaySubscriptions =
@@ -523,11 +524,11 @@ internal static class Program
         GameplayMatchPresence presence,
         MatchCallbackSubscriptions<IGameplayMatchServiceCallback> subscriptions)
     {
-        KeyValuePair<int, bool>[]? snapshot = presence.RemoveConnection(
+        KeyValuePair<int, bool>[] snapshot = presence.RemoveConnection(
             sessionToken,
             matchId,
             subscriptions.HasSubscription);
-        if (snapshot == null)
+        if (snapshot.Length == 0)
         {
             return;
         }

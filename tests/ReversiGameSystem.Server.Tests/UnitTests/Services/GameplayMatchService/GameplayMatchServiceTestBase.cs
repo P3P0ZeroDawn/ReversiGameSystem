@@ -28,8 +28,11 @@ public abstract class GameplayMatchServiceTestBase
         Clock = new UtcClockStub();
         Sessions = new SessionStore(Clock, NullLogger<SessionStore>.Instance);
         Matches = new GameplayRepositoryStub();
-        ApplicationService = new GameplayMatchApplicationService(Sessions, Matches, Clock, NullLogger<GameplayMatchApplicationService>.Instance);
-        Presence = new GameplayMatchPresence(NullLogger<GameplayMatchPresence>.Instance);
+        ApplicationService =
+            new GameplayMatchApplicationService(Sessions, Matches, Clock,
+                NullLogger<GameplayMatchApplicationService>.Instance);
+        Presence = new GameplayMatchPresence(
+                Clock, NullLogger<GameplayMatchPresence>.Instance);
         Subscriptions = new MatchCallbackSubscriptions<IGameplayMatchServiceCallback>(
             (_, _) => true,
             NullLogger<MatchCallbackSubscriptions<IGameplayMatchServiceCallback>>.Instance);

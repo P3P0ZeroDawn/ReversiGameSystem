@@ -16,7 +16,6 @@ using AppMatchService = ReversiGameSystem.Server.Application.Matches.MatchApplic
 
 namespace ReversiGameSystem.Server.Tests.UnitTests.Application;
 
-/// <summary>Verifies application rejections and technical failures at the match boundary.</summary>
 [TestClass]
 [TestCategory("Unit")]
 public sealed class MatchBoundaryTests
@@ -38,28 +37,89 @@ public sealed class MatchBoundaryTests
     }
 
     [TestMethod]
-    public void Gameplay_InitialState_UsesApplicationSnapshot()
+    public void Gameplay_InitialState_PreservesMatchIdentifier()
     {
         BoundaryStore store = new BoundaryStore { AllowRead = true };
         GameplayMatchService service = CreateGameplay(store);
         long expectedMatchId = 7L;
+
+        MatchStateSnapshot matchState = service.GetMatchState(ValidToken, 7);
+        long actualMatchId = matchState.MatchId;
+
+        Assert.AreEqual(expectedMatchId, actualMatchId);
+    }
+
+    [TestMethod]
+    public void Gameplay_InitialState_StartsAtVersionZero()
+    {
+        BoundaryStore store = new BoundaryStore { AllowRead = true };
+        GameplayMatchService service = CreateGameplay(store);
         long expectedVersion = 0L;
-        int expectedBoardLength = 64;
-        BoardCellState expectedWhiteCell = BoardCellState.White;
-        BoardCellState expectedBlackCell = BoardCellState.Black;
+
+        MatchStateSnapshot matchState = service.GetMatchState(ValidToken, 7);
+        long actualVersion = matchState.MatchStateVersion;
+
+        Assert.AreEqual(expectedVersion, actualVersion);
+    }
+
+    [TestMethod]
+    public void Gameplay_InitialState_CreatesCompleteBoard()
+    {
+        BoundaryStore store = new BoundaryStore { AllowRead = true };
+        GameplayMatchService service = CreateGameplay(store);
+        int expectedCellCount = 64;
+
+        MatchStateSnapshot matchState = service.GetMatchState(ValidToken, 7);
+        int actualCellCount = matchState.Board.Length;
+
+        Assert.AreEqual(expectedCellCount, actualCellCount);
+    }
+
+    [TestMethod]
+    public void Gameplay_InitialState_StartsWithCreatorTurn()
+    {
+        BoundaryStore store = new BoundaryStore { AllowRead = true };
+        GameplayMatchService service = CreateGameplay(store);
         int? expectedTurnSeat = 1;
+
+        MatchStateSnapshot matchState = service.GetMatchState(ValidToken, 7);
+        int? actualTurnSeat = matchState.CurrentTurnSeatNumber;
+
+        Assert.AreEqual(expectedTurnSeat, actualTurnSeat);
+    }
+
+    [TestMethod]
+    [DataRow(3, 3, BoardCellState.White)]
+    [DataRow(3, 4, BoardCellState.Black)]
+    [DataRow(4, 3, BoardCellState.Black)]
+    [DataRow(4, 4, BoardCellState.White)]
+    public void Gameplay_InitialState_PlacesCenterPieces(int row, int column,
+        BoardCellState expectedColor)
+    {
+        const int BoardWidth = 8;
+        BoundaryStore store = new BoundaryStore { AllowRead = true };
+        GameplayMatchService service = CreateGameplay(store);
+
+        MatchStateSnapshot matchState = service.GetMatchState(ValidToken, 7);
+        BoardCellState actualColor = matchState.Board[row * BoardWidth + column];
+
+        Assert.AreEqual(expectedColor, actualColor);
+    }
+
+    [TestMethod]
+    [DataRow(BoardCellState.Black)]
+    [DataRow(BoardCellState.White)]
+    public void Gameplay_InitialState_StartsWithTwoPiecesPerPlayer(BoardCellState color)
+    {
+        BoundaryStore store = new BoundaryStore { AllowRead = true };
+        GameplayMatchService service = CreateGameplay(store);
         int expectedPieceCount = 2;
 
-        MatchStateSnapshot state = service.GetMatchState(ValidToken, expectedMatchId);
+        MatchStateSnapshot matchState = service.GetMatchState(ValidToken, 7);
+        int actualPieceCount = color == BoardCellState.Black
+            ? matchState.BlackPieceCount : matchState.WhitePieceCount;
 
-        Assert.AreEqual(expectedMatchId, state.MatchId);
-        Assert.AreEqual(expectedVersion, state.MatchStateVersion);
-        Assert.AreEqual(expectedBoardLength, state.Board.Length);
-        Assert.AreEqual(expectedWhiteCell, state.Board[27]);
-        Assert.AreEqual(expectedBlackCell, state.Board[28]);
-        Assert.AreEqual(expectedTurnSeat, state.CurrentTurnSeatNumber);
-        Assert.AreEqual(expectedPieceCount, state.BlackPieceCount);
-        Assert.AreEqual(expectedPieceCount, state.WhitePieceCount);
+        Assert.AreEqual(expectedPieceCount, actualPieceCount);
     }
 
     [TestMethod]
@@ -71,8 +131,7 @@ public sealed class MatchBoundaryTests
         InvalidOperationException failure = Assert.Throws<InvalidOperationException>(
             () => service.PlacePiece(ValidToken, new PiecePlacement { MatchId = 7 }));
 
-        Assert.IsTrue(
-            failure.Message.Contains(StorageFailureMessage),
+        Assert.Contains(StorageFailureMessage, failure.Message,
             "The service must preserve the technical failure for ServiceErrorBehavior.");
     }
 
@@ -96,8 +155,7 @@ public sealed class MatchBoundaryTests
                     TurnDurationSeconds = 30
                 }));
 
-        Assert.IsTrue(
-            failure.Message.Contains(StorageFailureMessage),
+        Assert.Contains(StorageFailureMessage, failure.Message,
             "The service must preserve the technical failure for ServiceErrorBehavior.");
     }
 
@@ -241,19 +299,19 @@ public sealed class MatchBoundaryTests
                 999,
                 new MatchConfiguration { TurnDurationSeconds = 40 }));
 
-        Assert.IsTrue(
-            failure.Message.Contains(StorageFailureMessage),
+        Assert.Contains(StorageFailureMessage, failure.Message,
             "The service must preserve the technical failure for ServiceErrorBehavior.");
     }
 
     private static GameplayMatchService CreateGameplay(BoundaryStore store)
     {
+        BoundaryClock clock = new BoundaryClock();
         SessionStore sessions = CreateValidSessionStore();
         AppGameplayMatchService applicationService =
             new AppGameplayMatchService(
                 sessions,
                 store,
-                new BoundaryClock(),
+                clock,
                 NullLogger<AppGameplayMatchService>.Instance);
         MatchCallbackSubscriptions<IGameplayMatchServiceCallback> subscriptions =
             new MatchCallbackSubscriptions<IGameplayMatchServiceCallback>(
@@ -261,7 +319,8 @@ public sealed class MatchBoundaryTests
                 NullLogger.Instance);
         return new GameplayMatchService(
             applicationService,
-            new GameplayMatchPresence(NullLogger<GameplayMatchPresence>.Instance),
+            new GameplayMatchPresence(
+                clock, NullLogger<GameplayMatchPresence>.Instance),
             subscriptions,
             NullLogger<GameplayMatchService>.Instance);
     }
@@ -386,7 +445,7 @@ public sealed class MatchBoundaryTests
         }
 
         public MatchResult<MatchInvitationPreparation> PreparePrivateInvitation(
-            AuthenticatedSession creator,
+            AuthenticatedSession player,
             long friendAccountId,
             MatchSettings settings,
             DateTime now)
@@ -424,9 +483,9 @@ public sealed class MatchBoundaryTests
                 {
                     new MatchParticipant
                     {
-                        AccountId = creator.AccountId,
+                        AccountId = player.AccountId,
                         SeatNumber = 1,
-                        DisplayName = creator.Username
+                        DisplayName = player.Username
                     }
                 }
             };
@@ -462,41 +521,6 @@ public sealed class MatchBoundaryTests
         }
 
 
-        public MatchStatus SaveMove(
-            long matchId,
-            MatchMove move,
-            int consecutiveTimeouts,
-            int nextTurnSeatNumber,
-            DateTime turnStartedAtUtc)
-        {
-            throw new NotSupportedException();
-        }
-
-        public MatchStatus SaveMoveAndConclude(
-            long matchId,
-            MatchMove move,
-            int consecutiveTimeouts,
-            string endReason,
-            int? winnerSeatNumber,
-            int blackPieceCount,
-            int whitePieceCount,
-            DateTime endedAtUtc)
-        {
-            throw new NotSupportedException();
-        }
-
-        public MatchStatus ConcludeMatch(
-            long matchId,
-            string endReason,
-            int? winnerSeatNumber,
-            int? abandoningSeatNumber,
-            int blackPieceCount,
-            int whitePieceCount,
-            DateTime endedAtUtc)
-        {
-            throw new NotSupportedException();
-        }
-
         public MatchResult<Match> LoadMatch(long matchId)
         {
             if (FailStorage)
@@ -526,11 +550,6 @@ public sealed class MatchBoundaryTests
         }
 
         public MatchResult<Match[]> LoadMatchHistory(long accountId)
-        {
-            throw new NotSupportedException();
-        }
-
-        public MatchResult<Match> GetForObservation(long accountId, long matchId)
         {
             throw new NotSupportedException();
         }

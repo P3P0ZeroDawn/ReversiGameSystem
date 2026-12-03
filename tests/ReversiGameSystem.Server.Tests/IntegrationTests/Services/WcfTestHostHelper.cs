@@ -68,6 +68,19 @@ internal static class WcfTestHostHelper
             new EndpointAddress(endpointAddress));
     }
 
+    internal static FaultException<TFault> CaptureDeclaredFault<TFault>(Action serviceOperation)
+    {
+        try
+        {
+            serviceOperation();
+        }
+        catch (FaultException<TFault> fault)
+        {
+            return fault;
+        }
+        throw new InvalidOperationException("The service did not return the expected fault.");
+    }
+
     internal static void CloseOrAbort(object? target)
     {
         if (target is not ICommunicationObject communicationObject)

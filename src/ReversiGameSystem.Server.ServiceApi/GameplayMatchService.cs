@@ -72,23 +72,25 @@ public sealed class GameplayMatchService : IGameplayMatchService
         }
 
         _callbackSubscriptions.Register(sessionToken, matchId);
-        MatchConnectionState? connectionState = _presence.RegisterConnection(
+        MatchConnectionState connectionState = _presence.RegisterConnection(
             match,
             participant.SeatNumber,
             sessionToken);
-        if (connectionState == null)
+        if (connectionState.Status == MatchConnectionStatus.ReconnectionExpired)
         {
             _logger.LogWarning(
-                "Participant seat {SeatNumber} failed to reconnect to match {MatchId} because the reconnection window expired.",
+                "Participant seat {SeatNumber} failed to reconnect to match {MatchId} "
+                + "because the reconnection window expired.",
                 participant.SeatNumber,
                 matchId);
             throw ServiceFaultFactory.CreateMatchFault(MatchFailure.MatchNotInProgress);
         }
 
-        if (connectionState.IsReconnection)
+        if (connectionState.Status == MatchConnectionStatus.Reconnected)
         {
             _logger.LogInformation(
-                "Participant seat {SeatNumber} reconnected to match {MatchId} within the reconnection window.",
+                "Participant seat {SeatNumber} reconnected to match {MatchId} "
+                + "within the reconnection window.",
                 participant.SeatNumber,
                 matchId);
         }

@@ -161,7 +161,8 @@ internal sealed class SystemTestHost : IDisposable
             sessions,
             NullLogger<AccountApplicationService>.Instance));
         SessionService sessionService = new SessionService(
-            new SessionApplicationService(accountRepository, verificationCodes, sessions, NullLogger<SessionApplicationService>.Instance),
+            new SessionApplicationService(accountRepository, verificationCodes, sessions,
+                NullLogger<SessionApplicationService>.Instance),
             NullLogger<SessionService>.Instance);
         PlayerProfileService playerProfileService = new PlayerProfileService(
             new PlayerProfileApplicationService(
@@ -217,7 +218,8 @@ internal sealed class SystemTestHost : IDisposable
         gameplayApplicationService.ObservableMatchesChanged +=
             matchCatalogService.NotifyObservableMatchesChanged;
 
-        GameplayMatchPresence gameplayPresence = new GameplayMatchPresence(NullLogger<GameplayMatchPresence>.Instance);
+        GameplayMatchPresence gameplayPresence = new GameplayMatchPresence(
+                clock, NullLogger<GameplayMatchPresence>.Instance);
         MatchCallbackSubscriptions<IGameplayMatchServiceCallback> gameplaySubscriptions =
             new MatchCallbackSubscriptions<IGameplayMatchServiceCallback>(
                 (token, matchId) => gameplayApplicationService

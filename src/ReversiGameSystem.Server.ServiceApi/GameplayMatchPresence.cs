@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.Extensions.Logging;
+using ReversiGameSystem.Server.Application.Common;
 using ReversiGameSystem.Server.Application.Matches;
 
 namespace ReversiGameSystem.Server.ServiceApi;
@@ -12,7 +13,8 @@ namespace ReversiGameSystem.Server.ServiceApi;
 public sealed class GameplayMatchPresence
 {
     private static readonly TimeSpan ReconnectionWindow = TimeSpan.FromSeconds(30);
-    private readonly object _presenceSync = new object();
+    private readonly IUtcClock _clock;
+    private readonly object _presenceLock = new object();
     private readonly Dictionary<(long MatchId, int SeatNumber), DateTime> _reconnectionDeadlines =
         new Dictionary<(long MatchId, int SeatNumber), DateTime>();
     private readonly Dictionary<long, Dictionary<int, HashSet<string>>> _participantPresence =
@@ -20,35 +22,39 @@ public sealed class GameplayMatchPresence
     private readonly ILogger<GameplayMatchPresence> _logger;
 
     /// <summary>Initializes the match participant presence tracker.</summary>
+    /// <param name="clock">The shared UTC clock used for reconnection deadlines.</param>
     /// <param name="logger">The presence audit logger.</param>
-    /// <exception cref="ArgumentNullException"><paramref name="logger"/> is null.</exception>
-    public GameplayMatchPresence(ILogger<GameplayMatchPresence> logger)
+    /// <exception cref="ArgumentNullException">A required dependency is null.</exception>
+    public GameplayMatchPresence(IUtcClock clock, ILogger<GameplayMatchPresence> logger)
     {
+        _clock = clock ?? throw new ArgumentNullException(nameof(clock));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
 
-    internal MatchConnectionState? RegisterConnection(
+    internal MatchConnectionState RegisterConnection(
         Match match,
         int seatNumber,
         string sessionToken)
     {
         (long MatchId, int SeatNumber) key = (match.Id, seatNumber);
-        lock (_presenceSync)
+        lock (_presenceLock)
         {
             bool reconnectionExpired =
                 _reconnectionDeadlines.TryGetValue(key, out DateTime deadline)
-                && DateTime.UtcNow >= deadline;
+                && _clock.UtcNow >= deadline;
             if (reconnectionExpired)
             {
-                return null;
+                return new MatchConnectionState(
+                    Array.Empty<KeyValuePair<int, bool>>(),
+                    MatchConnectionStatus.ReconnectionExpired);
             }
 
             bool isReconnection = _reconnectionDeadlines.Remove(key);
             Dictionary<int, HashSet<string>> matchPresence = GetOrCreateMatchPresence(match);
             matchPresence[seatNumber].Add(sessionToken);
-            return new MatchConnectionState(
-                CreatePresenceSnapshot(matchPresence),
-                isReconnection);
+            MatchConnectionStatus status = isReconnection
+                ? MatchConnectionStatus.Reconnected : MatchConnectionStatus.Connected;
+            return new MatchConnectionState(CreatePresenceSnapshot(matchPresence), status);
         }
     }
 
@@ -60,26 +66,28 @@ public sealed class GameplayMatchPresence
     /// <param name="hasSubscription">
     /// Predicate checking whether another subscription remains active for the session and match.
     /// </param>
-    /// <returns>The updated participant connection snapshot, or <c>null</c> if unchanged.</returns>
-    public KeyValuePair<int, bool>[]? RemoveConnection(
+    /// <returns>
+    /// The updated participant connection snapshot, or an empty array if unchanged.
+    /// </returns>
+    public KeyValuePair<int, bool>[] RemoveConnection(
         string sessionToken,
         long matchId,
         Func<string, long, bool> hasSubscription)
     {
         KeyValuePair<int, bool>[] snapshot;
         List<int>? disconnectedSeats = null;
-        lock (_presenceSync)
+        lock (_presenceLock)
         {
             if (hasSubscription(sessionToken, matchId))
             {
-                return null;
+                return Array.Empty<KeyValuePair<int, bool>>();
             }
 
             if (!_participantPresence.TryGetValue(
                 matchId,
                 out Dictionary<int, HashSet<string>>? matchPresence))
             {
-                return null;
+                return Array.Empty<KeyValuePair<int, bool>>();
             }
 
             foreach (KeyValuePair<int, HashSet<string>> seat in matchPresence)
@@ -87,7 +95,7 @@ public sealed class GameplayMatchPresence
                 if (seat.Value.Remove(sessionToken) && seat.Value.Count == 0)
                 {
                     _reconnectionDeadlines[(matchId, seat.Key)] =
-                        DateTime.UtcNow.Add(ReconnectionWindow);
+                        _clock.UtcNow.Add(ReconnectionWindow);
                     disconnectedSeats ??= new List<int>();
                     disconnectedSeats.Add(seat.Key);
                 }
@@ -105,7 +113,8 @@ public sealed class GameplayMatchPresence
             for (int index = 0; index < disconnectedSeats.Count; index++)
             {
                 _logger.LogWarning(
-                    "Participant seat {SeatNumber} disconnected from match {MatchId}; 30s reconnection window started.",
+                    "Participant seat {SeatNumber} disconnected from match {MatchId}; "
+                    + "30s reconnection window started.",
                     disconnectedSeats[index],
                     matchId);
             }
@@ -120,8 +129,8 @@ public sealed class GameplayMatchPresence
     /// <returns>The expired match and seat pairs ordered by deadline.</returns>
     public (long MatchId, int SeatNumber)[] CollectExpiredReconnections()
     {
-        DateTime now = DateTime.UtcNow;
-        lock (_presenceSync)
+        DateTime now = _clock.UtcNow;
+        lock (_presenceLock)
         {
             (long MatchId, int SeatNumber)[] expiredSeats = _reconnectionDeadlines
                 .Where(entry => now >= entry.Value)
@@ -171,13 +180,20 @@ internal sealed class MatchConnectionState
 {
     public MatchConnectionState(
         KeyValuePair<int, bool>[] seats,
-        bool isReconnection)
+        MatchConnectionStatus status)
     {
         Seats = seats;
-        IsReconnection = isReconnection;
+        Status = status;
     }
 
     public KeyValuePair<int, bool>[] Seats { get; }
 
-    public bool IsReconnection { get; }
+    public MatchConnectionStatus Status { get; }
+}
+
+internal enum MatchConnectionStatus
+{
+    Connected,
+    Reconnected,
+    ReconnectionExpired
 }
