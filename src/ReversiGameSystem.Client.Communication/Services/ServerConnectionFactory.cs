@@ -14,7 +14,7 @@ internal static class ServerConnectionFactory
     internal const string DefaultHost = "localhost";
 
     private const int PreferencesPort = 8098;
-    private const int PreferencesRequestTimeoutSeconds = 5;
+    private const int PreferencesRequestTimeoutSeconds = 15;
     private const long MaximumPreferencesMessageBytes = 6291456;
     private const string PreferencesEndpoint = "PlayerPreferencesEndpoint";
     private const string PreferencesPath = "/ReversiGameSystem/PlayerPreferences";

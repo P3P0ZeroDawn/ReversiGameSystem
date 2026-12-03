@@ -16,7 +16,7 @@ internal sealed class DuplexChannel<TClient, TContract> : IDisposable
     private const string CorrelationHeader = "CorrelationId";
     private const string DiagnosticsNamespace = "urn:reversi:diagnostics:v1";
     private const int ChannelReceiveTimeoutHours = 1;
-    private const int ChannelSendTimeoutSeconds = 5;
+    private const int ChannelSendTimeoutSeconds = 15;
     private readonly object _channelLock = new object();
     private readonly SemaphoreSlim _requests = new SemaphoreSlim(
         RequestConcurrencyLimit, RequestConcurrencyLimit);
