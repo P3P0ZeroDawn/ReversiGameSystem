@@ -56,9 +56,9 @@ internal sealed class LeaderboardClient
         {
             Proxy.LeaderboardEntry remoteEntry = remoteEntries[index];
             entries[index] = new LeaderboardEntry(
-                remoteEntry.Account.AccountId,
+                new PlayerAccount(remoteEntry.Account.AccountId,
+                    remoteEntry.Account.Username, remoteEntry.HasProfileImage),
                 remoteEntry.Position,
-                remoteEntry.Account.Username,
                 remoteEntry.Wins);
         }
 

@@ -11,6 +11,11 @@
       Loaded="OnLoaded"
       Unloaded="OnUnloaded"
       DataContext="{x:Static localization:LocalizationManager.Instance}">
+    <Page.Resources>
+        <BitmapImage x:Key="DefaultPlayerPicture"
+                     UriSource="/Assets/Images/DefaultProfilePicture.png" />
+    </Page.Resources>
+
     <Viewbox Stretch="Uniform" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
         <Grid Width="1280" Height="800" Margin="32,24">
             <Grid.RowDefinitions>
@@ -49,7 +54,7 @@
                 </StackPanel>
             </Grid>
 
-            <Grid Grid.Row="1" VerticalAlignment="Center">
+            <Grid Grid.Row="1" VerticalAlignment="Stretch">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="340" />
                     <ColumnDefinition Width="24" />
@@ -60,14 +65,18 @@
 
                 <Border Grid.Column="0" Style="{StaticResource MainMenuCardStyle}"
                         VerticalAlignment="Stretch">
-                    <StackPanel>
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
                         <TextBlock x:Name="topWinnersTitleTextBlock"
                                    Text="{Binding [MainMenu_TopWinnersTitle]}"
                                    Style="{StaticResource MainMenuSectionTitleStyle}" />
-                        <Separator Margin="0,0,0,14" />
-                        <ScrollViewer VerticalScrollBarVisibility="Auto"
+                        <Separator Grid.Row="1" Margin="0,0,0,14" />
+                        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto"
                                       HorizontalScrollBarVisibility="Disabled"
-                                      MaxHeight="500"
                                       CanContentScroll="False">
                             <StackPanel x:Name="topWinnersPanel">
                                 <TextBlock x:Name="topWinnersEmptyTextBlock"
@@ -77,22 +86,53 @@
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
                                             <Border Style="{StaticResource FriendshipRowStyle}"
-                                                    Padding="12">
+                                                    Padding="12,10" Margin="0,0,0,8">
                                                 <Grid>
                                                     <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="36" />
+                                                        <ColumnDefinition Width="32" />
+                                                        <ColumnDefinition Width="52" />
                                                         <ColumnDefinition Width="*" />
                                                         <ColumnDefinition Width="Auto" />
                                                     </Grid.ColumnDefinitions>
                                                     <TextBlock Text="{Binding Position}"
+                                                               VerticalAlignment="Center"
                                                                FontWeight="Bold" />
-                                                    <TextBlock Grid.Column="1"
-                                                               Text="{Binding Username}"
-                                                               TextTrimming="CharacterEllipsis"
-                                                               ToolTip="{Binding Username}" />
-                                                    <TextBlock Grid.Column="2"
-                                                               Text="{Binding WinsText}"
-                                                               Margin="8,0,0,0" />
+                                                    <Ellipse Grid.Column="1" Width="40" Height="40"
+                                                             HorizontalAlignment="Left"
+                                                             VerticalAlignment="Center"
+                                                             Stroke="#D8E5DC" StrokeThickness="1">
+                                                        <Ellipse.Fill>
+                                                            <ImageBrush Stretch="UniformToFill"
+                                                                ImageSource="{Binding Picture,
+                                                                    TargetNullValue={StaticResource
+                                                                        DefaultPlayerPicture}}" />
+                                                        </Ellipse.Fill>
+                                                    </Ellipse>
+                                                    <Button Grid.Column="2" Padding="0" Margin="0"
+                                                            Click="OnLeaderboardProfileClick"
+                                                            Style="{StaticResource
+                                                                AuthenticationLinkButtonStyle}"
+                                                            HorizontalContentAlignment="Left"
+                                                            VerticalAlignment="Center"
+                                                            IsEnabled="{Binding
+                                                                DataContext.CanViewProfiles,
+                                                                RelativeSource={RelativeSource
+                                                                    AncestorType=ItemsControl}}">
+                                                        <TextBlock Text="{Binding Username}"
+                                                                   FontWeight="SemiBold"
+                                                                   TextTrimming="CharacterEllipsis"
+                                                                   ToolTip="{Binding Username}" />
+                                                    </Button>
+                                                    <StackPanel Grid.Column="3" Margin="8,0,0,0"
+                                                                HorizontalAlignment="Right"
+                                                                VerticalAlignment="Center">
+                                                        <Image Source="/Assets/Images/WinIcon.png"
+                                                               Width="18" Height="18"
+                                                               HorizontalAlignment="Center"
+                                                               Margin="0,0,0,4" />
+                                                        <TextBlock Text="{Binding WinsText}"
+                                                                   TextAlignment="Center" />
+                                                    </StackPanel>
                                                 </Grid>
                                             </Border>
                                         </DataTemplate>
@@ -100,7 +140,7 @@
                                 </ItemsControl>
                             </StackPanel>
                         </ScrollViewer>
-                    </StackPanel>
+                    </Grid>
                 </Border>
 
                 <Border Grid.Column="2" Style="{StaticResource MainMenuCardStyle}"
