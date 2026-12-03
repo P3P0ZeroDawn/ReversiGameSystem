@@ -247,10 +247,20 @@ internal sealed class SystemTestHost : IDisposable
             chatSubscriptions);
 
         matchApplicationService.MatchStarted += gameplayApplicationService.TrackStartedMatch;
-        sessions.SessionRevoked += lobbySubscriptions.RemoveSession;
-        sessions.SessionRevoked += catalogSubscriptions.RemoveSession;
-        sessions.SessionRevoked += gameplaySubscriptions.RemoveSession;
-        sessions.SessionRevoked += chatSubscriptions.RemoveSession;
+        sessions.SessionConnectivityChanged += (sessionToken, _, isConnected) =>
+        {
+            if (!isConnected)
+            {
+                lobbySubscriptions.RemoveAndAbortSession(sessionToken);
+                catalogSubscriptions.RemoveAndAbortSession(sessionToken);
+                gameplaySubscriptions.RemoveAndAbortSession(sessionToken);
+                chatSubscriptions.RemoveAndAbortSession(sessionToken);
+            }
+        };
+        sessions.SessionRevoked += lobbySubscriptions.RemoveAndAbortSession;
+        sessions.SessionRevoked += catalogSubscriptions.RemoveAndAbortSession;
+        sessions.SessionRevoked += gameplaySubscriptions.RemoveAndAbortSession;
+        sessions.SessionRevoked += chatSubscriptions.RemoveAndAbortSession;
 
         OpenServiceHost<IAccountService>(accountService, "AccountService");
         OpenServiceHost<ISessionService>(sessionService, "SessionService");

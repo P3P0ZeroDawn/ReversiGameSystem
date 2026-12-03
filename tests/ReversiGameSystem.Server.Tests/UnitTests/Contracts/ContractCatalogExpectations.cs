@@ -77,6 +77,7 @@ internal static class ContractCatalogExpectations
             "LobbySnapshot InviteToMatch(string sessionToken, long friendAccountId, "
                 + "MatchConfiguration configuration)",
             "void CancelMatch(string sessionToken, long matchId)",
+            "LobbySnapshot GetLobbyState(string sessionToken, long matchId)",
         },
         ["IMatchLobbyServiceCallback"] = new[]
         {

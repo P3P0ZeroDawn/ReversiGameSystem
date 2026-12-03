@@ -177,6 +177,42 @@ public sealed class MatchLobbyServiceIntegrationTests
         Assert.AreEqual(expectedClosedMatchId, actualClosedMatchId);
     }
 
+    [TestMethod]
+    public void GetLobbyState_ThroughWcf_ReturnsLobbySnapshot()
+    {
+        long expectedMatchId = 88L;
+        _matches.LoadParticipantMatchResult = new MatchResult<Match>(new Match
+        {
+            Id = expectedMatchId,
+            Code = "XYZ789",
+            State = "Waiting",
+            TurnDurationSeconds = 60
+        });
+
+        LobbySnapshot? actualSnapshot = _channel.GetLobbyState(_sessionToken, expectedMatchId);
+
+        Assert.IsNotNull(actualSnapshot);
+        Assert.AreEqual(expectedMatchId, actualSnapshot.MatchId);
+        Assert.AreEqual(MatchState.Waiting, actualSnapshot.State);
+    }
+
+    [TestMethod]
+    public void RemoveAndAbortSession_ActiveChannelThroughWcf_RemovesSubscriptionAndClosesChannel()
+    {
+        long matchId = 89L;
+        _matches.LoadParticipantMatchResult = new MatchResult<Match>(new Match
+        {
+            Id = matchId,
+            State = "Waiting"
+        });
+        _channel.OpenLobbyChannel(_sessionToken, matchId);
+        Assert.IsTrue(_subscriptions.HasSubscription(_sessionToken, matchId));
+
+        _subscriptions.RemoveAndAbortSession(_sessionToken);
+
+        Assert.IsFalse(_subscriptions.HasSubscription(_sessionToken, matchId));
+    }
+
     [CallbackBehavior(
         ConcurrencyMode = ConcurrencyMode.Multiple,
         UseSynchronizationContext = false)]

@@ -112,6 +112,7 @@ LobbySnapshot ChangeTurnDuration(
     int turnDurationSeconds);
 MatchStateSnapshot StartSystemMatch(string sessionToken, long matchId);
 void CancelMatch(string sessionToken, long matchId);
+LobbySnapshot? GetLobbyState(string sessionToken, long matchId);
 ```
 
 Todas las operaciones declaran `MatchFault`, `SessionFault` y `ServiceFault`.

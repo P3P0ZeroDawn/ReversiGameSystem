@@ -68,7 +68,8 @@ public sealed class MatchCallbackSubscriptions<TCallback> : IDisposable
     {
         TCallback callback = OperationContext.Current.GetCallbackChannel<TCallback>();
         Subscription channel = new Subscription(token, matchId, callback);
-        channel.Terminated = (_, _) => Remove(channel, true);
+        channel.Terminated = (_, _) => RemoveAndAbort(channel, true);
+        List<Subscription> replaced = new List<Subscription>();
         lock (_subscriptionsSync)
         {
             if (_disposed)
@@ -82,11 +83,17 @@ public sealed class MatchCallbackSubscriptions<TCallback> : IDisposable
             {
                 _subscriptions.Remove(old);
                 old.Detach();
+                replaced.Add(old);
             }
 
             _subscriptions.Add(channel);
             channel.Communication.Closed += channel.Terminated;
             channel.Communication.Faulted += channel.Terminated;
+        }
+
+        foreach (Subscription old in replaced)
+        {
+            AbortChannel(old.Communication);
         }
 
         return channel;
@@ -121,6 +128,18 @@ public sealed class MatchCallbackSubscriptions<TCallback> : IDisposable
         foreach (Subscription channel in Snapshot().Where(item => item.Token == token))
         {
             Remove(channel, true);
+        }
+    }
+
+    /// <summary>
+    /// Removes and aborts all active callback channels associated with a session token.
+    /// </summary>
+    /// <param name="token">The disconnected or revoked session token.</param>
+    public void RemoveAndAbortSession(string token)
+    {
+        foreach (Subscription channel in Snapshot().Where(item => item.Token == token))
+        {
+            RemoveAndAbort(channel, true);
         }
     }
 
@@ -185,7 +204,7 @@ public sealed class MatchCallbackSubscriptions<TCallback> : IDisposable
             {
                 if (!IsValid(channel))
                 {
-                    Remove(channel, true);
+                    RemoveAndAbort(channel, true);
                     continue;
                 }
 
@@ -196,7 +215,7 @@ public sealed class MatchCallbackSubscriptions<TCallback> : IDisposable
                 or ObjectDisposedException)
             {
                 Log(LogLevel.Warning, "MatchCallback", exception);
-                Remove(channel, true);
+                RemoveAndAbort(channel, true);
             }
             catch (Exception exception)
             {
@@ -241,6 +260,26 @@ public sealed class MatchCallbackSubscriptions<TCallback> : IDisposable
             {
                 Log(LogLevel.Error, "MatchChannelCleanup", exception);
             }
+        }
+    }
+
+    private void RemoveAndAbort(Subscription channel, bool notify)
+    {
+        Remove(channel, notify);
+        AbortChannel(channel.Communication);
+    }
+
+    private void AbortChannel(ICommunicationObject communication)
+    {
+        try
+        {
+            communication.Abort();
+        }
+        catch (Exception exception) when (exception is CommunicationException
+            or TimeoutException
+            or ObjectDisposedException)
+        {
+            Log(LogLevel.Debug, "MatchChannelAbort", exception);
         }
     }
 

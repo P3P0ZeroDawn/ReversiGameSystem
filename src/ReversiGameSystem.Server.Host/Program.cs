@@ -150,22 +150,10 @@ internal static class Program
                                 loggerFactory.CreateLogger<GameplayMatchApplicationService>());
                         matchApplicationService.MatchStarted +=
                             gameplayMatchApplicationService.TrackStartedMatch;
-                        MatchCallbackSubscriptions<IMatchLobbyServiceCallback>? lobbySubscriptions =
-                            null;
-                        lobbySubscriptions =
+                        MatchCallbackSubscriptions<IMatchLobbyServiceCallback> lobbySubscriptions =
                             new MatchCallbackSubscriptions<IMatchLobbyServiceCallback>(
                                 (token, _) => matchApplicationService.EvaluateLobbyAccess(token)
                                     == MatchStatus.Success,
-                                (token, _) =>
-                                {
-                                    if (lobbySubscriptions != null)
-                                    {
-                                        CancelWaitingLobbiesForSession(
-                                            token,
-                                            matchApplicationService,
-                                            lobbySubscriptions);
-                                    }
-                                },
                                 loggerFactory.CreateLogger<
                                     MatchCallbackSubscriptions<IMatchLobbyServiceCallback>>());
                         using (lobbySubscriptions)
@@ -270,6 +258,14 @@ internal static class Program
                                     else
                                     {
                                         presenceRegistry.Unregister(sessionToken);
+                                        lobbySubscriptions.RemoveAndAbortSession(sessionToken);
+                                        CancelWaitingLobbiesForSession(
+                                            sessionToken,
+                                            matchApplicationService,
+                                            lobbySubscriptions);
+                                        gameplaySubscriptions.RemoveAndAbortSession(sessionToken);
+                                        chatSubscriptions.RemoveAndAbortSession(sessionToken);
+                                        catalogSubscriptions.RemoveAndAbortSession(sessionToken);
                                     }
                                 };
                                 sessions.SessionRevoked += sessionToken =>
@@ -279,15 +275,15 @@ internal static class Program
                                 };
                                 sessions.SessionRevoked += sessionToken =>
                                 {
-                                    lobbySubscriptions.RemoveSession(sessionToken);
+                                    lobbySubscriptions.RemoveAndAbortSession(sessionToken);
                                     CancelWaitingLobbiesForSession(
                                         sessionToken,
                                         matchApplicationService,
                                         lobbySubscriptions);
                                 };
-                                sessions.SessionRevoked += gameplaySubscriptions.RemoveSession;
-                                sessions.SessionRevoked += chatSubscriptions.RemoveSession;
-                                sessions.SessionRevoked += catalogSubscriptions.RemoveSession;
+                                sessions.SessionRevoked += gameplaySubscriptions.RemoveAndAbortSession;
+                                sessions.SessionRevoked += chatSubscriptions.RemoveAndAbortSession;
+                                sessions.SessionRevoked += catalogSubscriptions.RemoveAndAbortSession;
                                 ServiceHost[] hosts =
                                 {
                                     CreateServiceHost(accountService, loggerFactory),

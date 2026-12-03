@@ -4008,6 +4008,15 @@ namespace ReversiGameSystem.ServerProxy
         
         [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IMatchLobbyService/CancelMatch", ReplyAction="urn:reversi:services:v1/IMatchLobbyService/CancelMatchResponse")]
         System.Threading.Tasks.Task CancelMatchAsync(string sessionToken, long matchId);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IMatchLobbyService/GetLobbyState", ReplyAction="urn:reversi:services:v1/IMatchLobbyService/GetLobbyStateResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.MatchFault), Action="urn:reversi:services:v1/IMatchLobbyService/GetLobbyStateMatchFaultFault", Name="MatchFault", Namespace="urn:reversi:contracts:v1")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.SessionFault), Action="urn:reversi:services:v1/IMatchLobbyService/GetLobbyStateSessionFaultFault", Name="SessionFault", Namespace="urn:reversi:contracts:v1")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ServiceFault), Action="urn:reversi:services:v1/IMatchLobbyService/GetLobbyStateServiceFaultFault", Name="ServiceFault", Namespace="urn:reversi:diagnostics:v1")]
+        ReversiGameSystem.ServerProxy.LobbySnapshot GetLobbyState(string sessionToken, long matchId);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IMatchLobbyService/GetLobbyState", ReplyAction="urn:reversi:services:v1/IMatchLobbyService/GetLobbyStateResponse")]
+        System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.LobbySnapshot> GetLobbyStateAsync(string sessionToken, long matchId);
     }
     
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
@@ -4124,6 +4133,16 @@ namespace ReversiGameSystem.ServerProxy
         public System.Threading.Tasks.Task CancelMatchAsync(string sessionToken, long matchId)
         {
             return base.Channel.CancelMatchAsync(sessionToken, matchId);
+        }
+        
+        public ReversiGameSystem.ServerProxy.LobbySnapshot GetLobbyState(string sessionToken, long matchId)
+        {
+            return base.Channel.GetLobbyState(sessionToken, matchId);
+        }
+        
+        public System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.LobbySnapshot> GetLobbyStateAsync(string sessionToken, long matchId)
+        {
+            return base.Channel.GetLobbyStateAsync(sessionToken, matchId);
         }
     }
     

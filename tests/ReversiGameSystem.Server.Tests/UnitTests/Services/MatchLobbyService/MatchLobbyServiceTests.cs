@@ -191,4 +191,48 @@ public sealed class MatchLobbyServiceTests : MatchLobbyServiceTestBase
 
         Assert.AreEqual(expectedDuration, actualDuration);
     }
+
+    [TestMethod]
+    public void GetLobbyState_MatchNotFound_ReturnsNull()
+    {
+        string token = AddAuthenticatedSession(10L, "PlayerOne");
+        Matches.LoadParticipantMatchResult =
+            new MatchResult<Match>(MatchStatus.MatchNotFound);
+
+        LobbySnapshot? actualSnapshot = Service.GetLobbyState(token, 50L);
+
+        Assert.IsNull(actualSnapshot);
+    }
+
+    [TestMethod]
+    public void GetLobbyState_ValidParticipant_ReturnsLobbySnapshot()
+    {
+        string token = AddAuthenticatedSession(10L, "PlayerOne");
+        long expectedMatchId = 50L;
+        Matches.LoadParticipantMatchResult = new MatchResult<Match>(new Match
+        {
+            Id = expectedMatchId,
+            Code = "ABC234",
+            State = "Waiting",
+            TurnDurationSeconds = 60
+        });
+
+        LobbySnapshot? actualSnapshot = Service.GetLobbyState(token, expectedMatchId);
+
+        Assert.IsNotNull(actualSnapshot);
+        Assert.AreEqual(expectedMatchId, actualSnapshot.MatchId);
+        Assert.AreEqual(MatchState.Waiting, actualSnapshot.State);
+    }
+
+    [TestMethod]
+    public void GetLobbyState_MissingSessionToken_ThrowsMissingSessionTokenFault()
+    {
+        SessionFailure expectedReason = SessionFailure.MissingSessionToken;
+        Action action = () => Service.GetLobbyState(string.Empty, 50L);
+
+        FaultException<SessionFault> exception =
+            Assert.Throws<FaultException<SessionFault>>(action);
+
+        Assert.AreEqual(expectedReason, exception.Detail.Reason);
+    }
 }

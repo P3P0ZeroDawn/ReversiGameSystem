@@ -213,6 +213,33 @@ public sealed class MatchLobbyService : IMatchLobbyService
             (token, callback) => PublishClosedToParticipant(token, callback, matchId));
     }
 
+    /// <summary>
+    /// Reads the current lobby snapshot for an authorized participant, or null when not found.
+    /// </summary>
+    /// <param name="sessionToken">The opaque session token identifying the caller.</param>
+    /// <param name="matchId">The persistent match identifier.</param>
+    /// <returns>The current lobby snapshot, or null when not found.</returns>
+    /// <exception cref="FaultException{SessionFault}">
+    /// A declared session rejection occurred.
+    /// </exception>
+    /// <exception cref="FaultException{MatchFault}">
+    /// A declared match rejection occurred.
+    /// </exception>
+    /// <exception cref="FaultException{ServiceFault}">
+    /// A controlled technical failure prevented the server from completing the operation.
+    /// </exception>
+    public LobbySnapshot? GetLobbyState(string sessionToken, long matchId)
+    {
+        MatchResult<Match> result = _applicationService.GetParticipantMatch(sessionToken, matchId);
+        if (result.Status == MatchStatus.MatchNotFound)
+        {
+            return null;
+        }
+
+        Match match = RequireValue(result);
+        return MatchContractMapper.MapLobby(match);
+    }
+
     private void PublishMatchStarted(
         string token,
         IMatchLobbyServiceCallback callback,

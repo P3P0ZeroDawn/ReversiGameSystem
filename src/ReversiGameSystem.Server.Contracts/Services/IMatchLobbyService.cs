@@ -213,4 +213,31 @@ public interface IMatchLobbyService
     [FaultContract(typeof(SessionFault), Namespace = ContractNamespaces.Data)]
     [FaultContract(typeof(ServiceFault), Namespace = ContractNamespaces.Diagnostics)]
     public void CancelMatch(string sessionToken, long matchId);
+
+    /// <summary>
+    /// Reads the current lobby snapshot for an authorized participant, or null when no longer found.
+    /// </summary>
+    /// <param name="sessionToken">
+    /// The opaque session token identifying the caller.
+    /// </param>
+    /// <param name="matchId">
+    /// The stable positive match identifier.
+    /// </param>
+    /// <returns>
+    /// The current lobby snapshot, or null when the lobby no longer exists.
+    /// </returns>
+    /// <exception cref="FaultException{MatchFault}">
+    /// A declared match rejection occurred.
+    /// </exception>
+    /// <exception cref="FaultException{SessionFault}">
+    /// A declared session rejection occurred.
+    /// </exception>
+    /// <exception cref="FaultException{ServiceFault}">
+    /// A controlled technical failure prevented the server from completing the operation.
+    /// </exception>
+    [OperationContract]
+    [FaultContract(typeof(MatchFault), Namespace = ContractNamespaces.Data)]
+    [FaultContract(typeof(SessionFault), Namespace = ContractNamespaces.Data)]
+    [FaultContract(typeof(ServiceFault), Namespace = ContractNamespaces.Diagnostics)]
+    public LobbySnapshot? GetLobbyState(string sessionToken, long matchId);
 }
