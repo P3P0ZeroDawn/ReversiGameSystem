@@ -3,7 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:localization="clr-namespace:ReversiGameSystem.Localization"
              DataContext="{x:Static localization:LocalizationManager.Instance}">
-    <Border Style="{StaticResource MainMenuCardStyle}" Padding="36,28">
+    <Border Style="{StaticResource MainMenuCardStyle}" Padding="36,28"
+            VerticalAlignment="Stretch">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
