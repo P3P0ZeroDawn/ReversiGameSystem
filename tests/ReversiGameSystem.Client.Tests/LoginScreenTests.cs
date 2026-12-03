@@ -127,6 +127,11 @@ public sealed class LoginScreenTests
             throw new NotSupportedException();
         }
 
+        public Task<SessionStatus> ReportSessionHeartbeat(string sessionToken)
+        {
+            return Task.FromResult(SessionStatus.Success);
+        }
+
         public AuthenticatedAccountSession ReadAuthenticatedSession()
         {
             throw new NotSupportedException();
