@@ -67,10 +67,6 @@ public partial class GamePage : Page
     {
         Interval = TimeSpan.FromSeconds(ClockRefreshSeconds)
     };
-    private readonly DispatcherTimer _connectionCheck = new DispatcherTimer
-    {
-        Interval = MatchConnectionPolicy.ConnectionCheckInterval
-    };
     private bool _conclusionShown;
 
     internal GamePage(
@@ -87,7 +83,6 @@ public partial class GamePage : Page
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
         _clock.Tick += OnClockTick;
-        _connectionCheck.Tick += OnConnectionCheckTick;
     }
 
     private async void OnLoaded(object sender, RoutedEventArgs arguments)
@@ -100,7 +95,6 @@ public partial class GamePage : Page
             RenderMatch();
             RenderMessages();
             _clock.Start();
-            _connectionCheck.Start();
             try
             {
                 ProfileStatus status = await _viewModel.LoadPlayerPictures(
@@ -135,7 +129,6 @@ public partial class GamePage : Page
     private async void OnUnloaded(object sender, RoutedEventArgs arguments)
     {
         _clock.Stop();
-        _connectionCheck.Stop();
         _viewModel.PropertyChanged -= OnViewModelChanged;
         gameBoardControl.SquareSelected -= OnSquareSelected;
         await _viewModel.DeactivateMatch();
@@ -157,11 +150,6 @@ public partial class GamePage : Page
     private void OnClockTick(object? sender, EventArgs arguments)
     {
         _viewModel.UpdateClock(DateTime.UtcNow);
-    }
-
-    private async void OnConnectionCheckTick(object? sender, EventArgs arguments)
-    {
-        await _viewModel.CheckMatchConnection();
     }
 
     private void OnViewModelChanged(object? sender, PropertyChangedEventArgs arguments)

@@ -62,8 +62,91 @@ internal sealed class GameplayClient : IDisposable, Proxy.IGameplayMatchServiceC
     }
 
     internal event Action<MatchStateSnapshot>? StateChanged;
+
     internal event Action<long>? ParticipantConnectionChanged;
+
     internal event Action? ConnectionLost;
+
+    internal event Action<ChannelConnectionState>? ConnectionStateChanged
+    {
+        add { _channel.ConnectionStateChanged += value; }
+        remove { _channel.ConnectionStateChanged -= value; }
+    }
+
+    internal event Action? ChannelRecovered
+    {
+        add { _channel.ChannelRecovered += value; }
+        remove { _channel.ChannelRecovered -= value; }
+    }
+
+    internal event Action<Exception>? RecoveryFailed
+    {
+        add { _channel.RecoveryFailed += value; }
+        remove { _channel.RecoveryFailed -= value; }
+    }
+
+    internal void NotifyNetworkRecovered()
+    {
+        _channel.NotifyNetworkRecovered();
+    }
+
+    internal Task<MatchStatus> StartMatch(
+        long matchId,
+        TimeSpan? reconnectionWindow = null,
+        CancellationToken cancellation = default)
+    {
+        async Task RestorePlayerMatch(Proxy.GameplayMatchServiceClient client, CancellationToken token)
+        {
+            token.ThrowIfCancellationRequested();
+            bool hasInformation;
+            lock (_matchDataLock)
+            {
+                hasInformation = _information.ContainsKey(matchId);
+            }
+
+            if (!hasInformation)
+            {
+                Proxy.MatchInformation information = await client.GetMatchInformationAsync(
+                    _sessionToken,
+                    matchId).ConfigureAwait(false);
+                lock (_matchDataLock)
+                {
+                    _information[matchId] = MatchContractMapper.MapInformation(information);
+                }
+            }
+
+            await RestoreGameplayState(client, matchId).ConfigureAwait(false);
+        }
+
+        return ExecuteGameplayCall(
+            () => _channel.ActivateSubscription(RestorePlayerMatch, reconnectionWindow, cancellation));
+    }
+
+    internal Task<MatchStatus> StartObserving(
+        long matchId,
+        TimeSpan? reconnectionWindow = null,
+        CancellationToken cancellation = default)
+    {
+        async Task RestoreObserver(Proxy.GameplayMatchServiceClient client, CancellationToken token)
+        {
+            token.ThrowIfCancellationRequested();
+            await ObserveAndStoreState(client, matchId).ConfigureAwait(false);
+        }
+
+        return ExecuteGameplayCall(
+            () => _channel.ActivateSubscription(RestoreObserver, reconnectionWindow, cancellation));
+    }
+
+    internal Task StopMatch(long matchId)
+    {
+        lock (_matchDataLock)
+        {
+            _observedMatches.Remove(matchId);
+            _subscribedMatches.Remove(matchId);
+        }
+
+        return _channel.DeactivateSubscription();
+    }
 
     private void OnChannelCreated()
     {
@@ -159,21 +242,23 @@ internal sealed class GameplayClient : IDisposable, Proxy.IGameplayMatchServiceC
 
     internal Task<MatchStatus> ObserveMatch(long matchId, CancellationToken cancellation = default)
     {
-        async Task ObserveState(Proxy.GameplayMatchServiceClient client)
+        return SendMatchOperation(client => ObserveAndStoreState(client, matchId), cancellation);
+    }
+
+    private async Task ObserveAndStoreState(Proxy.GameplayMatchServiceClient client, long matchId)
+    {
+        Proxy.MatchStateSnapshot state = await client.ObserveMatchAsync(
+            _sessionToken, matchId).ConfigureAwait(false);
+        Proxy.MatchInformation information = await client.GetMatchInformationAsync(
+            _sessionToken, matchId).ConfigureAwait(false);
+        lock (_matchDataLock)
         {
-            Proxy.MatchStateSnapshot state = await client.ObserveMatchAsync(
-                _sessionToken, matchId).ConfigureAwait(false);
-            Proxy.MatchInformation information = await client.GetMatchInformationAsync(
-                _sessionToken, matchId).ConfigureAwait(false);
-            lock (_matchDataLock)
-            {
-                _observedMatches.Add(matchId);
-                _subscribedMatches.Add(matchId);
-                _information[matchId] = MatchContractMapper.MapInformation(information);
-            }
-            StoreState(MatchContractMapper.MapState(state));
+            _observedMatches.Add(matchId);
+            _subscribedMatches.Add(matchId);
+            _information[matchId] = MatchContractMapper.MapInformation(information);
         }
-        return SendMatchOperation(ObserveState, cancellation);
+
+        StoreState(MatchContractMapper.MapState(state));
     }
 
     internal Task<MatchStatus> LoadMoveHistory(long matchId,
@@ -294,32 +379,35 @@ internal sealed class GameplayClient : IDisposable, Proxy.IGameplayMatchServiceC
 
     internal Task<MatchStatus> RestoreMatchConnection(long matchId, CancellationToken cancellation)
     {
-        async Task RestoreState(Proxy.GameplayMatchServiceClient client)
+        return SendMatchOperation(client => RestoreGameplayState(client, matchId), cancellation);
+    }
+
+    private async Task RestoreGameplayState(
+        Proxy.GameplayMatchServiceClient client,
+        long matchId)
+    {
+        try
         {
-            try
-            {
-                await OpenGameplayChannel(client, matchId).ConfigureAwait(false);
-            }
-            catch (FaultException<Proxy.MatchFault> fault)
-                when (fault.Detail.Reason is Proxy.MatchFailure.MatchNotInProgress
-                    or Proxy.MatchFailure.SpectatingUnavailable)
-            {
-                Proxy.MatchStateSnapshot current = await client.GetMatchStateAsync(
-                _sessionToken, matchId)
-                    .ConfigureAwait(false);
-                if ((ConfirmedMatchState)current.State != ConfirmedMatchState.Finished)
-                {
-                    throw;
-                }
-                StoreState(MatchContractMapper.MapState(current));
-                return;
-            }
-            Proxy.MatchStateSnapshot state = await client.GetMatchStateAsync(
-                _sessionToken, matchId)
-                .ConfigureAwait(false);
-            StoreState(MatchContractMapper.MapState(state));
+            await OpenGameplayChannel(client, matchId).ConfigureAwait(false);
         }
-        return SendMatchOperation(RestoreState, cancellation);
+        catch (FaultException<Proxy.MatchFault> fault)
+            when (fault.Detail.Reason is Proxy.MatchFailure.MatchNotInProgress
+                or Proxy.MatchFailure.SpectatingUnavailable)
+        {
+            Proxy.MatchStateSnapshot current = await client.GetMatchStateAsync(
+                _sessionToken, matchId).ConfigureAwait(false);
+            if ((ConfirmedMatchState)current.State != ConfirmedMatchState.Finished)
+            {
+                throw;
+            }
+
+            StoreState(MatchContractMapper.MapState(current));
+            return;
+        }
+
+        Proxy.MatchStateSnapshot state = await client.GetMatchStateAsync(
+            _sessionToken, matchId).ConfigureAwait(false);
+        StoreState(MatchContractMapper.MapState(state));
     }
     internal bool HasMatchState(long id)
     {
@@ -388,13 +476,18 @@ internal sealed class GameplayClient : IDisposable, Proxy.IGameplayMatchServiceC
     {
         StoreState(MatchContractMapper.MapState(state));
     }
-    private async Task<MatchStatus> SendMatchOperation(
+    private Task<MatchStatus> SendMatchOperation(
         Func<Proxy.GameplayMatchServiceClient, Task> operation, CancellationToken cancellation)
+    {
+        return ExecuteGameplayCall(() => _channel.SendServiceCall(operation, cancellation));
+    }
+
+    private async Task<MatchStatus> ExecuteGameplayCall(Func<Task> action)
     {
         MatchStatus status;
         try
         {
-            await _channel.SendServiceCall(operation, cancellation).ConfigureAwait(false);
+            await action().ConfigureAwait(false);
             status = MatchStatus.Success;
         }
         catch (CommunicationException exception)

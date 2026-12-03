@@ -138,6 +138,15 @@ internal sealed class ObservableGameplayServiceStub
     {
         get { return IsCallbackChannelOpen(Volatile.Read(ref _observerCallback)); }
     }
+
+    internal void DisconnectObserverChannel()
+    {
+        Proxy.IGameplayMatchServiceCallback? callback = Volatile.Read(ref _observerCallback);
+        if (callback is ICommunicationObject channel)
+        {
+            channel.Abort();
+        }
+    }
     internal Proxy.MatchFailure? HistoryFailure { get; set; }
     internal bool DetailsTechnicalFailure { get; set; }
     internal Action? BeforeHistoryResponse { get; set; }

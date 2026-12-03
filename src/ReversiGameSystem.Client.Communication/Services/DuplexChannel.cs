@@ -53,6 +53,8 @@ internal sealed class DuplexChannel<TClient, TContract> : IDisposable
 
     internal event Action<ChannelConnectionState>? ConnectionStateChanged;
 
+    internal event Action? ChannelRecovered;
+
     internal event Action<Exception>? RecoveryFailed;
 
     internal ChannelConnectionState ConnectionState
@@ -417,6 +419,7 @@ internal sealed class DuplexChannel<TClient, TContract> : IDisposable
                 if (!recoveryToken.IsCancellationRequested)
                 {
                     UpdateConnectionState(ChannelConnectionState.Connected);
+                    ChannelRecovered?.Invoke();
                 }
 
                 return;

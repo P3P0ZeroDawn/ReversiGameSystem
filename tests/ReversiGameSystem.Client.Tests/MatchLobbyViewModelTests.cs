@@ -201,23 +201,25 @@ public sealed class MatchLobbyViewModelTests
     }
 
     [TestMethod]
-    public void ApplyConnectionStatus_RecoveryWindow_ExpiresAtThirtySeconds()
+    public void CancelledMatchState_ActiveView_RequestsMenuNavigation()
     {
         using LobbyHost host = new LobbyHost();
         using GameplayClient gameplay = MatchClientsTests.CreateGameplay(SessionToken);
         MatchLobbyViewModel lobby = CreateLobby(host, gameplay);
+        int closures = 0;
+        lobby.LobbyClosed += () => closures++;
+        lobby.StartMonitoringLobby();
 
-        lobby.UpdateLobbyConnectionStatus(MatchStatus.ServiceUnavailable, NowUtc);
-        Assert.IsTrue(lobby.IsReconnecting);
-        Assert.AreEqual(TimeSpan.FromSeconds(5), lobby.PollingInterval);
-        lobby.UpdateLobbyConnectionStatus(MatchStatus.ServiceUnavailable, NowUtc.AddSeconds(29));
-        Assert.IsFalse(lobby.HasRecoveryExpired);
-        lobby.UpdateLobbyConnectionStatus(MatchStatus.ServiceUnavailable, NowUtc.AddSeconds(30));
-        Assert.IsTrue(lobby.HasRecoveryExpired);
-        lobby.UpdateLobbyConnectionStatus(MatchStatus.MatchNotInProgress, NowUtc.AddSeconds(31));
-        Assert.IsFalse(lobby.IsReconnecting);
-        Assert.IsFalse(lobby.HasRecoveryExpired);
-        Assert.AreEqual(TimeSpan.FromSeconds(15), lobby.PollingInterval);
+        gameplay.OnMatchStateChanged(new Proxy.MatchStateSnapshot
+        {
+            MatchId = MatchId,
+            MatchStateVersion = 2,
+            State = Proxy.MatchState.Cancelled,
+            Board = Array.Empty<Proxy.BoardCellState>()
+        });
+
+        Assert.IsTrue(lobby.ShouldReturnToMenu);
+        Assert.AreEqual(1, closures);
     }
 
     [TestMethod]
@@ -322,6 +324,9 @@ public sealed class MatchLobbyViewModelTests
         [OperationContract]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = "urn:reversi:diagnostics:v1")]
         public void CancelMatch(string sessionToken, long matchId);
+        [OperationContract]
+        [FaultContract(typeof(Proxy.ServiceFault), Namespace = "urn:reversi:diagnostics:v1")]
+        public Proxy.LobbySnapshot? GetLobbyState(string sessionToken, long matchId);
     }
 
     [ServiceContract(Name = "IMatchCatalogService", Namespace = "urn:reversi:services:v1",
@@ -432,6 +437,21 @@ public sealed class MatchLobbyViewModelTests
         public void CancelMatch(string sessionToken, long matchId)
         {
             CancelledMatchId = matchId;
+        }
+
+        public Proxy.LobbySnapshot? GetLobbyState(string sessionToken, long matchId)
+        {
+            return new Proxy.LobbySnapshot
+            {
+                MatchId = matchId,
+                MatchCode = "ABC123",
+                State = Proxy.MatchState.Waiting,
+                Configuration = new Proxy.MatchConfiguration
+                {
+                    TurnDurationSeconds = 60,
+                    OpponentKind = Proxy.OpponentKind.Human
+                }
+            };
         }
 
         public Proxy.AvailableMatch[] GetAvailableMatches(string sessionToken)

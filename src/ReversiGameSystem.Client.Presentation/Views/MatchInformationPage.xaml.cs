@@ -25,8 +25,6 @@ public partial class MatchInformationPage : Page
         new DialogService(LocalizationManager.Instance);
     private readonly DispatcherTimer _replayTimer;
     private readonly MatchObservationViewModel? _spectator;
-    private readonly DispatcherTimer? _connectionTimer;
-    private bool _checkingConnection;
     private MatchReplayViewModel Replay
     {
         get
@@ -57,11 +55,6 @@ public partial class MatchInformationPage : Page
         InitializeComponent();
         _replayTimer = new DispatcherTimer();
         _spectator = new MatchObservationViewModel(gameplay, ClientRuntime.CurrentSession, matchId);
-        _connectionTimer = new DispatcherTimer
-        {
-            Interval = MatchConnectionPolicy.ConnectionCheckInterval
-        };
-        _connectionTimer.Tick += OnConnectionCheck;
         replayControlsPanel.Visibility = Visibility.Collapsed;
         movementDetailsButton.Visibility = Visibility.Collapsed;
         _spectator.PropertyChanged += OnSpectatorChanged;
@@ -122,7 +115,6 @@ public partial class MatchInformationPage : Page
                 return;
             }
             ShowSpectator();
-            _connectionTimer?.Start();
         }
         catch (OperationCanceledException) when (!_spectator.IsCurrentSession())
         {
@@ -135,32 +127,10 @@ public partial class MatchInformationPage : Page
         }
     }
 
-    private async void OnConnectionCheck(object? sender, EventArgs e)
-    {
-        if (_checkingConnection || _spectator == null)
-        {
-            return;
-        }
-        _checkingConnection = true;
-        try
-        {
-            await _spectator.CheckObserverConnection();
-        }
-        catch (FaultException<ReversiGameSystem.ServerProxy.ServiceFault> exception)
-        {
-            OnSpectatorFailure(exception);
-        }
-        finally
-        {
-            _checkingConnection = false;
-        }
-    }
-
     private void OnSpectatorFailure(Exception exception)
     {
         if (_spectator?.IsCurrentSession() == true)
         {
-            _connectionTimer?.Stop();
             _spectator.StopObservingMatch();
             ClientRuntime.Errors.ReportOperationFailure(exception, nameof(MatchInformationPage));
         }
@@ -183,10 +153,6 @@ public partial class MatchInformationPage : Page
                     _dialogService.ShowError(this, "AvailableMatches_RetrievalErrorTitle",
                         RemoteMatchMessages.GetMessageResourceKey(status, false));
                 }
-            }
-            else if (e.PropertyName == nameof(MatchObservationViewModel.NeedsRecovery))
-            {
-                await _spectator.RecoverObserverConnection();
             }
         }
         catch (OperationCanceledException) when (!_spectator.IsCurrentSession())
@@ -386,7 +352,6 @@ public partial class MatchInformationPage : Page
     private void OnPageUnloaded(object sender, RoutedEventArgs e)
     {
         _replayTimer.Stop();
-        _connectionTimer?.Stop();
         _replay?.PlayerPictures.StopLoadingPlayerPictures();
         if (_spectator != null)
         {

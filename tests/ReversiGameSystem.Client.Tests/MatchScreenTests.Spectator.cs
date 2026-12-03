@@ -163,7 +163,7 @@ public sealed partial class MatchScreenTests
         void VerifyRecovery(MatchInformationPage page, ObservableGameplayServiceStub service)
         {
             PrepareNextObserverState(service);
-            service.DisconnectNextStateRead = true;
+            service.DisconnectObserverChannel();
             string expectedScore = string.Format(
                 LocalizationManager.Instance["MatchInformation_ScoreFormat"], 4, 1);
 
@@ -182,7 +182,7 @@ public sealed partial class MatchScreenTests
     {
         void VerifyRecoveryMessage(MatchInformationPage page, ObservableGameplayServiceStub service)
         {
-            service.DisconnectNextStateRead = true;
+            service.DisconnectObserverChannel();
             string expectedMessage = string.Empty;
 
             PumpUntil(() => service.ObserveCalls > 1);
@@ -201,7 +201,7 @@ public sealed partial class MatchScreenTests
         void VerifyRejection(MatchInformationPage page, ObservableGameplayServiceStub service)
         {
             service.ObservationFailure = Proxy.MatchFailure.InactiveAccount;
-            service.DisconnectNextStateRead = true;
+            service.DisconnectObserverChannel();
             string expectedMessage = LocalizationManager.Instance["RemoteMatch_InactiveAccount"];
 
             PumpUntil(() => Control<TextBlock>(page, "framePositionTextBlock").Text
@@ -221,7 +221,7 @@ public sealed partial class MatchScreenTests
         {
             PrepareNextObserverState(service);
             service.ObservationFailure = Proxy.MatchFailure.InactiveAccount;
-            service.DisconnectNextStateRead = true;
+            service.DisconnectObserverChannel();
             string rejectionMessage = LocalizationManager.Instance["RemoteMatch_InactiveAccount"];
             int expectedPieceCount = 4;
 

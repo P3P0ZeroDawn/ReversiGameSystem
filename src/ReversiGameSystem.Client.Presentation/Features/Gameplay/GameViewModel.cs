@@ -34,15 +34,13 @@ internal sealed class GameViewModel : INotifyPropertyChanged
     private readonly SynchronizationContext _presentationContext;
     private readonly long _matchId;
     private readonly bool _isGuest;
-    private CancellationTokenSource? _recovery;
-    private CancellationTokenSource? _connectionCheck;
-    private Task _recoveryTask = Task.CompletedTask;
     private bool _active;
     private bool _loading;
     private bool _placing;
     private bool _sending;
     private bool _leaving;
     private bool _chatReady;
+    private bool _recovering;
     private bool _recoveryFailed;
     private bool _muted;
     private string _statusMessageResourceKey = string.Empty;
@@ -67,7 +65,7 @@ internal sealed class GameViewModel : INotifyPropertyChanged
     {
         get
         {
-            return _recovery != null;
+            return _recovering;
         }
     }
     public bool RecoveryFailed
@@ -266,11 +264,13 @@ internal sealed class GameViewModel : INotifyPropertyChanged
             return;
         }
         _active = true;
+        _recovering = false;
         _recoveryFailed = false;
         _statusMessageResourceKey = string.Empty;
         _gameplay.StateChanged += OnMatchStateChanged;
         _gameplay.ParticipantConnectionChanged += OnParticipantConnectionChanged;
-        _gameplay.ConnectionLost += OnConnectionLost;
+        _gameplay.ConnectionStateChanged += OnGameplayConnectionStateChanged;
+        _gameplay.RecoveryFailed += OnGameplayRecoveryFailed;
         _chat.MessagesChanged += OnMessagesChanged;
         _chat.MuteChanged += OnMuteChanged;
         LocalizationManager.Instance.PropertyChanged += OnCultureChanged;
@@ -283,15 +283,16 @@ internal sealed class GameViewModel : INotifyPropertyChanged
         _playerPictures?.StopLoadingPlayerPictures();
         _gameplay.StateChanged -= OnMatchStateChanged;
         _gameplay.ParticipantConnectionChanged -= OnParticipantConnectionChanged;
-        _gameplay.ConnectionLost -= OnConnectionLost;
+        _gameplay.ConnectionStateChanged -= OnGameplayConnectionStateChanged;
+        _gameplay.RecoveryFailed -= OnGameplayRecoveryFailed;
         _chat.MessagesChanged -= OnMessagesChanged;
         _chat.MuteChanged -= OnMuteChanged;
         LocalizationManager.Instance.PropertyChanged -= OnCultureChanged;
-        _connectionCheck?.Cancel();
-        _recovery?.Cancel();
+        _recovering = false;
         _chatReady = false;
         NotifyPropertyChanged();
-        await _recoveryTask;
+        await _gameplay.StopMatch(_matchId);
+        await _chat.StopMatchChat();
     }
 
     private async Task LoadMatch()
@@ -303,12 +304,10 @@ internal sealed class GameViewModel : INotifyPropertyChanged
         _loading = true;
         try
         {
-            MatchStatus status = await _gameplay.LoadMatchInformation(
-                _matchId, CancellationToken.None);
-            if (status == MatchStatus.Success)
-            {
-                status = await _gameplay.LoadMatchState(_matchId, CancellationToken.None);
-            }
+            MatchStatus status = await _gameplay.StartMatch(
+                _matchId,
+                MatchConnectionPolicy.ReconnectionWindow,
+                CancellationToken.None);
             IsReady = status == MatchStatus.Success;
             if (IsReady && _active)
             {
@@ -334,7 +333,7 @@ internal sealed class GameViewModel : INotifyPropertyChanged
         {
             return;
         }
-        ChatStatus status = await _chat.OpenChatChannel(_matchId, cancellation);
+        ChatStatus status = await _chat.StartMatchChat(_matchId, cancellation);
         if (status == ChatStatus.Success)
         {
             status = await _chat.LoadChatHistory(_matchId, cancellation);
@@ -360,132 +359,6 @@ internal sealed class GameViewModel : INotifyPropertyChanged
             NotifyPropertyChanged(nameof(CanSendMessage));
             NotifyPropertyChanged(nameof(StatusText));
         }
-    }
-
-    internal async Task CheckMatchConnection()
-    {
-        if (!CanCheckMatchConnection())
-        {
-            return;
-        }
-        using CancellationTokenSource check =
-            new CancellationTokenSource(MatchConnectionPolicy.ConnectionCheckTimeout);
-        _connectionCheck = check;
-        try
-        {
-            MatchStatus status = await _gameplay.LoadMatchState(_matchId, check.Token);
-            if (status == MatchStatus.ServiceUnavailable)
-            {
-                StartMatchRecovery();
-                await _recoveryTask;
-            }
-        }
-        catch (OperationCanceledException) when (check.IsCancellationRequested)
-        {
-            StartMatchRecovery();
-            await _recoveryTask;
-        }
-        finally
-        {
-            _connectionCheck = null;
-        }
-    }
-
-    private bool CanCheckMatchConnection()
-    {
-        return _active && IsReady && !_loading && !_placing && !_sending && !_leaving
-            && _connectionCheck == null && !IsRecovering && !_recoveryFailed && !IsFinished;
-    }
-
-    private void StartMatchRecovery()
-    {
-        if (_active && _recoveryTask.IsCompleted && IsReady && !IsFinished && !_recoveryFailed)
-        {
-            _recoveryTask = RestoreMatchConnection();
-        }
-    }
-
-    private async Task RestoreMatchConnection()
-    {
-        try
-        {
-            await RecoverMatchConnection();
-        }
-        catch (Exception exception)
-        {
-            _active = false;
-            _playerPictures?.StopLoadingPlayerPictures();
-            _chatReady = false;
-            _recoveryFailed = false;
-            _statusMessageResourceKey = string.Empty;
-            Action<Exception>? reportFailure = UnexpectedRecoveryFailure;
-            if (reportFailure == null)
-            {
-                throw;
-            }
-            reportFailure(exception);
-        }
-    }
-
-    private async Task RecoverMatchConnection()
-    {
-        using CancellationTokenSource recovery =
-            new CancellationTokenSource(MatchConnectionPolicy.ReconnectionWindow);
-        _recovery = recovery;
-        _chatReady = false;
-        bool restored = false;
-        bool completed = false;
-        try
-        {
-            NotifyPropertyChanged();
-            MatchStatus status = await RetryGameplayConnection(recovery.Token);
-            restored = status == MatchStatus.Success;
-            if (restored && _active && !IsFinished)
-            {
-                await LoadChat(recovery.Token);
-            }
-            completed = true;
-        }
-        catch (OperationCanceledException) when (recovery.IsCancellationRequested)
-        {
-            restored = false;
-            completed = true;
-        }
-        finally
-        {
-            _recovery = null;
-            _recoveryFailed = completed && !restored;
-            if (completed)
-            {
-                UpdateClock(DateTime.UtcNow);
-                NotifyPropertyChanged();
-            }
-        }
-    }
-
-    private async Task<MatchStatus> RetryGameplayConnection(CancellationToken cancellationToken)
-    {
-        MatchStatus status = MatchStatus.ServiceUnavailable;
-        while (status is MatchStatus.ServiceUnavailable or MatchStatus.MatchNotInProgress)
-        {
-            using CancellationTokenSource attempt = CancellationTokenSource
-                .CreateLinkedTokenSource(cancellationToken);
-            attempt.CancelAfter(MatchConnectionPolicy.ConnectionCheckTimeout);
-            try
-            {
-                status = await _gameplay.RestoreMatchConnection(_matchId, attempt.Token);
-            }
-            catch (OperationCanceledException) when (attempt.IsCancellationRequested
-                && !cancellationToken.IsCancellationRequested)
-            {
-                status = MatchStatus.ServiceUnavailable;
-            }
-            if (status is MatchStatus.ServiceUnavailable or MatchStatus.MatchNotInProgress)
-            {
-                await Task.Delay(MatchConnectionPolicy.RecoveryRetryDelay, cancellationToken);
-            }
-        }
-        return status;
     }
 
     internal async Task<MatchStatus> PlacePiece(BoardPosition position)
@@ -655,9 +528,67 @@ internal sealed class GameViewModel : INotifyPropertyChanged
         _presentationContext.Post(_ => { RefreshMatch(); }, null);
     }
 
-    private void OnConnectionLost()
+    private void OnGameplayConnectionStateChanged(ChannelConnectionState state)
     {
-        _presentationContext.Post(_ => { StartMatchRecovery(); }, null);
+        _presentationContext.Post(_ => ApplyGameplayConnectionState(state), null);
+    }
+
+    private void ApplyGameplayConnectionState(ChannelConnectionState state)
+    {
+        if (!_active)
+        {
+            return;
+        }
+
+        if (state == ChannelConnectionState.Reconnecting)
+        {
+            _recovering = true;
+            _recoveryFailed = false;
+            _chatReady = false;
+        }
+        else if (state == ChannelConnectionState.Connected)
+        {
+            _recovering = false;
+            _recoveryFailed = false;
+            if (IsReady && !IsFinished && IsChatVisible && !_chatReady)
+            {
+                _ = LoadChat(CancellationToken.None);
+            }
+        }
+        else if (state == ChannelConnectionState.Failed)
+        {
+            _recovering = false;
+        }
+
+        RefreshMatch();
+    }
+
+    private void OnGameplayRecoveryFailed(Exception failure)
+    {
+        _presentationContext.Post(_ => HandleGameplayRecoveryFailure(failure), null);
+    }
+
+    private void HandleGameplayRecoveryFailure(Exception failure)
+    {
+        if (!_active)
+        {
+            return;
+        }
+
+        _recovering = false;
+        if (failure is System.ServiceModel.FaultException<ServerProxy.ServiceFault>)
+        {
+            _active = false;
+            _playerPictures?.StopLoadingPlayerPictures();
+            _chatReady = false;
+            _recoveryFailed = false;
+            _statusMessageResourceKey = string.Empty;
+            UnexpectedRecoveryFailure?.Invoke(failure);
+            return;
+        }
+
+        _recoveryFailed = true;
+        RefreshMatch();
     }
 
     private void OnCultureChanged(object? sender, PropertyChangedEventArgs arguments)

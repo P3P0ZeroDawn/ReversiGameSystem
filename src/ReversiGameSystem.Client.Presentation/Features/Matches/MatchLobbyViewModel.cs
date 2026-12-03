@@ -8,18 +8,12 @@ namespace ReversiGameSystem.Features.Matches;
 
 internal sealed class MatchLobbyViewModel
 {
-    private static readonly TimeSpan NormalPollingInterval = TimeSpan.FromSeconds(15);
-    private static readonly TimeSpan RecoveryPollingInterval = TimeSpan.FromSeconds(5);
-    private static readonly TimeSpan ReconnectionWindow = TimeSpan.FromSeconds(30);
-
     private readonly MatchLobbyClient _lobbyClient;
     private readonly GameplayClient _gameplay;
     private readonly ClientSession _session;
     private readonly string? _sessionToken;
     private readonly object _lifecycleLock = new object();
-    private DateTime? _reconnectingStartedUtc;
     private bool _active;
-    private bool _checkingConnection;
     private int _activation;
 
     internal MatchLobbyViewModel(MatchLobbyClient lobbyClient, GameplayClient gameplay,
@@ -33,25 +27,20 @@ internal sealed class MatchLobbyViewModel
     }
 
     internal event Action? MatchStarted;
+
     internal event Action? LobbyClosed;
+
+    internal event Action? ConnectionStatusChanged;
+
     internal LobbySnapshot Lobby { get; private set; }
+
     internal bool IsBusy { get; private set; }
-    internal bool IsReconnecting
-    {
-        get
-        {
-            return _reconnectingStartedUtc.HasValue;
-        }
-    }
+
+    internal bool IsReconnecting { get; private set; }
+
     internal bool HasRecoveryExpired { get; private set; }
+
     internal bool ShouldReturnToMenu { get; private set; }
-    internal TimeSpan PollingInterval
-    {
-        get
-        {
-            return IsReconnecting ? RecoveryPollingInterval : NormalPollingInterval;
-        }
-    }
 
     internal bool IsCurrentSession
     {
@@ -79,6 +68,8 @@ internal sealed class MatchLobbyViewModel
         _lobbyClient.MatchStarted += OnMatchState;
         _gameplay.StateChanged += OnMatchState;
         _lobbyClient.LobbyClosed += OnLobbyClosed;
+        _lobbyClient.ConnectionStateChanged += OnConnectionStateChanged;
+        _lobbyClient.RecoveryFailed += OnRecoveryFailed;
         if (_gameplay.HasMatchState(Lobby.MatchId))
         {
             OnMatchState(_gameplay.ReadMatchState(Lobby.MatchId));
@@ -95,60 +86,36 @@ internal sealed class MatchLobbyViewModel
         _lobbyClient.MatchStarted -= OnMatchState;
         _gameplay.StateChanged -= OnMatchState;
         _lobbyClient.LobbyClosed -= OnLobbyClosed;
+        _lobbyClient.ConnectionStateChanged -= OnConnectionStateChanged;
+        _lobbyClient.RecoveryFailed -= OnRecoveryFailed;
     }
 
-    internal async Task<MatchStatus> CheckLobbyConnection()
+    private void OnConnectionStateChanged(ChannelConnectionState state)
     {
         if (!IsCurrentSession)
         {
-            return MatchStatus.InvalidSession;
+            return;
         }
-        if (_checkingConnection)
+
+        IsReconnecting = state == ChannelConnectionState.Reconnecting;
+        if (state == ChannelConnectionState.Connected)
         {
-            return MatchStatus.SubmissionInProgress;
+            HasRecoveryExpired = false;
         }
-        int activation = _activation;
-        _checkingConnection = true;
-        try
-        {
-            MatchStatus status = await _gameplay.LoadMatchState(Lobby.MatchId);
-            if (!IsCurrentSession || activation != _activation)
-            {
-                return MatchStatus.InvalidSession;
-            }
-            UpdateLobbyConnectionStatus(status, DateTime.UtcNow);
-            if (status == MatchStatus.Success)
-            {
-                OnMatchState(_gameplay.ReadMatchState(Lobby.MatchId));
-            }
-            return status;
-        }
-        finally
-        {
-            _checkingConnection = false;
-        }
+
+        ConnectionStatusChanged?.Invoke();
     }
 
-    internal void UpdateLobbyConnectionStatus(MatchStatus status, DateTime nowUtc)
+    private void OnRecoveryFailed(Exception failure)
     {
-        switch (status)
+        if (!IsCurrentSession)
         {
-            case MatchStatus.Success:
-            case MatchStatus.MatchNotInProgress:
-                _reconnectingStartedUtc = null;
-                HasRecoveryExpired = false;
-                break;
-            case MatchStatus.MatchNotWaiting:
-                ShouldReturnToMenu = true;
-                break;
-            default:
-                if (!_reconnectingStartedUtc.HasValue)
-                {
-                    _reconnectingStartedUtc = nowUtc;
-                }
-                HasRecoveryExpired = nowUtc - _reconnectingStartedUtc.Value >= ReconnectionWindow;
-                break;
+            return;
         }
+
+        IsReconnecting = false;
+        HasRecoveryExpired = true;
+        ConnectionStatusChanged?.Invoke();
     }
 
     internal async Task<MatchStatus> StartSystemMatch()
@@ -241,10 +208,19 @@ internal sealed class MatchLobbyViewModel
 
     private void OnMatchState(MatchStateSnapshot state)
     {
-        if (IsCurrentSession && state.MatchId == Lobby.MatchId
-            && state.State == ConfirmedMatchState.InProgress)
+        if (!IsCurrentSession || state.MatchId != Lobby.MatchId)
+        {
+            return;
+        }
+
+        if (state.State == ConfirmedMatchState.InProgress)
         {
             MatchStarted?.Invoke();
+        }
+        else if (state.State == ConfirmedMatchState.Cancelled)
+        {
+            ShouldReturnToMenu = true;
+            LobbyClosed?.Invoke();
         }
     }
 

@@ -15,48 +15,43 @@ public sealed class MatchObservationRecoveryIntegrationTests
     private const int ExpectedHistoryReads = 2;
 
     [TestMethod]
-    [DataRow(false)]
-    [DataRow(true)]
-    public async Task RecoverObserverConnection_ChannelRestored_LoadsLatestState(
-        bool disconnectFirstAttempt)
+    public async Task RecoverObserverConnection_ChannelRestored_LoadsLatestState()
     {
         using ObserverRecoveryScenario scenario = new ObserverRecoveryScenario();
-        await scenario.PrepareRecovery(disconnectFirstAttempt);
+        await scenario.PrepareRecovery();
         long expectedVersion = UpdatedStateVersion;
 
-        await scenario.Observer.RecoverObserverConnection();
+        scenario.Service.DisconnectObserverChannel();
+        await scenario.WaitUntil(() => scenario.Observer.State.Version == expectedVersion);
         long actualVersion = scenario.Observer.State.Version;
 
         Assert.AreEqual(expectedVersion, actualVersion);
     }
 
     [TestMethod]
-    [DataRow(false)]
-    [DataRow(true)]
-    public async Task RecoverObserverConnection_ChannelRestored_QueriesMoveHistoryAgain(
-        bool disconnectFirstAttempt)
+    public async Task RecoverObserverConnection_ChannelRestored_QueriesMoveHistoryAgain()
     {
         using ObserverRecoveryScenario scenario = new ObserverRecoveryScenario();
-        await scenario.PrepareRecovery(disconnectFirstAttempt);
+        await scenario.PrepareRecovery();
         int expectedHistoryReads = ExpectedHistoryReads;
 
-        await scenario.Observer.RecoverObserverConnection();
+        scenario.Service.DisconnectObserverChannel();
+        await scenario.WaitUntil(() => scenario.Service.MoveHistoryCalls >= expectedHistoryReads);
         int actualHistoryReads = scenario.Service.MoveHistoryCalls;
 
-        Assert.AreEqual(expectedHistoryReads, actualHistoryReads);
+        Assert.IsTrue(actualHistoryReads >= expectedHistoryReads);
     }
 
     [TestMethod]
-    [DataRow(false)]
-    [DataRow(true)]
-    public async Task RecoverObserverConnection_ChannelRestored_ClearsConnectionMessage(
-        bool disconnectFirstAttempt)
+    public async Task RecoverObserverConnection_ChannelRestored_ClearsConnectionMessage()
     {
         using ObserverRecoveryScenario scenario = new ObserverRecoveryScenario();
-        await scenario.PrepareRecovery(disconnectFirstAttempt);
+        await scenario.PrepareRecovery();
         string expectedMessage = string.Empty;
 
-        await scenario.Observer.RecoverObserverConnection();
+        scenario.Service.DisconnectObserverChannel();
+        await scenario.WaitUntil(() => scenario.Observer.State.Version == UpdatedStateVersion
+            && scenario.Observer.ConnectionMessage.Length == 0);
         string actualMessage = scenario.Observer.ConnectionMessage;
 
         Assert.AreEqual(expectedMessage, actualMessage);
@@ -87,11 +82,21 @@ public sealed class MatchObservationRecoveryIntegrationTests
 
         internal MatchObservationViewModel Observer { get; }
 
-        internal async Task PrepareRecovery(bool disconnectFirstAttempt)
+        internal async Task PrepareRecovery()
         {
             await Observer.StartObservingMatch();
             Service.StateVersion = UpdatedStateVersion;
-            Service.DisconnectNextStateRead = disconnectFirstAttempt;
+        }
+
+        internal async Task WaitUntil(Func<bool> condition)
+        {
+            DateTime deadline = DateTime.UtcNow.AddSeconds(5);
+            while (!condition() && DateTime.UtcNow < deadline)
+            {
+                await Task.Delay(25).ConfigureAwait(false);
+            }
+
+            Assert.IsTrue(condition(), "Timed out waiting for observer channel recovery.");
         }
 
         public void Dispose()

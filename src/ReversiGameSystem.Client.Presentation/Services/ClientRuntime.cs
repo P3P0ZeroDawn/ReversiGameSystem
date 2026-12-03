@@ -207,6 +207,7 @@ internal static class ClientRuntime
     {
         s_lobby?.NotifyNetworkRecovered();
         s_catalog?.NotifyNetworkRecovered();
+        s_gameplay?.NotifyNetworkRecovered();
         s_chat?.NotifyNetworkRecovered();
     }
 
