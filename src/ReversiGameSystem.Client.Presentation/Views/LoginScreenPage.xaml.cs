@@ -95,7 +95,10 @@ public partial class LoginScreenPage : Page
         while (IsLoaded)
         {
             TextInputDialogWindow dialog = new TextInputDialogWindow(
-                options, LocalizationManager.Instance) { Owner = Window.GetWindow(this) };
+                options, LocalizationManager.Instance)
+            {
+                Owner = Window.GetWindow(this)
+            };
             bool? confirmed = await dialog.ShowDuringRequest(request, SessionStatus.Success);
             SessionStatus requested = await request;
             if (!IsLoaded)
@@ -179,7 +182,10 @@ public partial class LoginScreenPage : Page
             while (IsLoaded)
             {
                 TextInputDialogWindow dialog = new TextInputDialogWindow(
-                    options, LocalizationManager.Instance) { Owner = Window.GetWindow(this) };
+                    options, LocalizationManager.Instance)
+                {
+                    Owner = Window.GetWindow(this)
+                };
                 if (dialog.ShowDialog() != true)
                 {
                     return;
@@ -256,7 +262,7 @@ public partial class LoginScreenPage : Page
         SetSessionActionsEnabled(false);
         try
         {
-            string emailAddress = await BeginPasswordRecovery();
+            string emailAddress = BeginPasswordRecovery();
             if (string.IsNullOrEmpty(emailAddress) || !IsLoaded)
             {
                 return;
@@ -283,7 +289,7 @@ public partial class LoginScreenPage : Page
         }
     }
 
-    private async Task<string> BeginPasswordRecovery()
+    private string BeginPasswordRecovery()
     {
         TextInputDialogOptions options = new TextInputDialogOptions(
             "PasswordReset_EmailDialogTitle", "PasswordReset_EmailDialogMessage",
@@ -297,7 +303,10 @@ public partial class LoginScreenPage : Page
         while (IsLoaded)
         {
             TextInputDialogWindow dialog = new TextInputDialogWindow(
-                options, LocalizationManager.Instance) { Owner = Window.GetWindow(this) };
+                options, LocalizationManager.Instance)
+            {
+                Owner = Window.GetWindow(this)
+            };
             if (dialog.ShowDialog() != true)
             {
                 return string.Empty;
@@ -314,10 +323,6 @@ public partial class LoginScreenPage : Page
                 return emailAddress;
             }
             _dialogService.ShowAccountFailure(this, status);
-            if (status != AccountStatus.InvalidEmailFormat)
-            {
-                return string.Empty;
-            }
             options.InitialText = emailAddress;
         }
         return string.Empty;
@@ -337,7 +342,10 @@ public partial class LoginScreenPage : Page
         while (IsLoaded)
         {
             TextInputDialogWindow codeDialog = new TextInputDialogWindow(
-                options, LocalizationManager.Instance) { Owner = Window.GetWindow(this) };
+                options, LocalizationManager.Instance)
+            {
+                Owner = Window.GetWindow(this)
+            };
             bool? confirmed = await codeDialog.ShowDuringRequest(request, AccountStatus.Success);
             AccountStatus requested = await request;
             if (!CanContinuePasswordRecovery(requested))
@@ -354,7 +362,10 @@ public partial class LoginScreenPage : Page
                 return;
             }
             NewPasswordDialogWindow passwordDialog = new NewPasswordDialogWindow(
-                LocalizationManager.Instance, _dialogService) { Owner = Window.GetWindow(this) };
+                LocalizationManager.Instance, _dialogService)
+            {
+                Owner = Window.GetWindow(this)
+            };
             if (passwordDialog.ShowDialog() != true)
             {
                 return;

@@ -2,6 +2,7 @@ using System;
 using System.ComponentModel;
 using System.Globalization;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using ReversiGameSystem.Localization;
 using ReversiGameSystem.Services;
@@ -10,12 +11,13 @@ namespace ReversiGameSystem.Features.Friendships;
 
 internal sealed class FriendshipViewModel : INotifyPropertyChanged
 {
+    private static readonly TimeSpan SearchTypingDelay = TimeSpan.FromMilliseconds(300);
+
     private readonly IFriendshipClient _friendships;
     private readonly ClientSession _session;
     private readonly string _sessionToken;
     private readonly long? _accountId;
-    private string _searchText = string.Empty;
-    private bool _searching;
+    private CancellationTokenSource? _playerSearchCancellation;
     private bool _active;
     private bool _loadingRequests;
     private bool _reloadRequests;
@@ -78,6 +80,7 @@ internal sealed class FriendshipViewModel : INotifyPropertyChanged
 
     private void ClearSessionData()
     {
+        StopPlayerSearch();
         Players = Array.Empty<PlayerAccount>();
         Friends = Array.Empty<FriendItem>();
         IncomingRequests = Array.Empty<FriendRequestItem>();
@@ -99,45 +102,48 @@ internal sealed class FriendshipViewModel : INotifyPropertyChanged
         {
             return FriendshipStatus.InvalidSession;
         }
-        _searchText = searchText.Trim();
-        if (_searching)
-        {
-            return FriendshipStatus.SubmissionInProgress;
-        }
-        _searching = true;
-        FriendshipStatus status = FriendshipStatus.Success;
-        string submittedSearch;
+        StopPlayerSearch();
+        _playerSearchCancellation = new CancellationTokenSource();
+        CancellationToken cancellationToken = _playerSearchCancellation.Token;
+        string submittedSearch = searchText.Trim();
         try
         {
-            do
+            if (submittedSearch.Length == 0)
             {
-                submittedSearch = _searchText;
-                if (string.IsNullOrEmpty(submittedSearch))
-                {
-                    Players = Array.Empty<PlayerAccount>();
-                    status = FriendshipStatus.Success;
-                }
-                else
-                {
-                    status = await _friendships.FindPlayers(_sessionToken, submittedSearch);
-                    if (!IsCurrentSession())
-                    {
-                        return FriendshipStatus.InvalidSession;
-                    }
-                    if (submittedSearch == _searchText && status == FriendshipStatus.Success)
-                    {
-                        Players = _friendships.ReadPlayers();
-                    }
-                }
+                Players = Array.Empty<PlayerAccount>();
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Players)));
+                return FriendshipStatus.Success;
+            }
+            await Task.Delay(SearchTypingDelay, cancellationToken);
+            FriendshipStatus status =
+                await _friendships.FindPlayers(_sessionToken, submittedSearch);
+            if (!IsCurrentSession())
+            {
+                return FriendshipStatus.InvalidSession;
+            }
+            if (cancellationToken.IsCancellationRequested)
+            {
+                return FriendshipStatus.SubmissionInProgress;
+            }
+            if (status == FriendshipStatus.Success)
+            {
+                Players = _friendships.ReadPlayers();
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Players)));
             }
-            while (submittedSearch != _searchText && IsCurrentSession());
+            return status;
         }
-        finally
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
-            _searching = false;
+            return IsCurrentSession()
+                ? FriendshipStatus.SubmissionInProgress : FriendshipStatus.InvalidSession;
         }
-        return status;
+    }
+
+    private void StopPlayerSearch()
+    {
+        _playerSearchCancellation?.Cancel();
+        _playerSearchCancellation?.Dispose();
+        _playerSearchCancellation = null;
     }
 
     internal async Task<FriendshipStatus> LoadPendingRequests()

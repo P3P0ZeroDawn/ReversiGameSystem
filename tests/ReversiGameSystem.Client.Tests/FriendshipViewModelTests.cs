@@ -34,6 +34,7 @@ public sealed class FriendshipViewModelTests
         FriendshipViewModel viewModel = new FriendshipViewModel(client, CreateSession());
 
         Task<FriendshipStatus> initialSearch = viewModel.FindPlayers("B");
+        await client.SearchStarted.Task;
         await viewModel.FindPlayers("Bob");
         completion.SetResult(FriendshipStatus.Success);
         await initialSearch;
@@ -51,11 +52,72 @@ public sealed class FriendshipViewModelTests
         FriendshipViewModel viewModel = new FriendshipViewModel(client, session);
 
         Task<FriendshipStatus> search = viewModel.FindPlayers("Bob");
+        await client.SearchStarted.Task;
         session.Clear();
         completion.SetResult(FriendshipStatus.Success);
         await search;
 
         Assert.AreEqual(0, viewModel.Players.Length);
+    }
+
+    [TestMethod]
+    public async Task FindPlayers_TextChangesBeforeDelay_SendsOnlyLatestText()
+    {
+        FriendshipClientStub client = new FriendshipClientStub();
+        FriendshipViewModel viewModel = new FriendshipViewModel(client, CreateSession());
+
+        Task<FriendshipStatus> initialSearch = viewModel.FindPlayers("B");
+        await viewModel.FindPlayers("Bob");
+        await initialSearch;
+
+        CollectionAssert.AreEqual(new[] { "Bob" }, client.Searches);
+    }
+
+    [TestMethod]
+    public async Task FindPlayers_TextClearedDuringRequest_DiscardsOldPlayers()
+    {
+        TaskCompletionSource<FriendshipStatus> completion =
+            new TaskCompletionSource<FriendshipStatus>();
+        FriendshipClientStub client = new FriendshipClientStub { SearchDelay = completion.Task };
+        FriendshipViewModel viewModel = new FriendshipViewModel(client, CreateSession());
+
+        Task<FriendshipStatus> search = viewModel.FindPlayers("Bob");
+        await client.SearchStarted.Task;
+        await viewModel.FindPlayers(string.Empty);
+        completion.SetResult(FriendshipStatus.Success);
+        await search;
+
+        Assert.AreEqual(0, viewModel.Players.Length);
+    }
+
+    [TestMethod]
+    public async Task FindPlayers_ViewClosedBeforeDelay_DoesNotCallServer()
+    {
+        FriendshipClientStub client = new FriendshipClientStub();
+        FriendshipViewModel viewModel = new FriendshipViewModel(client, CreateSession());
+
+        Task<FriendshipStatus> search = viewModel.FindPlayers("Bob");
+        viewModel.IsActive = false;
+        await search;
+
+        Assert.AreEqual(0, client.Searches.Count);
+    }
+
+    [TestMethod]
+    public async Task FindPlayers_TechnicalFailure_PropagatesOriginalFailure()
+    {
+        InvalidOperationException failure = new InvalidOperationException("Search test failure.");
+        FriendshipClientStub client = new FriendshipClientStub
+        {
+            SearchDelay = Task.FromException<FriendshipStatus>(failure)
+        };
+        FriendshipViewModel viewModel = new FriendshipViewModel(client, CreateSession());
+
+        InvalidOperationException reported =
+            await Assert.ThrowsExactlyAsync<InvalidOperationException>(
+                () => viewModel.FindPlayers("Bob"));
+
+        Assert.AreSame(failure, reported);
     }
 
     [TestMethod]
@@ -195,6 +257,8 @@ public sealed class FriendshipViewModelTests
     {
         public bool IsConnected { get; } = true;
         internal List<string> Searches { get; } = new List<string>();
+        internal TaskCompletionSource<bool> SearchStarted { get; } =
+            new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         internal PlayerAccount[] Players { get; private set; } = Array.Empty<PlayerAccount>();
         internal PendingFriendRequest[] PendingRequests { get; set; }
             = Array.Empty<PendingFriendRequest>();
@@ -211,6 +275,7 @@ public sealed class FriendshipViewModelTests
             Searches.Add(searchText);
             Task<FriendshipStatus>? pending = SearchDelay;
             SearchDelay = null;
+            SearchStarted.TrySetResult(true);
             if (pending != null)
             {
                 await pending;
