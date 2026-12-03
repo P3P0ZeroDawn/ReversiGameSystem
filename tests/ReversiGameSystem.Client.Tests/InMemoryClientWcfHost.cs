@@ -137,6 +137,11 @@ internal sealed class InMemoryClientWcfHost : IDisposable
         [FaultContract(typeof(Proxy.SessionFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = DiagnosticsNamespace)]
         void CloseSession(string sessionToken);
+
+        [OperationContract]
+        [FaultContract(typeof(Proxy.SessionFault), Namespace = ContractsNamespace)]
+        [FaultContract(typeof(Proxy.ServiceFault), Namespace = DiagnosticsNamespace)]
+        void ReportSessionHeartbeat(string sessionToken);
     }
 
     [ServiceContract(
@@ -524,6 +529,27 @@ internal sealed class InMemoryClientWcfHost : IDisposable
             {
                 SessionClosed?.Invoke(closedAccountId.Value);
             }
+        }
+
+        public void ReportSessionHeartbeat(string sessionToken)
+        {
+            if (string.IsNullOrWhiteSpace(sessionToken))
+            {
+                throw new FaultException<Proxy.SessionFault>(
+                    new Proxy.SessionFault { Reason = Proxy.SessionFailure.MissingSessionToken });
+            }
+
+            lock (_sync)
+            {
+                if (_guestTokens.ContainsKey(sessionToken)
+                    || _authenticated.ContainsKey(sessionToken))
+                {
+                    return;
+                }
+            }
+
+            throw new FaultException<Proxy.SessionFault>(
+                new Proxy.SessionFault { Reason = Proxy.SessionFailure.InvalidSession });
         }
 
         internal long RequireAuthenticatedAccount(string sessionToken)

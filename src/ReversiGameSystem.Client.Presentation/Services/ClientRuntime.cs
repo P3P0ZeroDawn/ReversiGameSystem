@@ -10,6 +10,12 @@ namespace ReversiGameSystem.Services;
 
 internal static class ClientRuntime
 {
+    private const int HeartbeatIntervalSeconds = 10;
+
+    private const int ExitSessionCloseTimeoutMilliseconds = 1500;
+
+    private static readonly object s_heartbeatLock = new object();
+
     private static MatchLobbyClient? s_lobby;
 
     private static MatchCatalogClient? s_catalog;
@@ -21,6 +27,12 @@ internal static class ClientRuntime
     private static string? s_matchToken;
 
     private static int s_sessionChannelWarmedUp;
+
+    private static Timer? s_heartbeatTimer;
+
+    private static bool s_wasHeartbeatUnavailable;
+
+    private static int s_heartbeatInFlight;
 
     private static readonly Lazy<ILoggerFactory> Logging =
         new Lazy<ILoggerFactory>(CreateLoggerFactory);
@@ -45,6 +57,8 @@ internal static class ClientRuntime
     {
         CurrentSession.SessionChanged += OnSessionChanged;
     }
+
+    internal static event Action? NetworkRecovered;
 
     internal static PlayerPreferencesClient PreferencesService
     {
@@ -190,9 +204,17 @@ internal static class ClientRuntime
 
     private static void OnSessionChanged()
     {
-        if (CurrentSession.SessionToken == null && Session.IsValueCreated)
+        if (string.IsNullOrWhiteSpace(CurrentSession.SessionToken))
         {
-            Session.Value.DiscardSession();
+            StopHeartbeatTimer();
+            if (Session.IsValueCreated)
+            {
+                Session.Value.DiscardSession();
+            }
+        }
+        else
+        {
+            StartHeartbeatTimer();
         }
         if (Friendship.IsValueCreated)
         {
@@ -202,6 +224,119 @@ internal static class ClientRuntime
         s_profile = null;
         s_preferences?.DiscardSession();
         s_preferences = null;
+    }
+
+    internal static void TryCloseSessionOnExit()
+    {
+        string? token = CurrentSession.SessionToken;
+        if (token == null || string.IsNullOrWhiteSpace(token))
+        {
+            return;
+        }
+
+        try
+        {
+            Task<SessionStatus> closeTask = Task.Run(() => SessionService.CloseSession(token));
+            _ = closeTask.Wait(ExitSessionCloseTimeoutMilliseconds);
+        }
+        catch (Exception exception) when (exception is AggregateException
+            or ObjectDisposedException)
+        {
+            LogExitCloseFailure(exception);
+        }
+    }
+
+    private static void LogExitCloseFailure(Exception exception)
+    {
+        Logging.Value.CreateLogger(
+                typeof(ClientRuntime).FullName ?? nameof(ClientRuntime))
+            .LogDebug(
+                exception,
+                "Closing the session on application exit did not complete.");
+    }
+
+    internal static async Task SendSessionHeartbeat(
+        ISessionClient sessionClient,
+        string? sessionToken)
+    {
+        if (sessionToken == null
+            || string.IsNullOrWhiteSpace(sessionToken)
+            || Interlocked.Exchange(ref s_heartbeatInFlight, 1) != 0)
+        {
+            return;
+        }
+
+        try
+        {
+            SessionStatus status = await sessionClient
+                .ReportSessionHeartbeat(sessionToken)
+                .ConfigureAwait(false);
+            if (status == SessionStatus.ServiceUnavailable)
+            {
+                lock (s_heartbeatLock)
+                {
+                    s_wasHeartbeatUnavailable = true;
+                }
+            }
+            else if (status == SessionStatus.Success)
+            {
+                bool recovered = false;
+                lock (s_heartbeatLock)
+                {
+                    if (s_wasHeartbeatUnavailable)
+                    {
+                        s_wasHeartbeatUnavailable = false;
+                        recovered = true;
+                    }
+                }
+
+                if (recovered)
+                {
+                    NetworkRecovered?.Invoke();
+                }
+            }
+        }
+        catch (Exception exception) when (exception is OperationCanceledException
+            or ObjectDisposedException
+            or InvalidOperationException)
+        {
+            Logging.Value.CreateLogger(
+                typeof(ClientRuntime).FullName ?? nameof(ClientRuntime))
+            .LogWarning(exception, "Session heartbeat did not complete.");
+        }
+        finally
+        {
+            Interlocked.Exchange(ref s_heartbeatInFlight, 0);
+        }
+    }
+
+    private static void StartHeartbeatTimer()
+    {
+        lock (s_heartbeatLock)
+        {
+            s_wasHeartbeatUnavailable = false;
+            if (s_heartbeatTimer != null)
+            {
+                return;
+            }
+
+            TimeSpan interval = TimeSpan.FromSeconds(HeartbeatIntervalSeconds);
+            s_heartbeatTimer = new Timer(
+                _ => _ = SendSessionHeartbeat(SessionService, CurrentSession.SessionToken),
+                null,
+                interval,
+                interval);
+        }
+    }
+
+    private static void StopHeartbeatTimer()
+    {
+        lock (s_heartbeatLock)
+        {
+            s_wasHeartbeatUnavailable = false;
+            s_heartbeatTimer?.Dispose();
+            s_heartbeatTimer = null;
+        }
     }
 
     private static void ShowErrorMessage(string title, string message)
@@ -218,6 +353,7 @@ internal static class ClientRuntime
 
     internal static void Dispose()
     {
+        StopHeartbeatTimer();
         OnSessionChanged();
         s_lobby?.Dispose();
         s_catalog?.Dispose();

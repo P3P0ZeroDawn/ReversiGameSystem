@@ -14,6 +14,8 @@ internal interface ISessionClient
 
     Task<SessionStatus> CloseSession(string sessionToken);
 
+    Task<SessionStatus> ReportSessionHeartbeat(string sessionToken);
+
     AuthenticatedAccountSession ReadAuthenticatedSession();
 
     GuestAccountSession ReadGuestSession();

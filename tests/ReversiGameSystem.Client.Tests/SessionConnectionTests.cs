@@ -57,4 +57,30 @@ public sealed class SessionConnectionTests
             client.OpenGuestSession(name).GetAwaiter().GetResult();
         Assert.AreEqual(SessionStatus.GuestNameUnavailable, status);
     }
+
+    [TestMethod]
+    public void ReportSessionHeartbeat_ThroughGeneratedProxy_ReturnsSuccessThenInvalidSession()
+    {
+        using InMemoryClientWcfHost host = new InMemoryClientWcfHost();
+        SessionClient client = new SessionClient(
+            NullLogger<SessionClient>.Instance,
+            () => new Proxy.SessionServiceClient(
+                InMemoryClientWcfHost.CreateBinding(),
+                host.SessionEndpoint));
+        string name = "Hb_" + Guid.NewGuid().ToString("N").Substring(0, 12);
+        SessionStatus openStatus = client.OpenGuestSession(name).GetAwaiter().GetResult();
+        Assert.AreEqual(SessionStatus.Success, openStatus);
+        GuestAccountSession guest = client.ReadGuestSession();
+
+        SessionStatus activeHeartbeat =
+            client.ReportSessionHeartbeat(guest.SessionToken).GetAwaiter().GetResult();
+        SessionStatus closeStatus =
+            client.CloseSession(guest.SessionToken).GetAwaiter().GetResult();
+        SessionStatus revokedHeartbeat =
+            client.ReportSessionHeartbeat(guest.SessionToken).GetAwaiter().GetResult();
+
+        Assert.AreEqual(SessionStatus.Success, activeHeartbeat);
+        Assert.AreEqual(SessionStatus.Success, closeStatus);
+        Assert.AreEqual(SessionStatus.InvalidSession, revokedHeartbeat);
+    }
 }

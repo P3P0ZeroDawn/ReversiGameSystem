@@ -89,6 +89,7 @@ public partial class App : Application
         CallbackErrorBehavior.ConnectionFailureReported -= OnCallbackConnectionFailure;
         AppDomain.CurrentDomain.UnhandledException -= OnUnhandledException;
         TaskScheduler.UnobservedTaskException -= OnUnobservedTaskException;
+        ClientRuntime.TryCloseSessionOnExit();
         ClientRuntime.Dispose();
         base.OnExit(e);
     }

@@ -12,21 +12,35 @@ internal sealed class SessionClient : ISessionClient
     private readonly object _sessionDataLock = new object();
     private readonly ILogger<SessionClient> _logger;
     private readonly Func<Proxy.SessionServiceClient> _createClient;
+    private readonly Func<Proxy.SessionServiceClient> _createHeartbeatClient;
     private AuthenticatedAccountSession? _authenticatedSession;
     private GuestAccountSession? _guestSession;
     private int _openingVersion;
 
     internal SessionClient(ILogger<SessionClient> logger)
-        : this(logger, ServerConnectionFactory.CreateSessionClient)
+        : this(
+            logger,
+            ServerConnectionFactory.CreateSessionClient,
+            ServerConnectionFactory.CreateSessionHeartbeatClient)
     {
     }
 
     internal SessionClient(
         ILogger<SessionClient> logger,
         Func<Proxy.SessionServiceClient> createClient)
+        : this(logger, createClient, createClient)
+    {
+    }
+
+    internal SessionClient(
+        ILogger<SessionClient> logger,
+        Func<Proxy.SessionServiceClient> createClient,
+        Func<Proxy.SessionServiceClient> createHeartbeatClient)
     {
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         _createClient = createClient ?? throw new ArgumentNullException(nameof(createClient));
+        _createHeartbeatClient = createHeartbeatClient
+            ?? throw new ArgumentNullException(nameof(createHeartbeatClient));
     }
 
     public Task<SessionStatus> RequestLoginCode(string loginIdentifier, string password)
@@ -105,6 +119,13 @@ internal sealed class SessionClient : ISessionClient
         return status;
     }
 
+    public Task<SessionStatus> ReportSessionHeartbeat(string sessionToken)
+    {
+        return SendSessionOperation(
+            _createHeartbeatClient,
+            client => client.ReportSessionHeartbeatAsync(sessionToken));
+    }
+
     public AuthenticatedAccountSession ReadAuthenticatedSession()
     {
         lock (_sessionDataLock)
@@ -139,10 +160,17 @@ internal sealed class SessionClient : ISessionClient
         }
     }
 
-    private async Task<SessionStatus> SendSessionOperation(
+    private Task<SessionStatus> SendSessionOperation(
         Func<Proxy.SessionServiceClient, Task> operation)
     {
-        Proxy.SessionServiceClient client = _createClient();
+        return SendSessionOperation(_createClient, operation);
+    }
+
+    private async Task<SessionStatus> SendSessionOperation(
+        Func<Proxy.SessionServiceClient> createClient,
+        Func<Proxy.SessionServiceClient, Task> operation)
+    {
+        Proxy.SessionServiceClient client = createClient();
         try
         {
             await RemoteCall.SendServiceCall(client, () => operation(client), _logger)
