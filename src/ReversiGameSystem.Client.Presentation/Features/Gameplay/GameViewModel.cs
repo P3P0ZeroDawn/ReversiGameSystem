@@ -21,6 +21,9 @@ internal sealed class GameViewModel : INotifyPropertyChanged
 {
     internal const int CreatorSeat = 1;
     internal const int OpponentSeat = 2;
+    private const char BlackCell = 'B';
+    private const char WhiteCell = 'W';
+    private const char EmptyCell = '.';
     private const string ReconnectingMessageKey = "Game_Reconnecting";
     private const string ReconnectionFailedMessageKey = "Game_ReconnectionFailed";
     private const string PlayerMutedMessageKey = "Chat_PlayerMutedMessage";
@@ -361,12 +364,41 @@ internal sealed class GameViewModel : INotifyPropertyChanged
         }
     }
 
+    internal static ReversiBoard CreateBoard(MatchStateSnapshot state)
+    {
+        string[] rows = new string[ReversiBoard.Size];
+        for (int row = 0; row < rows.Length; row++)
+        {
+            char[] cells = new char[ReversiBoard.Size];
+            for (int column = 0; column < cells.Length; column++)
+            {
+                cells[column] = state.Board[row * ReversiBoard.Size + column] switch
+                {
+                    ConfirmedBoardCell.Black => BlackCell,
+                    ConfirmedBoardCell.White => WhiteCell,
+                    _ => EmptyCell
+                };
+            }
+            rows[row] = new string(cells);
+        }
+        return ReversiBoard.FromRows(rows);
+    }
+
     internal async Task<MatchStatus> PlacePiece(BoardPosition position)
     {
         if (!CanPlacePiece)
         {
             return MatchStatus.NotPlayersTurn;
         }
+        MatchStateSnapshot state = State;
+        ReversiBoard board = CreateBoard(state);
+        DiscColor localColor = Information.AssignedSeatNumber == OpponentSeat
+            ? DiscColor.White : DiscColor.Black;
+        if (!board.GetValidMoves(localColor).Contains(position))
+        {
+            return MatchStatus.InvalidPosition;
+        }
+
         _placing = true;
         NotifyPropertyChanged();
         MatchStatus status;
@@ -375,7 +407,7 @@ internal sealed class GameViewModel : INotifyPropertyChanged
             MatchPlacement placement = new MatchPlacement
             {
                 MatchId = _matchId,
-                ExpectedVersion = State.Version,
+                ExpectedVersion = state.Version,
                 Row = position.Row,
                 Column = position.Column
             };

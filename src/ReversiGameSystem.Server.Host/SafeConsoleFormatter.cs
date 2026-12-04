@@ -21,13 +21,11 @@ public sealed class SafeConsoleFormatter : ConsoleFormatter
         IExternalScopeProvider? scopeProvider, TextWriter textWriter)
     {
         textWriter.Write(DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture));
-        textWriter.Write(' ');
+        textWriter.Write(" [");
         textWriter.Write(logEntry.LogLevel);
-        textWriter.Write(": ");
-        textWriter.Write(logEntry.Category);
-        textWriter.Write('[');
-        textWriter.Write(logEntry.EventId.Id);
         textWriter.Write("] ");
+        textWriter.Write(logEntry.Category);
+        textWriter.Write(' ');
         scopeProvider?.ForEachScope(WriteScope, textWriter);
         textWriter.WriteLine(logEntry.Formatter(logEntry.State, null));
         if (logEntry.Exception != null)

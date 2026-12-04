@@ -97,4 +97,17 @@ public sealed class FailureDiagnosticsTests
         failure.Data.Add("Credential", "private-credential");
         return failure;
     }
+    [TestMethod]
+    [DataRow(ImageFailureReason.WriteFailure)]
+    [DataRow(ImageFailureReason.DeleteFailure)]
+    public void Describe_ImageStorageFailure_PreservesApprovedReason(ImageFailureReason reason)
+    {
+        IOException failure = new IOException("private-storage-location");
+        failure.Data[FailureContext.ImageFailureReasonKey] = reason;
+
+        string actualDiagnostic = FailureDiagnostics.Describe(failure);
+
+        Assert.Contains("ImageFailure: " + reason, actualDiagnostic);
+    }
+
 }

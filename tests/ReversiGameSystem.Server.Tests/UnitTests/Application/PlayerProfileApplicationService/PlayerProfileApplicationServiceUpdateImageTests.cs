@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Server.Application.Players;
 using ReversiGameSystem.Server.Domain.Accounts;
@@ -97,33 +98,54 @@ public sealed class PlayerProfileApplicationServiceUpdateImageTests
     }
 
     [TestMethod]
-    public void UpdateImage_SetProfileImageThrows_DeletesNewImageAndRethrows()
+    [DataRow(false)]
+    [DataRow(true)]
+    public void UpdateImage_AssociationFailure_KeepsBothImages(bool transactionCommitted)
     {
-        string token = AddAuthenticatedSession(10L, "PlayerTen");
-        string expectedDeletedReference = "profiles/new.png";
-        Images.SaveResult = new ProfileResult<string>(expectedDeletedReference);
-        Profiles.SetProfileImageFailure = new InvalidOperationException("Simulated failure.");
-        Action action = () => Service.UpdateImage(token, Images.StoredImage);
+        string sessionToken = AddAuthenticatedSession(10L, "PlayerTen");
+        Images.SaveResult = new ProfileResult<string>("profiles/new.png");
+        Profiles.SetProfileImageFailure = new InvalidOperationException("Unconfirmed association.");
+        Profiles.CommitBeforeAssociationFailure = transactionCommitted;
+        Action update = () => Service.UpdateImage(sessionToken, Images.StoredImage);
 
-        Assert.Throws<InvalidOperationException>(action);
-        string actualDeletedReference = Images.DeletedReference;
-        Assert.AreEqual(expectedDeletedReference, actualDeletedReference);
+        Assert.Throws<InvalidOperationException>(update);
+        int actualDeletes = Images.DeleteCount;
+
+        Assert.AreEqual(0, actualDeletes);
     }
 
     [TestMethod]
-    public void UpdateImage_SetProfileImageAndCleanupThrow_ThrowsAggregateException()
+    [DataRow(false)]
+    [DataRow(true)]
+    public void UpdateImage_AssociationFailure_PreservesOriginalException(bool transactionCommitted)
     {
-        string token = AddAuthenticatedSession(10L, "PlayerTen");
+        string sessionToken = AddAuthenticatedSession(10L, "PlayerTen");
         Images.SaveResult = new ProfileResult<string>("profiles/new.png");
-        Profiles.SetProfileImageFailure = new InvalidOperationException("Primary failure.");
-        Images.CleanupFailure = new InvalidOperationException("Cleanup failure.");
-        int expectedInnerCount = 2;
-        Action action = () => Service.UpdateImage(token, Images.StoredImage);
+        InvalidOperationException expectedFailure =
+            new InvalidOperationException("Unconfirmed association.");
+        Profiles.SetProfileImageFailure = expectedFailure;
+        Profiles.CommitBeforeAssociationFailure = transactionCommitted;
+        Images.CleanupFailure = new IOException("Cleanup must not be attempted.");
+        Action update = () => Service.UpdateImage(sessionToken, Images.StoredImage);
 
-        AggregateException exception = Assert.Throws<AggregateException>(action);
-        int actualInnerCount = exception.InnerExceptions.Count;
+        InvalidOperationException actualFailure = Assert.Throws<InvalidOperationException>(update);
 
-        Assert.AreEqual(expectedInnerCount, actualInnerCount);
+        Assert.AreSame(expectedFailure, actualFailure);
+    }
+
+    [TestMethod]
+    public void UpdateImage_PreviousImageDeletionFails_KeepsConfirmedReference()
+    {
+        string sessionToken = AddAuthenticatedSession(10L, "PlayerTen");
+        const string ExpectedReference = "profiles/new.png";
+        Images.SaveResult = new ProfileResult<string>(ExpectedReference);
+        Images.CleanupFailure = new IOException("Previous image deletion failed.");
+        Action update = () => Service.UpdateImage(sessionToken, Images.StoredImage);
+
+        Assert.Throws<IOException>(update);
+        string? actualReference = Profiles.ImageReferenceResult.Value;
+
+        Assert.AreEqual(ExpectedReference, actualReference);
     }
 
     [TestMethod]

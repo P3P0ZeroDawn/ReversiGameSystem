@@ -89,7 +89,8 @@ public static class FailureDiagnostics
     {
         try
         {
-            Console.Error.WriteLine($"[{DateTime.UtcNow:O}] {context}");
+            Console.Error.WriteLine($"{DateTime.UtcNow:O} [Error] "
+                + $"{typeof(FailureDiagnostics).FullName} {context}");
             if (originalError != null)
             {
                 Console.Error.WriteLine("Original error:");

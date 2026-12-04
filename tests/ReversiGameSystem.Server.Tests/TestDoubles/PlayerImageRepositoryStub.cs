@@ -30,6 +30,8 @@ internal sealed class PlayerImageRepositoryStub : IPlayerImageRepository
 
     internal string DeletedReference { get; private set; } = string.Empty;
 
+    internal int DeleteCount { get; private set; }
+
     public ProfileImageData ReadImage(string imageReference)
     {
         ReadCount++;
@@ -50,6 +52,7 @@ internal sealed class PlayerImageRepositoryStub : IPlayerImageRepository
 
     public void DeleteImage(string imageReference)
     {
+        DeleteCount++;
         if (CleanupFailure != null)
         {
             throw CleanupFailure;

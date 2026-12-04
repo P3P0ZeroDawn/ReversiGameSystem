@@ -26,9 +26,6 @@ public partial class GamePage : Page
 {
     private const string RecoveryOperation = "GameplayConnectionRecovery";
     private const int ClockRefreshSeconds = 1;
-    private const char BlackCell = 'B';
-    private const char WhiteCell = 'W';
-    private const char EmptyCell = '.';
     private const string AbandonMatchServerConnectionFailedTitleKey =
         "AbandonMatch_ServerConnectionFailedTitle";
     private const string ChatMessageFormatKey = "Chat_MessageFormat";
@@ -102,7 +99,8 @@ public partial class GamePage : Page
                 if (IsLoaded && status != ProfileStatus.Success)
                 {
                     _dialogs.ShowWarning(this,
-                        "Game_PlayerPicturesUnavailableTitle", "Game_PlayerPicturesUnavailableMessage");
+                        "Game_PlayerPicturesUnavailableTitle",
+                        "Game_PlayerPicturesUnavailableMessage");
                 }
                 if (IsLoaded)
                 {
@@ -212,27 +210,13 @@ public partial class GamePage : Page
                 _viewModel.GetPlayerDisplayName(state.CurrentTurnSeatNumber.Value))
             : localization[GameMatchFinishedStatusKey];
         creatorPieceViewbox.Child = gameBoardControl.CreatePlayerPiece(DiscColor.Black, localColor);
-        opponentPieceViewbox.Child = gameBoardControl.CreatePlayerPiece(DiscColor.White, localColor);
+        opponentPieceViewbox.Child = gameBoardControl.CreatePlayerPiece(
+            DiscColor.White, localColor);
     }
 
     private void RenderBoard(MatchStateSnapshot state, DiscColor localColor)
     {
-        string[] rows = new string[ReversiBoard.Size];
-        for (int row = 0; row < rows.Length; row++)
-        {
-            char[] cells = new char[ReversiBoard.Size];
-            for (int column = 0; column < cells.Length; column++)
-            {
-                cells[column] = state.Board[row * ReversiBoard.Size + column] switch
-                {
-                    ConfirmedBoardCell.Black => BlackCell,
-                    ConfirmedBoardCell.White => WhiteCell,
-                    _ => EmptyCell
-                };
-            }
-            rows[row] = new string(cells);
-        }
-        ReversiBoard board = ReversiBoard.FromRows(rows);
+        ReversiBoard board = GameViewModel.CreateBoard(state);
         if (_viewModel.CanPlacePiece)
         {
             gameBoardControl.ShowInteractiveBoard(

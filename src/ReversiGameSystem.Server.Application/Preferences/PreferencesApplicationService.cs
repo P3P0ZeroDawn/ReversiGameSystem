@@ -1,5 +1,7 @@
 using System;
+using System.IO;
 using ReversiGameSystem.Server.Application.Accounts;
+using ReversiGameSystem.Server.Application.Common;
 using ReversiGameSystem.Server.Application.Players;
 using ReversiGameSystem.Server.Domain.Accounts;
 
@@ -63,9 +65,15 @@ public sealed class PreferencesApplicationService
 
     public PreferencesAccess GetBoardBackground(string sessionToken)
     {
+        SessionResult<AuthenticatedSession> session = _sessions.FindAuthenticated(sessionToken);
+        if (session.Status != SessionStatus.Success || session.Value == null)
+        {
+            return new PreferencesAccess(MapSessionStatus(session.Status));
+        }
+        long accountId = session.Value.AccountId;
         lock (_backgroundReplacementLock)
         {
-            PreferencesAccess access = GetPreferences(sessionToken);
+            PreferencesAccess access = _preferences.ReadPreferences(accountId);
             if (access.Status != PreferencesStatus.Success)
             {
                 return access;
@@ -74,7 +82,22 @@ public sealed class PreferencesApplicationService
             ProfileImageData? image = null;
             if (!string.IsNullOrWhiteSpace(preferences.BoardBackgroundReference))
             {
-                image = _images.ReadImage(preferences.BoardBackgroundReference);
+                try
+                {
+                    image = _images.ReadImage(preferences.BoardBackgroundReference);
+                }
+                catch (IOException error)
+                {
+                    FailureContext.SetDiagnosticValueIfWritable(
+                        error, FailureContext.AffectedAccountIdKey, accountId);
+                    throw;
+                }
+                catch (UnauthorizedAccessException error)
+                {
+                    FailureContext.SetDiagnosticValueIfWritable(
+                        error, FailureContext.AffectedAccountIdKey, accountId);
+                    throw;
+                }
             }
             return new PreferencesAccess(preferences, image);
         }
@@ -110,34 +133,24 @@ public sealed class PreferencesApplicationService
             string reference = stored.Value
                 ?? throw new InvalidOperationException(
                     "The stored image reference is unavailable.");
-            PreferencesStatus status;
-            try
-            {
-                status = _preferences.SetBoardBackground(accountId, reference);
-            }
-            catch (Exception associationFailure)
-            {
-                try
-                {
-                    _images.DeleteImage(reference);
-                }
-                catch (Exception cleanupFailure)
-                {
-                    throw new AggregateException(associationFailure, cleanupFailure);
-                }
-                throw;
-            }
-            if (status != PreferencesStatus.Success)
-            {
-                _images.DeleteImage(reference);
-            }
-            else if (!string.IsNullOrWhiteSpace(previousReference)
-                && previousReference != reference)
-            {
-                _images.DeleteImage(previousReference);
-            }
-            return status;
+            return AssociateBoardBackground(accountId, reference, previousReference);
         }
+    }
+
+    private PreferencesStatus AssociateBoardBackground(
+        long accountId, string imageReference, string previousReference)
+    {
+        PreferencesStatus status = _preferences.SetBoardBackground(accountId, imageReference);
+        if (status != PreferencesStatus.Success)
+        {
+            _images.DeleteImage(imageReference);
+        }
+        else if (!string.IsNullOrWhiteSpace(previousReference)
+            && previousReference != imageReference)
+        {
+            _images.DeleteImage(previousReference);
+        }
+        return status;
     }
 
     private static PreferencesStatus MapSessionStatus(SessionStatus status)
