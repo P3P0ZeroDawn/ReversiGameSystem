@@ -122,5 +122,7 @@ public enum ImageFailureReason
     InvalidSize,
     InvalidContent,
     AccessDenied,
-    ReadFailure
+    ReadFailure,
+    WriteFailure,
+    DeleteFailure
 }

@@ -4,6 +4,7 @@ using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
+using System.Security;
 using ReversiGameSystem.Server.Application.Accounts;
 using ReversiGameSystem.Server.Application.Common;
 using ReversiGameSystem.Server.Application.Players;
@@ -15,6 +16,7 @@ public sealed class PlayerImageRepository : IPlayerImageRepository
 {
     private const string JpegExtension = ".jpg";
     private const string PngExtension = ".png";
+    private const string TemporaryFileSuffix = ".tmp";
     private const string JpegMediaType = "image/jpeg";
     private const string PngMediaType = "image/png";
     private const string ImageIdentifierFormat = "N";
@@ -133,33 +135,120 @@ public sealed class PlayerImageRepository : IPlayerImageRepository
         string reference = _referencePrefix
             + Guid.NewGuid().ToString(ImageIdentifierFormat) + JpegExtension;
         string path = ResolveImageFilePath(reference);
-        string temporaryPath = path + ".tmp";
-        Directory.CreateDirectory(_directory);
+        CreateStorageDirectory();
+        WriteImageFile(content, path);
+        return new ProfileResult<string>(reference);
+    }
+
+    private void CreateStorageDirectory()
+    {
+        try
+        {
+            Directory.CreateDirectory(_directory);
+        }
+        catch (IOException failure)
+        {
+            FailureContext.SetDiagnosticValueIfWritable(
+                failure, FailureContext.ImageFailureReasonKey, ImageFailureReason.WriteFailure);
+            throw;
+        }
+        catch (UnauthorizedAccessException failure)
+        {
+            FailureContext.SetDiagnosticValueIfWritable(
+                failure, FailureContext.ImageFailureReasonKey, ImageFailureReason.AccessDenied);
+            throw;
+        }
+        catch (SecurityException failure)
+        {
+            FailureContext.SetDiagnosticValueIfWritable(
+                failure, FailureContext.ImageFailureReasonKey, ImageFailureReason.AccessDenied);
+            throw;
+        }
+    }
+
+    private static void WriteImageFile(byte[] content, string path)
+    {
+        string temporaryPath = path + TemporaryFileSuffix;
         try
         {
             File.WriteAllBytes(temporaryPath, content);
             File.Move(temporaryPath, path);
         }
-        catch (Exception writeFailure)
+        catch (IOException writeFailure)
         {
-            try
-            {
-                File.Delete(temporaryPath);
-            }
-            catch (Exception cleanupFailure)
-            {
-                throw new AggregateException(writeFailure, cleanupFailure);
-            }
-
+            FailureContext.SetDiagnosticValueIfWritable(writeFailure,
+                FailureContext.ImageFailureReasonKey, ImageFailureReason.WriteFailure);
+            DeleteTemporaryImageOnFailure(temporaryPath, writeFailure);
             throw;
         }
+        catch (UnauthorizedAccessException writeFailure)
+        {
+            FailureContext.SetDiagnosticValueIfWritable(writeFailure,
+                FailureContext.ImageFailureReasonKey, ImageFailureReason.AccessDenied);
+            DeleteTemporaryImageOnFailure(temporaryPath, writeFailure);
+            throw;
+        }
+        catch (SecurityException writeFailure)
+        {
+            FailureContext.SetDiagnosticValueIfWritable(writeFailure,
+                FailureContext.ImageFailureReasonKey, ImageFailureReason.AccessDenied);
+            DeleteTemporaryImageOnFailure(temporaryPath, writeFailure);
+            throw;
+        }
+    }
 
-        return new ProfileResult<string>(reference);
+    private static void DeleteTemporaryImageOnFailure(
+        string temporaryPath, Exception originalFailure)
+    {
+        try
+        {
+            File.Delete(temporaryPath);
+        }
+        catch (IOException cleanupFailure)
+        {
+            FailureContext.SetDiagnosticValueIfWritable(cleanupFailure,
+                FailureContext.ImageFailureReasonKey, ImageFailureReason.DeleteFailure);
+            throw new AggregateException(originalFailure, cleanupFailure);
+        }
+        catch (UnauthorizedAccessException cleanupFailure)
+        {
+            FailureContext.SetDiagnosticValueIfWritable(cleanupFailure,
+                FailureContext.ImageFailureReasonKey, ImageFailureReason.AccessDenied);
+            throw new AggregateException(originalFailure, cleanupFailure);
+        }
+        catch (SecurityException cleanupFailure)
+        {
+            FailureContext.SetDiagnosticValueIfWritable(cleanupFailure,
+                FailureContext.ImageFailureReasonKey, ImageFailureReason.AccessDenied);
+            throw new AggregateException(originalFailure, cleanupFailure);
+        }
     }
 
     public void DeleteImage(string imageReference)
     {
-        File.Delete(ResolveImageFilePath(imageReference));
+        string path = ResolveImageFilePath(imageReference);
+        try
+        {
+            File.Delete(path);
+        }
+        catch (IOException failure)
+        {
+            FailureContext.SetDiagnosticValueIfWritable(
+                failure, FailureContext.ImageFailureReasonKey, ImageFailureReason.DeleteFailure);
+            throw;
+        }
+        catch (UnauthorizedAccessException failure)
+        {
+            FailureContext.SetDiagnosticValueIfWritable(
+                failure, FailureContext.ImageFailureReasonKey, ImageFailureReason.AccessDenied);
+            throw;
+        }
+        catch (SecurityException failure)
+        {
+            FailureContext.SetDiagnosticValueIfWritable(
+                failure, FailureContext.ImageFailureReasonKey, ImageFailureReason.AccessDenied);
+            throw;
+        }
     }
 
     private string ResolveImageFilePath(string reference)
