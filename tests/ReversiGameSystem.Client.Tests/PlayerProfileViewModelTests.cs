@@ -25,6 +25,64 @@ public sealed class PlayerProfileViewModelTests
     private const double ImageResolution = 96;
 
     [TestMethod]
+    public async Task ChangeUsername_StorageFailure_PropagatesServiceFault()
+    {
+        using ProfileHost host = new ProfileHost();
+        PlayerProfileViewModel model = new PlayerProfileViewModel(host.Profiles, CreateSession());
+        await model.LoadProfile();
+        host.FailUsername = true;
+        try
+        {
+            await Assert.ThrowsExactlyAsync<FaultException<Proxy.ServiceFault>>(
+                () => model.ChangeUsername("UpdatedPlayer"));
+        }
+        finally
+        {
+            model.CloseProfile();
+        }
+    }
+
+    [TestMethod]
+    public async Task LoadProfile_ServerStops_ReturnsServiceUnavailable()
+    {
+        using ProfileHost host = new ProfileHost();
+        PlayerProfileViewModel model = new PlayerProfileViewModel(host.Profiles, CreateSession());
+        await model.LoadProfile();
+        host.StopServer();
+        ProfileStatus expectedStatus = ProfileStatus.ServiceUnavailable;
+        try
+        {
+            ProfileStatus actualStatus = await model.LoadProfile();
+
+            Assert.AreEqual(expectedStatus, actualStatus);
+        }
+        finally
+        {
+            model.CloseProfile();
+        }
+    }
+
+    [TestMethod]
+    public async Task ChangeUsername_ServerStops_ReturnsServiceUnavailable()
+    {
+        using ProfileHost host = new ProfileHost();
+        PlayerProfileViewModel model = new PlayerProfileViewModel(host.Profiles, CreateSession());
+        await model.LoadProfile();
+        host.StopServer();
+        ProfileStatus expectedStatus = ProfileStatus.ServiceUnavailable;
+        try
+        {
+            ProfileStatus actualStatus = await model.ChangeUsername("UpdatedPlayer");
+
+            Assert.AreEqual(expectedStatus, actualStatus);
+        }
+        finally
+        {
+            model.CloseProfile();
+        }
+    }
+
+    [TestMethod]
     public async Task LoadProfile_OwnAccount_UsesServerStatisticsWithoutExtraQuery()
     {
         using ProfileHost host = new ProfileHost();
@@ -294,9 +352,15 @@ public sealed class PlayerProfileViewModelTests
         internal int ProfileReads { get; private set; }
         internal int UsernameWrites { get; private set; }
         internal bool FailProfile { get; set; }
+        internal bool FailUsername { get; set; }
         internal bool RejectSession { get; set; }
         internal bool ReturnWrongAccount { get; set; }
         internal PlayerProfileClient Profiles { get; }
+
+        internal void StopServer()
+        {
+            _host.Abort();
+        }
 
         internal ProfileHost()
         {
@@ -360,6 +424,10 @@ public sealed class PlayerProfileViewModelTests
 
         public void ChangeUsername(string sessionToken, string username)
         {
+            if (FailUsername)
+            {
+                throw new FaultException<Proxy.ServiceFault>(new Proxy.ServiceFault());
+            }
             UsernameWrites++;
             _username = username;
         }

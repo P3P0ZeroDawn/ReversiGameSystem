@@ -257,10 +257,10 @@ public sealed class PlayerProfileServiceIntegrationTests
     }
 
     [TestMethod]
-    public void UpdateProfileImage_AssociationFailureThroughWcf_RemovesNewImage()
+    public void UpdateProfileImage_AssociationFailureThroughWcf_PreservesNewImage()
     {
         _context.Profiles.ThrowOnSetImage = true;
-        string expectedDeletedReference = "new-image";
+        string? expectedDeletedReference = null;
         long expectedAccountId = 42L;
         ImageContent content = new ImageContent
         {

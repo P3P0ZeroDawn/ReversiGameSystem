@@ -1,4 +1,5 @@
 using System;
+using System.Data.Entity.Infrastructure;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -94,6 +95,114 @@ public sealed class MatchRepositoryIntegrationTests : RepositoryIntegrationTestB
         Assert.AreEqual(expectedCreatorMatchCount, actualCreatorList.Value?.Length);
         Assert.AreEqual(expectedOpponentMatchCount, actualOpponentList.Value?.Length);
         Assert.AreEqual(expectedMatchId, actualOpponentList.Value?[0].Id);
+    }
+
+    [TestMethod]
+    public void JoinMatch_CreatorUsesOwnCode_RejectsOwnMatch()
+    {
+        long creatorId = SeedAccount(CreatorUsername, CreatorEmail);
+        MatchPlayer creator = CreatePlayer(creatorId, CreatorUsername);
+        MatchRepository repository = new MatchRepository(NullLogger<MatchRepository>.Instance);
+        Match match = repository.CreateMatch(creator, new MatchSettings(), DateTime.UtcNow).Value!;
+        MatchStatus expectedStatus = MatchStatus.CannotJoinOwnMatch;
+
+        MatchStatus actualStatus = repository.JoinMatch(
+            creator, match.Code!, DateTime.UtcNow).Status;
+
+        Assert.AreEqual(expectedStatus, actualStatus);
+    }
+
+    [TestMethod]
+    public void ChangeTurnDuration_DatabaseRejectsUpdate_PreservesPreviousDuration()
+    {
+        const string CreateTrigger = "CREATE TRIGGER dbo.RejectMatchDuration ON dbo.GameMatch "
+            + "AFTER UPDATE AS BEGIN THROW 51000, 'Rejected test duration update.', 1; END";
+        const string DropTrigger = "DROP TRIGGER dbo.RejectMatchDuration";
+        const int AlternativeDurationSeconds = 60;
+        long creatorId = SeedAccount(CreatorUsername, CreatorEmail);
+        MatchPlayer creator = CreatePlayer(creatorId, CreatorUsername);
+        MatchRepository repository = new MatchRepository(NullLogger<MatchRepository>.Instance);
+        Match match = repository.CreateMatch(creator, new MatchSettings(), DateTime.UtcNow).Value!;
+        int expectedDuration = match.TurnDurationSeconds;
+        using ReversiGameSystemEntities context = CreateFreshContext();
+        context.Database.ExecuteSqlCommand(CreateTrigger);
+        try
+        {
+            Assert.Throws<DbUpdateException>(() => repository.ChangeTurnDuration(
+                creator, match.Id, AlternativeDurationSeconds));
+
+            using ReversiGameSystemEntities verification = CreateFreshContext();
+            int actualDuration = verification.GameMatch.Single(game => game.matchId == match.Id)
+                .turnDurationSeconds;
+            Assert.AreEqual(expectedDuration, actualDuration);
+        }
+        finally
+        {
+            context.Database.ExecuteSqlCommand(DropTrigger);
+        }
+    }
+
+    [TestMethod]
+    public void JoinMatch_DatabaseRejectsSecondParticipant_PreservesWaitingMatch()
+    {
+        const string CreateTrigger = "CREATE TRIGGER dbo.RejectSecondParticipant "
+            + "ON dbo.MatchParticipant "
+            + "AFTER INSERT AS BEGIN THROW 51000, 'Rejected test second participant.', 1; END";
+        const string DropTrigger = "DROP TRIGGER dbo.RejectSecondParticipant";
+        long creatorId = SeedAccount(CreatorUsername, CreatorEmail);
+        long opponentId = SeedAccount(OpponentUsername, OpponentEmail);
+        MatchRepository repository = new MatchRepository(NullLogger<MatchRepository>.Instance);
+        Match match = repository.CreateMatch(CreatePlayer(creatorId, CreatorUsername),
+            new MatchSettings(), DateTime.UtcNow).Value!;
+        using ReversiGameSystemEntities context = CreateFreshContext();
+        context.Database.ExecuteSqlCommand(CreateTrigger);
+        try
+        {
+            Assert.Throws<DbUpdateException>(() => repository.JoinMatch(
+                CreatePlayer(opponentId, OpponentUsername), match.Code!, DateTime.UtcNow));
+
+            using ReversiGameSystemEntities verification = CreateFreshContext();
+            bool actualWaitingMatch = verification.GameMatch.Any(game => game.matchId == match.Id
+                && game.statusCode == WaitingStatusCode && game.startedAtUtc == null
+                && game.currentTurnSeatNumber == null && !game.countsTowardStatistics
+                && game.MatchParticipant1.Count == 1);
+            Assert.IsTrue(actualWaitingMatch);
+        }
+        finally
+        {
+            context.Database.ExecuteSqlCommand(DropTrigger);
+        }
+    }
+
+    [TestMethod]
+    public void SynchronizeMatch_DatabaseRejectsAbandonmentResults_RollsBackConclusion()
+    {
+        const string CreateTrigger = "CREATE TRIGGER dbo.RejectAbandonmentResult "
+            + "ON dbo.MatchParticipant "
+            + "AFTER UPDATE AS BEGIN THROW 51000, 'Rejected test abandonment result.', 1; END";
+        const string DropTrigger = "DROP TRIGGER dbo.RejectAbandonmentResult";
+        long creatorId = SeedAccount(CreatorUsername, CreatorEmail);
+        MatchRepository repository = new MatchRepository(NullLogger<MatchRepository>.Instance);
+        Match match = CreateSystemMatch(repository, creatorId);
+        GameplayMatchRules.ForfeitByParticipant(match, ReversiEngine.Black, DateTime.UtcNow);
+        using ReversiGameSystemEntities context = CreateFreshContext();
+        context.Database.ExecuteSqlCommand(CreateTrigger);
+        try
+        {
+            bool actualSynchronized = repository.SynchronizeMatch(match);
+
+            Assert.IsFalse(actualSynchronized);
+            using ReversiGameSystemEntities verification = CreateFreshContext();
+            bool actualUnfinishedMatch = verification.GameMatch.Any(game => game.matchId == match.Id
+                && game.statusCode == InProgressStatusCode && game.endReasonCode == null
+                && game.endedAtUtc == null
+                && game.MatchParticipant1.All(participant => participant.resultCode == null));
+            Assert.IsTrue(actualUnfinishedMatch);
+        }
+        finally
+        {
+            context.Database.ExecuteSqlCommand(DropTrigger);
+        }
     }
 
     [TestMethod]
