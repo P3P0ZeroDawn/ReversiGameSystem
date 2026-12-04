@@ -356,7 +356,7 @@ internal static class ClientRuntime
 
     private static void ShowErrorMessage(string title, string message)
     {
-        MessageBox.Show(message, title, MessageBoxButton.OK, MessageBoxImage.Error);
+        DialogService.ShowMessage(Application.Current?.MainWindow, title, message);
     }
 
     private static PlayerPreferencesClient CreatePreferencesService()

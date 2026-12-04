@@ -346,7 +346,7 @@ public partial class GamePage : Page
         {
             InstructionsContent content = _instructions.LoadForMatch(
                 LocalizationManager.Instance[colorKey], _viewModel.Information.TurnDurationSeconds);
-            DialogService.ShowInformationText(this, content.Title, content.Message);
+            DialogService.ShowMessage(this, content.Title, content.Message);
         }
         catch (Exception exception) when (exception is MissingManifestResourceException
             or MissingSatelliteAssemblyException or FormatException)

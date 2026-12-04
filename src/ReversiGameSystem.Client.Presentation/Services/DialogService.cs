@@ -23,32 +23,17 @@ internal sealed class DialogService
     {
         Show(
             source,
-            new LocalizedAlert(titleKey, messageKey, messageArguments),
-            MessageBoxImage.Information);
+            new LocalizedAlert(titleKey, messageKey, messageArguments));
     }
 
-    internal static void ShowInformationText(
-        DependencyObject source,
+    internal static void ShowMessage(
+        DependencyObject? source,
         string title,
         string message)
     {
-        Window? owner = Window.GetWindow(source);
-        if (owner == null)
-        {
-            MessageBox.Show(
-                message,
-                title,
-                MessageBoxButton.OK,
-                MessageBoxImage.Information);
-            return;
-        }
-
-        MessageBox.Show(
-            owner,
-            message,
-            title,
-            MessageBoxButton.OK,
-            MessageBoxImage.Information);
+        MessageDialogWindow dialog = new MessageDialogWindow(title, message);
+        ConfigureDialogOwner(dialog, source);
+        dialog.ShowDialog();
     }
 
     internal void ShowWarning(
@@ -59,8 +44,7 @@ internal sealed class DialogService
     {
         Show(
             source,
-            new LocalizedAlert(titleKey, messageKey, messageArguments),
-            MessageBoxImage.Warning);
+            new LocalizedAlert(titleKey, messageKey, messageArguments));
     }
 
     internal void ShowError(
@@ -71,35 +55,20 @@ internal sealed class DialogService
     {
         Show(
             source,
-            new LocalizedAlert(titleKey, messageKey, messageArguments),
-            MessageBoxImage.Error);
+            new LocalizedAlert(titleKey, messageKey, messageArguments));
     }
 
     internal bool Confirm(DependencyObject source, string titleKey, string messageKey)
     {
-        string title = _localization[titleKey];
-        string message = _localization[messageKey];
-        Window? owner = Window.GetWindow(source);
-        MessageBoxResult result = owner == null
-            ? MessageBox.Show(message, title, MessageBoxButton.YesNo, MessageBoxImage.Question)
-            : MessageBox.Show(
-                owner, message, title, MessageBoxButton.YesNo, MessageBoxImage.Question);
-
-        return result == MessageBoxResult.Yes;
+        ConfirmationDialogOptions options = new ConfirmationDialogOptions(
+            titleKey, messageKey, "Common_ConfirmButton", "Common_CancelButton");
+        return Confirm(source, options);
     }
 
     internal bool Confirm(DependencyObject source, ConfirmationDialogOptions options)
     {
         ConfirmationDialogWindow dialog = new ConfirmationDialogWindow(options, _localization);
-        Window? owner = Window.GetWindow(source);
-        if (owner != null)
-        {
-            dialog.Owner = owner;
-        }
-        else
-        {
-            dialog.WindowStartupLocation = WindowStartupLocation.CenterScreen;
-        }
+        ConfigureDialogOwner(dialog, source);
 
         return dialog.ShowDialog() == true;
     }
@@ -111,15 +80,7 @@ internal sealed class DialogService
         ActionChoiceDialogWindow dialog = new ActionChoiceDialogWindow(
             options,
             _localization);
-        Window? owner = Window.GetWindow(source);
-        if (owner != null)
-        {
-            dialog.Owner = owner;
-        }
-        else
-        {
-            dialog.WindowStartupLocation = WindowStartupLocation.CenterScreen;
-        }
+        ConfigureDialogOwner(dialog, source);
 
         dialog.ShowDialog();
         return dialog.SelectedAction;
@@ -176,15 +137,7 @@ internal sealed class DialogService
             _localization,
             this,
             new AccountViewModel(ClientRuntime.AccountService, ClientRuntime.CurrentSession));
-        Window? owner = Window.GetWindow(source);
-        if (owner != null)
-        {
-            dialog.Owner = owner;
-        }
-        else
-        {
-            dialog.WindowStartupLocation = WindowStartupLocation.CenterScreen;
-        }
+        ConfigureDialogOwner(dialog, source);
 
         return dialog.ShowDialog() == true;
     }
@@ -195,15 +148,7 @@ internal sealed class DialogService
             _localization,
             this,
             currentTurnTimeSeconds);
-        Window? owner = Window.GetWindow(source);
-        if (owner != null)
-        {
-            dialog.Owner = owner;
-        }
-        else
-        {
-            dialog.WindowStartupLocation = WindowStartupLocation.CenterScreen;
-        }
+        ConfigureDialogOwner(dialog, source);
 
         if (dialog.ShowDialog() == true)
         {
@@ -213,25 +158,23 @@ internal sealed class DialogService
         return currentTurnTimeSeconds;
     }
 
-    private void Show(DependencyObject source, LocalizedAlert alert, MessageBoxImage icon)
+    private void Show(DependencyObject source, LocalizedAlert alert)
     {
-        Window? owner = Window.GetWindow(source);
-        if (owner != null)
-        {
-            MessageBox.Show(
-                owner,
-                alert.GetMessage(_localization),
-                _localization[alert.TitleKey],
-                MessageBoxButton.OK,
-                icon);
-            return;
-        }
+        ShowMessage(source, _localization[alert.TitleKey], alert.GetMessage(_localization));
+    }
 
-        MessageBox.Show(
-            alert.GetMessage(_localization),
-            _localization[alert.TitleKey],
-            MessageBoxButton.OK,
-            icon);
+    private static void ConfigureDialogOwner(Window dialog, DependencyObject? source)
+    {
+        Window? owner = source == null
+            ? Application.Current?.MainWindow : Window.GetWindow(source);
+        if (owner != null && owner.IsVisible && !ReferenceEquals(owner, dialog))
+        {
+            dialog.Owner = owner;
+        }
+        else
+        {
+            dialog.WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        }
     }
 
     private readonly struct LocalizedAlert

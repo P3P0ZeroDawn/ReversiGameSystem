@@ -18,6 +18,7 @@ public sealed class LoginScreenTests
 {
     private const string LoginIdentifier = "PlayerOne";
     private const string Password = "Password1!";
+    private const string ExistingSessionToken = "existing-session";
     private const double OffscreenPosition = -20000;
 
     [TestMethod]
@@ -98,6 +99,50 @@ public sealed class LoginScreenTests
         WpfTestApplication.Current.VerifyScreen(VerifyScreen);
     }
 
+    [TestMethod]
+    public void GuestAccess_Cancelled_DoesNotRequestGuestSession()
+    {
+        VerifyCancelledGuestAccess((sessions, session) =>
+            Assert.AreEqual(0, sessions.GuestSessionRequests));
+    }
+
+    [TestMethod]
+    public void GuestAccess_Cancelled_PreservesCurrentSession()
+    {
+        VerifyCancelledGuestAccess((sessions, session) =>
+            Assert.AreEqual(ExistingSessionToken, session.SessionToken));
+    }
+
+    private static void VerifyCancelledGuestAccess(
+        Action<SessionClientStub, ClientSession> verify)
+    {
+        SessionClientStub sessions = new SessionClientStub(Task.FromResult(SessionStatus.Success));
+        ClientSession session = new ClientSession();
+        session.StartGuest(new GuestAccountSession(ExistingSessionToken, "ExistingGuest",
+            DateTime.MaxValue));
+        LoginScreenPage? page = null;
+        WpfTestApplication.Current.VerifyLoadedControl(
+            () => page = new LoginScreenPage(new SessionViewModel(sessions, session)),
+            (control, window) =>
+            {
+                Button guestAccess = (Button)page!.FindName("loginAsGuestButton");
+                page.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle,
+                    new Action(CancelGuestAccess));
+
+                guestAccess.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+                verify(sessions, session);
+            });
+
+        void CancelGuestAccess()
+        {
+            TextInputDialogWindow dialog = Application.Current.Windows
+                .OfType<TextInputDialogWindow>().Single(candidate => candidate.IsVisible);
+            Button cancel = (Button)dialog.FindName("cancelButton");
+            cancel.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        }
+    }
+
     private sealed class SessionClientStub : ISessionClient
     {
         private readonly Task<SessionStatus> _validation;
@@ -106,6 +151,8 @@ public sealed class LoginScreenTests
         {
             _validation = validation;
         }
+
+        internal int GuestSessionRequests { get; private set; }
 
         public Task<SessionStatus> RequestLoginCode(string loginIdentifier, string password)
         {
@@ -119,7 +166,8 @@ public sealed class LoginScreenTests
 
         public Task<SessionStatus> OpenGuestSession(string displayName)
         {
-            throw new NotSupportedException();
+            GuestSessionRequests++;
+            return Task.FromResult(SessionStatus.GuestNameUnavailable);
         }
 
         public Task<SessionStatus> CloseSession(string sessionToken)

@@ -14,12 +14,17 @@ namespace ReversiGameSystem.Views;
 public partial class FriendRequestsPage : Page
 {
     private readonly DialogService _dialogService = new DialogService(LocalizationManager.Instance);
-    private readonly FriendshipViewModel _viewModel = new FriendshipViewModel(
-        ClientRuntime.FriendshipService, ClientRuntime.CurrentSession);
+    private readonly FriendshipViewModel _viewModel;
     private bool _subscribed;
 
-    public FriendRequestsPage()
+    public FriendRequestsPage() : this(new FriendshipViewModel(
+        ClientRuntime.FriendshipService, ClientRuntime.CurrentSession))
     {
+    }
+
+    internal FriendRequestsPage(FriendshipViewModel viewModel)
+    {
+        _viewModel = viewModel ?? throw new ArgumentNullException(nameof(viewModel));
         InitializeComponent();
         requestsItemsControl.SetBinding(ItemsControl.ItemsSourceProperty,
             new Binding(nameof(FriendshipViewModel.IncomingRequests)) { Source = _viewModel });

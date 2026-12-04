@@ -369,6 +369,9 @@
   <data name="Common_ConfirmButton" xml:space="preserve">
     <value>Confirmar</value>
   </data>
+  <data name="Common_CloseButton" xml:space="preserve">
+    <value>Cerrar</value>
+  </data>
   <data name="Common_CancelButton" xml:space="preserve">
     <value>Cancelar</value>
   </data>
