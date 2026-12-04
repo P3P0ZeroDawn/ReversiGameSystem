@@ -1,4 +1,6 @@
 using System;
+using System.Data.Entity.Infrastructure;
+using System.Globalization;
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Server.Application.Chat;
@@ -14,6 +16,55 @@ namespace ReversiGameSystem.Server.Tests.IntegrationTests.Repository;
 [TestCategory("Database")]
 public sealed class ChatRepositoryIntegrationTests : RepositoryIntegrationTestBase
 {
+    private const string ViolationTable = "ChatViolation";
+    private const string MuteTable = "ChatMute";
+    private const int ViolationsBeforeMute = 2;
+    private const int ModerationFailureWindowSeconds = 10;
+    private const string RejectModerationWriteCommand =
+        "CREATE TRIGGER [dbo].[RejectModerationWrite] ON [dbo].[{0}] "
+        + "AFTER INSERT AS THROW 51000, 'Rejected moderation write for test.', 1;";
+    private const string RemoveModerationWriteTriggerCommand =
+        "DROP TRIGGER [dbo].[RejectModerationWrite];";
+
+    [TestMethod]
+    [DataRow(ViolationTable, 0)]
+    [DataRow(MuteTable, ViolationsBeforeMute)]
+    public void ProcessMessageSubmission_ModerationWriteFails_RollsBackAttempt(
+        string affectedTable, int previousViolationCount)
+    {
+        long firstAccountId = SeedAccount(FirstUsername, FirstEmail);
+        long secondAccountId = SeedAccount(SecondUsername, SecondEmail);
+        long matchId = SeedInProgressMatch(firstAccountId, secondAccountId);
+        ChatRepository repository = new ChatRepository(new UtcClockStub(DateTime.UtcNow));
+        TimeSpan rateWindow = TimeSpan.FromSeconds(ModerationFailureWindowSeconds);
+        for (int index = 0; index < previousViolationCount; index++)
+        {
+            repository.ProcessMessageSubmission(
+                firstAccountId, matchId, BlockedWordMessage, DefaultRateLimit, rateWindow);
+        }
+        using ReversiGameSystemEntities setupContext = CreateFreshContext();
+        string rejectWriteCommand = string.Format(
+            CultureInfo.InvariantCulture, RejectModerationWriteCommand, affectedTable);
+        setupContext.Database.ExecuteSqlCommand(rejectWriteCommand);
+        int expectedViolationCount = previousViolationCount;
+        try
+        {
+            Action submitMessage = () => repository.ProcessMessageSubmission(
+                firstAccountId, matchId, BlockedWordMessage, DefaultRateLimit, rateWindow);
+
+            Assert.Throws<DbUpdateException>(submitMessage);
+            using ReversiGameSystemEntities verificationContext = CreateFreshContext();
+            int actualViolationCount = verificationContext.ChatViolation
+                .Count(violation => violation.matchId == matchId);
+
+            Assert.AreEqual(expectedViolationCount, actualViolationCount);
+        }
+        finally
+        {
+            setupContext.Database.ExecuteSqlCommand(RemoveModerationWriteTriggerCommand);
+        }
+    }
+
     private const string FirstUsername = "chatPlayerOne";
     private const string FirstEmail = "chat1@example.com";
     private const string SecondUsername = "chatPlayerTwo";

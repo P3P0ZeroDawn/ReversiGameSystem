@@ -1,5 +1,9 @@
 using System;
 using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using ReversiGameSystem.Localization;
+using ReversiGameSystem.Views;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Features.Accounts;
 using ReversiGameSystem.Services;
@@ -8,12 +12,91 @@ namespace ReversiGameSystem.Client.Tests;
 
 [TestClass]
 [TestCategory("Unit")]
+[DoNotParallelize]
 public sealed class AccountViewModelTests
 {
     private const string CurrentPassword = "Current-Password-47!";
     private const string NewPassword = "Replacement-Password-82!";
     private const string VerificationCode = "123456";
     private const string EmailAddress = "player@example.test";
+
+    [TestMethod]
+    [DataRow("", NewPassword, NewPassword)]
+    [DataRow(CurrentPassword, "", NewPassword)]
+    [DataRow(CurrentPassword, NewPassword, "")]
+    public async Task ChangePassword_MissingRequiredField_ReturnsMissingRequiredInformation(
+        string currentPassword, string newPassword, string confirmation)
+    {
+        AccountViewModel viewModel = new AccountViewModel(new AccountClientStub(), CreateSession());
+        AccountStatus expectedStatus = AccountStatus.MissingRequiredInformation;
+
+        AccountStatus actualStatus = await viewModel.ChangePassword(
+            currentPassword, newPassword, confirmation);
+
+        Assert.AreEqual(expectedStatus, actualStatus);
+    }
+
+    [TestMethod]
+    [DataRow("", NewPassword, NewPassword)]
+    [DataRow(CurrentPassword, "", NewPassword)]
+    [DataRow(CurrentPassword, NewPassword, "")]
+    public async Task ChangePassword_MissingRequiredField_DoesNotCallServer(
+        string currentPassword, string newPassword, string confirmation)
+    {
+        AccountClientStub accounts = new AccountClientStub();
+        AccountViewModel viewModel = new AccountViewModel(accounts, CreateSession());
+        int expectedCalls = 0;
+
+        await viewModel.ChangePassword(currentPassword, newPassword, confirmation);
+        int actualCalls = accounts.OperationCalls;
+
+        Assert.AreEqual(expectedCalls, actualCalls);
+    }
+
+    [TestMethod]
+    [DataRow("")]
+    [DataRow("   ")]
+    public async Task RequestPasswordResetCode_EmptyEmail_DoesNotCallServer(string emailAddress)
+    {
+        AccountClientStub accounts = new AccountClientStub();
+        AccountViewModel viewModel = new AccountViewModel(accounts, new ClientSession());
+        int expectedCalls = 0;
+
+        await viewModel.RequestPasswordResetCode(emailAddress);
+        int actualCalls = accounts.OperationCalls;
+
+        Assert.AreEqual(expectedCalls, actualCalls);
+    }
+
+    [TestMethod]
+    public void ChangePassword_CancelledDialog_DoesNotCallServer()
+    {
+        void VerifyDialog()
+        {
+            AccountClientStub accounts = new AccountClientStub();
+            AccountViewModel viewModel = new AccountViewModel(accounts, CreateSession());
+            LocalizationManager localization = LocalizationManager.Instance;
+            PasswordModificationDialogWindow dialog =
+                new PasswordModificationDialogWindow(
+                    localization, new DialogService(localization), viewModel);
+            int expectedCalls = 0;
+            dialog.Dispatcher.BeginInvoke(new Action(Cancel));
+
+            dialog.ShowDialog();
+            int actualCalls = accounts.OperationCalls;
+
+            Assert.AreEqual(expectedCalls, actualCalls);
+
+            void Cancel()
+            {
+                Button cancel =
+                    (Button)dialog.FindName("cancelButton");
+                cancel.RaiseEvent(new RoutedEventArgs(
+                    Button.ClickEvent));
+            }
+        }
+        WpfTestApplication.Current.VerifyScreen(VerifyDialog);
+    }
 
     [TestMethod]
     public async Task ChangePassword_MismatchedConfirmation_DoesNotCallServer()

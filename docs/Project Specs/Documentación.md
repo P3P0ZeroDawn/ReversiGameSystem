@@ -4,10 +4,6 @@
 **Integrantes del equipo:**
 - César Daniel Ortega Castillejos
 - Pedro Enrique Sánchez Rodríguez
-
-**Repositorio:** `ReversiGameSystem` (243 commits registrados entre el 16 de septiembre de 2026 y el 3 de diciembre de 2026)  
-**Fecha de actualización:** 3 de diciembre de 2026
-
 ---
 
 # Índice
@@ -39,6 +35,9 @@
 7. [[#Referencias]]
 8. [[#Uso de Inteligencia Artificial]]
 9. [[#Anexos]]
+	- [[#Anexo A: Diagrama de despliegue y vistas arquitectónicas de soporte]]
+	- [[#Anexo B: Documentos anexos independientes]]
+	- [[#Anexo C: Figuras de diseño e interfaz]]
 
 ---
 
@@ -218,6 +217,8 @@ Los actores que interactúan con el sistema o establecen restricciones sobre él
 | CU-26 | [[#CU-26 Enviar mensaje\|Enviar mensaje]]                                       |
 | CU-27 | [[#CU-27 Leer mensajes\|Leer mensajes]]                                         |
 | CU-28 | [[#CU-28 Entrar como invitado\|Entrar como invitado]]                           |
+
+Véase la [[#Figura 3.1|Figura 3.1]] en el Anexo C.
 
 ---
 
@@ -2747,44 +2748,842 @@ El **Invitado** selecciona la opción Jugar como invitado en la **GUI-Login**.
 ---
 
 ## 3.4 Modelo de dominio y base de datos
-![Dominio](Documentación/Dominio.png)
+Véase la [[#Figura 3.2|Figura 3.2]] en el Anexo C.
 
-![EntityDesignerDiagram](Documentación/EntityDesignerDiagram.bmp)
+Véase la [[#Figura 3.3|Figura 3.3]] en el Anexo C.
 
 ---
 
 ## 3.5 Prototipos de interfaz e internacionalización
 
-Los 32 prototipos de análisis CRUD iniciales se encuentran en [PRIMERA ENTREGA PROYECTO.md](PRIMERA%20ENTREGA%20PROYECTO.md#L10-L1100). Las evidencias de interfaz final implementada en WPF, comparando `es-MX` y `en-US` en 18 vistas (inicio de sesión, verificación, registro, restablecimiento, invitado, menú principal, creación y sala de espera, tablero, confirmación de abandono, partidas disponibles, espectador, historial/repetición, perfil, cambio de usuario/contraseña, opciones, reglas y amigos) junto con las pruebas de internacionalización `CP-INT-01` a `CP-INT-06`, se documentan en [SEGUNDA ENTREGA PROYECTO.md](SEGUNDA%20ENTREGA%20PROYECTO.md).
+### 3.5.1 Prototipos de la primera entrega
+
+Las Figuras 3.4 a 3.35 presentan los 32 prototipos de análisis CRUD de la primera entrega. Corresponden al diseño inicial de las operaciones y conservan su carácter de prototipos.
+
+**Crear cuenta**
+
+Véase la [[#Figura 3.4|Figura 3.4]] en el Anexo C.
+
+**Mostrar información de cuenta**
+
+Véase la [[#Figura 3.5|Figura 3.5]] en el Anexo C.
+
+**Modificar nombre de usuario**
+
+Véase la [[#Figura 3.6|Figura 3.6]] en el Anexo C.
+
+**Modificar contraseña**
+
+Véase la [[#Figura 3.7|Figura 3.7]] en el Anexo C.
+
+**Reiniciar contraseña**
+
+Véase la [[#Figura 3.8|Figura 3.8]] en el Anexo C.
+
+**Desactivar cuenta**
+
+Véase la [[#Figura 3.9|Figura 3.9]] en el Anexo C.
+
+**Guardar foto de perfil**
+
+Véase la [[#Figura 3.10|Figura 3.10]] en el Anexo C.
+
+**Mostrar estadísticas del jugador**
+
+Véase la [[#Figura 3.11|Figura 3.11]] en el Anexo C.
+
+**Guardar fondo del tablero**
+
+Véase la [[#Figura 3.12|Figura 3.12]] en el Anexo C.
+
+**Crear partida**
+
+Véase la [[#Figura 3.13|Figura 3.13]] en el Anexo C.
+
+**Mostrar información de partida**
+
+Véase la [[#Figura 3.14|Figura 3.14]] en el Anexo C.
+
+**Mostrar partidas disponibles**
+
+Véase la [[#Figura 3.15|Figura 3.15]] en el Anexo C.
+
+**Modificar partida**
+
+Véase la [[#Figura 3.16|Figura 3.16]] en el Anexo C.
+
+**Unirse a partida**
+
+Véase la [[#Figura 3.17|Figura 3.17]] en el Anexo C.
+
+**Abandonar partida**
+
+Véase la [[#Figura 3.18|Figura 3.18]] en el Anexo C.
+
+**Crear movimiento**
+
+Véase la [[#Figura 3.19|Figura 3.19]] en el Anexo C.
+
+**Mostrar información de movimiento**
+
+Véase la [[#Figura 3.20|Figura 3.20]] en el Anexo C.
+
+**Enviar solicitud de amistad**
+
+Véase la [[#Figura 3.21|Figura 3.21]] en el Anexo C.
+
+**Mostrar amigos**
+
+Véase la [[#Figura 3.22|Figura 3.22]] en el Anexo C.
+
+**Responder solicitud de amistad**
+
+Véase la [[#Figura 3.23|Figura 3.23]] en el Anexo C.
+
+**Eliminar amigo**
+
+Véase la [[#Figura 3.24|Figura 3.24]] en el Anexo C.
+
+**Crear mensaje**
+
+Véase la [[#Figura 3.25|Figura 3.25]] en el Anexo C.
+
+**Registrar infracción de chat**
+
+Véase la [[#Figura 3.26|Figura 3.26]] en el Anexo C.
+
+**Leer mensaje**
+
+Véase la [[#Figura 3.27|Figura 3.27]] en el Anexo C.
+
+**Mostrar solicitudes de amistad**
+
+Véase la [[#Figura 3.28|Figura 3.28]] en el Anexo C.
+
+**Mostrar historial de partidas**
+
+Véase la [[#Figura 3.29|Figura 3.29]] en el Anexo C.
+
+**Finalizar partida / Registrar resultado**
+
+Véase la [[#Figura 3.30|Figura 3.30]] en el Anexo C.
+
+**Aplicar muteo a jugador**
+
+Véase la [[#Figura 3.31|Figura 3.31]] en el Anexo C.
+
+**Consultar estado de muteo**
+
+Véase la [[#Figura 3.32|Figura 3.32]] en el Anexo C.
+
+**Generar código de verificación**
+
+Véase la [[#Figura 3.33|Figura 3.33]] en el Anexo C.
+
+**Validar código de verificación**
+
+Véase la [[#Figura 3.34|Figura 3.34]] en el Anexo C.
+
+**Modificar idioma de interfaz**
+
+Véase la [[#Figura 3.35|Figura 3.35]] en el Anexo C.
+
+### 3.5.2 Internacionalización
+
+La siguiente información y las capturas proceden de la segunda entrega. Documentan el avance presentado en esa entrega; sus resultados de prueba no sustituyen una verificación de la versión actual.
+
+#### Culturas objetivo
+
+Para el alcance de este avance se han formalizado y verificado dos culturas lingüísticas específicas:
+
+| **Identificador BCP 47** | **Cultura Lingüística** | **Rol y Definición Arquitectónica** |
+| --- | --- | --- |
+| **en-US** | Inglés (Estados Unidos) | Cultura Base del sistema. Todos los textos, gramática y mensajes de retroalimentación se originan en este recurso (Resources.resx). |
+| **es-MX** | Español (México) | Cultura Adicional provista como localización de soporte internacional (Resources.es-MX.resx). Proporciona traducciones concisas para la terminología y controles del sistema. |
+
+#### Proceso de internacionalización
+
+El modelo de internacionalización en ReversiGameSystem se compone de los siguientes elementos de software:
+
+- Catálogos de Recursos (.resx): Archivos XML gestionados donde residen las cadenas de texto.
+- DynamicResource Binding en XAML: Los controles visuales como botones, etiquetas, marcas de agua y títulos emplean enlaces de recursos dinámicos ({DynamicResource ClaveRecurso}). A diferencia de StaticResource, este enlace reacciona instantáneamente cuando el diccionario de recursos de la aplicación es reemplazado en memoria.
+- Selector de Idioma (languageComboBox): Control de tipo ComboBox ubicado uniformemente en la esquina superior derecha de las ventanas. Cada elemento contiene un atributo Tag="es-MX" o Tag="en-US". Al seleccionarse un elemento, la aplicación emite una consulta de confirmación mediante DialogService y actualiza CultureInfo.CurrentUICulture y el ResourceDictionary activo.
+- Cobertura de Diálogos Modales: Los cuadros de texto auxiliares (TextInputDialogWindow) y advertencias (ConfirmationDialogWindow) heredan o referencian directamente los recursos de la ventana propietaria, manteniendo total consistencia lingüística.
+
+### 3.5.3 Capturas de la segunda entrega
+
+A continuación se presenta el registro visual de cada una de las pantallas y cuadros modales de la aplicación. Por cada componente se ilustra el despliegue bajo la Cultura Base (en-US) y la Cultura Adicional (es-MX), validando la ausencia de truncamientos y la correcta asignación de cadenas internacionalizadas.
+
+**Pantalla de Inicio de Sesión**
+
+*Propósito Funcional: Punto de entrada principal al sistema. Ofrece autenticación con usuario y contraseña, opción de recordar credenciales, acceso directo para registro de nuevas cuentas e ingreso en modalidad de invitado.*
+
+**Cultura Adicional (es-MX)**
+
+Véase la [[#Figura 3.36|Figura 3.36]] en el Anexo C.
+
+**Cultura Base (en-US)**
+
+Véase la [[#Figura 3.37|Figura 3.37]] en el Anexo C.
+
+**Pantalla de datos faltantes**
+
+*Propósito Funcional: Muestra un mensaje cuando no se ingresaron el correo electrónico y la contraseña*
+
+**Cultura Adicional (es-MX)**
+
+Véase la [[#Figura 3.38|Figura 3.38]] en el Anexo C.
+
+**Cultura Base(en-US)**
+
+Véase la [[#Figura 3.39|Figura 3.39]] en el Anexo C.
+
+**Pantalla de correo electrónico no valido**
+
+*Propósito Funcional: Muestra un mensaje cuando el correo no es valido*
+
+**Cultura Adicional (es-MX)**
+
+Véase la [[#Figura 3.40|Figura 3.40]] en el Anexo C.
+
+**Cultura Base (en-US)**
+
+Véase la [[#Figura 3.41|Figura 3.41]] en el Anexo C.
+
+**Pantalla de Verificación de inicio de sesión**
+
+*Propósito Funcional: Solicita el código de verificación que se envío al correo electrónico para poder iniciar sesión.*
+
+**Cultura Adicional (es-MX)**
+
+Véase la [[#Figura 3.42|Figura 3.42]] en el Anexo C.
+
+**Cultura Base (en-US)**
+
+Véase la [[#Figura 3.43|Figura 3.43]] en el Anexo C.
+
+**Pantalla de Registro de Cuenta**
+
+*Propósito Funcional: Formulario de registro para nuevos usuarios que incluye captura de nombre, apellidos, correo electrónico, nombre de usuario y contraseña con confirmación.*
+
+**Cultura Adicional (es-MX)**
+
+Véase la [[#Figura 3.44|Figura 3.44]] en el Anexo C.
+
+**Cultura Base (en-US)**
+
+Véase la [[#Figura 3.45|Figura 3.45]] en el Anexo C.
+
+**Pantalla de Datos Faltantes**
+
+*Propósito Funcional: Muestra un mensaje de datos faltantes para completar el registro de la cuenta.*
+
+**Cultura Adicional (es-MX)**
+
+Véase la [[#Figura 3.46|Figura 3.46]] en el Anexo C.
+
+**Cultura Base (en-US)**
+
+Véase la [[#Figura 3.47|Figura 3.47]] en el Anexo C.
+
+**Ventana de Correo Electrónico no Válido**
+
+*Propósito Funcional: Muestra un mensaje especificando la estructura de un correo válido.*
+
+**Cultura Adicional (es-MX)**
+
+Véase la [[#Figura 3.48|Figura 3.48]] en el Anexo C.
+
+**Cultura Base (en-US)**
+
+Véase la [[#Figura 3.49|Figura 3.49]] en el Anexo C.
+
+**Ventana de Contraseñas Diferentes**
+
+*Propósito Funcional: Muestra un mensaje de que la contraseña escrita no es la misma que en la confirmación de la contraseña.*
+
+**Cultura Adicional (es-MX)**
+
+Véase la [[#Figura 3.50|Figura 3.50]] en el Anexo C.
+
+**Cultura Base (en-US)**
+
+Véase la [[#Figura 3.51|Figura 3.51]] en el Anexo C.
+
+**Ventana de Contraseña Menor de 8 Caracteres**
+
+*Propósito Funcional: Muestra un mensaje indicando que la contraseña debe contener al menos 8 caracteres*
+
+**Cultura Adicional (es-MX)**
+
+Véase la [[#Figura 3.52|Figura 3.52]] en el Anexo C.
+
+**Cultura Base (en-US)**
+
+Véase la [[#Figura 3.53|Figura 3.53]] en el Anexo C.
+
+**Ventana de Contraseña Sin Letra Mayúscula**
+
+*Propósito Funcional: Muestra un mensaje indicando que la contraseña debe contener al menos una letra mayúscula*
+
+**Cultura Adicional (es-MX)**
+
+Véase la [[#Figura 3.54|Figura 3.54]] en el Anexo C.
+
+**Cultura Base (en-US)**
+
+Véase la [[#Figura 3.55|Figura 3.55]] en el Anexo C.
+
+**Ventana de Contraseña Sin Números**
+
+*Propósito Funcional: Muestra un mensaje indicando que la contraseña debe contener al menos un número decimal*
+
+**Cultura Adicional (es-MX)**
+
+Véase la [[#Figura 3.56|Figura 3.56]] en el Anexo C.
+
+**Cultura Base (en-US)**
+
+Véase la [[#Figura 3.57|Figura 3.57]] en el Anexo C.
+
+**Ventana de Contraseña Sin Simbolo**
+
+*Propósito Funcional: Muestra un mensaje indicando que la contraseña debe contener al menos un símbolo.*
+
+**Cultura Adicional (es-MX)**
+
+Véase la [[#Figura 3.58|Figura 3.58]] en el Anexo C.
+
+**Cultura Base (en-US)**
+
+Véase la [[#Figura 3.59|Figura 3.59]] en el Anexo C.
+
+**Ventana de Contraseña Sin Letra Minúscula**
+
+*Propósito Funcional: Muestra un mensaje indicando que la contraseña debe contener al menos una letra minúscula.*
+
+**Cultura Adicional (es-MX)**
+
+Véase la [[#Figura 3.60|Figura 3.60]] en el Anexo C.
+
+**Cultura Base (en-US)**
+
+Véase la [[#Figura 3.61|Figura 3.61]] en el Anexo C.
+
+**Ventana de Verificación de Email**
+
+*Propósito Funcional: Solicita el código de verificación que se envío al correo electrónico para poder crear la cuenta.*
+
+**Cultura Adicional (es-MX)**
+
+Véase la [[#Figura 3.62|Figura 3.62]] en el Anexo C.
+
+**Cultura Base (en-US)**
+
+Véase la [[#Figura 3.63|Figura 3.63]] en el Anexo C.
+
+**Ventana de Reinicio de Contraseña**
+
+*Propósito Funcional: Solicita el correo electrónico de la cuenta, para enviar el código de verificación.*
+
+**Cultura Adicional (es-MX)**
+
+Véase la [[#Figura 3.64|Figura 3.64]] en el Anexo C.
+
+**Cultura Base (en-US)**
+
+Véase la [[#Figura 3.65|Figura 3.65]] en el Anexo C.
+
+**Ventana de Revisa tu Correo**
+
+*Propósito Funcional: Muestra un mensaje indicando que se envió el código de verificación al correo electrónico.*
+
+**Cultura Adicional (es-MX)**
+
+Véase la [[#Figura 3.66|Figura 3.66]] en el Anexo C.
+
+**Cultura Base (en-US)**
+
+Véase la [[#Figura 3.67|Figura 3.67]] en el Anexo C.
+
+**Ventana de Entrar como Invitado**
+
+*Propósito Funcional: Diálogo emergente modal empleado para solicitar el apodo o nombre de usuario temporal para la sesión de invitado.*
+
+**Cultura Adicional (es-MX)**
+
+Véase la [[#Figura 3.68|Figura 3.68]] en el Anexo C.
+
+**Cultura Base (en-US)**
+
+Véase la [[#Figura 3.69|Figura 3.69]] en el Anexo C.
+
+**Pantalla de Menú Principal**
+
+*Propósito Funcional: Menú principal del usuario autenticado . Da acceso directo a la creación de partidas personalizadas, unirse a partidas públicas, consultar historial de partidas, consultar el perfil, opciones, consultar las instrucciones, consultar amigos, agregar amigos, ver solicitudes de amistad y cerrar sesión.*
+
+**Cultura Adicional (es-MX)**
+
+Véase la [[#Figura 3.70|Figura 3.70]] en el Anexo C.
+
+**Cultura Base (en-US)**
+
+Véase la [[#Figura 3.71|Figura 3.71]] en el Anexo C.
+
+**Pantalla de Menú Principal (Invitado)**
+
+*Propósito Funcional: Menú principal del usuario invitado Da acceso directo a la creación de partidas personalizadas, unirse a partidas públicas, consulta las instrucciones y cerrar sesión.*
+
+**Cultura Adicional (es-MX)**
+
+Véase la [[#Figura 3.72|Figura 3.72]] en el Anexo C.
+
+**Cultura Base (en-US)**
+
+Véase la [[#Figura 3.73|Figura 3.73]] en el Anexo C.
+
+**Pantalla de Creación de Partida**
+
+*Propósito Funcional: Configuración de parámetros para partidas nuevas: selección del temporizador por turno.*
+
+**Cultura Adicional (es-MX)**
+
+Véase la [[#Figura 3.74|Figura 3.74]] en el Anexo C.
+
+**Cultura Base (en-US)**
+
+Véase la [[#Figura 3.75|Figura 3.75]] en el Anexo C.
+
+**Pantalla de Sala de Espera de Oponente**
+
+*Propósito Funcional: Sala de espera sincronizada donde se muestra el código único de sala para invitar a otros jugadores y la opción para jugar contra el sistema.*
+
+**Cultura Adicional (es-MX)**
+
+Véase la [[#Figura 3.76|Figura 3.76]] en el Anexo C.
+
+**Cultura Base (en-US)**
+
+Véase la [[#Figura 3.77|Figura 3.77]] en el Anexo C.
+
+**Pantalla de Tablero de Juego**
+
+*Propósito Funcional: Área principal de interacción lúdica con la cuadrícula de 8x8 casillas, panel de marcadores de fichas blancas y negras, chat, temporizador en tiempo real y botón de abandono.*
+
+**Cultura Adicional (es-MX)**
+
+Véase la [[#Figura 3.78|Figura 3.78]] en el Anexo C.
+
+**Cultura Base (en-US)**
+
+Véase la [[#Figura 3.79|Figura 3.79]] en el Anexo C.
+
+**Pantalla de Tablero de Juego (Invitado)**
+
+*Propósito Funcional: Área principal de interacción lúdica con la cuadrícula de 8x8 casillas, panel de marcadores de fichas blancas y negras, temporizador en tiempo real y botón de abandono.*
+
+**Cultura Adicional (es-MX)**
+
+Véase la [[#Figura 3.80|Figura 3.80]] en el Anexo C.
+
+**Cultura Base (en-US)**
+
+Véase la [[#Figura 3.81|Figura 3.81]] en el Anexo C.
+
+**Ventana de Confirmación de Abandono de Partida**
+
+*Propósito Funcional: Diálogo crítico de advertencia que previene el abandono accidental de una partida en curso informando al jugador sobre las consecuencias en su puntuación.*
+
+**Cultura Adicional (es-MX)**
+
+Véase la [[#Figura 3.82|Figura 3.82]] en el Anexo C.
+
+**Cultura Base (en-US)**
+
+Véase la [[#Figura 3.83|Figura 3.83]] en el Anexo C.
+
+**Pantalla de Partidas Disponibles**
+
+*Propósito Funcional: Explorador de salas públicas activas en el servidor con información del anfitrión, modalidad de juego, temporizador configurado y acción para unirse como retador.*
+
+**Cultura Adicional (es-MX)**
+
+Véase la [[#Figura 3.84|Figura 3.84]] en el Anexo C.
+
+**Cultura Base (en-US)**
+
+Véase la [[#Figura 3.85|Figura 3.85]] en el Anexo C.
+
+**Pantalla de Ingresar a Partida con Código**
+
+*Propósito Funcional: Ventana que solicita un código de partida para unirse*
+
+**Cultura Adicional (es-MX)**
+
+Véase la [[#Figura 3.86|Figura 3.86]] en el Anexo C.
+
+**Cultura Base (en-US)**
+
+Véase la [[#Figura 3.87|Figura 3.87]] en el Anexo C.
+
+**Pantalla de Ingresar a Partida**
+
+*Propósito Funcional: Ventana que solicita confirmación para entrar a una partida*
+
+**Cultura Adicional (es-MX)**
+
+Véase la [[#Figura 3.88|Figura 3.88]] en el Anexo C.
+
+**Cultura Base (en-US)**
+
+Véase la [[#Figura 3.89|Figura 3.89]] en el Anexo C.
+
+**Pantalla de Espectar Partida**
+
+*Propósito Funcional: Ventana que muestra una partida, con la información de esta, sus jugadores, el tablero en el estado actual de la partida, y la lista de movimientos.*
+
+**Cultura Adicional (es-MX)**
+
+Véase la [[#Figura 3.90|Figura 3.90]] en el Anexo C.
+
+**Cultura Base (en-US)**
+
+Véase la [[#Figura 3.91|Figura 3.91]] en el Anexo C.
+
+**Pantalla de Detalles de Movimientos**
+
+*Propósito Funcional: Ventana que muestra detalles  de los movimientos de la partida, como número de movimiento, jugador, posición, fichas afectadas.*
+
+**Cultura Adicional (es-MX)**
+
+Véase la [[#Figura 3.92|Figura 3.92]] en el Anexo C.
+
+**Cultura Base (en-US)**
+
+Véase la [[#Figura 3.93|Figura 3.93]] en el Anexo C.
+
+**Pantalla de Partidas Anteriores**
+
+*Propósito Funcional: Ventana que muestra el historial de partida e información de ellas, como resultado (Victoria/Derrota), contrincante, fecha.*
+
+**Cultura Adicional (es-MX)**
+
+Véase la [[#Figura 3.94|Figura 3.94]] en el Anexo C.
+
+**Cultura Base (en-US)**
+
+Véase la [[#Figura 3.95|Figura 3.95]] en el Anexo C.
+
+**Pantalla de Partida Anterior**
+
+*Propósito Funcional: Ventana que muestra una partida, con la información de esta, sus jugadores, el tablero en el estado actual de la partida, y la lista de movimientos, junto con las opciones de ver movimiento anterior, siguiente y reproducir la partida.*
+
+**Cultura Adicional (es-MX)**
+
+Véase la [[#Figura 3.96|Figura 3.96]] en el Anexo C.
+
+**Cultura Base (en-US)**
+
+Véase la [[#Figura 3.97|Figura 3.97]] en el Anexo C.
+
+**Pantalla de Perfil de jugador**
+
+*Propósito Funcional: Ventana que muestra información del jugador con la sesión actual, como su nombre de usuario, correo y sus estadísticas, también se muestran las opciones para cambiar nombre de usuario, cambiar contraseña, ver estadisticas y desactivar cuenta.*
+
+**Cultura Adicional (es-MX)**
+
+Véase la [[#Figura 3.98|Figura 3.98]] en el Anexo C.
+
+**Cultura Base (en-US)**
+
+Véase la [[#Figura 3.99|Figura 3.99]] en el Anexo C.
+
+**Pantalla de Perfil de Otro Jugador**
+
+*Propósito Funcional: Ventana que muestra información de un jugador distinto de la sesión actual, como su nombre de usuario y sus estadísticas, también muestra la opción de ver estadísticas.*
+
+**Cultura Adicional (es-MX)**
+
+Véase la [[#Figura 3.100|Figura 3.100]] en el Anexo C.
+
+**Cultura Base (en-US)**
+
+Véase la [[#Figura 3.101|Figura 3.101]] en el Anexo C.
+
+**Pantalla de Cambiar Nombre de Usuario**
+
+*Propósito Funcional: Ventana que solicita el nuevo nombre de usuario.*
+
+**Cultura Adicional (es-MX)**
+
+Véase la [[#Figura 3.102|Figura 3.102]] en el Anexo C.
+
+**Cultura Base (en-US)**
+
+Véase la [[#Figura 3.103|Figura 3.103]] en el Anexo C.
+
+**Pantalla de Cambio de Contraseña**
+
+*Propósito Funcional: Ventana que solicita la contraseña actual, la nueva contraseña y la confirmación de la nueva contraseña.*
+
+**Cultura Adicional (es-MX)**
+
+Véase la [[#Figura 3.104|Figura 3.104]] en el Anexo C.
+
+**Cultura Base (en-US)**
+
+Véase la [[#Figura 3.105|Figura 3.105]] en el Anexo C.
+
+**Pantalla de Opciones**
+
+*Propósito Funcional: Ventana que muestra la configuración del juego actual y permite modificarla.*
+
+**Cultura Adicional (es-MX)**
+
+Véase la [[#Figura 3.106|Figura 3.106]] en el Anexo C.
+
+**Cultura Base (en-US)**
+
+Véase la [[#Figura 3.107|Figura 3.107]] en el Anexo C.
+
+**Pantalla de Reglas del juego**
+
+*Propósito Funcional: Ventana que muestra las reglas del juego y explica como jugar.*
+
+**Cultura Adicional (es-MX)**
+
+Véase la [[#Figura 3.108|Figura 3.108]] en el Anexo C.
+
+**Cultura Base (en-US)**
+
+Véase la [[#Figura 3.109|Figura 3.109]] en el Anexo C.
+
+**Pantalla de Agregar Amigos**
+
+*Propósito Funcional: Ventana que muestra la lista de jugadores, un buscador, y las opciones de enviar solicitud de amistad.*
+
+**Cultura Adicional (es-MX)**
+
+Véase la [[#Figura 3.110|Figura 3.110]] en el Anexo C.
+
+**Cultura Base (en-US)**
+
+Véase la [[#Figura 3.111|Figura 3.111]] en el Anexo C.
+
+**Pantalla de Solicitudes de Amistad**
+
+*Propósito Funcional: Ventana que muestra la lista de solicitudes de amistad actuales.*
+
+**Cultura Adicional (es-MX)**
+
+Véase la [[#Figura 3.112|Figura 3.112]] en el Anexo C.
+
+**Cultura Base (en-US)**
+
+Véase la [[#Figura 3.113|Figura 3.113]] en el Anexo C.
+
+**Pantalla de Responder Solicitud de Amistad**
+
+*Propósito Funcional: Ventana que muestra información de la solicitud de amistad, y las opciones para aceptar o rechazar.*
+
+**Cultura Adicional (es-MX)**
+
+Véase la [[#Figura 3.114|Figura 3.114]] en el Anexo C.
+
+**Cultura Base (en-US)**
+
+Véase la [[#Figura 3.115|Figura 3.115]] en el Anexo C.
+
+**Pantalla de Solicitud de Amistad Aceptada**
+
+*Propósito Funcional: Ventana que muestra una confirmación que la solicitud se acepto con exito.*
+
+**Cultura Adicional (es-MX)**
+
+Véase la [[#Figura 3.116|Figura 3.116]] en el Anexo C.
+
+**Cultura Base (en-US)**
+
+Véase la [[#Figura 3.117|Figura 3.117]] en el Anexo C.
+
+**Pantalla de Eliminar Amigo**
+
+*Propósito Funcional: Ventana que solicita una confirmación para eliminar la amistad.*
+
+**Cultura Adicional (es-MX)**
+
+Véase la [[#Figura 3.118|Figura 3.118]] en el Anexo C.
+
+**Cultura Base (en-US)**
+
+Véase la [[#Figura 3.119|Figura 3.119]] en el Anexo C.
+
+### 3.5.4 Validación de internacionalización registrada en la segunda entrega
+
+#### Enfoque y Criterios de Aceptación
+
+Las pruebas visuales y funcionales se ejecutaron sobre las vistas desarrolladas para el avance del 30% del sistema ReversiGameSystem. Se validaron los siguientes criterios:
+
+1. **Consistencia Lingüística:** Todos los controles (`Label`, `Button`, `TextBlock`, `Title`) deben obtener sus cadenas desde los archivos de recursos (`.resx`) sin textos fijos ("hardcoded").
+2. **Cambio de Cultura en Tiempo de Ejecución:** La selección del selector `languageComboBox` debe alternar de forma inmediata entre la culturas `es-MX` y `en-US` mediante el `LocalizationManager`.
+3. **Integridad del Layout (Diseño Responsivo):** Ningún contenedor debe recortar textos o desbordar componentes que fuercen barras de desplazamiento (`ScrollBar`) innecesarias al ejecutarse en resoluciones estándar, a menos que la cantidad de contenido interna lo justifique.
+
+#### Casos de Prueba Ejecutados
+
+| **ID Caso** | **Vista / Módulo** | **Propósito de la Prueba** | **Resultado Esperado** | **Estado** |
+| --- | --- | --- | --- | --- |
+| **CP-INT-01** | `LoginScreenPage.xaml` | Cambio dinámico ES / EN en formulario de acceso. | Todos los campos, enlaces y botones alternan idioma instantáneamente sin desbordar la tarjeta. | **Aprobado** |
+| **CP-INT-02** | `GuestDialog` (Modal) | Ajuste responsivo de la ventana modal y textos informativos. | El texto descriptivo realiza salto de línea (`TextWrapping`), se elimina el scroll horizontal y se visualizan los botones de acción. | **Aprobado** |
+| **CP-INT-03** | `AccountCreationPage.xaml` | Adaptabilidad de formularios con restricciones y etiquetas extensas. | Los campos conservan alineación y las instrucciones de contraseña no se truncan en ninguna cultura. | **Aprobado** |
+| **CP-INT-04** | `ProfilePage.xaml` | Internacionalización de datos estáticos y estados de estadísticas. | Títulos, etiquetas de resumen y botones de acción ("Desactivar cuenta" / "Deactivate account") mantienen el margen simétrico. | **Aprobado** |
+| **CP-INT-05** | `OptionsPage.xaml` | Alternancia de etiquetas de configuración y switchers. | Las descripciones de personalización se despliegan completas y alineadas con los controles interactivos. | **Aprobado** |
+| **CP-INT-06** | `GameView.xaml` | Corrección de layout del tablero y visualización de turno/puntuación. | El tablero 8x8 escala uniformemente con `Viewbox`; desaparecen las barras de scroll y la información de turno y abandono queda 100% visible. | **Aprobado** |
+
+#### Evidencias Visuales de Validación y Corrección
+
+**Caso Especial: Corrección de Layout y Responsividad en Tablero (`GameView.xaml`)**
+
+- **Problema Detectado:** En resoluciones estándar, la vista original del juego calculaba dimensiones fijas, provocando la aparición de una barra de scroll vertical que ocultaba el indicador de turno y el tiempo restante.
+- **Solución Implementada:** Se refactorizó la jerarquía visual envolviendo el tablero y los paneles en un contenedor escalable (`Viewbox Stretch="Uniform"`), eliminando los scrolls indebidos.
+
+Antes:
+
+Véase la [[#Figura 3.120|Figura 3.120]] en el Anexo C.
+
+Corrección
+
+Véase la [[#Figura 3.121|Figura 3.121]] en el Anexo C.
+
+Caso Especial: Corrección de Diálogo Modal de Invitado (`GuestDialog`)
+
+- **Problema Detectado:** Al invocar la ventana modal de acceso de invitado, el contenedor excedía el límite visual provocando scroll horizontal y vertical, recortando el texto explicativo y ocultando los botones "Cancelar" y "Entrar como invitado".
+- **Solución Implementada:** Se configuró dimensionamiento automático (`Auto`), márgenes relativos y ajuste de texto, permitiendo desplegar el formulario completo centrado en pantalla.
+
+Antes:
+
+Véase la [[#Figura 3.122|Figura 3.122]] en el Anexo C.
+
+Correción
+
+Véase la [[#Figura 3.123|Figura 3.123]] en el Anexo C.
+
+**Catálogo de Vistas Internacionalizadas (Español vs. Inglés)**
+
+1. Pantalla de Creación de Cuenta (`AccountCreationPage.xaml`)
+
+- **Español (`es-MX`):** Se muestran títulos, placeholders de usuario, correo, contraseña y advertencias en español.
+- **Inglés (`en-US`):** Los campos actualizan a "Username", "Password", "Confirm password" y "Create account" sin alterar las proporciones del panel.
+
+Español
+
+Véase la [[#Figura 3.124|Figura 3.124]] en el Anexo C.
+
+Inglés
+
+Véase la [[#Figura 3.125|Figura 3.125]] en el Anexo C.
+
+2. Pantalla de Perfil de Usuario (`ProfilePage.xaml`)
+
+- **Español (`es-MX`):** Los encabezados "Mi perfil" y "Estadísticas", junto con los contadores ("Victorias: No disponible", "Volver al menú") se visualizan en español.
+- **Inglés (`en-US`):** El panel actualiza automáticamente a "My profile", "Statistics", "Wins: Not available" y "Back to menu" respetando la grilla.
+
+Español
+
+Véase la [[#Figura 3.126|Figura 3.126]] en el Anexo C.
+
+Inglés
+
+Véase la [[#Figura 3.127|Figura 3.127]] en el Anexo C.
+
+3. Pantalla de Configuración y Opciones (`OptionsPage.xaml`)
+
+- **Español (`es-MX`):** Los conmutadores ("Usar fotos de perfil en las fichas", "Usar un fondo de tablero personalizado") y el botón "Cambiar fondo del tablero" se despliegan en español.
+- **Inglés (`en-US`):** Los textos cambian a "Use profile pictures on game pieces", "Use a custom board background" y "Change board background" sin desfases de línea.
+
+Español
+
+Véase la [[#Figura 3.128|Figura 3.128]] en el Anexo C.
+
+Inglés
+
+Véase la [[#Figura 3.129|Figura 3.129]] en el Anexo C.
+
+
+Las Figuras 3.36 a 3.129 reúnen las capturas de la segunda entrega, incluidas las evidencias de corrección de la distribución visual.
 
 ---
 
 ## 3.6 Arquitectura y justificación de frameworks y tecnologías
 
-El sistema sigue una arquitectura en capas con inversión de dependencias para persistencia y adaptadores de frontera (ver [ServerStructure.md](../ServerStructure.md) y [Documento de Arquitectura de Software.md](../Design%20Project/Documento%20de%20Arquitectura%20de%20Software.md)), separando `Host`, `ServiceApi`, `Contracts`, `Application`, `Domain` y `Persistence` en el servidor, y `Presentation`, `Communication` y utilidades de validación ligera en el cliente (véase el diagrama de despliegue en la **Figura A.1**).
+El servidor utiliza una arquitectura en capas: `Host` configura e inicia los componentes; `ServiceApi` expone los servicios WCF; `Contracts` define los mensajes remotos; `Application` coordina las operaciones del sistema; `Domain` contiene las reglas del juego, y `Persistence` implementa el acceso a los datos y las integraciones externas. Las interfaces de repositorio permiten que la lógica de aplicación se pruebe sin depender de una base de datos real. En el cliente, `Presentation` organiza las vistas WPF y sus ViewModels, `Communication` consume los servicios remotos y `Validation` contiene las comprobaciones preventivas de entrada. El despliegue se presenta en la Figura A.1.
 
-### Justificación de frameworks y restricciones tecnológicas
+### Criterios de selección
 
-| Tecnología / Framework | Restricción | Justificación en el proyecto |
-| --- | --- | --- |
-| **.NET Framework 4.7.2 / C# 10.0** | `RES-TEC-03` | Plataforma estable en Windows con soporte nativo y maduro tanto para WPF como para WCF completo (incluyendo `NetTcpBinding` dúplex), evitando incompatibilidades de migración hacia WCF en .NET Core. |
-| **Windows Presentation Foundation (WPF)** | `RES-TEC-03` | Permite interfaces de escritorio ricas con enlace de datos, patrón MVVM (`ADR-009`), estilos reutilizables y cambio dinámico de diccionarios de recursos (`DynamicResource`) para internacionalización en tiempo real (`es-MX` / `en-US`). |
-| **Windows Communication Foundation (WCF)** | `RES-TEC-02` | Cumple la restricción de comunicación remota mediante contratos explícitos (`ServiceContract`, `DataContract`, `FaultContract` en 9 servicios descritos en [WcfIntegrationContracts.md](../WcfIntegrationContracts.md)) y soporte nativo de callbacks dúplex sobre `NetTcpBinding` (`ADR-003`) para notificar jugadas, cambios en sala y chat en tiempo real. |
-| **Entity Framework 6 (EF6)** | `RES-TEC-01` | ORM maduro sobre .NET Framework 4.7.2 que encapsula el acceso relacional dentro de `ReversiGameSystem.Server.Persistence` sin filtrar entidades de BD hacia `Domain` ni `Application`, manteniendo repositorios desacoplados mediante interfaces. |
-| **Microsoft SQL Server** | `RES-TEC-04` | Motor relacional transaccional adecuado para garantizar integridad referencial (3FN), concurrencia y persistencia durable de cuentas, partidas, historial y registros de moderación. |
-| **MSTest (`4.5.3`)** | Estándar de pruebas | Framework integrado con Visual Studio y `dotnet test` / `Microsoft.NET.Test.Sdk` (`18.12.0`), utilizado de forma uniforme en `Client.Tests` y `Server.Tests` con soporte de `[DataTestMethod]` y `[TestCategory]`. |
-| **Serilog + `Microsoft.Extensions.Logging`** | Observabilidad | Permite bitácora estructurada rotativa en archivo (`server-.log`) y consola con formateadores personalizados (`SafeFileFormatter`, `SafeConsoleFormatter`) que sanitizan datos sensibles antes de escribirlos. |
+La selección considera el dominio del juego por turnos y los requisitos de comunicación y persistencia. También contempla la posibilidad de ampliar funcionalidades, el esfuerzo de aprendizaje del equipo y la facilidad de integración. La documentación disponible y la madurez de las herramientas reducen la necesidad de resolver problemas de infraestructura desde cero, aunque no eliminan el trabajo de configuración ni el mantenimiento de dependencias.
+
+Las restricciones académicas fijan WPF para el cliente (`RES-TEC-03`), Entity Framework para persistencia (`RES-TEC-01`) y SQL Server como motor de base de datos (`RES-TEC-04`). `RES-TEC-02` exige comunicación remota, pero no determina por sí sola que deba utilizarse WCF. La elección de WCF y de las bibliotecas auxiliares se justifica por su adecuación al sistema y su integración con la plataforma. C# es el lenguaje de programación y SQL Server es el motor de datos; se incluyen por su relación con los frameworks, aunque no sean frameworks.
+
+### .NET Framework 4.7.2 y C# 10.0
+
+La plataforma permite ejecutar el cliente WPF y alojar los servicios WCF con comunicación dúplex en el mismo entorno de Windows. Compartir lenguaje y herramientas entre cliente y servidor reduce el cambio de contexto del equipo y facilita depurar el recorrido completo de una operación. La versión de C# corresponde al compilador configurado en los proyectos; no implica que se utilice un entorno de ejecución .NET 10.
+
+La documentación de Microsoft y la integración con Visual Studio facilitan el aprendizaje y el diagnóstico. El costo de adopción incluye comprender la configuración del entorno y las diferencias entre compilador y plataforma. Como límite, la solución queda ligada a Windows y a la evolución de .NET Framework; su soporte depende del ciclo de vida del sistema operativo. Una futura migración a .NET moderno requeriría evaluar el alojamiento de WCF y la compatibilidad de las dependencias. No se presupone una migración transparente ni un calendario de nuevas funcionalidades.
+
+### Windows Presentation Foundation (WPF)
+
+WPF satisface la restricción de construir una aplicación de escritorio y permite representar el tablero, las listas de jugadores y los formularios mediante controles y estilos reutilizables. El enlace de datos favorece la separación entre la vista y el estado del ViewModel. Los recursos de texto y los diccionarios dinámicos permiten cambiar el idioma sin reconstruir cada pantalla. Estas capacidades facilitan ampliar las vistas y mantener una presentación consistente.
+
+Microsoft proporciona documentación de XAML y ejemplos de controles, junto con herramientas de diseño y depuración en Visual Studio. El aprendizaje exige comprender el enlace de datos, el hilo de interfaz y el ciclo de vida de las vistas; la existencia del framework no demuestra que el equipo domine esos aspectos. Su costo de mantenimiento se concentra en los recursos y la composición visual. Frente a construir controles y mecanismos de presentación propios, reutilizar WPF permite dedicar más esfuerzo a la interacción del juego. La dependencia de Windows es una limitación aceptada para el alcance actual.
+
+### Windows Communication Foundation (WCF)
+
+WCF permite definir operaciones remotas y mensajes tipados para los casos de uso del sistema. Los callbacks dúplex sobre `NetTcpBinding` permiten que el servidor notifique movimientos, mensajes de chat y cambios de presencia. Su integración con .NET Framework permite alojar los servicios en el proceso del servidor y consumirlos desde el cliente WPF sin implementar un protocolo de aplicación propio.
+
+La documentación oficial cubre contratos, canales y tratamiento de errores. La madurez de la tecnología facilita encontrar referencias, pero su configuración introduce un esfuerzo de aprendizaje importante: tiempos de espera, concurrencia y recuperación de canales requieren decisiones explícitas. Las interfaces de la aplicación permiten modificar el transporte en el futuro, aunque cambiar los contratos o sustituir WCF tendría un costo de adaptación del cliente. Desarrollar directamente sobre sockets obligaría a mantener serialización y despacho de operaciones propios. WCF reduce ese trabajo; no resuelve automáticamente la reconexión ni garantiza por sí mismo la seguridad o el rendimiento del sistema.
+
+### Entity Framework 6 (EF6)
+
+EF6 cumple la restricción de persistencia y se integra con SQL Server y .NET Framework. El modelo generado permite consultar y modificar cuentas, partidas y relaciones de amistad usando entidades y consultas LINQ. Los repositorios concentran ese acceso para evitar que las entidades generadas se conviertan en contratos remotos o dependencias de la presentación. Ante nuevas operaciones, esta separación permite ampliar consultas sin trasladar detalles de almacenamiento a las vistas.
+
+La documentación de Microsoft y las herramientas de modelado facilitan su adopción. El equipo debe aprender el seguimiento de entidades y las transacciones, además de comprobar qué consultas se ejecutan realmente. EF6 es una línea madura; el desarrollo de nuevas capacidades de Entity Framework se concentra en EF Core, por lo que no se basa esta elección en futuras mejoras de EF6. El mantenimiento incluye actualizar el modelo y revisar consultas y migraciones. Implementar todo el acceso con ADO.NET aumentaría el código de materialización y seguimiento; EF6 reduce ese esfuerzo, aunque no sustituye la revisión del rendimiento ni evita los fallos de base de datos.
+
+### Microsoft SQL Server
+
+SQL Server satisface la restricción de almacenamiento relacional y permite conservar cuentas, resultados e historial mediante transacciones y restricciones de integridad. Las claves y relaciones permiten rechazar referencias inexistentes y mantener consistencia entre partidas y participantes. Su integración con EF6 facilita mantener un único modelo relacional para las funcionalidades actuales y extenderlo mediante cambios controlados del esquema.
+
+La documentación de Microsoft y las herramientas de administración apoyan el diagnóstico y la gestión de permisos. El equipo necesita aprender a preparar el esquema, aplicar migraciones y utilizar usuarios con permisos limitados. Los costos incluyen administrar la instancia, mantener respaldos y revisar el crecimiento de los datos. El costo de licencia y los límites de capacidad dependen de la edición instalada; no se supone que cualquier edición sea gratuita. Un almacenamiento propio en archivos obligaría a resolver concurrencia y recuperación transaccional fuera del alcance del juego, además de incumplir la restricción tecnológica.
+
+### MSTest
+
+MSTest permite expresar pruebas automatizadas y ejecutar casos individuales desde el Explorador de pruebas de Visual Studio, lo que facilita demostrar una operación durante la revisión académica. Los proyectos utilizan `MSTest.TestFramework` y `MSTest.TestAdapter` 4.5.3, junto con `Microsoft.NET.Test.Sdk` 18.12.0. La misma organización permite ejecutar pruebas del cliente y del servidor y detectar regresiones cuando se amplían las funcionalidades.
+
+Es un framework de código abierto respaldado por Microsoft y dispone de documentación de aserciones y ejecución de pruebas. Su integración con las herramientas ya utilizadas evita mantener un ejecutor propio. El esfuerzo de aprendizaje incluye diseñar pruebas aisladas y controlar sus dependencias; adoptar MSTest no garantiza que las pruebas sean atómicas o suficientes. El mantenimiento exige actualizar paquetes compatibles y revisar los casos cuando cambia el comportamiento. Frente a un programa que invoque manualmente métodos de prueba, aporta descubrimiento y resultados estructurados sin desarrollar esa infraestructura.
+
+### Serilog y Microsoft.Extensions.Logging
+
+`Microsoft.Extensions.Logging` proporciona la interfaz de registro que utilizan los componentes. En el servidor, Serilog y su destino de archivos permiten conservar la bitácora con rotación. Esta separación permite cambiar el destino del registro sin reemplazar todas las llamadas a los loggers. En un sistema distribuido, los registros con identificadores de correlación ayudan a seguir fallos de una operación entre cliente y servidor.
+
+La documentación de Microsoft y la del proyecto Serilog describen su configuración e integración. El aprendizaje requiere seleccionar niveles y eventos útiles, además de definir la retención de archivos. El costo de mantenimiento incluye controlar el espacio ocupado y revisar que ningún registro exponga información sensible. La sanitización y el formato seguro son responsabilidades de la implementación del proyecto; no se atribuyen automáticamente a Serilog. Reutilizar estas bibliotecas evita construir la infraestructura de proveedores y rotación, manteniendo explícitas las decisiones sobre qué registrar.
+
+### MailKit
+
+MailKit es la biblioteca utilizada para enviar por SMTP los códigos de verificación y las invitaciones. Permite integrar el proveedor de correo sin implementar el protocolo SMTP. Al mantener el envío separado de las reglas de cuentas y partidas, un cambio de proveedor puede resolverse mediante configuración y adaptación del componente de envío, conservando los casos de uso.
+
+Su repositorio público proporciona documentación y ejemplos de autenticación y transporte seguro. El equipo debe aprender a distinguir fallos de conexión, autenticación y aceptación del mensaje por el proveedor. El mantenimiento incluye actualizar la dependencia y conservar la compatibilidad con el servicio SMTP. Los costos del proveedor son independientes de la biblioteca. La cola y la política de reintentos pertenecen al servidor; MailKit no garantiza que un correo aceptado llegue al buzón ni evita por sí solo envíos duplicados. Implementar SMTP desde cero añadiría complejidad sin aportar una capacidad específica del juego.
+
+### Validación de la adopción y mantenimiento
+
+Los flujos implementados y sus pruebas permiten comprobar la integración de las tecnologías seleccionadas. Estas evidencias no constituyen una comparación experimental de rendimiento entre frameworks. No se presentan tiempos de desarrollo ahorrados ni mejoras de rendimiento que no hayan sido medidos.
+
+Para una futura sustitución o ampliación, una prueba piloto debe reproducir un flujo representativo con las mismas condiciones: una notificación de jugada para comunicación, una consulta de historial para persistencia o un cambio de idioma para presentación. La comparación debe registrar tiempos de respuesta y consumo de recursos, junto con el esfuerzo de implementación y la claridad del código resultante. El equipo debe revisar también compatibilidad y avisos de seguridad antes de actualizar dependencias. La reutilización se considera conveniente cuando reduce trabajo de infraestructura sin introducir un costo de aprendizaje o mantenimiento desproporcionado para el alcance.
+
+Las fuentes técnicas de esta evaluación son la documentación oficial de Microsoft para .NET Framework, WPF, WCF, Entity Framework y MSTest, junto con la documentación pública de Serilog y MailKit. Las políticas de soporte deben revisarse al actualizar o desplegar la solución; no se asumen compromisos de actualización que los proveedores no hayan anunciado.
 
 ---
 
 ## 3.7 Documentación del código y estándar de desarrollo
 
-El estándar de codificación vigente se encuentra en [CSharp Video Game Development Standard.md](../Coding%20Standard/CSharp%20Video%20Game%20Development%20Standard.md) y su protocolo de modificación en [StandardChangeProtocol.md](../Coding%20Standard/StandardChangeProtocol.md). Entre las reglas principales verificadas en el proyecto destacan:
-
-- **Guardas, validación en constructores con `ArgumentException` y principio DRY (Secciones 4.3, 4.10, 5.4, 5.6, 5.11 y 6.2):** Los constructores y puntos de entrada públicos validan precondiciones mediante cláusulas de guarda de retorno temprano (`ArgumentNullException` para `null`, `ArgumentException` para valores inválidos no nulos y `ArgumentOutOfRangeException` para límites numéricos), usando siempre `nameof(parámetro)`. Los umbrales y prefijos de dominio (por ejemplo, `MinimumKeyLengthBytes = 32` en `VerificationCodeProtector` o `DefaultReferencePrefix` en `PlayerImageRepository`) se definen mediante constantes nombradas para evitar literales mágicos y respetar DRY. La incorporación explícita de una regla dedicada a guardas con `ArgumentException` y constantes asociadas en el estándar queda pendiente de aprobación por el equipo.
-- **Documentación solo en API pública (Secciones 7.3 y 7.4):** Los comentarios XML (`///`) se reservan para contratos, interfaces y miembros públicos de API; se evitan comentarios redundantes o de relleno (`// Arrange`, `// Act`, `// Assert`).
-- **Agrupamiento semántico de parámetros (Sección 5.8):** Se limita a un máximo de 3 parámetros primitivos; grupos cohesivos de datos se encapsulan en objetos/contratos semánticos.
-- **No enmascaramiento de excepciones (Secciones 6.1, 6.2 y 6.6):** Se prohíben los bloques `catch (Exception) {}` vacíos. El cliente recibe mensajes comprensibles y seguros (`FaultContract` / estados explícitos), mientras que la bitácora registra el detalle técnico sanitizado sin revelar secretos ni credenciales.
+El estándar de codificación se presenta como documento independiente en el Anexo B.
 
 ---
 
@@ -2792,77 +3591,73 @@ El estándar de codificación vigente se encuentra en [CSharp Video Game Develop
 
 ## 4.1 Estrategia de pruebas
 
-Las directrices de prueba se definen en [TestingGuidelines.md](../TestingGuidelines.md) y en la Sección 9 del estándar. Ambas soluciones de prueba (`ReversiGameSystem.Client.Tests` y `ReversiGameSystem.Server.Tests`) apuntan a `net472` con `MSTest 4.5.3` y dobles manuales (`Stub`/`Fake`).
+Las pruebas comprueban que las reglas del sistema se respeten y que los componentes colaboren correctamente. Se incluyen entradas válidas y casos de rechazo, además de fallos técnicos que pueden afectar una operación. La combinación de pruebas automatizadas y comprobaciones manuales permite detectar regresiones y revisar comportamientos que dependen de la interfaz o de las condiciones reales de ejecución.
 
-**Inventario observado en el repositorio:**
-- `ReversiGameSystem.Client.Tests`: 70 archivos `.cs`, **434** métodos `[TestMethod]`/`[DataTestMethod]` (80 `[DataRow]`).
-- `ReversiGameSystem.Server.Tests`: 208 archivos `.cs`, **1,045** métodos `[TestMethod]`/`[DataTestMethod]` (362 `[DataRow]`).
-- **Total:** **1,479** casos de prueba automatizados registrados en código.
+### Tipos de pruebas y propósito
+
+| Tipo de prueba | Qué probamos | Por qué lo probamos |
+| --- | --- | --- |
+| **Unitarias** | Reglas de Reversi, validaciones de entrada, decisiones de los servicios de aplicación y estados de los ViewModels. También se comprueban límites de tiempo y transiciones de presencia mediante dependencias controladas. | Permiten localizar errores en una responsabilidad concreta sin depender de una conexión real ni de servicios externos. Facilitan comprobar límites y rechazos de forma repetible. |
+| **Integración** | Colaboración entre componentes: consultas y cambios de los repositorios con SQL Server LocalDB, operaciones de imágenes con archivos temporales y comunicación WCF mediante servicios de prueba. Se incluyen callbacks y recuperación del estado del cliente. | Un componente puede funcionar de forma aislada y fallar al integrarse. Estas pruebas detectan problemas de persistencia y comunicación que los dobles de prueba no reproducen por sí solos. |
+| **Sistema** | Flujos que enlazan varias funcionalidades, como registrar e iniciar sesión, crear una partida, incorporar al oponente, intercambiar mensajes, realizar jugadas y consultar los resultados. Existen escenarios para partidas con jugadores registrados y para sistema e invitados. | Comprueban que la combinación de servicios respete el recorrido de un caso de uso y que una operación no deje estados incompatibles entre módulos. |
+| **Interfaz automatizada** | Comportamiento de controles y pantallas WPF, validación preventiva y cambios visibles de estado. Se complementan con las pruebas de ViewModels, que comprueban la lógica de presentación sin recorrer toda la interfaz. | Permiten detectar regresiones en la interacción del cliente y solicitudes que deberían bloquearse antes de llegar al servidor. No sustituyen la revisión visual de las pantallas. |
+| **Manuales y de aceptación** | Recorridos con clientes reales, sincronización del tablero y reconexión ante interrupciones de red. También se revisan el cambio de idioma, la distribución visual y el comportamiento al minimizar y restaurar las ventanas. | Permiten observar la experiencia de uso y la coordinación entre procesos y equipos en condiciones que una prueba aislada no representa completamente. |
+
+### Comportamientos que se verifican
+
+En las operaciones de cuenta se comprueban las validaciones y los estados de sesión. En las partidas se revisan las jugadas legales, el control de turnos y los resultados, junto con la presencia y la recuperación tras una desconexión. Las funcionalidades sociales incluyen solicitudes de amistad y acceso al chat, además de sus restricciones de envío. Los repositorios y las operaciones de imágenes se prueban para comprobar tanto los cambios aceptados como la conservación del estado ante fallos.
+
+El manejo de errores forma parte de las pruebas: se verifica que un rechazo esperado no se confunda con una desconexión, que los fallos técnicos lleguen al responsable de tratarlos y que los registros conserven información útil sin revelar secretos. Los escenarios de mal uso y de indisponibilidad deben indicar qué dependencia se alteró y cuál fue el resultado observado. No se considera comprobado un escenario únicamente por estar descrito en el plan.
+
+### Organización y alcance
+
+Las pruebas automatizadas se agrupan en los proyectos de pruebas del cliente y del servidor y utilizan MSTest. Los dobles manuales permiten controlar las dependencias cuando se quiere aislar un comportamiento; las pruebas que requieren almacenamiento real utilizan datos desechables. Las pruebas de sistema pueden sustituir servicios externos, por lo que su resultado no demuestra por sí solo que un proveedor real de correo esté disponible.
+
+Cada prueba debe centrarse en un comportamiento y un resultado esperado. Se prefiere una sola aserción; se utilizan varias en casos puntuales cuando describen un mismo resultado y separarlas produciría repetición innecesaria. La ejecución puede hacerse por caso o por grupo desde Visual Studio y también en la integración continua. La cobertura ayuda a identificar código que no fue ejercitado, pero no demuestra por sí sola que todos los requisitos estén probados.
 
 ---
 
 ## 4.2 Casos de prueba principales
 
-A continuación se documentan los casos de prueba principales que cubren flujos normales, al menos tres flujos alternos por caso y los flujos de excepción. El catálogo completo de pruebas se integrará en el anexo independiente correspondiente.
+El catálogo completo de casos de prueba y su trazabilidad se documentan en el archivo independiente **`ReversiGameSystemTestCases`**, con los campos `ID`, `Nombre`, `CU asociado`, `Flujo`, `Precondiciones`, `Postcondiciones`, `Res. Esperado` y `Res. Obtenido`:
 
-### `CP-01`: Registro y verificación de cuenta (`CU-01` / `RF-JUG-03`, `RF-JUG-07`)
-
-| Campo | Detalle |
-| --- | --- |
-| **Precondiciones** | Servidor y SQL Server activos; servicio de correo accesible (o stub en pruebas); no existe una cuenta previa con el correo/usuario ingresado. |
-| **Flujo normal** | 1. El jugador ingresa nombre de usuario, correo válido y contraseña robusta.<br>2. El servidor valida formato, genera código temporal protegido con HMAC-SHA256 y envía el correo.<br>3. El jugador ingresa el código recibido.<br>4. El servidor verifica el digest en tiempo constante, genera hash PBKDF2-SHA256 de la contraseña y persiste la cuenta. |
-| **Flujos alternos** | **FA-1:** El jugador solicita reenvío del código tras expirar el anterior.<br>**FA-2:** El jugador cambia el idioma de la interfaz (`es-MX` ↔ `en-US`) durante el flujo de registro.<br>**FA-3:** El jugador cancela la verificación antes de completar el registro (la cuenta no queda activada). |
-| **Flujos de excepción** | **FE-1:** Contraseña débil o fuera de política → rechazo explícito de validación antes de persistir.<br>**FE-2:** Correo o nombre de usuario duplicado → estado de conflicto sin sobrescribir la cuenta existente.<br>**FE-3:** Datos con longitud excesiva / truncos → validación de longitud máxima antes de llegar a SQL Server.<br>**FE-4:** Servicio SMTP caído o timeout (>5 s) → fallo controlado sin bloquear el servidor (`ADR-014`).<br>**FE-5:** Código de verificación incorrecto o expirado → rechazo explícito sin activar cuenta. |
-| **Postcondiciones** | Cuenta persistida con hash PBKDF2-SHA256 y preferencias iniciales (`SupportedLocale`). |
-| **Resultado esperado** | Cuenta creada y lista para autenticación; cualquier entrada inválida o fallo externo se informa de manera segura. |
-| **Resultado obtenido** | `[Pendiente de registro de corrida manual final; cubierto parcialmente por pruebas unitarias en Server.Tests]` |
-
-### `CP-02`: Inicio de sesión y modo invitado (`CU-02`, `CU-28` / `RF-JUG-01`, `RF-JUG-04`)
-
-| Campo | Detalle |
-| --- | --- |
-| **Precondiciones** | Servidor activo; cliente conectado mediante WCF `NetTcpBinding`. |
-| **Flujo normal** | 1. El jugador ingresa credenciales válidas.<br>2. El servidor verifica el hash con comparación en tiempo constante (`FixedTimeEquals`) y emite `AuthenticatedSession`.<br>3. El cliente navega al menú principal. |
-| **Flujos alternos** | **FA-1:** Acceso como invitado (`GuestSession`) sin credenciales.<br>**FA-2:** Autenticación de dos factores cuando está habilitada (`RF-JUG-09`).<br>**FA-3:** Inicio de sesión con cuenta que tiene una sesión previa activa (manejo de presencia en `AccountPresenceRegistry`). |
-| **Flujos de excepción** | **FE-1:** Credenciales incorrectas → mensaje genérico al cliente (sin revelar si falló usuario o contraseña); correo enmascarado en bitácora.<br>**FE-2:** Cuenta suspendida → denegación de acceso informando el estado.<br>**FE-3:** Caída de red / servidor WCF no disponible → `ServerConnectionFactory` / manejador de comunicación informa al usuario sin colgar la UI.<br>**FE-4:** Intento de inyección en campos de usuario/correo → parametrización de EF6 y validación de entrada rechazan caracteres/formatos inválidos. |
-| **Postcondiciones** | Sesión válida establecida en memoria del servidor o rechazo limpio sin fugas de información. |
-| **Resultado esperado** | Solo credenciales válidas o flujo de invitado autorizado obtienen sesión. |
-| **Resultado obtenido** | `[Pendiente de registro de corrida manual final]` |
-
-### `CP-03`: Creación de partida, jugada válida e integridad autoritativa (`CU-11`, `CU-16` / `RF-PAR-01` a `RF-PAR-07`)
-
-| Campo | Detalle |
-| --- | --- |
-| **Precondiciones** | Dos jugadores autenticados (o un jugador vs sistema) en una partida iniciada. |
-| **Flujo normal** | 1. El jugador en turno selecciona una casilla válida.<br>2. El validador ligero del cliente permite el envío.<br>3. El servidor valida turno, versión de estado (`ADR-011`) y flanqueo en `ReversiEngine`.<br>4. Actualiza el tablero, cambia turno, reinicia temporizador y difunde `MatchStateSnapshot` por callback. |
-| **Flujos alternos** | **FA-1:** Partida contra oponente controlado por el sistema (`ESC-02`).<br>**FA-2:** Se agota el tiempo del turno → el servidor ejecuta jugada automática válida (`RF-PAR-02`).<br>**FA-3:** Un jugador se desconecta brevemente y se reincorpora dentro de 30 segundos (`ASR-02`). |
-| **Flujos de excepción** | **FE-1:** Cliente modificado envía jugada ilegal (sin flanqueo o casilla ocupada) → servidor la rechaza y conserva estado válido (`ESC-03`).<br>**FE-2:** Jugada fuera de turno o con versión de estado obsoleta → rechazo por concurrencia optimista.<br>**FE-3:** Tres inactividades consecutivas → derrota automática por inactividad (`RF-PAR-03`).<br>**FE-4:** Pérdida de canal WCF durante la partida → limpieza de callback y registro en bitácora sin tumbar otras partidas. |
-| **Postcondiciones** | Estado del tablero consistente entre ambos clientes y resultado persistido al finalizar. |
-| **Resultado esperado** | Ningún cliente puede alterar unilateralmente el estado del juego; la partida concluye correctamente. |
-| **Resultado obtenido** | `[Pendiente de registro de corrida manual final; motor validado por ReversiEngineTests en Server.Tests]` |
-
-### `CP-04`: Chat en partida, moderación y carga de imagen de perfil (`CU-26`, `CU-27`, `CU-04` / `RF-SOC-01` a `RF-SOC-03`)
-
-| Campo | Detalle |
-| --- | --- |
-| **Precondiciones** | Jugadores activos en partida o jugador editando su perfil. |
-| **Flujo normal** | 1. Un jugador envía un mensaje de texto limpio en el chat de partida.<br>2. El servidor valida que no tenga muteo activo ni viole `ModerationRule`/`ModerationPattern` y lo retransmite a los participantes. |
-| **Flujos alternos** | **FA-1:** El jugador consulta su estado de muteo activo (`RF-SOC-05`).<br>**FA-2:** Un jugador actualiza su foto de perfil con una imagen `.png` o `.jpg` válida (`PlayerImageRepository`).<br>**FA-3:** El jugador envía mensajes válidos de longitud límite permitida. |
-| **Flujos de excepción** | **FE-1:** Mensaje coincide con patrón prohibido → se registra `ChatViolation`, se aplica sanción (muteo/suspensión) y no se retransmite.<br>**FE-2:** Jugador muteado intenta enviar mensaje → rechazo explícito.<br>**FE-3:** Intento de *path traversal* (`../../etc/passwd` o rutas arbitrarias) en referencia de imagen → `PlayerImageRepository` valida prefijo `_referencePrefix`, formato GUID hex de 32 caracteres y extensión `.png`/`.jpg`, rechazando la operación.<br>**FE-4:** Archivo corrupto o no-imagen en subida de perfil → captura controlada en repositorio sin escribir archivos residuales (escritura atómica `.tmp` + `File.Move`). |
-| **Postcondiciones** | Mensajes autorizados entregados; violaciones auditadas; sistema de archivos íntegro. |
-| **Resultado esperado** | Moderación y almacenamiento de imágenes operan sin comprometer seguridad ni estabilidad. |
-| **Resultado obtenido** | `[Pendiente de registro de corrida manual final]` |
+- **`Cliente`** y **`Servidor`**: catálogo completo organizado por solución y módulo (incluye pruebas técnicas y de infraestructura).
+- **`Cliente - Casos de Uso`** y **`Servidor - Casos de Uso`**: vistas consolidadas que contienen únicamente las pruebas vinculadas a un Caso de Uso (`CU-XX`), listas para consultarse tanto en Google Sheets como en Excel.
 
 ---
 
 ## 4.3 Análisis estático de código (SonarQube)
 
-El flujo de análisis estático está configurado en `.github/workflows/sonarqube-cloud.yml` utilizando:
-- `dotnet-sonarscanner` versión `11.2.0`
-- `dotnet-coverage` versión `18.12.0`
-- Exclusiones configuradas para modelos autogenerados de Entity Framework 6, `*.Designer.cs` y `Reference.cs`.
+El proyecto utiliza SonarQube Cloud para identificar problemas de confiabilidad, seguridad y mantenibilidad, así como duplicación de código. La cobertura se obtiene al ejecutar las pruebas automatizadas y se importa al análisis; no es una medida producida únicamente por inspección estática.
 
-**Estado del informe:** No existe un archivo de reporte de SonarQube exportado dentro del repositorio al 3 de diciembre de 2026. Antes de la entrega final, se debe adjuntar aquí (o en Anexos) la captura/resumen de métricas obtenidas en SonarCloud (bugs, vulnerabilidades, *code smells*, cobertura y *duplications*).
+### Ejecución del análisis
+
+El análisis está integrado en GitHub Actions para los cambios enviados a la rama `master` y las solicitudes de integración dirigidas a ella. El flujo utiliza SonarScanner para .NET 11.2.0 y `dotnet-coverage` 18.12.0. Compila el servidor y el cliente en configuración Release, tratando las advertencias de compilación como errores.
+
+Las pruebas del servidor se ejecutan por separado según requieran o no una base de datos. Para las de persistencia se inicia SQL Server LocalDB. En el cliente, las pruebas de pantallas de partida se ejecutan en un proceso separado del resto de la suite. Los cuatro resultados de cobertura se combinan en un archivo XML que se entrega al analizador.
+
+Se excluyen del análisis los proxies WCF generados y los archivos `*.Designer.cs`, además de las entidades generadas de Entity Framework indicadas en la configuración. Las implementaciones escritas por el equipo, incluidos los repositorios, permanecen dentro del alcance. Los archivos SQL se configuran como T-SQL. La documentación narrativa y las capturas no se consideran pruebas ejecutables ni aportan cobertura de C#.
+
+### Resultado consultado
+
+La consulta realizada el **4 de diciembre de 2026** recuperó como último análisis disponible el ejecutado el **3 de diciembre de 2026 a las 20:32:25 UTC** (14:32:25, hora de Ciudad de México). Corresponde al proyecto `P3P0ZeroDawn_ReversiGameSystem`, rama `master`, revisión `6d51c906e415fa7f161e2b7f730b7b0dfab9374f`.
+
+| Condición sobre código nuevo | Resultado obtenido | Criterio del Quality Gate | Evaluación |
+| --- | --- | --- | --- |
+| Cobertura | 74.3 % | Al menos 80 % | No cumple |
+| Confiabilidad | A | Calificación A | Cumple |
+| Seguridad | A | Calificación A | Cumple |
+| Mantenibilidad | A | Calificación A | Cumple |
+| Densidad de líneas duplicadas | 0.6 % | Como máximo 3 % | Cumple |
+| Puntos sensibles de seguridad revisados | 100 % | 100 % | Cumple |
+
+El **Quality Gate no está aprobado** en esa revisión debido a la cobertura insuficiente del código nuevo. La diferencia respecto del umbral es de 5.7 puntos porcentuales. Estas métricas corresponden al código nuevo según el periodo configurado en SonarQube Cloud; no deben interpretarse como valores globales de todo el proyecto. La calificación A y la revisión de puntos sensibles tampoco demuestran por sí solas la ausencia de vulnerabilidades.
+
+### Interpretación y seguimiento
+
+El resultado permite orientar la incorporación de pruebas a los comportamientos importantes que todavía no están cubiertos. La cobertura debe mejorarse con casos que comprueben reglas y rutas de fallo reales, sin excluir código escrito por el equipo únicamente para aumentar el porcentaje. Los problemas identificados por el analizador deben contrastarse con el contexto antes de corregirlos o justificarlos como falsos positivos.
+
+El análisis citado precede a los cambios actuales del repositorio, por lo que no certifica el estado completo de esta entrega. Al obtener un análisis posterior, deben actualizarse conjuntamente la revisión y las métricas de esta sección. El análisis estático complementa las pruebas automatizadas y los escenarios manuales de mal uso; no sustituye las comprobaciones ante pérdida de red, indisponibilidad de la base de datos o permisos insuficientes.
 
 ---
 
@@ -2894,7 +3689,6 @@ El flujo de análisis estático está configurado en `.github/workflows/sonarqub
 - **Bitácora del servidor (`Program.cs`):** Configurada con `Serilog` en archivos rotativos diarios (`server-.log`, máximo 10 MiB por archivo, retención de 7 archivos) y consola mediante `SafeFileFormatter` y `SafeConsoleFormatter` (los cuales rechazan el token crudo `{Exception` y formatean vía `FailureDiagnostics.Describe`).
 - **Sanitización de datos confidenciales (`LogSanitizer`):** Elimina caracteres de control (prevención de *log injection*), acota longitud y enmascara direcciones de correo electrónico (`a***@domain`) para evitar revelar datos confidenciales en la bitácora.
 - **Bitácora del cliente (`ClientFileLoggerProvider` y `EmergencyFailureLog`):** Escribe registros sanitizados mediante `FailureDiagnostics.ForLogging`, con respaldo hacia `%LocalAppData%\ReversiGameSystem\emergency-logs` o `%TEMP%`.
-- **Respaldo al Visor de Eventos del SO (`EventLog`):** Actualmente **no está implementado** en el código fuente; queda registrado como mejora pendiente en caso de fallo total de escritura en archivo.
 
 ## 5.6 Comunicación remota (WCF)
 
@@ -2918,8 +3712,7 @@ El desarrollo del Sistema de Juego Reversi permitió aplicar una arquitectura en
 	- *Lección aprendida sobre el uso de IA:* `[Pendiente de redacción personal]`
 
 - **Pedro Enrique Sánchez Rodríguez:**
-	- *Lecciones aprendidas (técnicas y de proceso):* `[Pendiente de redacción personal]`
-	- *Lección aprendida sobre el uso de IA:* `[Pendiente de redacción personal]`
+	- Durante la realización del proyecto a lo largo del semestre, numerosas cuestiones se fueron presentando que me permitieron reflexionar fuertemente sobre aspectos de nuestro proceso de desarrollo y que ahora considero lecciones aprendidas, como la correcta organización de los tiempos, la distribución del trabajo, las revisiones frecuentes y cruzadas sobre el trabajo del equipo de desarrollo, el peso real de los plazos de entrega y la necesidad de establecer estándares de codificación. Fue una experiencia novedosa para nosotros ya que nunca habíamos llevado un proceso de desarrollo tan completo ni tan exigente. De manera muy específica, considero esta experiencia como reveladora desde el punto de vista de la ingeniería de software, ya que me abrió los ojos sobre el impacto del uso de la Inteligencia Artificial en el proceso de desarrollo como ningún otro proceso lo había hecho antes, de hecho uno de los aprendizajes más importantes que me llevo de este proyecto es el haber aprendido a usar la IA de manera responsable y eficiente. Considero que el uso de la Inteligencia Artificial, al menos en nuestro proyecto, se debe principalmente a dos factores: primero los tiempos cortos de entregas y segundo el desconocimiento del equipo sobre las tecnologías utilizadas (aprendimos sobre la marcha). En lo personal no me gustaría haber usado tanto la Inteligencia Artificial para el desarrollo del proyecto, ya que programar es algo que me gusta y me resulta muy interesante, pero aún así considero que nuestro equipo hizo el mayor esfuerzo para garantizar la calidad del código mediante las revisiones.
 
 ---
 
@@ -2942,6 +3735,7 @@ El desarrollo del Sistema de Juego Reversi permitió aplicar una arquitectura en
 
 En el proyecto se utilizaron herramientas de Inteligencia Artificial como apoyo técnico y documental bajo supervisión directa de los integrantes del equipo:
 
+- **Codificación dirigida:** planeación e implementación de funcionalidades del proyecto mediante la guía arquitectónica y la validación del equipo de desarrollo.
 - **Estándar de codificación y documentación:** Asistencia en redacción, estructuración, verificación de consistencia entre secciones, síntesis de ejemplos y consolidación de este documento a partir de las entregas previas y del código real.
 - **Desarrollo y refactorización:** Apoyo en la identificación de código duplicado, cumplimiento de reglas del estándar (guardas, eliminación de comentarios redundantes, separación de capas) y diseño de casos de prueba unitarios.
 - **Revisión y brechas:** Apoyo en auditorías de seguridad estática, revisión de sanitización en bitácoras y verificación de trazabilidad entre requisitos, arquitectura y código.
@@ -2960,16 +3754,794 @@ El despliegue físico y lógico del sistema (cliente WPF, servidor WCF y servido
 *Figura A.1. Diagrama de despliegue del Sistema de Juego Reversi en dos nodos principales con separación lógica en tres niveles (Fuente: Documento de Arquitectura de Software, Vista V-03).*
 
 ---
-
-El modelo conceptual de dominio y el esquema relacional normalizado de la base de datos se muestran en la **Figura A.2** y la **Figura A.3**.
-
-![Modelo de dominio del sistema Reversi](../Design%20Project/Segunda%20iteraci%C3%B3n/Dominio.png)  
-*Figura A.2. Modelo de dominio de ReversiGameSystem (Fuente: Segunda iteración de diseño).*
-
-![Diagrama relacional de la base de datos](PRIMERA%20ENTREGA%20PROYECTO/Relacional.png)  
-*Figura A.3. Diagrama relacional en tercera forma normal (3FN) de la base de datos en SQL Server (Fuente: Primera entrega del proyecto).*
-
 ## Anexo B: Documentos anexos independientes
 
-- **Estándar de codificación:** [CSharp Video Game Development Standard.md](../Coding%20Standard/CSharp%20Video%20Game%20Development%20Standard.md)
-- **Catálogo completo de pruebas:** *(Documento independiente por construir)*
+- **Estándar de codificación:** CSharp Video Game Development Standard
+- **Catálogo completo de pruebas:** ReversiGameSystemTestCases
+
+
+## Anexo C: Figuras de diseño e interfaz
+
+Las figuras conservan la numeración utilizada en las secciones de diseño.
+
+### C.1 Diagrama de casos de uso
+
+#### Figura 3.1
+
+![Casos de uso - Sistema de Juego Reversi](Documentación/Casos%20de%20uso%20-%20Sistema%20de%20Juego%20Reversi.png)
+
+*Figura 3.1. Diagrama de casos de uso del Sistema de Juego Reversi. Fuente: elaboración propia.*
+
+### C.2 Modelo de dominio y base de datos
+
+#### Figura 3.2
+
+![Dominio](Documentación/Dominio.png)
+
+*Figura 3.2. Modelo de dominio del Sistema de Juego Reversi. Fuente: elaboración propia en Enterprise Architect.*
+
+#### Figura 3.3
+
+![EntityDesignerDiagram](Documentación/EntityDesignerDiagram.bmp)
+
+*Figura 3.3. Modelo de entidades y relaciones de la base de datos del Sistema de Juego Reversi. Fuente: elaboración propia mediante Entity Framework Designer.*
+
+### C.3 Prototipos de la primera entrega
+
+#### Figura 3.4
+
+![Crear_cuenta.png](PRIMERA%20ENTREGA%20PROYECTO/ca1b9f9a-34fe-4162-8155-b3c38ed911e4.png)
+
+*Figura 3.4. Prototipo: crear cuenta. Fuente: elaboración propia, primera entrega del proyecto.*
+
+#### Figura 3.5
+
+![mostrarinformacioncuenta.png](PRIMERA%20ENTREGA%20PROYECTO/e092abab-57c9-41e4-970b-40fe77f9648b.png)
+
+*Figura 3.5. Prototipo: mostrar información de cuenta. Fuente: elaboración propia, primera entrega del proyecto.*
+
+#### Figura 3.6
+
+![modificarnombreusuario.png](PRIMERA%20ENTREGA%20PROYECTO/6adde08a-f6ec-41a7-8fd1-0868c564c3cc.png)
+
+*Figura 3.6. Prototipo: modificar nombre de usuario. Fuente: elaboración propia, primera entrega del proyecto.*
+
+#### Figura 3.7
+
+![modificarcontrasena.png](PRIMERA%20ENTREGA%20PROYECTO/da7bac55-28c9-4ea6-af0e-4213cd8bf8d1.png)
+
+*Figura 3.7. Prototipo: modificar contraseña. Fuente: elaboración propia, primera entrega del proyecto.*
+
+#### Figura 3.8
+
+![reiniciarcontrasea.png](PRIMERA%20ENTREGA%20PROYECTO/f30881f8-f7f0-4b3b-9bae-fd525f0ecd76.png)
+
+*Figura 3.8. Prototipo: reiniciar contraseña. Fuente: elaboración propia, primera entrega del proyecto.*
+
+#### Figura 3.9
+
+![desactivarcuenta.png](PRIMERA%20ENTREGA%20PROYECTO/9be4785b-9626-42d5-8051-9c71dd448499.png)
+
+*Figura 3.9. Prototipo: desactivar cuenta. Fuente: elaboración propia, primera entrega del proyecto.*
+
+#### Figura 3.10
+
+![guardarfotoperfil.png](PRIMERA%20ENTREGA%20PROYECTO/a3444424-da4b-4811-b90a-79241f4a7e3a.png)
+
+*Figura 3.10. Prototipo: guardar foto de perfil. Fuente: elaboración propia, primera entrega del proyecto.*
+
+#### Figura 3.11
+
+![mostrarestadisticasjugador.png](PRIMERA%20ENTREGA%20PROYECTO/ffb57498-13bf-4db2-894c-d3d656797d2c.png)
+
+*Figura 3.11. Prototipo: mostrar estadísticas del jugador. Fuente: elaboración propia, primera entrega del proyecto.*
+
+#### Figura 3.12
+
+![guardarfondotablero.png](PRIMERA%20ENTREGA%20PROYECTO/367d90a8-36f1-4aa2-8f2f-7424adeed179.png)
+
+*Figura 3.12. Prototipo: guardar fondo del tablero. Fuente: elaboración propia, primera entrega del proyecto.*
+
+#### Figura 3.13
+
+![crearpartida.png](PRIMERA%20ENTREGA%20PROYECTO/e80dc3cd-25d9-4928-b917-529073c5836e.png)
+
+*Figura 3.13. Prototipo: crear partida. Fuente: elaboración propia, primera entrega del proyecto.*
+
+#### Figura 3.14
+
+![mostrarinformacionpartida.png](PRIMERA%20ENTREGA%20PROYECTO/13c27cc4-a130-46a7-a848-b1979783bd02.png)
+
+*Figura 3.14. Prototipo: mostrar información de partida. Fuente: elaboración propia, primera entrega del proyecto.*
+
+#### Figura 3.15
+
+![mostrarpartidasdisponibles.png](PRIMERA%20ENTREGA%20PROYECTO/3a18b01b-92ee-407c-9eef-37563ec56781.png)
+
+*Figura 3.15. Prototipo: mostrar partidas disponibles. Fuente: elaboración propia, primera entrega del proyecto.*
+
+#### Figura 3.16
+
+![modificarpartida.png](PRIMERA%20ENTREGA%20PROYECTO/1059084b-18f6-425f-82c5-67da408cab08.png)
+
+*Figura 3.16. Prototipo: modificar partida. Fuente: elaboración propia, primera entrega del proyecto.*
+
+#### Figura 3.17
+
+![unirseapartida.png](PRIMERA%20ENTREGA%20PROYECTO/9dd5d8a8-9555-4c6c-8d70-9bbbbb04f727.png)
+
+*Figura 3.17. Prototipo: unirse a partida. Fuente: elaboración propia, primera entrega del proyecto.*
+
+#### Figura 3.18
+
+![abandonarpartida.png](PRIMERA%20ENTREGA%20PROYECTO/672b4b4e-b1bf-472a-a84c-d3b7e6f0619a.png)
+
+*Figura 3.18. Prototipo: abandonar partida. Fuente: elaboración propia, primera entrega del proyecto.*
+
+#### Figura 3.19
+
+![Crear movimiento(actualizado).png](PRIMERA%20ENTREGA%20PROYECTO/Crear_movimiento(actualizado).png)
+
+*Figura 3.19. Prototipo: crear movimiento. Fuente: elaboración propia, primera entrega del proyecto.*
+
+#### Figura 3.20
+
+![Mostrar información de movimiento.png](PRIMERA%20ENTREGA%20PROYECTO/Mostrar_informacin_de_movimiento.png)
+
+*Figura 3.20. Prototipo: mostrar información de movimiento. Fuente: elaboración propia, primera entrega del proyecto.*
+
+#### Figura 3.21
+
+![Enviar solicitud de amistad.png](PRIMERA%20ENTREGA%20PROYECTO/Enviar_solicitud_de_amistad.png)
+
+*Figura 3.21. Prototipo: enviar solicitud de amistad. Fuente: elaboración propia, primera entrega del proyecto.*
+
+#### Figura 3.22
+
+![Mostrar amigos.png](PRIMERA%20ENTREGA%20PROYECTO/Mostrar_amigos.png)
+
+*Figura 3.22. Prototipo: mostrar amigos. Fuente: elaboración propia, primera entrega del proyecto.*
+
+#### Figura 3.23
+
+![Responder solicitud de amistad.png](PRIMERA%20ENTREGA%20PROYECTO/Responder_solicitud_de_amistad.png)
+
+*Figura 3.23. Prototipo: responder solicitud de amistad. Fuente: elaboración propia, primera entrega del proyecto.*
+
+#### Figura 3.24
+
+![Eliminar amigo.png](PRIMERA%20ENTREGA%20PROYECTO/Eliminar_amigo.png)
+
+*Figura 3.24. Prototipo: eliminar amigo. Fuente: elaboración propia, primera entrega del proyecto.*
+
+#### Figura 3.25
+
+![Crear mensaje.png](PRIMERA%20ENTREGA%20PROYECTO/Crear_mensaje.png)
+
+*Figura 3.25. Prototipo: crear mensaje. Fuente: elaboración propia, primera entrega del proyecto.*
+
+#### Figura 3.26
+
+![Registrar infracción de chat.png](PRIMERA%20ENTREGA%20PROYECTO/Registrar_infraccin_de_chat.png)
+
+*Figura 3.26. Prototipo: registrar infracción de chat. Fuente: elaboración propia, primera entrega del proyecto.*
+
+#### Figura 3.27
+
+![Leer mensaje.png](PRIMERA%20ENTREGA%20PROYECTO/Leer_mensaje.png)
+
+*Figura 3.27. Prototipo: leer mensaje. Fuente: elaboración propia, primera entrega del proyecto.*
+
+#### Figura 3.28
+
+![Mostrar solicitudes de amistad.png](PRIMERA%20ENTREGA%20PROYECTO/Mostrar_solicitudes_de_amistad.png)
+
+*Figura 3.28. Prototipo: mostrar solicitudes de amistad. Fuente: elaboración propia, primera entrega del proyecto.*
+
+#### Figura 3.29
+
+![Mostrar historial de partidas.png](PRIMERA%20ENTREGA%20PROYECTO/Mostrar_historial_de_partidas.png)
+
+*Figura 3.29. Prototipo: mostrar historial de partidas. Fuente: elaboración propia, primera entrega del proyecto.*
+
+#### Figura 3.30
+
+![Abandonar partida.png](PRIMERA%20ENTREGA%20PROYECTO/Abandonar_partida.png)
+
+*Figura 3.30. Prototipo: finalizar partida / Registrar resultado. Fuente: elaboración propia, primera entrega del proyecto.*
+
+#### Figura 3.31
+
+![Aplicar muteo a jugador.png](PRIMERA%20ENTREGA%20PROYECTO/Aplicar_muteo_a_jugador.png)
+
+*Figura 3.31. Prototipo: aplicar muteo a jugador. Fuente: elaboración propia, primera entrega del proyecto.*
+
+#### Figura 3.32
+
+![Consultar estado de muteo.png](PRIMERA%20ENTREGA%20PROYECTO/Consultar_estado_de_muteo.png)
+
+*Figura 3.32. Prototipo: consultar estado de muteo. Fuente: elaboración propia, primera entrega del proyecto.*
+
+#### Figura 3.33
+
+![Generar código de verificación.png](PRIMERA%20ENTREGA%20PROYECTO/Generar_cdigo_de_verificacin.png)
+
+*Figura 3.33. Prototipo: generar código de verificación. Fuente: elaboración propia, primera entrega del proyecto.*
+
+#### Figura 3.34
+
+![Validar código de verificación.png](PRIMERA%20ENTREGA%20PROYECTO/Validar_cdigo_de_verificacin.png)
+
+*Figura 3.34. Prototipo: validar código de verificación. Fuente: elaboración propia, primera entrega del proyecto.*
+
+#### Figura 3.35
+
+![Modificar idioma de interfaz.png](PRIMERA%20ENTREGA%20PROYECTO/Modificar_idioma_de_interfaz.png)
+
+*Figura 3.35. Prototipo: modificar idioma de interfaz. Fuente: elaboración propia, primera entrega del proyecto.*
+
+### C.4 Capturas de internacionalización de la segunda entrega
+
+#### Figura 3.36
+
+![Captura de pantalla 2026-09-19 164503.png](SEGUNDA%20ENTREGA%20PROYECTO/Captura_de_pantalla_2026-09-19_164503.png)
+
+*Figura 3.36. Pantalla de Inicio de Sesión (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.37
+
+![Captura de pantalla 2026-09-19 164546.png](SEGUNDA%20ENTREGA%20PROYECTO/Captura_de_pantalla_2026-09-19_164546.png)
+
+*Figura 3.37. Pantalla de Inicio de Sesión (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.38
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image.png)
+
+*Figura 3.38. Pantalla de datos faltantes (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.39
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%201.png)
+
+*Figura 3.39. Pantalla de datos faltantes (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.40
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%202.png)
+
+*Figura 3.40. Pantalla de correo electrónico no valido (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.41
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%203.png)
+
+*Figura 3.41. Pantalla de correo electrónico no valido (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.42
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%204.png)
+
+*Figura 3.42. Pantalla de Verificación de inicio de sesión (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.43
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%205.png)
+
+*Figura 3.43. Pantalla de Verificación de inicio de sesión (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.44
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%206.png)
+
+*Figura 3.44. Pantalla de Registro de Cuenta (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.45
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%207.png)
+
+*Figura 3.45. Pantalla de Registro de Cuenta (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.46
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%208.png)
+
+*Figura 3.46. Pantalla de Datos Faltantes (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.47
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%209.png)
+
+*Figura 3.47. Pantalla de Datos Faltantes (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.48
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2010.png)
+
+*Figura 3.48. Ventana de Correo Electrónico no Válido (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.49
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2011.png)
+
+*Figura 3.49. Ventana de Correo Electrónico no Válido (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.50
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2012.png)
+
+*Figura 3.50. Ventana de Contraseñas Diferentes (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.51
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2013.png)
+
+*Figura 3.51. Ventana de Contraseñas Diferentes (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.52
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2014.png)
+
+*Figura 3.52. Ventana de Contraseña Menor de 8 Caracteres (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.53
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2015.png)
+
+*Figura 3.53. Ventana de Contraseña Menor de 8 Caracteres (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.54
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2016.png)
+
+*Figura 3.54. Ventana de Contraseña Sin Letra Mayúscula (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.55
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2017.png)
+
+*Figura 3.55. Ventana de Contraseña Sin Letra Mayúscula (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.56
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2018.png)
+
+*Figura 3.56. Ventana de Contraseña Sin Números (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.57
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2019.png)
+
+*Figura 3.57. Ventana de Contraseña Sin Números (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.58
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2020.png)
+
+*Figura 3.58. Ventana de Contraseña Sin Simbolo (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.59
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2021.png)
+
+*Figura 3.59. Ventana de Contraseña Sin Simbolo (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.60
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2022.png)
+
+*Figura 3.60. Ventana de Contraseña Sin Letra Minúscula (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.61
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2023.png)
+
+*Figura 3.61. Ventana de Contraseña Sin Letra Minúscula (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.62
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2024.png)
+
+*Figura 3.62. Ventana de Verificación de Email (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.63
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2025.png)
+
+*Figura 3.63. Ventana de Verificación de Email (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.64
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2026.png)
+
+*Figura 3.64. Ventana de Reinicio de Contraseña (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.65
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2027.png)
+
+*Figura 3.65. Ventana de Reinicio de Contraseña (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.66
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2028.png)
+
+*Figura 3.66. Ventana de Revisa tu Correo (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.67
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2029.png)
+
+*Figura 3.67. Ventana de Revisa tu Correo (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.68
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2030.png)
+
+*Figura 3.68. Ventana de Entrar como Invitado (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.69
+
+![Captura de pantalla 2026-09-19 164716.png](SEGUNDA%20ENTREGA%20PROYECTO/Captura_de_pantalla_2026-09-19_164716.png)
+
+*Figura 3.69. Ventana de Entrar como Invitado (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.70
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2031.png)
+
+*Figura 3.70. Pantalla de Menú Principal (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.71
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2032.png)
+
+*Figura 3.71. Pantalla de Menú Principal (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.72
+
+![Captura de pantalla 2026-09-19 175459.png](SEGUNDA%20ENTREGA%20PROYECTO/Captura_de_pantalla_2026-09-19_175459.png)
+
+*Figura 3.72. Pantalla de Menú Principal (Invitado) (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.73
+
+![Captura de pantalla 2026-09-19 175422.png](SEGUNDA%20ENTREGA%20PROYECTO/Captura_de_pantalla_2026-09-19_175422.png)
+
+*Figura 3.73. Pantalla de Menú Principal (Invitado) (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.74
+
+![Captura de pantalla 2026-09-19 175730.png](SEGUNDA%20ENTREGA%20PROYECTO/Captura_de_pantalla_2026-09-19_175730.png)
+
+*Figura 3.74. Pantalla de Creación de Partida (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.75
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2033.png)
+
+*Figura 3.75. Pantalla de Creación de Partida (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.76
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2034.png)
+
+*Figura 3.76. Pantalla de Sala de Espera de Oponente (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.77
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2035.png)
+
+*Figura 3.77. Pantalla de Sala de Espera de Oponente (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.78
+
+![Captura de pantalla 2026-09-19 231659.png](SEGUNDA%20ENTREGA%20PROYECTO/Captura_de_pantalla_2026-09-19_231659.png)
+
+*Figura 3.78. Pantalla de Tablero de Juego (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.79
+
+![Captura de pantalla 2026-09-19 231821.png](SEGUNDA%20ENTREGA%20PROYECTO/Captura_de_pantalla_2026-09-19_231821.png)
+
+*Figura 3.79. Pantalla de Tablero de Juego (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.80
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2036.png)
+
+*Figura 3.80. Pantalla de Tablero de Juego (Invitado) (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.81
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2037.png)
+
+*Figura 3.81. Pantalla de Tablero de Juego (Invitado) (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.82
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2038.png)
+
+*Figura 3.82. Ventana de Confirmación de Abandono de Partida (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.83
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2039.png)
+
+*Figura 3.83. Ventana de Confirmación de Abandono de Partida (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.84
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2040.png)
+
+*Figura 3.84. Pantalla de Partidas Disponibles (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.85
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2041.png)
+
+*Figura 3.85. Pantalla de Partidas Disponibles (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.86
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2042.png)
+
+*Figura 3.86. Pantalla de Ingresar a Partida con Código (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.87
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2043.png)
+
+*Figura 3.87. Pantalla de Ingresar a Partida con Código (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.88
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2044.png)
+
+*Figura 3.88. Pantalla de Ingresar a Partida (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.89
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2045.png)
+
+*Figura 3.89. Pantalla de Ingresar a Partida (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.90
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2046.png)
+
+*Figura 3.90. Pantalla de Espectar Partida (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.91
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2047.png)
+
+*Figura 3.91. Pantalla de Espectar Partida (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.92
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2048.png)
+
+*Figura 3.92. Pantalla de Detalles de Movimientos (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.93
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2049.png)
+
+*Figura 3.93. Pantalla de Detalles de Movimientos (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.94
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2050.png)
+
+*Figura 3.94. Pantalla de Partidas Anteriores (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.95
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2051.png)
+
+*Figura 3.95. Pantalla de Partidas Anteriores (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.96
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2052.png)
+
+*Figura 3.96. Pantalla de Partida Anterior (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.97
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2053.png)
+
+*Figura 3.97. Pantalla de Partida Anterior (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.98
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2054.png)
+
+*Figura 3.98. Pantalla de Perfil de jugador (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.99
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2055.png)
+
+*Figura 3.99. Pantalla de Perfil de jugador (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.100
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2056.png)
+
+*Figura 3.100. Pantalla de Perfil de Otro Jugador (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.101
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2057.png)
+
+*Figura 3.101. Pantalla de Perfil de Otro Jugador (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.102
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2058.png)
+
+*Figura 3.102. Pantalla de Cambiar Nombre de Usuario (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.103
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2059.png)
+
+*Figura 3.103. Pantalla de Cambiar Nombre de Usuario (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.104
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2060.png)
+
+*Figura 3.104. Pantalla de Cambio de Contraseña (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.105
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2061.png)
+
+*Figura 3.105. Pantalla de Cambio de Contraseña (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.106
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2062.png)
+
+*Figura 3.106. Pantalla de Opciones (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.107
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2063.png)
+
+*Figura 3.107. Pantalla de Opciones (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.108
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2064.png)
+
+*Figura 3.108. Pantalla de Reglas del juego (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.109
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2065.png)
+
+*Figura 3.109. Pantalla de Reglas del juego (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.110
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2066.png)
+
+*Figura 3.110. Pantalla de Agregar Amigos (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.111
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2067.png)
+
+*Figura 3.111. Pantalla de Agregar Amigos (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.112
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2068.png)
+
+*Figura 3.112. Pantalla de Solicitudes de Amistad (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.113
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2069.png)
+
+*Figura 3.113. Pantalla de Solicitudes de Amistad (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.114
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2070.png)
+
+*Figura 3.114. Pantalla de Responder Solicitud de Amistad (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.115
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2071.png)
+
+*Figura 3.115. Pantalla de Responder Solicitud de Amistad (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.116
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2072.png)
+
+*Figura 3.116. Pantalla de Solicitud de Amistad Aceptada (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.117
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2073.png)
+
+*Figura 3.117. Pantalla de Solicitud de Amistad Aceptada (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.118
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2074.png)
+
+*Figura 3.118. Pantalla de Eliminar Amigo (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.119
+
+![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2075.png)
+
+*Figura 3.119. Pantalla de Eliminar Amigo (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.120
+
+![Captura de pantalla 2026-09-19 092958.png](SEGUNDA%20ENTREGA%20PROYECTO/Captura_de_pantalla_2026-09-19_092958.png)
+
+*Figura 3.120. Tablero antes de corregir su distribución. Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.121
+
+![Captura de pantalla 2026-09-19 204450.png](SEGUNDA%20ENTREGA%20PROYECTO/Captura_de_pantalla_2026-09-19_204450.png)
+
+*Figura 3.121. Tablero después de corregir su distribución. Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.122
+
+![Captura de pantalla 2026-09-19 093116.png](SEGUNDA%20ENTREGA%20PROYECTO/Captura_de_pantalla_2026-09-19_093116.png)
+
+*Figura 3.122. Diálogo de invitado antes de corregir su distribución. Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.123
+
+![Captura de pantalla 2026-09-19 204338.png](SEGUNDA%20ENTREGA%20PROYECTO/Captura_de_pantalla_2026-09-19_204338.png)
+
+*Figura 3.123. Diálogo de invitado después de corregir su distribución. Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.124
+
+![Captura de pantalla 2026-09-19 204515.png](SEGUNDA%20ENTREGA%20PROYECTO/Captura_de_pantalla_2026-09-19_204515.png)
+
+*Figura 3.124. Creación de cuenta (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.125
+
+![Captura de pantalla 2026-09-19 204537.png](SEGUNDA%20ENTREGA%20PROYECTO/Captura_de_pantalla_2026-09-19_204537.png)
+
+*Figura 3.125. Creación de cuenta (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.126
+
+![Captura de pantalla 2026-09-19 204622.png](SEGUNDA%20ENTREGA%20PROYECTO/Captura_de_pantalla_2026-09-19_204622.png)
+
+*Figura 3.126. Perfil de usuario (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.127
+
+![Captura de pantalla 2026-09-19 204637.png](SEGUNDA%20ENTREGA%20PROYECTO/Captura_de_pantalla_2026-09-19_204637.png)
+
+*Figura 3.127. Perfil de usuario (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.128
+
+![Captura de pantalla 2026-09-19 204702.png](SEGUNDA%20ENTREGA%20PROYECTO/Captura_de_pantalla_2026-09-19_204702.png)
+
+*Figura 3.128. Configuración y opciones (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+#### Figura 3.129
+
+![Captura de pantalla 2026-09-19 204713.png](SEGUNDA%20ENTREGA%20PROYECTO/Captura_de_pantalla_2026-09-19_204713.png)
+
+*Figura 3.129. Configuración y opciones (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*

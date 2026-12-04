@@ -106,11 +106,10 @@ public sealed class PlayerPreferencesServiceIntegrationTests
     }
 
     [TestMethod]
-    public void ChangeBoardBackground_AssociationFailureThroughWcf_RemovesImageAndSanitizesFault()
+    public void ChangeBoardBackground_AssociationFailureThroughWcf_PreservesImageAndSanitizesFault()
     {
         _preferences.AssociationFailure = new InvalidOperationException(PrivateProviderMessage);
-        string expectedDeletedReference =
-            TestDoubles.PlayerImageRepositoryStub.DefaultImageReference;
+        int expectedDeleteCount = 0;
         bool expectedHasCorrelation = true;
         bool expectedContainsSecret = false;
         ImageContent content = new ImageContent
@@ -124,10 +123,10 @@ public sealed class PlayerPreferencesServiceIntegrationTests
             Assert.Throws<FaultException<ServiceFault>>(action);
         bool actualHasCorrelation = !string.IsNullOrWhiteSpace(fault.Detail.CorrelationId);
         bool actualContainsSecret = fault.ToString().Contains(PrivateProviderMessage);
-        string actualDeletedReference = _images.DeletedReference;
+        int actualDeleteCount = _images.DeleteCount;
 
         Assert.AreEqual(expectedHasCorrelation, actualHasCorrelation);
         Assert.AreEqual(expectedContainsSecret, actualContainsSecret);
-        Assert.AreEqual(expectedDeletedReference, actualDeletedReference);
+        Assert.AreEqual(expectedDeleteCount, actualDeleteCount);
     }
 }

@@ -582,7 +582,7 @@ internal sealed class GameViewModel : INotifyPropertyChanged
         {
             _recovering = false;
             _recoveryFailed = false;
-            if (IsReady && !IsFinished && IsChatVisible && !_chatReady)
+            if (!_loading && IsReady && !IsFinished && IsChatVisible && !_chatReady)
             {
                 _ = LoadChat(CancellationToken.None);
             }

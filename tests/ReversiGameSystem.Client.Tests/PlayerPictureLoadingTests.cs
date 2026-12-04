@@ -28,6 +28,29 @@ public sealed class PlayerPictureLoadingTests
     private const double Resolution = 96;
 
     [TestMethod]
+    public async Task ActivateMatch_InitialConnection_OpensChatOnce()
+    {
+        using PictureHost host = new PictureHost();
+        using GameplayClient gameplay = host.CreateGameplay();
+        using MatchChatClient chat = host.CreateChat();
+        GameViewModel model = new GameViewModel(gameplay, chat, MatchId, false,
+            new SynchronizationContext());
+        int expectedOpenCount = 1;
+        try
+        {
+            await model.ActivateMatch();
+            int actualOpenCount = host.Service.ChatOpenCount;
+
+            Assert.AreEqual(expectedOpenCount, actualOpenCount);
+        }
+        finally
+        {
+            await model.DeactivateMatch();
+            UserPreferencesState.Reset();
+        }
+    }
+
+    [TestMethod]
     public async Task LoadPlayerPictures_TwoAccountParticipants_LoadsBothPhotos()
     {
         using PictureHost host = new PictureHost();
@@ -285,6 +308,7 @@ public sealed class PlayerPictureLoadingTests
         internal bool OpponentHasImage { get; set; } = true;
         internal bool OpponentIsGuest { get; set; }
         internal int ImageReads { get; private set; }
+        internal int ChatOpenCount { get; private set; }
         internal Action? BeforeImageResponse { get; set; }
 
         public void OpenMatchChannel(string sessionToken, long matchId)
@@ -333,6 +357,7 @@ public sealed class PlayerPictureLoadingTests
         {
             _ = sessionToken;
             _ = matchId;
+            ChatOpenCount++;
         }
 
         public Proxy.MatchChatEntry[] GetChatHistory(string sessionToken, long matchId)

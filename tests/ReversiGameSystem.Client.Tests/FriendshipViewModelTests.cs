@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ServiceModel;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Features.Friendships;
@@ -249,6 +250,174 @@ public sealed class FriendshipViewModelTests
         Assert.IsEmpty(viewModel.IncomingRequests);
     }
 
+    [TestMethod]
+    public async Task SendFriendRequest_ServiceUnavailable_ReturnsConnectionFailure()
+    {
+        FriendshipClientStub client = new FriendshipClientStub
+        {
+            Operation = Task.FromResult(FriendshipStatus.ServiceUnavailable)
+        };
+        FriendshipViewModel viewModel = new FriendshipViewModel(client, CreateSession());
+        FriendshipStatus expectedStatus = FriendshipStatus.ServiceUnavailable;
+
+        FriendshipStatus actualStatus = await viewModel.SendFriendRequest(OtherId);
+
+        Assert.AreEqual(expectedStatus, actualStatus);
+    }
+
+    [TestMethod]
+    public async Task LoadPendingRequests_ServiceUnavailable_ReturnsConnectionFailure()
+    {
+        FriendshipClientStub client = new FriendshipClientStub
+        {
+            RequestsStatus = FriendshipStatus.ServiceUnavailable
+        };
+        FriendshipViewModel viewModel = new FriendshipViewModel(client, CreateSession());
+        FriendshipStatus expectedStatus = FriendshipStatus.ServiceUnavailable;
+
+        FriendshipStatus actualStatus = await viewModel.LoadPendingRequests();
+
+        Assert.AreEqual(expectedStatus, actualStatus);
+    }
+
+    [TestMethod]
+    public async Task RespondToFriendRequest_ServiceUnavailable_ReturnsConnectionFailure()
+    {
+        FriendshipClientStub client = new FriendshipClientStub
+        {
+            Operation = Task.FromResult(FriendshipStatus.ServiceUnavailable)
+        };
+        FriendshipViewModel viewModel = new FriendshipViewModel(client, CreateSession());
+        FriendshipStatus expectedStatus = FriendshipStatus.ServiceUnavailable;
+
+        FriendshipStatus actualStatus = await viewModel.RespondToFriendRequest(
+            CreateRequest("incoming", OtherId, CallerId), true);
+
+        Assert.AreEqual(expectedStatus, actualStatus);
+    }
+
+    [TestMethod]
+    public async Task LoadFriends_ServiceUnavailable_ReturnsConnectionFailure()
+    {
+        FriendshipClientStub client = new FriendshipClientStub
+        {
+            FriendsStatus = FriendshipStatus.ServiceUnavailable
+        };
+        FriendshipViewModel viewModel = new FriendshipViewModel(client, CreateSession());
+        FriendshipStatus expectedStatus = FriendshipStatus.ServiceUnavailable;
+
+        FriendshipStatus actualStatus = await viewModel.LoadFriends();
+
+        Assert.AreEqual(expectedStatus, actualStatus);
+    }
+
+    [TestMethod]
+    public async Task RemoveFriend_ServiceUnavailable_ReturnsConnectionFailure()
+    {
+        FriendshipClientStub client = new FriendshipClientStub
+        {
+            Operation = Task.FromResult(FriendshipStatus.ServiceUnavailable)
+        };
+        FriendshipViewModel viewModel = new FriendshipViewModel(client, CreateSession());
+        FriendshipStatus expectedStatus = FriendshipStatus.ServiceUnavailable;
+
+        FriendshipStatus actualStatus = await viewModel.RemoveFriend(OtherId);
+
+        Assert.AreEqual(expectedStatus, actualStatus);
+    }
+
+    [TestMethod]
+    public async Task LoadPendingRequests_EmptyConfirmedList_ClearsPreviouslyDisplayedItems()
+    {
+        FriendshipClientStub client = new FriendshipClientStub
+        {
+            PendingRequests = new[] { CreateRequest("incoming", OtherId, CallerId) }
+        };
+        FriendshipViewModel viewModel = new FriendshipViewModel(client, CreateSession());
+        await viewModel.LoadPendingRequests();
+        client.PendingRequests = Array.Empty<PendingFriendRequest>();
+        int expectedCount = 0;
+
+        await viewModel.LoadPendingRequests();
+        int actualCount = viewModel.IncomingRequests.Length;
+
+        Assert.AreEqual(expectedCount, actualCount);
+    }
+
+    [TestMethod]
+    public async Task LoadFriends_EmptyConfirmedList_ClearsPreviouslyDisplayedItems()
+    {
+        FriendshipClientStub client = new FriendshipClientStub
+        {
+            Friends = new[] { new FriendSummary(OtherId, "Bob", false, true) }
+        };
+        FriendshipViewModel viewModel = new FriendshipViewModel(client, CreateSession());
+        await viewModel.LoadFriends();
+        client.Friends = Array.Empty<FriendSummary>();
+        int expectedCount = 0;
+
+        await viewModel.LoadFriends();
+        int actualCount = viewModel.Friends.Length;
+
+        Assert.AreEqual(expectedCount, actualCount);
+    }
+
+    [TestMethod]
+    public async Task RespondToFriendRequest_TechnicalFailure_PreservesDisplayedItems()
+    {
+        FaultException<ServerProxy.ServiceFault> expectedFailure =
+            new FaultException<ServerProxy.ServiceFault>(new ServerProxy.ServiceFault());
+        FriendshipClientStub client = new FriendshipClientStub
+        {
+            PendingRequests = new[] { CreateRequest("incoming", OtherId, CallerId) },
+            Operation = Task.FromException<FriendshipStatus>(expectedFailure)
+        };
+        FriendshipViewModel viewModel = new FriendshipViewModel(client, CreateSession());
+        await viewModel.LoadPendingRequests();
+        FriendRequestItem[] expectedItems = viewModel.IncomingRequests;
+        FaultException<ServerProxy.ServiceFault>? actualFailure = null;
+
+        try
+        {
+            await viewModel.RespondToFriendRequest(
+                CreateRequest("incoming", OtherId, CallerId), true);
+        }
+        catch (FaultException<ServerProxy.ServiceFault> failure)
+        {
+            actualFailure = failure;
+        }
+
+        Assert.AreEqual((expectedFailure, expectedItems),
+            (actualFailure, viewModel.IncomingRequests));
+    }
+
+    [TestMethod]
+    public async Task RemoveFriend_TechnicalFailure_PreservesDisplayedItems()
+    {
+        FaultException<ServerProxy.ServiceFault> expectedFailure =
+            new FaultException<ServerProxy.ServiceFault>(new ServerProxy.ServiceFault());
+        FriendshipClientStub client = new FriendshipClientStub
+        {
+            Friends = new[] { new FriendSummary(OtherId, "Bob", false, true) },
+            Operation = Task.FromException<FriendshipStatus>(expectedFailure)
+        };
+        FriendshipViewModel viewModel = new FriendshipViewModel(client, CreateSession());
+        await viewModel.LoadFriends();
+        FriendItem[] expectedItems = viewModel.Friends;
+        FaultException<ServerProxy.ServiceFault>? actualFailure = null;
+
+        try
+        {
+            await viewModel.RemoveFriend(OtherId);
+        }
+        catch (FaultException<ServerProxy.ServiceFault> failure)
+        {
+            actualFailure = failure;
+        }
+
+        Assert.AreEqual((expectedFailure, expectedItems), (actualFailure, viewModel.Friends));
+    }
+
     private static ClientSession CreateSession()
     {
         ClientSession session = new ClientSession();
@@ -273,6 +442,9 @@ public sealed class FriendshipViewModelTests
         internal PlayerAccount[] Players { get; private set; } = Array.Empty<PlayerAccount>();
         internal PendingFriendRequest[] PendingRequests { get; set; }
             = Array.Empty<PendingFriendRequest>();
+        internal FriendSummary[] Friends { get; set; } = Array.Empty<FriendSummary>();
+        internal FriendshipStatus RequestsStatus { get; set; } = FriendshipStatus.Success;
+        internal FriendshipStatus FriendsStatus { get; set; } = FriendshipStatus.Success;
         internal Task<FriendshipStatus>? SearchDelay { get; set; }
         internal Task<FriendshipStatus>? RequestsDelay { get; set; }
         internal Task<FriendshipStatus> Operation { get; set; }
@@ -304,17 +476,17 @@ public sealed class FriendshipViewModelTests
             {
                 await pending;
             }
-            return FriendshipStatus.Success;
+            return RequestsStatus;
         }
 
         public Task<FriendshipStatus> LoadFriends(string sessionToken)
         {
-            return Task.FromResult(FriendshipStatus.Success);
+            return Task.FromResult(FriendsStatus);
         }
 
         public FriendSummary[] ReadFriends()
         {
-            return Array.Empty<FriendSummary>();
+            return Friends;
         }
 
         public PlayerAccount[] ReadPlayers()
