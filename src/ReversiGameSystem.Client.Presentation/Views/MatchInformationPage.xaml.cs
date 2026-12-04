@@ -6,7 +6,6 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
 using Microsoft.Extensions.Logging;
-using ReversiGameSystem.Features.Gameplay;
 using ReversiGameSystem.Features.Matches;
 using ReversiGameSystem.Game;
 using ReversiGameSystem.Localization;

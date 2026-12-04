@@ -335,7 +335,9 @@ internal static class ClientRuntime
 
             TimeSpan interval = TimeSpan.FromSeconds(HeartbeatIntervalSeconds);
             s_heartbeatTimer = new Timer(
-                _ => _ = SendSessionHeartbeat(SessionService, CurrentSession.SessionToken),
+                _ => SendSessionHeartbeat(
+                    SessionService,
+                    CurrentSession.SessionToken).GetAwaiter().GetResult(),
                 null,
                 interval,
                 interval);

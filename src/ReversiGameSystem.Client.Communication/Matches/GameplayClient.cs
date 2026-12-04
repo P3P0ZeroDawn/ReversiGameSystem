@@ -467,7 +467,7 @@ internal sealed class GameplayClient : IDisposable, Proxy.IGameplayMatchServiceC
         return ExecuteGameplayCall(() => _channel.SendServiceCall(operation, cancellation));
     }
 
-    private async Task<MatchStatus> ExecuteGameplayCall(Func<Task> action)
+    private static async Task<MatchStatus> ExecuteGameplayCall(Func<Task> action)
     {
         MatchStatus status;
         try

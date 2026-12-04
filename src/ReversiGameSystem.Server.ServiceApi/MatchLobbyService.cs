@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using System.ServiceModel;
 using ReversiGameSystem.Server.Application.Matches;
 using ReversiGameSystem.Server.Contracts.Callbacks;

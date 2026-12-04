@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Linq;
 using Microsoft.Extensions.Logging;
 using ReversiGameSystem.Server.Application.Common;
 
@@ -408,31 +409,18 @@ public sealed class SessionStore
 
     private bool IsGuestNameInUse(string displayName)
     {
-        foreach (GuestSession active in _guests.Values)
-        {
-            if (string.Equals(
-                active.DisplayName,
-                displayName,
-                StringComparison.OrdinalIgnoreCase))
-            {
-                return true;
-            }
-        }
-
-        return false;
+        return _guests.Values.Any(active => string.Equals(
+            active.DisplayName,
+            displayName,
+            StringComparison.OrdinalIgnoreCase));
     }
 
     private List<GuestSession> RemoveExpiredGuestsCore()
     {
         DateTime nowUtc = _clock.UtcNow;
-        List<GuestSession> expired = new List<GuestSession>();
-        foreach (KeyValuePair<string, GuestSession> item in _guests)
-        {
-            if (item.Value.ExpiresAtUtc <= nowUtc)
-            {
-                expired.Add(item.Value);
-            }
-        }
+        List<GuestSession> expired = _guests.Values
+            .Where(guest => guest.ExpiresAtUtc <= nowUtc)
+            .ToList();
 
         for (int index = 0; index < expired.Count; index++)
         {

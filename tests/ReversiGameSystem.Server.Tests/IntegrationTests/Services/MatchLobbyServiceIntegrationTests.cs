@@ -6,7 +6,6 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Server.Application.Accounts;
 using ReversiGameSystem.Server.Application.Matches;
 using ReversiGameSystem.Server.Contracts.Callbacks;
-using ReversiGameSystem.Server.Contracts.Common;
 using ReversiGameSystem.Server.Contracts.Faults;
 using ReversiGameSystem.Server.Contracts.Matches;
 using ReversiGameSystem.Server.Contracts.Services;
@@ -19,8 +18,6 @@ namespace ReversiGameSystem.Server.Tests.IntegrationTests.Services;
 [TestCategory("Integration")]
 public sealed class MatchLobbyServiceIntegrationTests
 {
-    private const string PrivateProviderMessage = "private-storage-failure";
-
     private UtcClockStub _clock = null!;
     private SessionStore _sessions = null!;
     private MatchRepositoryStub _matches = null!;

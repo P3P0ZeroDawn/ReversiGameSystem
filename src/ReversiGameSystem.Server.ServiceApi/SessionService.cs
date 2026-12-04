@@ -2,7 +2,6 @@ using System;
 using System.ServiceModel;
 using Microsoft.Extensions.Logging;
 using ReversiGameSystem.Server.Application.Accounts;
-using ReversiGameSystem.Server.Contracts.Accounts;
 using ReversiGameSystem.Server.Contracts.Common;
 using ReversiGameSystem.Server.Contracts.Faults;
 using ReversiGameSystem.Server.Contracts.Services;

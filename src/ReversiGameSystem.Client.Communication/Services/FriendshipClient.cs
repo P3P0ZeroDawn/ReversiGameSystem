@@ -65,7 +65,10 @@ internal sealed class FriendshipClient : IFriendshipClient, IDisposable
         }
     }
 
-    public FriendSummary[] ReadFriends() => _friendSnapshot.Read();
+    public FriendSummary[] ReadFriends()
+    {
+        return _friendSnapshot.Read();
+    }
 
     public PlayerAccount[] ReadPlayers()
     {
@@ -91,9 +94,15 @@ internal sealed class FriendshipClient : IFriendshipClient, IDisposable
                 (client, token) => RefreshFriendsSubscription(client, sessionToken, token)));
     }
 
-    internal Task StopFriends() => _channel.DeactivateSubscription();
+    internal Task StopFriends()
+    {
+        return _channel.DeactivateSubscription();
+    }
 
-    internal void NotifyNetworkRecovered() => _channel.NotifyNetworkRecovered();
+    internal void NotifyNetworkRecovered()
+    {
+        _channel.NotifyNetworkRecovered();
+    }
 
     public Task<FriendshipStatus> FindPlayers(string sessionToken, string searchText)
     {
