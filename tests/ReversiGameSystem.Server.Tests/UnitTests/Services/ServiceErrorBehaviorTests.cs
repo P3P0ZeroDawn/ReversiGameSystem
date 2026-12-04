@@ -1,8 +1,11 @@
 using System;
+using System.IO;
 using System.ServiceModel;
 using System.ServiceModel.Channels;
 using Microsoft.Extensions.Logging;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using ReversiGameSystem.Server.Application.Common;
+using ReversiGameSystem.Server.Application.Players;
 using ReversiGameSystem.Server.Contracts.Faults;
 using ReversiGameSystem.Server.ServiceApi;
 
@@ -143,6 +146,45 @@ public sealed class ServiceErrorBehaviorTests
         int actualLogCount = logger.ErrorCount;
 
         Assert.AreEqual(0, actualLogCount);
+    }
+
+    [TestMethod]
+    [DataRow("AffectedAccountId")]
+    [DataRow("ImageFailure")]
+    public void ProvideFault_ImageFailureContext_OmitsInternalContext(string privateField)
+    {
+        RecordingLoggerStub logger = new RecordingLoggerStub();
+        ServiceErrorBehavior behavior = new ServiceErrorBehavior(logger);
+        IOException error = new IOException("private-storage-location");
+        error.Data[FailureContext.AffectedAccountIdKey] = 12L;
+        error.Data[FailureContext.ImageFailureReasonKey] = ImageFailureReason.FileNotFound;
+        Message? fault = null;
+        try
+        {
+            behavior.ProvideFault(error, MessageVersion.Soap12WSAddressing10, ref fault!);
+            string actualFault = TestAssert.IsNotNull(fault).ToString();
+
+            Assert.DoesNotContain(privateField, actualFault);
+        }
+        finally
+        {
+            fault?.Close();
+        }
+    }
+
+    [TestMethod]
+    public void HandleError_ImageFailureContext_LogsOnlyOnce()
+    {
+        RecordingLoggerStub logger = new RecordingLoggerStub();
+        ServiceErrorBehavior behavior = new ServiceErrorBehavior(logger);
+        IOException error = new IOException("private-storage-location");
+        error.Data[FailureContext.AffectedAccountIdKey] = 12L;
+        error.Data[FailureContext.ImageFailureReasonKey] = ImageFailureReason.FileNotFound;
+
+        behavior.HandleError(error);
+        behavior.HandleError(error);
+
+        Assert.AreEqual(1, logger.ErrorCount);
     }
 
     private sealed class RecordingLoggerStub : ILogger<ServiceErrorBehavior>

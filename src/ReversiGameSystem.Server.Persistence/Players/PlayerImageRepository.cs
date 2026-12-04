@@ -5,6 +5,7 @@ using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
 using ReversiGameSystem.Server.Application.Accounts;
+using ReversiGameSystem.Server.Application.Common;
 using ReversiGameSystem.Server.Application.Players;
 using ReversiGameSystem.Server.Domain.Accounts;
 
@@ -50,26 +51,65 @@ public sealed class PlayerImageRepository : IPlayerImageRepository
 
     public ProfileImageData ReadImage(string imageReference)
     {
-        string path = ResolveImageFilePath(imageReference);
-        FileInfo file = new FileInfo(path);
-        if (!file.Exists || file.Length < 1 || file.Length > PlayerImagePolicy.MaximumFileBytes)
+        try
         {
-            throw new IOException("The stored player image is unavailable.");
-        }
+            string path = ResolveImageFilePath(imageReference);
+            FileInfo file = new FileInfo(path);
+            if (file.Length < 1 || file.Length > PlayerImagePolicy.MaximumFileBytes)
+            {
+                throw CreateImageValidationFailure(ImageFailureReason.InvalidSize);
+            }
 
-        byte[] content = File.ReadAllBytes(path);
-        string mediaType = JpegMediaType;
-        if (Path.GetExtension(path) == PngExtension)
+            byte[] content = File.ReadAllBytes(path);
+            string mediaType = JpegMediaType;
+            if (Path.GetExtension(path) == PngExtension)
+            {
+                mediaType = PngMediaType;
+            }
+
+            if (!PlayerImagePolicy.IsSupported(content, mediaType))
+            {
+                throw CreateImageValidationFailure(ImageFailureReason.InvalidContent);
+            }
+
+            return new ProfileImageData(content, mediaType);
+        }
+        catch (IOException error)
         {
-            mediaType = PngMediaType;
+            ImageFailureReason reason = GetImageFailureReason(error);
+            FailureContext.SetDiagnosticValueIfWritable(
+                error, FailureContext.ImageFailureReasonKey, reason);
+            throw;
         }
-
-        if (!PlayerImagePolicy.IsSupported(content, mediaType))
+        catch (UnauthorizedAccessException error)
         {
-            throw new IOException("The stored player image content is invalid.");
+            FailureContext.SetDiagnosticValueIfWritable(
+                error, FailureContext.ImageFailureReasonKey, ImageFailureReason.AccessDenied);
+            throw;
         }
+    }
 
-        return new ProfileImageData(content, mediaType);
+    private static ImageFailureReason GetImageFailureReason(IOException error)
+    {
+        if (error.Data[FailureContext.ImageFailureReasonKey] is ImageFailureReason storedReason)
+        {
+            return storedReason;
+        }
+        ImageFailureReason reason = error switch
+        {
+            FileNotFoundException => ImageFailureReason.FileNotFound,
+            DirectoryNotFoundException => ImageFailureReason.FileNotFound,
+            _ => ImageFailureReason.ReadFailure
+        };
+        return reason;
+    }
+
+    private static IOException CreateImageValidationFailure(ImageFailureReason reason)
+    {
+        IOException error = new IOException("The stored player image validation failed.");
+        FailureContext.SetDiagnosticValueIfWritable(
+            error, FailureContext.ImageFailureReasonKey, reason);
+        return error;
     }
 
     public ProfileResult<string> SaveImage(ProfileImageData image, PlayerImageKind kind)
@@ -126,7 +166,7 @@ public sealed class PlayerImageRepository : IPlayerImageRepository
     {
         if (reference == null || !reference.StartsWith(_referencePrefix, StringComparison.Ordinal))
         {
-            throw new IOException("The stored player image reference is invalid.");
+            throw CreateImageValidationFailure(ImageFailureReason.InvalidReference);
         }
 
         string fileName = reference.Substring(_referencePrefix.Length);
@@ -136,7 +176,7 @@ public sealed class PlayerImageRepository : IPlayerImageRepository
             || identifier.Length != ImageIdentifierLength || fileName != Path.GetFileName(fileName)
             || !identifier.All(Uri.IsHexDigit))
         {
-            throw new IOException("The stored player image reference is invalid.");
+            throw CreateImageValidationFailure(ImageFailureReason.InvalidReference);
         }
 
         return Path.Combine(_directory, fileName);

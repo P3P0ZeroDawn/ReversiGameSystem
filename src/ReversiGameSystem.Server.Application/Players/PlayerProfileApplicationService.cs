@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using Microsoft.Extensions.Logging;
 using ReversiGameSystem.Server.Application.Accounts;
 using ReversiGameSystem.Server.Application.Common;
@@ -92,8 +93,23 @@ public sealed class PlayerProfileApplicationService
                 return new GetProfileImageResult();
             }
 
-            ProfileImageData image = _images.ReadImage(referenceResult.Value);
-            return new GetProfileImageResult(image);
+            try
+            {
+                ProfileImageData image = _images.ReadImage(referenceResult.Value);
+                return new GetProfileImageResult(image);
+            }
+            catch (IOException error)
+            {
+                FailureContext.SetDiagnosticValueIfWritable(error,
+                    FailureContext.AffectedAccountIdKey, targetAccountId ?? callerAccountId);
+                throw;
+            }
+            catch (UnauthorizedAccessException error)
+            {
+                FailureContext.SetDiagnosticValueIfWritable(error,
+                    FailureContext.AffectedAccountIdKey, targetAccountId ?? callerAccountId);
+                throw;
+            }
         }
     }
 

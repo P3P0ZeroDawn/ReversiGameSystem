@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -18,6 +20,8 @@ public sealed class SafeConsoleFormatter : ConsoleFormatter
     public override void Write<TState>(in LogEntry<TState> logEntry,
         IExternalScopeProvider? scopeProvider, TextWriter textWriter)
     {
+        textWriter.Write(DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture));
+        textWriter.Write(' ');
         textWriter.Write(logEntry.LogLevel);
         textWriter.Write(": ");
         textWriter.Write(logEntry.Category);

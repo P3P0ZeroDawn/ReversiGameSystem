@@ -1,6 +1,8 @@
 using System;
 using System.IO;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using ReversiGameSystem.Server.Application.Common;
+using ReversiGameSystem.Server.Application.Players;
 using ReversiGameSystem.Server.Host;
 using Serilog.Events;
 using Serilog.Parsing;
@@ -40,9 +42,23 @@ public sealed class SafeFileFormatterTests
         Assert.Throws<ArgumentException>(configure);
     }
 
-    private static string FormatProviderFailure()
+    [TestMethod]
+    [DataRow("AffectedAccountId: 12")]
+    [DataRow("ImageFailure: FileNotFound")]
+    public void Format_ImageFailure_PreservesApprovedContext(string expectedContext)
     {
-        InvalidOperationException failure = new InvalidOperationException(PrivateDiagnostic);
+        IOException failure = new IOException(PrivateDiagnostic);
+        failure.Data[FailureContext.AffectedAccountIdKey] = 12L;
+        failure.Data[FailureContext.ImageFailureReasonKey] = ImageFailureReason.FileNotFound;
+
+        string actualOutput = FormatProviderFailure(failure);
+
+        Assert.Contains(expectedContext, actualOutput);
+    }
+
+    private static string FormatProviderFailure(Exception? error = null)
+    {
+        Exception failure = error ?? new InvalidOperationException(PrivateDiagnostic);
         LogEvent logEvent = new LogEvent(DateTimeOffset.UtcNow, LogEventLevel.Error,
             failure, new MessageTemplateParser().Parse("Delivery failed."),
             Array.Empty<LogEventProperty>());
