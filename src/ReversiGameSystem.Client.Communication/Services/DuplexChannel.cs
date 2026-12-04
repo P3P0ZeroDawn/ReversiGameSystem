@@ -25,6 +25,9 @@ internal sealed class DuplexChannel<TClient, TContract> : IDisposable
     private const string DiagnosticsNamespace = "urn:reversi:diagnostics:v1";
     private const int ChannelReceiveTimeoutHours = 1;
     private const int ChannelSendTimeoutSeconds = 15;
+    private const int InitialRetryDelaySeconds = 1;
+    private const int SecondRetryDelaySeconds = 2;
+    private const int MaximumRetryDelaySeconds = 5;
     private readonly object _channelLock = new object();
     private readonly SemaphoreSlim _requests = new SemaphoreSlim(
         RequestConcurrencyLimit,
@@ -475,9 +478,9 @@ internal sealed class DuplexChannel<TClient, TContract> : IDisposable
         {
             await Task.Delay(delay, linkedCancellation.Token).ConfigureAwait(false);
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException exception)
         {
-            // Either subscription deactivated or NotifyNetworkRecovered woke the retry early.
+            _logger.LogDebug(exception, "Duplex channel retry delay interrupted.");
         }
         finally
         {
@@ -500,9 +503,9 @@ internal sealed class DuplexChannel<TClient, TContract> : IDisposable
     {
         TimeSpan delay = attempt switch
         {
-            <= 1 => TimeSpan.FromSeconds(1),
-            2 => TimeSpan.FromSeconds(2),
-            _ => TimeSpan.FromSeconds(5)
+            <= 1 => TimeSpan.FromSeconds(InitialRetryDelaySeconds),
+            2 => TimeSpan.FromSeconds(SecondRetryDelaySeconds),
+            _ => TimeSpan.FromSeconds(MaximumRetryDelaySeconds)
         };
 
         if (!reconnectionWindow.HasValue)
@@ -653,7 +656,7 @@ internal sealed class DuplexChannel<TClient, TContract> : IDisposable
         client?.Abort();
     }
 
-    private static void CancelRetryDelay(CancellationTokenSource? retryDelayCancellation)
+    private void CancelRetryDelay(CancellationTokenSource? retryDelayCancellation)
     {
         if (retryDelayCancellation == null)
         {
@@ -664,9 +667,11 @@ internal sealed class DuplexChannel<TClient, TContract> : IDisposable
         {
             retryDelayCancellation.Cancel();
         }
-        catch (ObjectDisposedException)
+        catch (ObjectDisposedException exception)
         {
-            // WaitRetryDelay disposes its token source as soon as the delay completes.
+            _logger.LogDebug(
+                exception,
+                "Retry delay token source was already disposed before cancellation.");
         }
     }
 }
