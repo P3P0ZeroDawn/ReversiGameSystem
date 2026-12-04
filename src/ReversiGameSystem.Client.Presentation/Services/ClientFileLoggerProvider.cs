@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.IO;
 using System.Security;
 using Microsoft.Extensions.Logging;
@@ -31,7 +32,8 @@ internal sealed class ClientFileLoggerProvider : ILoggerProvider
 
     private void Write(LogLevel level, string category, string message, Exception? exception)
     {
-        string entry = DateTime.UtcNow.ToString("O") + " " + level + " " + category + " " + message;
+        string entry = DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture)
+            + " [" + level + "] " + category + " " + message;
         if (exception != null)
         {
             entry += Environment.NewLine + FailureDiagnostics.ForLogging(exception).Message;

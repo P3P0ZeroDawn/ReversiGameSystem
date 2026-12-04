@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.IO;
 using System.Security;
 using System.Text;
@@ -40,8 +41,10 @@ internal sealed class EmergencyFailureLog
     internal bool PersistEntry(string originalEntry, Exception reportingFailure)
     {
         StringBuilder entry = new StringBuilder();
-        entry.Append(DateTime.UtcNow.ToString(TimestampFormat));
-        entry.Append(' ');
+        entry.Append(DateTime.UtcNow.ToString(TimestampFormat, CultureInfo.InvariantCulture));
+        entry.Append(" [Error] ");
+        entry.Append(typeof(EmergencyFailureLog).FullName);
+        entry.AppendLine(" Diagnostic persistence failed.");
         entry.AppendLine(originalEntry);
         entry.Append("DiagnosticFailure: ");
         entry.Append(FailureDiagnostics.ForLogging(reportingFailure).Message);

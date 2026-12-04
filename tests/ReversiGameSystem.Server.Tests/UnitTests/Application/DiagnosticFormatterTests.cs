@@ -9,7 +9,6 @@ using ReversiGameSystem.Server.Host;
 
 namespace ReversiGameSystem.Server.Tests.UnitTests.Application;
 
-/// <summary>Verifies original exception delivery and private diagnostic rendering.</summary>
 [TestClass]
 [TestCategory("Unit")]
 public sealed class DiagnosticFormatterTests
@@ -32,7 +31,7 @@ public sealed class DiagnosticFormatterTests
             ReferenceEquals(failure, logger.Exception),
             "The logging provider must receive the original exception object.");
         Assert.IsTrue(
-            output.Contains("Error: DiagnosticTests[0]"),
+            output.Contains("[Error] DiagnosticTests"),
             "The severity and category must remain available.");
         Assert.IsTrue(
             output.Contains("LoadProfile") && output.Contains("diagnostic-correlation"),
@@ -66,7 +65,7 @@ public sealed class DiagnosticFormatterTests
         string output = logger.Output.ToString();
 
         Assert.IsTrue(
-            output.Contains("Information: DiagnosticTests[0]"),
+            output.Contains("[Information] DiagnosticTests"),
             "Normal information entries must retain their level and category.");
         Assert.IsTrue(
             output.Contains("CorrelationId=scope-correlation")
@@ -104,7 +103,7 @@ public sealed class DiagnosticFormatterTests
 
         string rendered = output.ToString();
         Assert.IsTrue(
-            rendered.Contains("Error: ProviderIntegration[0]")
+            rendered.Contains("[Error] ProviderIntegration")
                 && rendered.Contains("provider-correlation"),
             "The configured console provider must select the safe formatter and flush output.");
         Assert.IsTrue(

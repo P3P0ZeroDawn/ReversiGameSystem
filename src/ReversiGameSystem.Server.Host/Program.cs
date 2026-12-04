@@ -54,8 +54,8 @@ internal static class Program
     private const long MaximumLogFileSizeBytes = 10_485_760;
     private const int RetainedLogFileCount = 7;
     private const int MaximumFriendshipSweepChannels = 64;
-    private const string PersistentLogOutputTemplate =
-        "{UtcTimestamp:O} [{Level:u3}] {SourceContext} {Message:lj}{NewLine}";
+    private const string PersistentLogMessageTemplate =
+        "{SourceContext} {Message:lj}{NewLine}";
 
     private static int Main()
     {
@@ -80,7 +80,7 @@ internal static class Program
         Logger fileLogger = new LoggerConfiguration()
             .MinimumLevel.Information()
             .WriteTo.File(
-                new SafeFileFormatter(PersistentLogOutputTemplate),
+                new SafeFileFormatter(PersistentLogMessageTemplate),
                 Path.Combine(logDirectory, LogFileNamePattern),
                 rollingInterval: RollingInterval.Day,
                 fileSizeLimitBytes: MaximumLogFileSizeBytes,

@@ -1,0 +1,304 @@
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Linq;
+using System.ServiceModel;
+using System.Threading;
+using System.Threading.Tasks;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using ReversiGameSystem.Services;
+using Proxy = ReversiGameSystem.ServerProxy;
+
+namespace ReversiGameSystem.Client.Tests;
+
+[TestClass]
+[TestCategory("Integration")]
+public sealed class DuplexChannelLoggingTests
+{
+    private static readonly TimeSpan CompletionTimeout = TimeSpan.FromSeconds(5);
+    private InMemoryClientWcfHost _host = null!;
+    private RecoveryLogger _logger = null!;
+    private DuplexChannel<Proxy.MatchCatalogServiceClient, Proxy.IMatchCatalogService>
+        _channel = null!;
+    private Proxy.MatchCatalogServiceClient _latestClient = null!;
+
+    [TestInitialize]
+    public void InitializeChannel()
+    {
+        _host = new InMemoryClientWcfHost();
+        _logger = new RecoveryLogger();
+        _channel = new DuplexChannel<Proxy.MatchCatalogServiceClient, Proxy.IMatchCatalogService>(
+            CreateCatalogClient, _logger);
+    }
+
+    [TestCleanup]
+    public void DisposeChannel()
+    {
+        _channel.DeactivateSubscription().GetAwaiter().GetResult();
+        _channel.Dispose();
+        _host.Dispose();
+        _logger.Dispose();
+    }
+
+    [TestMethod]
+    public void Recovery_HealthyServer_LogsStartAndSuccessOnce()
+    {
+        BeginRecovery(_ => Task.CompletedTask);
+
+        WaitForRecoveryLog();
+        string[] actualEvents = _logger.Entries.Select(entry => entry.Message).ToArray();
+
+        CollectionAssert.AreEqual(new[]
+        {
+            "Service channel recovery started.",
+            "Service channel recovered."
+        }, actualEvents);
+    }
+
+    [TestMethod]
+    public void Recovery_HealthyServer_RecordsSuccessfulAttempt()
+    {
+        BeginRecovery(_ => Task.CompletedTask);
+
+        WaitForRecoveryLog();
+        object actualAttempts = _logger.Entries.Last().Properties["Attempts"];
+
+        Assert.AreEqual(1, actualAttempts);
+    }
+
+    [TestMethod]
+    public void Recovery_TransientFailure_ReusesCorrelationAcrossAttempts()
+    {
+        int recoveryAttempts = 0;
+        BeginRecovery(_ => RestoreAfterFailure());
+
+        WaitForRecoveryLog();
+        int correlationCount = _logger.Entries
+            .Select(entry => entry.Properties["CorrelationId"]).Distinct().Count();
+
+        Assert.AreEqual(1, correlationCount);
+
+        Task RestoreAfterFailure()
+        {
+            recoveryAttempts++;
+            if (recoveryAttempts == 1)
+            {
+                throw new CommunicationException("Simulated network failure.");
+            }
+
+            return Task.CompletedTask;
+        }
+    }
+
+    [TestMethod]
+    public void Recovery_TransientFailure_RecordsBothAttempts()
+    {
+        int recoveryAttempts = 0;
+        BeginRecovery(_ => RestoreAfterFailure());
+
+        WaitForRecoveryLog();
+        object actualAttempts = _logger.Entries.Last().Properties["Attempts"];
+
+        Assert.AreEqual(2, actualAttempts);
+
+        Task RestoreAfterFailure()
+        {
+            recoveryAttempts++;
+            if (recoveryAttempts == 1)
+            {
+                throw new CommunicationException("Simulated network failure.");
+            }
+
+            return Task.CompletedTask;
+        }
+    }
+
+    [TestMethod]
+    public void Recovery_ExpiredWindow_LogsOriginalExceptionOnlyOnce()
+    {
+        BeginRecovery(_ => Task.FromException(
+            new CommunicationException("Offline.")), TimeSpan.Zero);
+
+        WaitForRecoveryLog();
+        int exceptionCount = _logger.Entries.Count(entry => entry.Exception != null);
+
+        Assert.AreEqual(1, exceptionCount);
+    }
+
+    [TestMethod]
+    public void Recovery_ExpiredWindow_LogsWarningWithoutDuplicateException()
+    {
+        BeginRecovery(_ => Task.FromException(
+            new CommunicationException("Offline.")), TimeSpan.Zero);
+
+        WaitForRecoveryLog();
+        LogEntry expiration = _logger.Entries.Last();
+
+        Assert.AreEqual((LogLevel.Warning, null), (expiration.Level, expiration.Exception));
+    }
+
+    [TestMethod]
+    public void Recovery_DomainRejection_LogsWarning()
+    {
+        BeginRecovery(_ => Task.FromException(new FaultException("Match closed.")));
+
+        WaitForRecoveryLog();
+        LogLevel actualLevel = _logger.Entries.Last().Level;
+
+        Assert.AreEqual(LogLevel.Warning, actualLevel);
+    }
+
+    [TestMethod]
+    public void Recovery_ServiceFault_LogsServerCorrelation()
+    {
+        string serverCorrelation = Guid.NewGuid().ToString("D");
+        Proxy.ServiceFault detail = new Proxy.ServiceFault { CorrelationId = serverCorrelation };
+        BeginRecovery(_ => Task.FromException(new FaultException<Proxy.ServiceFault>(detail)));
+
+        WaitForRecoveryLog();
+        LogEntry rejection = _logger.Entries.Last();
+
+        Assert.AreEqual((LogLevel.Error, serverCorrelation),
+            (rejection.Level, rejection.Properties["ServerCorrelationId"]));
+    }
+
+    [TestMethod]
+    public void Recovery_DeactivatedDuringRequest_LogsCancellationWithoutNetworkWarning()
+    {
+        TaskCompletionSource<bool> requestStarted = new TaskCompletionSource<bool>();
+        BeginRecovery(WaitForCancellation);
+        if (!requestStarted.Task.Wait(CompletionTimeout))
+        {
+            Assert.Fail("The recovery request did not start within the test timeout.");
+        }
+
+        _channel.DeactivateSubscription().GetAwaiter().GetResult();
+        string[] actualEvents = _logger.Entries.Select(entry => entry.Message).ToArray();
+
+        CollectionAssert.AreEqual(new[]
+        {
+            "Service channel recovery started.",
+            "Service channel recovery cancelled."
+        }, actualEvents);
+
+        Task WaitForCancellation(CancellationToken cancellation)
+        {
+            requestStarted.SetResult(true);
+            TaskCompletionSource<bool> pendingRequest = new TaskCompletionSource<bool>();
+            cancellation.Register(() => pendingRequest.TrySetException(
+                new CommunicationException("Channel aborted during cancellation.")));
+            return pendingRequest.Task;
+        }
+    }
+
+    private void BeginRecovery(
+        Func<CancellationToken, Task> restore, TimeSpan? window = null)
+    {
+        SessionClient session = new SessionClient(NullLogger<SessionClient>.Instance,
+            () => new Proxy.SessionServiceClient(
+                InMemoryClientWcfHost.CreateBinding(), _host.SessionEndpoint));
+        session.CompleteLogin("ReviewAlpha", "000001").GetAwaiter().GetResult();
+        string token = session.ReadAuthenticatedSession().SessionToken;
+        bool initialSubscription = true;
+        _channel.ActivateSubscription(RestoreSubscription, window).GetAwaiter().GetResult();
+        _latestClient.Abort();
+
+        Task RestoreSubscription(
+            Proxy.MatchCatalogServiceClient client, CancellationToken cancellation)
+        {
+            if (initialSubscription)
+            {
+                initialSubscription = false;
+                return client.OpenCatalogChannelAsync(token);
+            }
+
+            return restore(cancellation);
+        }
+    }
+
+    private Proxy.MatchCatalogServiceClient CreateCatalogClient()
+    {
+        _latestClient = new Proxy.MatchCatalogServiceClient(
+            new InstanceContext(new CatalogCallback()),
+            InMemoryClientWcfHost.CreateBinding(), _host.MatchCatalogEndpoint);
+        return _latestClient;
+    }
+
+    private void WaitForRecoveryLog()
+    {
+        if (!_logger.Completed.Wait(CompletionTimeout))
+        {
+            Assert.Fail("The recovery did not produce its completion log within the test timeout.");
+        }
+    }
+
+    private sealed class RecoveryLogger : ILogger, IDisposable
+    {
+        public ConcurrentQueue<LogEntry> Entries { get; } = new ConcurrentQueue<LogEntry>();
+
+        public ManualResetEventSlim Completed { get; } = new ManualResetEventSlim();
+
+        public IDisposable BeginScope<TState>(TState state) where TState : notnull
+        {
+            return NullLogger.Instance.BeginScope(state);
+        }
+
+        public bool IsEnabled(LogLevel logLevel)
+        {
+            return true;
+        }
+
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state,
+            Exception? exception, Func<TState, Exception?, string> formatter)
+        {
+            Dictionary<string, object> properties =
+                ((IEnumerable<KeyValuePair<string, object>>)state!)
+                .ToDictionary(property => property.Key, property => property.Value);
+            string message = formatter(state, exception).Split('.')[0] + ".";
+            Entries.Enqueue(new LogEntry(logLevel, message, exception, properties));
+            if (message is "Service channel recovered." or "Service channel recovery expired."
+                or "Service channel recovery rejected." or "Service channel recovery cancelled.")
+            {
+                Completed.Set();
+            }
+        }
+
+        public void Dispose()
+        {
+            Completed.Dispose();
+        }
+    }
+
+    private sealed class LogEntry
+    {
+        internal LogEntry(LogLevel level, string message, Exception? exception,
+            Dictionary<string, object> properties)
+        {
+            Level = level;
+            Message = message;
+            Exception = exception;
+            Properties = properties;
+        }
+
+        internal LogLevel Level { get; }
+
+        internal string Message { get; }
+
+        internal Exception? Exception { get; }
+
+        internal Dictionary<string, object> Properties { get; }
+    }
+
+    private sealed class CatalogCallback : Proxy.IMatchCatalogServiceCallback
+    {
+        public void OnAvailableMatchesChanged()
+        {
+        }
+
+        public void OnObservableMatchesChanged()
+        {
+        }
+    }
+}

@@ -6,6 +6,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Server.Host;
+using ReversiGameSystem.Server.ServiceApi;
 using Serilog;
 using Serilog.Core;
 using Serilog.Events;
@@ -62,7 +63,7 @@ public sealed class LogTimestampTests
                 2026, 12, 3, 16, 5, 6, TimeSpan.FromHours(-6));
             LogEvent entry = new LogEvent(timestamp, LogEventLevel.Information, null,
                 new MessageTemplateParser().Parse(Message), Array.Empty<LogEventProperty>());
-            SafeFileFormatter formatter = new SafeFileFormatter(ReadConfiguredOutputTemplate());
+            SafeFileFormatter formatter = new SafeFileFormatter(ReadConfiguredMessageTemplate());
             using StringWriter output = new StringWriter(CultureInfo.InvariantCulture);
 
             formatter.Format(entry, output);
@@ -84,7 +85,7 @@ public sealed class LogTimestampTests
         try
         {
             using (Logger logger = new LoggerConfiguration()
-                .WriteTo.File(new SafeFileFormatter(ReadConfiguredOutputTemplate()), path)
+                .WriteTo.File(new SafeFileFormatter(ReadConfiguredMessageTemplate()), path)
                 .CreateLogger())
             {
                 logger.Information(Message);
@@ -101,9 +102,83 @@ public sealed class LogTimestampTests
         }
     }
 
-    private static string ReadConfiguredOutputTemplate()
+    [TestMethod]
+    [DataRow(LogLevel.Trace)]
+    [DataRow(LogLevel.Debug)]
+    [DataRow(LogLevel.Information)]
+    [DataRow(LogLevel.Warning)]
+    [DataRow(LogLevel.Error)]
+    [DataRow(LogLevel.Critical)]
+    public void ConsoleFormatter_LogLevel_WritesUnifiedHeader(LogLevel level)
     {
-        FieldInfo configuration = typeof(Program).GetField("PersistentLogOutputTemplate",
+        string category = nameof(LogTimestampTests);
+        LogEntry<string> entry = new LogEntry<string>(level, category, new EventId(0),
+            Message, null, (message, exception) => message);
+        using StringWriter output = new StringWriter(CultureInfo.InvariantCulture);
+        string expectedEntry = " [" + level + "] " + category + " " + Message + Environment.NewLine;
+
+        new SafeConsoleFormatter().Write(entry, null, output);
+        string actualEntry = output.ToString();
+        actualEntry = actualEntry.Substring(actualEntry.IndexOf(' '));
+
+        Assert.AreEqual(expectedEntry, actualEntry);
+    }
+
+    [TestMethod]
+    [DataRow(LogEventLevel.Verbose, LogLevel.Trace)]
+    [DataRow(LogEventLevel.Debug, LogLevel.Debug)]
+    [DataRow(LogEventLevel.Information, LogLevel.Information)]
+    [DataRow(LogEventLevel.Warning, LogLevel.Warning)]
+    [DataRow(LogEventLevel.Error, LogLevel.Error)]
+    [DataRow(LogEventLevel.Fatal, LogLevel.Critical)]
+    public void FileFormatter_LogLevel_WritesUnifiedHeader(
+        LogEventLevel sourceLevel, LogLevel expectedLevel)
+    {
+        string category = nameof(LogTimestampTests);
+        LogEvent entry = new LogEvent(DateTimeOffset.UtcNow, sourceLevel, null,
+            new MessageTemplateParser().Parse(Message), new[]
+            {
+                new LogEventProperty("SourceContext", new ScalarValue(category))
+            });
+        SafeFileFormatter formatter = new SafeFileFormatter(ReadConfiguredMessageTemplate());
+        using StringWriter output = new StringWriter(CultureInfo.InvariantCulture);
+        string expectedEntry = " [" + expectedLevel + "] " + category + " "
+            + Message + Environment.NewLine;
+
+        formatter.Format(entry, output);
+        string actualEntry = output.ToString();
+        actualEntry = actualEntry.Substring(actualEntry.IndexOf(' '));
+
+        Assert.AreEqual(expectedEntry, actualEntry);
+    }
+
+    [TestMethod]
+    public void LoggerFallback_ReportingFailure_WritesUnifiedHeader()
+    {
+        TextWriter previousOutput = Console.Error;
+        using StringWriter output = new StringWriter(CultureInfo.InvariantCulture);
+        string expectedEntry = " [Error] " + typeof(FailureDiagnostics).FullName + " " + Message;
+        try
+        {
+            Console.SetError(output);
+
+            FailureDiagnostics.WriteLoggerFallback(Message, null,
+                new IOException("private-provider-diagnostic"));
+        }
+        finally
+        {
+            Console.SetError(previousOutput);
+        }
+        string actualEntry = output.ToString().Split(new[] { Environment.NewLine },
+            StringSplitOptions.None)[0];
+        actualEntry = actualEntry.Substring(actualEntry.IndexOf(' '));
+
+        Assert.AreEqual(expectedEntry, actualEntry);
+    }
+
+    private static string ReadConfiguredMessageTemplate()
+    {
+        FieldInfo configuration = typeof(Program).GetField("PersistentLogMessageTemplate",
             BindingFlags.NonPublic | BindingFlags.Static)
             ?? throw new InvalidOperationException("The host log template was not found.");
         return (string)configuration.GetRawConstantValue();
