@@ -21,24 +21,24 @@ public sealed class FriendRepositoryIntegrationTests : RepositoryIntegrationTest
     private const string PendingStatus = "PENDING";
     private const string RemovedStatus = "REMOVED";
 
-    private static LocalDbTestDatabase? _database;
+    private static LocalDbTestDatabase? s_database;
 
     [ClassInitialize]
     public static void ClassInitialize(TestContext context)
     {
-        _database = InitializeDatabase();
+        s_database = InitializeDatabase();
     }
 
     [ClassCleanup]
     public static void ClassCleanup()
     {
-        CleanupDatabase(_database);
+        CleanupDatabase(s_database);
     }
 
     [TestInitialize]
     public void TestInitialize()
     {
-        _database?.ResetMutableTables();
+        s_database?.ResetMutableTables();
     }
 
     [TestMethod]
@@ -158,15 +158,15 @@ public sealed class FriendRepositoryIntegrationTests : RepositoryIntegrationTest
     [TestMethod]
     public void CreatePendingRequest_AlreadyPending_ReturnsRequestAlreadyPending()
     {
-        long senderId = SeedAccount(CallerUsername, CallerEmail);
-        long recipientId = SeedAccount(ZedUsername, "zed.dup@example.com");
+        long firstAccountId = SeedAccount(CallerUsername, CallerEmail);
+        long secondAccountId = SeedAccount(ZedUsername, "zed.dup@example.com");
         FriendRepository repository = new FriendRepository();
-        repository.CreatePendingRequest(senderId, recipientId);
+        repository.CreatePendingRequest(firstAccountId, secondAccountId);
         FriendshipStatus expectedStatus = FriendshipStatus.RequestAlreadyPending;
 
         FriendshipResult<PendingFriendRequest> actualDuplicate = repository.CreatePendingRequest(
-            recipientId,
-            senderId);
+            secondAccountId,
+            firstAccountId);
 
         Assert.AreEqual(expectedStatus, actualDuplicate.Status);
     }
@@ -214,6 +214,54 @@ public sealed class FriendRepositoryIntegrationTests : RepositoryIntegrationTest
             row => row.accountIdA == minId && row.accountIdB == maxId);
         Assert.AreEqual(RemovedStatus, persisted.statusCode);
         Assert.IsNotNull(persisted.endedAtUtc);
+    }
+
+    [TestMethod]
+    public void ReadPendingRequests_OutgoingRequest_ReturnsEmpty()
+    {
+        long senderId = SeedAccount(CallerUsername, CallerEmail);
+        long recipientId = SeedAccount(AmyUsername, "amy.pending@example.com");
+        FriendRepository repository = new FriendRepository();
+        repository.CreatePendingRequest(senderId, recipientId);
+
+        PendingFriendRequest[] actualRequests = repository.ReadPendingRequests(senderId);
+
+        Assert.AreEqual(0, actualRequests.Length);
+    }
+
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void ReadPendingRequests_IncomingRequest_ReturnsSenderRegardlessOfAccountOrder(
+        bool recipientCreatedFirst)
+    {
+        long firstId = SeedAccount(CallerUsername, CallerEmail);
+        long secondId = SeedAccount(AmyUsername, "amy.pending@example.com");
+        long recipientId = recipientCreatedFirst ? firstId : secondId;
+        long senderId = recipientCreatedFirst ? secondId : firstId;
+        FriendRepository repository = new FriendRepository();
+        repository.CreatePendingRequest(senderId, recipientId);
+
+        PendingFriendRequest actualRequest = repository.ReadPendingRequests(recipientId).Single();
+
+        Assert.AreEqual(senderId, actualRequest.Sender.AccountId);
+    }
+
+    [TestMethod]
+    public void ReadPendingRequests_MixedDirections_ReturnsOnlyIncomingRequests()
+    {
+        long callerId = SeedAccount(CallerUsername, CallerEmail);
+        long senderId = SeedAccount(AmyUsername, "amy.pending@example.com");
+        long outgoingRecipientId = SeedAccount(ZedUsername, "zed.pending@example.com");
+        FriendRepository repository = new FriendRepository();
+        repository.CreatePendingRequest(senderId, callerId);
+        repository.CreatePendingRequest(callerId, outgoingRecipientId);
+        repository.CreatePendingRequest(senderId, outgoingRecipientId);
+
+        long[] actualSenders = repository.ReadPendingRequests(callerId)
+            .Select(request => request.Sender.AccountId).ToArray();
+
+        CollectionAssert.AreEqual(new[] { senderId }, actualSenders);
     }
 
     private static void SeedFriendship(FriendshipSeedData seed)

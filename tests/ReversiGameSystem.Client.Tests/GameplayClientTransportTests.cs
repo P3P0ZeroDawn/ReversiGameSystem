@@ -37,14 +37,14 @@ public sealed class GameplayClientTransportTests
     public void LoadMatchState_CancelledRequest_CanRestoreChannel()
     {
         using GameplayHost host = new GameplayHost();
-        host.Service.DelayStateRead = true;
+        host.Service._delayStateRead = true;
         using GameplayClient client = host.CreateClient();
         using CancellationTokenSource cancellation = new CancellationTokenSource(TestTimeout);
         Task<MatchStatus> loading = client.LoadMatchState(MatchId, cancellation.Token);
         bool cancelled = false;
         try
         {
-            Assert.AreEqual(true, host.Service.StateReadStarted.Wait(TestTimeout));
+            Assert.IsTrue(host.Service.StateReadStarted.Wait(TestTimeout));
             cancellation.Cancel();
             loading.GetAwaiter().GetResult();
         }
@@ -54,11 +54,11 @@ public sealed class GameplayClientTransportTests
         }
         finally
         {
-            host.Service.DelayStateRead = false;
+            host.Service._delayStateRead = false;
             host.Service.ContinueStateRead.Set();
         }
 
-        Assert.AreEqual(true, cancelled);
+        Assert.IsTrue(cancelled);
         Assert.AreEqual(MatchStatus.Success,
             client.RestoreMatchConnection(MatchId, CancellationToken.None)
                 .GetAwaiter().GetResult());
@@ -104,8 +104,8 @@ public sealed class GameplayClientTransportTests
         try
         {
             client.LoadMatchState(MatchId).GetAwaiter().GetResult();
-            Assert.AreEqual(true, reported.Wait(TestTimeout));
-            Assert.AreEqual(true, captured is ArgumentNullException);
+            Assert.IsTrue(reported.Wait(TestTimeout));
+            Assert.IsInstanceOfType<ArgumentNullException>(captured);
         }
         finally
         {
@@ -184,27 +184,27 @@ public sealed class GameplayClientTransportTests
     internal interface IGameplayTestService
     {
         [OperationContract]
-        Proxy.MatchInformation[] GetObservableMatches(string sessionToken);
+        public Proxy.MatchInformation[] GetObservableMatches(string sessionToken);
 
         [OperationContract]
         [FaultContract(typeof(Proxy.MatchFault), Namespace = "urn:reversi:contracts:v1")]
-        Proxy.MatchStateSnapshot ObserveMatch(string sessionToken, long matchId);
+        public Proxy.MatchStateSnapshot ObserveMatch(string sessionToken, long matchId);
 
         [OperationContract]
-        Proxy.MatchInformation GetMatchInformation(string sessionToken, long matchId);
+        public Proxy.MatchInformation GetMatchInformation(string sessionToken, long matchId);
 
         [OperationContract]
-        Proxy.MoveRecord[] GetMoveHistory(string sessionToken, long matchId);
+        public Proxy.MoveRecord[] GetMoveHistory(string sessionToken, long matchId);
 
         [OperationContract]
         [FaultContract(typeof(Proxy.MatchFault), Namespace = "urn:reversi:contracts:v1")]
-        void OpenMatchChannel(string sessionToken, long matchId);
+        public void OpenMatchChannel(string sessionToken, long matchId);
 
         [OperationContract]
-        Proxy.MatchStateSnapshot GetMatchState(string sessionToken, long matchId);
+        public Proxy.MatchStateSnapshot GetMatchState(string sessionToken, long matchId);
 
         [OperationContract]
-        Proxy.MatchStateSnapshot PlacePiece(string sessionToken, Proxy.PiecePlacement placement);
+        public Proxy.MatchStateSnapshot PlacePiece(string sessionToken, Proxy.PiecePlacement placement);
     }
 
     [ServiceBehavior(InstanceContextMode = InstanceContextMode.Single,
@@ -215,9 +215,14 @@ public sealed class GameplayClientTransportTests
 
         internal int ObservationCalls { get; private set; }
         internal int ParticipantChannelCalls { get; private set; }
+        internal int PlacementCalls { get; private set; }
+        internal int? AssignedSeatNumber { get; set; }
+        internal int? CurrentTurnSeatNumber { get; set; }
+        internal long MatchStateVersion { get; } = StateVersion;
+        internal Proxy.BoardCellState[] Board { get; set; } = Array.Empty<Proxy.BoardCellState>();
         internal bool IsFinished { get; set; }
         internal bool PublishInvalidCallback { get; set; }
-        internal volatile bool DelayStateRead;
+        internal volatile bool _delayStateRead;
         internal Proxy.PiecePlacement? Placement { get; private set; }
         internal ManualResetEventSlim StateReadStarted { get; } = new ManualResetEventSlim();
         internal ManualResetEventSlim ContinueStateRead { get; } = new ManualResetEventSlim();
@@ -233,7 +238,7 @@ public sealed class GameplayClientTransportTests
             {
                 MatchId = matchId,
                 TurnDurationSeconds = 30,
-                AssignedSeatNumber = null,
+                AssignedSeatNumber = AssignedSeatNumber,
                 Participants = Array.Empty<Proxy.MatchParticipantSummary>()
             };
         }
@@ -288,7 +293,7 @@ public sealed class GameplayClientTransportTests
 
         public Proxy.MatchStateSnapshot GetMatchState(string sessionToken, long matchId)
         {
-            if (DelayStateRead)
+            if (_delayStateRead)
             {
                 StateReadStarted.Set();
                 if (!ContinueStateRead.Wait(TestTimeout))
@@ -299,15 +304,17 @@ public sealed class GameplayClientTransportTests
             return new Proxy.MatchStateSnapshot
             {
                 MatchId = matchId,
-                MatchStateVersion = IsFinished ? StateVersion + 1 : StateVersion,
+                MatchStateVersion = IsFinished ? MatchStateVersion + 1 : MatchStateVersion,
                 State = IsFinished ? Proxy.MatchState.Finished : Proxy.MatchState.InProgress,
-                Board = Array.Empty<Proxy.BoardCellState>()
+                Board = Board,
+                CurrentTurnSeatNumber = CurrentTurnSeatNumber
             };
         }
 
         public Proxy.MatchStateSnapshot PlacePiece(
             string sessionToken, Proxy.PiecePlacement placement)
         {
+            PlacementCalls++;
             Placement = placement;
             return GetMatchState(sessionToken, placement.MatchId);
         }
@@ -319,7 +326,7 @@ public sealed class GameplayClientTransportTests
         }
     }
 
-    private sealed class GameplayHost : IDisposable
+    internal sealed class GameplayHost : IDisposable
     {
         private readonly ServiceHost _host;
         private readonly string _address;

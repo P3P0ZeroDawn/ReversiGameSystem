@@ -1,5 +1,7 @@
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
@@ -158,4 +160,48 @@ public sealed class ReversiBoardControlTests
             UserPreferencesState.Reset();
         }
     }
+    [STATestMethod]
+    [DataRow(0, 0, false)]
+    [DataRow(3, 3, false)]
+    [DataRow(2, 3, true)]
+    public void ShowInteractiveBoard_Square_HitTestingMatchesValidity(
+        int row, int column, bool expectedHitTesting)
+    {
+        ReversiBoardControl control = new ReversiBoardControl();
+        ReversiBoard board = ReversiBoard.CreateInitial();
+        BoardPosition position = new BoardPosition(row, column);
+
+        control.ShowInteractiveBoard(board, DiscColor.Black, board.GetValidMoves(DiscColor.Black));
+        Grid interaction = (Grid)control.FindName("interactionGrid");
+        Border square = interaction.Children.OfType<Border>()
+            .Single(cell => position.Equals(cell.Tag));
+
+        Assert.AreEqual(expectedHitTesting, square.IsHitTestVisible);
+    }
+
+    [STATestMethod]
+    [DataRow(0, 0, 0)]
+    [DataRow(3, 3, 0)]
+    [DataRow(2, 3, 1)]
+    public void ShowInteractiveBoard_SquareClick_NotifiesOnlyValidPositions(
+        int row, int column, int expectedSelections)
+    {
+        ReversiBoardControl control = new ReversiBoardControl();
+        ReversiBoard board = ReversiBoard.CreateInitial();
+        BoardPosition position = new BoardPosition(row, column);
+        int selections = 0;
+        control.SquareSelected += (sender, arguments) => selections++;
+        control.ShowInteractiveBoard(board, DiscColor.Black, board.GetValidMoves(DiscColor.Black));
+        Grid interaction = (Grid)control.FindName("interactionGrid");
+        Border square = interaction.Children.OfType<Border>()
+            .Single(cell => position.Equals(cell.Tag));
+
+        square.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left)
+        {
+            RoutedEvent = UIElement.MouseLeftButtonUpEvent
+        });
+
+        Assert.AreEqual(expectedSelections, selections);
+    }
+
 }

@@ -162,6 +162,7 @@ public partial class ReversiBoardControl : UserControl
                 {
                     Background = Brushes.Transparent,
                     Cursor = isValid ? Cursors.Hand : Cursors.Arrow,
+                    IsHitTestVisible = isValid,
                     Tag = position
                 };
                 if (isValid)
@@ -175,10 +176,10 @@ public partial class ReversiBoardControl : UserControl
                         StrokeThickness = 2,
                         IsHitTestVisible = false
                     };
+                    hitArea.MouseLeftButtonUp += OnSquareMouseLeftButtonUp;
                 }
 
                 AutomationProperties.SetName(hitArea, position.ToNotation());
-                hitArea.MouseLeftButtonUp += OnSquareMouseLeftButtonUp;
                 Grid.SetRow(hitArea, row);
                 Grid.SetColumn(hitArea, column);
                 interactionGrid.Children.Add(hitArea);

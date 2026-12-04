@@ -158,6 +158,7 @@ public sealed class FriendRepository : IFriendshipRepository
                         ? relationship.accountIdB : relationship.accountIdA)
                     equals recipient.accountId
                 where (relationship.accountIdA == accountId || relationship.accountIdB == accountId)
+                    && relationship.requestedByAccountId != accountId
                     && relationship.statusCode == PendingStatus && relationship.endedAtUtc == null
                     && sender.statusCode == ActiveStatus && recipient.statusCode == ActiveStatus
                 orderby relationship.requestedAtUtc, relationship.accountIdA,
