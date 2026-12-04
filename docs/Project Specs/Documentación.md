@@ -3704,12 +3704,14 @@ El desarrollo del Sistema de Juego Reversi permitió aplicar una arquitectura en
 
 ## 6.2 Conclusiones individuales
 
-> [!NOTE]
-> Completar antes de la entrega final con las reflexiones personales de cada integrante, incluyendo explícitamente la lección aprendida sobre el uso de Inteligencia Artificial.
-
 - **César Daniel Ortega Castillejos:**
-	- *Lecciones aprendidas (técnicas y de proceso):* `[Pendiente de redacción personal]`
-	- *Lección aprendida sobre el uso de IA:* `[Pendiente de redacción personal]`
+	- Hasta el momento había trabajo con proyectos de aplicaciones de escritorio (para un solo usuario) con pocas funcionalidades (principalmente CRUD), pasar de este tipo de arquitecturas a un sistema cliente-servidor, mucho más complejo, con concurrencia de usuarios, fue un gran reto para mí; no contaba con la experiencia ni el conocimiento para su desarrollo, por lo que mi desarrollo se baso principalmente en un proceso donde desarrollaba algo, aprendía y mejoraba lo que ya había hecho. Aunque mi proceso fue bastante costoso en tiempo, fue lo que me permitió a aprender más, pude ampliar mi panorama de situaciones y cosas a contemplar para un sistema:
+		- Concurrencia de usuarios, que comparten recursos como información
+		- Comunicación entre cliente-servidor
+		- Posibles fallos de red
+		- Arquitectura y toma de decisiones en el diseño del software
+		Aunque no me volví un experto, ni aprendí conocimiento avanzado de estos temas, fue de bastante valor ampliar mi panorama.
+	- *Lección aprendida sobre el uso de IA:* El uso de la IA fue de los temas que más impacto para mí en el desarrollo del proyecto, al contar con una herramienta tan capaz, al inicio perdí el panorama de la búsqueda de mi aprendizaje, fue gracias a las observaciones del profesor y revisiones del código propias, que comprendí que no tengo control ni del diseño de mi proyecto. Cambié mi proceso de desarrollo, me enfoqué en el diseño de la implementación y en la revisión del código, aunque la escritura de código fue realizada por los agentes de IA, empecé a priorizar mi aprendizaje.
 
 - **Pedro Enrique Sánchez Rodríguez:**
 	- Durante la realización del proyecto a lo largo del semestre, numerosas cuestiones se fueron presentando que me permitieron reflexionar fuertemente sobre aspectos de nuestro proceso de desarrollo y que ahora considero lecciones aprendidas, como la correcta organización de los tiempos, la distribución del trabajo, las revisiones frecuentes y cruzadas sobre el trabajo del equipo de desarrollo, el peso real de los plazos de entrega y la necesidad de establecer estándares de codificación. Fue una experiencia novedosa para nosotros ya que nunca habíamos llevado un proceso de desarrollo tan completo ni tan exigente. De manera muy específica, considero esta experiencia como reveladora desde el punto de vista de la ingeniería de software, ya que me abrió los ojos sobre el impacto del uso de la Inteligencia Artificial en el proceso de desarrollo como ningún otro proceso lo había hecho antes, de hecho uno de los aprendizajes más importantes que me llevo de este proyecto es el haber aprendido a usar la IA de manera responsable y eficiente. Considero que el uso de la Inteligencia Artificial, al menos en nuestro proyecto, se debe principalmente a dos factores: primero los tiempos cortos de entregas y segundo el desconocimiento del equipo sobre las tecnologías utilizadas (aprendimos sobre la marcha). En lo personal no me gustaría haber usado tanto la Inteligencia Artificial para el desarrollo del proyecto, ya que programar es algo que me gusta y me resulta muy interesante, pero aún así considero que nuestro equipo hizo el mayor esfuerzo para garantizar la calidad del código mediante las revisiones.
@@ -3733,7 +3735,7 @@ El desarrollo del Sistema de Juego Reversi permitió aplicar una arquitectura en
 
 # Uso de Inteligencia Artificial
 
-En el proyecto se utilizaron herramientas de Inteligencia Artificial como apoyo técnico y documental bajo supervisión directa de los integrantes del equipo:
+En el proyecto se utilizaron herramientas de Inteligencia Artificial (Antigravity de Google y Codex de OpenAI) como apoyo técnico y documental bajo supervisión directa de los integrantes del equipo:
 
 - **Codificación dirigida:** planeación e implementación de funcionalidades del proyecto mediante la guía arquitectónica y la validación del equipo de desarrollo.
 - **Estándar de codificación y documentación:** Asistencia en redacción, estructuración, verificación de consistencia entre secciones, síntesis de ejemplos y consolidación de este documento a partir de las entregas previas y del código real.

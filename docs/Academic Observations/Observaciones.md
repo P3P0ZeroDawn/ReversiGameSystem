@@ -236,3 +236,48 @@ El plan de migración del Cliente
 	- Como se realiza la persistencia
 - Revisar y probar distintos casos de prueba, incluyendo excepciones
 
+# Revisión del proyecto 8
+
+## Pruebas realizadas durante la revisión
+
+### Base de datos
+
+| # | Escenario probado | Resultado obtenido | Comportamiento esperado | Acciones / Salida a revisar |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | Cambiar el nombre a la base de datos y probar con un usuario sin permisos | Dio error en el cliente y salió en el log del servidor | Lanza excepción, el mensaje es descriptivo, debe haber traza (*stacktrace*) y debe estar clasificado como **crítico** (usuario sin permisos) | Verificar clasificación crítica y trazabilidad completa |
+| 2 | Base de datos vacía con un nuevo usuario con permisos | Error y log en el servidor | Lanza excepción, mensaje descriptivo en los logs, debe haber traza y debe estar clasificado como **crítico** | Revisar la salida: debería ser más descriptiva con un mensaje claro |
+| 3 | Base de datos y servidor levantados y conectados; se elimina la BD y se crea una con el mismo nombre | Error y log en el servidor | Lanza excepción *(pendiente completar/validar comportamiento esperado)* | Revisar la salida: indicar que no se pudo conectar y ser consistente con el resto de operaciones (como la prueba de *login*) |
+
+### Red
+1. **Pruebas de fallas de conexión de red durante una partida:**
+   - Ajustar y definir reglas justas de comportamiento del servidor y del cliente cuando hay desconexión.
+   - Revisar el comportamiento de los clientes.
+   - Garantizar que no queden **canales zombies**.
+   - Diferenciar un abandono frente a una falla de red.
+2. **Variantes de la desconexión:** Probar cómo responden los clientes ante distintos escenarios de desconexión.
+3. **Partida en ejecución — escenarios a probar:**
+   - Pierden conexión los clientes.
+   - Pierde conexión el servidor.
+   - Ausencia de la base de datos.
+4. **Auditoría de mensajes y trazas:** Verificar que los mensajes, logs y el *stacktrace* correspondan a lo que está pasando y que no se revele información sensible.
+
+## Detalles técnicos y reglas por revisar
+
+### Logs, excepciones y seguridad
+- Los logs del servidor deben mostrar la traza del error, **sin mostrar la estructura interna de la base de datos** por seguridad.
+- No mostrar información confidencial, sensible o que ponga en riesgo la seguridad (como en la prueba de servidor sin BD, donde no se debe mostrar información interna de la BD que pueda dañar su seguridad).
+- Dependiendo de la salida de los logs, el mensaje debe ser más descriptivo e incluirse junto con el *stacktrace*.
+- Los logs deben ser lo suficientemente descriptivos e informativos para poder saber qué pasó.
+- **No tener logs enmascarados.**
+- **El sistema no debe enmascarar excepciones.**
+- Las respuestas de las excepciones en *login* y *crear cuenta* deben ser consistentes, ya que en ambos casos se intenta acceder a la base de datos.
+
+### Reglas de negocio y comportamiento de red / cliente
+- **Durante la partida:** Cuando los clientes pierden conexión, no considerar ganador a uno por abandono, sino que no se logró finalizar la partida (**regla de negocio:** se cancela y no cuenta para estadísticas).
+- Revisar las reglas del juego y el manejo de puntos ante fallos de red.
+- **Heartbeat en el cliente:** Cuando el *heartbeat* pierde la conexión con el servidor, informar al usuario.
+- **Reconexión manual:** Cuando el cliente pierde la conexión por mucho tiempo (superando el intento de reconexión automático) y después intenta de forma manual a partir de realizar operaciones, debe reconectarse.
+
+## Pruebas pendientes por hacer
+- Buscar una operación que necesite *login*, bajar la base de datos y volver a levantarla para validar la recuperación.
+
