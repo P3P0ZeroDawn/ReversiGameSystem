@@ -228,6 +228,10 @@ public partial class AvailableMatchesPage : Page
         {
             return MatchStatus.InvalidSession;
         }
+        if (status == MatchStatus.SubmissionInProgress)
+        {
+            return status;
+        }
         string messageKey = status == MatchStatus.Success
             ? "AvailableMatches_EmptyMessage"
             : RemoteMatchMessages.GetMessageResourceKey(status, _guestName != null);
@@ -254,7 +258,9 @@ public partial class AvailableMatchesPage : Page
                     Source = LocalizationManager.Instance
                 });
             MatchStatus status = await observation.LoadObservableMatches();
-            if (!IsLoaded || !observation.IsCurrentSession())
+            if (!IsLoaded
+                || !observation.IsCurrentSession()
+                || status == MatchStatus.SubmissionInProgress)
             {
                 return;
             }
