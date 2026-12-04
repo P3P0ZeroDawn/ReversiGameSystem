@@ -1,5 +1,8 @@
 using System;
+using System.IO;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using ReversiGameSystem.Server.Application.Common;
+using ReversiGameSystem.Server.Application.Players;
 using ReversiGameSystem.Server.ServiceApi;
 
 namespace ReversiGameSystem.Server.Tests.UnitTests.Services;
@@ -33,6 +36,58 @@ public sealed class FailureDiagnosticsTests
         bool actualContains = diagnostic.Contains("private-");
 
         Assert.AreEqual(expectedContains, actualContains);
+    }
+
+    [TestMethod]
+    [DataRow("AffectedAccountId: 12")]
+    [DataRow("ImageFailure: FileNotFound")]
+    public void Describe_ImageFailure_IncludesApprovedContext(string expectedContext)
+    {
+        IOException failure = new IOException("private-storage-location");
+        FailureContext.SetDiagnosticValueIfWritable(
+            failure, FailureContext.AffectedAccountIdKey, 12L);
+        FailureContext.SetDiagnosticValueIfWritable(failure, FailureContext.ImageFailureReasonKey,
+            ImageFailureReason.FileNotFound);
+
+        string actualDiagnostic = FailureDiagnostics.Describe(failure);
+
+        Assert.Contains(expectedContext, actualDiagnostic);
+    }
+
+    [TestMethod]
+    public void Describe_ContextWithUnexpectedTypes_OmitsPrivateData()
+    {
+        IOException failure = new IOException("private-storage-location");
+        failure.Data[FailureContext.AffectedAccountIdKey] = "private-account-data";
+        failure.Data[FailureContext.ImageFailureReasonKey] = "private-image-path";
+        failure.Data["ImagePath"] = "private-storage-path";
+
+        string actualDiagnostic = FailureDiagnostics.Describe(failure);
+
+        Assert.DoesNotContain("private-", actualDiagnostic);
+    }
+
+    [TestMethod]
+    public void Describe_UndefinedImageReason_OmitsUnapprovedValue()
+    {
+        IOException failure = new IOException();
+        failure.Data[FailureContext.ImageFailureReasonKey] = (ImageFailureReason)(-1);
+
+        string actualDiagnostic = FailureDiagnostics.Describe(failure);
+
+        Assert.DoesNotContain("ImageFailure:", actualDiagnostic);
+    }
+
+    [TestMethod]
+    public void Describe_AggregateFailure_PreservesApprovedInnerContext()
+    {
+        IOException cause = new IOException("private-storage-location");
+        cause.Data[FailureContext.ImageFailureReasonKey] = ImageFailureReason.InvalidContent;
+        AggregateException failure = new AggregateException(cause);
+
+        string actualDiagnostic = FailureDiagnostics.Describe(failure);
+
+        Assert.Contains("ImageFailure: InvalidContent", actualDiagnostic);
     }
 
     private static Exception CreateNestedFailure()

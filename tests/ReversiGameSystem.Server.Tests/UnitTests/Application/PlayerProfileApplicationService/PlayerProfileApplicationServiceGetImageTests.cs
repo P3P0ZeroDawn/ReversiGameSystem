@@ -1,5 +1,8 @@
+using System;
+using System.IO;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Server.Application.Accounts;
+using ReversiGameSystem.Server.Application.Common;
 using ReversiGameSystem.Server.Application.Players;
 
 namespace ReversiGameSystem.Server.Tests.UnitTests.Application.PlayerProfileApplicationService;
@@ -122,5 +125,49 @@ public sealed class PlayerProfileApplicationServiceGetImageTests
         Assert.AreEqual(expectedStatus, actualStatus);
         Assert.AreSame(expectedImage, actualImage);
         Assert.AreEqual(expectedReference, actualReadReference);
+    }
+
+    [TestMethod]
+    [DataRow(null, 10L)]
+    [DataRow(20L, 20L)]
+    public void GetImage_StorageFailure_AttachesAffectedAccount(
+        long? targetAccountId, long expectedAccountId)
+    {
+        string token = AddAuthenticatedSession(10L, "PlayerTen");
+        Profiles.ImageReferenceResult = new ProfileResult<string>("profile-images/avatar.jpg");
+        Images.ReadFailure = new IOException("private-storage-location");
+        Action read = () => Service.GetImage(token, targetAccountId);
+
+        IOException actualFailure = Assert.Throws<IOException>(read);
+
+        Assert.AreEqual(expectedAccountId, actualFailure.Data[FailureContext.AffectedAccountIdKey]);
+    }
+
+    [TestMethod]
+    public void GetImage_StorageFailure_PreservesOriginalException()
+    {
+        string token = AddAuthenticatedSession(10L, "PlayerTen");
+        Profiles.ImageReferenceResult = new ProfileResult<string>("profile-images/avatar.jpg");
+        IOException expectedFailure = new IOException("private-storage-location");
+        Images.ReadFailure = expectedFailure;
+        Action read = () => Service.GetImage(token, null);
+
+        IOException actualFailure = Assert.Throws<IOException>(read);
+
+        Assert.AreSame(expectedFailure, actualFailure);
+    }
+
+    [TestMethod]
+    public void GetImage_AccessDenied_AttachesAffectedAccount()
+    {
+        string token = AddAuthenticatedSession(10L, "PlayerTen");
+        Profiles.ImageReferenceResult = new ProfileResult<string>("profile-images/avatar.jpg");
+        Images.ReadFailure = new UnauthorizedAccessException("private-storage-location");
+        Action read = () => Service.GetImage(token, 20L);
+
+        UnauthorizedAccessException actualFailure =
+            Assert.Throws<UnauthorizedAccessException>(read);
+
+        Assert.AreEqual(20L, actualFailure.Data[FailureContext.AffectedAccountIdKey]);
     }
 }

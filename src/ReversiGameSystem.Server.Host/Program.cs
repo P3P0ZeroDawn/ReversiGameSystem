@@ -37,6 +37,8 @@ namespace ReversiGameSystem.Server.Host;
 
 internal static class Program
 {
+    private const int SuccessfulExitCode = 0;
+    private const int FailedExitCode = 1;
     private const string ServerDataDirectoryName = "ReversiGameSystem.Server";
     private const string ProfileImageDirectoryName = "profile-images";
     private const string LogDirectoryName = "logs";
@@ -61,6 +63,22 @@ internal static class Program
         + "{SourceContext} {Message:lj}{NewLine}";
 
     private static int Main()
+    {
+        int serverExitCode = RunServer();
+        return DetermineExitCode(serverExitCode);
+    }
+
+    internal static int DetermineExitCode(int serverExitCode)
+    {
+        int exitCode = serverExitCode;
+        if (exitCode == SuccessfulExitCode && FailureDiagnostics.HasDiagnosticFailures)
+        {
+            exitCode = FailedExitCode;
+        }
+        return exitCode;
+    }
+
+    private static int RunServer()
     {
         string logDirectory = GetLogDirectory();
         Directory.CreateDirectory(logDirectory);
@@ -357,7 +375,7 @@ internal static class Program
                 catch (Exception exception)
                 {
                     hostLogger.LogCritical(exception, "The server could not start.");
-                    return 1;
+                    return FailedExitCode;
                 }
             }
         }
@@ -639,12 +657,12 @@ internal static class Program
                 hosts[index].Close();
             }
 
-            return 0;
+            return SuccessfulExitCode;
         }
         catch (Exception exception)
         {
             logger.LogCritical(exception, "The Reversi server stopped unexpectedly.");
-            return 1;
+            return FailedExitCode;
         }
         finally
         {

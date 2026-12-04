@@ -5,6 +5,7 @@ using System.ServiceModel.Channels;
 using System.ServiceModel.Description;
 using System.ServiceModel.Dispatcher;
 using Microsoft.Extensions.Logging;
+using ReversiGameSystem.Server.Application.Common;
 using ReversiGameSystem.Server.Contracts.Common;
 
 namespace ReversiGameSystem.Server.ServiceApi;
@@ -80,7 +81,7 @@ public sealed class ServiceErrorBehavior : IServiceBehavior, IErrorHandler
         string correlationId = error.Data[CorrelationDataKey] as string
             ?? CorrelationContext.ReadOrGenerate();
 
-        SetDiagnosticValueIfWritable(error, LoggedDataKey, true);
+        FailureContext.SetDiagnosticValueIfWritable(error, LoggedDataKey, true);
         LogUnexpectedFailure(error, operation, correlationId);
         if (IsFatalException(error))
         {
@@ -103,8 +104,8 @@ public sealed class ServiceErrorBehavior : IServiceBehavior, IErrorHandler
 
         string operation = GetOperationName();
         string correlationId = CorrelationContext.GetOrCreate();
-        SetDiagnosticValueIfWritable(error, OperationDataKey, operation);
-        SetDiagnosticValueIfWritable(error, CorrelationDataKey, correlationId);
+        FailureContext.SetDiagnosticValueIfWritable(error, OperationDataKey, operation);
+        FailureContext.SetDiagnosticValueIfWritable(error, CorrelationDataKey, correlationId);
         FaultException<ServiceFault> serviceFault =
             ServiceFaultFactory.CreateUnexpectedFault(correlationId);
         MessageFault messageFault = serviceFault.CreateMessageFault();
@@ -171,14 +172,6 @@ public sealed class ServiceErrorBehavior : IServiceBehavior, IErrorHandler
 
         Type detailType = errorType.GetGenericArguments()[0];
         return detailType.Assembly == typeof(ServiceFault).Assembly;
-    }
-
-    private static void SetDiagnosticValueIfWritable(Exception error, string key, object value)
-    {
-        if (!error.Data.IsReadOnly)
-        {
-            error.Data[key] = value;
-        }
     }
 
     /// <summary>Identifies errors that cannot be treated as recoverable failures.</summary>

@@ -114,3 +114,13 @@ public sealed class GetProfileImageResult
 
     public ProfileImageData? Image { get; }
 }
+
+public enum ImageFailureReason
+{
+    InvalidReference,
+    FileNotFound,
+    InvalidSize,
+    InvalidContent,
+    AccessDenied,
+    ReadFailure
+}

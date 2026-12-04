@@ -14,7 +14,7 @@ namespace ReversiGameSystem.Server.Tests.IntegrationTests.Repository;
 
 [TestClass]
 [TestCategory("Integration")]
-public sealed class PlayerImageRepositoryIntegrationTests
+public sealed partial class PlayerImageRepositoryIntegrationTests
 {
     private const string PngMediaType = "image/png";
     private const string JpegMediaType = "image/jpeg";
