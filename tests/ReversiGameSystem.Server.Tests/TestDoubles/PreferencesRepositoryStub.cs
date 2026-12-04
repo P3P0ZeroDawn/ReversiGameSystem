@@ -21,6 +21,8 @@ internal sealed class PreferencesRepositoryStub : IPreferencesRepository
 
     internal Exception? AssociationFailure { get; set; }
 
+    internal bool CommitBeforeAssociationFailure { get; set; }
+
     internal int ReadCount { get; private set; }
 
     internal int WriteCount { get; private set; }
@@ -58,6 +60,11 @@ internal sealed class PreferencesRepositoryStub : IPreferencesRepository
         LastImageReference = imageReference;
         if (AssociationFailure != null)
         {
+            if (CommitBeforeAssociationFailure)
+            {
+                StoredPreferences.BoardBackgroundReference = imageReference;
+                WriteCount++;
+            }
             throw AssociationFailure;
         }
 

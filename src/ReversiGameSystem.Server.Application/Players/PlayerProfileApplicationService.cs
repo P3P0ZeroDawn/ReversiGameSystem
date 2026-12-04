@@ -193,16 +193,7 @@ public sealed class PlayerProfileApplicationService
         string imageReference,
         string previousReference)
     {
-        ProfileStatus updateStatus;
-        try
-        {
-            updateStatus = _profiles.SetProfileImage(accountId, imageReference);
-        }
-        catch (Exception failure)
-        {
-            DeleteImageOnFailure(imageReference, failure);
-            throw;
-        }
+        ProfileStatus updateStatus = _profiles.SetProfileImage(accountId, imageReference);
 
         if (updateStatus != ProfileStatus.Success)
         {
@@ -215,21 +206,6 @@ public sealed class PlayerProfileApplicationService
         }
 
         return updateStatus;
-    }
-
-    private void DeleteImageOnFailure(string imageReference, Exception originalFailure)
-    {
-        try
-        {
-            _images.DeleteImage(imageReference);
-        }
-        catch (Exception cleanupFailure)
-        {
-            throw new AggregateException(
-                "The profile image cleanup failed after an operation failure.",
-                originalFailure,
-                cleanupFailure);
-        }
     }
 
     private ProfileResult<string> ResolveProfileImageReference(

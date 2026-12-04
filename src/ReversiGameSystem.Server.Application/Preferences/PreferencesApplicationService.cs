@@ -133,34 +133,24 @@ public sealed class PreferencesApplicationService
             string reference = stored.Value
                 ?? throw new InvalidOperationException(
                     "The stored image reference is unavailable.");
-            PreferencesStatus status;
-            try
-            {
-                status = _preferences.SetBoardBackground(accountId, reference);
-            }
-            catch (Exception associationFailure)
-            {
-                try
-                {
-                    _images.DeleteImage(reference);
-                }
-                catch (Exception cleanupFailure)
-                {
-                    throw new AggregateException(associationFailure, cleanupFailure);
-                }
-                throw;
-            }
-            if (status != PreferencesStatus.Success)
-            {
-                _images.DeleteImage(reference);
-            }
-            else if (!string.IsNullOrWhiteSpace(previousReference)
-                && previousReference != reference)
-            {
-                _images.DeleteImage(previousReference);
-            }
-            return status;
+            return AssociateBoardBackground(accountId, reference, previousReference);
         }
+    }
+
+    private PreferencesStatus AssociateBoardBackground(
+        long accountId, string imageReference, string previousReference)
+    {
+        PreferencesStatus status = _preferences.SetBoardBackground(accountId, imageReference);
+        if (status != PreferencesStatus.Success)
+        {
+            _images.DeleteImage(imageReference);
+        }
+        else if (!string.IsNullOrWhiteSpace(previousReference)
+            && previousReference != imageReference)
+        {
+            _images.DeleteImage(previousReference);
+        }
+        return status;
     }
 
     private static PreferencesStatus MapSessionStatus(SessionStatus status)

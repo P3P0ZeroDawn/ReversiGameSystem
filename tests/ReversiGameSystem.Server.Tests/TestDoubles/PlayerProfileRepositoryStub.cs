@@ -40,6 +40,8 @@ internal sealed class PlayerProfileRepositoryStub : IPlayerProfileRepository
 
     internal Exception? SetProfileImageFailure { get; set; }
 
+    internal bool CommitBeforeAssociationFailure { get; set; }
+
     public ProfileResult<PlayerProfile> GetProfile(long accountId)
     {
         GetProfileCalls++;
@@ -76,9 +78,17 @@ internal sealed class PlayerProfileRepositoryStub : IPlayerProfileRepository
         LastImageReference = imageReference;
         if (SetProfileImageFailure != null)
         {
+            if (CommitBeforeAssociationFailure)
+            {
+                ImageReferenceResult = new ProfileResult<string>(imageReference);
+            }
             throw SetProfileImageFailure;
         }
 
+        if (SetProfileImageResult == ProfileStatus.Success)
+        {
+            ImageReferenceResult = new ProfileResult<string>(imageReference);
+        }
         return SetProfileImageResult;
     }
 }

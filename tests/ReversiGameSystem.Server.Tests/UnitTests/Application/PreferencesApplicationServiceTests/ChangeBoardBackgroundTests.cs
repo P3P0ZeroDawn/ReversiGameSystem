@@ -111,39 +111,53 @@ public sealed class ChangeBoardBackgroundTests : PreferencesApplicationServiceTe
     }
 
     [TestMethod]
-    public void ChangeBoardBackground_AssociationFails_DeletesImageAndPreservesException()
+    [DataRow(false)]
+    [DataRow(true)]
+    public void ChangeBoardBackground_AssociationFailure_KeepsBothImages(bool transactionCommitted)
     {
-        IOException expectedFailure = new IOException("The association failed.");
-        Repository.AssociationFailure = expectedFailure;
+        Repository.StoredPreferences.BoardBackgroundReference = "board-backgrounds/previous.png";
+        Repository.AssociationFailure = new IOException("Unconfirmed association.");
+        Repository.CommitBeforeAssociationFailure = transactionCommitted;
         ProfileImageData image = CreateValidPngImage();
-        const string expectedDeletedReference =
-            TestDoubles.PlayerImageRepositoryStub.DefaultImageReference;
-        Action action = () => Service.ChangeBoardBackground(Session.SessionToken, image);
+        Action update = () => Service.ChangeBoardBackground(Session.SessionToken, image);
 
-        IOException actualFailure = Assert.Throws<IOException>(action);
-        string actualDeletedReference = Images.DeletedReference;
+        Assert.Throws<IOException>(update);
+        int actualDeletes = Images.DeleteCount;
 
-        Assert.AreSame(expectedFailure, actualFailure);
-        Assert.AreEqual(expectedDeletedReference, actualDeletedReference);
+        Assert.AreEqual(0, actualDeletes);
     }
 
     [TestMethod]
-    public void ChangeBoardBackground_CleanupAlsoFails_PreservesBothExceptions()
+    [DataRow(false)]
+    [DataRow(true)]
+    public void ChangeBoardBackground_AssociationFailure_PreservesOriginalException(
+        bool transactionCommitted)
     {
-        IOException expectedAssociationFailure = new IOException("The association failed.");
-        UnauthorizedAccessException expectedCleanupFailure =
-            new UnauthorizedAccessException("The cleanup failed.");
-        Repository.AssociationFailure = expectedAssociationFailure;
-        Images.CleanupFailure = expectedCleanupFailure;
+        IOException expectedFailure = new IOException("Unconfirmed association.");
+        Repository.AssociationFailure = expectedFailure;
+        Repository.CommitBeforeAssociationFailure = transactionCommitted;
+        Images.CleanupFailure = new UnauthorizedAccessException("Cleanup must not be attempted.");
         ProfileImageData image = CreateValidPngImage();
-        Action action = () => Service.ChangeBoardBackground(Session.SessionToken, image);
+        Action update = () => Service.ChangeBoardBackground(Session.SessionToken, image);
 
-        AggregateException reported = Assert.Throws<AggregateException>(action);
-        Exception actualFirstException = reported.InnerExceptions[0];
-        Exception actualSecondException = reported.InnerExceptions[1];
+        IOException actualFailure = Assert.Throws<IOException>(update);
 
-        Assert.AreSame(expectedAssociationFailure, actualFirstException);
-        Assert.AreSame(expectedCleanupFailure, actualSecondException);
+        Assert.AreSame(expectedFailure, actualFailure);
+    }
+
+    [TestMethod]
+    public void ChangeBoardBackground_PreviousImageDeletionFails_KeepsConfirmedReference()
+    {
+        Repository.StoredPreferences.BoardBackgroundReference = "board-backgrounds/previous.png";
+        Images.CleanupFailure = new IOException("Previous image deletion failed.");
+        ProfileImageData image = CreateValidPngImage();
+        Action update = () => Service.ChangeBoardBackground(Session.SessionToken, image);
+
+        Assert.Throws<IOException>(update);
+        string actualReference = Repository.StoredPreferences.BoardBackgroundReference;
+
+        Assert.AreEqual(TestDoubles.PlayerImageRepositoryStub.DefaultImageReference,
+            actualReference);
     }
 
     [TestMethod]
