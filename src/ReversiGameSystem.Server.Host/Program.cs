@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
 using System.ServiceModel;
 using Microsoft.Extensions.Logging;
@@ -31,7 +30,6 @@ using ReversiGameSystem.Server.Persistence.Verification;
 using ReversiGameSystem.Server.ServiceApi;
 using Serilog;
 using Serilog.Core;
-using Serilog.Events;
 
 namespace ReversiGameSystem.Server.Host;
 
@@ -51,16 +49,13 @@ internal static class Program
     private const int FriendshipSweepIntervalSeconds = 5;
     private const int LobbyExpiryCheckIntervalSeconds = 5;
     private const int SessionExpiryCheckIntervalSeconds = 5;
-    private const string UtcTimestampFormat = "yyyy-MM-dd HH:mm:ss.fff 'Z'";
-    private const string UtcTimestampPropertyName = "UtcTimestamp";
     private const string BoardBackgroundDirectoryName = "board-backgrounds";
     private const string BoardBackgroundReferencePrefix = "board-backgrounds/";
     private const long MaximumLogFileSizeBytes = 10_485_760;
     private const int RetainedLogFileCount = 7;
     private const int MaximumFriendshipSweepChannels = 64;
     private const string PersistentLogOutputTemplate =
-        "{" + UtcTimestampPropertyName + "} [{Level:u3}] "
-        + "{SourceContext} {Message:lj}{NewLine}";
+        "{UtcTimestamp:O} [{Level:u3}] {SourceContext} {Message:lj}{NewLine}";
 
     private static int Main()
     {
@@ -84,7 +79,6 @@ internal static class Program
         Directory.CreateDirectory(logDirectory);
         Logger fileLogger = new LoggerConfiguration()
             .MinimumLevel.Information()
-            .Enrich.With(new UtcTimestampEnricher())
             .WriteTo.File(
                 new SafeFileFormatter(PersistentLogOutputTemplate),
                 Path.Combine(logDirectory, LogFileNamePattern),
@@ -675,18 +669,6 @@ internal static class Program
             {
                 host.Abort();
             }
-        }
-    }
-
-    private sealed class UtcTimestampEnricher : ILogEventEnricher
-    {
-        public void Enrich(LogEvent logEvent, ILogEventPropertyFactory propertyFactory)
-        {
-            string utcTimestamp = logEvent.Timestamp.UtcDateTime.ToString(
-                UtcTimestampFormat,
-                CultureInfo.InvariantCulture);
-            logEvent.AddPropertyIfAbsent(
-                propertyFactory.CreateProperty(UtcTimestampPropertyName, utcTimestamp));
         }
     }
 }
