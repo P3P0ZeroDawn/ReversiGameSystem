@@ -29,6 +29,14 @@ internal sealed class DuplexChannel<TClient, TContract> : IDisposable
     private const int InitialRetryDelaySeconds = 1;
     private const int SecondRetryDelaySeconds = 2;
     private const int MaximumRetryDelaySeconds = 5;
+    private const string SubscriptionCloseFailureMessage =
+        "Closing subscription on the server did not complete.";
+    private const string ChannelFailureMessagePrefix =
+        "The service channel failed. CorrelationId: ";
+    private const string ChannelFailureMessage = ChannelFailureMessagePrefix + "{CorrelationId}";
+    private const string RecoveryCancelledMessage =
+        "Service channel recovery cancelled. CorrelationId: {CorrelationId}. "
+        + "ElapsedMilliseconds: {ElapsedMilliseconds}. Attempts: {Attempts}";
     private readonly object _channelLock = new object();
     private readonly SemaphoreSlim _requests = new SemaphoreSlim(
         RequestConcurrencyLimit,
@@ -127,16 +135,20 @@ internal sealed class DuplexChannel<TClient, TContract> : IDisposable
             CancellationTokenSource.CreateLinkedTokenSource(
                 recoveryCancellation.Token,
                 cancellation);
+        bool subscriptionActivated = false;
         try
         {
             await ExecuteOnChannel(restoreSubscription, linkedCancellation.Token)
                 .ConfigureAwait(false);
             UpdateConnectionState(ChannelConnectionState.Connected);
+            subscriptionActivated = true;
         }
-        catch
+        finally
         {
-            await DeactivateSubscription().ConfigureAwait(false);
-            throw;
+            if (!subscriptionActivated)
+            {
+                await DeactivateSubscription().ConfigureAwait(false);
+            }
         }
     }
 
@@ -190,20 +202,7 @@ internal sealed class DuplexChannel<TClient, TContract> : IDisposable
 
         CancelRetryDelay(retryDelayCancellation);
 
-        if (closeOnServer != null && client?.State == CommunicationState.Opened)
-        {
-            try
-            {
-                await closeOnServer(client).ConfigureAwait(false);
-            }
-            catch (Exception exception) when (exception is CommunicationException
-                or TimeoutException
-                or ObjectDisposedException
-                or OperationCanceledException)
-            {
-                _logger.LogDebug(exception, "Closing subscription on the server did not complete.");
-            }
-        }
+        await CloseSubscriptionOnServer(client, closeOnServer).ConfigureAwait(false);
 
         recoveryCancellation?.Cancel();
         client?.Abort();
@@ -214,6 +213,34 @@ internal sealed class DuplexChannel<TClient, TContract> : IDisposable
 
         recoveryCancellation?.Dispose();
         UpdateConnectionState(ChannelConnectionState.Disconnected);
+    }
+
+    private async Task CloseSubscriptionOnServer(TClient? client,
+        Func<TClient, Task>? closeOnServer)
+    {
+        if (closeOnServer != null && client?.State == CommunicationState.Opened)
+        {
+            try
+            {
+                await closeOnServer(client).ConfigureAwait(false);
+            }
+            catch (CommunicationException exception)
+            {
+                _logger.LogDebug(exception, SubscriptionCloseFailureMessage);
+            }
+            catch (TimeoutException exception)
+            {
+                _logger.LogDebug(exception, SubscriptionCloseFailureMessage);
+            }
+            catch (ObjectDisposedException exception)
+            {
+                _logger.LogDebug(exception, SubscriptionCloseFailureMessage);
+            }
+            catch (OperationCanceledException exception)
+            {
+                _logger.LogDebug(exception, SubscriptionCloseFailureMessage);
+            }
+        }
     }
 
     internal void NotifyNetworkRecovered()
@@ -267,12 +294,14 @@ internal sealed class DuplexChannel<TClient, TContract> : IDisposable
                 UpdateConnectionState(ChannelConnectionState.Connected);
             }
         }
-        catch (Exception exception) when (exception is CommunicationException
-            or TimeoutException
-            && exception is not FaultException)
+        catch (CommunicationException exception) when (exception is not FaultException)
         {
-            cancellation.ThrowIfCancellationRequested();
-            HandleDisconnect();
+            HandleDisconnect(cancellation);
+            throw;
+        }
+        catch (TimeoutException)
+        {
+            HandleDisconnect(cancellation);
             throw;
         }
     }
@@ -292,42 +321,15 @@ internal sealed class DuplexChannel<TClient, TContract> : IDisposable
             _pendingCalls++;
         }
 
-        bool acquired = false;
+        bool requestSlotAcquired = false;
         TClient? client = null;
         string correlationId = recoveryCorrelationId ?? Guid.NewGuid().ToString("D");
         try
         {
             await _requests.WaitAsync(cancellation).ConfigureAwait(false);
-            acquired = true;
+            requestSlotAcquired = true;
 
-            bool created = false;
-            TClient? replaced = null;
-            lock (_channelLock)
-            {
-                if (_disposed)
-                {
-                    throw new ObjectDisposedException(nameof(DuplexChannel<TClient, TContract>));
-                }
-
-                if (_client == null
-                    || _client.State is CommunicationState.Faulted or CommunicationState.Closed)
-                {
-                    replaced = DetachClientLocked();
-                    _client = _createClient();
-                    _client.Endpoint.EndpointBehaviors.Add(new CallbackErrorBehavior());
-                    _client.InnerChannel.Closed += OnChannelTerminated;
-                    _client.InnerChannel.Faulted += OnChannelTerminated;
-                    created = true;
-                }
-
-                client = _client;
-            }
-
-            replaced?.Abort();
-            if (created)
-            {
-                ChannelCreated?.Invoke();
-            }
+            client = GetOrCreateChannel();
 
             using CancellationTokenRegistration registration = cancellation.Register(client.Abort);
             cancellation.ThrowIfCancellationRequested();
@@ -344,43 +346,96 @@ internal sealed class DuplexChannel<TClient, TContract> : IDisposable
             await request.ConfigureAwait(false);
             cancellation.ThrowIfCancellationRequested();
         }
-        catch (Exception exception) when (exception is CommunicationException
-            or TimeoutException
-            && exception is not FaultException)
+        catch (FaultException fault) when (cancellation.IsCancellationRequested)
         {
-            lock (_channelLock)
-            {
-                if (ReferenceEquals(_client, client))
-                {
-                    _ = DetachClientLocked();
-                }
-            }
-
-            client?.Abort();
+            throw new OperationCanceledException("The service call was cancelled.",
+                fault, cancellation);
+        }
+        catch (CommunicationException exception) when (exception is not FaultException)
+        {
+            AbortFailedChannel(client);
             cancellation.ThrowIfCancellationRequested();
-            _logger.LogWarning(
-                exception,
-                "The service channel failed. CorrelationId: {CorrelationId}",
-                correlationId);
-            throw;
+            _logger.LogWarning(exception, ChannelFailureMessage, correlationId);
+            throw new CommunicationException(
+                ChannelFailureMessagePrefix + correlationId, exception);
+        }
+        catch (TimeoutException exception)
+        {
+            AbortFailedChannel(client);
+            cancellation.ThrowIfCancellationRequested();
+            _logger.LogWarning(exception, ChannelFailureMessage, correlationId);
+            throw new TimeoutException(ChannelFailureMessagePrefix + correlationId, exception);
         }
         finally
         {
-            if (acquired)
+            CompletePendingCall(requestSlotAcquired);
+        }
+    }
+
+    private void AbortFailedChannel(TClient? failedClient)
+    {
+        lock (_channelLock)
+        {
+            if (ReferenceEquals(_client, failedClient))
             {
-                _requests.Release();
+                _ = DetachClientLocked();
+            }
+        }
+
+        failedClient?.Abort();
+    }
+
+    private TClient GetOrCreateChannel()
+    {
+        TClient client;
+        bool created = false;
+        TClient? replaced = null;
+        lock (_channelLock)
+        {
+            if (_disposed)
+            {
+                throw new ObjectDisposedException(nameof(DuplexChannel<TClient, TContract>));
             }
 
-            lock (_channelLock)
+            if (_client == null
+                || _client.State is CommunicationState.Faulted or CommunicationState.Closed)
             {
-                _pendingCalls--;
-                if (_pendingCalls == 0)
+                replaced = DetachClientLocked();
+                _client = _createClient();
+                _client.Endpoint.EndpointBehaviors.Add(new CallbackErrorBehavior());
+                _client.InnerChannel.Closed += OnChannelTerminated;
+                _client.InnerChannel.Faulted += OnChannelTerminated;
+                created = true;
+            }
+
+            client = _client;
+        }
+
+        replaced?.Abort();
+        if (created)
+        {
+            ChannelCreated?.Invoke();
+        }
+
+        return client;
+    }
+
+    private void CompletePendingCall(bool requestSlotAcquired)
+    {
+        if (requestSlotAcquired)
+        {
+            _requests.Release();
+        }
+
+        lock (_channelLock)
+        {
+            _pendingCalls--;
+            if (_pendingCalls == 0)
+            {
+                Monitor.PulseAll(_channelLock);
+                if (_disposed)
                 {
-                    Monitor.PulseAll(_channelLock);
-                    if (_disposed)
-                    {
-                        _requests.Dispose();
-                    }
+                    _requests.Dispose();
                 }
             }
         }
@@ -393,134 +448,115 @@ internal sealed class DuplexChannel<TClient, TContract> : IDisposable
         Stopwatch duration = Stopwatch.StartNew();
         string correlationId = Guid.NewGuid().ToString("D");
         Exception? lastFailure = null;
-        int attempt = 0;
-        int startedAttempts = 0;
-        bool completed = false;
+        int attempts = 0;
         _logger.LogInformation(
             "Service channel recovery started. CorrelationId: {CorrelationId}", correlationId);
 
         try
         {
-            await RestoreUntilCompleted().ConfigureAwait(false);
-        }
-        finally
-        {
-            if (!completed && recoveryToken.IsCancellationRequested)
-            {
-                _logger.LogInformation(
-                    "Service channel recovery cancelled. CorrelationId: {CorrelationId}. "
-                    + "ElapsedMilliseconds: {ElapsedMilliseconds}. Attempts: {Attempts}",
-                    correlationId, duration.ElapsedMilliseconds, startedAttempts);
-            }
-        }
-
-        async Task RestoreUntilCompleted()
-        {
             while (!recoveryToken.IsCancellationRequested)
             {
-                Func<TClient, CancellationToken, Task>? restore;
-                TimeSpan? window;
+                Func<TClient, CancellationToken, Task>? restoreSubscription;
+                TimeSpan? reconnectionWindow;
                 lock (_channelLock)
                 {
-                    if (_disposed || _restoreSubscription == null)
-                    {
-                        return;
-                    }
-
-                    restore = _restoreSubscription;
-                    window = _reconnectionWindow;
+                    restoreSubscription = _restoreSubscription;
+                    reconnectionWindow = _reconnectionWindow;
                 }
 
-                if (attempt > 0 && !await WaitForNextAttempt(window).ConfigureAwait(false))
+                if (restoreSubscription == null)
                 {
+                    break;
+                }
+
+                TimeSpan remainingRecoveryTime = GetRemainingRecoveryTime(
+                    attempts, startedUtc, reconnectionWindow);
+                if (remainingRecoveryTime <= TimeSpan.Zero)
+                {
+                    ExpireRecovery(lastFailure, correlationId,
+                        duration.ElapsedMilliseconds, attempts);
                     return;
+                }
+
+                TimeSpan retryDelay = GetRetryDelay(attempts, remainingRecoveryTime);
+                if (!await WaitRetryDelay(retryDelay, recoveryToken).ConfigureAwait(false))
+                {
+                    break;
                 }
 
                 try
                 {
-                    await RestoreSubscription(restore).ConfigureAwait(false);
+                    attempts++;
+                    await ExecuteOnChannel(restoreSubscription, recoveryToken, correlationId)
+                        .ConfigureAwait(false);
+                    recoveryToken.ThrowIfCancellationRequested();
+                    _logger.LogInformation(
+                        "Service channel recovered. CorrelationId: {CorrelationId}. "
+                        + "ElapsedMilliseconds: {ElapsedMilliseconds}. Attempts: {Attempts}",
+                        correlationId, duration.ElapsedMilliseconds, attempts);
+                    UpdateConnectionState(ChannelConnectionState.Connected);
+                    ChannelRecovered?.Invoke();
                     return;
                 }
-                catch (OperationCanceledException) when (recoveryToken.IsCancellationRequested)
-                {
-                    return;
-                }
-                catch (Exception exception) when (exception is CommunicationException
-                    or TimeoutException
-                    or ObjectDisposedException)
+                catch (CommunicationException exception) when (exception is not FaultException)
                 {
                     lastFailure = exception;
-                    if (attempt == 0)
-                    {
-                        UpdateConnectionState(ChannelConnectionState.Reconnecting);
-                        ConnectionLost?.Invoke();
-                    }
-
-                    attempt++;
+                    UpdateConnectionState(ChannelConnectionState.Reconnecting);
+                }
+                catch (TimeoutException exception)
+                {
+                    lastFailure = exception;
+                    UpdateConnectionState(ChannelConnectionState.Reconnecting);
+                }
+                catch (ObjectDisposedException exception)
+                {
+                    lastFailure = exception;
+                    UpdateConnectionState(ChannelConnectionState.Reconnecting);
                 }
             }
         }
-
-        async Task<bool> WaitForNextAttempt(TimeSpan? window)
+        catch (FaultException fault)
         {
-            TimeSpan? delay = GetRemainingDelay(attempt, startedUtc, window);
-            if (delay.HasValue)
-            {
-                return await WaitRetryDelay(delay.Value, recoveryToken).ConfigureAwait(false);
-            }
-
-            completed = true;
-            _logger.LogWarning(
-                "Service channel recovery expired. CorrelationId: {CorrelationId}. "
-                + "ElapsedMilliseconds: {ElapsedMilliseconds}. Attempts: {Attempts}",
-                correlationId, duration.ElapsedMilliseconds, startedAttempts);
-            UpdateConnectionState(ChannelConnectionState.Failed);
-            if (lastFailure != null)
-            {
-                RecoveryFailed?.Invoke(lastFailure);
-            }
-
-            return false;
+            RejectRecovery(fault, correlationId, duration.ElapsedMilliseconds, attempts);
+            return;
+        }
+        catch (OperationCanceledException cancellationFailure)
+            when (recoveryToken.IsCancellationRequested)
+        {
+            _logger.LogDebug(cancellationFailure, "The channel recovery request was cancelled.");
         }
 
-        async Task RestoreSubscription(Func<TClient, CancellationToken, Task> restore)
-        {
-            FaultException? rejection = null;
-            startedAttempts++;
-            try
-            {
-                await ExecuteOnChannel(restore, recoveryToken, correlationId).ConfigureAwait(false);
-            }
-            catch (FaultException fault)
-            {
-                rejection = fault;
-            }
+        _logger.LogInformation(RecoveryCancelledMessage,
+            correlationId, duration.ElapsedMilliseconds, attempts);
+    }
 
-            recoveryToken.ThrowIfCancellationRequested();
-            completed = true;
-            if (rejection == null)
-            {
-                _logger.LogInformation(
-                    "Service channel recovered. CorrelationId: {CorrelationId}. "
-                    + "ElapsedMilliseconds: {ElapsedMilliseconds}. Attempts: {Attempts}",
-                    correlationId, duration.ElapsedMilliseconds, startedAttempts);
-                UpdateConnectionState(ChannelConnectionState.Connected);
-                ChannelRecovered?.Invoke();
-            }
-            else
-            {
-                LogLevel level = rejection is FaultException<ServerProxy.ServiceFault>
-                    ? LogLevel.Error : LogLevel.Warning;
-                _logger.Log(level,
-                    "Service channel recovery rejected. CorrelationId: {CorrelationId}. "
-                    + "ElapsedMilliseconds: {ElapsedMilliseconds}. Attempts: {Attempts}. "
-                    + "FailureType: {FailureType}. ServerCorrelationId: {ServerCorrelationId}",
-                    correlationId, duration.ElapsedMilliseconds, startedAttempts,
-                    rejection.GetType().Name, RemoteCall.ReadServerCorrelation(rejection));
-                UpdateConnectionState(ChannelConnectionState.Failed);
-                RecoveryFailed?.Invoke(rejection);
-            }
+    private void ExpireRecovery(Exception? lastFailure, string correlationId,
+        long elapsedMilliseconds, int attempts)
+    {
+        _logger.LogWarning(
+            "Service channel recovery expired. CorrelationId: {CorrelationId}. "
+            + "ElapsedMilliseconds: {ElapsedMilliseconds}. Attempts: {Attempts}",
+            correlationId, elapsedMilliseconds, attempts);
+        UpdateConnectionState(ChannelConnectionState.Failed);
+        if (lastFailure != null)
+        {
+            RecoveryFailed?.Invoke(lastFailure);
         }
+    }
+
+    private void RejectRecovery(FaultException fault, string correlationId,
+        long elapsedMilliseconds, int attempts)
+    {
+        LogLevel level = fault is FaultException<ServerProxy.ServiceFault>
+            ? LogLevel.Error : LogLevel.Warning;
+        _logger.Log(level,
+            "Service channel recovery rejected. CorrelationId: {CorrelationId}. "
+            + "ElapsedMilliseconds: {ElapsedMilliseconds}. Attempts: {Attempts}. "
+            + "FailureType: {FailureType}. ServerCorrelationId: {ServerCorrelationId}",
+            correlationId, elapsedMilliseconds, attempts,
+            fault.GetType().Name, RemoteCall.ReadServerCorrelation(fault));
+        UpdateConnectionState(ChannelConnectionState.Failed);
+        RecoveryFailed?.Invoke(fault);
     }
 
     private async Task<bool> WaitRetryDelay(TimeSpan delay, CancellationToken recoveryToken)
@@ -562,30 +598,32 @@ internal sealed class DuplexChannel<TClient, TContract> : IDisposable
         return !recoveryToken.IsCancellationRequested;
     }
 
-    private static TimeSpan? GetRemainingDelay(
-        int attempt,
-        DateTime startedUtc,
-        TimeSpan? reconnectionWindow)
+    private static TimeSpan GetRemainingRecoveryTime(
+        int attempts, DateTime startedUtc, TimeSpan? reconnectionWindow)
     {
-        TimeSpan delay = attempt switch
+        if (attempts == 0 || !reconnectionWindow.HasValue)
+        {
+            return TimeSpan.MaxValue;
+        }
+
+        return reconnectionWindow.Value - (DateTime.UtcNow - startedUtc);
+    }
+
+    private static TimeSpan GetRetryDelay(int attempts, TimeSpan remainingRecoveryTime)
+    {
+        if (attempts == 0)
+        {
+            return TimeSpan.Zero;
+        }
+
+        TimeSpan delay = attempts switch
         {
             <= 1 => TimeSpan.FromSeconds(InitialRetryDelaySeconds),
             2 => TimeSpan.FromSeconds(SecondRetryDelaySeconds),
             _ => TimeSpan.FromSeconds(MaximumRetryDelaySeconds)
         };
 
-        if (!reconnectionWindow.HasValue)
-        {
-            return delay;
-        }
-
-        TimeSpan remaining = reconnectionWindow.Value - (DateTime.UtcNow - startedUtc);
-        if (remaining <= TimeSpan.Zero)
-        {
-            return null;
-        }
-
-        return delay <= remaining ? delay : remaining;
+        return delay <= remainingRecoveryTime ? delay : remainingRecoveryTime;
     }
 
     private void OnChannelTerminated(object? sender, EventArgs arguments)
@@ -602,11 +640,12 @@ internal sealed class DuplexChannel<TClient, TContract> : IDisposable
         }
 
         terminatedClient?.Abort();
-        HandleDisconnect();
+        HandleDisconnect(CancellationToken.None);
     }
 
-    private void HandleDisconnect()
+    private void HandleDisconnect(CancellationToken cancellation)
     {
+        cancellation.ThrowIfCancellationRequested();
         TaskCompletionSource<bool>? recoveryStart = null;
         bool startRecovery = false;
         lock (_channelLock)
@@ -668,6 +707,10 @@ internal sealed class DuplexChannel<TClient, TContract> : IDisposable
         if (changed)
         {
             ConnectionStateChanged?.Invoke(nextState);
+            if (nextState == ChannelConnectionState.Reconnecting)
+            {
+                ConnectionLost?.Invoke();
+            }
         }
     }
 

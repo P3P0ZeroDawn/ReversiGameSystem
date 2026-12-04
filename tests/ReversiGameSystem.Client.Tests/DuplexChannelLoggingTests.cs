@@ -93,7 +93,10 @@ public sealed class DuplexChannelLoggingTests
     }
 
     [TestMethod]
-    public void Recovery_TransientFailure_RecordsBothAttempts()
+    [DataRow(nameof(CommunicationException))]
+    [DataRow(nameof(TimeoutException))]
+    [DataRow(nameof(ObjectDisposedException))]
+    public void Recovery_TransientFailure_RecordsBothAttempts(string failureType)
     {
         int recoveryAttempts = 0;
         BeginRecovery(_ => RestoreAfterFailure());
@@ -107,6 +110,37 @@ public sealed class DuplexChannelLoggingTests
         {
             recoveryAttempts++;
             if (recoveryAttempts == 1)
+            {
+                throw failureType switch
+                {
+                    nameof(TimeoutException) => new TimeoutException("Simulated timeout."),
+                    nameof(ObjectDisposedException) => new ObjectDisposedException("TestChannel"),
+                    _ => new CommunicationException("Simulated network failure.")
+                };
+            }
+
+            return Task.CompletedTask;
+        }
+    }
+
+    [TestMethod]
+    public void Recovery_RepeatedTransientFailures_NotifiesConnectionLossOnce()
+    {
+        const int SimulatedFailureCount = 2;
+        int recoveryAttempts = 0;
+        int connectionLostNotifications = 0;
+        _channel.ConnectionLost += () => Interlocked.Increment(ref connectionLostNotifications);
+        BeginRecovery(_ => RestoreAfterFailures());
+
+        WaitForRecoveryLog();
+        int actualNotifications = Volatile.Read(ref connectionLostNotifications);
+
+        Assert.AreEqual(1, actualNotifications);
+
+        Task RestoreAfterFailures()
+        {
+            recoveryAttempts++;
+            if (recoveryAttempts <= SimulatedFailureCount)
             {
                 throw new CommunicationException("Simulated network failure.");
             }
@@ -165,7 +199,10 @@ public sealed class DuplexChannelLoggingTests
     }
 
     [TestMethod]
-    public void Recovery_DeactivatedDuringRequest_LogsCancellationWithoutNetworkWarning()
+    [DataRow(false)]
+    [DataRow(true)]
+    public void Recovery_DeactivatedDuringRequest_LogsCancellationWithoutNetworkWarning(
+        bool receiveFault)
     {
         TaskCompletionSource<bool> requestStarted = new TaskCompletionSource<bool>();
         BeginRecovery(WaitForCancellation);
@@ -175,7 +212,9 @@ public sealed class DuplexChannelLoggingTests
         }
 
         _channel.DeactivateSubscription().GetAwaiter().GetResult();
-        string[] actualEvents = _logger.Entries.Select(entry => entry.Message).ToArray();
+        string[] actualEvents = _logger.Entries
+            .Where(entry => entry.Level >= LogLevel.Information)
+            .Select(entry => entry.Message).ToArray();
 
         CollectionAssert.AreEqual(new[]
         {
@@ -187,22 +226,62 @@ public sealed class DuplexChannelLoggingTests
         {
             requestStarted.SetResult(true);
             TaskCompletionSource<bool> pendingRequest = new TaskCompletionSource<bool>();
-            cancellation.Register(() => pendingRequest.TrySetException(
-                new CommunicationException("Channel aborted during cancellation.")));
+            Exception cancellationFailure = receiveFault
+                ? new FaultException("Response received during cancellation.")
+                : new CommunicationException("Channel aborted during cancellation.");
+            cancellation.Register(() => pendingRequest.TrySetException(cancellationFailure));
             return pendingRequest.Task;
         }
     }
 
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public async Task SendServiceCall_ConnectionFailure_PreservesOriginalCause(bool timeout)
+    {
+        Exception originalFailure = timeout
+            ? new TimeoutException("Simulated timeout.")
+            : new CommunicationException("Simulated connection failure.");
+        Task serviceCall = _channel.SendServiceCall(
+            _ => Task.FromException(originalFailure), CancellationToken.None);
+
+        Exception actualFailure;
+        if (timeout)
+        {
+            actualFailure = await Assert.ThrowsAsync<TimeoutException>(() => serviceCall);
+        }
+        else
+        {
+            actualFailure = await Assert.ThrowsAsync<CommunicationException>(() => serviceCall);
+        }
+
+        Assert.AreSame(originalFailure, actualFailure.InnerException);
+    }
+
+    [TestMethod]
+    public async Task SendServiceCall_UnexpectedFailure_PropagatesOriginalException()
+    {
+        InvalidOperationException originalFailure = new InvalidOperationException("Test failure.");
+        Task serviceCall = _channel.SendServiceCall(
+            _ => Task.FromException(originalFailure), CancellationToken.None);
+
+        InvalidOperationException actualFailure =
+            await Assert.ThrowsAsync<InvalidOperationException>(() => serviceCall);
+
+        Assert.AreSame(originalFailure, actualFailure);
+    }
+
     private void BeginRecovery(
-        Func<CancellationToken, Task> restore, TimeSpan? window = null)
+        Func<CancellationToken, Task> restoreSubscription, TimeSpan? reconnectionWindow = null)
     {
         SessionClient session = new SessionClient(NullLogger<SessionClient>.Instance,
             () => new Proxy.SessionServiceClient(
                 InMemoryClientWcfHost.CreateBinding(), _host.SessionEndpoint));
         session.CompleteLogin("ReviewAlpha", "000001").GetAwaiter().GetResult();
-        string token = session.ReadAuthenticatedSession().SessionToken;
+        string sessionToken = session.ReadAuthenticatedSession().SessionToken;
         bool initialSubscription = true;
-        _channel.ActivateSubscription(RestoreSubscription, window).GetAwaiter().GetResult();
+        _channel.ActivateSubscription(RestoreSubscription, reconnectionWindow)
+            .GetAwaiter().GetResult();
         _latestClient.Abort();
 
         Task RestoreSubscription(
@@ -211,10 +290,10 @@ public sealed class DuplexChannelLoggingTests
             if (initialSubscription)
             {
                 initialSubscription = false;
-                return client.OpenCatalogChannelAsync(token);
+                return client.OpenCatalogChannelAsync(sessionToken);
             }
 
-            return restore(cancellation);
+            return restoreSubscription(cancellation);
         }
     }
 
