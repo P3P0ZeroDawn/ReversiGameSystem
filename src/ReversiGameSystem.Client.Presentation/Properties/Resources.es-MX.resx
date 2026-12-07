@@ -1462,4 +1462,6 @@
   <data name="MatchHistory_RecordingConnectionFailedMessage" xml:space="preserve"><value>No pudimos comunicarnos con el servidor para cargar la repetición. Puedes reintentar seleccionando la partida de nuevo.</value></data>
   <data name="AvailableMatches_ConnectionFailedMessage" xml:space="preserve"><value>No pudimos comunicarnos con el servidor para actualizar las listas de partidas. Se conservan las entradas cargadas anteriormente, si las hay. Vuelve a abrir esta pantalla para reintentar.</value></data>
   <data name="AvailableMatches_CatalogLoadFailureMessage" xml:space="preserve"><value>No pudimos consultar las listas de partidas. Se conservan las entradas cargadas anteriormente, si las hay. Vuelve a abrir esta pantalla para reintentar. Referencia: {0}.</value></data>
+  <data name="Session_InvalidatedTitle" xml:space="preserve"><value>Sesión finalizada</value></data>
+  <data name="Session_InvalidatedMessage" xml:space="preserve"><value>El servidor ya no reconoce tu sesión. Inicia sesión de nuevo para continuar.</value></data>
 </root>

@@ -15,6 +15,18 @@ internal static class RemoteCall
     private const string CorrelationHeaderName = "CorrelationId";
     private const string CorrelationHeaderNamespace = "urn:reversi:diagnostics:v1";
 
+    internal static event Action<string>? SessionRejected;
+
+    internal static void ReportSessionRejection(Exception exception, string? sessionToken)
+    {
+        if (sessionToken != null && !string.IsNullOrWhiteSpace(sessionToken)
+            && exception is FaultException<Proxy.SessionFault> fault
+            && fault.Detail.Reason == Proxy.SessionFailure.InvalidSession)
+        {
+            SessionRejected?.Invoke(sessionToken);
+        }
+    }
+
     internal static async Task<TResult> SendServiceCall<TContract, TResult, TCategory>(
         ClientBase<TContract> client, Func<Task<TResult>> operation, ILogger<TCategory> logger)
         where TContract : class

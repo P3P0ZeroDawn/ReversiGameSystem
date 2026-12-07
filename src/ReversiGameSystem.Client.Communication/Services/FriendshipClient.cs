@@ -286,6 +286,7 @@ internal sealed class FriendshipClient : IFriendshipClient, IDisposable
     {
         cancellation.ThrowIfCancellationRequested();
         _friendSnapshot.BeginRefresh();
+        bool refreshCompleted = false;
         try
         {
             await client.OpenFriendshipChannelAsync(sessionToken).ConfigureAwait(false);
@@ -300,14 +301,22 @@ internal sealed class FriendshipClient : IFriendshipClient, IDisposable
                 }
 
                 _friendSnapshot.CompleteRefresh(friends);
+                refreshCompleted = true;
             }
 
             FriendsChanged?.Invoke();
         }
-        catch
+        catch (FaultException<Proxy.SessionFault> fault)
         {
-            _friendSnapshot.CancelRefresh();
+            RemoteCall.ReportSessionRejection(fault, sessionToken);
             throw;
+        }
+        finally
+        {
+            if (!refreshCompleted)
+            {
+                _friendSnapshot.CancelRefresh();
+            }
         }
     }
 
@@ -371,6 +380,7 @@ internal sealed class FriendshipClient : IFriendshipClient, IDisposable
                 or Proxy.SessionFailure.InvalidSession
                 or Proxy.SessionFailure.InactiveAccount)
         {
+            RemoteCall.ReportSessionRejection(fault, sessionToken);
             lock (_friendshipDataLock)
             {
                 ClearConfirmedData();

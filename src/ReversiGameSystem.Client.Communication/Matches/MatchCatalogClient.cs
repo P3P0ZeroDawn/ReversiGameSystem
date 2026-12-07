@@ -55,6 +55,8 @@ internal sealed class MatchCatalogClient : IDisposable, Proxy.IMatchCatalogServi
         _channel = new DuplexChannel<Proxy.MatchCatalogServiceClient, Proxy.IMatchCatalogService>(
             CreateClient,
             logger);
+        _channel.RecoveryFailed += failure =>
+            RemoteCall.ReportSessionRejection(failure, _sessionToken);
         _channel.ChannelCreated += () =>
         {
             _hasCatalogSubscription = false;
@@ -67,8 +69,14 @@ internal sealed class MatchCatalogClient : IDisposable, Proxy.IMatchCatalogServi
 
     internal event Action<ChannelConnectionState>? ConnectionStateChanged
     {
-        add { _channel.ConnectionStateChanged += value; }
-        remove { _channel.ConnectionStateChanged -= value; }
+        add
+        {
+            _channel.ConnectionStateChanged += value;
+        }
+        remove
+        {
+            _channel.ConnectionStateChanged -= value;
+        }
     }
 
     internal Task<MatchStatus> StartCatalog(CancellationToken cancellation = default)
@@ -216,6 +224,7 @@ internal sealed class MatchCatalogClient : IDisposable, Proxy.IMatchCatalogServi
         catch (CommunicationException exception)
             when (MatchContractMapper.CanMapFailure(exception))
         {
+            RemoteCall.ReportSessionRejection(exception, _sessionToken);
             status = MatchContractMapper.MapFailure(exception);
         }
         catch (CommunicationException exception) when (exception is not FaultException)

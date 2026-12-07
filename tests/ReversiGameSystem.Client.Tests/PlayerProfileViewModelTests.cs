@@ -25,6 +25,29 @@ public sealed partial class PlayerProfileViewModelTests
     private const double ImageResolution = 96;
 
     [TestMethod]
+    public async Task LoadProfile_ServerRejectsSession_ReportsOriginalToken()
+    {
+        using ProfileHost host = new ProfileHost();
+        host.RejectSession = true;
+        string rejectedToken = string.Empty;
+        void CaptureRejection(string sessionToken)
+        {
+            rejectedToken = sessionToken;
+        }
+        RemoteCall.SessionRejected += CaptureRejection;
+        try
+        {
+            await host.Profiles.LoadProfile();
+
+            Assert.AreEqual(Token, rejectedToken);
+        }
+        finally
+        {
+            RemoteCall.SessionRejected -= CaptureRejection;
+        }
+    }
+
+    [TestMethod]
     public void CanEdit_ProfileNotLoaded_AllowsOwnProfileActions()
     {
         using ProfileHost host = new ProfileHost();

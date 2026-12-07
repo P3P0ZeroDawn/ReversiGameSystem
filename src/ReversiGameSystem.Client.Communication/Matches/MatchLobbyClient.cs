@@ -45,6 +45,8 @@ internal sealed class MatchLobbyClient : IDisposable, Proxy.IMatchLobbyServiceCa
         }
         _channel = new DuplexChannel<Proxy.MatchLobbyServiceClient, Proxy.IMatchLobbyService>(
             CreateClient, logger);
+        _channel.RecoveryFailed += failure =>
+            RemoteCall.ReportSessionRejection(failure, _sessionToken);
         _channel.ChannelCreated += () =>
         {
             _hasLobbySubscription = false;
@@ -57,14 +59,26 @@ internal sealed class MatchLobbyClient : IDisposable, Proxy.IMatchLobbyServiceCa
 
     internal event Action<ChannelConnectionState>? ConnectionStateChanged
     {
-        add { _channel.ConnectionStateChanged += value; }
-        remove { _channel.ConnectionStateChanged -= value; }
+        add
+        {
+            _channel.ConnectionStateChanged += value;
+        }
+        remove
+        {
+            _channel.ConnectionStateChanged -= value;
+        }
     }
 
     internal event Action<Exception>? RecoveryFailed
     {
-        add { _channel.RecoveryFailed += value; }
-        remove { _channel.RecoveryFailed -= value; }
+        add
+        {
+            _channel.RecoveryFailed += value;
+        }
+        remove
+        {
+            _channel.RecoveryFailed -= value;
+        }
     }
 
     internal Task StopLobby()
@@ -248,6 +262,7 @@ internal sealed class MatchLobbyClient : IDisposable, Proxy.IMatchLobbyServiceCa
         catch (CommunicationException exception)
             when (MatchContractMapper.CanMapFailure(exception))
         {
+            RemoteCall.ReportSessionRejection(exception, _sessionToken);
             status = MatchContractMapper.MapFailure(exception);
         }
         catch (CommunicationException exception) when (exception is not FaultException)

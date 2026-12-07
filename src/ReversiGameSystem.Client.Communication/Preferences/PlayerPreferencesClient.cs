@@ -234,6 +234,7 @@ internal sealed class PlayerPreferencesClient : IPlayerPreferencesClient
             when (fault.Detail.Reason is Proxy.SessionFailure.InvalidSession
                 or Proxy.SessionFailure.MissingSessionToken)
         {
+            RemoteCall.ReportSessionRejection(fault, sessionToken);
             status = PreferencesStatus.InvalidSession;
         }
         catch (CommunicationException exception) when (exception is not FaultException)

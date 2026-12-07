@@ -99,10 +99,15 @@ public sealed class ClientRuntimeHeartbeatTests
         }
 
         internal int HeartbeatCalls { get; private set; }
+        internal Task<SessionStatus>? PendingHeartbeat { get; set; }
 
         public Task<SessionStatus> ReportSessionHeartbeat(string sessionToken)
         {
             HeartbeatCalls++;
+            if (PendingHeartbeat != null)
+            {
+                return PendingHeartbeat;
+            }
             SessionStatus next = _statuses.Count > 0
                 ? _statuses.Dequeue()
                 : SessionStatus.Success;

@@ -70,13 +70,27 @@ El historial de migraciones permanece en Git; no se usa como lista de trabajo ac
    Compilación correcta, recursos XML válidos sin claves duplicadas y 39 pruebas relacionadas
    aprobadas en `obj/QueryMessagesReview/query-failure-messages.trx`. Falta comprobar
    visualmente los nuevos mensajes; no equivale a revisión completa de todos los textos.
-3. Reinicio del servidor y sesión inválida: propuesta aprobada, todavía sin implementar.
-   Conservar sesión ante indisponibilidad; ante InvalidSession explícito, limpiar estado y
-   canales, avisar una vez y volver al login. El heartbeat actual ignora ese estado y las
-   sesiones del servidor están en memoria. Aplicar el mismo límite a rechazos de operaciones.
+3. Reinicio del servidor y sesión inválida: implementado y comprobado manualmente por
+   Pedro el 7 de diciembre; se conserva como commit independiente. Sin respuesta del servidor se conserva la sesión. InvalidSession explícito
+   del heartbeat o SessionFault equivalente en los clientes inicia la invalidación central.
+   Se comprueba el token antes y después de encolar en el dispatcher: respuestas antiguas
+   no cierran una sesión nueva. Se limpian estado y canales; MainWindow vuelve al login
+   con un único aviso. Los rechazos de recuperación de canales usan el mismo flujo.
+   Los logs indican rechazo de sesión y limpieza, sin registrar el token ni atribuir un
+   reinicio que el cliente no puede demostrar. No cambian contratos ni intervalos.
+   La limpieza compartida también evita reiniciar el heartbeat al cerrar la aplicación.
+   Verificación: compilación Release correcta y 162 pruebas relacionadas aprobadas en
+   `obj/SessionInvalidationReview/session-invalidation-integration.trx`. Las pruebas WPF
+   verifican navegación al login, un solo aviso, conservación sin conexión, descarte de
+   clientes y protección ante respuestas tardías. Tras ampliar la comprobación de limpieza,
+   las 10 pruebas específicas pasan en `obj/SessionInvalidationReview/session-navigation-final.trx`,
+   incluida la inutilización del canal anterior. Un host WCF comprueba el aviso de
+   rechazo desde perfil en `obj/SessionInvalidationReview/session-invalidation.trx`.
+   Pedro confirmó el funcionamiento del recorrido manual acordado con reinicio del servidor.
+   Las pruebas automatizadas complementan esa comprobación y conservan los límites indicados.
 
-El bloque de pantallas y listas está subido en `fff5ca5`. El segundo bloque se mantiene
-separado de la sesión tras reiniciar el servidor, que todavía no se ha implementado.
+El bloque de pantallas y listas está subido en `fff5ca5`; botones, preferencias y mensajes
+están en `8d4b94a`. La invalidación de sesión se conserva como tercer commit independiente.
 
 ### Siguiente bloque
 

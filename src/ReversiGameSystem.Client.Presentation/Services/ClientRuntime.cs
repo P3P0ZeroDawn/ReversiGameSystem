@@ -56,9 +56,11 @@ internal static class ClientRuntime
     {
         CurrentSession.SessionChanged += OnSessionChanged;
         NetworkRecovered += OnNetworkRecovered;
+        RemoteCall.SessionRejected += OnSessionRejected;
     }
 
     internal static event Action? NetworkRecovered;
+    internal static event Action? SessionInvalidated;
 
     internal static PlayerPreferencesClient PreferencesService
     {
@@ -205,14 +207,7 @@ internal static class ClientRuntime
         }
         if (s_matchToken != token)
         {
-            s_lobby?.Dispose();
-            s_catalog?.Dispose();
-            s_gameplay?.Dispose();
-            s_chat?.Dispose();
-            s_lobby = null;
-            s_catalog = null;
-            s_gameplay = null;
-            s_chat = null;
+            DiscardMatchClients();
             s_matchToken = token;
         }
         return token;
@@ -232,6 +227,7 @@ internal static class ClientRuntime
 
     private static void OnSessionChanged()
     {
+        DiscardMatchClients();
         s_leaderboard = null;
         if (string.IsNullOrWhiteSpace(CurrentSession.SessionToken))
         {
@@ -253,6 +249,43 @@ internal static class ClientRuntime
         s_profile = null;
         s_preferences?.DiscardSession();
         s_preferences = null;
+    }
+
+    private static void DiscardMatchClients()
+    {
+        s_lobby?.Dispose();
+        s_catalog?.Dispose();
+        s_gameplay?.Dispose();
+        s_chat?.Dispose();
+        s_lobby = null;
+        s_catalog = null;
+        s_gameplay = null;
+        s_chat = null;
+        s_matchToken = null;
+    }
+
+    private static void OnSessionRejected(string sessionToken)
+    {
+        if (CurrentSession.SessionToken != sessionToken)
+        {
+            return;
+        }
+        Application application = Application.Current
+            ?? throw new InvalidOperationException("The session dispatcher is unavailable.");
+        void InvalidateRejectedSession()
+        {
+            if (CurrentSession.SessionToken != sessionToken)
+            {
+                return;
+            }
+            long? accountId = CurrentSession.AccountId;
+            CurrentSession.Clear();
+            Logging.Value.CreateLogger(nameof(ClientRuntime)).LogWarning(
+                "The server rejected the active session. Local state was cleared. "
+                    + "AccountId: {AccountId}", accountId);
+            SessionInvalidated?.Invoke();
+        }
+        application.Dispatcher.BeginInvoke(new Action(InvalidateRejectedSession));
     }
 
     internal static void TryCloseSessionOnExit()
@@ -300,30 +333,7 @@ internal static class ClientRuntime
             SessionStatus status = await sessionClient
                 .ReportSessionHeartbeat(sessionToken)
                 .ConfigureAwait(false);
-            if (status == SessionStatus.ServiceUnavailable)
-            {
-                lock (s_heartbeatLock)
-                {
-                    s_wasHeartbeatUnavailable = true;
-                }
-            }
-            else if (status == SessionStatus.Success)
-            {
-                bool recovered = false;
-                lock (s_heartbeatLock)
-                {
-                    if (s_wasHeartbeatUnavailable)
-                    {
-                        s_wasHeartbeatUnavailable = false;
-                        recovered = true;
-                    }
-                }
-
-                if (recovered)
-                {
-                    NetworkRecovered?.Invoke();
-                }
-            }
+            UpdateSessionAfterHeartbeat(status, sessionToken);
         }
         catch (Exception exception) when (exception is OperationCanceledException
             or ObjectDisposedException
@@ -336,6 +346,38 @@ internal static class ClientRuntime
         finally
         {
             Interlocked.Exchange(ref s_heartbeatInFlight, 0);
+        }
+    }
+
+    private static void UpdateSessionAfterHeartbeat(SessionStatus status, string sessionToken)
+    {
+        if (status == SessionStatus.ServiceUnavailable)
+        {
+            lock (s_heartbeatLock)
+            {
+                s_wasHeartbeatUnavailable = true;
+            }
+        }
+        else if (status == SessionStatus.Success)
+        {
+            bool recovered = false;
+            lock (s_heartbeatLock)
+            {
+                if (s_wasHeartbeatUnavailable)
+                {
+                    s_wasHeartbeatUnavailable = false;
+                    recovered = true;
+                }
+            }
+
+            if (recovered)
+            {
+                NetworkRecovered?.Invoke();
+            }
+        }
+        else if (status == SessionStatus.InvalidSession)
+        {
+            OnSessionRejected(sessionToken);
         }
     }
 
@@ -384,12 +426,8 @@ internal static class ClientRuntime
 
     internal static void Dispose()
     {
-        StopHeartbeatTimer();
-        OnSessionChanged();
-        s_lobby?.Dispose();
-        s_catalog?.Dispose();
-        s_gameplay?.Dispose();
-        s_chat?.Dispose();
+        CurrentSession.Clear();
+        RemoteCall.SessionRejected -= OnSessionRejected;
         if (Friendship.IsValueCreated)
         {
             Friendship.Value.Dispose();

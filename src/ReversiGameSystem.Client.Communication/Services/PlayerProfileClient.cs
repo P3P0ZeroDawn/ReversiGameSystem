@@ -208,6 +208,7 @@ internal sealed class PlayerProfileClient
             when (fault.Detail.Reason is Proxy.SessionFailure.MissingSessionToken
                 or Proxy.SessionFailure.InvalidSession)
         {
+            RemoteCall.ReportSessionRejection(fault, _sessionToken);
             status = ProfileStatus.InvalidSession;
         }
         catch (CommunicationException exception) when (RemoteCall.IsConnectionFailure(exception))
