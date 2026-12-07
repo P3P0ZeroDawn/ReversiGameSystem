@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using Microsoft.Extensions.Logging;
 
@@ -6,9 +7,16 @@ namespace ReversiGameSystem.Server.Tests.TestDoubles;
 
 internal sealed class RecordingLogger<T> : ILogger<T>
 {
-    private readonly List<RecordedLogEntry> _entries = new List<RecordedLogEntry>();
+    private readonly ConcurrentQueue<RecordedLogEntry> _entries =
+        new ConcurrentQueue<RecordedLogEntry>();
 
-    public IReadOnlyList<RecordedLogEntry> Entries => _entries;
+    public IReadOnlyList<RecordedLogEntry> Entries
+    {
+        get
+        {
+            return _entries.ToArray();
+        }
+    }
 
     public IDisposable? BeginScope<TState>(TState state)
         where TState : notnull
@@ -34,7 +42,7 @@ internal sealed class RecordingLogger<T> : ILogger<T>
         }
 
         string message = formatter(state, exception);
-        _entries.Add(new RecordedLogEntry(logLevel, message, exception));
+        _entries.Enqueue(new RecordedLogEntry(logLevel, message, exception));
     }
 }
 

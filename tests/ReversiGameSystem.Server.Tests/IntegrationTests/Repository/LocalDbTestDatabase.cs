@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Data.SqlClient;
 using System.IO;
 using System.Text.RegularExpressions;
@@ -20,6 +21,7 @@ internal sealed class LocalDbTestDatabase : IDisposable
     private readonly string _databaseName;
     private readonly string _previousEnvironmentConnection;
     private bool _disposed;
+    private bool _isOffline;
 
     internal LocalDbTestDatabase()
     {
@@ -42,6 +44,29 @@ internal sealed class LocalDbTestDatabase : IDisposable
     }
 
     internal string ConnectionString { get; }
+
+    internal void TakeOffline()
+    {
+        string masterConnectionString = BuildConnectionString(MasterDatabaseName);
+        using SqlConnection connection = new SqlConnection(masterConnectionString);
+        connection.Open();
+        using SqlCommand command = new SqlCommand(
+            $"ALTER DATABASE [{_databaseName}] SET OFFLINE WITH ROLLBACK IMMEDIATE;",
+            connection);
+        _isOffline = true;
+        command.ExecuteNonQuery();
+    }
+
+    internal void BringOnline()
+    {
+        string masterConnectionString = BuildConnectionString(MasterDatabaseName);
+        using SqlConnection connection = new SqlConnection(masterConnectionString);
+        connection.Open();
+        using SqlCommand command = new SqlCommand(
+            $"ALTER DATABASE [{_databaseName}] SET ONLINE;", connection);
+        command.ExecuteNonQuery();
+        _isOffline = false;
+    }
 
     internal void ResetMutableTables()
     {
@@ -72,13 +97,37 @@ internal sealed class LocalDbTestDatabase : IDisposable
             return;
         }
 
-        _disposed = true;
         string? restoredValue = string.IsNullOrEmpty(_previousEnvironmentConnection)
             ? null
             : _previousEnvironmentConnection;
         Environment.SetEnvironmentVariable(ConnectionVariable, restoredValue);
 
-        DropDatabase();
+        List<Exception> failures = new List<Exception>();
+        try
+        {
+            if (_isOffline)
+            {
+                BringOnline();
+            }
+        }
+        catch (SqlException exception)
+        {
+            failures.Add(exception);
+        }
+        try
+        {
+            DropDatabase();
+            _disposed = true;
+        }
+        catch (SqlException exception)
+        {
+            failures.Add(exception);
+        }
+        if (failures.Count != 0)
+        {
+            throw new AggregateException("The temporary test database could not be cleaned up.",
+                failures);
+        }
     }
 
     private static string BuildConnectionString(string databaseName)

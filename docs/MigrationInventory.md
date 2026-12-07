@@ -15,12 +15,25 @@ de imágenes y fallos de recursos de idioma; 120 pruebas relacionadas pasan junt
 compilación no presenta advertencias. Las pruebas sustituyen la respuesta del selector
 nativo, conservando el procesamiento de imágenes y los diálogos reales de confirmación.
 Los diálogos y las pruebas de cancelación anteriores están subidos en `df06944`, integrado
-con los cambios remotos en `6508dc0`. Falta incorporar al anexo las pruebas recientes ejecutadas.
+con los cambios remotos en `6508dc0`. El anexo ya incorpora los 58 casos recientes ejecutados,
+de los cuales 46 están reflejados también en la hoja de casos de uso.
 Estas verificaciones no se reejecutaron durante esta actualización del plan y no equivalen
 a una ejecución completa de las suites. Las cifras anteriores de cobertura y el análisis
 de `286ea7a` son históricos; consultar SonarCloud sobre el commit final antes de emitir el informe.
 La tabla histórica de migraciones y el bloque de trabajo futuro requieren reconciliación
 con la implementación y con César antes de usarlos para decidir qué falta implementar.
+
+Alcance actual de BD: seis pruebas de perfil verifican fallo técnico, mensaje seguro,
+correlación con el log, canal abierto y recuperación tras el bloqueo inicial de SqlClient.
+Pasan junto con las pruebas relacionadas: 13 de 13 en `profile-recovery-release.trx`.
+El host usa SQL LocalDB temporal y WCF local; falta el recorrido con WPF y net.tcp reales.
+Una sonda temporal confirmó que MSTest conserva el fallo original y, mediante el diagnóstico
+sanitizado compartido, las causas de limpieza. No forma parte de la suite entregable.
+Se mantienen identificados dos avisos S3877 en Dispose de las utilidades de pruebas:
+los fallos de limpieza se propagan de forma agregada; no se suprimió la regla ni se cambió
+el estándar. La revisión total de cierre sigue pendiente.
+Las seis pruebas de BD aún deben añadirse al anexo externo: su actualización quedó bloqueada
+por falta de acceso al conector de Sheets y al navegador en esta sesión.
 
 ### Orden de cierre
 
@@ -54,9 +67,13 @@ con la implementación y con César antes de usarlos para decidir qué falta imp
 - Revisar permisos efectivos del usuario de persistencia en SQL y los permisos del filesystem.
   Verificar mecanismos explícitos de protección de secretos, distinguir hash de contraseñas
   de cifrado de secretos recuperables y comprobar la protección de las claves necesarias.
-- Los mensajes del cliente deben ser comprensibles y no técnicos. Los logs conservarán
-  diagnóstico suficiente y correlación, sin información confidencial. «Todo el detalle»
-  no autoriza a registrar credenciales, tokens ni valores sensibles de excepciones.
+- Ante errores, los mensajes mostrados y los logs deben ser descriptivos y consistentes
+  con la situación observada. Distinguir rechazos de validación o negocio de fallos de
+  comunicación o infraestructura, sin atribuir una causa que todavía no se conoce.
+  El cliente debe explicar qué operación no pudo completarse y qué puede hacer el usuario,
+  sin detalles técnicos ni afirmaciones de éxito no confirmado. Los logs deben identificar
+  la operación y conservar causa técnica sanitizada, severidad y correlación coherentes.
+  «Todo el detalle» no autoriza a registrar credenciales, tokens ni información sensible.
 - Revisar guardas de constructores y cuándo corresponde ArgumentNullException,
   ArgumentException o ArgumentOutOfRangeException. Justificar la relación con constantes
   y DRY, distinguiendo límites de negocio de nombres de parámetros expresados con nameof.
@@ -185,6 +202,10 @@ Tras cerrar la revisión de pruebas, continuar en este orden:
    recuperación, mensajes al usuario y registros; comprobar que no se oculten fallos.
 2. Revisar la consistencia de todo el código del cliente frente al estándar y al diseño
    acordado, incluyendo responsabilidades de Page, ViewModel y Client, nombrado y duplicación.
+3. Antes de cerrar el proyecto, realizar una revisión total del código propio del servidor
+   y del cliente contra todas las secciones aplicables del estándar y las convenciones
+   acordadas. Incluir pruebas y utilidades; los analizadores complementan la inspección,
+   pero no sustituyen las revisiones de cada alcance ni demuestran por sí solos cumplimiento.
 
 La ampliación a todas las preferencias queda pendiente de validar el diseño antes de implementar.
 Los recorridos manuales pendientes de los alcances recientes fueron confirmados por Pedro.

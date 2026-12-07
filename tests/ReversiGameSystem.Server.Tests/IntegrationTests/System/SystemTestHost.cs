@@ -3,6 +3,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.ServiceModel;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using ReversiGameSystem.Server.Application.Accounts;
 using ReversiGameSystem.Server.Application.Chat;
@@ -42,7 +43,7 @@ internal sealed class SystemTestHost : IDisposable
     private const string VerificationCodeKey = "VerificationCode";
     private const int HmacKeySize = 32;
 
-    private readonly LocalDbTestDatabase _database;
+    private readonly ILogger<ServiceErrorBehavior> _errorLogger;
     private readonly string _tempRootDirectory;
     private readonly string _profileImagesDirectory;
     private readonly string _boardBackgroundsDirectory;
@@ -51,9 +52,10 @@ internal sealed class SystemTestHost : IDisposable
     private readonly List<IDisposable> _disposables = new List<IDisposable>();
     private readonly Dictionary<Type, Uri> _endpoints = new Dictionary<Type, Uri>();
 
-    internal SystemTestHost()
+    internal SystemTestHost(ILogger<ServiceErrorBehavior>? errorLogger = null)
     {
-        _database = new LocalDbTestDatabase();
+        _errorLogger = errorLogger ?? NullLogger<ServiceErrorBehavior>.Instance;
+        Database = new LocalDbTestDatabase();
         _tempRootDirectory = Path.Combine(
             Path.GetTempPath(),
             "ReversiSystemTests_" + Guid.NewGuid().ToString("N"));
@@ -65,10 +67,12 @@ internal sealed class SystemTestHost : IDisposable
         InitializeServices();
     }
 
+    internal LocalDbTestDatabase Database { get; }
+
     internal void ResetState()
     {
         CloseHostsAndSubscriptions();
-        _database.ResetMutableTables();
+        Database.ResetMutableTables();
         _emailSender.Clear();
         RecreateDirectory(_profileImagesDirectory);
         RecreateDirectory(_boardBackgroundsDirectory);
@@ -131,8 +135,35 @@ internal sealed class SystemTestHost : IDisposable
 
     public void Dispose()
     {
-        CloseHostsAndSubscriptions();
-        _database.Dispose();
+        List<Exception> failures = new List<Exception>();
+        Action[] cleanupOperations =
+        {
+            CloseHostsAndSubscriptions,
+            Database.Dispose,
+            DeleteTemporaryDirectory
+        };
+        foreach (Action cleanup in cleanupOperations)
+        {
+            try
+            {
+                cleanup();
+            }
+            catch (Exception exception) when (exception is System.Data.SqlClient.SqlException
+                or IOException or UnauthorizedAccessException or InvalidOperationException
+                or CommunicationException or TimeoutException or AggregateException)
+            {
+                failures.Add(exception);
+            }
+        }
+        if (failures.Count != 0)
+        {
+            throw new AggregateException("The system test host could not release all resources.",
+                failures);
+        }
+    }
+
+    private void DeleteTemporaryDirectory()
+    {
         if (Directory.Exists(_tempRootDirectory))
         {
             Directory.Delete(_tempRootDirectory, true);
@@ -336,8 +367,7 @@ internal sealed class SystemTestHost : IDisposable
             + Guid.NewGuid().ToString("N") + "/");
         NetNamedPipeBinding binding = new NetNamedPipeBinding(NetNamedPipeSecurityMode.None);
         ServiceHost host = new ServiceHost(serviceInstance, baseAddress);
-        host.Description.Behaviors.Add(new ServiceErrorBehavior(
-            NullLogger<ServiceErrorBehavior>.Instance));
+        host.Description.Behaviors.Add(new ServiceErrorBehavior(_errorLogger));
         host.AddServiceEndpoint(typeof(TContract), binding, endpointName);
         host.Open();
         _hosts.Add(host);
@@ -395,6 +425,14 @@ internal sealed class SystemTestHost : IDisposable
         }
 
         internal TContract Channel { get; }
+
+        internal CommunicationState ChannelState
+        {
+            get
+            {
+                return ((ICommunicationObject)Channel).State;
+            }
+        }
 
         public void Dispose()
         {
