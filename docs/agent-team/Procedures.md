@@ -59,7 +59,7 @@ are authorized by this review.
 
 **Use when:** application behavior, sessions, game state, repositories, or storage changes.
 
-Use the relevant CU in the [first delivery](../Project%20Specs/PRIMERA%20ENTREGA%20PROYECTO.md),
+Use the relevant CU in the [first delivery](docs/Project%20Specs/PRIMERA%20ENTREGA%20PROYECTO.md),
 [validation rules](../../ValidationRules.md), domain code, application ports, and actual
 persistence implementation. Keep use-case decisions distinct from transport mapping and
 database access. Verify authorization and validation on the authoritative side, appropriate
