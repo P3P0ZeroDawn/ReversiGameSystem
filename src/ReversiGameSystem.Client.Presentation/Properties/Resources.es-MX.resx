@@ -1432,4 +1432,16 @@
   <data name="Common_CodeCharacterLabel" xml:space="preserve">
     <value>Carácter {0} de {1}</value>
   </data>
+  <data name="Settings_LoadErrorMessage" xml:space="preserve">
+    <value>No pudimos consultar tus preferencias. Vuelve al menú y abre de nuevo la configuración para reintentar. Referencia: {0}.</value>
+  </data>
+  <data name="Settings_SaveErrorMessage" xml:space="preserve">
+    <value>No pudimos confirmar que se guardaran tus preferencias. Se muestran los últimos ajustes confirmados. Inténtalo de nuevo más tarde. Referencia: {0}.</value>
+  </data>
+  <data name="BoardBackground_UpdateErrorMessage" xml:space="preserve">
+    <value>No pudimos confirmar el cambio de fondo. Se muestra el último fondo confirmado. Inténtalo de nuevo más tarde. Referencia: {0}.</value>
+  </data>
+  <data name="LanguageSettings_UnconfirmedChangeMessage" xml:space="preserve">
+    <value>No pudimos confirmar el cambio de idioma. El idioma anterior sigue activo. Inténtalo de nuevo más tarde. Referencia: {0}.</value>
+  </data>
 </root>

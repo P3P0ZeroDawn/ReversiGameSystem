@@ -35,14 +35,15 @@ internal sealed class ClientErrorHandler
 
     internal bool DiagnosticsUnavailable { get; private set; }
 
-    internal void ReportOperationFailure(Exception exception, string operation)
+    internal void ReportOperationFailure(Exception exception, string operation,
+        string messageKey = OperationMessageKey)
     {
         LocalizationManager localization = LocalizationManager.Instance;
         string message;
         lock (_failureLogLock)
         {
             string correlationId = RecordFailure(exception, operation, LogLevel.Error);
-            message = string.Format(localization[OperationMessageKey], correlationId);
+            message = string.Format(localization[messageKey], correlationId);
             if (DiagnosticsUnavailable)
             {
                 message += Environment.NewLine + string.Format(

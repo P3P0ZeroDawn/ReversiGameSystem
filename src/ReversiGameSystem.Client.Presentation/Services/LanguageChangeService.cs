@@ -1,6 +1,7 @@
 using System;
 using System.Threading.Tasks;
 using System.Windows.Controls;
+using Microsoft.Extensions.Logging;
 using ReversiGameSystem.Localization;
 
 namespace ReversiGameSystem.Services;
@@ -51,11 +52,11 @@ internal static class LanguageChangeService
         }
 
         bool applied = false;
+        ClientSession session = ClientRuntime.CurrentSession;
+        string? sessionToken = session.SessionToken;
         languageComboBox.IsEnabled = false;
         try
         {
-            ClientSession session = ClientRuntime.CurrentSession;
-            string? sessionToken = session.SessionToken;
             if (!session.IsGuest && sessionToken != null
                 && !string.IsNullOrWhiteSpace(sessionToken))
             {
@@ -87,7 +88,18 @@ internal static class LanguageChangeService
         }
         catch (Exception exception) when (RemoteCall.IsDeclaredFault(exception))
         {
-            ClientRuntime.Errors.ReportOperationFailure(exception, nameof(LanguageChangeService));
+            if (languageComboBox.IsLoaded
+                && sessionToken == ClientRuntime.CurrentSession.SessionToken)
+            {
+                ClientRuntime.Errors.ReportOperationFailure(exception,
+                    nameof(LanguageChangeService),
+                    "LanguageSettings_UnconfirmedChangeMessage");
+            }
+            else
+            {
+                ClientRuntime.Errors.RecordFailure(exception, nameof(LanguageChangeService),
+                    LogLevel.Error);
+            }
         }
         finally
         {

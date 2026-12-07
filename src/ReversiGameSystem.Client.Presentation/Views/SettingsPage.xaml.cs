@@ -1,13 +1,16 @@
 using System;
 using System.IO;
+using System.ServiceModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
+using Microsoft.Extensions.Logging;
 using Microsoft.Win32;
 using ReversiGameSystem.Features.Preferences;
 using ReversiGameSystem.Localization;
 using ReversiGameSystem.Services;
 using ReversiGameSystem.Validation;
+using Proxy = ReversiGameSystem.ServerProxy;
 
 namespace ReversiGameSystem.Views;
 
@@ -37,7 +40,15 @@ public partial class SettingsPage : Page
     {
         if (!_viewModel.IsLoaded)
         {
-            ShowFailure(await _viewModel.LoadPreferences());
+            try
+            {
+                ShowFailure(await _viewModel.LoadPreferences());
+            }
+            catch (FaultException<Proxy.ServiceFault> exception)
+            {
+                ReportPreferencesFailure(exception, nameof(SettingsViewModel.LoadPreferences),
+                    "Settings_LoadErrorMessage");
+            }
         }
     }
 
@@ -47,6 +58,11 @@ public partial class SettingsPage : Page
         {
             ShowFailure(await _viewModel.ChangePieceStyle(
                 profilePicturesCheckBox.IsChecked == true));
+        }
+        catch (FaultException<Proxy.ServiceFault> exception)
+        {
+            ReportPreferencesFailure(exception, nameof(SettingsViewModel.ChangePieceStyle),
+                "Settings_SaveErrorMessage");
         }
         finally
         {
@@ -62,6 +78,11 @@ public partial class SettingsPage : Page
         {
             ShowFailure(await _viewModel.ChangeCustomBackground(
                 customBackgroundCheckBox.IsChecked == true));
+        }
+        catch (FaultException<Proxy.ServiceFault> exception)
+        {
+            ReportPreferencesFailure(exception, nameof(SettingsViewModel.ChangeCustomBackground),
+                "Settings_SaveErrorMessage");
         }
         finally
         {
@@ -112,12 +133,37 @@ public partial class SettingsPage : Page
             ShowInvalidImage();
             return;
         }
-        PreferencesStatus status = await _viewModel.ChangeBoardBackground(image);
-        ShowFailure(status);
-        if (status == PreferencesStatus.Success)
+        try
         {
-            _dialogService.ShowInformation(this,
-                "BoardBackground_SuccessTitle", "BoardBackground_SuccessMessage");
+            PreferencesStatus status = await _viewModel.ChangeBoardBackground(image);
+            if (!IsLoaded || !_viewModel.IsCurrentSession())
+            {
+                return;
+            }
+            ShowFailure(status);
+            if (status == PreferencesStatus.Success)
+            {
+                _dialogService.ShowInformation(this,
+                    "BoardBackground_SuccessTitle", "BoardBackground_SuccessMessage");
+            }
+        }
+        catch (FaultException<Proxy.ServiceFault> exception)
+        {
+            ReportPreferencesFailure(exception, nameof(SettingsViewModel.ChangeBoardBackground),
+                "BoardBackground_UpdateErrorMessage");
+        }
+    }
+
+    private void ReportPreferencesFailure(FaultException<Proxy.ServiceFault> exception,
+        string operation, string messageKey)
+    {
+        if (IsLoaded && _viewModel.IsCurrentSession())
+        {
+            ClientRuntime.Errors.ReportOperationFailure(exception, operation, messageKey);
+        }
+        else
+        {
+            ClientRuntime.Errors.RecordFailure(exception, operation, LogLevel.Error);
         }
     }
 
@@ -134,6 +180,10 @@ public partial class SettingsPage : Page
 
     private void ShowFailure(PreferencesStatus status)
     {
+        if (!IsLoaded || !_viewModel.IsCurrentSession())
+        {
+            return;
+        }
         if (status != PreferencesStatus.Success && status != PreferencesStatus.OperationInProgress)
         {
             string prefix = status == PreferencesStatus.ServiceUnavailable

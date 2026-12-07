@@ -1432,4 +1432,16 @@
   <data name="Common_CodeCharacterLabel" xml:space="preserve">
     <value>Character {0} of {1}</value>
   </data>
+  <data name="Settings_LoadErrorMessage" xml:space="preserve">
+    <value>We couldn't load your preferences. Return to the menu and open settings again to retry. Reference: {0}.</value>
+  </data>
+  <data name="Settings_SaveErrorMessage" xml:space="preserve">
+    <value>We couldn't confirm that your preferences were saved. Your last confirmed settings are still displayed. Try again later. Reference: {0}.</value>
+  </data>
+  <data name="BoardBackground_UpdateErrorMessage" xml:space="preserve">
+    <value>We couldn't confirm the background change. Your last confirmed background is still displayed. Try again later. Reference: {0}.</value>
+  </data>
+  <data name="LanguageSettings_UnconfirmedChangeMessage" xml:space="preserve">
+    <value>We couldn't confirm the language change. Your previous language remains active. Try again later. Reference: {0}.</value>
+  </data>
 </root>

@@ -44,17 +44,26 @@ internal sealed class SettingsViewModel : INotifyPropertyChanged
 
     public bool CanEdit
     {
-        get { return IsLoaded && !IsLoading && !IsSaving && IsCurrentSession(); }
+        get
+        {
+            return IsLoaded && !IsLoading && !IsSaving && IsCurrentSession();
+        }
     }
 
     public bool UseProfilePicturesOnPieces
     {
-        get { return _preferences.PieceStyleCode == PlayerPreferences.ProfilePicturesPieceStyle; }
+        get
+        {
+            return _preferences.PieceStyleCode == PlayerPreferences.ProfilePicturesPieceStyle;
+        }
     }
 
     public bool UseCustomBoardBackground
     {
-        get { return _preferences.UseCustomBoardBackground; }
+        get
+        {
+            return _preferences.UseCustomBoardBackground;
+        }
     }
 
     public BitmapSource? BackgroundPreview { get; private set; }
@@ -280,7 +289,7 @@ internal sealed class SettingsViewModel : INotifyPropertyChanged
         return !_isGuest && _accountId.HasValue && !string.IsNullOrWhiteSpace(_sessionToken);
     }
 
-    private bool IsCurrentSession()
+    internal bool IsCurrentSession()
     {
         return _session.SessionToken == _sessionToken && _session.AccountId == _accountId
             && _session.IsGuest == _isGuest;
