@@ -32,7 +32,9 @@ public abstract class GameplayMatchServiceTestBase
             new GameplayMatchApplicationService(Sessions, Matches, Clock,
                 NullLogger<GameplayMatchApplicationService>.Instance);
         Presence = new GameplayMatchPresence(
-                Clock, NullLogger<GameplayMatchPresence>.Instance);
+            Clock,
+            ApplicationService,
+            NullLogger<GameplayMatchPresence>.Instance);
         Subscriptions = new MatchCallbackSubscriptions<IGameplayMatchServiceCallback>(
             (_, _) => true,
             NullLogger<MatchCallbackSubscriptions<IGameplayMatchServiceCallback>>.Instance);

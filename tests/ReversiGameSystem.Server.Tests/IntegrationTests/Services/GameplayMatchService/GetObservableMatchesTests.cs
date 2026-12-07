@@ -38,7 +38,9 @@ public sealed class GetObservableMatchesTests
             new ReversiGameSystem.Server.ServiceApi.GameplayMatchService(
                 s_context.ApplicationService,
                 new GameplayMatchPresence(
-                s_context.Clock, NullLogger<GameplayMatchPresence>.Instance),
+                    s_context.Clock,
+                    s_context.ApplicationService,
+                    NullLogger<GameplayMatchPresence>.Instance),
                 s_subscriptions,
                 NullLogger<ReversiGameSystem.Server.ServiceApi.GameplayMatchService>.Instance);
         ReversiGameSystem.Server.Application.Matches.MatchApplicationService lobbyApp =

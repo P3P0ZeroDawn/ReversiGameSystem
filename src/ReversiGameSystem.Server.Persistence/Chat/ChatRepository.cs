@@ -96,7 +96,7 @@ public class ChatRepository : IChatRepository
             context,
             MatchLockResourcePrefix + matchId);
 
-        DateTime sentAtUtc = _clock.UtcNow;
+        DateTime sentAtUtc = TruncateToMilliseconds(_clock.UtcNow);
         ChatStatus accessStatus = EvaluateAccessStatus(context, accountId, matchId);
         if (accessStatus != ChatStatus.Success)
         {
@@ -336,5 +336,11 @@ public class ChatRepository : IChatRepository
             Content = message.content,
             SentAtUtc = DateTime.SpecifyKind(message.sentAtUtc, DateTimeKind.Utc)
         };
+    }
+
+    private static DateTime TruncateToMilliseconds(DateTime value)
+    {
+        long ticks = value.Ticks - (value.Ticks % TimeSpan.TicksPerMillisecond);
+        return new DateTime(ticks, value.Kind);
     }
 }

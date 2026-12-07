@@ -143,7 +143,7 @@ internal static class Program
                             friendshipSubscriptions);
                         MatchRepository matchRepository = new MatchRepository(
                             loggerFactory.CreateLogger<MatchRepository>());
-                        int interruptedMatches = matchRepository.CancelInterruptedMatches();
+                        int interruptedMatches = MatchRepository.CancelInterruptedMatches();
                         if (interruptedMatches > 0)
                         {
                             hostLogger.LogWarning(
@@ -179,7 +179,9 @@ internal static class Program
                                 matchApplicationService,
                                 lobbySubscriptions);
                             GameplayMatchPresence gameplayPresence = new GameplayMatchPresence(
-                                clock, loggerFactory.CreateLogger<GameplayMatchPresence>());
+                                clock,
+                                gameplayMatchApplicationService,
+                                loggerFactory.CreateLogger<GameplayMatchPresence>());
                             MatchCallbackSubscriptions<IGameplayMatchServiceCallback>?
                                 gameplaySubscriptions = null;
                             gameplaySubscriptions =

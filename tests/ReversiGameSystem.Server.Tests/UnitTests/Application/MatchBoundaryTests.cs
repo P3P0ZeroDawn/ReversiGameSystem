@@ -330,7 +330,9 @@ public sealed class MatchBoundaryTests
         return new GameplayMatchService(
             applicationService,
             new GameplayMatchPresence(
-                clock, NullLogger<GameplayMatchPresence>.Instance),
+                clock,
+                applicationService,
+                NullLogger<GameplayMatchPresence>.Instance),
             _gameplaySubscriptions,
             NullLogger<GameplayMatchService>.Instance);
     }

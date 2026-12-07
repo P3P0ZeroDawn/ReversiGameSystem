@@ -5,6 +5,7 @@ using System.Data.Common;
 using System.Data.Entity;
 using System.Data.Entity.Core;
 using System.Data.SqlClient;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Security.Cryptography;
 using Microsoft.Extensions.Logging;
@@ -19,18 +20,14 @@ namespace ReversiGameSystem.Server.Persistence.Matches;
 
 public sealed class MatchRepository : IMatchRepository, IGameplayRepository
 {
-    private const string SystemParticipantType = "SYSTEM";
-    private const string GuestParticipantType = "GUEST";
     private const string SystemDisplayName = "System";
     private const string Alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     private const string ActiveAccountStatusCode = "ACTIVE";
     private const string FinishedMatchStatusCode = "FINISHED";
-    private const string CancelledMatchStatusCode = "CANCELLED";
-    private const string InProgressMatchStatusCode = "IN_PROGRESS";
-    private const string WaitingMatchStatusCode = "WAITING";
     private const string RegisteredParticipantType = "REGISTERED";
     private const string WhitePieceColorCode = "WHITE";
     private const string BlackPieceColorCode = "BLACK";
+    private const string AcceptedFriendshipStatusCode = "ACCEPTED";
     private const int CreatorSeatNumber = 1;
     private const int WaitingParticipantCount = 1;
     private const byte OpponentSeatNumber = 2;
@@ -66,7 +63,7 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
         {
             return new MatchResult<Match>(MatchStatus.Unauthorized);
         }
-        if (match.statusCode != WaitingMatchStatusCode
+        if (match.statusCode != MatchDatabase.WaitingStatusCode
             || match.MatchParticipant1.Count != WaitingParticipantCount)
         {
             return new MatchResult<Match>(MatchStatus.MatchNotWaiting);
@@ -75,12 +72,12 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
         match.MatchParticipant1.Add(new PersistentMatchParticipant
         {
             seatNumber = OpponentSeatNumber,
-            participantTypeCode = SystemParticipantType,
+            participantTypeCode = MatchDatabase.SystemParticipantTypeCode,
             displayNameSnapshot = SystemDisplayName,
             pieceColorCode = WhitePieceColorCode,
             joinedAtUtc = now
         });
-        match.statusCode = InProgressMatchStatusCode;
+        match.statusCode = MatchDatabase.InProgressStatusCode;
         match.countsTowardStatistics = false;
         match.startedAtUtc = now;
         match.currentTurnSeatNumber = CreatorSeatNumber;
@@ -102,7 +99,7 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
         return MatchStatus.Success;
     }
 
-    public int CancelInterruptedMatches()
+    public static int CancelInterruptedMatches()
     {
         using ReversiGameSystemEntities context = new ReversiGameSystemEntities();
         using DbContextTransaction transaction =
@@ -112,9 +109,9 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
             "UPDATE dbo.GameMatch SET statusCode = @cancelled, endedAtUtc = SYSUTCDATETIME(), "
             + "endReasonCode = NULL, currentTurnSeatNumber = NULL, turnStartedAtUtc = NULL, "
             + "countsTowardStatistics = 0 WHERE statusCode IN (@waiting, @inProgress);",
-            new SqlParameter("@cancelled", CancelledMatchStatusCode),
-            new SqlParameter("@waiting", WaitingMatchStatusCode),
-            new SqlParameter("@inProgress", InProgressMatchStatusCode));
+            new SqlParameter("@cancelled", MatchDatabase.CancelledStatusCode),
+            new SqlParameter("@waiting", MatchDatabase.WaitingStatusCode),
+            new SqlParameter("@inProgress", MatchDatabase.InProgressStatusCode));
         transaction.Commit();
         return cancelled;
     }
@@ -142,7 +139,7 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
         GameMatch match = new GameMatch
         {
             matchCode = code,
-            statusCode = WaitingMatchStatusCode,
+            statusCode = MatchDatabase.WaitingStatusCode,
             turnDurationSeconds = (short)settings.TurnDurationSeconds,
             countsTowardStatistics = settings.CountsTowardStatistics && !player.IsGuest,
             createdAtUtc = now
@@ -183,7 +180,7 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
         bool areFriends = context.Friendship.Any(candidate =>
             candidate.accountIdA == minId
             && candidate.accountIdB == maxId
-            && candidate.statusCode == "ACCEPTED"
+            && candidate.statusCode == AcceptedFriendshipStatusCode
             && candidate.endedAtUtc == null);
         if (!areFriends)
         {
@@ -200,7 +197,7 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
         GameMatch match = new GameMatch
         {
             matchCode = code,
-            statusCode = WaitingMatchStatusCode,
+            statusCode = MatchDatabase.WaitingStatusCode,
             turnDurationSeconds = (short)settings.TurnDurationSeconds,
             countsTowardStatistics = settings.CountsTowardStatistics,
             createdAtUtc = now
@@ -252,7 +249,7 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
             return new MatchResult<Match>(MatchStatus.MatchNotFound);
         }
 
-        if (match.statusCode != WaitingMatchStatusCode)
+        if (match.statusCode != MatchDatabase.WaitingStatusCode)
         {
             return new MatchResult<Match>(MatchStatus.MatchNotWaiting);
         }
@@ -299,9 +296,9 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
 
         Match[] matches = context.GameMatch.Include(match => match.MatchParticipant1)
             .Where(match => publicMatchIds.Contains(match.matchId)
-                && match.statusCode == WaitingMatchStatusCode && match.MatchParticipant1.Count == 1
+                && match.statusCode == MatchDatabase.WaitingStatusCode && match.MatchParticipant1.Count == 1
                 && match.MatchParticipant1.All(participant =>
-                    participant.participantTypeCode == GuestParticipantType
+                    participant.participantTypeCode == MatchDatabase.GuestParticipantTypeCode
                     || participant.Account.statusCode == ActiveAccountStatusCode)
                 && (!player.AccountId.HasValue
                     || !match.MatchParticipant1.Any(participant =>
@@ -326,7 +323,7 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
 
         GameMatch? match = context.GameMatch.Include(candidate => candidate.MatchParticipant1)
             .SingleOrDefault(candidate =>
-                candidate.matchCode == code && candidate.statusCode == WaitingMatchStatusCode);
+                candidate.matchCode == code && candidate.statusCode == MatchDatabase.WaitingStatusCode);
         if (match == null || match.MatchParticipant1.Count != WaitingParticipantCount)
         {
             return new MatchResult<Match>(MatchStatus.MatchCodeUnavailable);
@@ -345,12 +342,9 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
             return new MatchResult<Match>(MatchStatus.CannotJoinOwnMatch);
         }
 
-        if (privacy != null && privacy.IsPrivate)
+        if (privacy != null && privacy.IsPrivate && privacy.InvitedAccountId != player.AccountId)
         {
-            if (privacy.InvitedAccountId != player.AccountId)
-            {
-                return new MatchResult<Match>(MatchStatus.Unauthorized);
-            }
+            return new MatchResult<Match>(MatchStatus.Unauthorized);
         }
 
         PersistentMatchParticipant creator = match.MatchParticipant1.Single();
@@ -363,7 +357,7 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
         match.MatchParticipant1.Add(CreateParticipant(player, 2, now));
         match.countsTowardStatistics =
             !player.IsGuest && creator.participantTypeCode == RegisteredParticipantType;
-        match.statusCode = "IN_PROGRESS";
+        match.statusCode = MatchDatabase.InProgressStatusCode;
         match.startedAtUtc = now;
         match.currentTurnSeatNumber = CreatorSeatNumber;
         match.turnStartedAtUtc = now;
@@ -466,7 +460,8 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
         int persistentVersion = persistentMatch.GameMove.Count == 0
             ? 0
             : persistentMatch.GameMove.Max(move => move.moveNumber);
-        bool snapshotFinished = string.Equals(match.State, "Finished", StringComparison.Ordinal);
+        bool snapshotFinished = string
+            .Equals(match.State, MatchDatabase.FinishedState, StringComparison.Ordinal);
         bool persistenceFinished = string.Equals(
             persistentMatch.statusCode,
             FinishedMatchStatusCode,
@@ -494,7 +489,7 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
         {
             ApplyFinishedState(context, match);
         }
-        else if (string.Equals(match.State, "InProgress", StringComparison.Ordinal))
+        else if (string.Equals(match.State, MatchDatabase.InProgressState, StringComparison.Ordinal))
         {
             ApplyActiveState(context, match);
         }
@@ -515,7 +510,7 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
             + "currentTurnSeatNumber = @currentTurnSeatNumber, "
             + "turnStartedAtUtc = @turnStartedAtUtc "
             + "WHERE matchId = @matchId",
-            new SqlParameter("@statusCode", InProgressMatchStatusCode),
+            new SqlParameter("@statusCode", MatchDatabase.InProgressStatusCode),
             new SqlParameter("@currentTurnSeatNumber", SqlDbType.TinyInt)
             {
                 Value = match.CurrentTurnSeatNumber.HasValue
@@ -559,7 +554,7 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
         {
             ApplicationMatchParticipant participant = match.Participants[index];
 
-            if (string.Equals(match.State, "Finished", StringComparison.Ordinal))
+            if (string.Equals(match.State, MatchDatabase.FinishedState, StringComparison.Ordinal))
             {
                 int finalPieceCount = participant.SeatNumber == 1
                     ? blackPieceCount
@@ -650,7 +645,7 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
             return new MatchResult<Match>(MatchStatus.MatchNotFound);
         }
 
-        if (match.statusCode != WaitingMatchStatusCode)
+        if (match.statusCode != MatchDatabase.WaitingStatusCode)
         {
             return new MatchResult<Match>(MatchStatus.MatchNotWaiting);
         }
@@ -688,12 +683,12 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
             return MatchStatus.MatchNotFound;
         }
 
-        if (match.statusCode != WaitingMatchStatusCode && match.statusCode != "CANCELLED")
+        if (match.statusCode != MatchDatabase.WaitingStatusCode && match.statusCode != MatchDatabase.CancelledStatusCode)
         {
             return MatchStatus.MatchNotWaiting;
         }
 
-        match.statusCode = "CANCELLED";
+        match.statusCode = MatchDatabase.CancelledStatusCode;
         context.SaveChanges();
         transaction.Commit();
         return MatchStatus.Success;
@@ -742,7 +737,7 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
         GameMatch[] matches = context.GameMatch
             .Include(candidate => candidate.MatchParticipant1)
             .Include(candidate => candidate.GameMove)
-            .Where(candidate => candidate.statusCode == "IN_PROGRESS")
+            .Where(candidate => candidate.statusCode == MatchDatabase.InProgressStatusCode)
             .OrderBy(candidate => candidate.matchId)
             .ToArray();
         Match[] snapshots = matches.Select(MatchDatabase.Map).ToArray();
@@ -762,7 +757,7 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
             .Include(candidate => candidate.GameMove)
             .Where(candidate => candidate.MatchParticipant1.Any(player =>
                 player.accountId == accountId && player.participantTypeCode == RegisteredParticipantType)
-                && candidate.statusCode == "FINISHED")
+                && candidate.statusCode == FinishedMatchStatusCode)
             .OrderByDescending(candidate => candidate.createdAtUtc)
             .ToArray();
 
@@ -792,7 +787,7 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
             return new MatchResult<Match>(MatchStatus.MatchNotFound);
         }
 
-        if (match.statusCode != "IN_PROGRESS")
+        if (match.statusCode != MatchDatabase.InProgressStatusCode)
         {
             return new MatchResult<Match>(MatchStatus.SpectatingUnavailable);
         }
@@ -814,7 +809,7 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
             && participant.accountId == player.AccountId.Value;
         if (player.Guest != null)
         {
-            ownsSeat = participant.participantTypeCode == GuestParticipantType
+            ownsSeat = participant.participantTypeCode == MatchDatabase.GuestParticipantTypeCode
                 && player.Guest.OwnsMatchSeat(matchId, participant.seatNumber);
         }
         return ownsSeat;
@@ -852,7 +847,7 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
         {
             seatNumber = seat,
             accountId = player.AccountId,
-            participantTypeCode = player.IsGuest ? GuestParticipantType : RegisteredParticipantType,
+            participantTypeCode = player.IsGuest ? MatchDatabase.GuestParticipantTypeCode : RegisteredParticipantType,
             displayNameSnapshot = player.DisplayName,
             pieceColorCode = seat == 1 ? BlackPieceColorCode : WhitePieceColorCode,
             joinedAtUtc = now,
@@ -870,6 +865,10 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
         return new string(random.Select(value => Alphabet[value % Alphabet.Length]).ToArray());
     }
 
+    [SuppressMessage(
+        "Major Code Smell",
+        "S1144:Unused private types or members should be removed",
+        Justification = "Materialized by Entity Framework SqlQuery.")]
     private sealed class MatchPrivacyRow
     {
         public bool IsPrivate { get; set; }

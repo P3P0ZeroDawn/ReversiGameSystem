@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using ReversiGameSystem.Server.Application.Accounts;
 using ReversiGameSystem.Server.Application.Matches;
 using ReversiGameSystem.Server.ServiceApi;
 using ReversiGameSystem.Server.Tests.TestDoubles;
@@ -20,10 +21,12 @@ public sealed class GameplayMatchPresenceTests
     private const string ReplacementCreatorToken = "replacement-creator-token";
     private static readonly TimeSpan RequiredReconnectionWindow = TimeSpan.FromSeconds(30);
     private readonly UtcClockStub _clock = new UtcClockStub();
+    private readonly GameplayMatchApplicationService _applicationService;
     private readonly GameplayMatchPresence _presence;
     private readonly Match _match = new Match
     {
         Id = MatchId,
+        State = "InProgress",
         Participants = new[]
         {
             new MatchParticipant { SeatNumber = CreatorSeat },
@@ -33,13 +36,37 @@ public sealed class GameplayMatchPresenceTests
 
     public GameplayMatchPresenceTests()
     {
-        _presence = new GameplayMatchPresence(_clock, NullLogger<GameplayMatchPresence>.Instance);
+        SessionStore sessions = new SessionStore(_clock, NullLogger<SessionStore>.Instance);
+        _applicationService = new GameplayMatchApplicationService(
+            sessions,
+            new GameplayRepositoryStub(),
+            _clock,
+            NullLogger<GameplayMatchApplicationService>.Instance);
+        _applicationService.TrackStartedMatch(_match);
+        _presence = new GameplayMatchPresence(
+            _clock,
+            _applicationService,
+            NullLogger<GameplayMatchPresence>.Instance);
     }
 
     [TestMethod]
     public void Constructor_NullLogger_ThrowsArgumentNullException()
     {
-        Action createPresence = () => _ = new GameplayMatchPresence(_clock, null!);
+        Action createPresence = () => _ = new GameplayMatchPresence(
+            _clock,
+            _applicationService,
+            null!);
+
+        Assert.ThrowsExactly<ArgumentNullException>(createPresence);
+    }
+
+    [TestMethod]
+    public void Constructor_NullApplicationService_ThrowsArgumentNullException()
+    {
+        Action createPresence = () => _ = new GameplayMatchPresence(
+            _clock,
+            null!,
+            NullLogger<GameplayMatchPresence>.Instance);
 
         Assert.ThrowsExactly<ArgumentNullException>(createPresence);
     }
@@ -48,7 +75,9 @@ public sealed class GameplayMatchPresenceTests
     public void Constructor_NullClock_ThrowsArgumentNullException()
     {
         Action createPresence = () => _ = new GameplayMatchPresence(
-            null!, NullLogger<GameplayMatchPresence>.Instance);
+            null!,
+            _applicationService,
+            NullLogger<GameplayMatchPresence>.Instance);
 
         Assert.ThrowsExactly<ArgumentNullException>(createPresence);
     }
@@ -86,6 +115,20 @@ public sealed class GameplayMatchPresenceTests
             _presence.RemoveConnection(CreatorToken, MatchId, (_, _) => false);
 
         Assert.IsEmpty(actualSnapshot);
+    }
+
+    [TestMethod]
+    public void RemoveConnection_FinishedMatch_DoesNotStartReconnectionWindow()
+    {
+        _presence.RegisterConnection(_match, CreatorSeat, CreatorToken);
+        _match.State = "Finished";
+
+        KeyValuePair<int, bool>[] actualSnapshot =
+            _presence.RemoveConnection(CreatorToken, MatchId, (_, _) => false);
+        _clock.UtcNow = _clock.UtcNow.Add(RequiredReconnectionWindow);
+
+        Assert.IsEmpty(actualSnapshot);
+        Assert.IsEmpty(_presence.CollectExpiredReconnections());
     }
 
     [TestMethod]

@@ -67,19 +67,21 @@ public sealed class MatchApplicationService
         }
 
         MatchPlayer player = playerResult.Value;
-        MatchResult<Match> creationResult;
-        lock (_lobbySync)
+        CancelPriorLobbiesForToken(token);
+
+        MatchResult<Match> creationResult = _matches.CreateMatch(
+            player,
+            settings,
+            _clock.UtcNow);
+        if (creationResult.Value != null)
         {
-            CancelPriorLobbiesForToken(token);
-            creationResult = _matches.CreateMatch(
-                player,
-                settings,
-                _clock.UtcNow);
-            if (creationResult.Value != null)
+            if (!TryTrackCreatedMatch(token, player, creationResult.Value.Id))
             {
-                player.RegisterParticipation(creationResult.Value);
-                TrackCreatedMatch(token, player, creationResult.Value.Id);
+                CancelPreparedMatch(player, creationResult.Value.Id);
+                return new MatchResult<Match>(MatchStatus.InvalidSession);
             }
+
+            player.RegisterParticipation(creationResult.Value);
         }
 
         if (creationResult.Value != null)
@@ -130,18 +132,20 @@ public sealed class MatchApplicationService
             return new MatchResult<Match>(validation);
         }
 
-        MatchResult<MatchInvitationPreparation> prepareResult;
-        lock (_lobbySync)
+        CancelPriorLobbiesForToken(token);
+
+        MatchResult<MatchInvitationPreparation> prepareResult = _matches.PreparePrivateInvitation(
+            player,
+            friendAccountId,
+            settings,
+            _clock.UtcNow);
+        if (prepareResult.Value != null)
         {
-            CancelPriorLobbiesForToken(token);
-            prepareResult = _matches.PreparePrivateInvitation(
-                player,
-                friendAccountId,
-                settings,
-                _clock.UtcNow);
-            if (prepareResult.Value != null)
+            MatchPlayer creator = new MatchPlayer(player);
+            if (!TryTrackCreatedMatch(token, creator, prepareResult.Value.Match.Id))
             {
-                TrackCreatedMatch(token, new MatchPlayer(player), prepareResult.Value.Match.Id);
+                CancelPreparedMatch(creator, prepareResult.Value.Match.Id);
+                return new MatchResult<Match>(MatchStatus.InvalidSession);
             }
         }
 
@@ -251,12 +255,17 @@ public sealed class MatchApplicationService
             session.Value, matchId, _clock.UtcNow);
         if (result.Value != null)
         {
-            RemoveTrackedMatch(token, matchId);
+            lock (_lobbySync)
+            {
+                RemoveTrackedMatch(token, matchId);
+            }
+
             _logger.LogInformation(
                 "System match {MatchId} started by {Actor}.",
                 result.Value.Id,
                 FormatActor(session.Value));
             MatchStarted?.Invoke(result.Value);
+            AvailableMatchesChanged?.Invoke();
         }
 
         return result;
@@ -296,7 +305,13 @@ public sealed class MatchApplicationService
             return new MatchResult<Match>(MatchStatus.InvalidTurnDuration);
         }
 
-        return _matches.ChangeTurnDuration(playerResult.Value, matchId, seconds);
+        MatchResult<Match> result = _matches.ChangeTurnDuration(playerResult.Value, matchId, seconds);
+        if (result.Status == MatchStatus.Success && result.Value != null)
+        {
+            AvailableMatchesChanged?.Invoke();
+        }
+
+        return result;
     }
 
     public MatchStatus CancelMatch(string token, long matchId)
@@ -331,12 +346,14 @@ public sealed class MatchApplicationService
 
     public long[] CancelWaitingForSession(string token)
     {
-        long[] cancelledIds;
+        PendingLobbyCancellation[] toCancel;
         lock (_lobbySync)
         {
             _sessionsPendingLobbyCleanup.Add(token);
-            cancelledIds = CancelTrackedMatches(token);
+            toCancel = DetachTrackedMatches(token);
         }
+
+        long[] cancelledIds = CancelMatchesInRepository(toCancel, retainPendingCleanup: true);
 
         if (cancelledIds.Length > 0)
         {
@@ -351,7 +368,7 @@ public sealed class MatchApplicationService
 
     public long[] CancelExpiredWaitingSessions()
     {
-        List<long> cancelled = new List<long>();
+        List<PendingLobbyCancellation> toCancel = new List<PendingLobbyCancellation>();
         lock (_lobbySync)
         {
             string[] tokens = _createdMatches.Keys.ToArray();
@@ -361,20 +378,22 @@ public sealed class MatchApplicationService
                 if (_sessionsPendingLobbyCleanup.Contains(token)
                     || MatchPlayer.ResolveSession(_sessions, token).Status != MatchStatus.Success)
                 {
-                    cancelled.AddRange(CancelTrackedMatches(token));
+                    toCancel.AddRange(DetachTrackedMatches(token));
                 }
             }
         }
 
-        if (cancelled.Count > 0)
+        long[] cancelled = CancelMatchesInRepository(toCancel, retainPendingCleanup: true);
+
+        if (cancelled.Length > 0)
         {
             _logger.LogInformation(
                 "Cancelled {MatchCount} expired waiting lobby match(es).",
-                cancelled.Count);
+                cancelled.Length);
             AvailableMatchesChanged?.Invoke();
         }
 
-        return cancelled.ToArray();
+        return cancelled;
     }
 
     private static string FormatActor(MatchPlayer player)
@@ -482,30 +501,31 @@ public sealed class MatchApplicationService
         AuthenticatedSession player,
         MatchInvitationPreparation preparation)
     {
-        MatchResult<Match> deliveryResult;
+        bool shouldCancel;
         lock (_lobbySync)
         {
             bool sessionRemainsValid =
                 _sessions.FindAuthenticated(token).Status == SessionStatus.Success;
             bool preparationRemainsTracked = IsMatchTracked(token, preparation.Match.Id);
-            if (_sessionsPendingLobbyCleanup.Contains(token)
+            shouldCancel = _sessionsPendingLobbyCleanup.Contains(token)
                 || !preparationRemainsTracked
-                || !sessionRemainsValid)
+                || !sessionRemainsValid;
+            if (shouldCancel)
             {
-                CancelPreparedMatch(new MatchPlayer(player), preparation.Match.Id);
                 RemoveTrackedMatch(token, preparation.Match.Id);
-                deliveryResult = new MatchResult<Match>(MatchStatus.MatchNotWaiting);
-            }
-            else
-            {
-                deliveryResult = _matches.MarkInvitationDelivered(
-                    player.AccountId,
-                    preparation.Match.Id,
-                    _clock.UtcNow);
             }
         }
 
-        return deliveryResult;
+        if (shouldCancel)
+        {
+            CancelPreparedMatch(new MatchPlayer(player), preparation.Match.Id);
+            return new MatchResult<Match>(MatchStatus.MatchNotWaiting);
+        }
+
+        return _matches.MarkInvitationDelivered(
+            player.AccountId,
+            preparation.Match.Id,
+            _clock.UtcNow);
     }
 
     private void CancelPreparedMatch(MatchPlayer player, long matchId)
@@ -519,10 +539,28 @@ public sealed class MatchApplicationService
 
     private void CancelPriorLobbiesForToken(string token)
     {
-        if (_sessionsPendingLobbyCleanup.Contains(token)
-            || _createdMatches.ContainsKey(token))
+        PendingLobbyCancellation[] priorMatches;
+        lock (_lobbySync)
         {
-            CancelTrackedMatches(token);
+            priorMatches = DetachTrackedMatches(token);
+        }
+
+        CancelMatchesInRepository(priorMatches, retainPendingCleanup: false);
+    }
+
+    private bool TryTrackCreatedMatch(string token, MatchPlayer player, long matchId)
+    {
+        lock (_lobbySync)
+        {
+            if (_sessionsPendingLobbyCleanup.Contains(token)
+                || MatchPlayer.ResolveSession(_sessions, token).Status != MatchStatus.Success)
+            {
+                _sessionsPendingLobbyCleanup.Remove(token);
+                return false;
+            }
+
+            TrackCreatedMatch(token, player, matchId);
+            return true;
         }
     }
 
@@ -556,42 +594,90 @@ public sealed class MatchApplicationService
         }
     }
 
-    private long[] CancelTrackedMatches(string token)
+    private PendingLobbyCancellation[] DetachTrackedMatches(string token)
     {
         if (!_createdMatches.TryGetValue(token, out Dictionary<long, MatchPlayer>? matches))
         {
             _sessionsPendingLobbyCleanup.Remove(token);
-            return Array.Empty<long>();
+            return Array.Empty<PendingLobbyCancellation>();
         }
 
+        PendingLobbyCancellation[] snapshot = new PendingLobbyCancellation[matches.Count];
+        int index = 0;
+        foreach (KeyValuePair<long, MatchPlayer> entry in matches)
+        {
+            snapshot[index] = new PendingLobbyCancellation(token, entry.Key, entry.Value);
+            index++;
+        }
+
+        _createdMatches.Remove(token);
+        _sessionsPendingLobbyCleanup.Remove(token);
+        return snapshot;
+    }
+
+    private long[] CancelMatchesInRepository(
+        IReadOnlyList<PendingLobbyCancellation> matches,
+        bool retainPendingCleanup)
+    {
         List<long> cancelled = new List<long>();
-        KeyValuePair<long, MatchPlayer>[] tracked = matches.ToArray();
-        for (int index = 0; index < tracked.Length; index++)
+        for (int index = 0; index < matches.Count; index++)
         {
-            KeyValuePair<long, MatchPlayer> match = tracked[index];
-            MatchStatus status = _matches.CancelMatch(match.Value, match.Key);
-            if (status == MatchStatus.Success)
+            PendingLobbyCancellation entry = matches[index];
+            try
             {
-                cancelled.Add(match.Key);
-                matches.Remove(match.Key);
+                MatchStatus status = _matches.CancelMatch(entry.Player, entry.MatchId);
+                if (status == MatchStatus.Success)
+                {
+                    cancelled.Add(entry.MatchId);
+                }
+                else if (status != MatchStatus.MatchNotWaiting && status != MatchStatus.MatchNotFound)
+                {
+                    throw new InvalidOperationException("Failed to cancel tracked match: " + status);
+                }
             }
-            else if (status == MatchStatus.MatchNotWaiting || status == MatchStatus.MatchNotFound)
+            catch
             {
-                matches.Remove(match.Key);
+                RestoreUncancelledMatches(matches, index, retainPendingCleanup);
+                throw;
             }
-            else
-            {
-                throw new InvalidOperationException("Failed to cancel tracked match: " + status);
-            }
-        }
-
-        if (matches.Count == 0)
-        {
-            _createdMatches.Remove(token);
-            _sessionsPendingLobbyCleanup.Remove(token);
         }
 
         return cancelled.ToArray();
+    }
+
+    private void RestoreUncancelledMatches(
+        IReadOnlyList<PendingLobbyCancellation> matches,
+        int startIndex,
+        bool retainPendingCleanup)
+    {
+        lock (_lobbySync)
+        {
+            for (int index = startIndex; index < matches.Count; index++)
+            {
+                PendingLobbyCancellation entry = matches[index];
+                TrackCreatedMatch(entry.Token, entry.Player, entry.MatchId);
+                if (retainPendingCleanup)
+                {
+                    _sessionsPendingLobbyCleanup.Add(entry.Token);
+                }
+            }
+        }
+    }
+
+    private readonly struct PendingLobbyCancellation
+    {
+        public PendingLobbyCancellation(string token, long matchId, MatchPlayer player)
+        {
+            Token = token;
+            MatchId = matchId;
+            Player = player;
+        }
+
+        public string Token { get; }
+
+        public long MatchId { get; }
+
+        public MatchPlayer Player { get; }
     }
 
     private void SendInvitationEmail(

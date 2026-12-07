@@ -20,14 +20,17 @@ public sealed class GameplayMatchPresence
     private readonly Dictionary<long, Dictionary<int, HashSet<string>>> _participantPresence =
         new Dictionary<long, Dictionary<int, HashSet<string>>>();
     private readonly ILogger<GameplayMatchPresence> _logger;
+    private readonly GameplayMatchApplicationService _applicationService;
 
     /// <summary>Initializes the match participant presence tracker.</summary>
     /// <param name="clock">The shared UTC clock used for reconnection deadlines.</param>
+    /// <param name="applicationService">The gameplay match application service.</param>
     /// <param name="logger">The presence audit logger.</param>
     /// <exception cref="ArgumentNullException">A required dependency is null.</exception>
-    public GameplayMatchPresence(IUtcClock clock, ILogger<GameplayMatchPresence> logger)
+    public GameplayMatchPresence(IUtcClock clock, GameplayMatchApplicationService applicationService, ILogger<GameplayMatchPresence> logger)
     {
         _clock = clock ?? throw new ArgumentNullException(nameof(clock));
+        _applicationService = applicationService ?? throw new ArgumentNullException(nameof(applicationService));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
 
@@ -74,6 +77,7 @@ public sealed class GameplayMatchPresence
         long matchId,
         Func<string, long, bool> hasSubscription)
     {
+        bool isMatchInProgress = _applicationService.IsTrackedMatchInProgress(matchId);
         KeyValuePair<int, bool>[] snapshot;
         List<int>? disconnectedSeats = null;
         lock (_presenceLock)
@@ -94,11 +98,23 @@ public sealed class GameplayMatchPresence
             {
                 if (seat.Value.Remove(sessionToken) && seat.Value.Count == 0)
                 {
-                    _reconnectionDeadlines[(matchId, seat.Key)] =
-                        _clock.UtcNow.Add(ReconnectionWindow);
-                    disconnectedSeats ??= new List<int>();
-                    disconnectedSeats.Add(seat.Key);
+                    if (isMatchInProgress)
+                    {
+                        _reconnectionDeadlines[(matchId, seat.Key)] =
+                            _clock.UtcNow.Add(ReconnectionWindow);
+                        disconnectedSeats ??= new List<int>();
+                        disconnectedSeats.Add(seat.Key);
+                    }
+                    else
+                    {
+                        _reconnectionDeadlines.Remove((matchId, seat.Key));
+                    }
                 }
+            }
+
+            if (!matchPresence.Values.Any(tokens => tokens.Count > 0))
+            {
+                _participantPresence.Remove(matchId);
             }
 
             if (disconnectedSeats == null)
@@ -107,10 +123,6 @@ public sealed class GameplayMatchPresence
             }
 
             snapshot = CreatePresenceSnapshot(matchPresence);
-            if (!matchPresence.Values.Any(tokens => tokens.Count > 0))
-            {
-                _participantPresence.Remove(matchId);
-            }
         }
 
         for (int index = 0; index < disconnectedSeats.Count; index++)

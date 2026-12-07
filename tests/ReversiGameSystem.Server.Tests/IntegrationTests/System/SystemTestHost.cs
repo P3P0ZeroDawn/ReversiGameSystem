@@ -219,7 +219,9 @@ internal sealed class SystemTestHost : IDisposable
             matchCatalogService.NotifyObservableMatchesChanged;
 
         GameplayMatchPresence gameplayPresence = new GameplayMatchPresence(
-                clock, NullLogger<GameplayMatchPresence>.Instance);
+                clock,
+                gameplayApplicationService,
+                NullLogger<GameplayMatchPresence>.Instance);
         MatchCallbackSubscriptions<IGameplayMatchServiceCallback> gameplaySubscriptions =
             new MatchCallbackSubscriptions<IGameplayMatchServiceCallback>(
                 (token, matchId) => gameplayApplicationService

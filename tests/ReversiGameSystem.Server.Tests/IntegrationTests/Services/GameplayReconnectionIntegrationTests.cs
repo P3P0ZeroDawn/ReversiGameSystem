@@ -26,7 +26,10 @@ public sealed class GameplayReconnectionIntegrationTests : GameplayMatchApplicat
 
     public GameplayReconnectionIntegrationTests()
     {
-        _presence = new GameplayMatchPresence(Clock, NullLogger<GameplayMatchPresence>.Instance);
+        _presence = new GameplayMatchPresence(
+            Clock,
+            Service,
+            NullLogger<GameplayMatchPresence>.Instance);
         _match = CreateTwoPlayerMatch(MatchId, CreatorAccountId, OpponentAccountId,
             TurnDurationSeconds);
         Service.TrackStartedMatch(_match);
