@@ -35,7 +35,8 @@ public sealed class ChatRepositoryIntegrationTests : RepositoryIntegrationTestBa
         long firstAccountId = SeedAccount(FirstUsername, FirstEmail);
         long secondAccountId = SeedAccount(SecondUsername, SecondEmail);
         long matchId = SeedInProgressMatch(firstAccountId, secondAccountId);
-        ChatRepository repository = new ChatRepository(new UtcClockStub(DateTime.UtcNow));
+        DateTime fixedUtc = new DateTime(2026, 11, 2, 16, 0, 0, DateTimeKind.Utc);
+        ChatRepository repository = new ChatRepository(new UtcClockStub(fixedUtc));
         TimeSpan rateWindow = TimeSpan.FromSeconds(ModerationFailureWindowSeconds);
         for (int index = 0; index < previousViolationCount; index++)
         {
@@ -170,6 +171,29 @@ public sealed class ChatRepositoryIntegrationTests : RepositoryIntegrationTestBa
         int actualMessageCount = verificationContext.ChatMessage
             .Count(message => message.matchId == matchId);
         Assert.AreEqual(expectedMessageCount, actualMessageCount);
+    }
+
+    [TestMethod]
+    public void ProcessMessageSubmission_SubMillisecondClockTicks_CountsViolationsAndAppliesMute()
+    {
+        long firstAccountId = SeedAccount(FirstUsername, FirstEmail);
+        long secondAccountId = SeedAccount(SecondUsername, SecondEmail);
+        long matchId = SeedInProgressMatch(firstAccountId, secondAccountId);
+        DateTime subMillisecondUtc = new DateTime(2026, 11, 2, 16, 0, 0, DateTimeKind.Utc)
+            .AddTicks(9000);
+        ChatRepository repository = new ChatRepository(new UtcClockStub(subMillisecondUtc));
+        TimeSpan rateWindow = TimeSpan.FromSeconds(ModerationFailureWindowSeconds);
+        for (int index = 0; index < ViolationsBeforeMute; index++)
+        {
+            ChatMessageSubmission prior = repository.ProcessMessageSubmission(
+                firstAccountId, matchId, BlockedWordMessage, DefaultRateLimit, rateWindow);
+            Assert.AreEqual(ChatStatus.MessageBlocked, prior.Status);
+        }
+
+        ChatMessageSubmission muted = repository.ProcessMessageSubmission(
+            firstAccountId, matchId, BlockedWordMessage, DefaultRateLimit, rateWindow);
+
+        Assert.AreEqual(ChatStatus.PlayerMuted, muted.Status);
     }
 
     private static long SeedInProgressMatch(long firstAccountId, long secondAccountId)
