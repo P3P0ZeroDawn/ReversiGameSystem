@@ -143,7 +143,7 @@ internal static class Program
                             friendshipSubscriptions);
                         MatchRepository matchRepository = new MatchRepository(
                             loggerFactory.CreateLogger<MatchRepository>());
-                        int interruptedMatches = matchRepository.CancelInterruptedMatches();
+                        int interruptedMatches = MatchRepository.CancelInterruptedMatches();
                         if (interruptedMatches > 0)
                         {
                             hostLogger.LogWarning(

@@ -433,7 +433,7 @@ public sealed class MatchRepositoryIntegrationTests : RepositoryIntegrationTestB
             repository.StartSystemMatch(creator, match.Id, DateTime.UtcNow);
         }
 
-        repository.CancelInterruptedMatches();
+        MatchRepository.CancelInterruptedMatches();
 
         using ReversiGameSystemEntities context = CreateFreshContext();
         GameMatch persisted = context.GameMatch.Single(candidate => candidate.matchId == match.Id);
@@ -456,7 +456,7 @@ public sealed class MatchRepositoryIntegrationTests : RepositoryIntegrationTestB
         PlayHumanTurn(match);
         repository.SynchronizeMatch(match);
 
-        repository.CancelInterruptedMatches();
+        MatchRepository.CancelInterruptedMatches();
 
         using ReversiGameSystemEntities context = CreateFreshContext();
         Assert.AreEqual(1, context.GameMove.Count(move => move.matchId == match.Id));
@@ -471,7 +471,7 @@ public sealed class MatchRepositoryIntegrationTests : RepositoryIntegrationTestB
         GameplayMatchRules.ForfeitByParticipant(match, ReversiEngine.Black, DateTime.UtcNow);
         repository.SynchronizeMatch(match);
 
-        repository.CancelInterruptedMatches();
+        MatchRepository.CancelInterruptedMatches();
 
         using ReversiGameSystemEntities context = CreateFreshContext();
         GameMatch persisted = context.GameMatch.Single(candidate => candidate.matchId == match.Id);
@@ -485,9 +485,9 @@ public sealed class MatchRepositoryIntegrationTests : RepositoryIntegrationTestB
         long creatorId = SeedAccount(CreatorUsername, CreatorEmail);
         MatchRepository repository = new MatchRepository(NullLogger<MatchRepository>.Instance);
         CreateSystemMatch(repository, creatorId);
-        repository.CancelInterruptedMatches();
+        MatchRepository.CancelInterruptedMatches();
 
-        int cancelledAgain = repository.CancelInterruptedMatches();
+        int cancelledAgain = MatchRepository.CancelInterruptedMatches();
 
         Assert.AreEqual(0, cancelledAgain);
     }

@@ -13,20 +13,20 @@ namespace ReversiGameSystem.Server.Persistence.Matches;
 internal static class MatchDatabase
 {
     private const string ManualMoveSourceCode = "MANUAL";
-    private const string SystemParticipantTypeCode = "SYSTEM";
-    private const string GuestParticipantTypeCode = "GUEST";
+    internal const string SystemParticipantTypeCode = "SYSTEM";
+    internal const string GuestParticipantTypeCode = "GUEST";
     private const string SystemMoveSourceCode = "SYSTEM";
     private const string TimeoutMoveSourceCode = "TIMEOUT_AUTOMATIC";
-    private const string WaitingStatusCode = "WAITING";
-    private const string InProgressStatusCode = "IN_PROGRESS";
-    private const string CancelledStatusCode = "CANCELLED";
+    internal const string WaitingStatusCode = "WAITING";
+    internal const string InProgressStatusCode = "IN_PROGRESS";
+    internal const string CancelledStatusCode = "CANCELLED";
     private const string WinnerResultCode = "WIN";
     private const string LossResultCode = "LOSS";
     private const string AbandonmentEndReasonCode = "ABANDONMENT";
     private const string WaitingState = "Waiting";
-    private const string InProgressState = "InProgress";
+    internal const string InProgressState = "InProgress";
     private const string CancelledState = "Cancelled";
-    private const string FinishedState = "Finished";
+    internal const string FinishedState = "Finished";
     private const string PlayerMoveOrigin = "Player";
     private const string TimeoutMoveOrigin = "Timeout";
     private const string SystemMoveOrigin = "System";
