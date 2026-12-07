@@ -1078,7 +1078,7 @@
   <data name="MatchHistory_ServerConnectionFailedTitle" xml:space="preserve"><value>Historial de partidas no disponible</value></data>
   <data name="MatchHistory_ServerConnectionFailedMessage" xml:space="preserve"><value>No se pudo establecer comunicación con el servidor para recuperar tu historial de partidas.</value></data>
   <data name="MatchHistory_RetrievalErrorTitle" xml:space="preserve"><value>No fue posible consultar el historial</value></data>
-  <data name="MatchHistory_RetrievalErrorMessage" xml:space="preserve"><value>No se pudieron recuperar los datos de tu historial. No se mostrará ninguna partida.</value></data>
+  <data name="MatchHistory_RetrievalErrorMessage" xml:space="preserve"><value>No pudimos actualizar tu historial de partidas. Se conservan las entradas cargadas anteriormente. Inténtalo de nuevo más tarde.</value></data>
   <data name="MatchInformation_Title" xml:space="preserve"><value>Información de la partida</value></data>
   <data name="MatchInformation_ReplayMode" xml:space="preserve"><value>Repetición de partida registrada</value></data>
   <data name="MatchInformation_SpectatorMode" xml:space="preserve"><value>Vista de espectador</value></data>
@@ -1447,4 +1447,8 @@
   <data name="Chat_SendUnconfirmedMessage" xml:space="preserve"><value>No pudimos confirmar el envío del mensaje. Conservamos el texto para que puedas reintentarlo; comprueba antes si aparece en la conversación. Referencia: {0}.</value></data>
   <data name="Chat_HistoryUnavailableMessage" xml:space="preserve"><value>No pudimos actualizar la conversación. Se conservan los mensajes recibidos y la partida continúa. El chat se intentará recuperar al reconectar o al volver a entrar a la partida. Referencia: {0}.</value></data>
   <data name="Chat_HistoryUnavailableStatus" xml:space="preserve"><value>La conversación no está disponible en este momento.</value></data>
+  <data name="MatchHistory_LoadFailureMessage" xml:space="preserve"><value>No pudimos actualizar tu historial de partidas. Se conservan las entradas cargadas anteriormente. Vuelve al menú y abre el historial para reintentar. Referencia: {0}.</value></data>
+  <data name="MatchHistory_RecordingFailureMessage" xml:space="preserve"><value>No pudimos cargar la repetición de la partida. Puedes reintentar desde el historial. Referencia: {0}.</value></data>
+  <data name="AvailableMatches_LoadFailureMessage" xml:space="preserve"><value>No pudimos actualizar las partidas para observar. Se conservan las entradas cargadas anteriormente y pueden haber cambiado. Intenta actualizar la lista de nuevo. Referencia: {0}.</value></data>
+  <data name="AvailableMatches_JoinableLoadFailureMessage" xml:space="preserve"><value>No pudimos actualizar las partidas para unirte. Se conservan las entradas cargadas anteriormente y pueden haber cambiado. Intenta actualizar la lista de nuevo. Referencia: {0}.</value></data>
 </root>

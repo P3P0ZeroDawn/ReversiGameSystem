@@ -5,35 +5,69 @@ de cambios permanece en Git y no se repite aquí.
 
 ## Cierre del proyecto: actualización del 7 de diciembre de 2026
 
-Objetivo solicitado por Pedro: completar el cierre del proyecto sin perder los pendientes
-acordados. Las nuevas observaciones amplían el plan existente, no lo sustituyen.
-Las notas mencionan acceso a ordinario con proyecto completo, pruebas completas y documentación
-al 80–90 %. Las fechas de revisión final del 10 u 11 de diciembre quedan por confirmar.
+El objetivo es cerrar funcionalidad, verificación y entrega sin perder los pendientes
+acordados. Este archivo distingue cambios implementados de comportamientos comprobados.
+El historial de migraciones permanece en Git; no se usa como lista de trabajo actual.
 
-Último alcance verificado: 17 casos nuevos cubren cancelaciones de selección y confirmación
-de imágenes y fallos de recursos de idioma; 120 pruebas relacionadas pasan juntas y la
-compilación no presenta advertencias. Las pruebas sustituyen la respuesta del selector
-nativo, conservando el procesamiento de imágenes y los diálogos reales de confirmación.
-Los diálogos y las pruebas de cancelación anteriores están subidos en `df06944`, integrado
-con los cambios remotos en `6508dc0`. El anexo ya incorpora los 58 casos recientes ejecutados,
-de los cuales 46 están reflejados también en la hoja de casos de uso.
-Estas verificaciones no se reejecutaron durante esta actualización del plan y no equivalen
-a una ejecución completa de las suites. Las cifras anteriores de cobertura y el análisis
-de `286ea7a` son históricos; consultar SonarCloud sobre el commit final antes de emitir el informe.
-La tabla histórica de migraciones y el bloque de trabajo futuro requieren reconciliación
-con la implementación y con César antes de usarlos para decidir qué falta implementar.
+### Estado comprobado y límites
 
-Alcance actual de BD: seis pruebas de perfil verifican fallo técnico, mensaje seguro,
-correlación con el log, canal abierto y recuperación tras el bloqueo inicial de SqlClient.
-Pasan junto con las pruebas relacionadas: 13 de 13 en `profile-recovery-release.trx`.
-El host usa SQL LocalDB temporal y WCF local; falta el recorrido con WPF y net.tcp reales.
-Una sonda temporal confirmó que MSTest conserva el fallo original y, mediante el diagnóstico
-sanitizado compartido, las causas de limpieza. No forma parte de la suite entregable.
-Se mantienen identificados dos avisos S3877 en Dispose de las utilidades de pruebas:
-los fallos de limpieza se propagan de forma agregada; no se suprimió la regla ni se cambió
-el estándar. La revisión total de cierre sigue pendiente.
-Las seis pruebas de BD aún deben añadirse al anexo externo: su actualización quedó bloqueada
-por falta de acceso al conector de Sheets y al navegador en esta sesión.
+- Preferencias completas implementadas en cliente y servidor. Pedro comprobó el guardado
+  del idioma, su recuperación y el cierre de sesión. No corresponde volver a implementar
+  el servicio como si solo existiera el idioma.
+- `7f99cee`: tratamiento recuperable de ServiceFault en Configuración y cambio de idioma.
+  Conserva valores confirmados y evita alertas tardías de una sesión anterior. Pasaron
+  81 pruebas relacionadas y 29 tras el último ajuste; falta el fallo de BD manual en WPF.
+- `301cb42`: tratamiento recuperable del chat al abrirlo, consultar historial y enviar.
+  Conserva mensajes y borrador no confirmado; distingue historial no disponible de vacío.
+  Logs con operación exacta y correlaciones. Pasaron 31 pruebas existentes; no demuestran
+  por sí solas el nuevo escenario completo de fallo de BD durante el chat.
+- `51aae04`: seis pruebas de recuperación de perfil con SQL LocalDB temporal y WCF local,
+  registradas como TC-1079 a TC-1084 en Servidor y Servidor - Casos de Uso. Pasaron junto
+  con las relacionadas: 13 de 13. Falta el recorrido con WPF y net.tcp reales.
+- Las pruebas anteriores de cancelación de diálogos, imágenes e idioma y su registro en
+  el anexo se conservan. Sus ejecuciones anteriores no verifican cambios posteriores.
+- Siguen identificados dos avisos S3877 en Dispose de utilidades de pruebas. No se ha
+  suprimido la regla ni modificado el estándar para ocultarlos.
+
+### Siguiente bloque
+
+1. Comprobar visualmente las listas para unirse, las observables y el historial ante
+   fallos y recuperación. Las tres conservan filas confirmadas ante error y reemplazan
+   datos solo ante éxito; una respuesta correcta vacía sí elimina las filas anteriores.
+   El historial vacío requiere una consulta confirmada. Pasaron 60 pruebas relacionadas,
+   incluidas once ejecuciones nuevas (cinco previas y seis de unión autenticada/invitada),
+   en `obj/MatchListsReview/match-lists-expanded-final.trx`. Compilación Release con
+   advertencias tratadas como errores correcta. Los hosts WCF comprueban rechazo,
+   ServiceFault y respuesta vacía; no simulan caída real de SQL ni inspección visual.
+2. Comprobar manualmente Configuración y chat ante indisponibilidad y recuperación de BD.
+   Revisar también mensajes y logs, sin atribuir causas no confirmadas.
+3. Contrastar todos los flujos principales, alternos y de excepción de los CU con pruebas
+   existentes y evidencia manual. Identificar los ausentes antes de implementar pruebas.
+   Cubrir las brechas automatizables y registrar en el anexo solo resultados ejecutados.
+4. Revisar SonarCloud del commit vigente y cubrir código relevante sin pruebas. La cobertura
+   por líneas y el quality gate no demuestran cobertura funcional de todos los flujos.
+
+Para casos de mal uso, revisar primero el comportamiento actual y comprobarlo manualmente
+cuando corresponda. No crear una prueba de sistema para cada escenario por defecto.
+Mantener las pruebas existentes y decidir nuevas pruebas por riesgo y repetibilidad.
+No esperar a SonarCloud durante el desarrollo; consultar el resultado posteriormente.
+
+### Revisión de otras consultas del cliente
+
+Inspección de conservación de datos, no certificación de todos sus flujos:
+
+- Clasificación, amigos, solicitudes, búsqueda de jugadores, perfil y movimientos del
+  espectador actualizan sus datos confirmados ante éxito. No se encontró en esos puntos
+  el mismo reemplazo por una lista vacía ante error. Vaciar la búsqueda al borrar el texto
+  y limpiar los datos al cerrar sesión son acciones intencionales que deben conservarse.
+- La lista de amigos conserva el estado en memoria, pero `MainMenuPage.ShowFriendsUnavailable`
+  oculta el panel al perder disponibilidad. Revisar si deben mostrarse las últimas entradas
+  con presencia desconocida; acordar la presentación antes de cambiarla.
+- Revisar mensajes de vacío anteriores tras una consulta fallida y el diagnóstico específico
+  de búsqueda y solicitudes: algunos logs aún identifican la pantalla, no la operación.
+  Distinguir datos previos de resultados vigentes, especialmente al cambiar el texto buscado.
+- No extender la conservación a otra cuenta, sesión o entidad: las limpiezas por cambio de
+  identidad y los valores predeterminados de imágenes tienen responsabilidades diferentes.
 
 ### Orden de cierre
 
@@ -75,9 +109,8 @@ por falta de acceso al conector de Sheets y al navegador en esta sesión.
   la operación y conservar causa técnica sanitizada, severidad y correlación coherentes.
   «Todo el detalle» no autoriza a registrar credenciales, tokens ni información sensible.
 - Revisar guardas de constructores y cuándo corresponde ArgumentNullException,
-  ArgumentException o ArgumentOutOfRangeException. Justificar la relación con constantes
-  y DRY, distinguiendo límites de negocio de nombres de parámetros expresados con nameof.
-  Preparar la propuesta de estándar antes de editarlo, con fuentes y ejemplos simples.
+  ArgumentException o ArgumentOutOfRangeException. Justificar constantes y DRY frente a
+  nameof. El estándar está congelado: no modificarlo como parte de esta revisión.
 - Revisar agrupamiento semántico de parámetros y documentación de contratos públicos.
   Eliminar comentarios innecesarios y justificar los patrones retirados, sin añadir clases
   o intermediarios para cumplir métricas. Mantener el estándar agnóstico al proyecto y con
@@ -145,8 +178,8 @@ diciembre. Estos criterios completan los requisitos documentales y funcionales a
 
 El guardado del idioma y su recuperación al iniciar sesión están comprobados manualmente.
 
-1. Revisar el diseño del manejo de excepciones y validar la siguiente migración del cliente:
-   preferencias completas según el catálogo, comenzando por el idioma ya persistido.
+1. Completar la revisión transversal del cliente ya migrado: responsabilidades, estados,
+   excepciones y consumo de contratos. Preferencias completas ya están implementadas.
 2. Justificar matemáticamente todos los temporizadores y plazos del cliente y del servidor frente
    a las configuraciones efectivas de WCF. Inventariar intervalos, timeouts, duración de operaciones,
    concurrencia y origen de cada plazo; explicitar supuestos de latencia y márgenes. Contrastar el
@@ -190,11 +223,10 @@ y registros sin datos sensibles. Incluir fallos durante la reconexión y al escr
    confirmar con el equipo cualquier discrepancia y actualizar los documentos correspondientes
    con su justificación, sin duplicar información ni presentar pendientes como decisiones aprobadas.
 
-9. Revisar posteriormente el estándar contra las convenciones acordadas y el código vigente.
-   Comprobar claridad y coherencia de ejemplos, nombrado semántico y cuestiones del lenguaje
-   adoptadas. Revisar los métodos pendientes con complejidad mayor que 10 por responsabilidad,
-   sin crear intermediarios para reducir la métrica, y alinear el umbral de los analizadores
-   locales con Sonar. Validar cualquier propuesta de cambio antes de modificar el estándar.
+9. Revisar el código contra el estándar congelado y las convenciones acordadas, incluidos
+   nombrado y métodos con complejidad mayor que 10. Corregir por responsabilidad sin crear
+   intermediarios para reducir la métrica. Contrastar los umbrales locales con Sonar.
+   Cualquier discrepancia documental se comunica; no autoriza editar el estándar.
 
 Tras cerrar la revisión de pruebas, continuar en este orden:
 
@@ -207,14 +239,14 @@ Tras cerrar la revisión de pruebas, continuar en este orden:
    acordadas. Incluir pruebas y utilidades; los analizadores complementan la inspección,
    pero no sustituyen las revisiones de cada alcance ni demuestran por sí solos cumplimiento.
 
-La ampliación a todas las preferencias queda pendiente de validar el diseño antes de implementar.
-Los recorridos manuales pendientes de los alcances recientes fueron confirmados por Pedro.
+Las confirmaciones manuales anteriores corresponden a sus alcances concretos; no cierran
+los nuevos escenarios de fallo de Configuración y chat indicados al inicio.
 
-## Revisión acordada el 28 de noviembre de 2026
+## Pendientes anteriores por contrastar
 
-Comprobado manualmente por Pedro: migración SQL aplicada y partidas contabilizadas
-correctamente; login, registro y recuperación operativos con el diálogo de código anticipado.
-La revisión de usabilidad de recuperación descrita abajo sigue pendiente.
+La lista conserva asuntos acordados anteriormente; no significa que todos sigan sin
+implementar. Antes de actuar, contrastar código, pruebas y confirmaciones del equipo.
+La apertura del código de login debe esperar credenciales válidas, pero no al correo.
 
 ### Comprobación manual y nuevos pendientes
 
@@ -316,63 +348,26 @@ son mejoras o defectos pendientes; no forman parte de esa comprobación satisfac
 - La presencia y los plazos de abandono corresponden exclusivamente a participantes.
 - Recorridos manuales pendientes confirmados por Pedro. Las pruebas automatizadas de
   reconexión están aprobadas; la revisión general de su cobertura sigue pendiente.
-- Pendiente habilitar las funcionalidades permitidas para invitados en el cliente.
-  La observación seguirá excluida para invitados.
+- El juego como invitado ya se implementó; contrastar la cobertura de sus funcionalidades
+  permitidas. La observación sigue excluida para invitados.
 
 ## Criterio de finalización
 
 Un servicio queda migrado cuando su flujo es legible, sigue la estructura descrita en
 `ServerStructure.md`, no contiene capas o modelos duplicados, comunica correctamente los
-fallos esperados y cuenta con verificación proporcional. Todo el servidor se completará
-antes de comenzar la revisión equivalente del cliente.
+fallos esperados y cuenta con verificación proporcional. La existencia de una implementación
+no equivale a revisión final completada en servidor o cliente.
 
-## Inventario histórico del servidor por conciliar
+## Reconciliación con el servidor
 
-La tabla siguiente pertenece a una etapa anterior. No representa el estado actual de los
-servicios ni autoriza a repetir sus migraciones. Contrastar cada pendiente con el código y
-con César antes de decidir trabajo de cierre.
+César mantiene el servidor. Contrastar con él cualquier pendiente antes de tocar archivos
+compartidos. No repetir las antiguas migraciones de sesiones, amistades, registro, correo,
+partidas o gameplay a partir de estados históricos de este inventario.
 
-| Funcionalidad | Estado | Siguiente trabajo |
-| --- | --- | --- |
-| Manejo global de errores | Implementado | Confirmar su uso uniforme al migrar cada ServiceApi. |
-| Perfil de jugador | Migrado | Añadir o completar pruebas directas de repositorio y revisar reglas transversales finales. |
-| Clasificación | Migrado | Añadir o completar pruebas directas de repositorio y revisar reglas transversales finales. |
-| Sesiones | Parcial | Eliminar APIs propias con `out`, excepciones de rechazo y ceremonia restante. |
-| Verificación y correo | Parcial | Revisar el bloqueo por identidad, nombres, modelos y pruebas de concurrencia. |
-| Partidas y lobby | Parcial | Unificar `MatchResult<T>` y `MatchStatus`, retirar resultados duplicados y excepciones esperadas, y reducir el alcance de los bloqueos. |
-| Chat de partida | Parcial | Alinear resultados, repositorio, callbacks y manejo de errores con la migración de partidas. |
-| Amistades y presencia | Pendiente | Introducir el ApplicationService necesario, separar estado de transporte y simplificar concurrencia y publicación. |
-| Registro de cuenta | Pendiente | Sustituir `UseCase`, `Handler` y Store heredados por el flujo acordado y un repositorio agnóstico a tecnología. |
-| Juego después del lobby | Incompleto | Implementar y migrar las operaciones que actualmente permanecen sin soporte. |
-| Composición del host | Parcial | Uniformar la construcción después de estabilizar todos los servicios. |
-
-## Orden acordado
-
-1. Partidas, lobby y chat.
-2. Amistades y presencia.
-3. Sesiones, verificación y correo.
-4. Registro de cuenta.
-5. Juego y operaciones todavía no soportadas.
-6. Revisión transversal de perfil, clasificación, repositorios y host.
-7. Verificación completa del servidor.
-8. Revisión del cliente con el mismo enfoque.
-
-## Trabajo futuro del cliente
-
-- Ante una desconexión, el cliente intentará reconstruir la conexión y volver a abrir sus
-  canales de callback durante un máximo total de 30 segundos.
-- El cliente no reenviará automáticamente comandos cuyo resultado sea desconocido, como el
-  envío de un mensaje. Después de reconectarse, consultará el estado vigente y reconciliará
-  la información antes de permitir otro intento.
-- Si la conexión no se recupera dentro del plazo, el cliente informará la desconexión y
-  abandonará el flujo remoto afectado de forma controlada.
-
-## Evidencia disponible
-
-En la revisión del 7 de noviembre de 2026, la solución del servidor compiló, las 198
-pruebas aisladas pasaron y las comprobaciones reales de base de datos de partidas pasaron.
-Esta evidencia corresponde al código revisado en ese momento; cada migración posterior
-debe volver a ejecutar las comprobaciones afectadas.
+La recuperación de 30 segundos y la consulta del estado tras reconectar ya están
+implementadas. Revisar sus plazos efectivos y la regla académica de cancelación indicada
+arriba antes de cambiar el comportamiento. No reenviar automáticamente comandos cuyo
+resultado se desconoce; consultar y reconciliar primero el estado confirmado.
 
 ## Límites documentales
 

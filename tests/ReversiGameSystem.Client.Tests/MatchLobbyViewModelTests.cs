@@ -340,6 +340,7 @@ public sealed class MatchLobbyViewModelTests
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = "urn:reversi:diagnostics:v1")]
         public void CloseCatalogChannel(string sessionToken);
         [OperationContract]
+        [FaultContract(typeof(Proxy.MatchFault), Namespace = "urn:reversi:contracts:v1")]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = "urn:reversi:diagnostics:v1")]
         public Proxy.AvailableMatch[] GetAvailableMatches(string sessionToken);
         [OperationContract]
@@ -366,6 +367,7 @@ public sealed class MatchLobbyViewModelTests
         internal Action? BeforeJoinReply { get; set; }
         internal bool RejectJoining { get; set; }
         internal bool FailListing { get; set; }
+        internal bool EmptyListing { get; set; }
 
         internal LobbyHost()
         {
@@ -462,6 +464,10 @@ public sealed class MatchLobbyViewModelTests
                 throw new FaultException<Proxy.ServiceFault>(new Proxy.ServiceFault());
             }
             BeforeListReply?.Invoke();
+            if (EmptyListing)
+            {
+                return Array.Empty<Proxy.AvailableMatch>();
+            }
             return new[]
             {
                 new Proxy.AvailableMatch

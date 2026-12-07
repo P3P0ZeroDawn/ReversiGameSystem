@@ -1078,7 +1078,7 @@
   <data name="MatchHistory_ServerConnectionFailedTitle" xml:space="preserve"><value>Match history unavailable</value></data>
   <data name="MatchHistory_ServerConnectionFailedMessage" xml:space="preserve"><value>We couldn't connect to the server to retrieve your match history.</value></data>
   <data name="MatchHistory_RetrievalErrorTitle" xml:space="preserve"><value>Could not retrieve match history</value></data>
-  <data name="MatchHistory_RetrievalErrorMessage" xml:space="preserve"><value>Your match history could not be retrieved. No matches will be displayed.</value></data>
+  <data name="MatchHistory_RetrievalErrorMessage" xml:space="preserve"><value>We couldn't update your match history. Previously loaded entries are preserved. Try again later.</value></data>
   <data name="MatchInformation_Title" xml:space="preserve"><value>Match information</value></data>
   <data name="MatchInformation_ReplayMode" xml:space="preserve"><value>Recorded match replay</value></data>
   <data name="MatchInformation_SpectatorMode" xml:space="preserve"><value>Spectator view</value></data>
@@ -1447,4 +1447,8 @@
   <data name="Chat_SendUnconfirmedMessage" xml:space="preserve"><value>We couldn't confirm that the message was sent. Your text is preserved so you can retry; first check whether it appears in the conversation. Reference: {0}.</value></data>
   <data name="Chat_HistoryUnavailableMessage" xml:space="preserve"><value>We couldn't update the conversation. Received messages are preserved and the match continues. Chat recovery will be attempted when reconnecting or reentering the match. Reference: {0}.</value></data>
   <data name="Chat_HistoryUnavailableStatus" xml:space="preserve"><value>The conversation is currently unavailable.</value></data>
+  <data name="MatchHistory_LoadFailureMessage" xml:space="preserve"><value>We couldn't update your match history. Previously loaded entries are preserved. Return to the menu and reopen history to retry. Reference: {0}.</value></data>
+  <data name="MatchHistory_RecordingFailureMessage" xml:space="preserve"><value>We couldn't load the match replay. You can retry from history. Reference: {0}.</value></data>
+  <data name="AvailableMatches_LoadFailureMessage" xml:space="preserve"><value>We couldn't update the matches available to watch. Previously loaded entries are preserved and may have changed. Try updating the list again. Reference: {0}.</value></data>
+  <data name="AvailableMatches_JoinableLoadFailureMessage" xml:space="preserve"><value>We couldn't update the matches available to join. Previously loaded entries are preserved and may have changed. Try updating the list again. Reference: {0}.</value></data>
 </root>

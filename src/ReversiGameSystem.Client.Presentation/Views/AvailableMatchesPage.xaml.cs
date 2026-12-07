@@ -206,7 +206,8 @@ public partial class AvailableMatchesPage : Page
         }
         catch (FaultException<ServerProxy.ServiceFault> exception)
         {
-            ReportMatchListFailure(exception, nameof(LoadMatches), joining);
+            ReportMatchListFailure(exception,
+                nameof(MatchJoiningViewModel.LoadAvailableMatches), joining);
         }
         finally
         {
@@ -282,7 +283,7 @@ public partial class AvailableMatchesPage : Page
         }
         catch (FaultException<ServerProxy.ServiceFault> exception)
         {
-            if (IsLoaded)
+            if (IsLoaded && observation.IsCurrentSession())
             {
                 emptyObservableMatchesTextBlock.SetBinding(TextBlock.TextProperty,
                     new Binding("[AvailableMatches_RetrievalErrorMessage]")
@@ -291,7 +292,8 @@ public partial class AvailableMatchesPage : Page
                     });
                 ClientRuntime.Errors.ReportOperationFailure(
                     exception,
-                    nameof(LoadObservableMatches));
+                    nameof(ObservableMatchesViewModel.LoadObservableMatches),
+                    "AvailableMatches_LoadFailureMessage");
             }
             else
             {
@@ -407,7 +409,9 @@ public partial class AvailableMatchesPage : Page
     {
         if (CanUpdateMatchLists(joining))
         {
-            ClientRuntime.Errors.ReportOperationFailure(exception, operation);
+            string messageKey = operation == nameof(MatchJoiningViewModel.LoadAvailableMatches)
+                ? "AvailableMatches_JoinableLoadFailureMessage" : "Client_OperationFailedMessage";
+            ClientRuntime.Errors.ReportOperationFailure(exception, operation, messageKey);
         }
         else
         {

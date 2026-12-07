@@ -19,6 +19,53 @@ public sealed class MatchHistoryTests
     private const int RecordedColumn = 7;
 
     [TestMethod]
+    public async Task LoadHistory_RejectedRefresh_PreservesConfirmedEntries()
+    {
+        using ObservableGameplayServiceStub service = new ObservableGameplayServiceStub();
+        MatchHistoryViewModel model = new MatchHistoryViewModel(
+            ObservableGameplayServiceStub.CreateSession(), service.Gameplay);
+        await model.LoadHistory();
+        MatchHistoryItem[] confirmedEntries = model.Matches;
+        service.HistoryFailure = Proxy.MatchFailure.InactiveAccount;
+
+        await model.LoadHistory();
+        MatchHistoryItem[] retainedEntries = model.Matches;
+        model.StopLoadingHistory();
+
+        CollectionAssert.AreEqual(confirmedEntries, retainedEntries);
+    }
+
+    [TestMethod]
+    public async Task LoadHistory_RejectedQuery_DoesNotConfirmEmptyHistory()
+    {
+        using ObservableGameplayServiceStub service = new ObservableGameplayServiceStub();
+        service.HistoryFailure = Proxy.MatchFailure.InactiveAccount;
+        MatchHistoryViewModel model = new MatchHistoryViewModel(
+            ObservableGameplayServiceStub.CreateSession(), service.Gameplay);
+
+        await model.LoadHistory();
+        bool historyAvailable = model.IsHistoryAvailable;
+        model.StopLoadingHistory();
+
+        Assert.IsFalse(historyAvailable);
+    }
+
+    [TestMethod]
+    public async Task LoadHistory_ConfirmedEmptyResponse_MarksHistoryAvailable()
+    {
+        using ObservableGameplayServiceStub service = new ObservableGameplayServiceStub();
+        service.History = Array.Empty<Proxy.MatchSummary>();
+        MatchHistoryViewModel model = new MatchHistoryViewModel(
+            ObservableGameplayServiceStub.CreateSession(), service.Gameplay);
+
+        await model.LoadHistory();
+        bool historyAvailable = model.IsHistoryAvailable;
+        model.StopLoadingHistory();
+
+        Assert.IsTrue(historyAvailable);
+    }
+
+    [TestMethod]
     public async Task LoadHistory_AndRecording_DoNotSubscribeToGameplay()
     {
         using ObservableGameplayServiceStub service = new ObservableGameplayServiceStub();

@@ -30,6 +30,7 @@ internal sealed class MatchHistoryViewModel : INotifyPropertyChanged
     public event PropertyChangedEventHandler? PropertyChanged;
     public MatchHistoryItem[] Matches { get; private set; } = Array.Empty<MatchHistoryItem>();
     public bool IsBusy { get; private set; }
+    public bool IsHistoryAvailable { get; private set; }
 
     internal async Task<MatchStatus> LoadHistory()
     {
@@ -41,6 +42,7 @@ internal sealed class MatchHistoryViewModel : INotifyPropertyChanged
         {
             return MatchStatus.InvalidSession;
         }
+        IsHistoryAvailable = false;
         IsBusy = true;
         NotifyChanged();
         try
@@ -50,9 +52,12 @@ internal sealed class MatchHistoryViewModel : INotifyPropertyChanged
             {
                 return MatchStatus.InvalidSession;
             }
-            _history = status == MatchStatus.Success
-                ? _gameplay.ReadMatchHistory() : Array.Empty<MatchRecord>();
-            RefreshLanguage();
+            if (status == MatchStatus.Success)
+            {
+                _history = _gameplay.ReadMatchHistory();
+                IsHistoryAvailable = true;
+                RefreshLanguage();
+            }
             return status;
         }
         finally
@@ -122,6 +127,7 @@ internal sealed class MatchHistoryViewModel : INotifyPropertyChanged
         _lifetime.Cancel();
         _lifetime.Dispose();
         _history = Array.Empty<MatchRecord>();
+        IsHistoryAvailable = false;
         Matches = Array.Empty<MatchHistoryItem>();
         NotifyChanged();
     }

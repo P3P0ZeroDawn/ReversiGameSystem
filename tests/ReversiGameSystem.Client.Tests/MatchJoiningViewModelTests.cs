@@ -20,10 +20,95 @@ public sealed class MatchJoiningViewModelTests
     [TestMethod]
     [DataRow(false)]
     [DataRow(true)]
+    public async Task LoadAvailableMatches_RejectedRefresh_PreservesConfirmedEntries(bool guest)
+    {
+        using MatchLobbyViewModelTests.LobbyHost host = new MatchLobbyViewModelTests.LobbyHost();
+        MatchJoiningViewModel model = new MatchJoiningViewModel(
+            host.Catalog, host.Client, CreateSession(guest));
+        try
+        {
+            await model.LoadAvailableMatches();
+            JoinableMatchItem[] confirmedEntries = model.Matches;
+            host.BeforeListReply = () =>
+            {
+                throw new FaultException<Proxy.MatchFault>(new Proxy.MatchFault
+                {
+                    Reason = Proxy.MatchFailure.InactiveAccount
+                });
+            };
+
+            await model.LoadAvailableMatches();
+
+            CollectionAssert.AreEqual(confirmedEntries, model.Matches);
+        }
+        finally
+        {
+            model.StopJoiningMatches();
+        }
+    }
+
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public async Task LoadAvailableMatches_TechnicalFailure_PreservesConfirmedEntries(bool guest)
+    {
+        using MatchLobbyViewModelTests.LobbyHost host = new MatchLobbyViewModelTests.LobbyHost();
+        MatchJoiningViewModel model = new MatchJoiningViewModel(
+            host.Catalog, host.Client, CreateSession(guest));
+        try
+        {
+            await model.LoadAvailableMatches();
+            JoinableMatchItem[] confirmedEntries = model.Matches;
+            host.FailListing = true;
+
+            try
+            {
+                await model.LoadAvailableMatches();
+            }
+            catch (FaultException<Proxy.ServiceFault>)
+            {
+                CollectionAssert.AreEqual(confirmedEntries, model.Matches);
+                return;
+            }
+            Assert.Fail("The service fault was not propagated.");
+        }
+        finally
+        {
+            model.StopJoiningMatches();
+        }
+    }
+
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public async Task LoadAvailableMatches_ConfirmedEmptyReply_RemovesPreviousEntries(bool guest)
+    {
+        using MatchLobbyViewModelTests.LobbyHost host = new MatchLobbyViewModelTests.LobbyHost();
+        MatchJoiningViewModel model = new MatchJoiningViewModel(
+            host.Catalog, host.Client, CreateSession(guest));
+        try
+        {
+            await model.LoadAvailableMatches();
+            host.EmptyListing = true;
+
+            await model.LoadAvailableMatches();
+
+            Assert.AreEqual(0, model.Matches.Length);
+        }
+        finally
+        {
+            model.StopJoiningMatches();
+        }
+    }
+
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
     public async Task LoadAvailableMatches_ConfirmedReply_ListsJoinableMatches(bool guest)
     {
         using MatchLobbyViewModelTests.LobbyHost host = new MatchLobbyViewModelTests.LobbyHost();
-        MatchJoiningViewModel model = new MatchJoiningViewModel(host.Catalog, host.Client, CreateSession(guest));
+        MatchJoiningViewModel model = new MatchJoiningViewModel(
+            host.Catalog, host.Client, CreateSession(guest));
         try
         {
             MatchStatus status = await model.LoadAvailableMatches();
@@ -46,7 +131,8 @@ public sealed class MatchJoiningViewModelTests
     public async Task JoinMatch_LowercaseCode_ConfirmsJoinedLobby(bool guest)
     {
         using MatchLobbyViewModelTests.LobbyHost host = new MatchLobbyViewModelTests.LobbyHost();
-        MatchJoiningViewModel model = new MatchJoiningViewModel(host.Catalog, host.Client, CreateSession(guest));
+        MatchJoiningViewModel model = new MatchJoiningViewModel(
+            host.Catalog, host.Client, CreateSession(guest));
         try
         {
             MatchStatus status = await model.JoinMatch(" an4b2c ");
@@ -67,7 +153,8 @@ public sealed class MatchJoiningViewModelTests
     public async Task JoinMatch_InvalidCode_DoesNotCallServer(string code)
     {
         using MatchLobbyViewModelTests.LobbyHost host = new MatchLobbyViewModelTests.LobbyHost();
-        MatchJoiningViewModel model = new MatchJoiningViewModel(host.Catalog, host.Client, CreateSession(false));
+        MatchJoiningViewModel model = new MatchJoiningViewModel(
+            host.Catalog, host.Client, CreateSession(false));
         try
         {
             MatchStatus status = await model.JoinMatch(code);
@@ -106,7 +193,8 @@ public sealed class MatchJoiningViewModelTests
     public async Task JoinMatch_ViewClosedBeforeReply_DiscardsLobby()
     {
         using MatchLobbyViewModelTests.LobbyHost host = new MatchLobbyViewModelTests.LobbyHost();
-        MatchJoiningViewModel model = new MatchJoiningViewModel(host.Catalog, host.Client, CreateSession(false));
+        MatchJoiningViewModel model = new MatchJoiningViewModel(
+            host.Catalog, host.Client, CreateSession(false));
         host.BeforeJoinReply = model.StopJoiningMatches;
 
         MatchStatus status = await model.JoinMatch(MatchCode);
@@ -121,7 +209,8 @@ public sealed class MatchJoiningViewModelTests
     {
         using MatchLobbyViewModelTests.LobbyHost host = new MatchLobbyViewModelTests.LobbyHost();
         host.RejectJoining = true;
-        MatchJoiningViewModel model = new MatchJoiningViewModel(host.Catalog, host.Client, CreateSession(false));
+        MatchJoiningViewModel model = new MatchJoiningViewModel(
+            host.Catalog, host.Client, CreateSession(false));
         try
         {
             MatchStatus status = await model.JoinMatch(MatchCode);
@@ -140,7 +229,8 @@ public sealed class MatchJoiningViewModelTests
     {
         using MatchLobbyViewModelTests.LobbyHost host = new MatchLobbyViewModelTests.LobbyHost();
         host.FailListing = true;
-        MatchJoiningViewModel model = new MatchJoiningViewModel(host.Catalog, host.Client, CreateSession(false));
+        MatchJoiningViewModel model = new MatchJoiningViewModel(
+            host.Catalog, host.Client, CreateSession(false));
         try
         {
             await Assert.ThrowsExactlyAsync<FaultException<Proxy.ServiceFault>>(
@@ -160,7 +250,8 @@ public sealed class MatchJoiningViewModelTests
     {
         string originalCulture = LocalizationManager.Instance.CultureName;
         using MatchLobbyViewModelTests.LobbyHost host = new MatchLobbyViewModelTests.LobbyHost();
-        MatchJoiningViewModel model = new MatchJoiningViewModel(host.Catalog, host.Client, CreateSession(false));
+        MatchJoiningViewModel model = new MatchJoiningViewModel(
+            host.Catalog, host.Client, CreateSession(false));
         try
         {
             LocalizationManager.Instance.CultureName = "en-US";

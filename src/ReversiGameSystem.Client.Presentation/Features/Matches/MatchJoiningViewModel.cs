@@ -64,9 +64,11 @@ internal sealed class MatchJoiningViewModel : INotifyPropertyChanged
             {
                 return MatchStatus.InvalidSession;
             }
-            _availableMatches = status == MatchStatus.Success
-                ? _catalog.ReadAvailableMatches() : Array.Empty<AvailableMatch>();
-            RefreshLanguage();
+            if (status == MatchStatus.Success)
+            {
+                _availableMatches = _catalog.ReadAvailableMatches();
+                RefreshLanguage();
+            }
             return status;
         }
         catch (OperationCanceledException) when (_cancellationToken.IsCancellationRequested)

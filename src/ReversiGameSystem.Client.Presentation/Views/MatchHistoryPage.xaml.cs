@@ -48,7 +48,8 @@ public partial class MatchHistoryPage : Page
         }
         catch (FaultException<ReversiGameSystem.ServerProxy.ServiceFault> exception)
         {
-            OnHistoryFailure(exception, nameof(OnPageLoaded));
+            OnHistoryFailure(exception, nameof(MatchHistoryViewModel.LoadHistory),
+                "MatchHistory_LoadFailureMessage");
         }
     }
 
@@ -57,7 +58,8 @@ public partial class MatchHistoryPage : Page
         if (_viewModel != null)
         {
             historyItemsControl.IsEnabled = !_viewModel.IsBusy;
-            emptyHistoryTextBlock.Visibility = !_viewModel.IsBusy && _viewModel.Matches.Length == 0
+            emptyHistoryTextBlock.Visibility = !_viewModel.IsBusy
+                && _viewModel.IsHistoryAvailable && _viewModel.Matches.Length == 0
                 ? Visibility.Visible : Visibility.Collapsed;
         }
     }
@@ -92,15 +94,16 @@ public partial class MatchHistoryPage : Page
         }
         catch (FaultException<ReversiGameSystem.ServerProxy.ServiceFault> exception)
         {
-            OnHistoryFailure(exception, nameof(OnViewMatchClick));
+            OnHistoryFailure(exception, nameof(MatchHistoryViewModel.LoadRecording),
+                "MatchHistory_RecordingFailureMessage");
         }
     }
 
-    private void OnHistoryFailure(Exception exception, string operation)
+    private void OnHistoryFailure(Exception exception, string operation, string messageKey)
     {
         if (IsLoaded && _viewModel?.IsCurrentSession() == true)
         {
-            ClientRuntime.Errors.ReportOperationFailure(exception, operation);
+            ClientRuntime.Errors.ReportOperationFailure(exception, operation, messageKey);
         }
         else
         {

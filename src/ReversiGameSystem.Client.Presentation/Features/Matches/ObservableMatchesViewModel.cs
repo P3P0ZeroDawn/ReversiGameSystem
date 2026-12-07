@@ -39,22 +39,23 @@ internal sealed class ObservableMatchesViewModel : INotifyPropertyChanged
         MatchCatalogClient catalog = _catalog
             ?? throw new InvalidOperationException(
                 "An authenticated observer requires a catalog client.");
-        ObservableMatches = Array.Empty<MatchInformation>();
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ObservableMatches)));
         MatchStatus status = await catalog.LoadObservableMatches(_cancellationToken);
         if (!IsCurrentSession())
         {
             return MatchStatus.InvalidSession;
         }
-        ObservableMatches = status == MatchStatus.Success
-            ? catalog.ReadObservableMatches() : Array.Empty<MatchInformation>();
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ObservableMatches)));
+        if (status == MatchStatus.Success)
+        {
+            ObservableMatches = catalog.ReadObservableMatches();
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ObservableMatches)));
+        }
         return status;
     }
 
     internal bool IsCurrentSession()
     {
-        return !_cancellationToken.IsCancellationRequested && _session.SessionToken == _sessionToken;
+        return !_cancellationToken.IsCancellationRequested
+            && _session.SessionToken == _sessionToken;
     }
 
     internal void StopLoadingMatches()

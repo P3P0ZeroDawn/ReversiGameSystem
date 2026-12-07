@@ -1,10 +1,12 @@
 using System;
 using System.Linq;
+using System.ServiceModel;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Client.Tests.TestDoubles;
 using ReversiGameSystem.Features.Matches;
 using ReversiGameSystem.Matches;
 using ReversiGameSystem.Services;
+using Proxy = ReversiGameSystem.ServerProxy;
 
 namespace ReversiGameSystem.Client.Tests.ObservableMatchesViewModelTests;
 
@@ -12,6 +14,46 @@ namespace ReversiGameSystem.Client.Tests.ObservableMatchesViewModelTests;
 [TestCategory("Integration")]
 public sealed class LoadObservableMatchesTests
 {
+    [TestMethod]
+    public void LoadObservableMatches_TechnicalFailure_PreservesConfirmedMatches()
+    {
+        using ObservableGameplayServiceStub service = new ObservableGameplayServiceStub();
+        ObservableMatchesViewModel model = new ObservableMatchesViewModel(
+            ObservableGameplayServiceStub.CreateSession(), service.Catalog);
+        model.LoadObservableMatches().GetAwaiter().GetResult();
+        long[] confirmedMatches = model.ObservableMatches.Select(match => match.MatchId).ToArray();
+        service.BeforeListResponse = () =>
+        {
+            throw new FaultException<Proxy.ServiceFault>(new Proxy.ServiceFault());
+        };
+
+        try
+        {
+            model.LoadObservableMatches().GetAwaiter().GetResult();
+        }
+        catch (FaultException<Proxy.ServiceFault>)
+        {
+            CollectionAssert.AreEqual(confirmedMatches,
+                model.ObservableMatches.Select(match => match.MatchId).ToArray());
+            return;
+        }
+        Assert.Fail("The service fault was not propagated.");
+    }
+
+    [TestMethod]
+    public void LoadObservableMatches_ConfirmedEmptyResponse_RemovesPreviousMatches()
+    {
+        using ObservableGameplayServiceStub service = new ObservableGameplayServiceStub();
+        ObservableMatchesViewModel model = new ObservableMatchesViewModel(
+            ObservableGameplayServiceStub.CreateSession(), service.Catalog);
+        model.LoadObservableMatches().GetAwaiter().GetResult();
+        service.Matches = Array.Empty<Proxy.MatchInformation>();
+
+        model.LoadObservableMatches().GetAwaiter().GetResult();
+
+        Assert.AreEqual(0, model.ObservableMatches.Length);
+    }
+
     [TestMethod]
     public void LoadObservableMatches_Guest_DoesNotCallServer()
     {

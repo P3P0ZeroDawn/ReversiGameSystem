@@ -47,6 +47,7 @@ internal interface IObservableCatalogTestService
     [OperationContract]
     public Proxy.AvailableMatch[] GetAvailableMatches(string sessionToken);
     [OperationContract]
+    [FaultContract(typeof(Proxy.ServiceFault))]
     public Proxy.MatchInformation[] GetObservableMatches(string sessionToken);
 }
 
