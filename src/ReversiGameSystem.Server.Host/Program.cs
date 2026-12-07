@@ -179,7 +179,9 @@ internal static class Program
                                 matchApplicationService,
                                 lobbySubscriptions);
                             GameplayMatchPresence gameplayPresence = new GameplayMatchPresence(
-                                clock, loggerFactory.CreateLogger<GameplayMatchPresence>());
+                                clock,
+                                gameplayMatchApplicationService,
+                                loggerFactory.CreateLogger<GameplayMatchPresence>());
                             MatchCallbackSubscriptions<IGameplayMatchServiceCallback>?
                                 gameplaySubscriptions = null;
                             gameplaySubscriptions =

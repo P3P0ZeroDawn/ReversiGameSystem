@@ -390,7 +390,9 @@ public sealed class GuestMatchIntegrationTests : RepositoryIntegrationTestBase
         Action<WireGameplay> verifyReconnection)
     {
         GameplayMatchPresence presence = new GameplayMatchPresence(
-            _clock, NullLogger<GameplayMatchPresence>.Instance);
+            _clock,
+            _gameplay,
+            NullLogger<GameplayMatchPresence>.Instance);
         MatchCallbackSubscriptions<WireCallback>? subscriptions = null;
         void RemoveDisconnectedGuestSession(string sessionToken, long matchId)
         {

@@ -52,7 +52,9 @@ public sealed class GameplayMatchServiceIntegrationTests
             NullLogger.Instance);
         _presenceClock = new UtcClockCallbackStub(_clock);
         _presence = new GameplayMatchPresence(
-            _presenceClock, NullLogger<GameplayMatchPresence>.Instance);
+            _presenceClock,
+            _applicationService,
+            NullLogger<GameplayMatchPresence>.Instance);
         WcfGameplayMatchService service = new WcfGameplayMatchService(
             _applicationService,
             _presence,
