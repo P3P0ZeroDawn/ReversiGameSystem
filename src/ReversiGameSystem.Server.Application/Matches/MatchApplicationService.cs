@@ -265,6 +265,7 @@ public sealed class MatchApplicationService
                 result.Value.Id,
                 FormatActor(session.Value));
             MatchStarted?.Invoke(result.Value);
+            AvailableMatchesChanged?.Invoke();
         }
 
         return result;
@@ -304,7 +305,13 @@ public sealed class MatchApplicationService
             return new MatchResult<Match>(MatchStatus.InvalidTurnDuration);
         }
 
-        return _matches.ChangeTurnDuration(playerResult.Value, matchId, seconds);
+        MatchResult<Match> result = _matches.ChangeTurnDuration(playerResult.Value, matchId, seconds);
+        if (result.Status == MatchStatus.Success && result.Value != null)
+        {
+            AvailableMatchesChanged?.Invoke();
+        }
+
+        return result;
     }
 
     public MatchStatus CancelMatch(string token, long matchId)
