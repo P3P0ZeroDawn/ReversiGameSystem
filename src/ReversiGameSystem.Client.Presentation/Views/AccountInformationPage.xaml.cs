@@ -43,6 +43,15 @@ public partial class AccountInformationPage : Page
     {
     }
 
+    internal AccountInformationPage(PlayerProfileViewModel profileViewModel,
+        AccountViewModel accountViewModel) : this()
+    {
+        _profileViewModel = profileViewModel
+            ?? throw new ArgumentNullException(nameof(profileViewModel));
+        _accountViewModel = accountViewModel
+            ?? throw new ArgumentNullException(nameof(accountViewModel));
+    }
+
     internal AccountInformationPage(PlayerAccount account,
         AccountInformationReturnTarget returnTarget)
         : this(account, returnTarget, false)
@@ -111,6 +120,7 @@ public partial class AccountInformationPage : Page
         {
             _profileViewModel.PropertyChanged -= OnProfileChanged;
             _profileViewModel.CloseProfile();
+            _profileViewModel = null;
         }
     }
 
@@ -122,7 +132,7 @@ public partial class AccountInformationPage : Page
         {
             return;
         }
-        PlayerProfileViewModel viewModel = new PlayerProfileViewModel(
+        PlayerProfileViewModel viewModel = _profileViewModel ?? new PlayerProfileViewModel(
             ClientRuntime.ProfileService, ClientRuntime.CurrentSession, _profileAccountId);
         _profileViewModel = viewModel;
         viewModel.PropertyChanged += OnProfileChanged;

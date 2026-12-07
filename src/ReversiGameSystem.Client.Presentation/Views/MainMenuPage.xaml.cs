@@ -29,14 +29,19 @@ public partial class MainMenuPage : Page
         new DialogService(LocalizationManager.Instance);
     private readonly InstructionsService _instructionsService =
         new InstructionsService(key => LocalizationManager.Instance[key]);
-    private readonly FriendshipViewModel _friendsViewModel = new FriendshipViewModel(
-        ClientRuntime.FriendshipService, ClientRuntime.CurrentSession);
+    private readonly FriendshipViewModel _friendsViewModel;
     private bool _friendsSubscribed;
     private readonly LeaderboardViewModel _leaderboardViewModel =
         new LeaderboardViewModel(ClientRuntime.LeaderboardService, ClientRuntime.Errors);
 
-    public MainMenuPage()
+    public MainMenuPage() : this(new FriendshipViewModel(
+        ClientRuntime.FriendshipService, ClientRuntime.CurrentSession))
     {
+    }
+
+    internal MainMenuPage(FriendshipViewModel friendsViewModel)
+    {
+        _friendsViewModel = friendsViewModel ?? throw new ArgumentNullException(nameof(friendsViewModel));
         InitializeComponent();
         topWinnersItemsControl.DataContext = _leaderboardViewModel;
         friendsItemsControl.SetBinding(ItemsControl.ItemsSourceProperty,
@@ -505,7 +510,7 @@ public partial class MainMenuPage : Page
         try
         {
             InstructionsContent content = _instructionsService.LoadGeneral();
-            DialogService.ShowInformationText(this, content.Title, content.Message);
+            DialogService.ShowMessage(this, content.Title, content.Message);
         }
         catch (Exception exception) when (exception is MissingManifestResourceException
             or MissingSatelliteAssemblyException)

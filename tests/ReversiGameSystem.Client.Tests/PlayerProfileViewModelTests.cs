@@ -17,7 +17,7 @@ namespace ReversiGameSystem.Client.Tests;
 
 [TestClass]
 [DoNotParallelize]
-public sealed class PlayerProfileViewModelTests
+public sealed partial class PlayerProfileViewModelTests
 {
     private const long OwnAccountId = 11;
     private const long OtherAccountId = 22;

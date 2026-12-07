@@ -22,6 +22,11 @@ internal partial class ConfirmationDialogWindow : Window
         cancelButton.Content = localization[options.CancelButtonKey];
     }
 
+    private void OnLoaded(object sender, RoutedEventArgs e)
+    {
+        cancelButton.Focus();
+    }
+
     private void OnTitleMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
         if (e.ButtonState == MouseButtonState.Pressed)

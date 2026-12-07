@@ -13,7 +13,7 @@ namespace ReversiGameSystem.Client.Tests;
 [TestClass]
 [TestCategory("Unit")]
 [DoNotParallelize]
-public sealed class AccountViewModelTests
+public sealed partial class AccountViewModelTests
 {
     private const string CurrentPassword = "Current-Password-47!";
     private const string NewPassword = "Replacement-Password-82!";

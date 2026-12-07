@@ -10,7 +10,8 @@ namespace ReversiGameSystem.Client.Tests;
 
 [TestClass]
 [TestCategory("Unit")]
-public sealed class FriendshipViewModelTests
+[DoNotParallelize]
+public sealed partial class FriendshipViewModelTests
 {
     private const long CallerId = 1;
     private const long OtherId = 2;
@@ -451,6 +452,7 @@ public sealed class FriendshipViewModelTests
             = Task.FromResult(FriendshipStatus.Success);
         internal int SendCalls { get; private set; }
         internal int ResponseCalls { get; private set; }
+        internal int RemovalCalls { get; private set; }
         internal int RequestReads { get; private set; }
 
         public async Task<FriendshipStatus> FindPlayers(string sessionToken, string searchText)
@@ -515,6 +517,7 @@ public sealed class FriendshipViewModelTests
 
         public Task<FriendshipStatus> RemoveFriend(string sessionToken, long friendAccountId)
         {
+            RemovalCalls++;
             return Operation;
         }
     }
