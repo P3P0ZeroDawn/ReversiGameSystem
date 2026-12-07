@@ -4,6 +4,7 @@ namespace ReversiGameSystem.Services;
 
 internal interface IPlayerPreferencesClient
 {
+    bool HasPreferences { get; }
     Task<PreferencesStatus> LoadPreferences(string sessionToken);
     PlayerPreferences ReadPreferences();
     Task<PreferencesStatus> UpdatePreferences(string sessionToken, PlayerPreferences preferences);

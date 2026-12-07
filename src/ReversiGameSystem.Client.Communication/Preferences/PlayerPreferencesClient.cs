@@ -47,6 +47,17 @@ internal sealed class PlayerPreferencesClient : IPlayerPreferencesClient
         }
     }
 
+    public bool HasPreferences
+    {
+        get
+        {
+            lock (_preferencesDataLock)
+            {
+                return !_discarded && _preferences != null;
+            }
+        }
+    }
+
     public Task<PreferencesStatus> LoadPreferences(string sessionToken)
     {
         async Task LoadConfirmedPreferences()

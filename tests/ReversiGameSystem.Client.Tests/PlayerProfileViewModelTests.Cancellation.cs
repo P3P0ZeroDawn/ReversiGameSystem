@@ -17,6 +17,38 @@ public sealed partial class PlayerProfileViewModelTests
     private const string EditedUsername = "ReplacementPlayer";
 
     [TestMethod]
+    public void Statistics_ConsultationClick_RaisesReloadRequest()
+    {
+        void VerifyConsultation()
+        {
+            PlayerStatisticsControl statistics = new PlayerStatisticsControl();
+            int requests = 0;
+            statistics.StatisticsRequested += (_, _) => { requests++; };
+
+            Button consult = (Button)statistics.FindName("showStatisticsButton");
+            consult.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+            Assert.AreEqual(1, requests);
+        }
+        WpfTestApplication.Current.VerifyScreen(VerifyConsultation);
+    }
+
+    [TestMethod]
+    public void Statistics_NotLoaded_LeavesConsultationButtonEnabled()
+    {
+        void VerifyButton()
+        {
+            PlayerStatisticsControl statistics = new PlayerStatisticsControl();
+
+            statistics.ClearStatistics();
+            Button consult = (Button)statistics.FindName("showStatisticsButton");
+
+            Assert.IsTrue(consult.IsEnabled);
+        }
+        WpfTestApplication.Current.VerifyScreen(VerifyButton);
+    }
+
+    [TestMethod]
     public async Task UsernameChange_Cancelled_DoesNotWriteUsername()
     {
         using ProfileHost host = new ProfileHost();

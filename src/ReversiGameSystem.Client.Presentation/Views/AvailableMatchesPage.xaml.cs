@@ -19,6 +19,8 @@ public partial class AvailableMatchesPage : Page
 {
     private const int SpectatorSectionMinimumHeight = 60;
     private const int SpectatorSectionRowWeight = 2;
+    private const string MatchListConnectionFailedMessageKey =
+        "AvailableMatches_ConnectionFailedMessage";
 
     private readonly string? _guestName;
     private readonly MatchCatalogClient? _providedCatalog;
@@ -116,8 +118,9 @@ public partial class AvailableMatchesPage : Page
             }
             if (status != MatchStatus.Success)
             {
-                string messageKey = RemoteMatchMessages.GetMessageResourceKey(
-                    status, _guestName != null);
+                string messageKey = status == MatchStatus.ServiceUnavailable
+                    ? MatchListConnectionFailedMessageKey
+                    : RemoteMatchMessages.GetMessageResourceKey(status, _guestName != null);
                 emptyMatchesTextBlock.SetBinding(TextBlock.TextProperty,
                     new Binding("[" + messageKey + "]") { Source = LocalizationManager.Instance });
                 emptyObservableMatchesTextBlock.SetBinding(TextBlock.TextProperty,
@@ -132,7 +135,8 @@ public partial class AvailableMatchesPage : Page
             if (IsLoaded)
             {
                 ClientRuntime.Errors.ReportOperationFailure(exception,
-                    nameof(MatchCatalogClient.StartCatalog), "AvailableMatches_LoadFailureMessage");
+                    nameof(MatchCatalogClient.StartCatalog),
+                    "AvailableMatches_CatalogLoadFailureMessage");
             }
             else
             {
@@ -250,9 +254,12 @@ public partial class AvailableMatchesPage : Page
         {
             return status;
         }
-        string messageKey = status == MatchStatus.Success
-            ? "AvailableMatches_EmptyMessage"
-            : RemoteMatchMessages.GetMessageResourceKey(status, _guestName != null);
+        string messageKey = status switch
+        {
+            MatchStatus.Success => "AvailableMatches_EmptyMessage",
+            MatchStatus.ServiceUnavailable => MatchListConnectionFailedMessageKey,
+            _ => RemoteMatchMessages.GetMessageResourceKey(status, _guestName != null)
+        };
         emptyMatchesTextBlock.SetBinding(TextBlock.TextProperty,
             new Binding("[" + messageKey + "]") { Source = LocalizationManager.Instance });
         if (status != MatchStatus.Success)
@@ -283,15 +290,18 @@ public partial class AvailableMatchesPage : Page
                 return;
             }
 
-            string messageKey = status == MatchStatus.Success
-                ? "AvailableMatches_NoSpectatableMessage"
-                : RemoteMatchMessages.GetMessageResourceKey(status, false);
+            string messageKey = status switch
+            {
+                MatchStatus.Success => "AvailableMatches_NoSpectatableMessage",
+                MatchStatus.ServiceUnavailable => MatchListConnectionFailedMessageKey,
+                _ => RemoteMatchMessages.GetMessageResourceKey(status, false)
+            };
             emptyObservableMatchesTextBlock.SetBinding(TextBlock.TextProperty,
                 new Binding("[" + messageKey + "]") { Source = LocalizationManager.Instance });
             if (status != MatchStatus.Success)
             {
                 _dialogService.ShowError(this, "AvailableMatches_RetrievalErrorTitle",
-                    RemoteMatchMessages.GetMessageResourceKey(status, false));
+                    messageKey);
             }
         }
         catch (OperationCanceledException) when (!observation.IsCurrentSession())

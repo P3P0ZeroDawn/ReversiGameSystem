@@ -2,6 +2,7 @@ using System;
 using System.ComponentModel;
 using System.IO;
 using System.ServiceModel;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -72,6 +73,7 @@ public partial class AccountInformationPage : Page
         bool ownProfileRequested)
     {
         InitializeComponent();
+        playerStatisticsControl.StatisticsRequested += OnStatisticsRequested;
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
         _returnTarget = returnTarget;
@@ -148,6 +150,11 @@ public partial class AccountInformationPage : Page
             new Binding(nameof(PlayerProfileViewModel.Username)) { Source = viewModel });
         emailTextBlock.SetBinding(TextBlock.TextProperty,
             new Binding(nameof(PlayerProfileViewModel.Email)) { Source = viewModel });
+        await LoadProfile(viewModel);
+    }
+
+    private async Task LoadProfile(PlayerProfileViewModel viewModel)
+    {
         try
         {
             ProfileStatus status = await viewModel.LoadProfile();
@@ -163,11 +170,24 @@ public partial class AccountInformationPage : Page
         }
     }
 
+    private async void OnStatisticsRequested(object? sender, EventArgs e)
+    {
+        PlayerProfileViewModel? viewModel = _profileViewModel;
+        if (viewModel == null || viewModel.IsBusy || !viewModel.IsCurrentSession())
+        {
+            return;
+        }
+        await LoadProfile(viewModel);
+    }
+
     private void OnProfileChanged(object? sender, PropertyChangedEventArgs e)
     {
         PlayerProfileViewModel viewModel = ProfileViewModel;
         modifyUsernameButton.IsEnabled = viewModel.CanEdit;
         profilePictureButton.IsEnabled = viewModel.CanEdit;
+        playerStatisticsControl.IsEnabled = !viewModel.IsBusy;
+        deactivateAccountButton.IsEnabled = viewModel.IsOwnProfile && viewModel.IsCurrentSession()
+            && !viewModel.IsBusy && !_accountViewModel.IsSubmitting;
         profilePictureButton.Background = viewModel.Picture == null
             ? _defaultProfileBackground
             : new ImageBrush(viewModel.Picture) { Stretch = Stretch.UniformToFill };
@@ -287,7 +307,8 @@ public partial class AccountInformationPage : Page
             }
             catch (CommunicationException exception) when (RemoteCall.IsDeclaredFault(exception))
             {
-                ReportProfileFailure(exception, nameof(PlayerProfileViewModel.ChangeUsername), viewModel);
+                ReportProfileFailure(exception,
+                    nameof(PlayerProfileViewModel.ChangeUsername), viewModel);
             }
             return;
         }
@@ -341,7 +362,8 @@ public partial class AccountInformationPage : Page
             || exception is IOException or UnauthorizedAccessException
                 or NotSupportedException or FormatException)
         {
-            ReportProfileFailure(exception, nameof(PlayerProfileViewModel.UpdateProfileImage), viewModel);
+            ReportProfileFailure(exception,
+                nameof(PlayerProfileViewModel.UpdateProfileImage), viewModel);
         }
     }
 

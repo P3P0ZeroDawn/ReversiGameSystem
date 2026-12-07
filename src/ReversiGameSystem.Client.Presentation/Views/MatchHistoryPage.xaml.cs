@@ -39,7 +39,7 @@ public partial class MatchHistoryPage : Page
             MatchStatus status = await viewModel.LoadHistory();
             if (viewModel.IsCurrentSession() && status != MatchStatus.Success)
             {
-                ShowFailure(status);
+                ShowFailure(status, "MatchHistory_ConnectionFailedMessage");
             }
         }
         catch (OperationCanceledException) when (!viewModel.IsCurrentSession())
@@ -85,7 +85,7 @@ public partial class MatchHistoryPage : Page
             }
             else
             {
-                ShowFailure(status);
+                ShowFailure(status, "MatchHistory_RecordingConnectionFailedMessage");
             }
         }
         catch (OperationCanceledException) when (!viewModel.IsCurrentSession())
@@ -111,10 +111,12 @@ public partial class MatchHistoryPage : Page
         }
     }
 
-    private void ShowFailure(MatchStatus status)
+    private void ShowFailure(MatchStatus status, string connectionMessageKey)
     {
+        string messageKey = status == MatchStatus.ServiceUnavailable
+            ? connectionMessageKey : RemoteMatchMessages.GetMessageResourceKey(status, false);
         _dialogService.ShowError(this, "MatchHistory_RetrievalErrorTitle",
-            RemoteMatchMessages.GetMessageResourceKey(status, false));
+            messageKey);
     }
 
     private void OnBackToMenuClick(object sender, RoutedEventArgs e)

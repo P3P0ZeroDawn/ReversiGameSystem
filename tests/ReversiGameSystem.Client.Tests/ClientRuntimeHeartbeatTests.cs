@@ -89,7 +89,7 @@ public sealed class ClientRuntimeHeartbeatTests
         Assert.AreEqual(0, sessionClient.HeartbeatCalls);
     }
 
-    private sealed class StubSessionClient : ISessionClient
+    internal sealed class StubSessionClient : ISessionClient
     {
         private readonly Queue<SessionStatus> _statuses;
 

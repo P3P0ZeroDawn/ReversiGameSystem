@@ -25,6 +25,45 @@ public sealed partial class PlayerProfileViewModelTests
     private const double ImageResolution = 96;
 
     [TestMethod]
+    public void CanEdit_ProfileNotLoaded_AllowsOwnProfileActions()
+    {
+        using ProfileHost host = new ProfileHost();
+        PlayerProfileViewModel model = new PlayerProfileViewModel(host.Profiles, CreateSession());
+
+        bool canEdit = model.CanEdit;
+        model.CloseProfile();
+
+        Assert.IsTrue(canEdit);
+    }
+
+    [TestMethod]
+    public async Task ChangeUsername_ProfileNotLoaded_UpdatesConfirmedSessionName()
+    {
+        using ProfileHost host = new ProfileHost();
+        ClientSession session = CreateSession();
+        PlayerProfileViewModel model = new PlayerProfileViewModel(host.Profiles, session);
+        const string expectedUsername = "UpdatedPlayer";
+
+        await model.ChangeUsername(expectedUsername);
+        model.CloseProfile();
+
+        Assert.AreEqual(expectedUsername, session.Username);
+    }
+
+    [TestMethod]
+    public async Task ChangeUsername_ProfileNotLoadedAndServerDown_ReturnsUnavailable()
+    {
+        using ProfileHost host = new ProfileHost();
+        PlayerProfileViewModel model = new PlayerProfileViewModel(host.Profiles, CreateSession());
+        host.StopServer();
+
+        ProfileStatus status = await model.ChangeUsername("UpdatedPlayer");
+        model.CloseProfile();
+
+        Assert.AreEqual(ProfileStatus.ServiceUnavailable, status);
+    }
+
+    [TestMethod]
     public async Task ChangeUsername_StorageFailure_PropagatesServiceFault()
     {
         using ProfileHost host = new ProfileHost();
@@ -227,7 +266,8 @@ public sealed partial class PlayerProfileViewModelTests
             host.Profiles.LoadProfile(OtherAccountId));
 
         Assert.AreEqual(OwnAccountId, host.Profiles.ReadProfile(OwnAccountId).Account.AccountId);
-        Assert.AreEqual(OtherAccountId, host.Profiles.ReadProfile(OtherAccountId).Account.AccountId);
+        Assert.AreEqual(OtherAccountId,
+            host.Profiles.ReadProfile(OtherAccountId).Account.AccountId);
     }
 
     [TestMethod]
@@ -418,7 +458,11 @@ public sealed partial class PlayerProfileViewModelTests
             Proxy.ImageContent? image = null;
             if (_hasImage)
             {
-                image = new Proxy.ImageContent { Content = _confirmedImage, MediaType = "image/png" };
+                image = new Proxy.ImageContent
+                {
+                    Content = _confirmedImage,
+                    MediaType = "image/png"
+                };
             }
             return image;
         }

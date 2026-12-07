@@ -40,17 +40,43 @@ El historial de migraciones permanece en Git; no se usa como lista de trabajo ac
    cambiar de sesión, sin modificar todavía la detección de sesiones inválidas.
    Verificación: 120 pruebas relacionadas aprobadas, incluidas cuatro nuevas de reapertura,
    en `obj/ScreenRecoveryReview/retained-screens.trx`; compilación Release correcta.
-2. Botones y preferencias: propuesta aprobada, todavía sin implementar. Permitir reintentos
-   de consultas y acciones autorizadas; bloquear solo por operación pendiente o restricciones
-   reales. Usar preferencias confirmadas y revertir cambios no confirmados. Sin copia previa,
-   evitar sobrescribir valores desconocidos y ofrecer reintento de carga.
+2. Botones, preferencias y mensajes: implementados en un bloque independiente; los límites
+   de comprobación visual y las ejecuciones disponibles se detallan a continuación.
+   Cambiar nombre ya no exige cargar estadísticas; confirma la escritura antes de cambiar
+   la sesión local. Ver estadísticas permite reconsultar el perfil sin datos previos.
+   Desactivación conserva confirmaciones y disponibilidad tras errores; se impiden acciones
+   concurrentes y las no autorizadas. Preferencias reutiliza su copia confirmada y mantiene
+   los valores anteriores ante guardado fallido. Pedro confirmó el resto del comportamiento
+   y rechazó el botón adicional de recarga: se retiró, junto con su propiedad y recursos.
+   Se consulta al entrar y se reintenta con NetworkRecovered mientras la pantalla y sesión
+   sigan vigentes. La suscripción se retira al salir y no se crean temporizadores nuevos.
+   Un fallo exclusivo de BD no dispara ese evento; volver a entrar permite reintentar.
+   Sin copia previa, los ajustes quedan protegidos y se explica cómo reintentar. Un fallo
+   al descargar el fondo no invalida las preferencias que sí se confirmaron.
+   Compilación Release con advertencias tratadas como errores correcta y 128 pruebas
+   relacionadas aprobadas en `obj/ProfilePreferenceRetry/profile-preference-retry-final.trx`.
+   Incluye reintentos, estado confirmado, controles WPF, cancelaciones y desactivación.
+   Tras retirar el botón pasaron 71 pruebas relacionadas con preferencias, idioma y
+   heartbeat, incluidas recuperación con pantalla abierta y ausencia de recarga al salir,
+   en `obj/ProfilePreferenceRetry/preferences-network-recovery.trx`. Compilación correcta.
+   Falta comprobar visualmente este último ajuste de recuperación automática, manteniendo
+   el mismo proceso de servidor; el reinicio y la sesión inválida pertenecen al bloque 3.
+   Mensajes de consultas revisados en español e inglés: historial y repetición tienen
+   textos específicos de indisponibilidad; las listas de partidas también. Se retiraron
+   instrucciones de actualizar donde no existe ese botón y se distingue ServiceUnavailable
+   de ServiceFault y rechazos de negocio. Se revisaron además los textos compartidos de
+   clasificación, perfil/estadísticas, preferencias y amistades. No se afirma que una
+   consulta fallida confirme ausencia de datos ni que un guardado desconocido no ocurrió.
+   Compilación correcta, recursos XML válidos sin claves duplicadas y 39 pruebas relacionadas
+   aprobadas en `obj/QueryMessagesReview/query-failure-messages.trx`. Falta comprobar
+   visualmente los nuevos mensajes; no equivale a revisión completa de todos los textos.
 3. Reinicio del servidor y sesión inválida: propuesta aprobada, todavía sin implementar.
    Conservar sesión ante indisponibilidad; ante InvalidSession explícito, limpiar estado y
    canales, avisar una vez y volver al login. El heartbeat actual ignora ese estado y las
    sesiones del servidor están en memoria. Aplicar el mismo límite a rechazos de operaciones.
 
-No mezclar los bloques segundo y tercero en el commit de pantallas. El primer bloque
-incluye los ajustes de disponibilidad y cancelación ya pendientes del alcance anterior.
+El bloque de pantallas y listas está subido en `fff5ca5`. El segundo bloque se mantiene
+separado de la sesión tras reiniciar el servidor, que todavía no se ha implementado.
 
 ### Siguiente bloque
 

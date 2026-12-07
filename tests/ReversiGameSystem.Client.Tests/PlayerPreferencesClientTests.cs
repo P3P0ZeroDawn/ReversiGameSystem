@@ -29,6 +29,24 @@ public sealed class PlayerPreferencesClientTests
     private static readonly TimeSpan PendingReadTimeout = TimeSpan.FromSeconds(5);
 
     [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void HasPreferences_ConfirmedSnapshot_RespectsSessionDiscard(bool discard)
+    {
+        using PreferencesHost host = new PreferencesHost();
+        PlayerPreferencesClient client = host.CreateClient();
+        client.LoadPreferences(SessionToken).GetAwaiter().GetResult();
+
+        if (discard)
+        {
+            client.DiscardSession();
+        }
+        bool hasPreferences = client.HasPreferences;
+
+        Assert.AreEqual(!discard, hasPreferences);
+    }
+
+    [TestMethod]
     public void ChangeLanguage_ExistingPreferences_PreservesOtherSettings()
     {
         using PreferencesHost host = new PreferencesHost();

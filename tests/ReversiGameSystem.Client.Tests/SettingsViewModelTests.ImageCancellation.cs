@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -17,6 +18,56 @@ namespace ReversiGameSystem.Client.Tests;
 
 public sealed partial class SettingsViewModelTests
 {
+    private const int PreferencesAndBackgroundQueryCount = 2;
+
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void NetworkRecovery_SettingsScreenLifetime_ControlsPreferenceReload(bool leaveScreen)
+    {
+        PreferencesClientFake client = new PreferencesClientFake();
+        SettingsViewModel model = new SettingsViewModel(client, CreateSession());
+        WpfTestApplication.Current.VerifyLoadedControl(
+            CreateSettingsPage, VerifyRecovery);
+
+        FrameworkElement CreateSettingsPage()
+        {
+            ClientRuntime.CurrentSession.Clear();
+            return new SettingsPage(model, (_, _) => false);
+        }
+
+        void VerifyRecovery(FrameworkElement page, Window window)
+        {
+            if (leaveScreen)
+            {
+                window.Content = null;
+                DrainPreferencesDispatcher(page);
+            }
+            int previousCalls = client.Calls;
+            ClientRuntimeHeartbeatTests.StubSessionClient heartbeat =
+                new ClientRuntimeHeartbeatTests.StubSessionClient(
+                    SessionStatus.ServiceUnavailable, SessionStatus.Success);
+
+            ClientRuntime.SendSessionHeartbeat(heartbeat, "preferences-recovery-test")
+                .GetAwaiter().GetResult();
+            ClientRuntime.SendSessionHeartbeat(heartbeat, "preferences-recovery-test")
+                .GetAwaiter().GetResult();
+            DrainPreferencesDispatcher(page);
+
+            int expectedCalls = leaveScreen
+                ? previousCalls : previousCalls + PreferencesAndBackgroundQueryCount;
+            Assert.AreEqual(expectedCalls, client.Calls);
+        }
+    }
+
+    private static void DrainPreferencesDispatcher(FrameworkElement page)
+    {
+        DispatcherFrame frame = new DispatcherFrame();
+        page.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle,
+            new Action(() => { frame.Continue = false; }));
+        Dispatcher.PushFrame(frame);
+    }
+
     [TestMethod]
     public void ChangeBoardBackground_CancelledFileSelection_DoesNotUpload()
     {

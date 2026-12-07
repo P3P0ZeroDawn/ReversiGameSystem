@@ -32,6 +32,11 @@ internal sealed class SettingsViewModel : INotifyPropertyChanged
             UseCustomBoardBackground = UserPreferencesState.UseCustomBoardBackground
         };
         BackgroundPreview = UserPreferencesState.BoardBackgroundPreview;
+        if (IsAuthenticated() && _client.HasPreferences)
+        {
+            ApplyConfirmedPreferences();
+            IsLoaded = true;
+        }
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -92,14 +97,14 @@ internal sealed class SettingsViewModel : INotifyPropertyChanged
             {
                 return CurrentStatus(status);
             }
+            ApplyConfirmedPreferences();
+            IsLoaded = true;
             status = await _client.LoadBoardBackground(_sessionToken!);
             if (status != PreferencesStatus.Success || !IsCurrentSession())
             {
                 return CurrentStatus(status);
             }
             ApplyConfirmedBackground();
-            ApplyConfirmedPreferences();
-            IsLoaded = true;
             return PreferencesStatus.Success;
         }
         finally
