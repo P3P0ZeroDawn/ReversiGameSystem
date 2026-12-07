@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Resources;
+using System.ServiceModel;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -19,6 +20,7 @@ using ReversiGameSystem.Matches;
 using ReversiGameSystem.Services;
 using ReversiGameSystem.Validation;
 using ChatMessage = ReversiGameSystem.Chat.ChatMessage;
+using Proxy = ReversiGameSystem.ServerProxy;
 
 namespace ReversiGameSystem.Views;
 
@@ -73,6 +75,7 @@ public partial class GamePage : Page
         _viewModel = new GameViewModel(gameplay, chat, matchId, guestName != null,
             new DispatcherSynchronizationContext(Dispatcher));
         _viewModel.UnexpectedRecoveryFailure += OnUnexpectedGameplayFailure;
+        _viewModel.ChatHistoryFailed += OnChatHistoryFailed;
         InitializeComponent();
         chatMessageTextBox.MaxLength = ChatMessagePolicy.MaximumLength;
         DataContext = _viewModel;
@@ -276,7 +279,9 @@ public partial class GamePage : Page
         }
         if (chatMessagesListBox.Items.Count == 0)
         {
-            chatMessagesListBox.Items.Add(LocalizationManager.Instance[ChatNoMessagesMessageKey]);
+            string messageKey = _viewModel.IsChatReady
+                ? ChatNoMessagesMessageKey : "Chat_HistoryUnavailableStatus";
+            chatMessagesListBox.Items.Add(LocalizationManager.Instance[messageKey]);
         }
         chatMessagesListBox.ScrollIntoView(
             chatMessagesListBox.Items[chatMessagesListBox.Items.Count - 1]);
@@ -314,7 +319,17 @@ public partial class GamePage : Page
         {
             chatMessageTextBox.Focus();
         }
-        ChatStatus status = await _viewModel.SendChatMessage();
+        ChatStatus status;
+        try
+        {
+            status = await _viewModel.SendChatMessage();
+        }
+        catch (FaultException<Proxy.ServiceFault> exception)
+        {
+            ReportChatFailure(exception, nameof(GameViewModel.SendChatMessage),
+                "Chat_SendUnconfirmedMessage");
+            return;
+        }
         if (!IsLoaded || status == ChatStatus.Success || status == ChatStatus.ServiceUnavailable)
         {
             return;
@@ -330,6 +345,23 @@ public partial class GamePage : Page
         {
             _dialogs.ShowError(this, GameChatTitleKey,
                 RemoteMatchMessages.GetMessageResourceKey(status));
+        }
+    }
+
+    private void OnChatHistoryFailed(Exception exception, string operation)
+    {
+        ReportChatFailure(exception, operation, "Chat_HistoryUnavailableMessage");
+    }
+
+    private void ReportChatFailure(Exception exception, string operation, string messageKey)
+    {
+        if (IsLoaded)
+        {
+            ClientRuntime.Errors.ReportOperationFailure(exception, operation, messageKey);
+        }
+        else
+        {
+            ClientRuntime.Errors.RecordFailure(exception, operation, LogLevel.Error);
         }
     }
 

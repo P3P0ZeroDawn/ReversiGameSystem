@@ -1444,4 +1444,7 @@
   <data name="LanguageSettings_UnconfirmedChangeMessage" xml:space="preserve">
     <value>We couldn't confirm the language change. Your previous language remains active. Try again later. Reference: {0}.</value>
   </data>
+  <data name="Chat_SendUnconfirmedMessage" xml:space="preserve"><value>We couldn't confirm that the message was sent. Your text is preserved so you can retry; first check whether it appears in the conversation. Reference: {0}.</value></data>
+  <data name="Chat_HistoryUnavailableMessage" xml:space="preserve"><value>We couldn't update the conversation. Received messages are preserved and the match continues. Chat recovery will be attempted when reconnecting or reentering the match. Reference: {0}.</value></data>
+  <data name="Chat_HistoryUnavailableStatus" xml:space="preserve"><value>The conversation is currently unavailable.</value></data>
 </root>

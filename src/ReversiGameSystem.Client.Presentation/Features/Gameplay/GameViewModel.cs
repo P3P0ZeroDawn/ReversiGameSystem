@@ -2,6 +2,7 @@ using System;
 using System.ComponentModel;
 using System.Globalization;
 using System.Linq;
+using System.ServiceModel;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Media.Imaging;
@@ -61,6 +62,7 @@ internal sealed class GameViewModel : INotifyPropertyChanged
 
     public event PropertyChangedEventHandler? PropertyChanged;
     internal event Action<Exception>? UnexpectedRecoveryFailure;
+    internal event Action<Exception, string>? ChatHistoryFailed;
     public TurnCountdownViewModel Countdown { get; } = new TurnCountdownViewModel();
     public string MessageText { get; set; } = string.Empty;
     public bool IsReady { get; private set; }
@@ -122,12 +124,18 @@ internal sealed class GameViewModel : INotifyPropertyChanged
     }
     public BitmapSource? BlackPlayerPicture
     {
-        get { return _playerPictures?.BlackPlayerPicture; }
+        get
+        {
+            return _playerPictures?.BlackPlayerPicture;
+        }
     }
 
     public BitmapSource? WhitePlayerPicture
     {
-        get { return _playerPictures?.WhitePlayerPicture; }
+        get
+        {
+            return _playerPictures?.WhitePlayerPicture;
+        }
     }
 
     internal async Task<ProfileStatus> LoadPlayerPictures(
@@ -192,6 +200,13 @@ internal sealed class GameViewModel : INotifyPropertyChanged
         {
             return _active && IsChatVisible && _chatReady && !_muted
                 && !IsRecovering && !_recoveryFailed && !IsFinished;
+        }
+    }
+    public bool IsChatReady
+    {
+        get
+        {
+            return _chatReady;
         }
     }
     public bool CanSendMessage
@@ -336,15 +351,28 @@ internal sealed class GameViewModel : INotifyPropertyChanged
         {
             return;
         }
-        ChatStatus status = await _chat.StartMatchChat(_matchId, cancellation);
-        if (status == ChatStatus.Success)
+        string operation = nameof(MatchChatClient.StartMatchChat);
+        try
         {
-            status = await _chat.LoadChatHistory(_matchId, cancellation);
+            ChatStatus status = await _chat.StartMatchChat(_matchId, cancellation);
+            if (status == ChatStatus.Success)
+            {
+                operation = nameof(MatchChatClient.LoadChatHistory);
+                status = await _chat.LoadChatHistory(_matchId, cancellation);
+            }
+            _chatReady = status == ChatStatus.Success;
+            _statusMessageResourceKey =
+                RemoteMatchMessages.GetMessageResourceKey(status, _isGuest);
         }
-        _chatReady = status == ChatStatus.Success;
-        _statusMessageResourceKey =
-                    RemoteMatchMessages.GetMessageResourceKey(status, _isGuest);
-        NotifyPropertyChanged(nameof(MessageHistory));
+        catch (FaultException<ServerProxy.ServiceFault> exception)
+        {
+            _chatReady = false;
+            ChatHistoryFailed?.Invoke(exception, operation);
+        }
+        finally
+        {
+            NotifyPropertyChanged();
+        }
     }
 
     internal void UpdateClock(DateTime nowUtc)
