@@ -6,6 +6,8 @@ using System.Windows.Controls;
 using System.Windows.Threading;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using ReversiGameSystem.Authentication;
+using ReversiGameSystem.Chat;
 using ReversiGameSystem.Matches;
 using ReversiGameSystem.Services;
 using ReversiGameSystem.Views;

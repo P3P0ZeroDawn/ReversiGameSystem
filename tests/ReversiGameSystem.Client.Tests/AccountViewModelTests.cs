@@ -2,11 +2,13 @@ using System;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using ReversiGameSystem.Localization;
-using ReversiGameSystem.Views;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using ReversiGameSystem.Accounts;
+using ReversiGameSystem.Authentication;
 using ReversiGameSystem.Features.Accounts;
+using ReversiGameSystem.Localization;
 using ReversiGameSystem.Services;
+using ReversiGameSystem.Views;
 
 namespace ReversiGameSystem.Client.Tests;
 

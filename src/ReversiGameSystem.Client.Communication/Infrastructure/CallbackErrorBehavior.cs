@@ -4,7 +4,7 @@ using System.ServiceModel.Channels;
 using System.ServiceModel.Description;
 using System.ServiceModel.Dispatcher;
 
-namespace ReversiGameSystem.Services;
+namespace ReversiGameSystem.Infrastructure;
 
 internal sealed class CallbackErrorBehavior :
     IEndpointBehavior,

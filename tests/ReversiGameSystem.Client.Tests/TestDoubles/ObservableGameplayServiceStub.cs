@@ -4,6 +4,8 @@ using System.Net.Sockets;
 using System.ServiceModel;
 using System.Threading;
 using Microsoft.Extensions.Logging.Abstractions;
+using ReversiGameSystem.Authentication;
+using ReversiGameSystem.Matches;
 using ReversiGameSystem.Services;
 using Proxy = ReversiGameSystem.ServerProxy;
 

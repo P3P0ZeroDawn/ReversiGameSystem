@@ -6,7 +6,9 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using ReversiGameSystem.Services;
+using ReversiGameSystem.Infrastructure;
+using ReversiGameSystem.Preferences;
+using ReversiGameSystem.Profiles;
 using Proxy = ReversiGameSystem.ServerProxy;
 
 namespace ReversiGameSystem.Client.Tests;

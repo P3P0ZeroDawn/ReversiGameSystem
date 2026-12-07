@@ -2,7 +2,7 @@ using System;
 using System.ServiceModel;
 using Proxy = ReversiGameSystem.ServerProxy;
 
-namespace ReversiGameSystem.Services;
+namespace ReversiGameSystem.Friendships;
 
 [CallbackBehavior(UseSynchronizationContext = false, ConcurrencyMode = ConcurrencyMode.Multiple)]
 internal sealed class FriendshipCallback : Proxy.IFriendshipServiceCallback

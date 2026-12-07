@@ -1,6 +1,7 @@
 using System;
 using System.Threading.Tasks;
-using ReversiGameSystem.Services;
+using ReversiGameSystem.Accounts;
+using ReversiGameSystem.Profiles;
 using ReversiGameSystem.Validation;
 
 namespace ReversiGameSystem.Features.AccountCreation;

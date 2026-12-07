@@ -6,7 +6,7 @@ using System.ServiceModel.Configuration;
 using ReversiGameSystem.Configuration;
 using Proxy = ReversiGameSystem.ServerProxy;
 
-namespace ReversiGameSystem.Services;
+namespace ReversiGameSystem.Infrastructure;
 
 internal static class ServerConnectionFactory
 {

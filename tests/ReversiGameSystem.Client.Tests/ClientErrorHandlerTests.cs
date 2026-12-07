@@ -3,10 +3,12 @@ using System.IO;
 using System.ServiceModel;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
-using ReversiGameSystem.Services;
-using ReversiGameSystem.Localization;
-using Proxy = ReversiGameSystem.ServerProxy;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using ReversiGameSystem.Infrastructure;
+using ReversiGameSystem.Localization;
+using ReversiGameSystem.Matches;
+using ReversiGameSystem.Services;
+using Proxy = ReversiGameSystem.ServerProxy;
 
 namespace ReversiGameSystem.Client.Tests;
 

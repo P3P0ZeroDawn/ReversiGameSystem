@@ -3,9 +3,10 @@ using System.Runtime.Serialization;
 using System.ServiceModel;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
+using ReversiGameSystem.Infrastructure;
 using Proxy = ReversiGameSystem.ServerProxy;
 
-namespace ReversiGameSystem.Services;
+namespace ReversiGameSystem.Authentication;
 
 internal sealed class SessionClient : ISessionClient
 {

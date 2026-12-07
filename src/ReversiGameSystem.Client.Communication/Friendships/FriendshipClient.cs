@@ -4,9 +4,10 @@ using System.ServiceModel;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
+using ReversiGameSystem.Infrastructure;
 using Proxy = ReversiGameSystem.ServerProxy;
 
-namespace ReversiGameSystem.Services;
+namespace ReversiGameSystem.Friendships;
 
 internal sealed class FriendshipClient : IFriendshipClient, IDisposable
 {

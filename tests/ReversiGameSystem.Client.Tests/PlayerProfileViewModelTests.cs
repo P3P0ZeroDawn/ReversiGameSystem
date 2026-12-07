@@ -9,7 +9,10 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using ReversiGameSystem.Authentication;
 using ReversiGameSystem.Features.Profiles;
+using ReversiGameSystem.Infrastructure;
+using ReversiGameSystem.Profiles;
 using ReversiGameSystem.Services;
 using Proxy = ReversiGameSystem.ServerProxy;
 

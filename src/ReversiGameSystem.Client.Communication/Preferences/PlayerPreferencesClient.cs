@@ -2,9 +2,11 @@ using System;
 using System.ServiceModel;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
+using ReversiGameSystem.Infrastructure;
+using ReversiGameSystem.Profiles;
 using Proxy = ReversiGameSystem.ServerProxy;
 
-namespace ReversiGameSystem.Services;
+namespace ReversiGameSystem.Preferences;
 
 internal sealed class PlayerPreferencesClient : IPlayerPreferencesClient
 {

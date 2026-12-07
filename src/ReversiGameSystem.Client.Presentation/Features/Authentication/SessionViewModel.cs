@@ -1,5 +1,6 @@
 using System;
 using System.Threading.Tasks;
+using ReversiGameSystem.Authentication;
 using ReversiGameSystem.Localization;
 using ReversiGameSystem.Services;
 using ReversiGameSystem.Validation;

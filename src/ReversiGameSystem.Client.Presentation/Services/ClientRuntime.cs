@@ -4,6 +4,15 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using Microsoft.Extensions.Logging;
+using ReversiGameSystem.Accounts;
+using ReversiGameSystem.Authentication;
+using ReversiGameSystem.Chat;
+using ReversiGameSystem.Friendships;
+using ReversiGameSystem.Infrastructure;
+using ReversiGameSystem.Leaderboards;
+using ReversiGameSystem.Matches;
+using ReversiGameSystem.Preferences;
+using ReversiGameSystem.Profiles;
 using Proxy = ReversiGameSystem.ServerProxy;
 
 namespace ReversiGameSystem.Services;

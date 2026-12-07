@@ -6,6 +6,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using Microsoft.Extensions.Logging;
+using ReversiGameSystem.Accounts;
 using ReversiGameSystem.Features.AccountCreation;
 using ReversiGameSystem.Localization;
 using ReversiGameSystem.Services;

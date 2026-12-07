@@ -7,8 +7,10 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Features.Leaderboards;
+using ReversiGameSystem.Friendships;
+using ReversiGameSystem.Leaderboards;
 using ReversiGameSystem.Localization;
-using ReversiGameSystem.Services;
+using ReversiGameSystem.Profiles;
 using Proxy = ReversiGameSystem.ServerProxy;
 
 namespace ReversiGameSystem.Client.Tests;

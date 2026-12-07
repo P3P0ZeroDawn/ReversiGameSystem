@@ -1,6 +1,6 @@
-using ReversiGameSystem.Services;
-using Proxy = ReversiGameSystem.ServerProxy;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using ReversiGameSystem.Friendships;
+using Proxy = ReversiGameSystem.ServerProxy;
 
 namespace ReversiGameSystem.Client.Tests;
 

@@ -9,6 +9,8 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Win32;
 using ReversiGameSystem.Features.Preferences;
 using ReversiGameSystem.Localization;
+using ReversiGameSystem.Preferences;
+using ReversiGameSystem.Profiles;
 using ReversiGameSystem.Services;
 using ReversiGameSystem.Validation;
 using Proxy = ReversiGameSystem.ServerProxy;

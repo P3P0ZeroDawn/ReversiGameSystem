@@ -1,4 +1,4 @@
-namespace ReversiGameSystem.Services;
+namespace ReversiGameSystem.Preferences;
 
 internal enum PreferencesStatus
 {

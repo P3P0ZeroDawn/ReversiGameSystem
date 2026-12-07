@@ -1,4 +1,5 @@
-namespace ReversiGameSystem.Services;
+using ReversiGameSystem.Friendships;
+namespace ReversiGameSystem.Profiles;
 
 internal enum ProfileStatus
 {

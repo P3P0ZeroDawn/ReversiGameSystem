@@ -4,7 +4,6 @@ using System.ServiceModel;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Game;
 using ReversiGameSystem.Matches;
-using ReversiGameSystem.Services;
 using Proxy = ReversiGameSystem.ServerProxy;
 
 namespace ReversiGameSystem.Client.Tests;

@@ -1,13 +1,14 @@
 using System;
-using System.ServiceModel;
 using System.ComponentModel;
-using System.Windows.Input;
+using System.ServiceModel;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
+using System.Windows.Input;
 using Microsoft.Extensions.Logging;
 using ReversiGameSystem.Features.Friendships;
+using ReversiGameSystem.Friendships;
 using ReversiGameSystem.Localization;
 using ReversiGameSystem.Services;
 

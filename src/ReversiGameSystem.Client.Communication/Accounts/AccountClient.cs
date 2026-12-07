@@ -2,9 +2,10 @@ using System;
 using System.ServiceModel;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
+using ReversiGameSystem.Infrastructure;
 using Proxy = ReversiGameSystem.ServerProxy;
 
-namespace ReversiGameSystem.Services;
+namespace ReversiGameSystem.Accounts;
 
 internal sealed class AccountClient : IAccountClient
 {

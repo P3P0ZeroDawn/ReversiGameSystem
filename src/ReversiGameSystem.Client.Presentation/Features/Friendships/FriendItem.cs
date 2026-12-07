@@ -1,6 +1,6 @@
 using System.Windows.Media;
+using ReversiGameSystem.Friendships;
 using ReversiGameSystem.Localization;
-using ReversiGameSystem.Services;
 
 namespace ReversiGameSystem.Features.Friendships;
 

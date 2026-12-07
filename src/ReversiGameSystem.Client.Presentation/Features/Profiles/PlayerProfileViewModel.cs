@@ -2,6 +2,8 @@ using System;
 using System.ComponentModel;
 using System.Threading.Tasks;
 using System.Windows.Media.Imaging;
+using ReversiGameSystem.Friendships;
+using ReversiGameSystem.Profiles;
 using ReversiGameSystem.Services;
 using ReversiGameSystem.Validation;
 

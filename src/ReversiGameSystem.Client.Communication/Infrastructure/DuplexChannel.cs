@@ -6,7 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 
-namespace ReversiGameSystem.Services;
+namespace ReversiGameSystem.Infrastructure;
 
 internal enum ChannelConnectionState
 {

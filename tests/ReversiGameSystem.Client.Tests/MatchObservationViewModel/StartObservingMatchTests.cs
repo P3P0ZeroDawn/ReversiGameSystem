@@ -1,5 +1,6 @@
 using System;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using ReversiGameSystem.Authentication;
 using ReversiGameSystem.Client.Tests.TestDoubles;
 using ReversiGameSystem.Features.Matches;
 using ReversiGameSystem.Services;

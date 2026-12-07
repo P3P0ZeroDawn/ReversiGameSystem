@@ -1,4 +1,5 @@
-namespace ReversiGameSystem.Services;
+using ReversiGameSystem.Profiles;
+namespace ReversiGameSystem.Accounts;
 
 internal enum AccountStatus
 {

@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.ServiceModel;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using ReversiGameSystem.Authentication;
 using ReversiGameSystem.Features.Friendships;
+using ReversiGameSystem.Friendships;
 using ReversiGameSystem.Localization;
 using ReversiGameSystem.Services;
 

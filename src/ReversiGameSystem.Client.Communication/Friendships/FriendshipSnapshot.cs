@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Proxy = ReversiGameSystem.ServerProxy;
 
-namespace ReversiGameSystem.Services;
+namespace ReversiGameSystem.Friendships;
 
 internal sealed class FriendshipSnapshot
 {

@@ -1,7 +1,7 @@
 using System;
 using System.Reflection;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using ReversiGameSystem.Services;
+using ReversiGameSystem.Infrastructure;
 using ReversiGameSystem.Validation;
 
 namespace ReversiGameSystem.Client.Tests;

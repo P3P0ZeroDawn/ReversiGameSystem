@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.ServiceModel;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using ReversiGameSystem.Authentication;
 using ReversiGameSystem.Client.Tests.TestDoubles;
 using ReversiGameSystem.Features.Matches;
 using ReversiGameSystem.Matches;

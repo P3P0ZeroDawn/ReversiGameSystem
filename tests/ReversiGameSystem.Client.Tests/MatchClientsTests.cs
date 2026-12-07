@@ -3,10 +3,12 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Resources;
 using Microsoft.Extensions.Logging.Abstractions;
-using ReversiGameSystem.Matches;
-using ReversiGameSystem.Services;
-using Proxy = ReversiGameSystem.ServerProxy;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using ReversiGameSystem.Authentication;
+using ReversiGameSystem.Chat;
+using ReversiGameSystem.Infrastructure;
+using ReversiGameSystem.Matches;
+using Proxy = ReversiGameSystem.ServerProxy;
 
 namespace ReversiGameSystem.Client.Tests;
 

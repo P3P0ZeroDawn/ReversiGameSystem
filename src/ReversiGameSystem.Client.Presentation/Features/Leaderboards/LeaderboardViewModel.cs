@@ -6,7 +6,10 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Media.Imaging;
 using Microsoft.Extensions.Logging;
+using ReversiGameSystem.Infrastructure;
+using ReversiGameSystem.Leaderboards;
 using ReversiGameSystem.Localization;
+using ReversiGameSystem.Profiles;
 using ReversiGameSystem.Services;
 
 namespace ReversiGameSystem.Features.Leaderboards;

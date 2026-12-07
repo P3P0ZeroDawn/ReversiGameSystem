@@ -1,10 +1,9 @@
 using System;
 using System.Globalization;
 using System.Resources;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Chat;
 using ReversiGameSystem.Matches;
-using ReversiGameSystem.Services;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace ReversiGameSystem.Client.Tests;
 

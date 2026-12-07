@@ -8,10 +8,14 @@ using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Media;
 using Microsoft.Extensions.Logging;
+using ReversiGameSystem.Accounts;
 using ReversiGameSystem.Features.Accounts;
 using ReversiGameSystem.Features.Friendships;
 using ReversiGameSystem.Features.Profiles;
+using ReversiGameSystem.Friendships;
+using ReversiGameSystem.Infrastructure;
 using ReversiGameSystem.Localization;
+using ReversiGameSystem.Profiles;
 using ReversiGameSystem.Services;
 using ReversiGameSystem.Validation;
 

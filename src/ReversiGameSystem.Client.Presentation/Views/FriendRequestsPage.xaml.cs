@@ -6,6 +6,7 @@ using System.Windows.Controls;
 using System.Windows.Data;
 using Microsoft.Extensions.Logging;
 using ReversiGameSystem.Features.Friendships;
+using ReversiGameSystem.Friendships;
 using ReversiGameSystem.Localization;
 using ReversiGameSystem.Services;
 

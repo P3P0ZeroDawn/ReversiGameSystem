@@ -4,7 +4,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using ReversiGameSystem.Localization;
-using ReversiGameSystem.Services;
+using ReversiGameSystem.Profiles;
 
 namespace ReversiGameSystem.Views;
 

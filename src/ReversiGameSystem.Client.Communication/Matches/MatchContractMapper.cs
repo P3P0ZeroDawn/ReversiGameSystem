@@ -1,10 +1,9 @@
 using System;
 using System.Linq;
 using System.ServiceModel;
-using ReversiGameSystem.Matches;
 using Proxy = ReversiGameSystem.ServerProxy;
 
-namespace ReversiGameSystem.Services;
+namespace ReversiGameSystem.Matches;
 
 internal static class MatchContractMapper
 {

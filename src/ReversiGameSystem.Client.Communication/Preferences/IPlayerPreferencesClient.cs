@@ -1,6 +1,7 @@
 using System.Threading.Tasks;
+using ReversiGameSystem.Profiles;
 
-namespace ReversiGameSystem.Services;
+namespace ReversiGameSystem.Preferences;
 
 internal interface IPlayerPreferencesClient
 {

@@ -3,6 +3,7 @@ using System.Globalization;
 using System.IO;
 using Microsoft.Extensions.Logging;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using ReversiGameSystem.Infrastructure;
 using ReversiGameSystem.Services;
 
 namespace ReversiGameSystem.Client.Tests;

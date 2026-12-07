@@ -92,6 +92,24 @@ El historial de migraciones permanece en Git; no se usa como lista de trabajo ac
 El bloque de pantallas y listas está subido en `fff5ca5`; botones, preferencias y mensajes
 están en `8d4b94a`. La invalidación de sesión se conserva como tercer commit independiente.
 
+### Reorganización de Client.Communication
+
+La invalidación de sesión está subida en `1111da1` y fue comprobada manualmente por Pedro.
+El siguiente alcance reorganiza los archivos existentes por funcionalidad y alinea sus
+namespaces: Accounts, Authentication, Chat, Friendships, Leaderboards, Matches, Preferences
+y Profiles. Infrastructure reúne canales, llamadas remotas, fábrica y diagnóstico común;
+Configuration y Properties conservan su finalidad. Services deja de existir en este proyecto.
+
+Se actualizaron referencias de Presentation y Client.Tests. El proxy generado permanece
+intacto y no se modificaron contratos ni lógica de operaciones. Una comparación mecánica
+de 183 fuentes confirmó cuerpos equivalentes, descontando namespaces, imports y referencias
+de tipos calificadas. Compilación Release correcta. El análisis de estilo detectó un import
+innecesario de las pruebas, corregido. La suite completa del cliente pasó: 659 de 659,
+sin casos omitidos, en `obj/CommunicationReorg/communication-feature-folders.trx`.
+Los imports se ordenaron con System primero y alias al final. Se movieron 22 archivos,
+sin cambiar los cuerpos de operaciones ni modificar el servidor. La reorganización se
+entrega en un commit independiente del cambio funcional de invalidación.
+
 ### Siguiente bloque
 
 1. Reapertura de las listas para unirse, observables e historial con servidor apagado:
