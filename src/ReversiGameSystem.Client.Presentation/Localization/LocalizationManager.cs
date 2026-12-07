@@ -16,9 +16,15 @@ public sealed class LocalizationManager : INotifyPropertyChanged
     private const string SpanishCultureName = "es-MX";
 
     private CultureInfo _culture = CultureInfo.GetCultureInfo(EnglishCultureName);
+    private readonly ResourceManager _resources;
 
-    private LocalizationManager()
+    private LocalizationManager() : this(Resources.ResourceManager)
     {
+    }
+
+    internal LocalizationManager(ResourceManager resources)
+    {
+        _resources = resources ?? throw new ArgumentNullException(nameof(resources));
         string cultureName = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es"
             ? SpanishCultureName
             : EnglishCultureName;
@@ -43,7 +49,7 @@ public sealed class LocalizationManager : INotifyPropertyChanged
 
     public string this[string key]
     {
-        get { return Resources.ResourceManager.GetString(key, _culture) ?? string.Empty; }
+        get { return _resources.GetString(key, _culture) ?? string.Empty; }
     }
 
     internal LanguageChangeResult TrySetCulture(string cultureName)
@@ -83,12 +89,12 @@ public sealed class LocalizationManager : INotifyPropertyChanged
         return cultureName == EnglishCultureName || cultureName == SpanishCultureName;
     }
 
-    private static bool HasCompleteResources(string cultureName)
+    private bool HasCompleteResources(string cultureName)
     {
         bool isComplete;
         try
         {
-            ResourceManager manager = Resources.ResourceManager;
+            ResourceManager manager = _resources;
             ResourceSet? source = manager.GetResourceSet(
                 CultureInfo.InvariantCulture, true, false);
             CultureInfo requestedCulture = cultureName == EnglishCultureName

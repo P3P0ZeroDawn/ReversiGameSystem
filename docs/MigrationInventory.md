@@ -3,16 +3,22 @@
 Este inventario muestra únicamente el estado vigente y el siguiente trabajo. El historial
 de cambios permanece en Git y no se repite aquí.
 
-## Cierre de entrega del 4 de diciembre de 2026
+## Cierre del proyecto: actualización del 7 de diciembre de 2026
 
-Objetivo solicitado por Pedro: cerrar el plan durante el 3 de diciembre para la entrega del
-día siguiente. Estas indicaciones amplían los pendientes existentes, no los sustituyen.
+Objetivo solicitado por Pedro: completar el cierre del proyecto sin perder los pendientes
+acordados. Las nuevas observaciones amplían el plan existente, no lo sustituyen.
 Las notas mencionan acceso a ordinario con proyecto completo, pruebas completas y documentación
 al 80–90 %. Las fechas de revisión final del 10 u 11 de diciembre quedan por confirmar.
 
-Estado verificado: 421 pruebas del cliente pasan juntas en un proceso. SonarCloud analizó
-`286ea7a`: cobertura nueva 71,8 % frente al 80 % requerido; las demás condiciones del gate
-cumplen. Quedan pendientes caminos de error, cobertura y la revisión general de las pruebas.
+Último alcance verificado: 17 casos nuevos cubren cancelaciones de selección y confirmación
+de imágenes y fallos de recursos de idioma; 120 pruebas relacionadas pasan juntas y la
+compilación no presenta advertencias. Las pruebas sustituyen la respuesta del selector
+nativo, conservando el procesamiento de imágenes y los diálogos reales de confirmación.
+Los diálogos y las pruebas de cancelación anteriores están subidos en `df06944`, integrado
+con los cambios remotos en `6508dc0`. Falta incorporar al anexo las pruebas recientes ejecutadas.
+Estas verificaciones no se reejecutaron durante esta actualización del plan y no equivalen
+a una ejecución completa de las suites. Las cifras anteriores de cobertura y el análisis
+de `286ea7a` son históricos; consultar SonarCloud sobre el commit final antes de emitir el informe.
 La tabla histórica de migraciones y el bloque de trabajo futuro requieren reconciliación
 con la implementación y con César antes de usarlos para decidir qué falta implementar.
 
@@ -74,6 +80,49 @@ con la implementación y con César antes de usarlos para decidir qué falta imp
   La comprensión pendiente de ejercitar no se considera demostrada por una prueba que pasa.
 - Condiciones señaladas como excluyentes: proyecto incompleto, incumplimientos del estándar,
   código que no pueda explicarse, duplicación, complejidad excesiva y clases innecesarias.
+
+## Puntos nuevos de la revisión 8 del 4 de diciembre de 2026
+
+Se añaden al plan existente sin sustituir pendientes ni modificar su orden. Los casos de
+fallos de BD y red, las pruebas pendientes y la revisión de logs ya estaban contemplados;
+las siguientes precisiones amplían esos puntos.
+
+- Aclarar la nueva regla de cancelación sin estadísticas ante fallos de red, frente al
+  abandono por vencimiento de los 30 segundos que existe actualmente. Definir qué ocurre
+  si se desconecta un jugador, ambos o el servidor, y distinguirlo del abandono voluntario.
+  No cambiar la implementación hasta acordar esos escenarios.
+- Comprobar la sustitución de una BD por otra con el mismo nombre mientras el servidor
+  continúa ejecutándose. Incluir recuperación de una operación autenticada después de
+  bajar y restablecer la BD, además de los casos de ausencia de esquema y datos ya previstos.
+- Revisar el nivel Critical solicitado para los escenarios de configuración y permisos,
+  y la consistencia del diagnóstico de login y registro. Conservar stacktrace y una causa
+  descriptiva sanitizada sin revelar la estructura interna de la BD.
+- Verificar que el cliente avise cuando detecte la pérdida del heartbeat y que no queden
+  canales obsoletos en las distintas variantes de corte de red.
+- Permitir un nuevo intento de conexión al realizar una operación después de agotarse la
+  recuperación automática, respetando la vigencia de la sesión y el estado de la partida.
+
+- Revisar las advertencias de compilación, estilo del IDE y Sonar en el código propio, incluidas las observadas en MatchRepository. Corregirlas conforme al estándar y las responsabilidades del método; no ocultarlas ni dividir código solo para reducir una métrica.
+
+## Criterios adicionales de entrega final
+
+Fuente: apartado «Para entrega final» de las observaciones académicas, revisado el 7 de
+diciembre. Estos criterios completan los requisitos documentales y funcionales anteriores.
+
+- Comprobar que el documento integrado contiene las versiones finales de cada elemento
+  solicitado. Añadir a la comprobación explícita el diagrama de clases y el modelo de BD,
+  además de los diagramas y contenidos ya incluidos en el plan. No considerar completo un
+  apartado solo porque existe su título o un enlace.
+- Verificar la correspondencia de esos modelos con el código y las migraciones que se
+  entregarán. Mantener las figuras en anexos con pie y referencia desde el texto, según
+  la organización acordada para el documento.
+- Demostrar cliente y servidor en máquinas distintas dentro de la misma red, con la
+  configuración de entrega y recorridos representativos. Registrar condiciones, resultado
+  y commit probado; las pruebas locales en un solo equipo no sustituyen esta comprobación.
+- Entregar el proyecto funcional junto con pruebas reproducibles que evidencien sus casos
+  de uso. Cerrar el reporte de pruebas con resultados realmente obtenidos y generar el
+  reporte de análisis de código del estado final, sin presentar evidencias anteriores como
+  verificación de cambios posteriores.
 
 ## Prioridad inmediata del cliente
 
@@ -256,7 +305,11 @@ Un servicio queda migrado cuando su flujo es legible, sigue la estructura descri
 fallos esperados y cuenta con verificación proporcional. Todo el servidor se completará
 antes de comenzar la revisión equivalente del cliente.
 
-## Estado del servidor
+## Inventario histórico del servidor por conciliar
+
+La tabla siguiente pertenece a una etapa anterior. No representa el estado actual de los
+servicios ni autoriza a repetir sus migraciones. Contrastar cada pendiente con el código y
+con César antes de decidir trabajo de cierre.
 
 | Funcionalidad | Estado | Siguiente trabajo |
 | --- | --- | --- |

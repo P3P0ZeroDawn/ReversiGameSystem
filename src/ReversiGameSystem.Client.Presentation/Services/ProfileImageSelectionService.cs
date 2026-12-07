@@ -1,3 +1,4 @@
+using System;
 using System.Windows;
 using System.Windows.Media.Imaging;
 using Microsoft.Win32;
@@ -10,13 +11,29 @@ internal sealed class ProfileImageSelectionService
 {
     private readonly LocalizationManager _localization;
     private readonly DialogService _dialogService;
+    private readonly Func<OpenFileDialog, Window?, bool?> _showFileDialog;
 
     internal ProfileImageSelectionService(
         LocalizationManager localization,
         DialogService dialogService)
+        : this(localization, dialogService, ShowFileDialog)
+    {
+    }
+
+    internal ProfileImageSelectionService(
+        LocalizationManager localization,
+        DialogService dialogService,
+        Func<OpenFileDialog, Window?, bool?> showFileDialog)
     {
         _localization = localization;
         _dialogService = dialogService;
+        _showFileDialog = showFileDialog
+            ?? throw new ArgumentNullException(nameof(showFileDialog));
+    }
+
+    private static bool? ShowFileDialog(OpenFileDialog dialog, Window? owner)
+    {
+        return owner == null ? dialog.ShowDialog() : dialog.ShowDialog(owner);
     }
 
     internal ProfileImageSelection? Select(
@@ -34,7 +51,7 @@ internal sealed class ProfileImageSelectionService
         };
 
         Window? owner = Window.GetWindow(source);
-        bool? selected = owner == null ? fileDialog.ShowDialog() : fileDialog.ShowDialog(owner);
+        bool? selected = _showFileDialog(fileDialog, owner);
         if (selected != true)
         {
             return selection;

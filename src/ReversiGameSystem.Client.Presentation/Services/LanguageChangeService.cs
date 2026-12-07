@@ -24,10 +24,15 @@ internal static class LanguageChangeService
         await ConfirmSelection(languageComboBox, viewModel.ChangeLanguage);
     }
 
-    internal static async Task ConfirmSelection(ComboBox languageComboBox,
+    internal static Task ConfirmSelection(ComboBox languageComboBox,
         Func<string, Task<PreferencesStatus>> changeLanguage)
     {
-        LocalizationManager localization = LocalizationManager.Instance;
+        return ConfirmSelection(languageComboBox, changeLanguage, LocalizationManager.Instance);
+    }
+
+    internal static async Task ConfirmSelection(ComboBox languageComboBox,
+        Func<string, Task<PreferencesStatus>> changeLanguage, LocalizationManager localization)
+    {
         if (localization.IsChangingCulture)
         {
             return;

@@ -11,7 +11,7 @@ namespace ReversiGameSystem.Client.Tests;
 
 [TestClass]
 [DoNotParallelize]
-public sealed class SettingsViewModelTests
+public sealed partial class SettingsViewModelTests
 {
     [TestMethod]
     public async Task ChangePieceStyle_FailedSave_PreservesConfirmedPreferences()

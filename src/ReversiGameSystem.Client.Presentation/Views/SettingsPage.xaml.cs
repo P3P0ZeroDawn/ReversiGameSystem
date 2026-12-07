@@ -15,11 +15,19 @@ public partial class SettingsPage : Page
 {
     private readonly DialogService _dialogService = new DialogService(LocalizationManager.Instance);
     private readonly SettingsViewModel _viewModel;
+    private readonly Func<OpenFileDialog, Window?, bool?> _showFileDialog;
 
     public SettingsPage()
+        : this(new SettingsViewModel(ClientRuntime.PreferencesService,
+            ClientRuntime.CurrentSession), ShowFileDialog)
     {
-        _viewModel = new SettingsViewModel(ClientRuntime.PreferencesService,
-            ClientRuntime.CurrentSession);
+    }
+
+    internal SettingsPage(SettingsViewModel viewModel,
+        Func<OpenFileDialog, Window?, bool?> showFileDialog)
+    {
+        _viewModel = viewModel ?? throw new ArgumentNullException(nameof(viewModel));
+        _showFileDialog = showFileDialog ?? throw new ArgumentNullException(nameof(showFileDialog));
         InitializeComponent();
         DataContext = _viewModel;
         _viewModel.PropertyChanged += OnViewModelChanged;
@@ -74,7 +82,7 @@ public partial class SettingsPage : Page
             Multiselect = false
         };
         Window? owner = Window.GetWindow(this);
-        bool? selected = owner == null ? picker.ShowDialog() : picker.ShowDialog(owner);
+        bool? selected = _showFileDialog(picker, owner);
         if (selected != true)
         {
             return;
@@ -111,6 +119,11 @@ public partial class SettingsPage : Page
             _dialogService.ShowInformation(this,
                 "BoardBackground_SuccessTitle", "BoardBackground_SuccessMessage");
         }
+    }
+
+    private static bool? ShowFileDialog(OpenFileDialog picker, Window? owner)
+    {
+        return owner == null ? picker.ShowDialog() : picker.ShowDialog(owner);
     }
 
     private void ShowInvalidImage()

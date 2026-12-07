@@ -14,7 +14,7 @@ namespace ReversiGameSystem.Client.Tests;
 
 [TestClass]
 [DoNotParallelize]
-public sealed class LanguageChangeServiceTests
+public sealed partial class LanguageChangeServiceTests
 {
     [TestMethod]
     public void StyledSelector_TogglePressed_OpensLanguageList()

@@ -351,6 +351,7 @@ public sealed partial class PlayerProfileViewModelTests
         internal Action? BeforeProfileResponse { get; set; }
         internal int ProfileReads { get; private set; }
         internal int UsernameWrites { get; private set; }
+        internal int ImageWrites { get; private set; }
         internal bool FailProfile { get; set; }
         internal bool FailUsername { get; set; }
         internal bool RejectSession { get; set; }
@@ -434,6 +435,7 @@ public sealed partial class PlayerProfileViewModelTests
 
         public void UpdateProfileImage(string sessionToken, Proxy.ImageContent image)
         {
+            ImageWrites++;
             _hasImage = true;
         }
 

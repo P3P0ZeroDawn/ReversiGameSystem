@@ -52,6 +52,14 @@ public partial class AccountInformationPage : Page
             ?? throw new ArgumentNullException(nameof(accountViewModel));
     }
 
+    internal AccountInformationPage(PlayerProfileViewModel profileViewModel,
+        AccountViewModel accountViewModel, ProfileImageSelectionService imageSelectionService)
+        : this(profileViewModel, accountViewModel)
+    {
+        _profileImageSelectionService = imageSelectionService
+            ?? throw new ArgumentNullException(nameof(imageSelectionService));
+    }
+
     internal AccountInformationPage(PlayerAccount account,
         AccountInformationReturnTarget returnTarget)
         : this(account, returnTarget, false)
