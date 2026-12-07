@@ -65,6 +65,7 @@ public partial class FriendRequestsPage : Page
 
     private async Task LoadRequests()
     {
+        emptyRequestsTextBlock.Visibility = Visibility.Collapsed;
         try
         {
             FriendshipStatus status = await _viewModel.LoadPendingRequests();
@@ -84,14 +85,16 @@ public partial class FriendRequestsPage : Page
         }
         catch (FaultException<ServerProxy.ServiceFault> exception)
         {
-            if (IsLoaded)
+            if (IsLoaded && _viewModel.IsCurrentSession())
             {
-                ClientRuntime.Errors.ReportOperationFailure(exception, nameof(FriendRequestsPage));
+                ClientRuntime.Errors.ReportOperationFailure(exception,
+                    nameof(FriendshipViewModel.LoadPendingRequests),
+                    "Friends_RequestsFailureMessage");
             }
             else
             {
                 ClientRuntime.Errors.RecordFailure(
-                    exception, nameof(FriendRequestsPage), LogLevel.Error);
+                    exception, nameof(FriendshipViewModel.LoadPendingRequests), LogLevel.Error);
             }
         }
     }

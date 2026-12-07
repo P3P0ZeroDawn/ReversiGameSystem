@@ -6,8 +6,11 @@ namespace ReversiGameSystem.Features.Friendships;
 
 internal sealed class FriendItem
 {
-    internal FriendItem(FriendSummary friend)
+    private readonly bool _isPresenceKnown;
+
+    internal FriendItem(FriendSummary friend, bool isPresenceKnown)
     {
+        _isPresenceKnown = isPresenceKnown;
         AccountId = friend.AccountId;
         Username = friend.Username;
         IsOnline = friend.IsOnline;
@@ -22,6 +25,10 @@ internal sealed class FriendItem
     {
         get
         {
+            if (!_isPresenceKnown)
+            {
+                return LocalizationManager.Instance["Friends_PresenceUnknown"];
+            }
             return LocalizationManager.Instance[
                 IsOnline ? "Friends_Online" : "Friends_Offline"];
         }
@@ -29,6 +36,9 @@ internal sealed class FriendItem
 
     public Brush PresenceBrush
     {
-        get { return IsOnline ? Brushes.ForestGreen : Brushes.Gray; }
+        get
+        {
+            return _isPresenceKnown && IsOnline ? Brushes.ForestGreen : Brushes.Gray;
+        }
     }
 }

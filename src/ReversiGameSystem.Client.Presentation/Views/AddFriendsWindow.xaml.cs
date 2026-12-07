@@ -48,6 +48,7 @@ internal partial class AddFriendsWindow : Window
 
     private async Task LoadCandidates()
     {
+        noResultsTextBlock.Visibility = Visibility.Collapsed;
         try
         {
             FriendshipStatus status = await _viewModel.FindPlayers(searchTextBox.Text);
@@ -70,14 +71,15 @@ internal partial class AddFriendsWindow : Window
         }
         catch (FaultException<ServerProxy.ServiceFault> exception)
         {
-            if (IsLoaded)
+            if (IsLoaded && _viewModel.IsCurrentSession())
             {
-                ClientRuntime.Errors.ReportOperationFailure(exception, nameof(AddFriendsWindow));
+                ClientRuntime.Errors.ReportOperationFailure(exception,
+                    nameof(FriendshipViewModel.FindPlayers), "Friends_SearchFailureMessage");
             }
             else
             {
                 ClientRuntime.Errors.RecordFailure(
-                    exception, nameof(AddFriendsWindow), LogLevel.Error);
+                    exception, nameof(FriendshipViewModel.FindPlayers), LogLevel.Error);
             }
         }
     }

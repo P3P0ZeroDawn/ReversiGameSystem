@@ -48,8 +48,7 @@ internal static class ClientRuntime
 
     private static PlayerProfileClient? s_profile;
 
-    private static readonly Lazy<LeaderboardClient> Leaderboard =
-        new Lazy<LeaderboardClient>(CreateLeaderboardService);
+    private static LeaderboardClient? s_leaderboard;
 
     private static PlayerPreferencesClient? s_preferences;
 
@@ -75,12 +74,18 @@ internal static class ClientRuntime
 
     internal static FriendshipClient FriendshipService
     {
-        get { return Friendship.Value; }
+        get
+        {
+            return Friendship.Value;
+        }
     }
 
     internal static AccountClient AccountService
     {
-        get { return Account.Value; }
+        get
+        {
+            return Account.Value;
+        }
     }
 
     internal static PlayerProfileClient ProfileService
@@ -97,12 +102,22 @@ internal static class ClientRuntime
 
     internal static LeaderboardClient LeaderboardService
     {
-        get { return Leaderboard.Value; }
+        get
+        {
+            if (s_leaderboard == null)
+            {
+                s_leaderboard = CreateLeaderboardService();
+            }
+            return s_leaderboard;
+        }
     }
 
     internal static SessionClient SessionService
     {
-        get { return Session.Value; }
+        get
+        {
+            return Session.Value;
+        }
     }
 
     internal static void WarmUpSessionChannel()
@@ -217,6 +232,7 @@ internal static class ClientRuntime
 
     private static void OnSessionChanged()
     {
+        s_leaderboard = null;
         if (string.IsNullOrWhiteSpace(CurrentSession.SessionToken))
         {
             StopHeartbeatTimer();

@@ -4,6 +4,7 @@ using System.ServiceModel;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Features.Friendships;
+using ReversiGameSystem.Localization;
 using ReversiGameSystem.Services;
 
 namespace ReversiGameSystem.Client.Tests;
@@ -15,6 +16,57 @@ public sealed partial class FriendshipViewModelTests
 {
     private const long CallerId = 1;
     private const long OtherId = 2;
+
+    [TestMethod]
+    public async Task RefreshConfirmedFriends_Disconnected_PreservesConfirmedFriend()
+    {
+        FriendshipClientStub client = new FriendshipClientStub
+        {
+            Friends = new[] { new FriendSummary(OtherId, "Bob", false, true) }
+        };
+        FriendshipViewModel model = new FriendshipViewModel(client, CreateSession());
+        await model.LoadFriends();
+        client.IsConnected = false;
+
+        model.RefreshConfirmedFriends();
+
+        Assert.AreEqual(OtherId, model.Friends[0].AccountId);
+    }
+
+    [TestMethod]
+    public async Task RefreshConfirmedFriends_Disconnected_DoesNotClaimOnlinePresence()
+    {
+        FriendshipClientStub client = new FriendshipClientStub
+        {
+            Friends = new[] { new FriendSummary(OtherId, "Bob", false, true) }
+        };
+        FriendshipViewModel model = new FriendshipViewModel(client, CreateSession());
+        await model.LoadFriends();
+        client.IsConnected = false;
+
+        model.RefreshConfirmedFriends();
+
+        Assert.AreEqual(LocalizationManager.Instance["Friends_PresenceUnknown"],
+            model.Friends[0].PresenceText);
+    }
+
+    [TestMethod]
+    public async Task RefreshConfirmedFriends_Reconnected_RestoresConfirmedPresence()
+    {
+        FriendshipClientStub client = new FriendshipClientStub
+        {
+            Friends = new[] { new FriendSummary(OtherId, "Bob", false, true) },
+            IsConnected = false
+        };
+        FriendshipViewModel model = new FriendshipViewModel(client, CreateSession());
+        await model.LoadFriends();
+        client.IsConnected = true;
+
+        model.RefreshConfirmedFriends();
+
+        Assert.AreEqual(LocalizationManager.Instance["Friends_Online"],
+            model.Friends[0].PresenceText);
+    }
 
     [TestMethod]
     public async Task FindPlayers_WhitespaceOnly_DoesNotCallServer()
@@ -436,7 +488,7 @@ public sealed partial class FriendshipViewModelTests
 
     private sealed class FriendshipClientStub : IFriendshipClient
     {
-        public bool IsConnected { get; } = true;
+        public bool IsConnected { get; set; } = true;
         internal List<string> Searches { get; } = new List<string>();
         internal TaskCompletionSource<bool> SearchStarted { get; } =
             new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);

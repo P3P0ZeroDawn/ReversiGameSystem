@@ -23,6 +23,10 @@ internal sealed class ObservableMatchesViewModel : INotifyPropertyChanged
         _sessionToken = session.SessionToken;
         _catalog = catalog;
         CanObserve = !session.IsGuest && session.AccountId.HasValue && catalog != null;
+        if (CanObserve && catalog != null)
+        {
+            ObservableMatches = catalog.ReadObservableMatches();
+        }
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;

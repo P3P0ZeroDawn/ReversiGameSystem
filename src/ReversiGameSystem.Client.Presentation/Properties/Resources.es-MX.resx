@@ -1308,7 +1308,7 @@
   <data name="Friends_Loading" xml:space="preserve"><value>Cargando amigos…</value></data>
   <data name="Friends_Online" xml:space="preserve"><value>En línea</value></data>
   <data name="Friends_Offline" xml:space="preserve"><value>Desconectado</value></data>
-  <data name="Friends_PresenceUnavailable" xml:space="preserve"><value>Los amigos y su presencia no están disponibles. Selecciona Actualizar amigos para reconectar.</value></data>
+  <data name="Friends_PresenceUnavailable" xml:space="preserve"><value>La presencia no está disponible. Los amigos cargados anteriormente siguen visibles. Selecciona Actualizar amigos para reconectar.</value></data>
   <data name="Friends_SessionUnavailable" xml:space="preserve"><value>Tu sesión no permite consultar amigos. Inicia sesión de nuevo.</value></data>
   <data name="RemoteMatch_SessionExpired" xml:space="preserve"><value>Tu sesión ya no es válida. Inicia sesión nuevamente.</value></data>
   <data name="RemoteMatch_AccessRejected" xml:space="preserve"><value>No puedes acceder a la partida en su estado actual.</value></data>
@@ -1451,4 +1451,10 @@
   <data name="MatchHistory_RecordingFailureMessage" xml:space="preserve"><value>No pudimos cargar la repetición de la partida. Puedes reintentar desde el historial. Referencia: {0}.</value></data>
   <data name="AvailableMatches_LoadFailureMessage" xml:space="preserve"><value>No pudimos actualizar las partidas para observar. Se conservan las entradas cargadas anteriormente y pueden haber cambiado. Intenta actualizar la lista de nuevo. Referencia: {0}.</value></data>
   <data name="AvailableMatches_JoinableLoadFailureMessage" xml:space="preserve"><value>No pudimos actualizar las partidas para unirte. Se conservan las entradas cargadas anteriormente y pueden haber cambiado. Intenta actualizar la lista de nuevo. Referencia: {0}.</value></data>
+  <data name="Friends_PresenceUnknown" xml:space="preserve"><value>Presencia no disponible</value></data>
+  <data name="Friends_RefreshUnavailable" xml:space="preserve"><value>No se pudo actualizar la lista de amigos. Se conservan las entradas cargadas anteriormente.</value></data>
+  <data name="Friends_LoadFailureMessage" xml:space="preserve"><value>No pudimos actualizar tus amigos. Se conservan las entradas cargadas anteriormente. Intenta actualizar de nuevo más tarde. Referencia: {0}.</value></data>
+  <data name="Leaderboard_LoadFailureMessage" xml:space="preserve"><value>No pudimos actualizar la clasificación. Se conservan las entradas cargadas anteriormente. Vuelve al menú más tarde para reintentar. Referencia: {0}.</value></data>
+  <data name="Friends_SearchFailureMessage" xml:space="preserve"><value>No pudimos actualizar la búsqueda de jugadores. Se conservan los resultados anteriores, que pueden corresponder a otra búsqueda. Intenta buscar de nuevo. Referencia: {0}.</value></data>
+  <data name="Friends_RequestsFailureMessage" xml:space="preserve"><value>No pudimos actualizar tus solicitudes de amistad. Se conservan las solicitudes cargadas anteriormente. Intenta actualizar de nuevo más tarde. Referencia: {0}.</value></data>
 </root>

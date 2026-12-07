@@ -15,6 +15,27 @@ namespace ReversiGameSystem.Client.Tests.ObservableMatchesViewModelTests;
 public sealed class LoadObservableMatchesTests
 {
     [TestMethod]
+    public void ReopenObservableMatches_ConfirmedSnapshot_RestoresEntriesBeforeQuery()
+    {
+        using ObservableGameplayServiceStub service = new ObservableGameplayServiceStub();
+        ClientSession session = ObservableGameplayServiceStub.CreateSession();
+        ObservableMatchesViewModel previous = new ObservableMatchesViewModel(session,
+            service.Catalog);
+        previous.LoadObservableMatches().GetAwaiter().GetResult();
+        long[] confirmedMatches = previous.ObservableMatches
+            .Select(match => match.MatchId).ToArray();
+        previous.StopLoadingMatches();
+
+        ObservableMatchesViewModel reopened = new ObservableMatchesViewModel(session,
+            service.Catalog);
+        long[] restoredMatches = reopened.ObservableMatches
+            .Select(match => match.MatchId).ToArray();
+        reopened.StopLoadingMatches();
+
+        CollectionAssert.AreEqual(confirmedMatches, restoredMatches);
+    }
+
+    [TestMethod]
     public void LoadObservableMatches_TechnicalFailure_PreservesConfirmedMatches()
     {
         using ObservableGameplayServiceStub service = new ObservableGameplayServiceStub();

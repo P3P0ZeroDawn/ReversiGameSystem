@@ -109,18 +109,35 @@ public partial class AvailableMatchesPage : Page
     {
         try
         {
-            await catalogClient.StartCatalog(CancellationToken.None);
+            MatchStatus status = await catalogClient.StartCatalog(CancellationToken.None);
+            if (!IsLoaded)
+            {
+                return false;
+            }
+            if (status != MatchStatus.Success)
+            {
+                string messageKey = RemoteMatchMessages.GetMessageResourceKey(
+                    status, _guestName != null);
+                emptyMatchesTextBlock.SetBinding(TextBlock.TextProperty,
+                    new Binding("[" + messageKey + "]") { Source = LocalizationManager.Instance });
+                emptyObservableMatchesTextBlock.SetBinding(TextBlock.TextProperty,
+                    new Binding("[" + messageKey + "]") { Source = LocalizationManager.Instance });
+                _dialogService.ShowError(this, "AvailableMatches_RetrievalErrorTitle", messageKey);
+                return false;
+            }
             return true;
         }
         catch (FaultException<ServerProxy.ServiceFault> exception)
         {
             if (IsLoaded)
             {
-                ClientRuntime.Errors.ReportOperationFailure(exception, nameof(OnPageLoaded));
+                ClientRuntime.Errors.ReportOperationFailure(exception,
+                    nameof(MatchCatalogClient.StartCatalog), "AvailableMatches_LoadFailureMessage");
             }
             else
             {
-                ClientRuntime.Errors.RecordFailure(exception, nameof(OnPageLoaded), LogLevel.Error);
+                ClientRuntime.Errors.RecordFailure(exception,
+                    nameof(MatchCatalogClient.StartCatalog), LogLevel.Error);
             }
             return false;
         }

@@ -41,7 +41,8 @@ public partial class MainMenuPage : Page
 
     internal MainMenuPage(FriendshipViewModel friendsViewModel)
     {
-        _friendsViewModel = friendsViewModel ?? throw new ArgumentNullException(nameof(friendsViewModel));
+        _friendsViewModel = friendsViewModel
+            ?? throw new ArgumentNullException(nameof(friendsViewModel));
         InitializeComponent();
         topWinnersItemsControl.DataContext = _leaderboardViewModel;
         friendsItemsControl.SetBinding(ItemsControl.ItemsSourceProperty,
@@ -63,6 +64,7 @@ public partial class MainMenuPage : Page
     {
         _sessionViewModel.StartSessionOperations();
         _leaderboardViewModel.EnableLeaderboardLoading(_guestName == null);
+        RenderLeaderboard();
         if (_guestName == null)
         {
             _friendsViewModel.IsActive = true;
@@ -101,11 +103,11 @@ public partial class MainMenuPage : Page
         }
         catch (CommunicationException exception)
         {
-            ReportMenuOperationFailure(exception, nameof(LeaderboardViewModel));
+            ReportMenuOperationFailure(exception, nameof(LeaderboardViewModel.LoadLeaderboard));
         }
         catch (TimeoutException exception)
         {
-            ReportMenuOperationFailure(exception, nameof(LeaderboardViewModel));
+            ReportMenuOperationFailure(exception, nameof(LeaderboardViewModel.LoadLeaderboard));
         }
     }
 
@@ -122,9 +124,17 @@ public partial class MainMenuPage : Page
 
     private void ReportMenuOperationFailure(Exception exception, string operation)
     {
-        if (IsLoaded)
+        bool isCurrentOperation = operation != nameof(LoadFriends)
+            || _friendsViewModel.IsCurrentSession();
+        if (IsLoaded && isCurrentOperation)
         {
-            ClientRuntime.Errors.ReportOperationFailure(exception, operation);
+            string messageKey = operation switch
+            {
+                nameof(LeaderboardViewModel.LoadLeaderboard) => "Leaderboard_LoadFailureMessage",
+                nameof(LoadFriends) => "Friends_LoadFailureMessage",
+                _ => "Client_OperationFailedMessage"
+            };
+            ClientRuntime.Errors.ReportOperationFailure(exception, operation, messageKey);
         }
         else
         {
@@ -142,7 +152,6 @@ public partial class MainMenuPage : Page
 
     private void ShowLeaderboardError()
     {
-        topWinnersItemsControl.ItemsSource = null;
         topWinnersEmptyTextBlock.Visibility = Visibility.Collapsed;
         _dialogService.ShowError(
             this,
@@ -157,7 +166,8 @@ public partial class MainMenuPage : Page
             return;
         }
         ClientRuntime.FriendshipService.FriendsChanged += OnFriendsChanged;
-        ClientRuntime.FriendshipService.ConnectionStateChanged += OnFriendshipConnectionStateChanged;
+        ClientRuntime.FriendshipService.ConnectionStateChanged +=
+            OnFriendshipConnectionStateChanged;
         ClientRuntime.FriendshipService.MembershipChanged += OnMembershipChanged;
         _friendsSubscribed = true;
     }
@@ -210,6 +220,10 @@ public partial class MainMenuPage : Page
         }
         catch (FaultException<ServerProxy.ServiceFault> exception)
         {
+            if (IsLoaded && _friendsViewModel.IsCurrentSession())
+            {
+                ShowFriendsUnavailable("Friends_RefreshUnavailable");
+            }
             ReportMenuOperationFailure(exception, nameof(LoadFriends));
         }
         finally
@@ -276,7 +290,8 @@ public partial class MainMenuPage : Page
 
     private void ShowFriendsUnavailable(string key)
     {
-        friendsListPanel.Visibility = Visibility.Collapsed;
+        _friendsViewModel.RefreshConfirmedFriends();
+        friendsListPanel.Visibility = Visibility.Visible;
         friendsEmptyTextBlock.Visibility = Visibility.Collapsed;
         friendsStatusTextBlock.Text = LocalizationManager.Instance[key];
     }

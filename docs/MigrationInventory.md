@@ -29,10 +29,33 @@ El historial de migraciones permanece en Git; no se usa como lista de trabajo ac
 - Siguen identificados dos avisos S3877 en Dispose de utilidades de pruebas. No se ha
   suprimido la regla ni modificado el estándar para ocultarlos.
 
+### Secuencia aprobada: correcciones independientes
+
+1. Pantallas y listas: implementado y comprobado manualmente por Pedro el 7 de diciembre.
+   Confirmó el recorrido acordado de carga, servidor apagado y reapertura de pantallas.
+   Al reabrir menú, unión, observación e historial se recuperan las filas desde
+   los clientes existentes antes de consultar. Amigos conserva su panel y presenta
+   presencia desconocida sin canal; clasificación mantiene sus filas ante fallos.
+   Una desconexión no confirma listas vacías. La copia de clasificación se renueva al
+   cambiar de sesión, sin modificar todavía la detección de sesiones inválidas.
+   Verificación: 120 pruebas relacionadas aprobadas, incluidas cuatro nuevas de reapertura,
+   en `obj/ScreenRecoveryReview/retained-screens.trx`; compilación Release correcta.
+2. Botones y preferencias: propuesta aprobada, todavía sin implementar. Permitir reintentos
+   de consultas y acciones autorizadas; bloquear solo por operación pendiente o restricciones
+   reales. Usar preferencias confirmadas y revertir cambios no confirmados. Sin copia previa,
+   evitar sobrescribir valores desconocidos y ofrecer reintento de carga.
+3. Reinicio del servidor y sesión inválida: propuesta aprobada, todavía sin implementar.
+   Conservar sesión ante indisponibilidad; ante InvalidSession explícito, limpiar estado y
+   canales, avisar una vez y volver al login. El heartbeat actual ignora ese estado y las
+   sesiones del servidor están en memoria. Aplicar el mismo límite a rechazos de operaciones.
+
+No mezclar los bloques segundo y tercero en el commit de pantallas. El primer bloque
+incluye los ajustes de disponibilidad y cancelación ya pendientes del alcance anterior.
+
 ### Siguiente bloque
 
-1. Comprobar visualmente las listas para unirse, las observables y el historial ante
-   fallos y recuperación. Las tres conservan filas confirmadas ante error y reemplazan
+1. Reapertura de las listas para unirse, observables e historial con servidor apagado:
+   comprobada manualmente por Pedro. Las tres conservan filas ante error y reemplazan
    datos solo ante éxito; una respuesta correcta vacía sí elimina las filas anteriores.
    El historial vacío requiere una consulta confirmada. Pasaron 60 pruebas relacionadas,
    incluidas once ejecuciones nuevas (cinco previas y seis de unión autenticada/invitada),
@@ -52,6 +75,27 @@ cuando corresponda. No crear una prueba de sistema para cada escenario por defec
 Mantener las pruebas existentes y decidir nuevas pruebas por riesgo y repetibilidad.
 No esperar a SonarCloud durante el desarrollo; consultar el resultado posteriormente.
 
+### Incidencia con servidor apagado
+
+El log real identificó un cierre por OperationCanceledException durante LoadFriends
+al cargar el menú. La cancelación interna de la suscripción no se convertía en un estado
+recuperable. Se corrigió únicamente ese límite de suscripción, sin ampliar los catches
+globales. La cancelación se diagnostica en Debug; los fallos de conexión conservan su
+tratamiento y diagnóstico de transporte existentes.
+
+También se corrigió AvailableMatchesPage: comprobaba solo excepciones e ignoraba el
+estado devuelto por StartCatalog. Ahora muestra el rechazo o indisponibilidad y detiene
+las consultas si no se confirmó la apertura. No presenta una lista vacía como respuesta
+válida ni continúa automáticamente con consultas de unión y observación tras ese fallo.
+
+Verificación: compilación Release con advertencias tratadas como errores correcta;
+23 pruebas relacionadas aprobadas en `obj/OfflineReview/offline-catalog-final.trx`,
+incluidas tres nuevas sobre cancelación y endpoints locales sin servidor. La regresión
+reproduce cancelación con una consulta WCF pendiente. Falta repetir manualmente el
+recorrido reportado con el servidor real apagado y los ejecutables recién compilados.
+La reapertura sin conexión fue confirmada por Pedro al cerrar el bloque de pantallas;
+esto no verifica todavía la recuperación de sesión tras reiniciar el servidor.
+
 ### Revisión de otras consultas del cliente
 
 Inspección de conservación de datos, no certificación de todos sus flujos:
@@ -60,12 +104,19 @@ Inspección de conservación de datos, no certificación de todos sus flujos:
   espectador actualizan sus datos confirmados ante éxito. No se encontró en esos puntos
   el mismo reemplazo por una lista vacía ante error. Vaciar la búsqueda al borrar el texto
   y limpiar los datos al cerrar sesión son acciones intencionales que deben conservarse.
-- La lista de amigos conserva el estado en memoria, pero `MainMenuPage.ShowFriendsUnavailable`
-  oculta el panel al perder disponibilidad. Revisar si deben mostrarse las últimas entradas
-  con presencia desconocida; acordar la presentación antes de cambiarla.
-- Revisar mensajes de vacío anteriores tras una consulta fallida y el diagnóstico específico
-  de búsqueda y solicitudes: algunos logs aún identifican la pantalla, no la operación.
-  Distinguir datos previos de resultados vigentes, especialmente al cambiar el texto buscado.
+- Corregido en el alcance actual: amigos mantiene el panel y las filas confirmadas ante
+  indisponibilidad. Cuando el canal no está conectado, la presencia se muestra desconocida,
+  sin indicadores verdes antiguos. La reconexión vuelve a presentar la presencia confirmada.
+  Clasificación ya no desconecta sus filas al recibir un rechazo de consulta.
+- Búsqueda y solicitudes conservan sus entradas y ocultan los mensajes de vacío antes de
+  consultar. Los fallos técnicos identifican FindPlayers y LoadPendingRequests en los logs,
+  con mensajes específicos; búsqueda advierte que los datos pueden ser de otro criterio.
+  Se mantienen las limpiezas al cerrar sesión y no se muestran alertas de sesiones previas.
+- Verificación del alcance social: compilación Release con advertencias tratadas como
+  errores correcta y 52 pruebas relacionadas aprobadas, incluidas tres nuevas sobre
+  conservación y presencia desconocida/recuperada. Evidencia en
+  `obj/SocialListsReview/retained-social-lists-final.trx`. Pedro confirmó visualmente la
+  conservación al reabrir sin conexión. La sesión tras reiniciar el servidor sigue pendiente.
 - No extender la conservación a otra cuenta, sesión o entidad: las limpiezas por cambio de
   identidad y los valores predeterminados de imágenes tienen responsabilidades diferentes.
 

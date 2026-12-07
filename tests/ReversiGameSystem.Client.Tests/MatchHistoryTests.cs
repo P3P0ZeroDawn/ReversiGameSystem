@@ -19,6 +19,23 @@ public sealed class MatchHistoryTests
     private const int RecordedColumn = 7;
 
     [TestMethod]
+    public async Task ReopenHistory_ConfirmedSnapshot_RestoresEntriesBeforeQuery()
+    {
+        using ObservableGameplayServiceStub service = new ObservableGameplayServiceStub();
+        ClientSession session = ObservableGameplayServiceStub.CreateSession();
+        MatchHistoryViewModel previous = new MatchHistoryViewModel(session, service.Gameplay);
+        await previous.LoadHistory();
+        int confirmedCount = previous.Matches.Length;
+        previous.StopLoadingHistory();
+
+        MatchHistoryViewModel reopened = new MatchHistoryViewModel(session, service.Gameplay);
+        int restoredCount = reopened.Matches.Length;
+        reopened.StopLoadingHistory();
+
+        Assert.AreEqual(confirmedCount, restoredCount);
+    }
+
+    [TestMethod]
     public async Task LoadHistory_RejectedRefresh_PreservesConfirmedEntries()
     {
         using ObservableGameplayServiceStub service = new ObservableGameplayServiceStub();

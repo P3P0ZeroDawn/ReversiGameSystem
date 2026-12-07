@@ -86,12 +86,22 @@ internal sealed class FriendshipClient : IFriendshipClient, IDisposable
         }
     }
 
-    public Task<FriendshipStatus> LoadFriends(string sessionToken)
+    public async Task<FriendshipStatus> LoadFriends(string sessionToken)
     {
-        return ExecuteFriendshipCall(
-            sessionToken,
-            () => _channel.ActivateSubscription(
-                (client, token) => RefreshFriendsSubscription(client, sessionToken, token)));
+        try
+        {
+            return await ExecuteFriendshipCall(
+                sessionToken,
+                () => _channel.ActivateSubscription(
+                    (client, token) => RefreshFriendsSubscription(client, sessionToken, token)))
+                .ConfigureAwait(false);
+        }
+        catch (OperationCanceledException exception)
+        {
+            _logger.LogDebug(exception,
+                "The LoadFriends subscription was cancelled before confirmation.");
+            return FriendshipStatus.ServiceUnavailable;
+        }
     }
 
     internal Task StopFriends()

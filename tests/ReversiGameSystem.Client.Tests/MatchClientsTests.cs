@@ -14,6 +14,19 @@ namespace ReversiGameSystem.Client.Tests;
 public sealed class MatchClientsTests
 {
     [TestMethod]
+    public void StartCatalog_ServerUnavailable_ReturnsUnavailable()
+    {
+        string address = "net.pipe://localhost/ReversiOfflineCatalog/"
+            + Guid.NewGuid().ToString("N");
+        using MatchCatalogClient client = new MatchCatalogClient("test-session", address,
+            NullLogger<MatchCatalogClient>.Instance);
+
+        MatchStatus status = client.StartCatalog().GetAwaiter().GetResult();
+
+        Assert.AreEqual(MatchStatus.ServiceUnavailable, status);
+    }
+
+    [TestMethod]
     public void Callbacks_StaleVersionsAndDuplicateMessages_PreserveConfirmedState()
     {
         using GameplayClient client = CreateGameplay("unused");
