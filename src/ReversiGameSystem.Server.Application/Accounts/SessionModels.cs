@@ -13,7 +13,8 @@ public enum SessionStatus
     InvalidGuestName,
     GuestNameUnavailable,
     MissingSessionToken,
-    InvalidSession
+    InvalidSession,
+    RateLimitExceeded
 }
 
 public sealed class SessionResult<T>

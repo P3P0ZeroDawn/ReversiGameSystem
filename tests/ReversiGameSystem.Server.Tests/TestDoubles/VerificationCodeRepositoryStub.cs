@@ -5,6 +5,7 @@ namespace ReversiGameSystem.Server.Tests.TestDoubles;
 
 internal sealed class VerificationCodeRepositoryStub : IVerificationCodeRepository
 {
+    private PendingVerificationCode? _storedPendingCode;
     internal VerificationStatus VerificationResult { get; set; } = VerificationStatus.Accepted;
 
     internal StoredVerificationCode? StoredCode { get; set; }
@@ -33,6 +34,19 @@ internal sealed class VerificationCodeRepositoryStub : IVerificationCodeReposito
         {
             throw SaveFailure;
         }
+        _storedPendingCode = pendingCode;
+    }
+
+    public StoredVerificationCode ReadCode(string identityKey)
+    {
+        StoredVerificationCode code = StoredCode ?? new StoredVerificationCode();
+        if (StoredCode == null && _storedPendingCode != null
+            && _storedPendingCode.IdentityKey == identityKey)
+        {
+            code = new StoredVerificationCode(
+                _storedPendingCode.Digest, _storedPendingCode.ExpiresAtUtc, 0, null, null);
+        }
+        return code;
     }
 
     public VerificationStatus ProcessVerificationAttempt(

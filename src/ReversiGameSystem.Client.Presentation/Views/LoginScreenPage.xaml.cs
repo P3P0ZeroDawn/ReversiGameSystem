@@ -252,6 +252,8 @@ public partial class LoginScreenPage : Page
                 ("LoginScreen_InvalidCodeTitle", "LoginScreen_InvalidCodeMessage"),
             SessionStatus.ExpiredVerificationCode =>
                 ("LoginScreen_ExpiredCodeTitle", "LoginScreen_ExpiredCodeMessage"),
+            SessionStatus.RateLimitExceeded =>
+                ("LoginScreen_RateLimitTitle", "LoginScreen_RateLimitMessage"),
             SessionStatus.InvalidGuestName =>
                 ("GuestAccess_InvalidNameTitle", "GuestAccess_InvalidNameMessage"),
             SessionStatus.GuestNameUnavailable =>

@@ -239,7 +239,7 @@ retornos opcionales están marcados con `?`. Las fechas que representan instante
 
 | Enumeración | Valores en orden contractual |
 | --- | --- |
-| `SessionFailure` | `InvalidCredentials`, `InactiveAccount`, `InvalidVerificationCode`, `ExpiredVerificationCode`, `InvalidGuestName`, `GuestNameUnavailable`, `MissingSessionToken`, `InvalidSession` |
+| `SessionFailure` | `InvalidCredentials`, `InactiveAccount`, `InvalidVerificationCode`, `ExpiredVerificationCode`, `InvalidGuestName`, `GuestNameUnavailable`, `MissingSessionToken`, `InvalidSession`, `RateLimitExceeded` |
 | `AccountFailure` | `MissingRegistrationData`, `InvalidUsername`, `InvalidEmailAddress`, `InvalidPassword`, `InvalidLocale`, `InvalidImage`, `UsernameUnavailable`, `EmailUnavailable`, `InvalidVerificationCode`, `ExpiredVerificationCode`, `IncorrectCurrentPassword`, `InactiveAccount`, `ActiveMatchInProgress` |
 | `ProfileFailure` | `InvalidAccountId`, `AccountNotFound`, `InvalidUsername`, `UsernameUnavailable`, `InvalidImage`, `InactiveAccount` |
 | `PreferencesFailure` | `MissingPreferences`, `InvalidLocale`, `InvalidTimeZone`, `InvalidPieceStyle`, `InvalidImage`, `InactiveAccount` |
@@ -254,3 +254,11 @@ retornos opcionales están marcados con `?`. Las fechas que representan instante
 | `MoveOrigin` | `Manual`, `Timeout`, `System` |
 | `MatchEndReason` | `NoLegalMoves`, `Inactivity`, `Abandonment` |
 | `FriendChange` | `Connected`, `Disconnected`, `Removed` |
+
+### Semántica de rechazos de verificación de sesión
+
+| SessionFailure | Condición |
+| --- | --- |
+| `InvalidVerificationCode` | Código incorrecto con intentos disponibles, inexistente o consumido. |
+| `ExpiredVerificationCode` | Vigencia terminada por tiempo o por cinco fallos acumulados del mismo código. |
+| `RateLimitExceeded` | Límite temporal de solicitudes, comprobaciones o emisión alcanzado. |

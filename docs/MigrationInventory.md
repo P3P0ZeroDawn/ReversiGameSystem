@@ -225,9 +225,9 @@ Este alcance queda cerrado; los demás pendientes de autenticación continúan a
 Discrepancias documentales: CU-02 aún separa código y contraseña y revela la inexistencia
 de una cuenta; el cliente ya usa un formulario conjunto y respuesta no reveladora.
 Los CU de correo describen aviso inmediato de fallo, pero el envío aprobado usa cola
-asíncrona. No se modificaron los CU ni el catálogo. Continúan pendientes el rate limiting
-del login y las decisiones sobre cuentas desactivadas y datos malformados. El límite
-existente de cinco intentos por código no equivale a limitar solicitudes por tiempo.
+asíncrona. Los CU continúan pendientes de actualización autorizada. El catálogo incorpora
+ahora RateLimitExceeded para login; su implementación y comprobaciones se describen abajo.
+Continúan pendientes las decisiones sobre cuentas desactivadas y otros datos malformados.
 Revisión propia: estas ejecuciones no demuestran cobertura total de todos los flujos.
 
 Coordinación con César: los cambios integrados incorporan constantes y soporte de
@@ -497,8 +497,57 @@ son mejoras o defectos pendientes; no forman parte de esa comprobación satisfac
 - Revisar y decidir la política de nuevo registro con el correo de una cuenta desactivada.
   Actualmente el repositorio mantiene ocupado tanto el correo como el nombre de usuario,
   sin excluir cuentas desactivadas. No implementar reactivación implícita sin acordarla.
-- Diseñar e implementar rate limiting en login, contemplando solicitud y comprobación del
-  código, concurrencia y recuperación tras el límite; definir los umbrales con el equipo.
+- Rate limiting de login implementado: cinco intentos de credenciales y cinco comprobaciones
+  por minuto, más una emisión de código por minuto por cuenta. Las ventanas comienzan al
+  registrar la primera operación admitida de cada tipo. LoginAttemptLimiter
+  pertenece a Application y comparte la instancia entre llamadas del servicio; usa el
+  IUtcClock del host y un lock corto sin acceso a BD ni correo dentro del bloqueo.
+  Correo y nombre de una misma cuenta comparten AccountId. Para cuentas inexistentes se
+  normaliza el identificador; los identificadores malformados comparten una entrada.
+  Se admiten hasta 1024 identidades por operación para acotar memoria; si no hay espacio
+  tras retirar entradas vencidas, se rechaza temporalmente hasta liberar una ventana.
+  Los rechazos no prolongan la espera. Reiniciar el servidor reinicia este estado en RAM.
+  Ajuste tras la prueba manual: agotar las comprobaciones también impide solicitar otro
+  código mientras siga vigente esa ventana. La comprobación y el registro de solicitud
+  ocurren bajo el mismo lock. El bloqueo de solicitudes no impide confirmar el último
+  código válido si quedan comprobaciones disponibles. No se genera ni reemplaza un código
+  ni se encola correo cuando se rechaza la solicitud por el bloqueo de comprobación.
+  Tras validar credenciales, se consulta el código persistido y se reanuda el login si
+  continúa vigente, no consumido ni invalidado y con intentos disponibles. Se devuelve
+  su vencimiento original sin escribir, reenviar ni reemplazarlo, incluso tras el minuto
+  de espera de emisión. Cancelar el diálogo no invalida ese código.
+  Si no existe un código reutilizable, RecordCodeIssuance reserva atómicamente la única
+  emisión del minuto antes de generar y guardar otro. El reenvío voluntario antes de que
+  caduque un código requiere un flujo explícito distinto; volver al login no lo solicita.
+  Una contraseña incorrecta no reserva emisión. Un fallo técnico durante la emisión
+  conserva la espera, evitando repetir inmediatamente una operación con resultado incierto.
+  Esta regla no altera los reintentos existentes del correo en segundo plano.
+  Se conserva el máximo existente de cinco fallos por código; solicitar otro código no
+  reinicia el contador temporal de comprobaciones. El quinto fallo acumulado devuelve
+  ExpiredVerificationCode, incluso repartido entre distintas ventanas de un minuto.
+  El código anterior continúa rechazado tras vencer el límite temporal; solo uno nuevo
+  permite otro proceso. Inexistentes y consumidos siguen devolviendo InvalidVerificationCode.
+  VerificationStatus.AttemptsExhausted es una causa interna para mapear al fault existente
+  y distinguirla de Expired por tiempo en el mismo log. No se añade otro valor contractual.
+  El mensaje localizado explica tiempo o intentos agotados y el cliente cierra su captura.
+  La consulta de cuenta sigue necesitando
+  BD: este control no sustituye una defensa general contra saturación o múltiples identidades.
+  Catálogo y enum del proxy actualizados con SessionFailure.RateLimitExceeded a partir de
+  metadatos generados, conservando las interfaces asíncronas existentes del cliente.
+  El cliente muestra un aviso localizado de esperar hasta un minuto: no abre el código
+  tras rechazo inicial y sale del ciclo de comprobación si el rechazo ocurre después.
+  No cambia partidas ni sesiones abiertas. Rate limiting cerrado con la confirmación manual
+  de Pedro. El último recorrido de `server-20261208.log` registra cuatro InvalidVerificationCode
+  y el quinto ExpiredVerificationCode con causa AttemptsExhausted a las 18:01:19 UTC.
+  Se contrastó también el solapamiento entre códigos: una solicitud rechazada por frecuencia
+  no se compara ni incrementa fallos del código. Ambos límites son independientes.
+  Cancelar y retomar reutiliza el código activo; el reenvío voluntario permanece separado.
+  Compilaciones Release del servidor y Debug del cliente correctas. Pasaron 186 pruebas del
+  servidor en `obj/AccountsReview/verification-lifetime-attempts-final.trx`, incluidas SQL
+  LocalDB y WCF con fallos espaciados; y 25 del cliente en
+  `obj/AccountsReview/expired-code-dialog.trx`, con cierre y mensajes en ambos idiomas.
+  Las pruebas previas del limitador cubren concurrencia y capacidad acotada. Revisión propia
+  del ajuste; estas comprobaciones no sustituyen la revisión total de estándar pendiente.
 - Vencimiento de sesión implementado y comprobado en el bloque descrito arriba: una hora,
   protección en partidas y regreso al login ante InvalidSession. No equivale a haber probado
   manualmente el aviso desde cada pantalla; conservar esa comprobación en el cierre transversal.

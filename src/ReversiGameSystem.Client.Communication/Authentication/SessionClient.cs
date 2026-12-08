@@ -240,6 +240,7 @@ internal sealed class SessionClient : ISessionClient
             Proxy.SessionFailure.GuestNameUnavailable => SessionStatus.GuestNameUnavailable,
             Proxy.SessionFailure.MissingSessionToken => SessionStatus.MissingSessionToken,
             Proxy.SessionFailure.InvalidSession => SessionStatus.InvalidSession,
+            Proxy.SessionFailure.RateLimitExceeded => SessionStatus.RateLimitExceeded,
             _ =>
                 throw new SerializationException("The session service returned an unknown failure.")
         };

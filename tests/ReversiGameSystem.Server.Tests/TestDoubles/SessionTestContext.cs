@@ -27,7 +27,8 @@ internal sealed class SessionTestContext :
             this,
             Codes,
             Sessions,
-            NullLogger<SessionApplicationService>.Instance);
+            NullLogger<SessionApplicationService>.Instance,
+            new LoginAttemptLimiter(this));
     }
 
     public DateTime UtcNow { get; set; } = new DateTime(2026, 10, 22, 12, 0, 0, DateTimeKind.Utc);
@@ -88,6 +89,16 @@ internal sealed class SessionTestContext :
             0,
             null,
             null);
+    }
+
+    public StoredVerificationCode ReadCode(string identityKey)
+    {
+        StoredVerificationCode code = new StoredVerificationCode();
+        if (Pending != null && Pending.IdentityKey == identityKey)
+        {
+            code = Stored;
+        }
+        return code;
     }
 
     public VerificationStatus ProcessVerificationAttempt(

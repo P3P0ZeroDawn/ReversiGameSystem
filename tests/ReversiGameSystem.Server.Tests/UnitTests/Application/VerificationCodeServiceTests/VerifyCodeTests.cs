@@ -57,11 +57,11 @@ public sealed class VerifyCodeTests : VerificationCodeServiceTestBase
     }
 
     [TestMethod]
-    public void VerifyCode_MaxFailedAttemptsReached_ReturnsInvalid()
+    public void VerifyCode_MaxFailedAttemptsReached_ReturnsAttemptsExhausted()
     {
         VerificationIdentity identity = CreateLoginIdentity();
         Repository.StoredCode = CreateStoredCode(identity, failedAttempts: 5);
-        VerificationStatus expectedStatus = VerificationStatus.Invalid;
+        VerificationStatus expectedStatus = VerificationStatus.AttemptsExhausted;
 
         VerificationStatus actualStatus = Service.VerifyCode(identity, "000012");
 
@@ -108,6 +108,17 @@ public sealed class VerifyCodeTests : VerificationCodeServiceTestBase
         Assert.AreEqual(
             expectedInvalidatedAtUtc,
             Repository.LastEvaluationResult?.InvalidatedAtUtc);
+    }
+
+    [TestMethod]
+    public void VerifyCode_FifthWrongCode_ReturnsAttemptsExhausted()
+    {
+        VerificationIdentity identity = CreateLoginIdentity();
+        Repository.StoredCode = CreateStoredCode(identity, failedAttempts: 4);
+
+        VerificationStatus status = Service.VerifyCode(identity, "999999");
+
+        Assert.AreEqual(VerificationStatus.AttemptsExhausted, status);
     }
 
     [TestMethod]

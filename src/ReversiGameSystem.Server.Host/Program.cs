@@ -253,7 +253,8 @@ internal static class Program
                                         accountRepository,
                                         verificationCodes,
                                         sessions,
-                                        loggerFactory.CreateLogger<SessionApplicationService>()),
+                                        loggerFactory.CreateLogger<SessionApplicationService>(),
+                                        new LoginAttemptLimiter(clock)),
                                     loggerFactory.CreateLogger<SessionService>());
                                 AccountService accountService = CreateAccountService(
                                     accountRepository,

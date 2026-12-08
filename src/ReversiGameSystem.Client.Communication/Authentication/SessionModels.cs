@@ -15,7 +15,8 @@ internal enum SessionStatus
     MissingSessionToken,
     InvalidSession,
     ServiceUnavailable,
-    SubmissionInProgress
+    SubmissionInProgress,
+    RateLimitExceeded
 }
 
 internal sealed class AuthenticatedAccountSession

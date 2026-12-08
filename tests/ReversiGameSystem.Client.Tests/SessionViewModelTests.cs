@@ -239,10 +239,26 @@ public sealed class SessionViewModelTests
             () => host.Client.ReadAuthenticatedSession());
     }
 
+    [TestMethod]
+    [DataRow(true)]
+    [DataRow(false)]
+    public async Task Login_ServerRateLimit_ReturnsExpectedStatusWithoutIdentity(bool requestCode)
+    {
+        using SessionHost host = new SessionHost { RateLimited = true };
+        SessionStatus status = requestCode
+            ? await host.Client.RequestLoginCode(LoginIdentifier, "Password1!")
+            : await host.Client.CompleteLogin(LoginIdentifier, AcceptedCode);
+
+        Assert.AreEqual(SessionStatus.RateLimitExceeded, status);
+        Assert.ThrowsExactly<InvalidOperationException>(
+            () => host.Client.ReadAuthenticatedSession());
+    }
+
     [ServiceContract(Name = "ISessionService", Namespace = "urn:reversi:services:v1")]
     public interface ISessionTestService
     {
         [OperationContract]
+        [FaultContract(typeof(Proxy.SessionFault), Namespace = "urn:reversi:contracts:v1")]
         public DateTime RequestLoginCode(string loginIdentifier, string password);
         [OperationContract]
         [FaultContract(typeof(Proxy.SessionFault), Namespace = "urn:reversi:contracts:v1")]
@@ -266,6 +282,7 @@ public sealed class SessionViewModelTests
         internal int CodeRequests { get; private set; }
         internal Action? BeforeLoginReply { get; set; }
         internal Action? BeforeCloseReply { get; set; }
+        internal bool RateLimited { get; set; }
         internal bool FailLogin { get; set; }
         internal bool MalformedLogin { get; set; }
         internal bool Unavailable { get; set; }
@@ -292,6 +309,7 @@ public sealed class SessionViewModelTests
         public DateTime RequestLoginCode(string loginIdentifier, string password)
         {
             CodeRequests++;
+            RejectRateLimitedLogin();
             return DateTime.UtcNow.AddMinutes(5);
         }
 
@@ -299,6 +317,7 @@ public sealed class SessionViewModelTests
             string verificationCode)
         {
             LoginCalls++;
+            RejectRateLimitedLogin();
             if (FailLogin)
             {
                 throw new FaultException<Proxy.ServiceFault>(new Proxy.ServiceFault());
@@ -319,6 +338,17 @@ public sealed class SessionViewModelTests
                 PreferredLocaleCode = "es-MX",
                 ExpiresAtUtc = DateTime.UtcNow.AddHours(1)
             };
+        }
+
+        private void RejectRateLimitedLogin()
+        {
+            if (RateLimited)
+            {
+                throw new FaultException<Proxy.SessionFault>(new Proxy.SessionFault
+                {
+                    Reason = Proxy.SessionFailure.RateLimitExceeded
+                });
+            }
         }
 
         public Proxy.GuestSession OpenGuestSession(string displayName)

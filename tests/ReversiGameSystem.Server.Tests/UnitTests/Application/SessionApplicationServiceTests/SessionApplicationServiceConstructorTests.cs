@@ -10,13 +10,24 @@ namespace ReversiGameSystem.Server.Tests.UnitTests.Application.SessionApplicatio
 public sealed class SessionApplicationServiceConstructorTests : SessionApplicationServiceTestBase
 {
     [TestMethod]
+    public void Constructor_NullLoginAttempts_ThrowsArgumentNullException()
+    {
+        Action action = () => new SessionApplicationService(
+            Accounts, VerificationService, Sessions,
+            NullLogger<SessionApplicationService>.Instance, null!);
+
+        Assert.Throws<ArgumentNullException>(action);
+    }
+
+    [TestMethod]
     public void Constructor_NullAccounts_ThrowsArgumentNullException()
     {
         Action action = () => _ = new SessionApplicationService(
             null!,
             VerificationService,
             Sessions,
-            NullLogger<SessionApplicationService>.Instance);
+            NullLogger<SessionApplicationService>.Instance,
+            new LoginAttemptLimiter(Clock));
 
         Assert.Throws<ArgumentNullException>(action);
     }
@@ -28,7 +39,8 @@ public sealed class SessionApplicationServiceConstructorTests : SessionApplicati
             Accounts,
             null!,
             Sessions,
-            NullLogger<SessionApplicationService>.Instance);
+            NullLogger<SessionApplicationService>.Instance,
+            new LoginAttemptLimiter(Clock));
 
         Assert.Throws<ArgumentNullException>(action);
     }
@@ -40,7 +52,8 @@ public sealed class SessionApplicationServiceConstructorTests : SessionApplicati
             Accounts,
             VerificationService,
             null!,
-            NullLogger<SessionApplicationService>.Instance);
+            NullLogger<SessionApplicationService>.Instance,
+            new LoginAttemptLimiter(Clock));
 
         Assert.Throws<ArgumentNullException>(action);
     }
@@ -52,7 +65,8 @@ public sealed class SessionApplicationServiceConstructorTests : SessionApplicati
             Accounts,
             VerificationService,
             Sessions,
-            null!);
+            null!,
+            new LoginAttemptLimiter(Clock));
 
         Assert.Throws<ArgumentNullException>(action);
     }

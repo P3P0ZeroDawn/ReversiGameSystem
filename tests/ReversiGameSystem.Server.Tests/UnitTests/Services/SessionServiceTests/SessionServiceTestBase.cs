@@ -45,7 +45,8 @@ public abstract class SessionServiceTestBase
             Accounts,
             verificationService,
             Sessions,
-            NullLogger<SessionApplicationService>.Instance);
+            NullLogger<SessionApplicationService>.Instance,
+            new LoginAttemptLimiter(Clock));
         Service = new SessionService(ApplicationService, NullLogger<SessionService>.Instance);
     }
 

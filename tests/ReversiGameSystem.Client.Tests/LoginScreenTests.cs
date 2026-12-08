@@ -7,6 +7,7 @@ using System.Windows.Threading;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Authentication;
 using ReversiGameSystem.Features.Authentication;
+using ReversiGameSystem.Localization;
 using ReversiGameSystem.Services;
 using ReversiGameSystem.Views;
 using ReversiGameSystem.Views.Controls;
@@ -20,7 +21,104 @@ public sealed class LoginScreenTests
     private const string LoginIdentifier = "PlayerOne";
     private const string Password = "Password1!";
     private const string ExistingSessionToken = "existing-session";
+    private const string VerificationCode = "123456";
+    private const int DialogInspectionIntervalMilliseconds = 10;
     private const double OffscreenPosition = -20000;
+
+    [TestMethod]
+    [DataRow(true, nameof(SessionStatus.RateLimitExceeded), "en-US",
+        "Too many sign-in attempts. Wait up to one minute before trying again.")]
+    [DataRow(false, nameof(SessionStatus.RateLimitExceeded), "en-US",
+        "Too many sign-in attempts. Wait up to one minute before trying again.")]
+    [DataRow(true, nameof(SessionStatus.RateLimitExceeded), "es-MX",
+        "Has realizado demasiados intentos de acceso. "
+            + "Espera hasta un minuto antes de volver a intentarlo.")]
+    [DataRow(false, nameof(SessionStatus.RateLimitExceeded), "es-MX",
+        "Has realizado demasiados intentos de acceso. "
+            + "Espera hasta un minuto antes de volver a intentarlo.")]
+    [DataRow(false, nameof(SessionStatus.ExpiredVerificationCode), "en-US",
+        "This code is no longer valid because it expired or its verification attempts "
+            + "were exhausted. Sign in again to request a new code.")]
+    [DataRow(false, nameof(SessionStatus.ExpiredVerificationCode), "es-MX",
+        "El código ya no es válido porque venció o se agotaron los intentos. "
+            + "Inicia sesión otra vez para solicitar uno nuevo.")]
+    public void Login_TerminalRejection_ShowsLocalizedMessageAndStops(
+        bool isCodeRequest, string rejectionName, string cultureName, string expectedMessage)
+    {
+        SessionStatus rejection = (SessionStatus)Enum.Parse(typeof(SessionStatus), rejectionName);
+        SessionClientStub sessions = new SessionClientStub(Task.FromResult(isCodeRequest
+            ? rejection : SessionStatus.Success))
+        {
+            CompletionStatus = rejection
+        };
+        LoginScreenPage? page = null;
+        WpfTestApplication.Current.VerifyLoadedControl(
+            () => page = new LoginScreenPage(new SessionViewModel(sessions, new ClientSession())),
+            (control, window) =>
+            {
+                string previousCulture = LocalizationManager.Instance.CultureName;
+                LocalizationManager.Instance.CultureName = cultureName;
+                Button submit = (Button)page!.FindName("loginButton");
+                ((TextBox)page.FindName("loginTextBox")).Text = LoginIdentifier;
+                ((PasswordInput)page.FindName("passwordInput")).Password = Password;
+                int codeDialogs = 0;
+                string? actualMessage = null;
+                DispatcherFrame frame = new DispatcherFrame();
+                DispatcherTimer timer = new DispatcherTimer
+                {
+                    Interval = TimeSpan.FromMilliseconds(DialogInspectionIntervalMilliseconds)
+                };
+                timer.Tick += InspectDialogs;
+                try
+                {
+                    timer.Start();
+                    submit.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    if (!submit.IsEnabled)
+                    {
+                        Dispatcher.PushFrame(frame);
+                    }
+                    Assert.AreEqual(isCodeRequest ? 0 : 1, codeDialogs);
+                    Assert.AreEqual(expectedMessage, actualMessage);
+                }
+                finally
+                {
+                    timer.Stop();
+                    LocalizationManager.Instance.CultureName = previousCulture;
+                }
+
+                void InspectDialogs(object? sender, EventArgs args)
+                {
+                    foreach (TextInputDialogWindow dialog in Application.Current.Windows
+                        .OfType<TextInputDialogWindow>()
+                        .Where(candidate => candidate.IsVisible).ToArray())
+                    {
+                        codeDialogs++;
+                        if (codeDialogs == 1 && !isCodeRequest)
+                        {
+                            ((CodeInput)dialog.FindName("codeInput")).ReplaceCode(VerificationCode);
+                            dialog.Dispatcher.BeginInvoke(new Action(() =>
+                                ((Button)dialog.FindName("confirmButton"))
+                                    .RaiseEvent(new RoutedEventArgs(Button.ClickEvent))));
+                        }
+                        else
+                        {
+                            dialog.Close();
+                        }
+                    }
+                    foreach (MessageDialogWindow dialog in Application.Current.Windows
+                        .OfType<MessageDialogWindow>()
+                        .Where(candidate => candidate.IsVisible).ToArray())
+                    {
+                        actualMessage = ((TextBlock)dialog.FindName("dialogMessageTextBlock")).Text;
+                        dialog.Close();
+                    }
+                    if (submit.IsEnabled)
+                    {
+                        frame.Continue = false;
+                    }
+                }
+            });
+    }
 
     [TestMethod]
     [DataRow(true, false)]
@@ -153,6 +251,8 @@ public sealed class LoginScreenTests
             _validation = validation;
         }
 
+        internal SessionStatus CompletionStatus { get; set; }
+
         internal int GuestSessionRequests { get; private set; }
 
         public Task<SessionStatus> RequestLoginCode(string loginIdentifier, string password)
@@ -162,7 +262,7 @@ public sealed class LoginScreenTests
 
         public Task<SessionStatus> CompleteLogin(string loginIdentifier, string verificationCode)
         {
-            throw new NotSupportedException();
+            return Task.FromResult(CompletionStatus);
         }
 
         public Task<SessionStatus> OpenGuestSession(string displayName)

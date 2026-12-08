@@ -12,25 +12,28 @@ public sealed class SessionApplicationService
 {
     private const string ActiveStatusCode = "ACTIVE";
     private const string GuestNamePrefix = "Guest-";
-    private const int MaximumLoginIdentifierLength = 254;
+    internal const int MaximumLoginIdentifierLength = 254;
     private const int SessionTokenByteLength = 32;
 
     private readonly IAccountRepository _accounts;
     private readonly VerificationCodeService _verificationCodes;
     private readonly SessionStore _sessions;
     private readonly ILogger<SessionApplicationService> _logger;
+    private readonly LoginAttemptLimiter _loginAttempts;
 
     public SessionApplicationService(
         IAccountRepository accounts,
         VerificationCodeService verificationCodes,
         SessionStore sessions,
-        ILogger<SessionApplicationService> logger)
+        ILogger<SessionApplicationService> logger,
+        LoginAttemptLimiter loginAttempts)
     {
         _accounts = accounts ?? throw new ArgumentNullException(nameof(accounts));
         _verificationCodes = verificationCodes
             ?? throw new ArgumentNullException(nameof(verificationCodes));
         _sessions = sessions ?? throw new ArgumentNullException(nameof(sessions));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        _loginAttempts = loginAttempts ?? throw new ArgumentNullException(nameof(loginAttempts));
     }
 
     public SessionResult<DateTime> RequestLoginCode(
@@ -46,11 +49,27 @@ public sealed class SessionApplicationService
         }
 
         LoginAccount account = accountResult.Value;
-        DateTime expiresAtUtc = _verificationCodes.IssueVerificationCode(
-            VerificationIdentity.ForLogin(
-                account.AccountId,
-                account.EmailAddress,
-                ResolveStoredLocale(account)));
+        VerificationIdentity identity = VerificationIdentity.ForLogin(
+            account.AccountId, account.EmailAddress, ResolveStoredLocale(account));
+        StoredVerificationCode activeCode = _verificationCodes.FindActiveCode(identity);
+        if (activeCode.Exists)
+        {
+            return new SessionResult<DateTime>(activeCode.ExpiresAtUtc);
+        }
+        if (!_loginAttempts.RecordCodeIssuance(account))
+        {
+            activeCode = _verificationCodes.FindActiveCode(identity);
+            if (activeCode.Exists)
+            {
+                return new SessionResult<DateTime>(activeCode.ExpiresAtUtc);
+            }
+            _logger.LogWarning(
+                "Login code issuance rate limit exceeded for account {AccountId}. "
+                    + "No verification code was replaced or email queued; wait up to one minute.",
+                account.AccountId);
+            return new SessionResult<DateTime>(SessionStatus.RateLimitExceeded);
+        }
+        DateTime expiresAtUtc = _verificationCodes.IssueVerificationCode(identity);
         _logger.LogInformation(
             "Login verification code issued for account {AccountId}.",
             account.AccountId);
@@ -64,6 +83,12 @@ public sealed class SessionApplicationService
         SessionResult<LoginAccount> initialResult = ResolveAccount(
             loginIdentifier,
             SessionStatus.InvalidVerificationCode);
+        if (!_loginAttempts.RecordCodeVerification(initialResult.Value, loginIdentifier))
+        {
+            _logger.LogWarning("Login completion rate limit exceeded; retry after the current "
+                + "one-minute window. No verification code was checked.");
+            return new SessionResult<AuthenticatedSession>(SessionStatus.RateLimitExceeded);
+        }
         if (initialResult.Status != SessionStatus.Success || initialResult.Value == null)
         {
             _logger.LogWarning(
@@ -88,13 +113,15 @@ public sealed class SessionApplicationService
         if (verification != VerificationStatus.Accepted)
         {
             SessionStatus failureStatus =
-                verification == VerificationStatus.Expired
+                verification is VerificationStatus.Expired or VerificationStatus.AttemptsExhausted
                     ? SessionStatus.ExpiredVerificationCode
                     : SessionStatus.InvalidVerificationCode;
             _logger.LogWarning(
-                "Login completion rejected for account {AccountId}: {Reason}.",
+                "Login completion rejected for account {AccountId}: {Reason}. "
+                    + "VerificationStatus: {VerificationStatus}.",
                 initialAccount.AccountId,
-                failureStatus);
+                failureStatus,
+                verification);
             return new SessionResult<AuthenticatedSession>(failureStatus);
         }
 
@@ -159,6 +186,12 @@ public sealed class SessionApplicationService
         SessionResult<LoginAccount> result = ResolveAccount(
             loginIdentifier,
             SessionStatus.InvalidCredentials);
+        if (!_loginAttempts.RecordCodeRequest(result.Value, loginIdentifier))
+        {
+            _logger.LogWarning("Login code request rate limit exceeded; retry after the current "
+                + "one-minute window. No password was checked or email queued.");
+            return new SessionResult<LoginAccount>(SessionStatus.RateLimitExceeded);
+        }
         if (result.Status != SessionStatus.Success || result.Value == null)
         {
             _logger.LogWarning(

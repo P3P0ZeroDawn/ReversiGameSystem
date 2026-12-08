@@ -27,7 +27,8 @@ public sealed class StoredAccountDataTests : SessionApplicationServiceTestBase
     public void SetUpAuditedService()
     {
         _auditedService = new SessionApplicationService(
-            Accounts, VerificationService, Sessions, _logger);
+            Accounts, VerificationService, Sessions, _logger,
+            new LoginAttemptLimiter(Clock));
     }
 
     [TestMethod]

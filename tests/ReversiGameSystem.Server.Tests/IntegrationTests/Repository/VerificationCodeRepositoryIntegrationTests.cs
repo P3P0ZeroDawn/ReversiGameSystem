@@ -4,6 +4,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Server.Application.Verification;
 using ReversiGameSystem.Server.Persistence.Model;
 using ReversiGameSystem.Server.Persistence.Verification;
+using ReversiGameSystem.Server.Tests.TestDoubles;
 
 namespace ReversiGameSystem.Server.Tests.IntegrationTests.Repository;
 
@@ -36,6 +37,61 @@ public sealed class VerificationCodeRepositoryIntegrationTests : RepositoryInteg
     public void TestInitialize()
     {
         _database?.ResetMutableTables();
+    }
+
+    [TestMethod]
+    public void VerifyCode_FiveFailuresAcrossMinutes_ExhaustsPersistedCode()
+    {
+        const int previousFailures = 4;
+        const int secondsBetweenAttempts = 40;
+        const string incorrectCode = "";
+        VerificationCodeRepository repository = new VerificationCodeRepository();
+        UtcClockStub clock = new UtcClockStub();
+        VerificationCodeService service = new VerificationCodeService(
+            new VerificationCodeProtector(new byte[DigestLength]), repository,
+            new TemplatedEmailSenderStub(), clock);
+        VerificationIdentity identity = VerificationIdentity.ForLogin(42, SampleRecipient);
+        service.IssueVerificationCode(identity);
+        for (int attempt = 0; attempt < previousFailures; attempt++)
+        {
+            service.VerifyCode(identity, incorrectCode);
+            clock.UtcNow = clock.UtcNow.AddSeconds(secondsBetweenAttempts);
+        }
+
+        VerificationStatus status = service.VerifyCode(identity, incorrectCode);
+
+        Assert.AreEqual(VerificationStatus.AttemptsExhausted, status);
+    }
+
+    [TestMethod]
+    public void ReadCode_MissingIdentity_ReturnsAbsentCode()
+    {
+        VerificationCodeRepository repository = new VerificationCodeRepository();
+
+        StoredVerificationCode code = repository.ReadCode(SampleIdentityKey);
+
+        Assert.IsFalse(code.Exists);
+    }
+
+    [TestMethod]
+    public void ReadCode_SavedCode_ReturnsOriginalExpiration()
+    {
+        VerificationCodeRepository repository = new VerificationCodeRepository();
+        DateTime createdAtUtc = new DateTime(2026, 11, 1, 10, 0, 0, DateTimeKind.Utc);
+        DateTime expectedExpiration = createdAtUtc.AddMinutes(5);
+        repository.SavePendingCode(new PendingVerificationCode
+        {
+            IdentityKey = SampleIdentityKey,
+            RecipientAddress = SampleRecipient,
+            Purpose = VerificationPurpose.Login,
+            Digest = CreateDigest(0x11),
+            CreatedAtUtc = createdAtUtc,
+            ExpiresAtUtc = expectedExpiration
+        });
+
+        StoredVerificationCode code = repository.ReadCode(SampleIdentityKey);
+
+        Assert.AreEqual(expectedExpiration, code.ExpiresAtUtc);
     }
 
     [TestMethod]
@@ -123,7 +179,7 @@ public sealed class VerificationCodeRepositoryIntegrationTests : RepositoryInteg
         DateTime createdAtUtc = new DateTime(2026, 11, 1, 10, 0, 0, DateTimeKind.Utc);
         DateTime expectedInvalidatedAtUtc = createdAtUtc.AddMinutes(3);
         int expectedFailedAttempts = 5;
-        VerificationStatus expectedStatus = VerificationStatus.Invalid;
+        VerificationStatus expectedStatus = VerificationStatus.AttemptsExhausted;
         repository.SavePendingCode(new PendingVerificationCode
         {
             IdentityKey = SampleIdentityKey,

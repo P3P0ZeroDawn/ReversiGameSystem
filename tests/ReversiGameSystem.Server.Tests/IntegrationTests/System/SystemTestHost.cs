@@ -193,7 +193,8 @@ internal sealed class SystemTestHost : IDisposable
             NullLogger<AccountApplicationService>.Instance));
         SessionService sessionService = new SessionService(
             new SessionApplicationService(accountRepository, verificationCodes, sessions,
-                NullLogger<SessionApplicationService>.Instance),
+                NullLogger<SessionApplicationService>.Instance,
+                new LoginAttemptLimiter(clock)),
             NullLogger<SessionService>.Instance);
         PlayerProfileService playerProfileService = new PlayerProfileService(
             new PlayerProfileApplicationService(

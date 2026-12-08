@@ -378,6 +378,7 @@ internal static class ContractCatalogExpectations
             "GuestNameUnavailable",
             "MissingSessionToken",
             "InvalidSession",
+            "RateLimitExceeded",
         },
         ["AccountFailure"] = new[]
         {

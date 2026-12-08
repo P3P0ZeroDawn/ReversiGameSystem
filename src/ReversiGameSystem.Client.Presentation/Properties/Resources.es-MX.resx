@@ -1301,7 +1301,7 @@
   <data name="LoginScreen_InvalidCodeTitle" xml:space="preserve"><value>Código de verificación inválido</value></data>
   <data name="LoginScreen_InvalidCodeMessage" xml:space="preserve"><value>Revisa el código e intenta de nuevo.</value></data>
   <data name="LoginScreen_ExpiredCodeTitle" xml:space="preserve"><value>Código de verificación caducado</value></data>
-  <data name="LoginScreen_ExpiredCodeMessage" xml:space="preserve"><value>Inicia sesión otra vez para solicitar un nuevo código.</value></data>
+  <data name="LoginScreen_ExpiredCodeMessage" xml:space="preserve"><value>El código ya no es válido porque venció o se agotaron los intentos. Inicia sesión otra vez para solicitar uno nuevo.</value></data>
   <data name="Session_CloseFailedTitle" xml:space="preserve"><value>Cierre de sesión sin confirmar</value></data>
   <data name="Session_CloseFailedMessage" xml:space="preserve"><value>El servidor no pudo confirmar el cierre de sesión. Intenta de nuevo.</value></data>
   <data name="Friends_Refresh" xml:space="preserve"><value>Actualizar amigos</value></data>
@@ -1464,4 +1464,6 @@
   <data name="AvailableMatches_CatalogLoadFailureMessage" xml:space="preserve"><value>No pudimos consultar las listas de partidas. Se conservan las entradas cargadas anteriormente, si las hay. Vuelve a abrir esta pantalla para reintentar. Referencia: {0}.</value></data>
   <data name="Session_InvalidatedTitle" xml:space="preserve"><value>Sesión finalizada</value></data>
   <data name="Session_InvalidatedMessage" xml:space="preserve"><value>Tu sesión ha finalizado. Inicia sesión de nuevo para continuar.</value></data>
+  <data name="LoginScreen_RateLimitTitle" xml:space="preserve"><value>Demasiados intentos de acceso</value></data>
+  <data name="LoginScreen_RateLimitMessage" xml:space="preserve"><value>Has realizado demasiados intentos de acceso. Espera hasta un minuto antes de volver a intentarlo.</value></data>
 </root>
