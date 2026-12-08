@@ -4,13 +4,12 @@ using System.Linq;
 using Microsoft.Extensions.Logging;
 using ReversiGameSystem.Server.Application.Accounts;
 using ReversiGameSystem.Server.Application.Common;
+using ReversiGameSystem.Server.Domain.Matches;
 
 namespace ReversiGameSystem.Server.Application.Matches;
 
 public sealed class GameplayMatchApplicationService
 {
-    private const string StateInProgress = "InProgress";
-    private const string StateFinished = "Finished";
     private static readonly TimeSpan PersistenceRetryInterval = TimeSpan.FromSeconds(5);
 
     private readonly SessionStore _sessions;
@@ -91,7 +90,7 @@ public sealed class GameplayMatchApplicationService
         {
             RecordMatchTransition(match);
             if (transitionResult.Value != null
-                && string.Equals(transitionResult.Value.State, StateFinished, StringComparison.Ordinal))
+                && string.Equals(transitionResult.Value.State, MatchStates.Finished, StringComparison.Ordinal))
             {
                 _logger.LogInformation(
                     "Match {MatchId} finished with reason {EndReason} and winner seat {WinnerSeatNumber}.",
@@ -203,7 +202,7 @@ public sealed class GameplayMatchApplicationService
 
         lock (match.SyncRoot)
         {
-            return string.Equals(match.State, StateInProgress, StringComparison.Ordinal);
+            return string.Equals(match.State, MatchStates.InProgress, StringComparison.Ordinal);
         }
     }
 
@@ -337,7 +336,7 @@ public sealed class GameplayMatchApplicationService
         Match? snapshot = null;
         lock (match.SyncRoot)
         {
-            if (string.Equals(match.State, StateInProgress, StringComparison.Ordinal))
+            if (string.Equals(match.State, MatchStates.InProgress, StringComparison.Ordinal))
             {
                 RegisterObservation(sessionToken, matchId);
                 snapshot = match.CreateSnapshot();
@@ -392,7 +391,7 @@ public sealed class GameplayMatchApplicationService
         }
 
         Match[] snapshots = candidates.Values
-            .Where(match => string.Equals(match.State, StateInProgress, StringComparison.Ordinal))
+            .Where(match => string.Equals(match.State, MatchStates.InProgress, StringComparison.Ordinal))
             .OrderBy(match => match.Id)
             .ToArray();
         return new MatchResult<Match[]>(snapshots);
@@ -541,7 +540,7 @@ public sealed class GameplayMatchApplicationService
             bool isExpired = false;
             lock (match.SyncRoot)
             {
-                if (string.Equals(match.State, StateInProgress, StringComparison.Ordinal))
+                if (string.Equals(match.State, MatchStates.InProgress, StringComparison.Ordinal))
                 {
                     DateTime turnStart = match.TurnStartedAtUtc ?? match.StartedAtUtc ?? now;
                     MatchParticipant? participant = Array.Find(
@@ -581,7 +580,7 @@ public sealed class GameplayMatchApplicationService
         }
 
         RecordMatchTransition(match);
-        if (string.Equals(snapshot.State, StateFinished, StringComparison.Ordinal))
+        if (string.Equals(snapshot.State, MatchStates.Finished, StringComparison.Ordinal))
         {
             _logger.LogInformation(
                 "Match {MatchId} finished on timeout with reason {EndReason} and winner seat {WinnerSeatNumber}.",
@@ -629,7 +628,7 @@ public sealed class GameplayMatchApplicationService
     {
         lock (match.SyncRoot)
         {
-            if (string.Equals(match.State, StateFinished, StringComparison.Ordinal))
+            if (string.Equals(match.State, MatchStates.Finished, StringComparison.Ordinal))
             {
                 _sessions.RenewMatchSessions(match.Id, match.EndedAtUtc ?? _clock.UtcNow);
             }
@@ -667,7 +666,7 @@ public sealed class GameplayMatchApplicationService
             sameState = RepresentsSameState(currentMatch, snapshot);
             isFinished = string.Equals(
                 currentMatch.State,
-                StateFinished,
+                MatchStates.Finished,
                 StringComparison.Ordinal);
         }
 
@@ -700,7 +699,7 @@ public sealed class GameplayMatchApplicationService
         {
             return participant;
         }
-        if (participant || string.Equals(match.State, StateInProgress, StringComparison.Ordinal))
+        if (participant || string.Equals(match.State, MatchStates.InProgress, StringComparison.Ordinal))
         {
             return true;
         }
@@ -766,7 +765,7 @@ public sealed class GameplayMatchApplicationService
         Match match = loadResult.Value;
         lock (match.SyncRoot)
         {
-            if (string.Equals(match.State, StateInProgress, StringComparison.Ordinal)
+            if (string.Equals(match.State, MatchStates.InProgress, StringComparison.Ordinal)
                 && match.Participants.Any(
                     participant => playerResult.Value.IsParticipant(match.Id, participant)))
             {
@@ -805,7 +804,7 @@ public sealed class GameplayMatchApplicationService
         }
 
         Match loaded = loadResult.Value;
-        if (!string.Equals(loaded.State, StateInProgress, StringComparison.Ordinal))
+        if (!string.Equals(loaded.State, MatchStates.InProgress, StringComparison.Ordinal))
         {
             return new MatchResult<Match>(loaded);
         }

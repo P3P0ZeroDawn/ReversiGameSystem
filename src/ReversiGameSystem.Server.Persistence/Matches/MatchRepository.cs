@@ -23,7 +23,6 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
     private const string SystemDisplayName = "System";
     private const string Alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     private const string ActiveAccountStatusCode = "ACTIVE";
-    private const string FinishedMatchStatusCode = "FINISHED";
     private const string RegisteredParticipantType = "REGISTERED";
     private const string WhitePieceColorCode = "WHITE";
     private const string BlackPieceColorCode = "BLACK";
@@ -461,10 +460,10 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
             ? 0
             : persistentMatch.GameMove.Max(move => move.moveNumber);
         bool snapshotFinished = string
-            .Equals(match.State, MatchDatabase.FinishedState, StringComparison.Ordinal);
+            .Equals(match.State, MatchStates.Finished, StringComparison.Ordinal);
         bool persistenceFinished = string.Equals(
             persistentMatch.statusCode,
-            FinishedMatchStatusCode,
+            MatchDatabase.FinishedStatusCode,
             StringComparison.Ordinal);
 
         if (match.MatchStateVersion < persistentVersion
@@ -489,7 +488,7 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
         {
             ApplyFinishedState(context, match);
         }
-        else if (string.Equals(match.State, MatchDatabase.InProgressState, StringComparison.Ordinal))
+        else if (string.Equals(match.State, MatchStates.InProgress, StringComparison.Ordinal))
         {
             ApplyActiveState(context, match);
         }
@@ -532,7 +531,7 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
             "UPDATE dbo.GameMatch SET statusCode = @statusCode, endReasonCode = @endReasonCode, "
             + "endedAtUtc = @endedAtUtc, currentTurnSeatNumber = NULL, turnStartedAtUtc = NULL "
             + "WHERE matchId = @matchId",
-            new SqlParameter("@statusCode", FinishedMatchStatusCode),
+            new SqlParameter("@statusCode", MatchDatabase.MapStatusCode(match.State)),
             new SqlParameter("@endReasonCode", (object?)match.EndReason ?? DBNull.Value),
             new SqlParameter("@endedAtUtc", SqlDbType.DateTime2)
             {
@@ -554,7 +553,7 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
         {
             ApplicationMatchParticipant participant = match.Participants[index];
 
-            if (string.Equals(match.State, MatchDatabase.FinishedState, StringComparison.Ordinal))
+            if (string.Equals(match.State, MatchStates.Finished, StringComparison.Ordinal))
             {
                 int finalPieceCount = participant.SeatNumber == 1
                     ? blackPieceCount
@@ -757,7 +756,7 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
             .Include(candidate => candidate.GameMove)
             .Where(candidate => candidate.MatchParticipant1.Any(player =>
                 player.accountId == accountId && player.participantTypeCode == RegisteredParticipantType)
-                && candidate.statusCode == FinishedMatchStatusCode)
+                && candidate.statusCode == MatchDatabase.FinishedStatusCode)
             .OrderByDescending(candidate => candidate.createdAtUtc)
             .ToArray();
 

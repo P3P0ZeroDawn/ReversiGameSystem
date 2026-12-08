@@ -59,7 +59,7 @@ public sealed class MatchMove
 
     public int FlippedPieceCount { get; set; }
 
-    public string Origin { get; set; } = "Player";
+    public string Origin { get; set; } = MoveOrigins.Player;
 
     public MatchMove CreateSnapshot()
     {
@@ -106,7 +106,7 @@ public sealed class Match
 
     public string? Code { get; set; }
 
-    public string State { get; set; } = "Waiting";
+    public string State { get; set; } = MatchStates.Waiting;
 
     public int TurnDurationSeconds { get; set; }
 

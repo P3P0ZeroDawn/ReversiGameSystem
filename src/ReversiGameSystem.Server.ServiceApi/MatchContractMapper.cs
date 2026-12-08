@@ -10,13 +10,6 @@ namespace ReversiGameSystem.Server.ServiceApi;
 /// <summary>Translates internal match domain representations into WCF contract snapshots.</summary>
 public static class MatchContractMapper
 {
-    private const string StateFinished = "Finished";
-    private const string StateCancelled = "Cancelled";
-    private const string StateInProgress = "InProgress";
-    private const string OriginTimeout = "Timeout";
-    private const string OriginSystem = "System";
-    private const string EndReasonInactivity = "INACTIVITY";
-    private const string EndReasonAbandonment = "ABANDONMENT";
     private const int DefaultSeatNumber = 1;
 
     internal static MatchParticipantSummary[] MapParticipants(Match match)
@@ -136,11 +129,11 @@ public static class MatchContractMapper
     internal static MoveRecord MapMove(MatchMove move)
     {
         MoveOrigin origin = MoveOrigin.Manual;
-        if (string.Equals(move.Origin, OriginTimeout, StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(move.Origin, MoveOrigins.Timeout, StringComparison.OrdinalIgnoreCase))
         {
             origin = MoveOrigin.Timeout;
         }
-        else if (string.Equals(move.Origin, OriginSystem, StringComparison.OrdinalIgnoreCase))
+        else if (string.Equals(move.Origin, MoveOrigins.System, StringComparison.OrdinalIgnoreCase))
         {
             origin = MoveOrigin.System;
         }
@@ -250,17 +243,17 @@ public static class MatchContractMapper
 
     internal static MatchState MapMatchState(string? state)
     {
-        if (string.Equals(state, StateFinished, StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(state, MatchStates.Finished, StringComparison.OrdinalIgnoreCase))
         {
             return MatchState.Finished;
         }
 
-        if (string.Equals(state, StateCancelled, StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(state, MatchStates.Cancelled, StringComparison.OrdinalIgnoreCase))
         {
             return MatchState.Cancelled;
         }
 
-        if (string.Equals(state, StateInProgress, StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(state, MatchStates.InProgress, StringComparison.OrdinalIgnoreCase))
         {
             return MatchState.InProgress;
         }
@@ -270,12 +263,12 @@ public static class MatchContractMapper
 
     internal static MatchEndReason MapEndReason(string? endReason)
     {
-        if (string.Equals(endReason, EndReasonInactivity, StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(endReason, MatchEndReasons.Inactivity, StringComparison.OrdinalIgnoreCase))
         {
             return MatchEndReason.Inactivity;
         }
 
-        if (string.Equals(endReason, EndReasonAbandonment, StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(endReason, MatchEndReasons.Abandonment, StringComparison.OrdinalIgnoreCase))
         {
             return MatchEndReason.Abandonment;
         }
@@ -286,7 +279,7 @@ public static class MatchContractMapper
     /// <summary>Ensures that the match is in the active InProgress state.</summary>
     internal static void RequireStarted(Match match)
     {
-        if (!string.Equals(match.State, StateInProgress, StringComparison.Ordinal))
+        if (!string.Equals(match.State, MatchStates.InProgress, StringComparison.Ordinal))
         {
             throw new InvalidOperationException(
                 "An initial match snapshot requires an InProgress match.");
@@ -295,7 +288,7 @@ public static class MatchContractMapper
 
     private static bool IsConcluded(Match match)
     {
-        return string.Equals(match.State, StateFinished, StringComparison.Ordinal)
+        return string.Equals(match.State, MatchStates.Finished, StringComparison.Ordinal)
             || match.EndedAtUtc.HasValue;
     }
 }

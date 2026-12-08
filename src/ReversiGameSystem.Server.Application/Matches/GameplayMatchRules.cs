@@ -10,15 +10,6 @@ public static class GameplayMatchRules
     private const int MaximumConsecutiveTimeouts = 3;
     private const int BlackSeatNumber = ReversiEngine.Black;
     private const int WhiteSeatNumber = ReversiEngine.White;
-    private const string StateInProgress = "InProgress";
-    private const string StateFinished = "Finished";
-    private const string MoveOriginPlayer = "Player";
-    private const string MoveOriginTimeout = "Timeout";
-    private const string MoveOriginSystem = "System";
-    private const string EndReasonBoardFull = "BOARD_FULL";
-    private const string EndReasonNoLegalMoves = "NO_LEGAL_MOVES";
-    private const string EndReasonInactivity = "INACTIVITY";
-    private const string EndReasonAbandonment = "ABANDONMENT";
     private static readonly object RandomSyncRoot = new object();
     private static readonly Random MoveRandom = new Random();
     public static readonly TimeSpan SystemMoveDelay = TimeSpan.FromSeconds(5);
@@ -26,7 +17,7 @@ public static class GameplayMatchRules
     public static bool ApplySystemMoveIfReady(Match match, DateTime now)
     {
         MatchParticipant? participant = FindParticipantBySeat(match, match.CurrentTurnSeatNumber);
-        if (match.State != StateInProgress || participant == null || !participant.IsSystem
+        if (match.State != MatchStates.InProgress || participant == null || !participant.IsSystem
             || !match.TurnStartedAtUtc.HasValue
             || now < match.TurnStartedAtUtc.Value.Add(SystemMoveDelay))
         {
@@ -37,7 +28,7 @@ public static class GameplayMatchRules
         {
             SeatNumber = participant.SeatNumber,
             PlayedAtUtc = now,
-            Origin = MoveOriginSystem
+            Origin = MoveOrigins.System
         };
         ApplyAutomaticMove(match, move);
         return true;
@@ -71,7 +62,7 @@ public static class GameplayMatchRules
             throw new ArgumentNullException(nameof(placement));
         }
 
-        if (!string.Equals(match.State, StateInProgress, StringComparison.Ordinal))
+        if (!string.Equals(match.State, MatchStates.InProgress, StringComparison.Ordinal))
         {
             return new MatchResult<MatchParticipant>(MatchStatus.MatchNotInProgress);
         }
@@ -134,7 +125,7 @@ public static class GameplayMatchRules
             Column = placement.Column,
             PlayedAtUtc = playedAtUtc,
             FlippedPieceCount = flipped.Length,
-            Origin = MoveOriginPlayer
+            Origin = MoveOrigins.Player
         };
 
         RecordCommittedMove(match, committedMove);
@@ -162,7 +153,7 @@ public static class GameplayMatchRules
             match.MatchStateVersion++;
             match.WinnerSeatNumber = GetOpponentSeat(actingParticipant.SeatNumber);
             match.AbandoningSeatNumber = actingParticipant.SeatNumber;
-            ConcludeMatch(match, EndReasonInactivity, now);
+            ConcludeMatch(match, MatchEndReasons.Inactivity, now);
             return true;
         }
 
@@ -170,7 +161,7 @@ public static class GameplayMatchRules
         {
             SeatNumber = actingParticipant.SeatNumber,
             PlayedAtUtc = now,
-            Origin = MoveOriginTimeout
+            Origin = MoveOrigins.Timeout
         };
         ApplyAutomaticMove(match, move);
         return true;
@@ -192,12 +183,12 @@ public static class GameplayMatchRules
             return MatchStatus.Unauthorized;
         }
 
-        if (string.Equals(match.State, StateFinished, StringComparison.Ordinal))
+        if (string.Equals(match.State, MatchStates.Finished, StringComparison.Ordinal))
         {
             return MatchStatus.MatchFinished;
         }
 
-        if (!string.Equals(match.State, StateInProgress, StringComparison.Ordinal))
+        if (!string.Equals(match.State, MatchStates.InProgress, StringComparison.Ordinal))
         {
             return MatchStatus.MatchNotInProgress;
         }
@@ -205,7 +196,7 @@ public static class GameplayMatchRules
         match.MatchStateVersion++;
         match.WinnerSeatNumber = GetOpponentSeat(participant.SeatNumber);
         match.AbandoningSeatNumber = participant.SeatNumber;
-        ConcludeMatch(match, EndReasonAbandonment, endedAtUtc);
+        ConcludeMatch(match, MatchEndReasons.Abandonment, endedAtUtc);
 
         return MatchStatus.Success;
     }
@@ -222,7 +213,7 @@ public static class GameplayMatchRules
 
     private static MatchParticipant? FindExpiredTurnParticipant(Match match, DateTime now)
     {
-        if (!string.Equals(match.State, StateInProgress, StringComparison.Ordinal)
+        if (!string.Equals(match.State, MatchStates.InProgress, StringComparison.Ordinal)
             || !match.CurrentTurnSeatNumber.HasValue)
         {
             return null;
@@ -296,13 +287,13 @@ public static class GameplayMatchRules
         match.WinnerSeatNumber = DetermineWinner(blackPieceCount, whitePieceCount);
         match.AbandoningSeatNumber = null;
         string endReason = match.Board.Contains(ReversiEngine.Empty)
-            ? EndReasonNoLegalMoves : EndReasonBoardFull;
+            ? MatchEndReasons.NoLegalMoves : MatchEndReasons.BoardFull;
         ConcludeMatch(match, endReason, now);
     }
 
     private static void ConcludeMatch(Match match, string endReason, DateTime endedAtUtc)
     {
-        match.State = StateFinished;
+        match.State = MatchStates.Finished;
         match.EndReason = endReason;
         match.EndedAtUtc = endedAtUtc;
         match.CurrentTurnSeatNumber = null;

@@ -19,17 +19,11 @@ internal static class MatchDatabase
     private const string TimeoutMoveSourceCode = "TIMEOUT_AUTOMATIC";
     internal const string WaitingStatusCode = "WAITING";
     internal const string InProgressStatusCode = "IN_PROGRESS";
+    internal const string FinishedStatusCode = "FINISHED";
     internal const string CancelledStatusCode = "CANCELLED";
+    internal const string InconclusiveStatusCode = "INCONCLUSIVE";
     private const string WinnerResultCode = "WIN";
     private const string LossResultCode = "LOSS";
-    private const string AbandonmentEndReasonCode = "ABANDONMENT";
-    private const string WaitingState = "Waiting";
-    internal const string InProgressState = "InProgress";
-    private const string CancelledState = "Cancelled";
-    internal const string FinishedState = "Finished";
-    private const string PlayerMoveOrigin = "Player";
-    private const string TimeoutMoveOrigin = "Timeout";
-    private const string SystemMoveOrigin = "System";
 
     internal const string LobbyLockResource = "lobby";
     private const int LockTimeoutMilliseconds = 10000;
@@ -92,11 +86,11 @@ internal static class MatchDatabase
     internal static string MoveSourceCode(string origin)
     {
         string sourceCode = ManualMoveSourceCode;
-        if (string.Equals(origin, TimeoutMoveOrigin, StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(origin, MoveOrigins.Timeout, StringComparison.OrdinalIgnoreCase))
         {
             sourceCode = TimeoutMoveSourceCode;
         }
-        else if (string.Equals(origin, SystemMoveOrigin, StringComparison.OrdinalIgnoreCase))
+        else if (string.Equals(origin, MoveOrigins.System, StringComparison.OrdinalIgnoreCase))
         {
             sourceCode = SystemMoveSourceCode;
         }
@@ -106,20 +100,37 @@ internal static class MatchDatabase
 
     private static string MoveOrigin(string sourceCode)
     {
-        string origin = PlayerMoveOrigin;
+        string origin = MoveOrigins.Player;
         if (string.Equals(sourceCode, TimeoutMoveSourceCode, StringComparison.OrdinalIgnoreCase))
         {
-            origin = TimeoutMoveOrigin;
+            origin = MoveOrigins.Timeout;
         }
         else if (string.Equals(
             sourceCode,
             SystemMoveSourceCode,
             StringComparison.OrdinalIgnoreCase))
         {
-            origin = SystemMoveOrigin;
+            origin = MoveOrigins.System;
         }
 
         return origin;
+    }
+
+    internal static string MapStatusCode(string state)
+    {
+        switch (state)
+        {
+            case MatchStates.Waiting:
+                return WaitingStatusCode;
+            case MatchStates.InProgress:
+                return InProgressStatusCode;
+            case MatchStates.Cancelled:
+                return CancelledStatusCode;
+            case MatchStates.Inconclusive:
+                return InconclusiveStatusCode;
+            default:
+                return FinishedStatusCode;
+        }
     }
 
     private static string MapMatchState(string statusCode)
@@ -127,13 +138,15 @@ internal static class MatchDatabase
         switch (statusCode)
         {
             case WaitingStatusCode:
-                return WaitingState;
+                return MatchStates.Waiting;
             case InProgressStatusCode:
-                return InProgressState;
+                return MatchStates.InProgress;
             case CancelledStatusCode:
-                return CancelledState;
+                return MatchStates.Cancelled;
+            case InconclusiveStatusCode:
+                return MatchStates.Inconclusive;
             default:
-                return FinishedState;
+                return MatchStates.Finished;
         }
     }
 
@@ -169,7 +182,7 @@ internal static class MatchDatabase
             mapped.WinnerSeatNumber = winner.seatNumber;
         }
 
-        if (string.Equals(match.endReasonCode, AbandonmentEndReasonCode, StringComparison.Ordinal))
+        if (string.Equals(match.endReasonCode, MatchEndReasons.Abandonment, StringComparison.Ordinal))
         {
             PersistentMatchParticipant? abandoner = match.MatchParticipant1
                 .FirstOrDefault(player => player.resultCode == LossResultCode);
