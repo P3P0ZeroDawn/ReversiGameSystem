@@ -74,7 +74,7 @@ public sealed class SessionApplicationService
         }
 
         LoginAccount initialAccount = initialResult.Value;
-        if (!ValidateStoredEmail(initialAccount))
+        if (!ValidateStoredAccount(initialAccount))
         {
             return new SessionResult<AuthenticatedSession>(SessionStatus.InvalidVerificationCode);
         }
@@ -169,7 +169,7 @@ public sealed class SessionApplicationService
         }
 
         LoginAccount account = result.Value;
-        if (!ValidateStoredEmail(account))
+        if (!ValidateStoredAccount(account))
         {
             return new SessionResult<LoginAccount>(SessionStatus.InvalidCredentials);
         }
@@ -219,17 +219,32 @@ public sealed class SessionApplicationService
         return new SessionResult<LoginAccount>(lookup.Value);
     }
 
-    private bool ValidateStoredEmail(LoginAccount account)
+    private bool ValidateStoredAccount(LoginAccount account)
     {
         string emailAddress = account.EmailAddress?.Trim() ?? string.Empty;
-        bool isValid = EmailPolicy.Validate(emailAddress) == EmailValidationStatus.Success;
+        string invalidField = string.Empty;
+        if (account.AccountId <= 0)
+        {
+            invalidField = nameof(LoginAccount.AccountId);
+        }
+        else if (UsernamePolicy.Validate(account.Username ?? string.Empty)
+            != UsernameValidationStatus.Success)
+        {
+            invalidField = nameof(LoginAccount.Username);
+        }
+        else if (EmailPolicy.Validate(emailAddress) != EmailValidationStatus.Success)
+        {
+            invalidField = nameof(LoginAccount.EmailAddress);
+        }
+
+        bool isValid = invalidField.Length == 0;
         if (!isValid)
         {
             _logger.LogError(
                 "Login could not continue because stored account data is invalid. "
                     + "AccountId: {AccountId}. Field: {Field}.",
                 account.AccountId,
-                nameof(LoginAccount.EmailAddress));
+                invalidField);
         }
 
         return isValid;
@@ -252,7 +267,7 @@ public sealed class SessionApplicationService
         }
 
         LoginAccount currentAccount = currentResult.Value;
-        if (!ValidateStoredEmail(currentAccount))
+        if (!ValidateStoredAccount(currentAccount))
         {
             return new SessionResult<AuthenticatedSession>(SessionStatus.InvalidVerificationCode);
         }

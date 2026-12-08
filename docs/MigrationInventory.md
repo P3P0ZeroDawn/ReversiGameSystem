@@ -522,9 +522,19 @@ son mejoras o defectos pendientes; no forman parte de esa comprobación satisfac
   rechazos con AccountId y Field: EmailAddress, sin emitir código para esos intentos.
   Tras corregir el dato, se emitió el código, el proveedor aceptó el correo y se abrió y
   cerró la sesión correctamente. Validación del correo almacenado cerrada con esta evidencia.
-- Revisar identificador positivo y nombre de usuario almacenado: el cliente ya rechaza una
-  sesión con identificador no positivo o nombre vacío; proponer su comprobación previa en
-  el servidor y diagnóstico consistente antes de emitir el código.
+- Identificador y nombre almacenados validados en el servidor: ValidateStoredAccount exige
+  AccountId positivo y reutiliza UsernamePolicy, conservando la comprobación del correo.
+  Se detiene en el primer campo inválido y registra un único diagnóstico, sin valores del
+  nombre ni nuevos estados contractuales. Las comprobaciones se realizan antes de emitir
+  código y en ambas lecturas al completar el login. El cliente conserva sus validaciones.
+  Las pruebas de correo se agruparon con las de identidad en StoredAccountDataTests,
+  reutilizando los dobles existentes y cubriendo cambios durante la verificación.
+  Compilación Release correcta; 108 pruebas relacionadas aprobadas, incluidas 20 nuevas,
+  en `obj/AccountsReview/stored-account-identity.trx`. Revisión propia del alcance.
+  Alcance de implementación cerrado. Pedro reportó una comprobación manual; el último
+  intento de `server-20261207_001.log` registra Field: EmailAddress para la cuenta 13.
+  Esa evidencia confirma el rechazo del correo; las validaciones nuevas de identificador
+  y nombre están comprobadas automáticamente, sin evidencia manual específica en ese log.
 - Revisar idioma almacenado: SessionViewModel actualmente lanza una excepción si TrySetCulture
   no puede aplicar la preferencia recibida. Acordar rechazo o valor predeterminado para un
   dato inconsistente antes de modificarlo. No confundir una preferencia con credenciales.
