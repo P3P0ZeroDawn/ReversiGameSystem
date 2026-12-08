@@ -181,9 +181,22 @@ cuando corresponda. No crear una prueba de sistema para cada escenario por defec
 Mantener las pruebas existentes y decidir nuevas pruebas por riesgo y repetibilidad.
 No esperar a SonarCloud durante el desarrollo; consultar el resultado posteriormente.
 
-Pendiente posterior: Pedro observó que el servidor no inicia sin acceso a BD porque
-Program ejecuta MatchRepository.CancelInterruptedMatches durante el arranque. Revisar
-esa política y su diagnóstico después del bloque actual, sin modificarla todavía.
+Arranque sin BD: se mantiene el rechazo controlado si no puede completarse la preparación.
+El log `server-20261207_001.log` identificó un fallo SQL de CancelInterruptedMatches y
+dos cancelaciones esperadas del correo, que se iniciaba antes de preparar la BD.
+Cambio aprobado e implementado: Program cancela partidas anteriores y ejecuta WarmUp
+antes de crear workers; el catch conserva la excepción y registra StartupOperation.
+EmailDeliveryWorker espera a sus consumidores y registra una sola parada sin adjuntar
+la cancelación esperada. Los fallos reales de envío y los fatales conservan su tratamiento.
+Compilación Release correcta y 49 pruebas relacionadas aprobadas, incluidas cuatro nuevas,
+en `obj/StartupReview/startup-email-shutdown.trx`. Una ejecución del servidor real con
+conexión aislada a un puerto local sin SQL terminó con código 1, un solo fallo de arranque,
+operación CancelInterruptedMatches y diagnóstico de BD, sin pilas de cancelación ni
+mensajes de cierre del correo. Evidencia en `obj/StartupReview/unavailable-database-stdout.log`.
+Revisión propia del alcance. Pedro confirmó la prueba manual sin SQL Server; la última
+ejecución en `server-20261207_001.log`, a las 01:51 UTC del 8 de diciembre, registra un
+solo fallo de arranque en CancelInterruptedMatches, sin paradas del correo ni pilas de
+cancelación. Punto cerrado con esa evidencia y las pruebas de cierre del correo.
 
 ### Incidencia con servidor apagado
 
