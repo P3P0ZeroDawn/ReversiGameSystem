@@ -54,6 +54,7 @@ internal sealed class EmailDeliveryWorker : IDisposable
         {
             _shutdown.Cancel();
             Task.WaitAll(_workers, CancellationToken.None);
+            RecordWorkerShutdown();
         }
         finally
         {
@@ -63,7 +64,6 @@ internal sealed class EmailDeliveryWorker : IDisposable
 
     private void ConsumePendingEmails()
     {
-        OperationCanceledException? shutdownCancellation = null;
         while (!_shutdown.IsCancellationRequested)
         {
             string correlationId = Guid.NewGuid().ToString("D");
@@ -75,9 +75,8 @@ internal sealed class EmailDeliveryWorker : IDisposable
                 correlationId = message.CorrelationId;
                 DeliverEmail(message, correlationId);
             }
-            catch (OperationCanceledException exception) when (_shutdown.IsCancellationRequested)
+            catch (OperationCanceledException) when (_shutdown.IsCancellationRequested)
             {
-                shutdownCancellation = exception;
                 break;
             }
             catch (Exception exception)
@@ -96,14 +95,13 @@ internal sealed class EmailDeliveryWorker : IDisposable
                 }
             }
         }
-        RecordWorkerShutdown(shutdownCancellation);
     }
 
-    private void RecordWorkerShutdown(OperationCanceledException? shutdownCancellation)
+    private void RecordWorkerShutdown()
     {
         try
         {
-            _logger.LogInformation(shutdownCancellation, "The email delivery worker stopped.");
+            _logger.LogInformation("The email delivery worker stopped.");
         }
         catch (Exception loggingFailure)
         {
@@ -113,7 +111,7 @@ internal sealed class EmailDeliveryWorker : IDisposable
                 throw;
             }
             FailureDiagnostics.WriteLoggerFallback(
-                "The email worker shutdown logger failed.", shutdownCancellation, loggingFailure);
+                "The email worker shutdown logger failed.", null, loggingFailure);
         }
     }
 

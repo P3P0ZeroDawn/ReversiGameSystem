@@ -279,6 +279,67 @@ public sealed class EmailDeliveryTests
         Assert.AreEqual(0, actualSaveCount);
     }
 
+    [TestMethod]
+    public void Dispose_IdleWorker_RecordsSingleShutdown()
+    {
+        using EmailDeliveryBuffer queue = new EmailDeliveryBuffer();
+        using EmailDeliveryLoggerStub logger = new EmailDeliveryLoggerStub();
+        using EmailDeliveryWorker worker = new EmailDeliveryWorker(
+            queue, new EmailSenderStub(), new UtcClockStub(), logger);
+        int expectedLogCount = 1;
+
+        worker.Dispose();
+        int actualLogCount = logger.Messages.Count;
+
+        Assert.AreEqual(expectedLogCount, actualLogCount);
+    }
+
+    [TestMethod]
+    public void Dispose_IdleWorker_DoesNotRecordCancellationException()
+    {
+        using EmailDeliveryBuffer queue = new EmailDeliveryBuffer();
+        using EmailDeliveryLoggerStub logger = new EmailDeliveryLoggerStub();
+        using EmailDeliveryWorker worker = new EmailDeliveryWorker(
+            queue, new EmailSenderStub(), new UtcClockStub(), logger);
+        int expectedFailureCount = 0;
+
+        worker.Dispose();
+        int actualFailureCount = logger.Exceptions.Count;
+
+        Assert.AreEqual(expectedFailureCount, actualFailureCount);
+    }
+
+    [TestMethod]
+    public void Dispose_IdleWorker_RecordsInformationSeverity()
+    {
+        using EmailDeliveryBuffer queue = new EmailDeliveryBuffer();
+        using EmailDeliveryLoggerStub logger = new EmailDeliveryLoggerStub();
+        using EmailDeliveryWorker worker = new EmailDeliveryWorker(
+            queue, new EmailSenderStub(), new UtcClockStub(), logger);
+        LogLevel expectedLevel = LogLevel.Information;
+
+        worker.Dispose();
+        LogLevel actualLevel = logger.Levels.ToArray()[0];
+
+        Assert.AreEqual(expectedLevel, actualLevel);
+    }
+
+    [TestMethod]
+    public void Dispose_CalledTwice_DoesNotRepeatShutdownLog()
+    {
+        using EmailDeliveryBuffer queue = new EmailDeliveryBuffer();
+        using EmailDeliveryLoggerStub logger = new EmailDeliveryLoggerStub();
+        using EmailDeliveryWorker worker = new EmailDeliveryWorker(
+            queue, new EmailSenderStub(), new UtcClockStub(), logger);
+        worker.Dispose();
+        int expectedLogCount = logger.Messages.Count;
+
+        worker.Dispose();
+        int actualLogCount = logger.Messages.Count;
+
+        Assert.AreEqual(expectedLogCount, actualLogCount);
+    }
+
     private static VerificationCodeService CreateVerificationService(
         EmailDeliveryBuffer queue, VerificationCodeRepositoryStub repository)
     {

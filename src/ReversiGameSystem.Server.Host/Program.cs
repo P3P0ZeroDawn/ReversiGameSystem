@@ -104,8 +104,21 @@ internal static class Program
                 hostLogger.LogInformation(
                     "Persistent server logs are written to {LogDirectory}.",
                     logDirectory);
+                string startupOperation = nameof(MatchRepository.CancelInterruptedMatches);
                 try
                 {
+                    int interruptedMatches = MatchRepository.CancelInterruptedMatches();
+                    if (interruptedMatches > 0)
+                    {
+                        hostLogger.LogWarning(
+                            "Cancelled {MatchCount} unfinished matches "
+                                + "from a previous server run.",
+                            interruptedMatches);
+                    }
+
+                    startupOperation = nameof(ReversiGameSystemEntities.WarmUp);
+                    ReversiGameSystemEntities.WarmUp();
+                    startupOperation = nameof(RunServer);
                     SystemUtcClock clock = new SystemUtcClock();
                     SessionStore sessions = new SessionStore(
                         clock,
@@ -143,15 +156,6 @@ internal static class Program
                             friendshipSubscriptions);
                         MatchRepository matchRepository = new MatchRepository(
                             loggerFactory.CreateLogger<MatchRepository>());
-                        int interruptedMatches = MatchRepository.CancelInterruptedMatches();
-                        if (interruptedMatches > 0)
-                        {
-                            hostLogger.LogWarning(
-                                "Cancelled {MatchCount} unfinished matches "
-                                    + "from a previous server run.",
-                                interruptedMatches);
-                        }
-                        ReversiGameSystemEntities.WarmUp();
                         MatchApplicationService matchApplicationService =
                             new MatchApplicationService(
                                 sessions,
@@ -363,6 +367,7 @@ internal static class Program
                                         sessions.ProcessConnectivityAndExpirations,
                                         loggerFactory.CreateLogger<PeriodicTaskRunner>())
                                 };
+                                startupOperation = nameof(Run);
                                 return Run(hosts, runners, hostLogger);
                             }
                         }
@@ -370,7 +375,9 @@ internal static class Program
                 }
                 catch (Exception exception)
                 {
-                    hostLogger.LogCritical(exception, "The server could not start.");
+                    hostLogger.LogCritical(exception,
+                        "The server could not start. StartupOperation: {StartupOperation}.",
+                        startupOperation);
                     return FailedExitCode;
                 }
             }
