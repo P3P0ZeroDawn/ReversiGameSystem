@@ -1463,5 +1463,5 @@
   <data name="AvailableMatches_ConnectionFailedMessage" xml:space="preserve"><value>We couldn't reach the server to update the match lists. Previously loaded entries are preserved, if available. Reopen this screen to retry.</value></data>
   <data name="AvailableMatches_CatalogLoadFailureMessage" xml:space="preserve"><value>We couldn't load the match lists. Previously loaded entries are preserved, if available. Reopen this screen to retry. Reference: {0}.</value></data>
   <data name="Session_InvalidatedTitle" xml:space="preserve"><value>Session ended</value></data>
-  <data name="Session_InvalidatedMessage" xml:space="preserve"><value>The server no longer recognizes your session. Sign in again to continue.</value></data>
+  <data name="Session_InvalidatedMessage" xml:space="preserve"><value>Your session has ended. Sign in again to continue.</value></data>
 </root>

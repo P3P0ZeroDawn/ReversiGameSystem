@@ -105,7 +105,7 @@ public sealed class AuthenticatedSession
 
     public string PreferredLocaleCode { get; }
 
-    public DateTime ExpiresAtUtc { get; }
+    public DateTime ExpiresAtUtc { get; internal set; }
 }
 
 public sealed class GuestSession
@@ -124,13 +124,21 @@ public sealed class GuestSession
 
     public string DisplayName { get; }
 
-    public DateTime ExpiresAtUtc { get; }
+    public DateTime ExpiresAtUtc { get; internal set; }
 
     public void RegisterParticipation(long matchId, int seatNumber)
     {
         lock (_participationLock)
         {
             _matchSeats[matchId] = seatNumber;
+        }
+    }
+
+    public bool ParticipatesInMatch(long matchId)
+    {
+        lock (_participationLock)
+        {
+            return _matchSeats.ContainsKey(matchId);
         }
     }
 

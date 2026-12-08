@@ -9,7 +9,7 @@ namespace ReversiGameSystem.Server.Application.Accounts;
 
 public sealed class SessionStore
 {
-    private static readonly TimeSpan DefaultLifetime = TimeSpan.FromHours(8);
+    private static readonly TimeSpan DefaultLifetime = TimeSpan.FromHours(1);
     private static readonly TimeSpan DefaultConnectivityTimeout = TimeSpan.FromSeconds(25);
     private static readonly TimeSpan DefaultInactivityLifetime = TimeSpan.FromMinutes(3);
     private readonly ConcurrentDictionary<string, AuthenticatedSession> _authenticated =
@@ -18,8 +18,7 @@ public sealed class SessionStore
         new Dictionary<string, GuestSession>(StringComparer.Ordinal);
     private readonly Dictionary<string, SessionActivity> _activity =
         new Dictionary<string, SessionActivity>(StringComparer.Ordinal);
-    private readonly object _guestSessionSync = new object();
-    private readonly object _activitySync = new object();
+    private readonly object _sessionSync = new object();
     private readonly IUtcClock _clock;
     private readonly TimeSpan _sessionLifetime;
     private readonly TimeSpan _connectivityTimeout;
@@ -91,6 +90,66 @@ public sealed class SessionStore
         return expiresAtUtc;
     }
 
+    public void ProtectMatchSessions(long matchId, long[] participantAccountIds)
+    {
+        if (matchId <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(matchId));
+        }
+
+        if (participantAccountIds == null)
+        {
+            throw new ArgumentNullException(nameof(participantAccountIds));
+        }
+
+        lock (_sessionSync)
+        {
+            foreach (AuthenticatedSession session in _authenticated.Values)
+            {
+                if (Array.IndexOf(participantAccountIds, session.AccountId) >= 0
+                    && !HasSessionExpired(
+                        session.SessionToken, session.ExpiresAtUtc, _clock.UtcNow))
+                {
+                    _activity[session.SessionToken].ActiveMatchIds.Add(matchId);
+                }
+            }
+
+            foreach (GuestSession session in _guests.Values)
+            {
+                if (session.ParticipatesInMatch(matchId)
+                    && !HasSessionExpired(
+                        session.SessionToken, session.ExpiresAtUtc, _clock.UtcNow))
+                {
+                    _activity[session.SessionToken].ActiveMatchIds.Add(matchId);
+                }
+            }
+        }
+    }
+
+    public void RenewMatchSessions(long matchId, DateTime endedAtUtc)
+    {
+        DateTime expiresAtUtc = endedAtUtc.Add(_sessionLifetime);
+        lock (_sessionSync)
+        {
+            foreach (KeyValuePair<string, SessionActivity> entry in _activity)
+            {
+                if (!entry.Value.ActiveMatchIds.Remove(matchId))
+                {
+                    continue;
+                }
+
+                if (_authenticated.TryGetValue(entry.Key, out AuthenticatedSession? authenticated))
+                {
+                    authenticated.ExpiresAtUtc = expiresAtUtc;
+                }
+                else if (_guests.TryGetValue(entry.Key, out GuestSession? guest))
+                {
+                    guest.ExpiresAtUtc = expiresAtUtc;
+                }
+            }
+        }
+    }
+
     public bool TryAddAuthenticated(AuthenticatedSession session)
     {
         if (session == null)
@@ -98,10 +157,18 @@ public sealed class SessionStore
             throw new ArgumentNullException(nameof(session));
         }
 
-        bool added = _authenticated.TryAdd(session.SessionToken, session);
+        bool added;
+        lock (_sessionSync)
+        {
+            added = _authenticated.TryAdd(session.SessionToken, session);
+            if (added)
+            {
+                RegisterActivity(session.SessionToken, session.AccountId);
+            }
+        }
+
         if (added)
         {
-            RegisterActivity(session.SessionToken, session.AccountId);
             SessionOpened?.Invoke(session.SessionToken, session.AccountId);
         }
 
@@ -117,12 +184,13 @@ public sealed class SessionStore
 
         bool reserved = false;
         List<GuestSession> expiredGuests;
-        lock (_guestSessionSync)
+        lock (_sessionSync)
         {
             expiredGuests = RemoveExpiredGuestsCore();
             if (!IsGuestNameInUse(session.DisplayName))
             {
                 _guests.Add(session.SessionToken, session);
+                RegisterActivity(session.SessionToken, null);
                 reserved = true;
             }
         }
@@ -131,7 +199,6 @@ public sealed class SessionStore
         LogExpiredGuests(expiredGuests);
         if (reserved)
         {
-            RegisterActivity(session.SessionToken, null);
             SessionOpened?.Invoke(session.SessionToken, null);
         }
 
@@ -147,28 +214,30 @@ public sealed class SessionStore
                 SessionStatus.MissingSessionToken);
         }
 
-        if (!_authenticated.TryGetValue(sessionToken, out AuthenticatedSession? active))
+        AuthenticatedSession? active;
+        bool expired = false;
+        lock (_sessionSync)
         {
-            return new SessionResult<AuthenticatedSession>(
-                SessionStatus.InvalidSession);
-        }
-
-        if (active.ExpiresAtUtc <= _clock.UtcNow)
-        {
-            if (_authenticated.TryRemove(sessionToken, out _))
+            if (_authenticated.TryGetValue(sessionToken, out active)
+                && HasSessionExpired(sessionToken, active.ExpiresAtUtc, _clock.UtcNow))
             {
-                RemoveActivity(sessionToken);
-                _logger.LogInformation(
-                    "Authenticated session expired for account {AccountId}.",
-                    active.AccountId);
-                SessionRevoked?.Invoke(sessionToken);
+                expired = _authenticated.TryRemove(sessionToken, out _);
+                _activity.Remove(sessionToken);
             }
-
-            return new SessionResult<AuthenticatedSession>(
-                SessionStatus.InvalidSession);
         }
 
-        return new SessionResult<AuthenticatedSession>(active);
+        if (expired)
+        {
+            _logger.LogInformation(
+                "Authenticated session expired for account {AccountId}.",
+                active!.AccountId);
+            SessionRevoked?.Invoke(sessionToken);
+        }
+
+        SessionResult<AuthenticatedSession> result = active == null || expired
+            ? new SessionResult<AuthenticatedSession>(SessionStatus.InvalidSession)
+            : new SessionResult<AuthenticatedSession>(active);
+        return result;
     }
 
     public SessionResult<GuestSession> FindGuest(string sessionToken)
@@ -180,7 +249,7 @@ public sealed class SessionStore
 
         List<GuestSession> expiredGuests;
         GuestSession? guest = null;
-        lock (_guestSessionSync)
+        lock (_sessionSync)
         {
             expiredGuests = RemoveExpiredGuestsCore();
             _guests.TryGetValue(sessionToken, out guest);
@@ -205,11 +274,11 @@ public sealed class SessionStore
 
         bool isActive;
         List<GuestSession> expiredGuests;
-        lock (_guestSessionSync)
+        lock (_sessionSync)
         {
             expiredGuests = RemoveExpiredGuestsCore();
             isActive = _guests.TryGetValue(sessionToken, out GuestSession? guest)
-                && guest.ExpiresAtUtc > _clock.UtcNow;
+                && !HasSessionExpired(sessionToken, guest.ExpiresAtUtc, _clock.UtcNow);
         }
 
         RemoveActivityForGuests(expiredGuests);
@@ -232,7 +301,7 @@ public sealed class SessionStore
         DateTime nowUtc = _clock.UtcNow;
         bool restoredConnectivity = false;
         long? restoredAccountId = null;
-        lock (_activitySync)
+        lock (_sessionSync)
         {
             if (_activity.TryGetValue(sessionToken, out SessionActivity? activity))
             {
@@ -264,17 +333,22 @@ public sealed class SessionStore
             return;
         }
 
-        bool removed = _authenticated.TryRemove(
-            sessionToken,
-            out AuthenticatedSession? removedAuthenticated);
+        bool removed;
+        AuthenticatedSession? removedAuthenticated;
         GuestSession? removedGuest = null;
-        lock (_guestSessionSync)
+        lock (_sessionSync)
         {
+            removed = _authenticated.TryRemove(sessionToken, out removedAuthenticated);
             if (_guests.TryGetValue(sessionToken, out GuestSession? guest))
             {
                 _guests.Remove(sessionToken);
                 removedGuest = guest;
                 removed = true;
+            }
+
+            if (removed)
+            {
+                _activity.Remove(sessionToken);
             }
         }
 
@@ -294,7 +368,6 @@ public sealed class SessionStore
 
         if (removed)
         {
-            RemoveActivity(sessionToken);
             SessionRevoked?.Invoke(sessionToken);
         }
     }
@@ -307,13 +380,16 @@ public sealed class SessionStore
         }
 
         List<string> revokedTokens = new List<string>();
-        foreach (KeyValuePair<string, AuthenticatedSession> entry in _authenticated)
+        lock (_sessionSync)
         {
-            if (entry.Value.AccountId == accountId
-                && _authenticated.TryRemove(entry.Key, out _))
+            foreach (KeyValuePair<string, AuthenticatedSession> entry in _authenticated)
             {
-                RemoveActivity(entry.Key);
-                revokedTokens.Add(entry.Key);
+                if (entry.Value.AccountId == accountId
+                    && _authenticated.TryRemove(entry.Key, out _))
+                {
+                    _activity.Remove(entry.Key);
+                    revokedTokens.Add(entry.Key);
+                }
             }
         }
 
@@ -334,18 +410,22 @@ public sealed class SessionStore
         List<string> expiredTokens = new List<string>();
         List<long> expiredAccountIds = new List<long>();
 
-        foreach (KeyValuePair<string, AuthenticatedSession> entry in _authenticated)
+        lock (_sessionSync)
         {
-            if (entry.Value.ExpiresAtUtc <= nowUtc
-                && _authenticated.TryRemove(entry.Key, out _))
+            foreach (KeyValuePair<string, AuthenticatedSession> entry in _authenticated)
             {
-                expiredTokens.Add(entry.Key);
-                expiredAccountIds.Add(entry.Value.AccountId);
+                if (HasSessionExpired(entry.Key, entry.Value.ExpiresAtUtc, nowUtc)
+                    && _authenticated.TryRemove(entry.Key, out _))
+                {
+                    expiredTokens.Add(entry.Key);
+                    expiredAccountIds.Add(entry.Value.AccountId);
+                    _activity.Remove(entry.Key);
+                }
             }
         }
 
         List<GuestSession> expiredGuests;
-        lock (_guestSessionSync)
+        lock (_sessionSync)
         {
             expiredGuests = RemoveExpiredGuestsCore();
             for (int index = 0; index < expiredGuests.Count; index++)
@@ -372,7 +452,7 @@ public sealed class SessionStore
         List<KeyValuePair<string, long?>> disconnected = new List<KeyValuePair<string, long?>>();
         List<string> inactiveTokens = new List<string>();
 
-        lock (_activitySync)
+        lock (_sessionSync)
         {
             foreach (KeyValuePair<string, SessionActivity> entry in _activity)
             {
@@ -407,6 +487,13 @@ public sealed class SessionStore
         }
     }
 
+    private bool HasSessionExpired(string sessionToken, DateTime expiresAtUtc, DateTime nowUtc)
+    {
+        bool protectedByMatch = _activity.TryGetValue(sessionToken, out SessionActivity? activity)
+            && activity.ActiveMatchIds.Count > 0;
+        return expiresAtUtc <= nowUtc && !protectedByMatch;
+    }
+
     private bool IsGuestNameInUse(string displayName)
     {
         return _guests.Values.Any(active => string.Equals(
@@ -419,7 +506,7 @@ public sealed class SessionStore
     {
         DateTime nowUtc = _clock.UtcNow;
         List<GuestSession> expired = _guests.Values
-            .Where(guest => guest.ExpiresAtUtc <= nowUtc)
+            .Where(guest => HasSessionExpired(guest.SessionToken, guest.ExpiresAtUtc, nowUtc))
             .ToList();
 
         for (int index = 0; index < expired.Count; index++)
@@ -461,18 +548,7 @@ public sealed class SessionStore
 
     private void RegisterActivity(string sessionToken, long? accountId)
     {
-        lock (_activitySync)
-        {
-            _activity[sessionToken] = new SessionActivity(accountId, _clock.UtcNow);
-        }
-    }
-
-    private void RemoveActivity(string sessionToken)
-    {
-        lock (_activitySync)
-        {
-            _activity.Remove(sessionToken);
-        }
+        _activity[sessionToken] = new SessionActivity(accountId, _clock.UtcNow);
     }
 
     private void RemoveActivityForGuests(List<GuestSession> guests)
@@ -482,7 +558,7 @@ public sealed class SessionStore
             return;
         }
 
-        lock (_activitySync)
+        lock (_sessionSync)
         {
             for (int index = 0; index < guests.Count; index++)
             {
@@ -498,7 +574,7 @@ public sealed class SessionStore
             return;
         }
 
-        lock (_activitySync)
+        lock (_sessionSync)
         {
             for (int index = 0; index < tokens.Count; index++)
             {
@@ -521,5 +597,7 @@ public sealed class SessionStore
         internal DateTime LastSeenUtc { get; set; }
 
         internal bool IsConnected { get; set; }
+
+        internal HashSet<long> ActiveMatchIds { get; } = new HashSet<long>();
     }
 }

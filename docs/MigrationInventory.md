@@ -110,6 +110,28 @@ Los imports se ordenaron con System primero y alias al final. Se movieron 22 arc
 sin cambiar los cuerpos de operaciones ni modificar el servidor. La reorganización se
 entrega en un commit independiente del cambio funcional de invalidación.
 
+### Vigencia de sesiones y protección de partidas
+
+Decisión aprobada: la sesión dura una hora. Los participantes de partidas en curso,
+incluidos invitados y partidas contra el sistema, quedan protegidos del vencimiento
+por antigüedad. Al terminar la partida reciben una nueva hora desde la finalización,
+aunque la sincronización con BD esté pendiente. Esperar en el lobby u observar no
+concede protección. Los heartbeats no renuevan la vigencia. Cerrar sesión y revocar
+una cuenta siguen siendo efectivos; no cambian los 30 segundos de reconexión ni los
+turnos. Encadenar partidas puede mantener abierta la sesión indefinidamente.
+
+SessionStore conserva la vigencia y los identificadores de partidas que protegen cada
+sesión. Gameplay registra la protección al comenzar y comunica las transiciones al
+finalizar, sin contratos WCF nuevos ni dependencia desde Accounts hacia Matches.
+Compilación Release con advertencias tratadas como errores correcta. Pasaron 175 pruebas
+relacionadas de sesiones, gameplay y presencia, incluidas 24 nuevas, en
+`obj/SessionLifetime/session-lifetime-final.trx`. Comprueban protección, renovación,
+exclusión de observadores, revocación y finalización por jugada, inactividad y abandono.
+Pedro comprobó manualmente con vigencia temporal de un minuto que la sesión vence fuera
+de partidas y permanece válida mientras juega. Se retiró el ajuste temporal: la vigencia
+definitiva vuelve a una hora. El aviso del cliente indica que la sesión finalizó y pide
+iniciar sesión nuevamente, sin atribuir una causa que el contrato no distingue.
+
 ### Siguiente bloque
 
 1. Reapertura de las listas para unirse, observables e historial con servidor apagado:

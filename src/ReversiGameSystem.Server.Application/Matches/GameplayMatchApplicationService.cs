@@ -50,6 +50,7 @@ public sealed class GameplayMatchApplicationService
         lock (match.SyncRoot)
         {
             GameplayMatchRules.InitializeStartedMatch(match, startedAtUtc);
+            ProtectParticipantSessions(match);
         }
 
         lock (_activeMatchesSync)
@@ -88,7 +89,7 @@ public sealed class GameplayMatchApplicationService
             placement);
         if (transitionResult.Status == MatchStatus.Success)
         {
-            MarkPersistencePending(match.Id);
+            RecordMatchTransition(match);
             if (transitionResult.Value != null
                 && string.Equals(transitionResult.Value.State, StateFinished, StringComparison.Ordinal))
             {
@@ -254,7 +255,7 @@ public sealed class GameplayMatchApplicationService
 
         if (forfeitStatus == MatchStatus.Success)
         {
-            MarkPersistencePending(match.Id);
+            RecordMatchTransition(match);
             if (includeFinishedMatch)
             {
                 _logger.LogInformation(
@@ -579,7 +580,7 @@ public sealed class GameplayMatchApplicationService
             return null;
         }
 
-        MarkPersistencePending(match.Id);
+        RecordMatchTransition(match);
         if (string.Equals(snapshot.State, StateFinished, StringComparison.Ordinal))
         {
             _logger.LogInformation(
@@ -591,6 +592,15 @@ public sealed class GameplayMatchApplicationService
         }
 
         return snapshot;
+    }
+
+    private void ProtectParticipantSessions(Match match)
+    {
+        long[] accountIds = match.Participants
+            .Where(participant => !participant.IsSystem && !participant.IsGuest)
+            .Select(participant => participant.AccountId)
+            .ToArray();
+        _sessions.ProtectMatchSessions(match.Id, accountIds);
     }
 
     private static string FormatActor(MatchPlayer player)
@@ -615,11 +625,19 @@ public sealed class GameplayMatchApplicationService
         return result;
     }
 
-    private void MarkPersistencePending(long matchId)
+    private void RecordMatchTransition(Match match)
     {
+        lock (match.SyncRoot)
+        {
+            if (string.Equals(match.State, StateFinished, StringComparison.Ordinal))
+            {
+                _sessions.RenewMatchSessions(match.Id, match.EndedAtUtc ?? _clock.UtcNow);
+            }
+        }
+
         lock (_activeMatchesSync)
         {
-            _matchesPendingPersistence.Add(matchId);
+            _matchesPendingPersistence.Add(match.Id);
         }
     }
 
@@ -745,6 +763,17 @@ public sealed class GameplayMatchApplicationService
             return new MatchResult<MatchSessionContext>(loadResult.Status);
         }
 
+        Match match = loadResult.Value;
+        lock (match.SyncRoot)
+        {
+            if (string.Equals(match.State, StateInProgress, StringComparison.Ordinal)
+                && match.Participants.Any(
+                    participant => playerResult.Value.IsParticipant(match.Id, participant)))
+            {
+                ProtectParticipantSessions(match);
+            }
+        }
+
         MatchSessionContext context = new MatchSessionContext(
             playerResult.Value,
             loadResult.Value);
@@ -790,6 +819,11 @@ public sealed class GameplayMatchApplicationService
             }
             else
             {
+                lock (loaded.SyncRoot)
+                {
+                    ProtectParticipantSessions(loaded);
+                }
+
                 _activeMatches.Add(loaded.Id, loaded);
                 activeMatch = loaded;
             }
