@@ -1444,7 +1444,7 @@
   <data name="LanguageSettings_UnconfirmedChangeMessage" xml:space="preserve">
     <value>No pudimos confirmar el cambio de idioma. El idioma anterior sigue activo. Inténtalo de nuevo más tarde. Referencia: {0}.</value>
   </data>
-  <data name="Chat_SendUnconfirmedMessage" xml:space="preserve"><value>No pudimos confirmar el envío del mensaje. Conservamos el texto para que puedas reintentarlo; comprueba antes si aparece en la conversación. Referencia: {0}.</value></data>
+  <data name="Chat_SendUnconfirmedMessage" xml:space="preserve"><value>No pudimos confirmar el envío del mensaje. Conservamos el texto. Referencia: {0}.</value></data>
   <data name="Chat_HistoryUnavailableMessage" xml:space="preserve"><value>No pudimos actualizar la conversación. Se conservan los mensajes recibidos y la partida continúa. El chat se intentará recuperar al reconectar o al volver a entrar a la partida. Referencia: {0}.</value></data>
   <data name="Chat_HistoryUnavailableStatus" xml:space="preserve"><value>La conversación no está disponible en este momento.</value></data>
   <data name="MatchHistory_LoadFailureMessage" xml:space="preserve"><value>No pudimos actualizar tu historial de partidas. Se conservan las entradas cargadas anteriormente, si las hay. Vuelve a abrir el historial para reintentar. Referencia: {0}.</value></data>

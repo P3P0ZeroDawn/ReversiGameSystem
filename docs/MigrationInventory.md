@@ -148,14 +148,22 @@ en `obj/SessionLifetime/session-renewal-logging-final.trx`. Revisión propia del
    en `obj/MatchListsReview/match-lists-expanded-final.trx`. Compilación Release con
    advertencias tratadas como errores correcta. Los hosts WCF comprueban rechazo,
    ServiceFault y respuesta vacía; no simulan caída real de SQL ni inspección visual.
-2. Comprobar manualmente Configuración y chat ante indisponibilidad y recuperación de BD.
-   Revisar también mensajes y logs, sin atribuir causas no confirmadas.
+2. Configuración y chat ante caída y recuperación de BD: comprobados manualmente.
+   Bloque cerrado para los recorridos descritos; se revisaron mensajes y logs reales.
    Pedro comprobó que Configuración conserva el valor confirmado y muestra la alerta
    recuperable al intentar guardar sin BD. Los logs reales enlazan ChangePieceStyle con
    UpdatePlayerPreferences, y LoadPreferences con GetPlayerPreferences, mediante las
    mismas correlaciones; el servidor registra fallos al abrir la conexión SQL.
    Pedro confirmó que al restaurar SQL, manteniendo cliente y servidor abiertos, se
-   recuperó el funcionamiento. Configuración queda comprobada; falta el recorrido de chat.
+   recuperó el funcionamiento. Configuración queda comprobada.
+   Pedro comprobó chat con dos cuentas: envío normal, alertas recuperables sin SQL,
+   conservación del borrador y conversación, ausencia de los intentos fallidos al restaurar
+   SQL y envío correcto al reintentar. Los cinco fallos de SendChatMessage coinciden entre
+   cliente y servidor por correlación, con excepciones de acceso SQL. La recuperación
+   del envío fue observada manualmente; no se añade un log por cada mensaje enviado.
+   Se acortó el aviso en ambos idiomas, manteniendo «no pudimos confirmar» y la referencia.
+   Esta prueba no garantiza ausencia de duplicados ante una confirmación perdida después
+   del commit; no se modifica el protocolo ni se añade reenvío automático.
    FailureDiagnostics añade «The database operation could not be completed.» al encontrar
    una SqlException, conservando el mismo registro y su detalle técnico, sin cambios en el
    cliente. Compilación Release correcta; 28 pruebas existentes de diagnóstico, formato
