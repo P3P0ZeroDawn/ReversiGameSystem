@@ -69,7 +69,7 @@ CREATE TABLE dbo.GameMatch (
     matchId bigint IDENTITY NOT NULL PRIMARY KEY,
     matchCode varchar(12) NOT NULL UNIQUE,
     statusCode varchar(20) NOT NULL
-        CHECK (statusCode IN ('WAITING', 'IN_PROGRESS', 'FINISHED', 'CANCELLED')),
+        CHECK (statusCode IN ('WAITING', 'IN_PROGRESS', 'FINISHED', 'CANCELLED', 'INCONCLUSIVE')),
     turnDurationSeconds smallint NOT NULL CHECK (turnDurationSeconds BETWEEN 10 AND 120),
     countsTowardStatistics bit NOT NULL,
     isPrivate bit NOT NULL CONSTRAINT DF_GameMatch_IsPrivate DEFAULT (0),
@@ -81,7 +81,7 @@ CREATE TABLE dbo.GameMatch (
     endedAtUtc datetime2(3) NULL,
     endReasonCode varchar(30) NULL CONSTRAINT CK_GameMatch_EndReason CHECK (
         endReasonCode IS NULL OR endReasonCode IN
-            ('BOARD_FULL', 'NO_LEGAL_MOVES', 'ABANDONMENT', 'INACTIVITY', 'CREATOR_CANCELLED')
+            ('BOARD_FULL', 'NO_LEGAL_MOVES', 'ABANDONMENT', 'INACTIVITY', 'CREATOR_CANCELLED', 'NO_CONTEST')
     ),
     currentTurnSeatNumber tinyint NULL,
     turnStartedAtUtc datetime2(3) NULL,
