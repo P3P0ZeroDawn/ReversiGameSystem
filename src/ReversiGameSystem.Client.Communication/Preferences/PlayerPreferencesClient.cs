@@ -2,9 +2,11 @@ using System;
 using System.ServiceModel;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
+using ReversiGameSystem.Infrastructure;
+using ReversiGameSystem.Profiles;
 using Proxy = ReversiGameSystem.ServerProxy;
 
-namespace ReversiGameSystem.Services;
+namespace ReversiGameSystem.Preferences;
 
 internal sealed class PlayerPreferencesClient : IPlayerPreferencesClient
 {
@@ -43,6 +45,17 @@ internal sealed class PlayerPreferencesClient : IPlayerPreferencesClient
                     throw new InvalidOperationException(BackgroundNotLoadedMessage);
                 }
                 return _boardBackground != null;
+            }
+        }
+    }
+
+    public bool HasPreferences
+    {
+        get
+        {
+            lock (_preferencesDataLock)
+            {
+                return !_discarded && _preferences != null;
             }
         }
     }
@@ -223,6 +236,7 @@ internal sealed class PlayerPreferencesClient : IPlayerPreferencesClient
             when (fault.Detail.Reason is Proxy.SessionFailure.InvalidSession
                 or Proxy.SessionFailure.MissingSessionToken)
         {
+            RemoteCall.ReportSessionRejection(fault, sessionToken);
             status = PreferencesStatus.InvalidSession;
         }
         catch (CommunicationException exception) when (exception is not FaultException)

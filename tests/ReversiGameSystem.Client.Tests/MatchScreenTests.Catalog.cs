@@ -3,6 +3,7 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using ReversiGameSystem.Authentication;
 using ReversiGameSystem.Client.Tests.TestDoubles;
 using ReversiGameSystem.Localization;
 using ReversiGameSystem.Services;

@@ -29,10 +29,119 @@ El historial de migraciones permanece en Git; no se usa como lista de trabajo ac
 - Siguen identificados dos avisos S3877 en Dispose de utilidades de pruebas. No se ha
   suprimido la regla ni modificado el estándar para ocultarlos.
 
+### Secuencia aprobada: correcciones independientes
+
+1. Pantallas y listas: implementado y comprobado manualmente por Pedro el 7 de diciembre.
+   Confirmó el recorrido acordado de carga, servidor apagado y reapertura de pantallas.
+   Al reabrir menú, unión, observación e historial se recuperan las filas desde
+   los clientes existentes antes de consultar. Amigos conserva su panel y presenta
+   presencia desconocida sin canal; clasificación mantiene sus filas ante fallos.
+   Una desconexión no confirma listas vacías. La copia de clasificación se renueva al
+   cambiar de sesión, sin modificar todavía la detección de sesiones inválidas.
+   Verificación: 120 pruebas relacionadas aprobadas, incluidas cuatro nuevas de reapertura,
+   en `obj/ScreenRecoveryReview/retained-screens.trx`; compilación Release correcta.
+2. Botones, preferencias y mensajes: implementados en un bloque independiente; los límites
+   de comprobación visual y las ejecuciones disponibles se detallan a continuación.
+   Cambiar nombre ya no exige cargar estadísticas; confirma la escritura antes de cambiar
+   la sesión local. Ver estadísticas permite reconsultar el perfil sin datos previos.
+   Desactivación conserva confirmaciones y disponibilidad tras errores; se impiden acciones
+   concurrentes y las no autorizadas. Preferencias reutiliza su copia confirmada y mantiene
+   los valores anteriores ante guardado fallido. Pedro confirmó el resto del comportamiento
+   y rechazó el botón adicional de recarga: se retiró, junto con su propiedad y recursos.
+   Se consulta al entrar y se reintenta con NetworkRecovered mientras la pantalla y sesión
+   sigan vigentes. La suscripción se retira al salir y no se crean temporizadores nuevos.
+   Un fallo exclusivo de BD no dispara ese evento; volver a entrar permite reintentar.
+   Sin copia previa, los ajustes quedan protegidos y se explica cómo reintentar. Un fallo
+   al descargar el fondo no invalida las preferencias que sí se confirmaron.
+   Compilación Release con advertencias tratadas como errores correcta y 128 pruebas
+   relacionadas aprobadas en `obj/ProfilePreferenceRetry/profile-preference-retry-final.trx`.
+   Incluye reintentos, estado confirmado, controles WPF, cancelaciones y desactivación.
+   Tras retirar el botón pasaron 71 pruebas relacionadas con preferencias, idioma y
+   heartbeat, incluidas recuperación con pantalla abierta y ausencia de recarga al salir,
+   en `obj/ProfilePreferenceRetry/preferences-network-recovery.trx`. Compilación correcta.
+   Falta comprobar visualmente este último ajuste de recuperación automática, manteniendo
+   el mismo proceso de servidor; el reinicio y la sesión inválida pertenecen al bloque 3.
+   Mensajes de consultas revisados en español e inglés: historial y repetición tienen
+   textos específicos de indisponibilidad; las listas de partidas también. Se retiraron
+   instrucciones de actualizar donde no existe ese botón y se distingue ServiceUnavailable
+   de ServiceFault y rechazos de negocio. Se revisaron además los textos compartidos de
+   clasificación, perfil/estadísticas, preferencias y amistades. No se afirma que una
+   consulta fallida confirme ausencia de datos ni que un guardado desconocido no ocurrió.
+   Compilación correcta, recursos XML válidos sin claves duplicadas y 39 pruebas relacionadas
+   aprobadas en `obj/QueryMessagesReview/query-failure-messages.trx`. Falta comprobar
+   visualmente los nuevos mensajes; no equivale a revisión completa de todos los textos.
+3. Reinicio del servidor y sesión inválida: implementado y comprobado manualmente por
+   Pedro el 7 de diciembre; se conserva como commit independiente. Sin respuesta del servidor se conserva la sesión. InvalidSession explícito
+   del heartbeat o SessionFault equivalente en los clientes inicia la invalidación central.
+   Se comprueba el token antes y después de encolar en el dispatcher: respuestas antiguas
+   no cierran una sesión nueva. Se limpian estado y canales; MainWindow vuelve al login
+   con un único aviso. Los rechazos de recuperación de canales usan el mismo flujo.
+   Los logs indican rechazo de sesión y limpieza, sin registrar el token ni atribuir un
+   reinicio que el cliente no puede demostrar. No cambian contratos ni intervalos.
+   La limpieza compartida también evita reiniciar el heartbeat al cerrar la aplicación.
+   Verificación: compilación Release correcta y 162 pruebas relacionadas aprobadas en
+   `obj/SessionInvalidationReview/session-invalidation-integration.trx`. Las pruebas WPF
+   verifican navegación al login, un solo aviso, conservación sin conexión, descarte de
+   clientes y protección ante respuestas tardías. Tras ampliar la comprobación de limpieza,
+   las 10 pruebas específicas pasan en `obj/SessionInvalidationReview/session-navigation-final.trx`,
+   incluida la inutilización del canal anterior. Un host WCF comprueba el aviso de
+   rechazo desde perfil en `obj/SessionInvalidationReview/session-invalidation.trx`.
+   Pedro confirmó el funcionamiento del recorrido manual acordado con reinicio del servidor.
+   Las pruebas automatizadas complementan esa comprobación y conservan los límites indicados.
+
+El bloque de pantallas y listas está subido en `fff5ca5`; botones, preferencias y mensajes
+están en `8d4b94a`. La invalidación de sesión se conserva como tercer commit independiente.
+
+### Reorganización de Client.Communication
+
+La invalidación de sesión está subida en `1111da1` y fue comprobada manualmente por Pedro.
+El siguiente alcance reorganiza los archivos existentes por funcionalidad y alinea sus
+namespaces: Accounts, Authentication, Chat, Friendships, Leaderboards, Matches, Preferences
+y Profiles. Infrastructure reúne canales, llamadas remotas, fábrica y diagnóstico común;
+Configuration y Properties conservan su finalidad. Services deja de existir en este proyecto.
+
+Se actualizaron referencias de Presentation y Client.Tests. El proxy generado permanece
+intacto y no se modificaron contratos ni lógica de operaciones. Una comparación mecánica
+de 183 fuentes confirmó cuerpos equivalentes, descontando namespaces, imports y referencias
+de tipos calificadas. Compilación Release correcta. El análisis de estilo detectó un import
+innecesario de las pruebas, corregido. La suite completa del cliente pasó: 659 de 659,
+sin casos omitidos, en `obj/CommunicationReorg/communication-feature-folders.trx`.
+Los imports se ordenaron con System primero y alias al final. Se movieron 22 archivos,
+sin cambiar los cuerpos de operaciones ni modificar el servidor. La reorganización se
+entrega en un commit independiente del cambio funcional de invalidación.
+
+### Vigencia de sesiones y protección de partidas
+
+Decisión aprobada: la sesión dura una hora. Los participantes de partidas en curso,
+incluidos invitados y partidas contra el sistema, quedan protegidos del vencimiento
+por antigüedad. Al terminar la partida reciben una nueva hora desde la finalización,
+aunque la sincronización con BD esté pendiente. Esperar en el lobby u observar no
+concede protección. Los heartbeats no renuevan la vigencia. Cerrar sesión y revocar
+una cuenta siguen siendo efectivos; no cambian los 30 segundos de reconexión ni los
+turnos. Encadenar partidas puede mantener abierta la sesión indefinidamente.
+
+SessionStore conserva la vigencia y los identificadores de partidas que protegen cada
+sesión. Gameplay registra la protección al comenzar y comunica las transiciones al
+finalizar, sin contratos WCF nuevos ni dependencia desde Accounts hacia Matches.
+Compilación Release con advertencias tratadas como errores correcta. Pasaron 175 pruebas
+relacionadas de sesiones, gameplay y presencia, incluidas 24 nuevas, en
+`obj/SessionLifetime/session-lifetime-final.trx`. Comprueban protección, renovación,
+exclusión de observadores, revocación y finalización por jugada, inactividad y abandono.
+Pedro comprobó manualmente con vigencia temporal de un minuto que la sesión vence fuera
+de partidas y permanece válida mientras juega. Se retiró el ajuste temporal: la vigencia
+definitiva vuelve a una hora. El aviso del cliente indica que la sesión finalizó y pide
+iniciar sesión nuevamente, sin atribuir una causa que el contrato no distingue.
+
+Los logs de apertura identifican el vencimiento inicial. Cada renovación confirmada
+registra cuenta o invitado saneado, partida y nueva fecha UTC, sin tokens ni correos;
+repetir la finalización no duplica el aviso. El vencimiento efectivo conserva su evento.
+Compilación Release correcta y 97 pruebas de sesiones aprobadas, incluidas siete nuevas,
+en `obj/SessionLifetime/session-renewal-logging-final.trx`. Revisión propia del alcance.
+
 ### Siguiente bloque
 
-1. Comprobar visualmente las listas para unirse, las observables y el historial ante
-   fallos y recuperación. Las tres conservan filas confirmadas ante error y reemplazan
+1. Reapertura de las listas para unirse, observables e historial con servidor apagado:
+   comprobada manualmente por Pedro. Las tres conservan filas ante error y reemplazan
    datos solo ante éxito; una respuesta correcta vacía sí elimina las filas anteriores.
    El historial vacío requiere una consulta confirmada. Pasaron 60 pruebas relacionadas,
    incluidas once ejecuciones nuevas (cinco previas y seis de unión autenticada/invitada),
@@ -41,6 +150,18 @@ El historial de migraciones permanece en Git; no se usa como lista de trabajo ac
    ServiceFault y respuesta vacía; no simulan caída real de SQL ni inspección visual.
 2. Comprobar manualmente Configuración y chat ante indisponibilidad y recuperación de BD.
    Revisar también mensajes y logs, sin atribuir causas no confirmadas.
+   Pedro comprobó que Configuración conserva el valor confirmado y muestra la alerta
+   recuperable al intentar guardar sin BD. Los logs reales enlazan ChangePieceStyle con
+   UpdatePlayerPreferences, y LoadPreferences con GetPlayerPreferences, mediante las
+   mismas correlaciones; el servidor registra fallos al abrir la conexión SQL.
+   Pedro confirmó que al restaurar SQL, manteniendo cliente y servidor abiertos, se
+   recuperó el funcionamiento. Configuración queda comprobada; falta el recorrido de chat.
+   FailureDiagnostics añade «The database operation could not be completed.» al encontrar
+   una SqlException, conservando el mismo registro y su detalle técnico, sin cambios en el
+   cliente. Compilación Release correcta; 28 pruebas existentes de diagnóstico, formato
+   seguro y manejo de errores aprobadas en
+   `obj/SessionLifetime/database-diagnostic-message.trx`. Revisión propia del ajuste;
+   Pedro comprobó el texto nuevo con un fallo SQL real y confirmó su funcionamiento.
 3. Contrastar todos los flujos principales, alternos y de excepción de los CU con pruebas
    existentes y evidencia manual. Identificar los ausentes antes de implementar pruebas.
    Cubrir las brechas automatizables y registrar en el anexo solo resultados ejecutados.
@@ -52,6 +173,31 @@ cuando corresponda. No crear una prueba de sistema para cada escenario por defec
 Mantener las pruebas existentes y decidir nuevas pruebas por riesgo y repetibilidad.
 No esperar a SonarCloud durante el desarrollo; consultar el resultado posteriormente.
 
+Pendiente posterior: Pedro observó que el servidor no inicia sin acceso a BD porque
+Program ejecuta MatchRepository.CancelInterruptedMatches durante el arranque. Revisar
+esa política y su diagnóstico después del bloque actual, sin modificarla todavía.
+
+### Incidencia con servidor apagado
+
+El log real identificó un cierre por OperationCanceledException durante LoadFriends
+al cargar el menú. La cancelación interna de la suscripción no se convertía en un estado
+recuperable. Se corrigió únicamente ese límite de suscripción, sin ampliar los catches
+globales. La cancelación se diagnostica en Debug; los fallos de conexión conservan su
+tratamiento y diagnóstico de transporte existentes.
+
+También se corrigió AvailableMatchesPage: comprobaba solo excepciones e ignoraba el
+estado devuelto por StartCatalog. Ahora muestra el rechazo o indisponibilidad y detiene
+las consultas si no se confirmó la apertura. No presenta una lista vacía como respuesta
+válida ni continúa automáticamente con consultas de unión y observación tras ese fallo.
+
+Verificación: compilación Release con advertencias tratadas como errores correcta;
+23 pruebas relacionadas aprobadas en `obj/OfflineReview/offline-catalog-final.trx`,
+incluidas tres nuevas sobre cancelación y endpoints locales sin servidor. La regresión
+reproduce cancelación con una consulta WCF pendiente. Falta repetir manualmente el
+recorrido reportado con el servidor real apagado y los ejecutables recién compilados.
+La reapertura sin conexión fue confirmada por Pedro al cerrar el bloque de pantallas;
+esto no verifica todavía la recuperación de sesión tras reiniciar el servidor.
+
 ### Revisión de otras consultas del cliente
 
 Inspección de conservación de datos, no certificación de todos sus flujos:
@@ -60,12 +206,19 @@ Inspección de conservación de datos, no certificación de todos sus flujos:
   espectador actualizan sus datos confirmados ante éxito. No se encontró en esos puntos
   el mismo reemplazo por una lista vacía ante error. Vaciar la búsqueda al borrar el texto
   y limpiar los datos al cerrar sesión son acciones intencionales que deben conservarse.
-- La lista de amigos conserva el estado en memoria, pero `MainMenuPage.ShowFriendsUnavailable`
-  oculta el panel al perder disponibilidad. Revisar si deben mostrarse las últimas entradas
-  con presencia desconocida; acordar la presentación antes de cambiarla.
-- Revisar mensajes de vacío anteriores tras una consulta fallida y el diagnóstico específico
-  de búsqueda y solicitudes: algunos logs aún identifican la pantalla, no la operación.
-  Distinguir datos previos de resultados vigentes, especialmente al cambiar el texto buscado.
+- Corregido en el alcance actual: amigos mantiene el panel y las filas confirmadas ante
+  indisponibilidad. Cuando el canal no está conectado, la presencia se muestra desconocida,
+  sin indicadores verdes antiguos. La reconexión vuelve a presentar la presencia confirmada.
+  Clasificación ya no desconecta sus filas al recibir un rechazo de consulta.
+- Búsqueda y solicitudes conservan sus entradas y ocultan los mensajes de vacío antes de
+  consultar. Los fallos técnicos identifican FindPlayers y LoadPendingRequests en los logs,
+  con mensajes específicos; búsqueda advierte que los datos pueden ser de otro criterio.
+  Se mantienen las limpiezas al cerrar sesión y no se muestran alertas de sesiones previas.
+- Verificación del alcance social: compilación Release con advertencias tratadas como
+  errores correcta y 52 pruebas relacionadas aprobadas, incluidas tres nuevas sobre
+  conservación y presencia desconocida/recuperada. Evidencia en
+  `obj/SocialListsReview/retained-social-lists-final.trx`. Pedro confirmó visualmente la
+  conservación al reabrir sin conexión. La sesión tras reiniciar el servidor sigue pendiente.
 - No extender la conservación a otra cuenta, sesión o entidad: las limpiezas por cambio de
   identidad y los valores predeterminados de imágenes tienen responsabilidades diferentes.
 

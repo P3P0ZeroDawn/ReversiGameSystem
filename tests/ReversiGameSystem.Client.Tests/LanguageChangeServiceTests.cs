@@ -1,12 +1,13 @@
+using System;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Threading;
-using System.Windows;
-using System;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Localization;
+using ReversiGameSystem.Preferences;
 using ReversiGameSystem.Services;
 using ReversiGameSystem.Views;
 

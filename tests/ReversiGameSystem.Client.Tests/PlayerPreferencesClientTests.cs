@@ -6,7 +6,9 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using ReversiGameSystem.Services;
+using ReversiGameSystem.Infrastructure;
+using ReversiGameSystem.Preferences;
+using ReversiGameSystem.Profiles;
 using Proxy = ReversiGameSystem.ServerProxy;
 
 namespace ReversiGameSystem.Client.Tests;
@@ -27,6 +29,24 @@ public sealed class PlayerPreferencesClientTests
     private const string PngMediaType = "image/png";
     private const string ServerCorrelation = "preferences-test-correlation";
     private static readonly TimeSpan PendingReadTimeout = TimeSpan.FromSeconds(5);
+
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void HasPreferences_ConfirmedSnapshot_RespectsSessionDiscard(bool discard)
+    {
+        using PreferencesHost host = new PreferencesHost();
+        PlayerPreferencesClient client = host.CreateClient();
+        client.LoadPreferences(SessionToken).GetAwaiter().GetResult();
+
+        if (discard)
+        {
+            client.DiscardSession();
+        }
+        bool hasPreferences = client.HasPreferences;
+
+        Assert.AreEqual(!discard, hasPreferences);
+    }
 
     [TestMethod]
     public void ChangeLanguage_ExistingPreferences_PreservesOtherSettings()

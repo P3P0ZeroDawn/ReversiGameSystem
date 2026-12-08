@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using ReversiGameSystem.Authentication;
 using ReversiGameSystem.Features.Authentication;
 using ReversiGameSystem.Services;
 using ReversiGameSystem.Views;

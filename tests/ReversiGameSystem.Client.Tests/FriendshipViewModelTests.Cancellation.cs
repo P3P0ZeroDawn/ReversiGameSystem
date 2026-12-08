@@ -7,8 +7,8 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Features.Friendships;
+using ReversiGameSystem.Friendships;
 using ReversiGameSystem.Localization;
-using ReversiGameSystem.Services;
 using ReversiGameSystem.Views;
 
 namespace ReversiGameSystem.Client.Tests;

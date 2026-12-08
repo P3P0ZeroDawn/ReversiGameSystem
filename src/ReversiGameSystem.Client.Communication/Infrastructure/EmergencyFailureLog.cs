@@ -4,7 +4,7 @@ using System.IO;
 using System.Security;
 using System.Text;
 
-namespace ReversiGameSystem.Services;
+namespace ReversiGameSystem.Infrastructure;
 
 internal sealed class EmergencyFailureLog
 {

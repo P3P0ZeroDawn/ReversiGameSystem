@@ -1,6 +1,8 @@
 using System;
 using System.Windows;
+using ReversiGameSystem.Accounts;
 using ReversiGameSystem.Features.Accounts;
+using ReversiGameSystem.Friendships;
 using ReversiGameSystem.Localization;
 using ReversiGameSystem.Views;
 

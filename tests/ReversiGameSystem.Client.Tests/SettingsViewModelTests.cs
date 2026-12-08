@@ -4,7 +4,10 @@ using System.Threading.Tasks;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using ReversiGameSystem.Authentication;
 using ReversiGameSystem.Features.Preferences;
+using ReversiGameSystem.Preferences;
+using ReversiGameSystem.Profiles;
 using ReversiGameSystem.Services;
 
 namespace ReversiGameSystem.Client.Tests;
@@ -13,6 +16,78 @@ namespace ReversiGameSystem.Client.Tests;
 [DoNotParallelize]
 public sealed partial class SettingsViewModelTests
 {
+    [TestMethod]
+    public async Task LoadPreferences_BackgroundUnavailable_KeepsConfirmedSettingsEditable()
+    {
+        PreferencesClientFake client = new PreferencesClientFake
+        {
+            BackgroundStatus = PreferencesStatus.ServiceUnavailable
+        };
+        SettingsViewModel model = new SettingsViewModel(client, CreateSession());
+
+        await model.LoadPreferences();
+
+        Assert.IsTrue(model.CanEdit);
+    }
+
+    [TestMethod]
+    public async Task LoadPreferences_RetryAfterUnavailable_EnablesEditing()
+    {
+        PreferencesClientFake client = new PreferencesClientFake
+        {
+            PendingLoad = Task.FromResult(PreferencesStatus.ServiceUnavailable)
+        };
+        SettingsViewModel model = new SettingsViewModel(client, CreateSession());
+        await model.LoadPreferences();
+        client.PendingLoad = null;
+
+        await model.LoadPreferences();
+
+        Assert.IsTrue(model.CanEdit);
+    }
+
+    [TestMethod]
+    public async Task ReopenPreferences_ConfirmedCopy_AllowsEditingWithoutAnotherLoad()
+    {
+        ClientSession session = CreateSession();
+        PreferencesClientFake client = new PreferencesClientFake();
+        SettingsViewModel previous = new SettingsViewModel(client, session);
+        await previous.LoadPreferences();
+
+        SettingsViewModel reopened = new SettingsViewModel(client, session);
+
+        Assert.IsTrue(reopened.CanEdit);
+    }
+
+    [TestMethod]
+    public async Task LoadPreferences_UnavailableWithConfirmedCopy_KeepsEditingEnabled()
+    {
+        ClientSession session = CreateSession();
+        PreferencesClientFake client = new PreferencesClientFake();
+        SettingsViewModel previous = new SettingsViewModel(client, session);
+        await previous.LoadPreferences();
+        client.PendingLoad = Task.FromResult(PreferencesStatus.ServiceUnavailable);
+        SettingsViewModel reopened = new SettingsViewModel(client, session);
+
+        await reopened.LoadPreferences();
+
+        Assert.IsTrue(reopened.CanEdit);
+    }
+
+    [TestMethod]
+    public async Task LoadPreferences_UnavailableWithoutCopy_DoesNotAllowSavingDefaults()
+    {
+        PreferencesClientFake client = new PreferencesClientFake
+        {
+            PendingLoad = Task.FromResult(PreferencesStatus.ServiceUnavailable)
+        };
+        SettingsViewModel model = new SettingsViewModel(client, CreateSession());
+
+        await model.LoadPreferences();
+
+        Assert.IsFalse(model.CanEdit);
+    }
+
     [TestMethod]
     public async Task ChangePieceStyle_FailedSave_PreservesConfirmedPreferences()
     {
@@ -306,9 +381,11 @@ public sealed partial class SettingsViewModelTests
 
     private sealed class PreferencesClientFake : IPlayerPreferencesClient
     {
+        public bool HasPreferences { get; private set; }
         internal PlayerPreferences Preferences { get; set; } = new PlayerPreferences();
 
         internal PreferencesStatus WriteStatus { get; set; } = PreferencesStatus.Success;
+        internal PreferencesStatus BackgroundStatus { get; set; } = PreferencesStatus.Success;
 
         internal Task<PreferencesStatus>? PendingLoad { get; set; }
 
@@ -328,13 +405,22 @@ public sealed partial class SettingsViewModelTests
 
         public bool HasBoardBackground
         {
-            get { return Background != null; }
+            get
+            {
+                return Background != null;
+            }
         }
 
-        public Task<PreferencesStatus> LoadPreferences(string sessionToken)
+        public async Task<PreferencesStatus> LoadPreferences(string sessionToken)
         {
             Calls++;
-            return PendingLoad ?? Task.FromResult(PreferencesStatus.Success);
+            PreferencesStatus status = await (PendingLoad
+                ?? Task.FromResult(PreferencesStatus.Success));
+            if (status == PreferencesStatus.Success)
+            {
+                HasPreferences = true;
+            }
+            return status;
         }
 
         public PlayerPreferences ReadPreferences()
@@ -368,7 +454,7 @@ public sealed partial class SettingsViewModelTests
         public Task<PreferencesStatus> LoadBoardBackground(string sessionToken)
         {
             Calls++;
-            return Task.FromResult(PreferencesStatus.Success);
+            return Task.FromResult(BackgroundStatus);
         }
 
         public PlayerImageContent ReadBoardBackground()
@@ -403,6 +489,7 @@ public sealed partial class SettingsViewModelTests
 
         public void DiscardSession()
         {
+            HasPreferences = false;
             Background = null;
             Preferences = new PlayerPreferences();
         }

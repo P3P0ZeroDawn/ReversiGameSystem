@@ -102,7 +102,8 @@ public sealed class SessionAuditLoggingTests : SessionApplicationServiceTestBase
         bool actualLogged = logger.Entries.Any(entry =>
             entry.Level == LogLevel.Information
             && entry.Message.Contains("77")
-            && entry.Message.Contains("Authenticated session opened"));
+            && entry.Message.Contains("Authenticated session opened")
+            && entry.Message.Contains("initial expiration at"));
 
         Assert.AreEqual(expectedLogged, actualLogged);
     }
@@ -202,6 +203,22 @@ public sealed class SessionAuditLoggingTests : SessionApplicationServiceTestBase
             && !entry.Message.Contains(guestToken));
 
         Assert.AreEqual(expectedLogged, actualLogged);
+    }
+
+    [TestMethod]
+    public void OpenGuestSession_ValidName_LogsInitialExpiration()
+    {
+        RecordingLogger<SessionApplicationService> logger =
+            new RecordingLogger<SessionApplicationService>();
+        SessionApplicationService auditedService = CreateAuditedService(logger);
+
+        auditedService.OpenGuestSession("GuestPlayer");
+        bool actualLogged = logger.Entries.Any(entry =>
+            entry.Level == LogLevel.Information
+            && entry.Message.Contains("Guest session opened")
+            && entry.Message.Contains("initial expiration at"));
+
+        Assert.IsTrue(actualLogged);
     }
 
     private SessionApplicationService CreateAuditedService(

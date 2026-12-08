@@ -4,7 +4,8 @@ using System.ServiceModel;
 using System.Threading;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using ReversiGameSystem.Services;
+using ReversiGameSystem.Authentication;
+using ReversiGameSystem.Infrastructure;
 using Proxy = ReversiGameSystem.ServerProxy;
 
 namespace ReversiGameSystem.Client.Tests;

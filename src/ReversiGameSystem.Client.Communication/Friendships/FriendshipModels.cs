@@ -1,6 +1,6 @@
 using System;
 
-namespace ReversiGameSystem.Services;
+namespace ReversiGameSystem.Friendships;
 
 internal enum FriendshipStatus
 {

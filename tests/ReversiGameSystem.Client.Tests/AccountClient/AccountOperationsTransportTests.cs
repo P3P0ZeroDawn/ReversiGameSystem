@@ -5,7 +5,7 @@ using System.ServiceModel;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using ReversiGameSystem.Services;
+using ReversiGameSystem.Accounts;
 using Proxy = ReversiGameSystem.ServerProxy;
 
 namespace ReversiGameSystem.Client.Tests.AccountClient;
@@ -141,8 +141,8 @@ public sealed class AccountOperationsTransportTests
     [TestMethod]
     public async Task DeactivateAccount_Timeout_ReturnsUnconfirmedOperation()
     {
-        Services.AccountClient client = new Services.AccountClient(
-            NullLogger<Services.AccountClient>.Instance, () => throw new TimeoutException());
+        Accounts.AccountClient client = new Accounts.AccountClient(
+            NullLogger<Accounts.AccountClient>.Instance, () => throw new TimeoutException());
 
         AccountStatus status = await client.DeactivateAccount(SessionToken, CurrentPassword);
 
@@ -272,7 +272,7 @@ public sealed class AccountOperationsTransportTests
 
         internal AccountOperationsStub Service { get; } = new AccountOperationsStub();
 
-        internal Services.AccountClient Client { get; }
+        internal Accounts.AccountClient Client { get; }
 
         internal AccountHost()
         {
@@ -284,7 +284,7 @@ public sealed class AccountOperationsTransportTests
             _host = new ServiceHost(Service);
             _host.AddServiceEndpoint(typeof(IAccountOperations), CreateBinding(), address);
             _host.Open();
-            Client = new Services.AccountClient(NullLogger<Services.AccountClient>.Instance,
+            Client = new Accounts.AccountClient(NullLogger<Accounts.AccountClient>.Instance,
                 () => new Proxy.AccountServiceClient(
                     CreateBinding(), new EndpointAddress(address)));
         }

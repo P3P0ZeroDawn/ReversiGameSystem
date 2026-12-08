@@ -6,7 +6,10 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Media.Imaging;
 using Microsoft.Extensions.Logging;
+using ReversiGameSystem.Infrastructure;
+using ReversiGameSystem.Leaderboards;
 using ReversiGameSystem.Localization;
+using ReversiGameSystem.Profiles;
 using ReversiGameSystem.Services;
 
 namespace ReversiGameSystem.Features.Leaderboards;
@@ -36,6 +39,8 @@ internal sealed class LeaderboardViewModel : INotifyPropertyChanged
     {
         _active = true;
         CanViewProfiles = canViewProfiles;
+        Rows = Array.ConvertAll(_client.ReadLeaderboard(), entry => new LeaderboardItem(entry));
+        IsLoaded = false;
         NotifyChanged();
     }
 
@@ -115,7 +120,8 @@ internal sealed class LeaderboardViewModel : INotifyPropertyChanged
                 }
                 if (status == ProfileStatus.Success)
                 {
-                    PlayerImageContent image = profiles.ReadProfileImage(row.Entry.Account.AccountId);
+                    PlayerImageContent image =
+                        profiles.ReadProfileImage(row.Entry.Account.AccountId);
                     row.Picture = PlayerImageService.CreatePreview(image, PlayerPictureSize);
                 }
             }

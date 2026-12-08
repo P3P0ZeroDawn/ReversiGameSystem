@@ -1,6 +1,6 @@
 using System.Threading.Tasks;
 
-namespace ReversiGameSystem.Services;
+namespace ReversiGameSystem.Friendships;
 
 internal interface IFriendshipClient
 {

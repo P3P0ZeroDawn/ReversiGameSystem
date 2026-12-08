@@ -5,10 +5,10 @@ using System.ServiceModel;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
-using ReversiGameSystem.Matches;
+using ReversiGameSystem.Infrastructure;
 using Proxy = ReversiGameSystem.ServerProxy;
 
-namespace ReversiGameSystem.Services;
+namespace ReversiGameSystem.Matches;
 
 [CallbackBehavior(UseSynchronizationContext = false, ConcurrencyMode = ConcurrencyMode.Multiple)]
 internal sealed class GameplayClient : IDisposable, Proxy.IGameplayMatchServiceCallback
@@ -58,6 +58,8 @@ internal sealed class GameplayClient : IDisposable, Proxy.IGameplayMatchServiceC
         _channel = new DuplexChannel<Proxy.GameplayMatchServiceClient, Proxy.IGameplayMatchService>(
             CreateClient, logger);
         _channel.ChannelCreated += OnChannelCreated;
+        _channel.RecoveryFailed += failure =>
+            RemoteCall.ReportSessionRejection(failure, _sessionToken);
         _channel.ConnectionLost += () => ConnectionLost?.Invoke();
     }
 
@@ -69,20 +71,38 @@ internal sealed class GameplayClient : IDisposable, Proxy.IGameplayMatchServiceC
 
     internal event Action<ChannelConnectionState>? ConnectionStateChanged
     {
-        add { _channel.ConnectionStateChanged += value; }
-        remove { _channel.ConnectionStateChanged -= value; }
+        add
+        {
+            _channel.ConnectionStateChanged += value;
+        }
+        remove
+        {
+            _channel.ConnectionStateChanged -= value;
+        }
     }
 
     internal event Action? ChannelRecovered
     {
-        add { _channel.ChannelRecovered += value; }
-        remove { _channel.ChannelRecovered -= value; }
+        add
+        {
+            _channel.ChannelRecovered += value;
+        }
+        remove
+        {
+            _channel.ChannelRecovered -= value;
+        }
     }
 
     internal event Action<Exception>? RecoveryFailed
     {
-        add { _channel.RecoveryFailed += value; }
-        remove { _channel.RecoveryFailed -= value; }
+        add
+        {
+            _channel.RecoveryFailed += value;
+        }
+        remove
+        {
+            _channel.RecoveryFailed -= value;
+        }
     }
 
     internal void NotifyNetworkRecovered()
@@ -95,7 +115,8 @@ internal sealed class GameplayClient : IDisposable, Proxy.IGameplayMatchServiceC
         TimeSpan? reconnectionWindow = null,
         CancellationToken cancellation = default)
     {
-        async Task RestorePlayerMatch(Proxy.GameplayMatchServiceClient client, CancellationToken token)
+        async Task RestorePlayerMatch(Proxy.GameplayMatchServiceClient client,
+            CancellationToken token)
         {
             token.ThrowIfCancellationRequested();
             bool hasInformation;
@@ -119,7 +140,8 @@ internal sealed class GameplayClient : IDisposable, Proxy.IGameplayMatchServiceC
         }
 
         return ExecuteGameplayCall(
-            () => _channel.ActivateSubscription(RestorePlayerMatch, reconnectionWindow, cancellation));
+            () => _channel.ActivateSubscription(
+                RestorePlayerMatch, reconnectionWindow, cancellation));
     }
 
     internal Task<MatchStatus> StartObserving(
@@ -467,7 +489,7 @@ internal sealed class GameplayClient : IDisposable, Proxy.IGameplayMatchServiceC
         return ExecuteGameplayCall(() => _channel.SendServiceCall(operation, cancellation));
     }
 
-    private static async Task<MatchStatus> ExecuteGameplayCall(Func<Task> action)
+    private async Task<MatchStatus> ExecuteGameplayCall(Func<Task> action)
     {
         MatchStatus status;
         try
@@ -478,6 +500,7 @@ internal sealed class GameplayClient : IDisposable, Proxy.IGameplayMatchServiceC
         catch (CommunicationException exception)
             when (MatchContractMapper.CanMapFailure(exception))
         {
+            RemoteCall.ReportSessionRejection(exception, _sessionToken);
             status = MatchContractMapper.MapFailure(exception);
         }
         catch (CommunicationException exception) when (exception is not FaultException)

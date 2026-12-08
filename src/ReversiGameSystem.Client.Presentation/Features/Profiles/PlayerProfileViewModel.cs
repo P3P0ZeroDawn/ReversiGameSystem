@@ -2,6 +2,8 @@ using System;
 using System.ComponentModel;
 using System.Threading.Tasks;
 using System.Windows.Media.Imaging;
+using ReversiGameSystem.Friendships;
+using ReversiGameSystem.Profiles;
 using ReversiGameSystem.Services;
 using ReversiGameSystem.Validation;
 
@@ -45,7 +47,7 @@ internal sealed class PlayerProfileViewModel : INotifyPropertyChanged
     {
         get
         {
-            return IsOwnProfile && IsReady && IsCurrentSession() && !IsBusy;
+            return IsOwnProfile && IsCurrentSession() && !IsBusy;
         }
     }
     public string Username
@@ -153,8 +155,7 @@ internal sealed class PlayerProfileViewModel : INotifyPropertyChanged
         {
             return ProfileStatus.InvalidUsername;
         }
-        PlayerProfile profile = _profile
-            ?? throw new InvalidOperationException("Load the own profile before modifying it.");
+        PlayerProfile? profile = _profile;
         IsBusy = true;
         NotifyChanged();
         try
@@ -166,8 +167,11 @@ internal sealed class PlayerProfileViewModel : INotifyPropertyChanged
             }
             if (status == ProfileStatus.Success)
             {
-                _profile = new PlayerProfile(new PlayerAccount(profile.Account.AccountId,
-                    username, profile.Account.HasProfileImage), profile.Statistics);
+                if (profile != null)
+                {
+                    _profile = new PlayerProfile(new PlayerAccount(profile.Account.AccountId,
+                        username, profile.Account.HasProfileImage), profile.Statistics);
+                }
                 _session.UpdateUsername(username);
             }
             return status;

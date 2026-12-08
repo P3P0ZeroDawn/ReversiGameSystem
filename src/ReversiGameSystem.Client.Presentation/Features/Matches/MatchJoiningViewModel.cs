@@ -34,6 +34,8 @@ internal sealed class MatchJoiningViewModel : INotifyPropertyChanged
         _sessionToken = session.SessionToken;
         _cancellationToken = _lifetime.Token;
         _session.SessionChanged += StopJoiningMatches;
+        _availableMatches = _catalog.ReadAvailableMatches();
+        RefreshLanguage();
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;

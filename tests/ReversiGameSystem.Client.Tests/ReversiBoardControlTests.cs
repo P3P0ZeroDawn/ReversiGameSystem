@@ -7,6 +7,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Game;
+using ReversiGameSystem.Preferences;
 using ReversiGameSystem.Services;
 using ReversiGameSystem.Views;
 

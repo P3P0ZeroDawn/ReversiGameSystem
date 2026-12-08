@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Threading;
 using Microsoft.Extensions.Logging;
+using ReversiGameSystem.Infrastructure;
 using ReversiGameSystem.Services;
 
 namespace ReversiGameSystem;

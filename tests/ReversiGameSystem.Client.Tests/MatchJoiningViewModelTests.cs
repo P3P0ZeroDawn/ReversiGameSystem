@@ -2,6 +2,7 @@ using System;
 using System.ServiceModel;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using ReversiGameSystem.Authentication;
 using ReversiGameSystem.Features.Matches;
 using ReversiGameSystem.Localization;
 using ReversiGameSystem.Matches;
@@ -16,6 +17,24 @@ public sealed class MatchJoiningViewModelTests
 {
     private const string SessionToken = "lobby-tests";
     private const string MatchCode = "AN4B2C";
+
+    [TestMethod]
+    public async Task ReopenMatchList_ConfirmedSnapshot_RestoresEntriesBeforeQuery()
+    {
+        using MatchLobbyViewModelTests.LobbyHost host = new MatchLobbyViewModelTests.LobbyHost();
+        ClientSession session = CreateSession(false);
+        MatchJoiningViewModel previous = new MatchJoiningViewModel(
+            host.Catalog, host.Client, session);
+        await previous.LoadAvailableMatches();
+        previous.StopJoiningMatches();
+
+        MatchJoiningViewModel reopened = new MatchJoiningViewModel(
+            host.Catalog, host.Client, session);
+        string restoredCode = reopened.Matches[0].Match.MatchCode;
+        reopened.StopJoiningMatches();
+
+        Assert.AreEqual(MatchCode, restoredCode);
+    }
 
     [TestMethod]
     [DataRow(false)]

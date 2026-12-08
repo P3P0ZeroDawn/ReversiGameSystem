@@ -4,7 +4,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using ReversiGameSystem.Localization;
-using ReversiGameSystem.Services;
+using ReversiGameSystem.Profiles;
 
 namespace ReversiGameSystem.Views;
 
@@ -19,6 +19,9 @@ public partial class PlayerStatisticsControl : UserControl
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
     }
+
+    internal event EventHandler? StatisticsRequested;
+
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
         LocalizationManager.Instance.PropertyChanged += OnLocalizationChanged;
@@ -46,13 +49,13 @@ public partial class PlayerStatisticsControl : UserControl
 
     private void OnShowStatisticsClick(object sender, RoutedEventArgs e)
     {
+        StatisticsRequested?.Invoke(this, EventArgs.Empty);
         ShowStatistics();
     }
 
     internal void ClearStatistics()
     {
         _statistics = null;
-        showStatisticsButton.IsEnabled = false;
         string unavailable = LocalizationManager.Instance["AccountInformation_UnavailableValue"];
         winsValueTextBlock.Text = unavailable;
         matchesPlayedValueTextBlock.Text = unavailable;

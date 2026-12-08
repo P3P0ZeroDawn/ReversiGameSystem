@@ -2,9 +2,9 @@ using System;
 using System.ServiceModel;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging.Abstractions;
-using ReversiGameSystem.Services;
-using Proxy = ReversiGameSystem.ServerProxy;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using ReversiGameSystem.Infrastructure;
+using Proxy = ReversiGameSystem.ServerProxy;
 
 namespace ReversiGameSystem.Client.Tests;
 

@@ -5,10 +5,10 @@ using System.ServiceModel;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
-using ReversiGameSystem.Chat;
+using ReversiGameSystem.Infrastructure;
 using Proxy = ReversiGameSystem.ServerProxy;
 
-namespace ReversiGameSystem.Services;
+namespace ReversiGameSystem.Chat;
 
 [CallbackBehavior(UseSynchronizationContext = false, ConcurrencyMode = ConcurrencyMode.Multiple)]
 internal sealed class MatchChatClient : IDisposable, Proxy.IMatchChatServiceCallback
@@ -46,6 +46,8 @@ internal sealed class MatchChatClient : IDisposable, Proxy.IMatchChatServiceCall
         }
         _channel = new DuplexChannel<Proxy.MatchChatServiceClient, Proxy.IMatchChatService>(
             CreateClient, logger);
+        _channel.RecoveryFailed += failure =>
+            RemoteCall.ReportSessionRejection(failure, _sessionToken);
     }
 
     internal event Action<long>? MessagesChanged;
@@ -54,8 +56,14 @@ internal sealed class MatchChatClient : IDisposable, Proxy.IMatchChatServiceCall
 
     internal event Action<ChannelConnectionState>? ConnectionStateChanged
     {
-        add { _channel.ConnectionStateChanged += value; }
-        remove { _channel.ConnectionStateChanged -= value; }
+        add
+        {
+            _channel.ConnectionStateChanged += value;
+        }
+        remove
+        {
+            _channel.ConnectionStateChanged -= value;
+        }
     }
 
     internal Task<ChatStatus> StartMatchChat(
@@ -159,6 +167,7 @@ internal sealed class MatchChatClient : IDisposable, Proxy.IMatchChatServiceCall
         }
         catch (CommunicationException exception) when (CanMapAccessFailure(exception))
         {
+            RemoteCall.ReportSessionRejection(exception, _sessionToken);
             status = MapAccessFailure(exception);
         }
         catch (CommunicationException exception) when (exception is not FaultException)

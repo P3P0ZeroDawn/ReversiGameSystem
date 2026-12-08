@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace ReversiGameSystem.Services;
+namespace ReversiGameSystem.Infrastructure;
 
 internal static class FailureDiagnostics
 {

@@ -134,7 +134,7 @@
                             </ItemsControl>
                         </ScrollViewer>
                         <TextBlock x:Name="emptyMatchesTextBlock"
-                                   Text="{Binding [AvailableMatches_EmptyMessage]}"
+                                   Text="{Binding [AvailableMatches_LoadingMessage]}"
                                    TextAlignment="Center" TextWrapping="Wrap"
                                    VerticalAlignment="Center" HorizontalAlignment="Center">
                             <TextBlock.Style>

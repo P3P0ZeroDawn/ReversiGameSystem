@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.ServiceModel;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using ReversiGameSystem.Authentication;
 using ReversiGameSystem.Client.Tests.TestDoubles;
 using ReversiGameSystem.Features.Matches;
 using ReversiGameSystem.Matches;
@@ -14,6 +15,27 @@ namespace ReversiGameSystem.Client.Tests.ObservableMatchesViewModelTests;
 [TestCategory("Integration")]
 public sealed class LoadObservableMatchesTests
 {
+    [TestMethod]
+    public void ReopenObservableMatches_ConfirmedSnapshot_RestoresEntriesBeforeQuery()
+    {
+        using ObservableGameplayServiceStub service = new ObservableGameplayServiceStub();
+        ClientSession session = ObservableGameplayServiceStub.CreateSession();
+        ObservableMatchesViewModel previous = new ObservableMatchesViewModel(session,
+            service.Catalog);
+        previous.LoadObservableMatches().GetAwaiter().GetResult();
+        long[] confirmedMatches = previous.ObservableMatches
+            .Select(match => match.MatchId).ToArray();
+        previous.StopLoadingMatches();
+
+        ObservableMatchesViewModel reopened = new ObservableMatchesViewModel(session,
+            service.Catalog);
+        long[] restoredMatches = reopened.ObservableMatches
+            .Select(match => match.MatchId).ToArray();
+        reopened.StopLoadingMatches();
+
+        CollectionAssert.AreEqual(confirmedMatches, restoredMatches);
+    }
+
     [TestMethod]
     public void LoadObservableMatches_TechnicalFailure_PreservesConfirmedMatches()
     {

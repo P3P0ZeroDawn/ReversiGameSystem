@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using ReversiGameSystem.Friendships;
 using ReversiGameSystem.Localization;
 using ReversiGameSystem.Services;
 
@@ -31,6 +32,7 @@ internal sealed class FriendshipViewModel : INotifyPropertyChanged
         _sessionToken = session.SessionToken ?? string.Empty;
         _accountId = session.AccountId;
         IsActive = true;
+        RefreshConfirmedFriends();
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -40,7 +42,10 @@ internal sealed class FriendshipViewModel : INotifyPropertyChanged
         = Array.Empty<FriendRequestItem>();
     internal bool IsActive
     {
-        get { return _active; }
+        get
+        {
+            return _active;
+        }
         set
         {
             if (_active == value)
@@ -62,12 +67,18 @@ internal sealed class FriendshipViewModel : INotifyPropertyChanged
     internal bool IsSubmitting { get; private set; }
     internal bool IsConnected
     {
-        get { return IsCurrentSession() && _friendships.IsConnected; }
+        get
+        {
+            return IsCurrentSession() && _friendships.IsConnected;
+        }
     }
 
     internal bool IsLoadingFriends
     {
-        get { return _loadingFriends; }
+        get
+        {
+            return _loadingFriends;
+        }
     }
 
     private void OnSessionChanged()
@@ -238,7 +249,8 @@ internal sealed class FriendshipViewModel : INotifyPropertyChanged
         {
             return;
         }
-        Friends = _friendships.ReadFriends().Select(friend => new FriendItem(friend)).ToArray();
+        Friends = _friendships.ReadFriends()
+            .Select(friend => new FriendItem(friend, IsConnected)).ToArray();
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Friends)));
     }
 

@@ -122,7 +122,7 @@ public sealed class SessionApplicationService
         }
 
         _logger.LogInformation(
-            "Guest session opened for {GuestDisplayName}, expires at {ExpiresAtUtc:O}.",
+            "Guest session opened for {GuestDisplayName}; initial expiration at {ExpiresAtUtc:O}.",
             LogSanitizer.SanitizeText(guestSession.DisplayName),
             guestSession.ExpiresAtUtc);
         return new SessionResult<GuestSession>(guestSession);
@@ -255,7 +255,8 @@ public sealed class SessionApplicationService
 
         AuthenticatedSession session = StoreNewAuthenticatedSession(currentAccount);
         _logger.LogInformation(
-            "Authenticated session opened for account {AccountId}, expires at {ExpiresAtUtc:O}.",
+            "Authenticated session opened for account {AccountId}; "
+                + "initial expiration at {ExpiresAtUtc:O}.",
             session.AccountId,
             session.ExpiresAtUtc);
         return new SessionResult<AuthenticatedSession>(session);

@@ -1,6 +1,7 @@
 using System;
+using ReversiGameSystem.Friendships;
 
-namespace ReversiGameSystem.Services;
+namespace ReversiGameSystem.Leaderboards;
 
 internal enum LeaderboardStatus
 {

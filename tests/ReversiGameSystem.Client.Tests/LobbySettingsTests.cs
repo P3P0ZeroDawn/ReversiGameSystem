@@ -1,8 +1,7 @@
 using System.Globalization;
 using System.Resources;
-using ReversiGameSystem.Matches;
-using ReversiGameSystem.Services;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using ReversiGameSystem.Matches;
 
 namespace ReversiGameSystem.Client.Tests;
 

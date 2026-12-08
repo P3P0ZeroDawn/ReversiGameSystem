@@ -7,6 +7,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Features.Accounts;
 using ReversiGameSystem.Features.Profiles;
+using ReversiGameSystem.Profiles;
 using ReversiGameSystem.Services;
 using ReversiGameSystem.Views;
 

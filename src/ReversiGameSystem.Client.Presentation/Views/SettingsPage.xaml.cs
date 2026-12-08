@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.ServiceModel;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -8,6 +9,8 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Win32;
 using ReversiGameSystem.Features.Preferences;
 using ReversiGameSystem.Localization;
+using ReversiGameSystem.Preferences;
+using ReversiGameSystem.Profiles;
 using ReversiGameSystem.Services;
 using ReversiGameSystem.Validation;
 using Proxy = ReversiGameSystem.ServerProxy;
@@ -38,17 +41,37 @@ public partial class SettingsPage : Page
 
     private async void OnLoaded(object sender, RoutedEventArgs e)
     {
-        if (!_viewModel.IsLoaded)
+        ClientRuntime.NetworkRecovered += OnNetworkRecovered;
+        await LoadPreferences();
+    }
+
+    private void OnUnloaded(object sender, RoutedEventArgs e)
+    {
+        ClientRuntime.NetworkRecovered -= OnNetworkRecovered;
+    }
+
+    private void OnNetworkRecovered()
+    {
+        async void ReloadRecoveredPreferences()
         {
-            try
+            if (IsLoaded && _viewModel.IsCurrentSession())
             {
-                ShowFailure(await _viewModel.LoadPreferences());
+                await LoadPreferences();
             }
-            catch (FaultException<Proxy.ServiceFault> exception)
-            {
-                ReportPreferencesFailure(exception, nameof(SettingsViewModel.LoadPreferences),
-                    "Settings_LoadErrorMessage");
-            }
+        }
+        Dispatcher.BeginInvoke(new Action(ReloadRecoveredPreferences));
+    }
+
+    private async Task LoadPreferences()
+    {
+        try
+        {
+            ShowFailure(await _viewModel.LoadPreferences());
+        }
+        catch (FaultException<Proxy.ServiceFault> exception)
+        {
+            ReportPreferencesFailure(exception, nameof(SettingsViewModel.LoadPreferences),
+                "Settings_LoadErrorMessage");
         }
     }
 

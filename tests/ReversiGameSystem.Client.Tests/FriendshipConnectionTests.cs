@@ -4,15 +4,79 @@ using System.ServiceModel.Description;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging.Abstractions;
-using ReversiGameSystem.Services;
-using Proxy = ReversiGameSystem.ServerProxy;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using ReversiGameSystem.Friendships;
+using ReversiGameSystem.Infrastructure;
+using Proxy = ReversiGameSystem.ServerProxy;
 
 namespace ReversiGameSystem.Client.Tests;
 
 [TestClass]
 public sealed class FriendshipConnectionTests
 {
+    private const int ResponseTimeoutSeconds = 5;
+
+    [TestMethod]
+    public async Task LoadFriends_ServerUnavailable_ReturnsUnavailable()
+    {
+        string address = "net.pipe://localhost/ReversiOfflineFriendship/"
+            + Guid.NewGuid().ToString("N");
+        using FriendshipClient client = new FriendshipClient(
+            NullLogger<FriendshipClient>.Instance,
+            context => new Proxy.FriendshipServiceClient(
+                context, CreateBinding(), new EndpointAddress(address)));
+
+        FriendshipStatus status = await client.LoadFriends("test-session");
+
+        Assert.AreEqual(FriendshipStatus.ServiceUnavailable, status);
+    }
+
+    [TestMethod]
+    public async Task LoadFriends_SubscriptionStoppedBeforeReply_ReturnsUnavailable()
+    {
+        string address = "net.pipe://localhost/ReversiFriendshipCancellation/"
+            + Guid.NewGuid().ToString("N");
+        using ManualResetEventSlim requestStarted = new ManualResetEventSlim();
+        using ManualResetEventSlim releaseRequest = new ManualResetEventSlim();
+        FriendshipStubService service = new FriendshipStubService
+        {
+            RequestStarted = requestStarted,
+            ContinueRequest = releaseRequest
+        };
+        using ServiceHost host = new ServiceHost(service, new Uri(address));
+        ServiceEndpoint endpoint = host.AddServiceEndpoint(
+            typeof(Proxy.IFriendshipService), CreateBinding(), string.Empty);
+        foreach (OperationDescription operation in endpoint.Contract.Operations)
+        {
+            operation.TaskMethod = null;
+        }
+        host.Open();
+        using FriendshipClient client = new FriendshipClient(
+            NullLogger<FriendshipClient>.Instance,
+            context => new Proxy.FriendshipServiceClient(
+                context, CreateBinding(), new EndpointAddress(address)));
+        try
+        {
+            Task<FriendshipStatus> request = client.LoadFriends("test-session");
+            if (!requestStarted.Wait(TimeSpan.FromSeconds(ResponseTimeoutSeconds)))
+            {
+                throw new TimeoutException("The friends query did not reach the test server.");
+            }
+            Task stop = client.StopFriends();
+            releaseRequest.Set();
+
+            FriendshipStatus status = await request;
+            await stop;
+
+            Assert.AreEqual(FriendshipStatus.ServiceUnavailable, status);
+        }
+        finally
+        {
+            releaseRequest.Set();
+            host.Abort();
+        }
+    }
+
     [TestMethod]
     public void GeneratedProxy_ReceivesPresenceAndPropagatesTypedSessionFault()
     {

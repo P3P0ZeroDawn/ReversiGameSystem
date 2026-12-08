@@ -9,7 +9,9 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using ReversiGameSystem.Authentication;
 using ReversiGameSystem.Localization;
+using ReversiGameSystem.Preferences;
 using ReversiGameSystem.Services;
 using ReversiGameSystem.Views;
 

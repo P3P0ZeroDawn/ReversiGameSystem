@@ -1,5 +1,6 @@
 using System;
 using System.Collections.ObjectModel;
+using System.Data.SqlClient;
 using System.Globalization;
 using System.IO;
 using System.Text;
@@ -63,6 +64,11 @@ public static class FailureDiagnostics
     {
         diagnostic.Append(error.GetType().FullName);
         diagnostic.Append(" HResult=").Append(error.HResult).AppendLine();
+        if (error is SqlException)
+        {
+            diagnostic.AppendLine("The database operation could not be completed.");
+        }
+
         if (error.Data[FailureContext.AffectedAccountIdKey] is long accountId && accountId > 0)
         {
             diagnostic.Append("AffectedAccountId: ")

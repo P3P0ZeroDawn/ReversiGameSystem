@@ -4,9 +4,10 @@ using System.ServiceModel;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
+using ReversiGameSystem.Infrastructure;
 using Proxy = ReversiGameSystem.ServerProxy;
 
-namespace ReversiGameSystem.Services;
+namespace ReversiGameSystem.Friendships;
 
 internal sealed class FriendshipClient : IFriendshipClient, IDisposable
 {
@@ -86,12 +87,22 @@ internal sealed class FriendshipClient : IFriendshipClient, IDisposable
         }
     }
 
-    public Task<FriendshipStatus> LoadFriends(string sessionToken)
+    public async Task<FriendshipStatus> LoadFriends(string sessionToken)
     {
-        return ExecuteFriendshipCall(
-            sessionToken,
-            () => _channel.ActivateSubscription(
-                (client, token) => RefreshFriendsSubscription(client, sessionToken, token)));
+        try
+        {
+            return await ExecuteFriendshipCall(
+                sessionToken,
+                () => _channel.ActivateSubscription(
+                    (client, token) => RefreshFriendsSubscription(client, sessionToken, token)))
+                .ConfigureAwait(false);
+        }
+        catch (OperationCanceledException exception)
+        {
+            _logger.LogDebug(exception,
+                "The LoadFriends subscription was cancelled before confirmation.");
+            return FriendshipStatus.ServiceUnavailable;
+        }
     }
 
     internal Task StopFriends()
@@ -276,6 +287,7 @@ internal sealed class FriendshipClient : IFriendshipClient, IDisposable
     {
         cancellation.ThrowIfCancellationRequested();
         _friendSnapshot.BeginRefresh();
+        bool refreshCompleted = false;
         try
         {
             await client.OpenFriendshipChannelAsync(sessionToken).ConfigureAwait(false);
@@ -290,14 +302,22 @@ internal sealed class FriendshipClient : IFriendshipClient, IDisposable
                 }
 
                 _friendSnapshot.CompleteRefresh(friends);
+                refreshCompleted = true;
             }
 
             FriendsChanged?.Invoke();
         }
-        catch
+        catch (FaultException<Proxy.SessionFault> fault)
         {
-            _friendSnapshot.CancelRefresh();
+            RemoteCall.ReportSessionRejection(fault, sessionToken);
             throw;
+        }
+        finally
+        {
+            if (!refreshCompleted)
+            {
+                _friendSnapshot.CancelRefresh();
+            }
         }
     }
 
@@ -361,6 +381,7 @@ internal sealed class FriendshipClient : IFriendshipClient, IDisposable
                 or Proxy.SessionFailure.InvalidSession
                 or Proxy.SessionFailure.InactiveAccount)
         {
+            RemoteCall.ReportSessionRejection(fault, sessionToken);
             lock (_friendshipDataLock)
             {
                 ClearConfirmedData();

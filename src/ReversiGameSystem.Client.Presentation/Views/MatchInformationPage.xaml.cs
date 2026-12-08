@@ -8,8 +8,10 @@ using System.Windows.Threading;
 using Microsoft.Extensions.Logging;
 using ReversiGameSystem.Features.Matches;
 using ReversiGameSystem.Game;
+using ReversiGameSystem.Infrastructure;
 using ReversiGameSystem.Localization;
 using ReversiGameSystem.Matches;
+using ReversiGameSystem.Profiles;
 using ReversiGameSystem.Services;
 
 namespace ReversiGameSystem.Views;

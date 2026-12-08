@@ -7,8 +7,10 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Features.Leaderboards;
+using ReversiGameSystem.Friendships;
+using ReversiGameSystem.Leaderboards;
 using ReversiGameSystem.Localization;
-using ReversiGameSystem.Services;
+using ReversiGameSystem.Profiles;
 using Proxy = ReversiGameSystem.ServerProxy;
 
 namespace ReversiGameSystem.Client.Tests;
@@ -17,6 +19,25 @@ namespace ReversiGameSystem.Client.Tests;
 [DoNotParallelize]
 public sealed partial class LeaderboardViewModelTests
 {
+    private const int ReopenedLeaderboardEntryLimit = 10;
+
+    [TestMethod]
+    public async Task ReopenLeaderboard_ConfirmedSnapshot_RestoresRowsBeforeQuery()
+    {
+        using LeaderboardHost host = new LeaderboardHost();
+        LeaderboardClient client = host.CreateClient();
+        LeaderboardViewModel previous = CreateLeaderboardViewModel(client);
+        previous.EnableLeaderboardLoading();
+        await previous.LoadLeaderboard(ReopenedLeaderboardEntryLimit);
+        long confirmedAccount = previous.Rows[0].Entry.Account.AccountId;
+        previous.StopLoadingLeaderboard();
+
+        LeaderboardViewModel reopened = CreateLeaderboardViewModel(client);
+        reopened.EnableLeaderboardLoading();
+
+        Assert.AreEqual(confirmedAccount, reopened.Rows[0].Entry.Account.AccountId);
+    }
+
     [TestMethod]
     [DataRow("en-US", "4 wins")]
     [DataRow("es-MX", "4 victorias")]

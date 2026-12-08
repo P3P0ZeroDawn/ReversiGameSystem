@@ -50,12 +50,12 @@ public sealed class ConstructorTests : SessionStoreTestBase
     }
 
     [TestMethod]
-    public void CalculateExpirationUtc_DefaultLifetime_AddsEightHours()
+    public void CalculateExpirationUtc_DefaultLifetime_AddsOneHour()
     {
         SessionStore defaultStore = new SessionStore(
             Clock,
             NullLogger<SessionStore>.Instance);
-        DateTime expectedExpirationUtc = Clock.UtcNow.AddHours(8);
+        DateTime expectedExpirationUtc = Clock.UtcNow.AddHours(1);
 
         DateTime actualExpirationUtc = defaultStore.CalculateExpirationUtc();
 

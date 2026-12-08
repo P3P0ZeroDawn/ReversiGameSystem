@@ -4,9 +4,11 @@ using System.IO;
 using System.ServiceModel;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
+using ReversiGameSystem.Friendships;
+using ReversiGameSystem.Infrastructure;
 using Proxy = ReversiGameSystem.ServerProxy;
 
-namespace ReversiGameSystem.Services;
+namespace ReversiGameSystem.Profiles;
 
 internal sealed class PlayerProfileClient
 {
@@ -208,6 +210,7 @@ internal sealed class PlayerProfileClient
             when (fault.Detail.Reason is Proxy.SessionFailure.MissingSessionToken
                 or Proxy.SessionFailure.InvalidSession)
         {
+            RemoteCall.ReportSessionRejection(fault, _sessionToken);
             status = ProfileStatus.InvalidSession;
         }
         catch (CommunicationException exception) when (RemoteCall.IsConnectionFailure(exception))

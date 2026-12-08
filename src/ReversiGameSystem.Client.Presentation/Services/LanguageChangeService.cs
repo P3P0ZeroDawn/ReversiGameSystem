@@ -2,7 +2,9 @@ using System;
 using System.Threading.Tasks;
 using System.Windows.Controls;
 using Microsoft.Extensions.Logging;
+using ReversiGameSystem.Infrastructure;
 using ReversiGameSystem.Localization;
+using ReversiGameSystem.Preferences;
 
 namespace ReversiGameSystem.Services;
 

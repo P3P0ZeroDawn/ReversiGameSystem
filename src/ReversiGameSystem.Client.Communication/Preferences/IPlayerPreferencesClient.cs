@@ -1,9 +1,11 @@
 using System.Threading.Tasks;
+using ReversiGameSystem.Profiles;
 
-namespace ReversiGameSystem.Services;
+namespace ReversiGameSystem.Preferences;
 
 internal interface IPlayerPreferencesClient
 {
+    bool HasPreferences { get; }
     Task<PreferencesStatus> LoadPreferences(string sessionToken);
     PlayerPreferences ReadPreferences();
     Task<PreferencesStatus> UpdatePreferences(string sessionToken, PlayerPreferences preferences);

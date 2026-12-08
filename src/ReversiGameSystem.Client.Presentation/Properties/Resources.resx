@@ -400,7 +400,7 @@
     <value>Ranking unavailable</value>
   </data>
   <data name="MainMenu_TopWinnersUnavailableMessage" xml:space="preserve">
-    <value>We could not load the top winners. Try again later.</value>
+    <value>We couldn't update the leaderboard. Previously loaded entries are preserved, if available. Return to the menu later to retry.</value>
   </data>
   <data name="MainMenu_CreateGameButton" xml:space="preserve">
     <value>Create game</value>
@@ -826,13 +826,13 @@
     <value>Connection unavailable</value>
   </data>
   <data name="PlayerStatistics_ServerConnectionFailedMessage" xml:space="preserve">
-    <value>We couldn't connect to the server to load this player's statistics.</value>
+    <value>We couldn't reach the server to update this player's profile and statistics. Confirmed data is preserved, if available. Select View statistics to retry.</value>
   </data>
   <data name="PlayerStatistics_RetrievalErrorTitle" xml:space="preserve">
     <value>Statistics unavailable</value>
   </data>
   <data name="PlayerStatistics_RetrievalErrorMessage" xml:space="preserve">
-    <value>We couldn't retrieve this player's finished matches. Try again later.</value>
+    <value>We couldn't update this player's profile and statistics. Confirmed data is preserved, if available. Select View statistics to retry.</value>
   </data>
   <data name="MainMenu_SettingsButton" xml:space="preserve">
     <value>Options</value>
@@ -1121,7 +1121,7 @@
   <data name="AvailableMatches_ServerConnectionFailedTitle" xml:space="preserve"><value>Match service unavailable</value></data>
   <data name="AvailableMatches_ServerConnectionFailedMessage" xml:space="preserve"><value>We couldn't reach the match service. No available-match list was displayed.</value></data>
   <data name="AvailableMatches_RetrievalErrorTitle" xml:space="preserve"><value>Available matches unavailable</value></data>
-  <data name="AvailableMatches_RetrievalErrorMessage" xml:space="preserve"><value>We couldn't retrieve the available matches. Try refreshing the list later.</value></data>
+  <data name="AvailableMatches_RetrievalErrorMessage" xml:space="preserve"><value>We couldn't update the match list. Previously loaded entries are preserved, if available. Reopen the list later to retry.</value></data>
   <data name="WaitingForOpponent_TurnTimeFormat" xml:space="preserve"><value>Time per turn: {0} s</value></data>
   <data name="WaitingForOpponent_ModifySettingsButton" xml:space="preserve"><value>Modify match settings</value></data>
   <data name="MatchSettings_Title" xml:space="preserve"><value>Match settings</value></data>
@@ -1308,12 +1308,12 @@
   <data name="Friends_Loading" xml:space="preserve"><value>Loading friends…</value></data>
   <data name="Friends_Online" xml:space="preserve"><value>Online</value></data>
   <data name="Friends_Offline" xml:space="preserve"><value>Offline</value></data>
-  <data name="Friends_PresenceUnavailable" xml:space="preserve"><value>Friends and presence are unavailable. Select Refresh friends to reconnect.</value></data>
+  <data name="Friends_PresenceUnavailable" xml:space="preserve"><value>Presence is unavailable. Previously loaded friends remain visible. Select Refresh friends to reconnect.</value></data>
   <data name="Friends_SessionUnavailable" xml:space="preserve"><value>Your session cannot access friends. Sign in again.</value></data>
   <data name="RemoteMatch_SessionExpired" xml:space="preserve"><value>Your session is no longer valid. Sign in again.</value></data>
   <data name="RemoteMatch_AccessRejected" xml:space="preserve"><value>You cannot access this match in its current state.</value></data>
   <data name="RemoteMatch_ServerFailure" xml:space="preserve"><value>The server could not complete this operation. Try again later.</value></data>
-  <data name="RemoteMatch_ConnectionFailed" xml:space="preserve"><value>Connection interrupted. The operation could not be confirmed. Refresh before trying again.</value></data>
+  <data name="RemoteMatch_ConnectionFailed" xml:space="preserve"><value>We couldn't reach the server to confirm the operation. Check its current state before trying again.</value></data>
   <data name="RemoteMatch_NotAvailable" xml:space="preserve"><value>This option is not available yet.</value></data>
   <data name="RemoteMatch_MovesUnavailable" xml:space="preserve"><value>Match started. Piece placement and the turn clock are not available yet.</value></data>
   <data name="RemoteMatch_StateFormat" xml:space="preserve"><value>Black: {0}   White: {1}   Your seat: {2}   Turn duration: {3} s</value></data>
@@ -1361,7 +1361,7 @@
     <value>Preferences unavailable</value>
   </data>
   <data name="Settings_ServerConnectionFailedMessage" xml:space="preserve">
-    <value>We could not confirm the operation. Please try again.</value>
+    <value>We couldn't reach the server to confirm the preferences operation. The last confirmed settings remain displayed. Try again later.</value>
   </data>
   <data name="Settings_PersistenceErrorTitle" xml:space="preserve">
     <value>Preferences could not be confirmed</value>
@@ -1406,7 +1406,7 @@
     <value>Connection unavailable</value>
   </data>
   <data name="Friendship_ServiceUnavailableMessage" xml:space="preserve">
-    <value>The operation could not be confirmed. Check your connection and refresh before trying again.</value>
+    <value>We couldn't reach the server to confirm the friendship operation. Check its current state before trying again.</value>
   </data>
   <data name="FriendRequests_ReviewButton" xml:space="preserve">
     <value>Review request</value>
@@ -1433,7 +1433,7 @@
     <value>Character {0} of {1}</value>
   </data>
   <data name="Settings_LoadErrorMessage" xml:space="preserve">
-    <value>We couldn't load your preferences. Return to the menu and open settings again to retry. Reference: {0}.</value>
+    <value>We couldn't update your preferences. Your confirmed settings are preserved, if available. Reopen settings to retry, or wait for the connection to recover. Reference: {0}.</value>
   </data>
   <data name="Settings_SaveErrorMessage" xml:space="preserve">
     <value>We couldn't confirm that your preferences were saved. Your last confirmed settings are still displayed. Try again later. Reference: {0}.</value>
@@ -1447,8 +1447,21 @@
   <data name="Chat_SendUnconfirmedMessage" xml:space="preserve"><value>We couldn't confirm that the message was sent. Your text is preserved so you can retry; first check whether it appears in the conversation. Reference: {0}.</value></data>
   <data name="Chat_HistoryUnavailableMessage" xml:space="preserve"><value>We couldn't update the conversation. Received messages are preserved and the match continues. Chat recovery will be attempted when reconnecting or reentering the match. Reference: {0}.</value></data>
   <data name="Chat_HistoryUnavailableStatus" xml:space="preserve"><value>The conversation is currently unavailable.</value></data>
-  <data name="MatchHistory_LoadFailureMessage" xml:space="preserve"><value>We couldn't update your match history. Previously loaded entries are preserved. Return to the menu and reopen history to retry. Reference: {0}.</value></data>
-  <data name="MatchHistory_RecordingFailureMessage" xml:space="preserve"><value>We couldn't load the match replay. You can retry from history. Reference: {0}.</value></data>
-  <data name="AvailableMatches_LoadFailureMessage" xml:space="preserve"><value>We couldn't update the matches available to watch. Previously loaded entries are preserved and may have changed. Try updating the list again. Reference: {0}.</value></data>
-  <data name="AvailableMatches_JoinableLoadFailureMessage" xml:space="preserve"><value>We couldn't update the matches available to join. Previously loaded entries are preserved and may have changed. Try updating the list again. Reference: {0}.</value></data>
+  <data name="MatchHistory_LoadFailureMessage" xml:space="preserve"><value>We couldn't update your match history. Previously loaded entries are preserved, if available. Reopen history to retry. Reference: {0}.</value></data>
+  <data name="MatchHistory_RecordingFailureMessage" xml:space="preserve"><value>We couldn't load this match replay. You can retry by selecting the match again. Reference: {0}.</value></data>
+  <data name="AvailableMatches_LoadFailureMessage" xml:space="preserve"><value>We couldn't update the matches available to watch. Previously loaded entries are preserved, if available, and may have changed. Reopen this screen to retry. Reference: {0}.</value></data>
+  <data name="AvailableMatches_JoinableLoadFailureMessage" xml:space="preserve"><value>We couldn't update the matches available to join. Previously loaded entries are preserved, if available, and may have changed. Reopen this screen to retry. Reference: {0}.</value></data>
+  <data name="Friends_PresenceUnknown" xml:space="preserve"><value>Presence unavailable</value></data>
+  <data name="Friends_RefreshUnavailable" xml:space="preserve"><value>The friends list could not be updated. Previously loaded entries are preserved.</value></data>
+  <data name="Friends_LoadFailureMessage" xml:space="preserve"><value>We couldn't update your friends. Previously loaded entries are preserved. Try updating again later. Reference: {0}.</value></data>
+  <data name="Leaderboard_LoadFailureMessage" xml:space="preserve"><value>We couldn't update the leaderboard. Previously loaded entries are preserved. Return to the menu later to retry. Reference: {0}.</value></data>
+  <data name="Friends_SearchFailureMessage" xml:space="preserve"><value>We couldn't update the player search. Previous results are preserved and may belong to an earlier search. Try searching again. Reference: {0}.</value></data>
+  <data name="Friends_RequestsFailureMessage" xml:space="preserve"><value>We couldn't update your friend requests. Previously loaded requests are preserved, if available. Reopen friend requests to retry. Reference: {0}.</value></data>
+  <data name="Settings_LoadRequiredMessage" xml:space="preserve"><value>Your preferences have not been loaded yet. Settings will become available after a successful query.</value></data>
+  <data name="MatchHistory_ConnectionFailedMessage" xml:space="preserve"><value>We couldn't reach the server to update your match history. Previously loaded entries are preserved, if available. Reopen history to retry.</value></data>
+  <data name="MatchHistory_RecordingConnectionFailedMessage" xml:space="preserve"><value>We couldn't reach the server to load this match replay. You can retry by selecting the match again.</value></data>
+  <data name="AvailableMatches_ConnectionFailedMessage" xml:space="preserve"><value>We couldn't reach the server to update the match lists. Previously loaded entries are preserved, if available. Reopen this screen to retry.</value></data>
+  <data name="AvailableMatches_CatalogLoadFailureMessage" xml:space="preserve"><value>We couldn't load the match lists. Previously loaded entries are preserved, if available. Reopen this screen to retry. Reference: {0}.</value></data>
+  <data name="Session_InvalidatedTitle" xml:space="preserve"><value>Session ended</value></data>
+  <data name="Session_InvalidatedMessage" xml:space="preserve"><value>Your session has ended. Sign in again to continue.</value></data>
 </root>

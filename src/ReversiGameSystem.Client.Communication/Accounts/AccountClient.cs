@@ -2,9 +2,10 @@ using System;
 using System.ServiceModel;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
+using ReversiGameSystem.Infrastructure;
 using Proxy = ReversiGameSystem.ServerProxy;
 
-namespace ReversiGameSystem.Services;
+namespace ReversiGameSystem.Accounts;
 
 internal sealed class AccountClient : IAccountClient
 {
@@ -68,7 +69,7 @@ internal sealed class AccountClient : IAccountClient
             failure => failure is Proxy.AccountFailure.InvalidPassword
                 or Proxy.AccountFailure.IncorrectCurrentPassword
                 or Proxy.AccountFailure.InactiveAccount,
-            true);
+            sessionToken);
     }
 
     public Task<AccountStatus> RequestPasswordResetCode(string emailAddress)
@@ -95,13 +96,13 @@ internal sealed class AccountClient : IAccountClient
             failure => failure is Proxy.AccountFailure.IncorrectCurrentPassword
                 or Proxy.AccountFailure.InactiveAccount
                 or Proxy.AccountFailure.ActiveMatchInProgress,
-            true);
+            sessionToken);
     }
 
     private async Task<AccountStatus> SendAccountOperation(
         Func<Proxy.AccountServiceClient, Task> operation,
         Func<Proxy.AccountFailure, bool> canMapFailure,
-        bool usesSession = false)
+        string? sessionToken = null)
     {
         AccountStatus status;
         try
@@ -116,9 +117,10 @@ internal sealed class AccountClient : IAccountClient
             status = MapFailure(fault.Detail.Reason);
         }
         catch (FaultException<Proxy.SessionFault> fault) when (
-            usesSession && fault.Detail.Reason is Proxy.SessionFailure.MissingSessionToken
+            sessionToken != null && fault.Detail.Reason is Proxy.SessionFailure.MissingSessionToken
                 or Proxy.SessionFailure.InvalidSession or Proxy.SessionFailure.InactiveAccount)
         {
+            RemoteCall.ReportSessionRejection(fault, sessionToken);
             status = fault.Detail.Reason switch
             {
                 Proxy.SessionFailure.MissingSessionToken => AccountStatus.MissingSessionToken,

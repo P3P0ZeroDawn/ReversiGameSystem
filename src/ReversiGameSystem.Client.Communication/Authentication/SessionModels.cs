@@ -1,6 +1,6 @@
 using System;
 
-namespace ReversiGameSystem.Services;
+namespace ReversiGameSystem.Authentication;
 
 internal enum SessionStatus
 {

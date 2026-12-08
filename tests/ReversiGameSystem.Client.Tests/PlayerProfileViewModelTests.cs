@@ -9,7 +9,10 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using ReversiGameSystem.Authentication;
 using ReversiGameSystem.Features.Profiles;
+using ReversiGameSystem.Infrastructure;
+using ReversiGameSystem.Profiles;
 using ReversiGameSystem.Services;
 using Proxy = ReversiGameSystem.ServerProxy;
 
@@ -23,6 +26,68 @@ public sealed partial class PlayerProfileViewModelTests
     private const long OtherAccountId = 22;
     private const string Token = "profile-test-session";
     private const double ImageResolution = 96;
+
+    [TestMethod]
+    public async Task LoadProfile_ServerRejectsSession_ReportsOriginalToken()
+    {
+        using ProfileHost host = new ProfileHost();
+        host.RejectSession = true;
+        string rejectedToken = string.Empty;
+        void CaptureRejection(string sessionToken)
+        {
+            rejectedToken = sessionToken;
+        }
+        RemoteCall.SessionRejected += CaptureRejection;
+        try
+        {
+            await host.Profiles.LoadProfile();
+
+            Assert.AreEqual(Token, rejectedToken);
+        }
+        finally
+        {
+            RemoteCall.SessionRejected -= CaptureRejection;
+        }
+    }
+
+    [TestMethod]
+    public void CanEdit_ProfileNotLoaded_AllowsOwnProfileActions()
+    {
+        using ProfileHost host = new ProfileHost();
+        PlayerProfileViewModel model = new PlayerProfileViewModel(host.Profiles, CreateSession());
+
+        bool canEdit = model.CanEdit;
+        model.CloseProfile();
+
+        Assert.IsTrue(canEdit);
+    }
+
+    [TestMethod]
+    public async Task ChangeUsername_ProfileNotLoaded_UpdatesConfirmedSessionName()
+    {
+        using ProfileHost host = new ProfileHost();
+        ClientSession session = CreateSession();
+        PlayerProfileViewModel model = new PlayerProfileViewModel(host.Profiles, session);
+        const string expectedUsername = "UpdatedPlayer";
+
+        await model.ChangeUsername(expectedUsername);
+        model.CloseProfile();
+
+        Assert.AreEqual(expectedUsername, session.Username);
+    }
+
+    [TestMethod]
+    public async Task ChangeUsername_ProfileNotLoadedAndServerDown_ReturnsUnavailable()
+    {
+        using ProfileHost host = new ProfileHost();
+        PlayerProfileViewModel model = new PlayerProfileViewModel(host.Profiles, CreateSession());
+        host.StopServer();
+
+        ProfileStatus status = await model.ChangeUsername("UpdatedPlayer");
+        model.CloseProfile();
+
+        Assert.AreEqual(ProfileStatus.ServiceUnavailable, status);
+    }
 
     [TestMethod]
     public async Task ChangeUsername_StorageFailure_PropagatesServiceFault()
@@ -227,7 +292,8 @@ public sealed partial class PlayerProfileViewModelTests
             host.Profiles.LoadProfile(OtherAccountId));
 
         Assert.AreEqual(OwnAccountId, host.Profiles.ReadProfile(OwnAccountId).Account.AccountId);
-        Assert.AreEqual(OtherAccountId, host.Profiles.ReadProfile(OtherAccountId).Account.AccountId);
+        Assert.AreEqual(OtherAccountId,
+            host.Profiles.ReadProfile(OtherAccountId).Account.AccountId);
     }
 
     [TestMethod]
@@ -418,7 +484,11 @@ public sealed partial class PlayerProfileViewModelTests
             Proxy.ImageContent? image = null;
             if (_hasImage)
             {
-                image = new Proxy.ImageContent { Content = _confirmedImage, MediaType = "image/png" };
+                image = new Proxy.ImageContent
+                {
+                    Content = _confirmedImage,
+                    MediaType = "image/png"
+                };
             }
             return image;
         }

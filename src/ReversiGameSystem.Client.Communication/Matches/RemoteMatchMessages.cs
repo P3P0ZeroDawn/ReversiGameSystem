@@ -1,8 +1,7 @@
 using System;
 using ReversiGameSystem.Chat;
-using ReversiGameSystem.Matches;
 
-namespace ReversiGameSystem.Services;
+namespace ReversiGameSystem.Matches;
 
 internal static class RemoteMatchMessages
 {

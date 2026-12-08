@@ -2,10 +2,10 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using ReversiGameSystem.Chat;
 using ReversiGameSystem.Features.Gameplay;
 using ReversiGameSystem.Game;
 using ReversiGameSystem.Matches;
-using ReversiGameSystem.Services;
 using Proxy = ReversiGameSystem.ServerProxy;
 
 namespace ReversiGameSystem.Client.Tests;

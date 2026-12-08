@@ -2,6 +2,7 @@ using System.Threading.Tasks;
 using System.Windows.Media.Imaging;
 using ReversiGameSystem.Game;
 using ReversiGameSystem.Matches;
+using ReversiGameSystem.Profiles;
 using ReversiGameSystem.Services;
 
 namespace ReversiGameSystem.Features.Matches;

@@ -1,6 +1,6 @@
 using System.Threading.Tasks;
 
-namespace ReversiGameSystem.Services;
+namespace ReversiGameSystem.Authentication;
 
 internal interface ISessionClient
 {

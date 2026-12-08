@@ -2,6 +2,7 @@ using System;
 using System.ServiceModel;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using ReversiGameSystem.Authentication;
 using ReversiGameSystem.Client.Tests.TestDoubles;
 using ReversiGameSystem.Features.Matches;
 using ReversiGameSystem.Game;
@@ -17,6 +18,23 @@ public sealed class MatchHistoryTests
 {
     private const long MatchId = 19;
     private const int RecordedColumn = 7;
+
+    [TestMethod]
+    public async Task ReopenHistory_ConfirmedSnapshot_RestoresEntriesBeforeQuery()
+    {
+        using ObservableGameplayServiceStub service = new ObservableGameplayServiceStub();
+        ClientSession session = ObservableGameplayServiceStub.CreateSession();
+        MatchHistoryViewModel previous = new MatchHistoryViewModel(session, service.Gameplay);
+        await previous.LoadHistory();
+        int confirmedCount = previous.Matches.Length;
+        previous.StopLoadingHistory();
+
+        MatchHistoryViewModel reopened = new MatchHistoryViewModel(session, service.Gameplay);
+        int restoredCount = reopened.Matches.Length;
+        reopened.StopLoadingHistory();
+
+        Assert.AreEqual(confirmedCount, restoredCount);
+    }
 
     [TestMethod]
     public async Task LoadHistory_RejectedRefresh_PreservesConfirmedEntries()

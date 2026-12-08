@@ -2,6 +2,7 @@ using System;
 using System.ServiceModel;
 using System.Windows;
 using System.Windows.Input;
+using ReversiGameSystem.Accounts;
 using ReversiGameSystem.Features.Accounts;
 using ReversiGameSystem.Localization;
 using ReversiGameSystem.Services;

@@ -25,6 +25,11 @@ internal sealed class MatchHistoryViewModel : INotifyPropertyChanged
         _gameplay = gameplay;
         _cancellation = _lifetime.Token;
         _session.SessionChanged += OnSessionChanged;
+        if (!_session.IsGuest && _session.AccountId.HasValue && _gameplay != null)
+        {
+            _history = _gameplay.ReadMatchHistory();
+            RefreshLanguage();
+        }
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;

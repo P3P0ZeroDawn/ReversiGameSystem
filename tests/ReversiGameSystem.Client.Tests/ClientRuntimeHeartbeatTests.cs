@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using ReversiGameSystem.Authentication;
+using ReversiGameSystem.Infrastructure;
 using ReversiGameSystem.Services;
 using Proxy = ReversiGameSystem.ServerProxy;
 
@@ -89,7 +91,7 @@ public sealed class ClientRuntimeHeartbeatTests
         Assert.AreEqual(0, sessionClient.HeartbeatCalls);
     }
 
-    private sealed class StubSessionClient : ISessionClient
+    internal sealed class StubSessionClient : ISessionClient
     {
         private readonly Queue<SessionStatus> _statuses;
 
@@ -99,10 +101,15 @@ public sealed class ClientRuntimeHeartbeatTests
         }
 
         internal int HeartbeatCalls { get; private set; }
+        internal Task<SessionStatus>? PendingHeartbeat { get; set; }
 
         public Task<SessionStatus> ReportSessionHeartbeat(string sessionToken)
         {
             HeartbeatCalls++;
+            if (PendingHeartbeat != null)
+            {
+                return PendingHeartbeat;
+            }
             SessionStatus next = _statuses.Count > 0
                 ? _statuses.Dequeue()
                 : SessionStatus.Success;
