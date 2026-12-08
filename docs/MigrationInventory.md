@@ -227,7 +227,8 @@ de una cuenta; el cliente ya usa un formulario conjunto y respuesta no revelador
 Los CU de correo describen aviso inmediato de fallo, pero el envío aprobado usa cola
 asíncrona. Los CU continúan pendientes de actualización autorizada. El catálogo incorpora
 ahora RateLimitExceeded para login; su implementación y comprobaciones se describen abajo.
-Continúan pendientes las decisiones sobre cuentas desactivadas y otros datos malformados.
+La política de cuentas desactivadas quedó acordada y verificada; otros datos malformados
+continúan pendientes según el alcance descrito abajo.
 Revisión propia: estas ejecuciones no demuestran cobertura total de todos los flujos.
 
 Coordinación con César: los cambios integrados incorporan constantes y soporte de
@@ -494,9 +495,28 @@ son mejoras o defectos pendientes; no forman parte de esa comprobación satisfac
 
 ### Autenticación y cuentas
 
-- Revisar y decidir la política de nuevo registro con el correo de una cuenta desactivada.
-  Actualmente el repositorio mantiene ocupado tanto el correo como el nombre de usuario,
-  sin excluir cuentas desactivadas. No implementar reactivación implícita sin acordarla.
+- Política de registro con cuentas desactivadas cerrada: Pedro aprobó conservar reservados
+  su correo y nombre de usuario, sin reactivación mediante un nuevo registro. La
+  implementación existente ya consulta todas las cuentas en CheckRegistrationAvailability
+  y vuelve a comprobar la unicidad al guardar, dentro de la transacción de registro.
+  Devuelve EmailUnavailable o UsernameUnavailable; el cliente muestra el mensaje de dato
+  ocupado. Si falla la disponibilidad inicial no se emite código ni se encola correo.
+  No se cambió la política ni los contratos. Se ampliaron las pruebas SQL existentes
+  con seis ejecuciones para cuentas desactivadas: disponibilidad, rechazo al guardar,
+  ausencia de cuenta duplicada y conservación del estado DEACTIVATED.
+  Compilación Release correcta y 45 pruebas relacionadas aprobadas en
+  `obj/AccountsReview/deactivated-registration-policy.trx`, incluyendo SQL LocalDB temporal,
+  aplicación y frontera WCF. Revisión propia de las pruebas; el agente no modificó cuentas
+  de la base de trabajo. Pedro confirmó la prueba manual con correos de cuentas activa y
+  desactivada. `server-20261208.log` registra ambos rechazos EmailUnavailable a las
+  21:57:34 y 22:00:35 UTC, sin emisión de código ni correo para esas solicitudes.
+  El acceso posterior de la cuenta 13 corresponde a una reactivación manual en BD,
+  confirmada por Pedro; no fue consecuencia del registro. Punto cerrado.
+  Rechazo inicial de registro con identidad ocupada: ahora registra un Warning con el
+  motivo y correo enmascarado, indicando que no se emitió código ni se encoló correo.
+  No consulta el estado de la cuenta ni duplica el registro del manejador global.
+  Compilación Release correcta y 22 pruebas de registro y auditoría aprobadas en
+  `obj/AccountsReview/registration-availability-logging.trx`, incluidas cuatro nuevas.
 - Rate limiting de login implementado: cinco intentos de credenciales y cinco comprobaciones
   por minuto, más una emisión de código por minuto por cuenta. Las ventanas comienzan al
   registrar la primera operación admitida de cada tipo. LoginAttemptLimiter

@@ -55,6 +55,11 @@ public sealed class AccountApplicationService
             normalizedEmail);
         if (availability != AccountStatus.Success)
         {
+            _logger.LogWarning(
+                "Registration code request rejected for {EmailAddress}: {Reason}. "
+                    + "No verification code was issued or email queued.",
+                LogSanitizer.MaskEmail(normalizedEmail),
+                availability);
             return new AccountResult<DateTime>(availability);
         }
 
