@@ -36,7 +36,9 @@ public sealed class PlayerPreferencesServiceIntegrationTests
         _preferences = new PreferencesRepositoryStub();
         _images = new TestDoubles.PlayerImageRepositoryStub();
         PreferencesApplicationService applicationService =
-            new PreferencesApplicationService(_sessions, _preferences, _images);
+            new PreferencesApplicationService(
+                _sessions, _preferences, _images,
+                NullLogger<PreferencesApplicationService>.Instance);
         PlayerPreferencesService service = new PlayerPreferencesService(applicationService);
         _scope = WcfTestHostHelper.OpenChannel<IPlayerPreferencesService>(
             service,

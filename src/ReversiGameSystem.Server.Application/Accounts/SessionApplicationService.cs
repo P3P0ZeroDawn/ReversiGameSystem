@@ -50,7 +50,7 @@ public sealed class SessionApplicationService
             VerificationIdentity.ForLogin(
                 account.AccountId,
                 account.EmailAddress,
-                account.PreferredLocaleCode));
+                ResolveStoredLocale(account)));
         _logger.LogInformation(
             "Login verification code issued for account {AccountId}.",
             account.AccountId);
@@ -308,8 +308,25 @@ public sealed class SessionApplicationService
         return new SessionResult<AuthenticatedSession>(session);
     }
 
+    private string ResolveStoredLocale(LoginAccount account)
+    {
+        string localeCode = LocalePolicy.GetEffectiveLocale(account.PreferredLocaleCode);
+        if (!LocalePolicy.IsSupported(account.PreferredLocaleCode))
+        {
+            _logger.LogWarning(
+                "The stored login language is unsupported. AccountId: {AccountId}. "
+                    + "Field: {Field}. EffectiveLocale: {EffectiveLocale}.",
+                account.AccountId,
+                nameof(LoginAccount.PreferredLocaleCode),
+                localeCode);
+        }
+
+        return localeCode;
+    }
+
     private AuthenticatedSession StoreNewAuthenticatedSession(LoginAccount account)
     {
+        string localeCode = ResolveStoredLocale(account);
         AuthenticatedSession session;
         do
         {
@@ -318,7 +335,7 @@ public sealed class SessionApplicationService
                 account.AccountId,
                 account.Username,
                 account.EmailAddress,
-                account.PreferredLocaleCode,
+                localeCode,
                 _sessions.CalculateExpirationUtc());
         }
         while (!_sessions.TryAddAuthenticated(session));

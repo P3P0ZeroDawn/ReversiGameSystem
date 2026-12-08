@@ -320,7 +320,8 @@ internal static class Program
                                     CreateServiceHost(
                                         CreateLeaderboardService(),
                                         loggerFactory),
-                                    CreateServiceHost(CreatePlayerPreferencesService(sessions),
+                                    CreateServiceHost(
+                                        CreatePlayerPreferencesService(loggerFactory, sessions),
                                         loggerFactory),
                                     CreateServiceHost(friendship, loggerFactory),
                                     CreateServiceHost(matchLobbyService, loggerFactory),
@@ -440,7 +441,7 @@ internal static class Program
     }
 
     private static PlayerPreferencesService CreatePlayerPreferencesService(
-        SessionStore sessions)
+        ILoggerFactory loggerFactory, SessionStore sessions)
     {
         string directory = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -449,7 +450,8 @@ internal static class Program
         PlayerImageRepository backgrounds = new PlayerImageRepository(
             directory, BoardBackgroundReferencePrefix);
         PreferencesApplicationService applicationService = new PreferencesApplicationService(
-            sessions, preferences, backgrounds);
+            sessions, preferences, backgrounds,
+            loggerFactory.CreateLogger<PreferencesApplicationService>());
         return new PlayerPreferencesService(applicationService);
     }
 

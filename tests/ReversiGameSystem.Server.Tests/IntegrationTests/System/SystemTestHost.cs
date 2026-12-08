@@ -205,7 +205,8 @@ internal sealed class SystemTestHost : IDisposable
             new PreferencesApplicationService(
                 sessions,
                 new PreferencesRepository(),
-                boardBackgrounds));
+                boardBackgrounds,
+                NullLogger<PreferencesApplicationService>.Instance));
         LeaderboardService leaderboardService = new LeaderboardService(
             new LeaderboardApplicationService(new LeaderboardRepository()));
 

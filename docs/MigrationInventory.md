@@ -535,9 +535,18 @@ son mejoras o defectos pendientes; no forman parte de esa comprobación satisfac
   intento de `server-20261207_001.log` registra Field: EmailAddress para la cuenta 13.
   Esa evidencia confirma el rechazo del correo; las validaciones nuevas de identificador
   y nombre están comprobadas automáticamente, sin evidencia manual específica en ese log.
-- Revisar idioma almacenado: SessionViewModel actualmente lanza una excepción si TrySetCulture
-  no puede aplicar la preferencia recibida. Acordar rechazo o valor predeterminado para un
-  dato inconsistente antes de modificarlo. No confundir una preferencia con credenciales.
+- Idioma almacenado inconsistente: respaldo aprobado a `en-US` para valores vacíos o no
+  soportados. LocalePolicy comparte la regla entre login y preferencias; `es-MX` y `en-US`
+  válidos se conservan. Las consultas no escriben ni modifican el objeto almacenado.
+  Un guardado confirmado sí puede persistir el inglés efectivo junto con las preferencias;
+  seleccionar español sigue guardando español. Warning incluye cuenta, campo e idioma
+  efectivo, sin el valor inválido original. Los errores reales de recursos del cliente
+  mantienen su tratamiento de error y no se ocultan mediante este respaldo.
+  Compilación Release con advertencias como errores correcta; 192 pruebas relacionadas
+  aprobadas, incluidas 22 nuevas, en `obj/AccountsReview/stored-locale-fallback-final.trx`.
+  Revisión propia del alcance. Pedro confirmó la prueba manual; `server-20261208.log`
+  registra el respaldo a inglés para la cuenta 7 al emitir el código, abrir la sesión y
+  consultar preferencias, seguido de cierre normal. Punto cerrado.
 - El estado activo y el formato del hash ya se comprueban; PasswordHasher también limita
   iteraciones y tamaños. Evitar duplicar esas validaciones; su diagnóstico técnico puede
   revisarse después para distinguir corrupción del hash de contraseña incorrecta.
@@ -573,6 +582,9 @@ son mejoras o defectos pendientes; no forman parte de esa comprobación satisfac
 - Antes del cierre, revisar archivos residuales y datos sin uso en la base de datos.
   Contrastar sus referencias y finalidad antes de eliminarlos; distinguir datos de prueba
   descartables de información histórica que debe conservarse.
+  Incluir columnas sin efecto funcional: AccountSettings.timeZoneId se consulta, valida y
+  guarda, pero las fechas visibles usan la zona local del equipo mediante ToLocalTime.
+  Revisar su necesidad y compatibilidad contractual antes de proponer su retirada.
 
 ## Observación de partidas
 
