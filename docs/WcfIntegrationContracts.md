@@ -262,3 +262,9 @@ retornos opcionales están marcados con `?`. Las fechas que representan instante
 | `InvalidVerificationCode` | Código incorrecto con intentos disponibles, inexistente o consumido. |
 | `ExpiredVerificationCode` | Vigencia terminada por tiempo o por cinco fallos acumulados del mismo código. |
 | `RateLimitExceeded` | Límite temporal de solicitudes, comprobaciones o emisión alcanzado. |
+
+### Rechazos de cambio de nombre
+
+| ProfileFailure | Condición |
+| --- | --- |
+| `InvalidUsername` | Formato no permitido o nombre igual al actual tras quitar espacios exteriores e ignorar mayúsculas. |

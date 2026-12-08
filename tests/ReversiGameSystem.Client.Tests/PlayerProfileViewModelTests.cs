@@ -14,6 +14,7 @@ using ReversiGameSystem.Features.Profiles;
 using ReversiGameSystem.Infrastructure;
 using ReversiGameSystem.Profiles;
 using ReversiGameSystem.Services;
+using ReversiGameSystem.Validation;
 using Proxy = ReversiGameSystem.ServerProxy;
 
 namespace ReversiGameSystem.Client.Tests;
@@ -228,6 +229,46 @@ public sealed partial class PlayerProfileViewModelTests
 
             Assert.AreEqual("NewName", session.Username);
             Assert.AreEqual(1, host.UsernameWrites);
+        }
+        finally
+        {
+            model.CloseProfile();
+        }
+    }
+
+    [TestMethod]
+    [DataRow("Local")]
+    [DataRow(" local ")]
+    [DataRow("LOCAL")]
+    public async Task ChangeUsername_UnchangedName_DoesNotSendRequest(string username)
+    {
+        const int expectedWrites = 0;
+        using ProfileHost host = new ProfileHost();
+        PlayerProfileViewModel model = new PlayerProfileViewModel(host.Profiles, CreateSession());
+        try
+        {
+            await model.LoadProfile();
+
+            await model.ChangeUsername(username);
+
+            Assert.AreEqual(expectedWrites, host.UsernameWrites);
+        }
+        finally
+        {
+            model.CloseProfile();
+        }
+    }
+
+    [TestMethod]
+    public async Task ChangeUsername_UnchangedName_IdentifiesValidationCause()
+    {
+        using ProfileHost host = new ProfileHost();
+        PlayerProfileViewModel model = new PlayerProfileViewModel(host.Profiles, CreateSession());
+        try
+        {
+            await model.ChangeUsername("Local");
+
+            Assert.AreEqual(UsernameValidationError.Unchanged, model.UsernameValidation);
         }
         finally
         {

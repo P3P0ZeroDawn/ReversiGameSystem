@@ -100,7 +100,7 @@ public sealed class AuthenticatedSession
 
     public long AccountId { get; }
 
-    public string Username { get; }
+    public string Username { get; internal set; }
 
     public string EmailAddress { get; }
 

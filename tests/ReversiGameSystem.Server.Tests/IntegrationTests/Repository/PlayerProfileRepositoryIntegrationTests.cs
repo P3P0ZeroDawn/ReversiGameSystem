@@ -19,6 +19,8 @@ public sealed class PlayerProfileRepositoryIntegrationTests : RepositoryIntegrat
     private const string SecondaryEmail = "profile2@example.com";
     private const string UpdatedUsername = "profileUpdated";
     private const string SampleImageReference = "profile-images/avatar-1.png";
+    private const string ActiveStatusCode = "ACTIVE";
+    private const string DeactivatedStatusCode = "DEACTIVATED";
 
     private static LocalDbTestDatabase? _database;
 
@@ -71,10 +73,12 @@ public sealed class PlayerProfileRepositoryIntegrationTests : RepositoryIntegrat
     }
 
     [TestMethod]
-    public void ChangeUsername_DuplicateTarget_ReturnsUsernameUnavailable()
+    [DataRow(ActiveStatusCode)]
+    [DataRow(DeactivatedStatusCode)]
+    public void ChangeUsername_DuplicateTarget_ReturnsUsernameUnavailable(string statusCode)
     {
         long firstAccountId = SeedAccount(PrimaryUsername, PrimaryEmail);
-        SeedAccount(SecondaryUsername, SecondaryEmail);
+        SeedAccount(SecondaryUsername, SecondaryEmail, statusCode);
         PlayerProfileRepository repository = new PlayerProfileRepository();
         ProfileStatus expectedStatus = ProfileStatus.UsernameUnavailable;
 

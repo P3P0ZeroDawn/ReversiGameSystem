@@ -94,7 +94,6 @@ public sealed class PlayerProfileRepository : IPlayerProfileRepository
                 {
                     bool usernameUnavailable = context.Account.Any(other =>
                         other.accountId != accountId
-                        && other.statusCode == ActiveAccountStatusCode
                         && other.username == username);
                     if (usernameUnavailable)
                     {

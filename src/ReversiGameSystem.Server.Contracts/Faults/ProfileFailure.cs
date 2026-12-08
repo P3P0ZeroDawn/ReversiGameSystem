@@ -21,7 +21,7 @@ public enum ProfileFailure
     AccountNotFound,
 
     /// <summary>
-    /// The proposed username does not satisfy the username policy.
+    /// The proposed username has invalid format or matches the current username.
     /// </summary>
     [EnumMember]
     InvalidUsername,

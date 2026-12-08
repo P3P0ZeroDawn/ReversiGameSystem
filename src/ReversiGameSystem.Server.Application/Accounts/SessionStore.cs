@@ -199,6 +199,28 @@ public sealed class SessionStore
         return added;
     }
 
+    public void UpdateAccountUsername(long accountId, string username)
+    {
+        if (accountId <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(accountId));
+        }
+        if (username == null)
+        {
+            throw new ArgumentNullException(nameof(username));
+        }
+        lock (_sessionSync)
+        {
+            foreach (AuthenticatedSession session in _authenticated.Values)
+            {
+                if (session.AccountId == accountId)
+                {
+                    session.Username = username;
+                }
+            }
+        }
+    }
+
     public bool TryReserveGuest(GuestSession session)
     {
         if (session == null)

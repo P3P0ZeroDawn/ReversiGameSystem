@@ -664,7 +664,7 @@
     <value>Nombre de usuario inválido</value>
   </data>
   <data name="UsernameModification_InvalidFormatMessage" xml:space="preserve">
-    <value>Usa de 3 a 32 caracteres. Comienza con una letra o número y después usa solo letras, números o guiones bajos.</value>
+    <value>Usa de 3 a 32 caracteres. Comienza con una letra o número y después usa solo letras, números o guiones bajos. El nuevo nombre debe ser distinto al actual.</value>
   </data>
   <data name="UsernameModification_AlreadyTakenTitle" xml:space="preserve">
     <value>Nombre de usuario ocupado</value>
@@ -1466,4 +1466,6 @@
   <data name="Session_InvalidatedMessage" xml:space="preserve"><value>Tu sesión ha finalizado. Inicia sesión de nuevo para continuar.</value></data>
   <data name="LoginScreen_RateLimitTitle" xml:space="preserve"><value>Demasiados intentos de acceso</value></data>
   <data name="LoginScreen_RateLimitMessage" xml:space="preserve"><value>Has realizado demasiados intentos de acceso. Espera hasta un minuto antes de volver a intentarlo.</value></data>
+  <data name="UsernameModification_UnchangedTitle" xml:space="preserve"><value>Nombre de usuario sin cambios</value></data>
+  <data name="UsernameModification_UnchangedMessage" xml:space="preserve"><value>Escribe un nombre distinto al actual.</value></data>
 </root>

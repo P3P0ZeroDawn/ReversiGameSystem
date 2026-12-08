@@ -36,6 +36,8 @@ internal sealed class PlayerProfileRepositoryStub : IPlayerProfileRepository
 
     internal ProfileStatus ChangeUsernameResult { get; set; } = ProfileStatus.Success;
 
+    internal Exception? ChangeUsernameFailure { get; set; }
+
     internal ProfileStatus SetProfileImageResult { get; set; } = ProfileStatus.Success;
 
     internal Exception? SetProfileImageFailure { get; set; }
@@ -68,6 +70,10 @@ internal sealed class PlayerProfileRepositoryStub : IPlayerProfileRepository
         ChangeUsernameCalls++;
         LastAccountId = accountId;
         LastUsername = username;
+        if (ChangeUsernameFailure != null)
+        {
+            throw ChangeUsernameFailure;
+        }
         return ChangeUsernameResult;
     }
 

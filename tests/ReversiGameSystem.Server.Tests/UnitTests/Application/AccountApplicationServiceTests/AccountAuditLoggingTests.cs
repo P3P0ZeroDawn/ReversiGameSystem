@@ -212,7 +212,7 @@ public sealed class AccountAuditLoggingTests : AccountApplicationServiceTestBase
     }
 
     [TestMethod]
-    public void ChangeUsername_ValidName_LogsInformationWithAccountIdAndUsernameWithoutToken()
+    public void ChangeUsername_ValidName_LogsAccountWithoutUsernameOrToken()
     {
         const string token = "profile-token-1";
         AddAuthenticatedSession(token, 33, "old@example.com");
@@ -230,7 +230,7 @@ public sealed class AccountAuditLoggingTests : AccountApplicationServiceTestBase
         bool actualLogged = logger.Entries.Any(entry =>
             entry.Level == LogLevel.Information
             && entry.Message.Contains("33")
-            && entry.Message.Contains("NewName33")
+            && !entry.Message.Contains("NewName33")
             && !entry.Message.Contains(token));
 
         Assert.AreEqual(expectedLogged, actualLogged);

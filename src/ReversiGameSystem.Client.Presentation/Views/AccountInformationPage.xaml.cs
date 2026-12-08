@@ -320,9 +320,12 @@ public partial class AccountInformationPage : Page
 
     private void ShowUsernameValidationWarning(UsernameValidationError validationError)
     {
-        string resourcePrefix = validationError == UsernameValidationError.Missing
-            ? "UsernameModification_Missing"
-            : "UsernameModification_InvalidFormat";
+        string resourcePrefix = validationError switch
+        {
+            UsernameValidationError.Missing => "UsernameModification_Missing",
+            UsernameValidationError.Unchanged => "UsernameModification_Unchanged",
+            _ => "UsernameModification_InvalidFormat"
+        };
         _dialogService.ShowWarning(
             this,
             resourcePrefix + "Title",

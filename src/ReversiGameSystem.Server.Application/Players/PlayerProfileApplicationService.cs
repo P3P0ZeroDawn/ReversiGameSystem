@@ -126,7 +126,9 @@ public sealed class PlayerProfileApplicationService
 
         long accountId = sessionResult.Value.AccountId;
         string normalized = username == null ? string.Empty : username.Trim();
-        if (UsernamePolicy.Validate(normalized) != UsernameValidationStatus.Success)
+        if (UsernamePolicy.Validate(normalized) != UsernameValidationStatus.Success
+            || string.Equals(normalized, sessionResult.Value.Username,
+                StringComparison.OrdinalIgnoreCase))
         {
             return ProfileStatus.InvalidUsername;
         }
@@ -134,10 +136,10 @@ public sealed class PlayerProfileApplicationService
         ProfileStatus status = _profiles.ChangeUsername(accountId, normalized);
         if (status == ProfileStatus.Success)
         {
+            _sessions.UpdateAccountUsername(accountId, normalized);
             _logger.LogInformation(
-                "Username changed for account {AccountId} to {Username}.",
-                accountId,
-                LogSanitizer.SanitizeText(normalized));
+                "Username changed for account {AccountId}.",
+                accountId);
         }
         else
         {

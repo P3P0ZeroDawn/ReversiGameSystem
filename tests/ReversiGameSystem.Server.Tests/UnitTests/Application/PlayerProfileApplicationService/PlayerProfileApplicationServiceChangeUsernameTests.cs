@@ -1,4 +1,8 @@
+using System;
+using System.IO;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using ReversiGameSystem.Server.Application.Accounts;
+using ReversiGameSystem.Server.Application.Matches;
 using ReversiGameSystem.Server.Application.Players;
 
 namespace ReversiGameSystem.Server.Tests.UnitTests.Application.PlayerProfileApplicationService;
@@ -8,6 +12,134 @@ namespace ReversiGameSystem.Server.Tests.UnitTests.Application.PlayerProfileAppl
 public sealed class PlayerProfileApplicationServiceChangeUsernameTests
     : PlayerProfileApplicationServiceTestBase
 {
+    private const long AccountId = 10;
+    private const string OriginalUsername = "PlayerTen";
+    private const string UpdatedUsername = "UpdatedPlayer";
+
+    [TestMethod]
+    [DataRow(OriginalUsername)]
+    [DataRow(" playerten ")]
+    [DataRow("PLAYERTEN")]
+    public void ChangeUsername_UnchangedName_ReturnsInvalidUsername(string username)
+    {
+        string token = AddAuthenticatedSession(AccountId, OriginalUsername);
+
+        ProfileStatus status = Service.ChangeUsername(token, username);
+
+        Assert.AreEqual(ProfileStatus.InvalidUsername, status);
+    }
+
+    [TestMethod]
+    public void ChangeUsername_UnchangedName_DoesNotCallRepository()
+    {
+        const int expectedCalls = 0;
+        string token = AddAuthenticatedSession(AccountId, OriginalUsername);
+
+        Service.ChangeUsername(token, OriginalUsername);
+
+        Assert.AreEqual(expectedCalls, Profiles.ChangeUsernameCalls);
+    }
+
+    [TestMethod]
+    public void ChangeUsername_Success_NewMatchParticipantUsesUpdatedName()
+    {
+        string token = AddAuthenticatedSession(AccountId, OriginalUsername);
+
+        Service.ChangeUsername(token, UpdatedUsername);
+        AuthenticatedSession session = Sessions.FindAuthenticated(token).Value!;
+        MatchPlayer participant = new MatchPlayer(session);
+
+        Assert.AreEqual(UpdatedUsername, participant.DisplayName);
+    }
+
+    [TestMethod]
+    public void ChangeUsername_Success_UpdatesAllSessionsOfAccount()
+    {
+        string firstToken = AddAuthenticatedSession(AccountId, OriginalUsername);
+        string secondToken = AddAuthenticatedSession(AccountId, OriginalUsername);
+        string[] expectedNames = { UpdatedUsername, UpdatedUsername };
+
+        Service.ChangeUsername(firstToken, UpdatedUsername);
+        string[] actualNames =
+        {
+            Sessions.FindAuthenticated(firstToken).Value!.Username,
+            Sessions.FindAuthenticated(secondToken).Value!.Username
+        };
+
+        CollectionAssert.AreEqual(expectedNames, actualNames);
+    }
+
+    [TestMethod]
+    public void ChangeUsername_Success_PreservesExpirationsOfExistingTokens()
+    {
+        string firstToken = AddAuthenticatedSession(AccountId, OriginalUsername);
+        Clock.UtcNow = Clock.UtcNow.AddSeconds(1);
+        string secondToken = AddAuthenticatedSession(AccountId, OriginalUsername);
+        DateTime[] expectedExpirations =
+        {
+            Sessions.FindAuthenticated(firstToken).Value!.ExpiresAtUtc,
+            Sessions.FindAuthenticated(secondToken).Value!.ExpiresAtUtc
+        };
+        Clock.UtcNow = Clock.UtcNow.AddSeconds(1);
+
+        Service.ChangeUsername(firstToken, UpdatedUsername);
+        DateTime[] actualExpirations =
+        {
+            Sessions.FindAuthenticated(firstToken).Value!.ExpiresAtUtc,
+            Sessions.FindAuthenticated(secondToken).Value!.ExpiresAtUtc
+        };
+
+        CollectionAssert.AreEqual(expectedExpirations, actualExpirations);
+    }
+
+    [TestMethod]
+    public void ChangeUsername_Success_DoesNotChangeAnotherAccount()
+    {
+        const long otherAccountId = 20;
+        const string otherUsername = "AnotherPlayer";
+        string token = AddAuthenticatedSession(AccountId, OriginalUsername);
+        string otherToken = AddAuthenticatedSession(otherAccountId, otherUsername);
+
+        Service.ChangeUsername(token, UpdatedUsername);
+
+        Assert.AreEqual(otherUsername, Sessions.FindAuthenticated(otherToken).Value!.Username);
+    }
+
+    [TestMethod]
+    [DataRow(ProfileStatus.UsernameUnavailable)]
+    [DataRow(ProfileStatus.InactiveAccount)]
+    public void ChangeUsername_RepositoryRejects_PreservesSessionName(ProfileStatus rejection)
+    {
+        string token = AddAuthenticatedSession(AccountId, OriginalUsername);
+        Profiles.ChangeUsernameResult = rejection;
+
+        Service.ChangeUsername(token, UpdatedUsername);
+
+        Assert.AreEqual(OriginalUsername, Sessions.FindAuthenticated(token).Value!.Username);
+    }
+
+    [TestMethod]
+    public void ChangeUsername_RepositoryThrows_PreservesSessionName()
+    {
+        string token = AddAuthenticatedSession(AccountId, OriginalUsername);
+        Profiles.ChangeUsernameFailure = new IOException();
+        Action changeName = () => Service.ChangeUsername(token, UpdatedUsername);
+        Assert.Throws<IOException>(changeName);
+
+        Assert.AreEqual(OriginalUsername, Sessions.FindAuthenticated(token).Value!.Username);
+    }
+
+    [TestMethod]
+    public void ChangeUsername_Success_PreservesPreviouslyCreatedParticipant()
+    {
+        string token = AddAuthenticatedSession(AccountId, OriginalUsername);
+        MatchPlayer participant = new MatchPlayer(Sessions.FindAuthenticated(token).Value!);
+
+        Service.ChangeUsername(token, UpdatedUsername);
+
+        Assert.AreEqual(OriginalUsername, participant.DisplayName);
+    }
+
     [TestMethod]
     public void ChangeUsername_MissingSessionToken_ReturnsMissingSessionTokenWithoutRepositoryCall()
     {

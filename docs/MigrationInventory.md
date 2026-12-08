@@ -201,7 +201,7 @@ cancelación. Punto cerrado con esa evidencia y las pruebas de cierre del correo
 ### Revisión de autenticación y cuentas
 
 Primera revisión de CU-01, CU-02, CU-05, CU-10 y CU-28 en la primera entrega, junto con
-login, cierre e invalidación de sesión. Perfil y cambio de nombre quedan para su bloque.
+login, cierre e invalidación de sesión. Perfil y cambio de nombre se revisan en el bloque siguiente.
 Pasaron 241 pruebas existentes del servidor (aplicación, contratos y WCF local con dobles)
 y 116 del cliente (ViewModels, diálogos y transporte local), sin BD de trabajo ni SMTP real.
 Evidencia: `obj/AccountsReview/accounts-functional-review.trx` y
@@ -237,6 +237,41 @@ persistencia para Inconclusive/NO_CONTEST y la migración
 finalización. Pedro indicó no aplicar la migración ni modificar ese comportamiento
 por ahora. Mantenerlo separado de la revisión de autenticación y confirmar con César
 la implementación completa antes de retomarlo.
+
+### Revisión de perfil y cambio de nombre
+
+CU-03 y CU-04 contrastados con cliente, servidor y pruebas existentes. Pasaron 95 pruebas
+del servidor y 29 del cliente; no equivalen a cobertura completa de todos sus flujos.
+Primer bloque aprobado e implementado en servidor: tras guardar correctamente el nombre,
+PlayerProfileApplicationService llama a SessionStore.UpdateAccountUsername. Se actualizan
+las sesiones de esa cuenta bajo el bloqueo de memoria existente, sin cambiar tokens,
+vencimientos ni actividad. Username admite modificación interna como ExpiresAtUtc; los
+participantes nuevos copian el nombre actualizado y los ya creados conservan su nombre.
+La comprobación de ocupación incluye cuentas desactivadas, conservando transacción y
+restricción única SQL. Rechazos y excepciones no modifican el nombre de las sesiones.
+Compilación Release correcta y 150 pruebas relacionadas aprobadas en
+`obj/ProfileReview/profile-session-username.trx`; después se amplió la prueba de vencimientos
+distintos para dos sesiones y pasaron los 17 casos de cambio de nombre en
+`obj/ProfileReview/profile-username-expirations.trx`. Revisión propia; Pedro confirmó el
+cambio de nombre y la creación posterior de una partida con la misma sesión.
+Tras esa comprobación se retiró el nombre del log de éxito: conserva únicamente AccountId.
+El servidor y el cliente rechazan el nombre actual después de quitar espacios exteriores
+e ignorar mayúsculas, según la decisión de Pedro. Se conserva InvalidUsername en WCF,
+ampliando su definición en el catálogo; el cliente distingue localmente Unchanged y
+muestra «Escribe un nombre distinto al actual» sin enviar la solicitud.
+Compilaciones correctas: 66 pruebas del servidor y 43 del cliente aprobadas en
+`obj/ProfileReview/username-unchanged-server.trx` y
+`obj/ProfileReview/username-unchanged-client.trx`. Incluyen privacidad del log y variantes
+del mismo nombre. Revisión propia; Pedro confirmó manualmente ambos ajustes y cerró este
+bloque. `server-20261208.log` registra el cambio de la cuenta 7 a las 23:54:08 UTC sin
+incluir el nombre, seguido de la creación de la partida 10119 y cierre normal de sesión.
+El rechazo local del mismo nombre está confirmado por Pedro; no requiere un log servidor
+porque el cliente no envía esa solicitud. El resto de ajustes del diálogo continúa pendiente.
+Estas pruebas no verifican el orden de dos cambios de nombre simultáneos sobre la misma
+cuenta ni la apertura concurrente de una sesión durante el cambio.
+Siguiente bloque: conservar el diálogo y el texto al recibir UsernameUnavailable y usar
+mensajes propios del cambio de nombre ante fallos, distinguiendo falta de confirmación
+de un rechazo que garantiza que no se guardó. No se modifican contratos WCF.
 
 ### Incidencia con servidor apagado
 
@@ -419,9 +454,11 @@ El guardado del idioma y su recuperación al iniciar sesión están comprobados 
    e informar los fallos sin cerrar la aplicación, restaurar controles y conservar el
    estado confirmado. Mantener el cierre global para errores no recuperados.
 
-6. El pipeline de SonarCloud y la publicación de cobertura ya funcionan. Continuar con el
-   quality gate y revisar las exclusiones de código generado. La revisión general de las pruebas
-   sigue pendiente: los resultados actuales no sustituyen esa revisión.
+6. Reparar el pipeline de SonarCloud: Pedro reportó que volvió a fallar. Revisar el error
+   de la ejecución vigente cuando corresponda este bloque, recuperar el análisis y la
+   publicación de cobertura, y después continuar con el quality gate y las exclusiones
+   de código generado. No esperar sus ejecuciones durante el desarrollo. La revisión
+   general de las pruebas sigue pendiente; los resultados actuales no la sustituyen.
 
 La verificación debe cubrir gameplay/MVVM, rival automático e inactividad, reconexión de 30 segundos,
 chat (muteo y límite de mensajes), idioma persistente, cierre de sesión, clasificación de excepciones
