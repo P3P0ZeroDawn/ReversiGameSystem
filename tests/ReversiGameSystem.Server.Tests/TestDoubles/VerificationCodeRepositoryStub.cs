@@ -15,6 +15,8 @@ internal sealed class VerificationCodeRepositoryStub : IVerificationCodeReposito
 
     internal Exception? VerificationFailure { get; set; }
 
+    internal Action? OnVerificationAttempt { get; set; }
+
     internal PendingVerificationCode? LastSavedCode { get; private set; }
 
     internal string? LastVerifiedIdentityKey { get; private set; }
@@ -39,6 +41,7 @@ internal sealed class VerificationCodeRepositoryStub : IVerificationCodeReposito
     {
         VerificationCallCount++;
         LastVerifiedIdentityKey = identityKey;
+        OnVerificationAttempt?.Invoke();
         if (VerificationFailure != null)
         {
             throw VerificationFailure;

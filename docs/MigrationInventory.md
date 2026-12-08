@@ -230,6 +230,13 @@ del login y las decisiones sobre cuentas desactivadas y datos malformados. El l�
 existente de cinco intentos por código no equivale a limitar solicitudes por tiempo.
 Revisión propia: estas ejecuciones no demuestran cobertura total de todos los flujos.
 
+Coordinación con César: los cambios integrados incorporan constantes y soporte de
+persistencia para Inconclusive/NO_CONTEST y la migración
+`20261207_GameMatchInconclusiveStatus.sql`, pero todavía no implementan esa regla de
+finalización. Pedro indicó no aplicar la migración ni modificar ese comportamiento
+por ahora. Mantenerlo separado de la revisión de autenticación y confirmar con César
+la implementación completa antes de retomarlo.
+
 ### Incidencia con servidor apagado
 
 El log real identificó un cierre por OperationCanceledException durante LoadFriends
@@ -504,10 +511,26 @@ son mejoras o defectos pendientes; no forman parte de esa comprobación satisfac
   del control en el cierre general, sin volver a implementar esta funcionalidad.
 - Las entradas de códigos ya usan CodeInput en los diálogos de verificación y recuperación;
   completar su contraste de pegado, teclado y CodeKind en la revisión general de controles.
-- Investigar el login con datos de cuenta inconsistentes, como correo vacío tras una edición
-  manual en SQL. Distinguir el diagnóstico técnico del rechazo de credenciales en los logs
-  del servidor, sin exponer datos sensibles ni detalles técnicos al cliente. Registrar el
-  identificador de cuenta y el campo inconsistente, sin incluir su contenido.
+- Correo almacenado validado por SessionApplicationService con EmailPolicy antes de emitir
+  el código y antes de completar la sesión, incluida la segunda lectura posterior a verificar
+  el código. Un dato inconsistente registra un único Error con AccountId y Field; el cliente
+  conserva sus rechazos contractuales y no recibe datos internos. No se emite correo ni código
+  cuando falla la validación inicial. Compilación Release correcta; 88 pruebas relacionadas
+  aprobadas, incluidas 16 nuevas, en `obj/AccountsReview/stored-account-email.trx`.
+  Se reutilizan los dobles; OnVerificationAttempt permite simular corrupción entre lecturas.
+  Revisión propia del alcance. Pedro comprobó el caso real: el último log registra dos
+  rechazos con AccountId y Field: EmailAddress, sin emitir código para esos intentos.
+  Tras corregir el dato, se emitió el código, el proveedor aceptó el correo y se abrió y
+  cerró la sesión correctamente. Validación del correo almacenado cerrada con esta evidencia.
+- Revisar identificador positivo y nombre de usuario almacenado: el cliente ya rechaza una
+  sesión con identificador no positivo o nombre vacío; proponer su comprobación previa en
+  el servidor y diagnóstico consistente antes de emitir el código.
+- Revisar idioma almacenado: SessionViewModel actualmente lanza una excepción si TrySetCulture
+  no puede aplicar la preferencia recibida. Acordar rechazo o valor predeterminado para un
+  dato inconsistente antes de modificarlo. No confundir una preferencia con credenciales.
+- El estado activo y el formato del hash ya se comprueban; PasswordHasher también limita
+  iteraciones y tamaños. Evitar duplicar esas validaciones; su diagnóstico técnico puede
+  revisarse después para distinguir corrupción del hash de contraseña incorrecta.
 
 ### Interfaz y conexiones
 

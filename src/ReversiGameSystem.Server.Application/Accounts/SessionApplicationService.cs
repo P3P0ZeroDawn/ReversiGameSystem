@@ -74,6 +74,11 @@ public sealed class SessionApplicationService
         }
 
         LoginAccount initialAccount = initialResult.Value;
+        if (!ValidateStoredEmail(initialAccount))
+        {
+            return new SessionResult<AuthenticatedSession>(SessionStatus.InvalidVerificationCode);
+        }
+
         VerificationIdentity initialIdentity = VerificationIdentity.ForLogin(
             initialAccount.AccountId,
             initialAccount.EmailAddress);
@@ -164,6 +169,11 @@ public sealed class SessionApplicationService
         }
 
         LoginAccount account = result.Value;
+        if (!ValidateStoredEmail(account))
+        {
+            return new SessionResult<LoginAccount>(SessionStatus.InvalidCredentials);
+        }
+
         string candidate = password ?? string.Empty;
         bool isPasswordValid = candidate.Length > 0
             && PasswordHasher.Verify(
@@ -209,6 +219,22 @@ public sealed class SessionApplicationService
         return new SessionResult<LoginAccount>(lookup.Value);
     }
 
+    private bool ValidateStoredEmail(LoginAccount account)
+    {
+        string emailAddress = account.EmailAddress?.Trim() ?? string.Empty;
+        bool isValid = EmailPolicy.Validate(emailAddress) == EmailValidationStatus.Success;
+        if (!isValid)
+        {
+            _logger.LogError(
+                "Login could not continue because stored account data is invalid. "
+                    + "AccountId: {AccountId}. Field: {Field}.",
+                account.AccountId,
+                nameof(LoginAccount.EmailAddress));
+        }
+
+        return isValid;
+    }
+
     private SessionResult<AuthenticatedSession> CreateSessionAfterVerification(
         string loginIdentifier,
         VerificationIdentity initialIdentity)
@@ -226,6 +252,11 @@ public sealed class SessionApplicationService
         }
 
         LoginAccount currentAccount = currentResult.Value;
+        if (!ValidateStoredEmail(currentAccount))
+        {
+            return new SessionResult<AuthenticatedSession>(SessionStatus.InvalidVerificationCode);
+        }
+
         VerificationIdentity currentIdentity = VerificationIdentity.ForLogin(
             currentAccount.AccountId,
             currentAccount.EmailAddress);
