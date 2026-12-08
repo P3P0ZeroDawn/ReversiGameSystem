@@ -129,6 +129,8 @@ public sealed class SessionStore
     public void RenewMatchSessions(long matchId, DateTime endedAtUtc)
     {
         DateTime expiresAtUtc = endedAtUtc.Add(_sessionLifetime);
+        List<long> renewedAccountIds = new List<long>();
+        List<string> renewedGuestNames = new List<string>();
         lock (_sessionSync)
         {
             foreach (KeyValuePair<string, SessionActivity> entry in _activity)
@@ -141,12 +143,34 @@ public sealed class SessionStore
                 if (_authenticated.TryGetValue(entry.Key, out AuthenticatedSession? authenticated))
                 {
                     authenticated.ExpiresAtUtc = expiresAtUtc;
+                    renewedAccountIds.Add(authenticated.AccountId);
                 }
                 else if (_guests.TryGetValue(entry.Key, out GuestSession? guest))
                 {
                     guest.ExpiresAtUtc = expiresAtUtc;
+                    renewedGuestNames.Add(guest.DisplayName);
                 }
             }
+        }
+
+        foreach (long accountId in renewedAccountIds)
+        {
+            _logger.LogInformation(
+                "Authenticated session renewed for account {AccountId} after match {MatchId}; "
+                    + "new expiration at {ExpiresAtUtc:O}.",
+                accountId,
+                matchId,
+                expiresAtUtc);
+        }
+
+        foreach (string guestName in renewedGuestNames)
+        {
+            _logger.LogInformation(
+                "Guest session renewed for {GuestDisplayName} after match {MatchId}; "
+                    + "new expiration at {ExpiresAtUtc:O}.",
+                LogSanitizer.SanitizeText(guestName),
+                matchId,
+                expiresAtUtc);
         }
     }
 

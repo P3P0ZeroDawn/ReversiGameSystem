@@ -132,6 +132,12 @@ de partidas y permanece válida mientras juega. Se retiró el ajuste temporal: l
 definitiva vuelve a una hora. El aviso del cliente indica que la sesión finalizó y pide
 iniciar sesión nuevamente, sin atribuir una causa que el contrato no distingue.
 
+Los logs de apertura identifican el vencimiento inicial. Cada renovación confirmada
+registra cuenta o invitado saneado, partida y nueva fecha UTC, sin tokens ni correos;
+repetir la finalización no duplica el aviso. El vencimiento efectivo conserva su evento.
+Compilación Release correcta y 97 pruebas de sesiones aprobadas, incluidas siete nuevas,
+en `obj/SessionLifetime/session-renewal-logging-final.trx`. Revisión propia del alcance.
+
 ### Siguiente bloque
 
 1. Reapertura de las listas para unirse, observables e historial con servidor apagado:
