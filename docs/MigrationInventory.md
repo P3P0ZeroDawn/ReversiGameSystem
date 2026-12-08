@@ -150,6 +150,18 @@ en `obj/SessionLifetime/session-renewal-logging-final.trx`. Revisión propia del
    ServiceFault y respuesta vacía; no simulan caída real de SQL ni inspección visual.
 2. Comprobar manualmente Configuración y chat ante indisponibilidad y recuperación de BD.
    Revisar también mensajes y logs, sin atribuir causas no confirmadas.
+   Pedro comprobó que Configuración conserva el valor confirmado y muestra la alerta
+   recuperable al intentar guardar sin BD. Los logs reales enlazan ChangePieceStyle con
+   UpdatePlayerPreferences, y LoadPreferences con GetPlayerPreferences, mediante las
+   mismas correlaciones; el servidor registra fallos al abrir la conexión SQL.
+   Pedro confirmó que al restaurar SQL, manteniendo cliente y servidor abiertos, se
+   recuperó el funcionamiento. Configuración queda comprobada; falta el recorrido de chat.
+   FailureDiagnostics añade «The database operation could not be completed.» al encontrar
+   una SqlException, conservando el mismo registro y su detalle técnico, sin cambios en el
+   cliente. Compilación Release correcta; 28 pruebas existentes de diagnóstico, formato
+   seguro y manejo de errores aprobadas en
+   `obj/SessionLifetime/database-diagnostic-message.trx`. Revisión propia del ajuste;
+   Pedro comprobó el texto nuevo con un fallo SQL real y confirmó su funcionamiento.
 3. Contrastar todos los flujos principales, alternos y de excepción de los CU con pruebas
    existentes y evidencia manual. Identificar los ausentes antes de implementar pruebas.
    Cubrir las brechas automatizables y registrar en el anexo solo resultados ejecutados.
@@ -160,6 +172,10 @@ Para casos de mal uso, revisar primero el comportamiento actual y comprobarlo ma
 cuando corresponda. No crear una prueba de sistema para cada escenario por defecto.
 Mantener las pruebas existentes y decidir nuevas pruebas por riesgo y repetibilidad.
 No esperar a SonarCloud durante el desarrollo; consultar el resultado posteriormente.
+
+Pendiente posterior: Pedro observó que el servidor no inicia sin acceso a BD porque
+Program ejecuta MatchRepository.CancelInterruptedMatches durante el arranque. Revisar
+esa política y su diagnóstico después del bloque actual, sin modificarla todavía.
 
 ### Incidencia con servidor apagado
 
