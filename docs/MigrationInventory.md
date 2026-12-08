@@ -198,6 +198,38 @@ ejecución en `server-20261207_001.log`, a las 01:51 UTC del 8 de diciembre, reg
 solo fallo de arranque en CancelInterruptedMatches, sin paradas del correo ni pilas de
 cancelación. Punto cerrado con esa evidencia y las pruebas de cierre del correo.
 
+### Revisión de autenticación y cuentas
+
+Primera revisión de CU-01, CU-02, CU-05, CU-10 y CU-28 en la primera entrega, junto con
+login, cierre e invalidación de sesión. Perfil y cambio de nombre quedan para su bloque.
+Pasaron 241 pruebas existentes del servidor (aplicación, contratos y WCF local con dobles)
+y 116 del cliente (ViewModels, diálogos y transporte local), sin BD de trabajo ni SMTP real.
+Evidencia: `obj/AccountsReview/accounts-functional-review.trx` y
+`obj/AccountsReview/client-accounts-functional-review.trx`. No se ejecutaron en esta pasada
+las pruebas de repositorios SQL ni se verificó cada flujo completo en WPF contra SQL real.
+
+Hallazgo por inspección: SaveVerifiedAccount guarda la imagen antes de CreateAccount;
+una excepción puede dejar un archivo residual, pero no demuestra que la cuenta no se haya
+guardado: podría fallar la confirmación del commit. Perfil y preferencias ya conservan
+las imágenes ante ese resultado incierto. No borrar automáticamente el archivo por una
+excepción. El test existente cubre UsernameUnavailable y elimina la imagen; el de WCF
+comprueba el ServiceFault técnico, sin verificar la conservación del archivo.
+Criterio aprobado y aplicado: preparar datos y hash antes de guardar la imagen; conservar
+la distinción entre éxito, rechazo e incertidumbre. Se reutilizaron los dobles existentes
+para verificar que la excepción original se propaga y que la imagen guardada no se elimina.
+Compilación Release correcta; 22 pruebas de registro y su límite WCF aprobadas, incluidas
+dos nuevas, en `obj/AccountsReview/registration-image-preservation.trx`. Revisión propia.
+No se introduce reconciliación ni se declara limpieza completa ante resultados inciertos.
+Este alcance queda cerrado; los demás pendientes de autenticación continúan abiertos.
+
+Discrepancias documentales: CU-02 aún separa código y contraseña y revela la inexistencia
+de una cuenta; el cliente ya usa un formulario conjunto y respuesta no reveladora.
+Los CU de correo describen aviso inmediato de fallo, pero el envío aprobado usa cola
+asíncrona. No se modificaron los CU ni el catálogo. Continúan pendientes el rate limiting
+del login y las decisiones sobre cuentas desactivadas y datos malformados. El límite
+existente de cinco intentos por código no equivale a limitar solicitudes por tiempo.
+Revisión propia: estas ejecuciones no demuestran cobertura total de todos los flujos.
+
 ### Incidencia con servidor apagado
 
 El log real identificó un cierre por OperationCanceledException durante LoadFriends
@@ -460,20 +492,18 @@ son mejoras o defectos pendientes; no forman parte de esa comprobación satisfac
   sin excluir cuentas desactivadas. No implementar reactivación implícita sin acordarla.
 - Diseñar e implementar rate limiting en login, contemplando solicitud y comprobación del
   código, concurrencia y recuperación tras el límite; definir los umbrales con el equipo.
-- Revisar el vencimiento de sesión de extremo a extremo. El servidor revoca sesiones vencidas
-  y devuelve InvalidSession; comprobar callbacks, estado local, avisos y navegación en todas
-  las pantallas, incluyendo partidas activas. Definir el comportamiento antes de uniformarlo.
-- Restaurar en recuperación el texto no revelador: si existe una cuenta habilitada asociada
-  al correo, recibirá el código. Mostrarlo en el formulario sin afirmar que el envío ocurrió.
-  El servidor conserva actualmente la respuesta no reveladora para cuentas inexistentes.
-- Reunir código de recuperación, nueva contraseña y confirmación en el mismo formulario:
-  ResetPassword recibe correo, código y nueva contraseña en una sola operación. No presentar
-  el paso del código como una validación que todavía no se ha realizado.
-- Añadir la opción de mostrar u ocultar la contraseña en todos los campos correspondientes,
-  inicialmente oculta y sin registrar ni persistir el texto por esta función.
-- Diseñar entradas compactas con una casilla por carácter de código, conservando pegado,
-  navegación por teclado y validación preventiva. Diferenciar códigos numéricos de códigos
-  de partida y respetar sus caracteres permitidos.
+- Vencimiento de sesión implementado y comprobado en el bloque descrito arriba: una hora,
+  protección en partidas y regreso al login ante InvalidSession. No equivale a haber probado
+  manualmente el aviso desde cada pantalla; conservar esa comprobación en el cierre transversal.
+- Recuperación ya muestra el texto no revelador en el formulario, cubierto en ambos idiomas
+  por PasswordRecoveryDialogTests. No afirmar que el proveedor ya entregó el correo.
+- Recuperación ya reúne código, nueva contraseña y confirmación en NewPasswordDialogWindow;
+  ResetPassword los comprueba conjuntamente. Actualizar el CU cuando el equipo lo autorice.
+- La opción de mostrar y ocultar contraseña ya usa PasswordInput en login, registro,
+  recuperación, modificación y confirmación de contraseña actual. Contrastar las pruebas
+  del control en el cierre general, sin volver a implementar esta funcionalidad.
+- Las entradas de códigos ya usan CodeInput en los diálogos de verificación y recuperación;
+  completar su contraste de pegado, teclado y CodeKind en la revisión general de controles.
 - Investigar el login con datos de cuenta inconsistentes, como correo vacío tras una edición
   manual en SQL. Distinguir el diagnóstico técnico del rechazo de credenciales en los logs
   del servidor, sin exponer datos sensibles ni detalles técnicos al cliente. Registrar el

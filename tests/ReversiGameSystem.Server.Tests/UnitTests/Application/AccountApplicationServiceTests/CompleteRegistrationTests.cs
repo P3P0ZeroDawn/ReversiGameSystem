@@ -1,3 +1,4 @@
+using System;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Server.Application.Accounts;
 using ReversiGameSystem.Server.Application.Players;
@@ -186,6 +187,51 @@ public sealed class CompleteRegistrationTests : AccountApplicationServiceTestBas
 
         Assert.AreEqual(expectedStatus, actualResult.Status);
         Assert.AreEqual(expectedDeletedUri, Images.DeletedReference);
+    }
+
+    [TestMethod]
+    public void CompleteRegistration_CreateThrows_PropagatesOriginalFailure()
+    {
+        InvalidOperationException expectedFailure =
+            new InvalidOperationException("The account creation could not be confirmed.");
+        Accounts.Failure = expectedFailure;
+        NewAccountRegistration registration = new NewAccountRegistration(
+            "000001", "PlayerOne", "player@example.com", "Password1!", "en-US",
+            new ProfileImageData(CreatePngBytes(), "image/png"));
+        Exception? actualFailure = null;
+
+        try
+        {
+            Service.CompleteRegistration(registration);
+        }
+        catch (InvalidOperationException failure)
+        {
+            actualFailure = failure;
+        }
+
+        Assert.AreSame(expectedFailure, actualFailure);
+    }
+
+    [TestMethod]
+    public void CompleteRegistration_CreateThrows_PreservesStoredImage()
+    {
+        Accounts.Failure =
+            new InvalidOperationException("The account creation could not be confirmed.");
+        NewAccountRegistration registration = new NewAccountRegistration(
+            "000001", "PlayerOne", "player@example.com", "Password1!", "en-US",
+            new ProfileImageData(CreatePngBytes(), "image/png"));
+        bool actualImagePreserved = false;
+
+        try
+        {
+            Service.CompleteRegistration(registration);
+        }
+        catch (InvalidOperationException)
+        {
+            actualImagePreserved = Images.SaveCount == 1 && Images.DeleteCount == 0;
+        }
+
+        Assert.IsTrue(actualImagePreserved);
     }
 
     [TestMethod]

@@ -315,6 +315,11 @@ public sealed class AccountApplicationService
     private AccountResult<AccountSummary> SaveVerifiedAccount(
         NewAccountRegistration registration)
     {
+        string username = registration.Username?.Trim() ?? string.Empty;
+        string emailAddress = registration.EmailAddress?.Trim() ?? string.Empty;
+        string localeCode = registration.PreferredLocaleCode?.Trim() ?? string.Empty;
+        string passwordHash = HashPassword(registration.Password ?? string.Empty);
+
         string? imageUri = null;
         if (registration.ProfileImage != null)
         {
@@ -328,11 +333,6 @@ public sealed class AccountApplicationService
 
             imageUri = imageResult.Value;
         }
-
-        string username = registration.Username?.Trim() ?? string.Empty;
-        string emailAddress = registration.EmailAddress?.Trim() ?? string.Empty;
-        string localeCode = registration.PreferredLocaleCode?.Trim() ?? string.Empty;
-        string passwordHash = HashPassword(registration.Password ?? string.Empty);
 
         AccountRegistrationData registrationData = new AccountRegistrationData(
             username,
