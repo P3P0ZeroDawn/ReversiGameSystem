@@ -156,12 +156,32 @@ public sealed class MatchCallbackSubscriptions<TCallback> : IDisposable
             throw new ArgumentNullException(nameof(send));
         }
 
-        PublishWhere(matchId, (token, _, callback) => send(token, callback));
+        PublishWhere(matchId, null, (token, _, callback) => send(token, callback));
+    }
+
+    /// <summary>
+    /// Queues a callback notification for active subscriptions of a match except one token.
+    /// </summary>
+    /// <param name="matchId">The target match identifier.</param>
+    /// <param name="excludedToken">The session token to exclude from delivery.</param>
+    /// <param name="send">The callback action receiving session token and channel.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="send"/> is null.</exception>
+    public void PublishExcluding(
+        long matchId,
+        string excludedToken,
+        Action<string, TCallback> send)
+    {
+        if (send == null)
+        {
+            throw new ArgumentNullException(nameof(send));
+        }
+
+        PublishWhere(matchId, excludedToken, (token, _, callback) => send(token, callback));
     }
 
     internal void PublishAll(Action<string, long, TCallback> send)
     {
-        PublishWhere(null, send);
+        PublishWhere(null, null, send);
     }
 
     /// <inheritdoc />
@@ -186,19 +206,22 @@ public sealed class MatchCallbackSubscriptions<TCallback> : IDisposable
 
     private void PublishWhere(
         long? matchId,
+        string? excludedToken,
         Action<string, long, TCallback> send)
     {
-        QueueDispatch(() => PublishNow(matchId, send));
+        QueueDispatch(() => PublishNow(matchId, excludedToken, send));
     }
 
     private void PublishNow(
         long? matchId,
+        string? excludedToken,
         Action<string, long, TCallback> send)
     {
         foreach (Subscription channel in Snapshot().Where(item =>
-            !matchId.HasValue
-            || item.MatchId == AllMatchesSubscription
-            || item.MatchId == matchId.Value))
+            (!matchId.HasValue
+                || item.MatchId == AllMatchesSubscription
+                || item.MatchId == matchId.Value)
+            && !string.Equals(item.Token, excludedToken, StringComparison.Ordinal)))
         {
             try
             {

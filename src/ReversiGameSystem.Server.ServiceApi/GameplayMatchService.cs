@@ -221,7 +221,7 @@ public sealed class GameplayMatchService : IGameplayMatchService
 
         Match match = RequireValue(result);
         MatchStateSnapshot snapshot = MatchContractMapper.MapState(match);
-        PublishMatchStateChanged(match.Id, snapshot);
+        PublishMatchStateChangedExcluding(match.Id, snapshot, sessionToken);
         return MatchContractMapper.MapConclusion(match);
     }
 
@@ -345,6 +345,17 @@ public sealed class GameplayMatchService : IGameplayMatchService
     {
         _callbackSubscriptions.Publish(
             matchId,
+            (token, callback) => callback.OnMatchStateChanged(snapshot));
+    }
+
+    private void PublishMatchStateChangedExcluding(
+        long matchId,
+        MatchStateSnapshot snapshot,
+        string excludedSessionToken)
+    {
+        _callbackSubscriptions.PublishExcluding(
+            matchId,
+            excludedSessionToken,
             (token, callback) => callback.OnMatchStateChanged(snapshot));
     }
 
