@@ -1170,6 +1170,9 @@
   <data name="Game_InconclusiveTitle" xml:space="preserve"><value>Partida inconclusa</value></data>
   <data name="Game_ConnectionLostResultMessage" xml:space="preserve"><value>No se pudo finalizar la partida porque el oponente perdió la conexión y no logró reconectarse. Esta partida no contará en tus estadísticas.</value></data>
   <data name="Game_ServerConnectionFailedTitle" xml:space="preserve"><value>Se perdió la conexión de la partida</value></data>
+  <data name="Game_ReconnectionFailedMessage" xml:space="preserve"><value>No se pudo reconectar a la partida dentro del tiempo permitido. Regresarás al menú principal.</value></data>
+  <data name="WaitingForOpponent_LobbyClosedTitle" xml:space="preserve"><value>Sala de espera cerrada</value></data>
+  <data name="WaitingForOpponent_LobbyClosedMessage" xml:space="preserve"><value>La sala de espera se cerró porque se perdió la conexión con el servidor.</value></data>
   <data name="Game_ServerConnectionFailedMessage" xml:space="preserve"><value>No se pudo confirmar el movimiento porque se perdió la comunicación con el servidor. Se conservó el último tablero confirmado.</value></data>
   <data name="Game_PresenceUnknown" xml:space="preserve"><value>Conexión desconocida</value></data>
   <data name="Game_PresenceConnected" xml:space="preserve"><value>Conectado</value></data>

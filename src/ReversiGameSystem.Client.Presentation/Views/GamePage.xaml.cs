@@ -45,6 +45,8 @@ public partial class GamePage : Page
     private const string GameInactivityResultMessageKey = "Game_InactivityResultMessage";
     private const string GameInconclusiveTitleKey = "Game_InconclusiveTitle";
     private const string GameConnectionLostResultMessageKey = "Game_ConnectionLostResultMessage";
+    private const string GameServerConnectionFailedTitleKey = "Game_ServerConnectionFailedTitle";
+    private const string GameReconnectionFailedMessageKey = "Game_ReconnectionFailedMessage";
     private const string GameLeaveConfirmationMessageKey = "Game_LeaveConfirmationMessage";
     private const string GameLeaveConfirmationTitleKey = "Game_LeaveConfirmationTitle";
     private const string GameLeaveMatchButtonKey = "Game_LeaveMatchButton";
@@ -72,6 +74,7 @@ public partial class GamePage : Page
         Interval = TimeSpan.FromSeconds(ClockRefreshSeconds)
     };
     private bool _conclusionShown;
+    private bool _reconnectionFailureShown;
     private bool _forfeitingMatch;
 
     internal GamePage(
@@ -203,6 +206,7 @@ public partial class GamePage : Page
         }
         leaveMatchButton.Content = localization[leaveKey];
         ShowConclusion();
+        ShowReconnectionFailure();
     }
 
     private void RenderPlayerIndicators(MatchStateSnapshot state, DiscColor localColor)
@@ -511,5 +515,21 @@ public partial class GamePage : Page
     {
         NavigationService?.Navigate(_guestName == null
             ? new MainMenuPage() : new MainMenuPage(_guestName));
+    }
+
+    private void ShowReconnectionFailure()
+    {
+        if (_reconnectionFailureShown || _conclusionShown || !_viewModel.RecoveryFailed
+            || !IsLoaded)
+        {
+            return;
+        }
+
+        _reconnectionFailureShown = true;
+        _dialogs.ShowError(
+            this,
+            GameServerConnectionFailedTitleKey,
+            GameReconnectionFailedMessageKey);
+        NavigateToMenu();
     }
 }

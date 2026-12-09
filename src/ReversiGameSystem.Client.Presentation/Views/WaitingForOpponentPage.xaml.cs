@@ -14,6 +14,8 @@ namespace ReversiGameSystem.Views;
 public partial class WaitingForOpponentPage : Page
 {
     private const string ReconnectingKey = "Game_Reconnecting";
+    private const string LobbyClosedTitleKey = "WaitingForOpponent_LobbyClosedTitle";
+    private const string LobbyClosedMessageKey = "WaitingForOpponent_LobbyClosedMessage";
     private const string ServerConnectionFailedTitleKey =
         "AvailableMatches_ServerConnectionFailedTitle";
     private readonly GameplayClient _gameplayClient;
@@ -75,7 +77,18 @@ public partial class WaitingForOpponentPage : Page
 
     private void OnLobbyClosed()
     {
-        Dispatcher.BeginInvoke(new Action(ReturnToMenu));
+        Dispatcher.BeginInvoke(new Action(HandleLobbyClosed));
+    }
+
+    private void HandleLobbyClosed()
+    {
+        if (_navigated || !IsLoaded)
+        {
+            return;
+        }
+
+        _dialogs.ShowInformation(this, LobbyClosedTitleKey, LobbyClosedMessageKey);
+        ReturnToMenu();
     }
 
     private void OnConnectionStatusChanged()

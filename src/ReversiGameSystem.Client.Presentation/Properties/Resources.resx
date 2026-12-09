@@ -1170,6 +1170,9 @@
   <data name="Game_InconclusiveTitle" xml:space="preserve"><value>Match inconclusive</value></data>
   <data name="Game_ConnectionLostResultMessage" xml:space="preserve"><value>The match could not be completed because the opponent lost connection and failed to reconnect. This match will not count toward your statistics.</value></data>
   <data name="Game_ServerConnectionFailedTitle" xml:space="preserve"><value>Game connection lost</value></data>
+  <data name="Game_ReconnectionFailedMessage" xml:space="preserve"><value>Could not reconnect to the match within the allowed time. You will be returned to the main menu.</value></data>
+  <data name="WaitingForOpponent_LobbyClosedTitle" xml:space="preserve"><value>Match lobby closed</value></data>
+  <data name="WaitingForOpponent_LobbyClosedMessage" xml:space="preserve"><value>The match lobby was closed because the connection to the server was lost.</value></data>
   <data name="Game_ServerConnectionFailedMessage" xml:space="preserve"><value>The move could not be confirmed because communication with the server was lost. The last confirmed board was kept.</value></data>
   <data name="Game_PresenceUnknown" xml:space="preserve"><value>Connection unknown</value></data>
   <data name="Game_PresenceConnected" xml:space="preserve"><value>Connected</value></data>
