@@ -11,7 +11,7 @@ namespace ReversiGameSystem.Server.Tests.IntegrationTests.Repository;
 [DoNotParallelize]
 [TestCategory("Integration")]
 [TestCategory("Database")]
-public sealed class FriendRepositoryIntegrationTests : RepositoryIntegrationTestBase
+public sealed partial class FriendRepositoryIntegrationTests : RepositoryIntegrationTestBase
 {
     private const string CallerUsername = "callerUser";
     private const string CallerEmail = "caller@example.com";

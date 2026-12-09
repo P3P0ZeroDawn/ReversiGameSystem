@@ -28,6 +28,7 @@ public sealed class MatchRepositoryIntegrationTests : RepositoryIntegrationTestB
     private const string RivalEmail = "rival@example.com";
     private const string WaitingStatusCode = "WAITING";
     private const string InProgressStatusCode = "IN_PROGRESS";
+    private const int ChangedTurnDurationSeconds = 60;
 
     private static LocalDbTestDatabase? s_database;
 
@@ -112,6 +113,47 @@ public sealed class MatchRepositoryIntegrationTests : RepositoryIntegrationTestB
             creator, match.Code!, DateTime.UtcNow).Status;
 
         Assert.AreEqual(expectedStatus, actualStatus);
+    }
+
+    [TestMethod]
+    public void ChangeTurnDuration_StartedMatch_RejectsAndPreservesDuration()
+    {
+        long creatorId = SeedAccount(CreatorUsername, CreatorEmail);
+        MatchPlayer creator = CreatePlayer(creatorId, CreatorUsername);
+        MatchRepository repository = new MatchRepository(NullLogger<MatchRepository>.Instance);
+        Match match = CreateSystemMatch(repository, creatorId);
+        int expectedDuration = match.TurnDurationSeconds;
+        MatchStatus expectedStatus = MatchStatus.MatchNotWaiting;
+
+        MatchStatus actualStatus = repository.ChangeTurnDuration(
+            creator, match.Id, ChangedTurnDurationSeconds).Status;
+        using ReversiGameSystemEntities verification = CreateFreshContext();
+        int actualDuration = verification.GameMatch.Single(game => game.matchId == match.Id)
+            .turnDurationSeconds;
+
+        Assert.AreEqual((expectedStatus, expectedDuration), (actualStatus, actualDuration));
+    }
+
+    [TestMethod]
+    public void ChangeTurnDuration_NonCreator_RejectsAndPreservesDuration()
+    {
+        long creatorId = SeedAccount(CreatorUsername, CreatorEmail);
+        long opponentId = SeedAccount(OpponentUsername, OpponentEmail);
+        MatchRepository repository = new MatchRepository(NullLogger<MatchRepository>.Instance);
+        Match match = repository.CreateMatch(CreatePlayer(creatorId, CreatorUsername),
+            new MatchSettings(), DateTime.UtcNow).Value
+            ?? throw new InvalidOperationException("The waiting match could not be created.");
+        int expectedDuration = match.TurnDurationSeconds;
+        MatchStatus expectedStatus = MatchStatus.Unauthorized;
+
+        MatchStatus actualStatus = repository.ChangeTurnDuration(
+            CreatePlayer(opponentId, OpponentUsername), match.Id, ChangedTurnDurationSeconds)
+            .Status;
+        using ReversiGameSystemEntities verification = CreateFreshContext();
+        int actualDuration = verification.GameMatch.Single(game => game.matchId == match.Id)
+            .turnDurationSeconds;
+
+        Assert.AreEqual((expectedStatus, expectedDuration), (actualStatus, actualDuration));
     }
 
     [TestMethod]
@@ -376,6 +418,31 @@ public sealed class MatchRepositoryIntegrationTests : RepositoryIntegrationTestB
             ?? throw new InvalidOperationException("The system match was not saved.");
 
         Assert.AreEqual("System", restored.Moves.Last().Origin);
+    }
+
+    [TestMethod]
+    public void LoadMatchHistory_DifferentCreationDates_ReturnsNewestFirst()
+    {
+        long creatorId = SeedAccount(CreatorUsername, CreatorEmail);
+        MatchRepository repository = new MatchRepository(NullLogger<MatchRepository>.Instance);
+        Match older = CreateSystemMatch(repository, creatorId);
+        GameplayMatchRules.ForfeitByParticipant(older, ReversiEngine.Black, DateTime.UtcNow);
+        repository.SynchronizeMatch(older);
+        Match newer = CreateSystemMatch(repository, creatorId);
+        GameplayMatchRules.ForfeitByParticipant(newer, ReversiEngine.Black, DateTime.UtcNow);
+        repository.SynchronizeMatch(newer);
+        DateTime fixedUtc = new DateTime(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc);
+        using ReversiGameSystemEntities setup = CreateFreshContext();
+        setup.GameMatch.Single(game => game.matchId == older.Id).createdAtUtc = fixedUtc;
+        setup.GameMatch.Single(game => game.matchId == newer.Id).createdAtUtc = fixedUtc.AddDays(1);
+        setup.SaveChanges();
+        long[] expectedMatchIds = new[] { newer.Id, older.Id };
+
+        Match[] history = repository.LoadMatchHistory(creatorId).Value
+            ?? throw new InvalidOperationException("The history query failed.");
+        long[] actualMatchIds = history.Select(match => match.Id).ToArray();
+
+        CollectionAssert.AreEqual(expectedMatchIds, actualMatchIds);
     }
 
     [TestMethod]

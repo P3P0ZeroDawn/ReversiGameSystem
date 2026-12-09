@@ -65,6 +65,18 @@ internal sealed class InMemoryClientWcfHost : IDisposable
 
     internal EndpointAddress MatchChatEndpoint { get; }
 
+    internal bool RejectChatSubmissions
+    {
+        get
+        {
+            return _matchBackend.RejectChatSubmissions;
+        }
+        set
+        {
+            _matchBackend.RejectChatSubmissions = value;
+        }
+    }
+
     internal static NetNamedPipeBinding CreateBinding()
     {
         return new NetNamedPipeBinding(NetNamedPipeSecurityMode.None)
@@ -788,6 +800,8 @@ internal sealed class InMemoryClientWcfHost : IDisposable
             _sessions = sessions;
         }
 
+        internal bool RejectChatSubmissions { get; set; }
+
         public void OpenLobbyChannel(string sessionToken, long matchId)
         {
             long accountId = _sessions.RequireAuthenticatedAccount(sessionToken);
@@ -1162,6 +1176,10 @@ internal sealed class InMemoryClientWcfHost : IDisposable
             string content)
         {
             long accountId = _sessions.RequireAuthenticatedAccount(sessionToken);
+            if (RejectChatSubmissions)
+            {
+                throw new FaultException<Proxy.ServiceFault>(new Proxy.ServiceFault());
+            }
             string trimmed = (content ?? string.Empty).Trim();
             if (string.Equals(trimmed, "blockedword", StringComparison.OrdinalIgnoreCase))
             {

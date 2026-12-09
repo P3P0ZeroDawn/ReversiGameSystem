@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.ServiceModel;
 using System.Threading;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Authentication;
 using ReversiGameSystem.Chat;
+using ReversiGameSystem.Features.Gameplay;
 using ReversiGameSystem.Matches;
 using ReversiGameSystem.Preferences;
 using Proxy = ReversiGameSystem.ServerProxy;
@@ -17,7 +19,63 @@ namespace ReversiGameSystem.Client.Tests;
 public sealed class MatchEndToEndTests
 {
     private const int TurnDurationSeconds = 40;
+    private const string UnsentMessage = "This message must remain available for retry";
+    private const string PreviouslyConfirmedMessage = "Confirmed message";
     private static readonly TimeSpan CallbackTimeout = TimeSpan.FromSeconds(10);
+
+    [TestMethod]
+    public void SendChatMessage_WriteFails_PreservesDraft()
+    {
+        using MatchClientsScope clients = new MatchClientsScope();
+        long matchId = clients.StartMatch();
+        GameViewModel model = new GameViewModel(clients.FirstGameplay,
+            clients.FirstChat, matchId, false, new SynchronizationContext());
+        try
+        {
+            model.ActivateMatch().GetAwaiter().GetResult();
+            model.MessageText = UnsentMessage;
+            clients.Host.RejectChatSubmissions = true;
+
+            Assert.ThrowsExactly<FaultException<Proxy.ServiceFault>>(
+                () => model.SendChatMessage().GetAwaiter().GetResult());
+
+            Assert.AreEqual(UnsentMessage, model.MessageText);
+        }
+        finally
+        {
+            model.DeactivateMatch().GetAwaiter().GetResult();
+        }
+    }
+
+    [TestMethod]
+    public void SendChatMessage_WriteFails_PreservesConfirmedHistory()
+    {
+        using MatchClientsScope clients = new MatchClientsScope();
+        long matchId = clients.StartMatch();
+        GameViewModel model = new GameViewModel(clients.FirstGameplay,
+            clients.FirstChat, matchId, false, new SynchronizationContext());
+        try
+        {
+            model.ActivateMatch().GetAwaiter().GetResult();
+            RequireSuccess(clients.FirstChat.SendChatMessage(matchId, PreviouslyConfirmedMessage)
+                .GetAwaiter().GetResult());
+            string[] expectedMessages = model.MessageHistory.Select(message => message.Content)
+                .ToArray();
+            model.MessageText = UnsentMessage;
+            clients.Host.RejectChatSubmissions = true;
+
+            Assert.ThrowsExactly<FaultException<Proxy.ServiceFault>>(
+                () => model.SendChatMessage().GetAwaiter().GetResult());
+            string[] actualMessages = model.MessageHistory.Select(message => message.Content)
+                .ToArray();
+
+            CollectionAssert.AreEqual(expectedMessages, actualMessages);
+        }
+        finally
+        {
+            model.DeactivateMatch().GetAwaiter().GetResult();
+        }
+    }
 
     [TestMethod]
     public void ChangeLanguage_ConfirmedWrite_PersistsSelectedLocale()

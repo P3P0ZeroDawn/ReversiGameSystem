@@ -12,7 +12,7 @@ namespace ReversiGameSystem.Server.Tests.IntegrationTests.Repository;
 [DoNotParallelize]
 [TestCategory("Integration")]
 [TestCategory("Database")]
-public sealed class AccountRepositoryIntegrationTests : RepositoryIntegrationTestBase
+public sealed partial class AccountRepositoryIntegrationTests : RepositoryIntegrationTestBase
 {
     private const string SampleUsername = "alphaPlayer";
     private const string SampleEmail = "alpha@example.com";

@@ -23,6 +23,12 @@ public sealed class GameplayApplicationServiceTests
     private const string FinishedState = "Finished";
     private const string TimeoutOrigin = "Timeout";
     private const string PlayerOrigin = "Player";
+    private const int TestTurnDurationSeconds = 40;
+    private const int OpeningMoveRow = 2;
+    private const int OpeningMoveColumn = 3;
+    private const int ReplyMoveColumn = 2;
+    private const int ThirdMoveColumn = 1;
+    private const int IllegalPositionCoordinate = 0;
 
     [TestMethod]
     public void TrackStartedMatch_ValidMatch_InitializesBoardAndTurn()
@@ -132,6 +138,85 @@ public sealed class GameplayApplicationServiceTests
             placement);
 
         Assert.AreEqual(expectedStatus, result.Status);
+    }
+
+    [TestMethod]
+    public void PlacePiece_InvalidPosition_PreservesConfirmedState()
+    {
+        GameplayTestContext context = new GameplayTestContext();
+        Match match = context.CreateMatch(TestTurnDurationSeconds);
+        context.ApplicationService.TrackStartedMatch(match);
+        _ = context.ApplicationService.PlacePiece(
+            context.PlayerOne.SessionToken,
+            new MatchPlacement(match.Id, 0, OpeningMoveRow, OpeningMoveColumn));
+        int[] expectedBoard = match.Board.ToArray();
+        int? expectedTurnSeat = match.CurrentTurnSeatNumber;
+        long expectedVersion = match.MatchStateVersion;
+        MatchMove[] expectedMoves = match.Moves.ToArray();
+
+        _ = context.ApplicationService.PlacePiece(
+            context.PlayerTwo.SessionToken,
+            new MatchPlacement(
+                match.Id, expectedVersion, IllegalPositionCoordinate, IllegalPositionCoordinate));
+
+        CollectionAssert.AreEqual(expectedBoard, match.Board);
+        Assert.AreEqual(expectedTurnSeat, match.CurrentTurnSeatNumber);
+        Assert.AreEqual(expectedVersion, match.MatchStateVersion);
+        CollectionAssert.AreEqual(expectedMoves, match.Moves.ToArray());
+    }
+
+    [TestMethod]
+    public void ForfeitMatch_AfterPlayedMoves_PreservesMoveHistory()
+    {
+        GameplayTestContext context = new GameplayTestContext();
+        Match match = context.CreateMatch(TestTurnDurationSeconds);
+        context.ApplicationService.TrackStartedMatch(match);
+        _ = context.ApplicationService.PlacePiece(
+            context.PlayerOne.SessionToken,
+            new MatchPlacement(match.Id, 0, OpeningMoveRow, OpeningMoveColumn));
+        _ = context.ApplicationService.PlacePiece(
+            context.PlayerTwo.SessionToken,
+            new MatchPlacement(match.Id, 1, OpeningMoveRow, ReplyMoveColumn));
+        (int MoveNumber, int SeatNumber, int Row, int Column)[] expectedMoves =
+        {
+            (1, 1, OpeningMoveRow, OpeningMoveColumn),
+            (2, 2, OpeningMoveRow, ReplyMoveColumn)
+        };
+
+        _ = context.ApplicationService.ForfeitMatch(context.PlayerOne.SessionToken, match.Id);
+        MatchResult<MatchMove[]> result = context.ApplicationService.GetMoveHistory(
+            context.PlayerOne.SessionToken, match.Id);
+
+        Assert.AreEqual(FinishedState, match.State);
+        CollectionAssert.AreEqual(
+            expectedMoves,
+            result.Value?.Select(move => (move.MoveNumber, move.SeatNumber, move.Row, move.Column))
+                .ToArray());
+    }
+
+    [TestMethod]
+    public void GetMoveHistory_MultiplePlayedMoves_ReturnsChronologicalSequence()
+    {
+        GameplayTestContext context = new GameplayTestContext();
+        Match match = context.CreateMatch(TestTurnDurationSeconds);
+        context.ApplicationService.TrackStartedMatch(match);
+        _ = context.ApplicationService.PlacePiece(
+            context.PlayerOne.SessionToken,
+            new MatchPlacement(match.Id, 0, OpeningMoveRow, OpeningMoveColumn));
+        _ = context.ApplicationService.PlacePiece(
+            context.PlayerTwo.SessionToken,
+            new MatchPlacement(match.Id, 1, OpeningMoveRow, ReplyMoveColumn));
+        _ = context.ApplicationService.PlacePiece(
+            context.PlayerOne.SessionToken,
+            new MatchPlacement(match.Id, 2, OpeningMoveRow, ThirdMoveColumn));
+        int[] expectedMoveNumbers = { 1, 2, 3 };
+
+        MatchResult<MatchMove[]> result = context.ApplicationService.GetMoveHistory(
+            context.PlayerOne.SessionToken, match.Id);
+
+        CollectionAssert.AreEqual(
+            expectedMoveNumbers,
+            result.Value?.Select(move => move.MoveNumber).ToArray());
     }
 
     [TestMethod]
