@@ -31,4 +31,10 @@ public enum MatchState
     /// </summary>
     [EnumMember]
     Cancelled,
+
+    /// <summary>
+    /// The match ended without a valid competitive outcome.
+    /// </summary>
+    [EnumMember]
+    Inconclusive,
 }

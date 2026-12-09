@@ -227,7 +227,7 @@ public sealed class GameplayMatchApplicationService
     private MatchResult<Match> ConcludeForfeit(
         Match match,
         int seatNumber,
-        bool includeFinishedMatch)
+        bool isManualForfeit)
     {
         DateTime now = _clock.UtcNow;
         MatchStatus forfeitStatus;
@@ -235,12 +235,11 @@ public sealed class GameplayMatchApplicationService
 
         lock (match.SyncRoot)
         {
-            forfeitStatus = GameplayMatchRules.ForfeitByParticipant(
-                match,
-                seatNumber,
-                now);
+            forfeitStatus = isManualForfeit
+                ? GameplayMatchRules.ForfeitByParticipant(match, seatNumber, now)
+                : GameplayMatchRules.ConcludeAsInconclusiveByDisconnection(match, seatNumber, now);
             bool hasConcludedSnapshot = forfeitStatus == MatchStatus.Success
-                || (includeFinishedMatch && forfeitStatus == MatchStatus.MatchFinished);
+                || (isManualForfeit && forfeitStatus == MatchStatus.MatchFinished);
             if (hasConcludedSnapshot)
             {
                 snapshot = match.CreateSnapshot();
@@ -255,7 +254,7 @@ public sealed class GameplayMatchApplicationService
         if (forfeitStatus == MatchStatus.Success)
         {
             RecordMatchTransition(match);
-            if (includeFinishedMatch)
+            if (isManualForfeit)
             {
                 _logger.LogInformation(
                     "Match {MatchId} forfeited by seat {SeatNumber}; winner seat {WinnerSeatNumber}.",
@@ -266,10 +265,9 @@ public sealed class GameplayMatchApplicationService
             else
             {
                 _logger.LogWarning(
-                    "Match {MatchId} forfeited after 30s disconnection timeout for seat {SeatNumber}; winner seat {WinnerSeatNumber}.",
+                    "Match {MatchId} concluded as inconclusive after 30s disconnection timeout for seat {SeatNumber}.",
                     snapshot.Id,
-                    seatNumber,
-                    snapshot.WinnerSeatNumber);
+                    seatNumber);
             }
 
             ObservableMatchesChanged?.Invoke();
@@ -628,7 +626,7 @@ public sealed class GameplayMatchApplicationService
     {
         lock (match.SyncRoot)
         {
-            if (string.Equals(match.State, MatchStates.Finished, StringComparison.Ordinal))
+            if (IsConcludedState(match.State))
             {
                 _sessions.RenewMatchSessions(match.Id, match.EndedAtUtc ?? _clock.UtcNow);
             }
@@ -660,14 +658,11 @@ public sealed class GameplayMatchApplicationService
         }
 
         bool sameState;
-        bool isFinished;
+        bool isConcluded;
         lock (currentMatch.SyncRoot)
         {
             sameState = RepresentsSameState(currentMatch, snapshot);
-            isFinished = string.Equals(
-                currentMatch.State,
-                MatchStates.Finished,
-                StringComparison.Ordinal);
+            isConcluded = IsConcludedState(currentMatch.State);
         }
 
         if (!sameState)
@@ -681,7 +676,7 @@ public sealed class GameplayMatchApplicationService
                 && ReferenceEquals(trackedMatch, currentMatch))
             {
                 _matchesPendingPersistence.Remove(snapshot.Id);
-                if (isFinished)
+                if (isConcluded)
                 {
                     _activeMatches.Remove(snapshot.Id);
                 }
@@ -689,6 +684,12 @@ public sealed class GameplayMatchApplicationService
         }
 
         return true;
+    }
+
+    private static bool IsConcludedState(string state)
+    {
+        return string.Equals(state, MatchStates.Finished, StringComparison.Ordinal)
+            || string.Equals(state, MatchStates.Inconclusive, StringComparison.Ordinal);
     }
 
     private bool CanReadMatch(Match match, MatchPlayer player, string sessionToken)

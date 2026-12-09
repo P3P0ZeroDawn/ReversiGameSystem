@@ -2,6 +2,7 @@ using System;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Server.Application.Matches;
 using ReversiGameSystem.Server.Contracts.Matches;
+using ReversiGameSystem.Server.Domain.Matches;
 using ReversiGameSystem.Server.ServiceApi;
 
 namespace ReversiGameSystem.Server.Tests.UnitTests.Services;
@@ -102,5 +103,30 @@ public sealed class MatchContractMapperTests
         Assert.IsNotNull(actualSnapshot.LastMove);
         MoveOrigin actualOrigin = actualSnapshot.LastMove.Origin;
         Assert.AreEqual(expectedOrigin, actualOrigin);
+    }
+
+    [TestMethod]
+    public void MapState_InconclusiveMatch_MapsInconclusiveStateAndConnectionLostReason()
+    {
+        DateTime endedAtUtc = new DateTime(2026, 12, 8, 12, 0, 0, DateTimeKind.Utc);
+        int expectedAbandoningSeat = 1;
+        Match match = new Match
+        {
+            Id = 40L,
+            State = MatchStates.Inconclusive,
+            MatchStateVersion = 2L,
+            EndReason = MatchEndReasons.ConnectionLost,
+            WinnerSeatNumber = null,
+            AbandoningSeatNumber = expectedAbandoningSeat,
+            EndedAtUtc = endedAtUtc
+        };
+
+        MatchStateSnapshot actualSnapshot = MatchContractMapper.MapState(match);
+
+        Assert.AreEqual(MatchState.Inconclusive, actualSnapshot.State);
+        Assert.IsNotNull(actualSnapshot.Conclusion);
+        Assert.AreEqual(MatchEndReason.ConnectionLost, actualSnapshot.Conclusion.Reason);
+        Assert.IsNull(actualSnapshot.Conclusion.WinnerSeatNumber);
+        Assert.AreEqual(expectedAbandoningSeat, actualSnapshot.Conclusion.AbandoningSeatNumber);
     }
 }

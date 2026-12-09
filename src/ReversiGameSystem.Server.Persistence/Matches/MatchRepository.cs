@@ -760,7 +760,8 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
             .Include(candidate => candidate.GameMove)
             .Where(candidate => candidate.MatchParticipant1.Any(player =>
                 player.accountId == accountId && player.participantTypeCode == RegisteredParticipantType)
-                && candidate.statusCode == MatchDatabase.FinishedStatusCode)
+                && (candidate.statusCode == MatchDatabase.FinishedStatusCode
+                    || candidate.statusCode == MatchDatabase.InconclusiveStatusCode))
             .OrderByDescending(candidate => candidate.createdAtUtc)
             .ToArray();
 

@@ -153,7 +153,7 @@ public static class GameplayMatchRules
             match.MatchStateVersion++;
             match.WinnerSeatNumber = GetOpponentSeat(actingParticipant.SeatNumber);
             match.AbandoningSeatNumber = actingParticipant.SeatNumber;
-            ConcludeMatch(match, MatchEndReasons.Inactivity, now);
+            ConcludeMatch(match, MatchStates.Finished, MatchEndReasons.Inactivity, now);
             return true;
         }
 
@@ -172,6 +172,49 @@ public static class GameplayMatchRules
         int seatNumber,
         DateTime endedAtUtc)
     {
+        MatchResult<MatchParticipant> validation =
+            ValidateConcludableParticipant(match, seatNumber);
+        if (validation.Value == null)
+        {
+            return validation.Status;
+        }
+
+        match.MatchStateVersion++;
+        match.WinnerSeatNumber = GetOpponentSeat(validation.Value.SeatNumber);
+        match.AbandoningSeatNumber = validation.Value.SeatNumber;
+        ConcludeMatch(match, MatchStates.Finished, MatchEndReasons.Abandonment, endedAtUtc);
+
+        return MatchStatus.Success;
+    }
+
+    public static MatchStatus ConcludeAsInconclusiveByDisconnection(
+        Match match,
+        int seatNumber,
+        DateTime endedAtUtc)
+    {
+        MatchResult<MatchParticipant> validation =
+            ValidateConcludableParticipant(match, seatNumber);
+        if (validation.Value == null)
+        {
+            return validation.Status;
+        }
+
+        match.MatchStateVersion++;
+        match.WinnerSeatNumber = null;
+        match.AbandoningSeatNumber = validation.Value.SeatNumber;
+        ConcludeMatch(
+            match,
+            MatchStates.Inconclusive,
+            MatchEndReasons.ConnectionLost,
+            endedAtUtc);
+
+        return MatchStatus.Success;
+    }
+
+    private static MatchResult<MatchParticipant> ValidateConcludableParticipant(
+        Match match,
+        int seatNumber)
+    {
         if (match == null)
         {
             throw new ArgumentNullException(nameof(match));
@@ -180,25 +223,21 @@ public static class GameplayMatchRules
         MatchParticipant? participant = FindParticipantBySeat(match, seatNumber);
         if (participant == null)
         {
-            return MatchStatus.Unauthorized;
+            return new MatchResult<MatchParticipant>(MatchStatus.Unauthorized);
         }
 
-        if (string.Equals(match.State, MatchStates.Finished, StringComparison.Ordinal))
+        if (string.Equals(match.State, MatchStates.Finished, StringComparison.Ordinal)
+            || string.Equals(match.State, MatchStates.Inconclusive, StringComparison.Ordinal))
         {
-            return MatchStatus.MatchFinished;
+            return new MatchResult<MatchParticipant>(MatchStatus.MatchFinished);
         }
 
         if (!string.Equals(match.State, MatchStates.InProgress, StringComparison.Ordinal))
         {
-            return MatchStatus.MatchNotInProgress;
+            return new MatchResult<MatchParticipant>(MatchStatus.MatchNotInProgress);
         }
 
-        match.MatchStateVersion++;
-        match.WinnerSeatNumber = GetOpponentSeat(participant.SeatNumber);
-        match.AbandoningSeatNumber = participant.SeatNumber;
-        ConcludeMatch(match, MatchEndReasons.Abandonment, endedAtUtc);
-
-        return MatchStatus.Success;
+        return new MatchResult<MatchParticipant>(participant);
     }
 
     public static bool IsParticipant(Match match, long accountId)
@@ -288,12 +327,16 @@ public static class GameplayMatchRules
         match.AbandoningSeatNumber = null;
         string endReason = match.Board.Contains(ReversiEngine.Empty)
             ? MatchEndReasons.NoLegalMoves : MatchEndReasons.BoardFull;
-        ConcludeMatch(match, endReason, now);
+        ConcludeMatch(match, MatchStates.Finished, endReason, now);
     }
 
-    private static void ConcludeMatch(Match match, string endReason, DateTime endedAtUtc)
+    private static void ConcludeMatch(
+        Match match,
+        string state,
+        string endReason,
+        DateTime endedAtUtc)
     {
-        match.State = MatchStates.Finished;
+        match.State = state;
         match.EndReason = endReason;
         match.EndedAtUtc = endedAtUtc;
         match.CurrentTurnSeatNumber = null;

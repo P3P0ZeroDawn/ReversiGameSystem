@@ -253,6 +253,11 @@ public static class MatchContractMapper
             return MatchState.Cancelled;
         }
 
+        if (string.Equals(state, MatchStates.Inconclusive, StringComparison.OrdinalIgnoreCase))
+        {
+            return MatchState.Inconclusive;
+        }
+
         if (string.Equals(state, MatchStates.InProgress, StringComparison.OrdinalIgnoreCase))
         {
             return MatchState.InProgress;
@@ -273,6 +278,11 @@ public static class MatchContractMapper
             return MatchEndReason.Abandonment;
         }
 
+        if (string.Equals(endReason, MatchEndReasons.ConnectionLost, StringComparison.OrdinalIgnoreCase))
+        {
+            return MatchEndReason.ConnectionLost;
+        }
+
         return MatchEndReason.NoLegalMoves;
     }
 
@@ -289,6 +299,7 @@ public static class MatchContractMapper
     private static bool IsConcluded(Match match)
     {
         return string.Equals(match.State, MatchStates.Finished, StringComparison.Ordinal)
+            || string.Equals(match.State, MatchStates.Inconclusive, StringComparison.Ordinal)
             || match.EndedAtUtc.HasValue;
     }
 }

@@ -218,6 +218,49 @@ public sealed class GameplayMatchRulesTests
     }
 
     [TestMethod]
+    public void ConcludeAsInconclusiveByDisconnection_InProgressMatch_SetsInconclusiveWithoutWinner()
+    {
+        Match match = CreateInProgressMatch(40);
+        GameplayMatchRules.InitializeStartedMatch(match, BaseUtc);
+        DateTime endedAtUtc = BaseUtc.AddSeconds(15);
+        long expectedVersion = 1L;
+        int expectedDisconnectingSeat = ReversiEngine.Black;
+
+        MatchStatus status = GameplayMatchRules.ConcludeAsInconclusiveByDisconnection(
+            match,
+            expectedDisconnectingSeat,
+            endedAtUtc);
+
+        Assert.AreEqual(MatchStatus.Success, status);
+        Assert.AreEqual(MatchStates.Inconclusive, match.State);
+        Assert.AreEqual(MatchEndReasons.ConnectionLost, match.EndReason);
+        Assert.IsNull(match.WinnerSeatNumber);
+        Assert.AreEqual(expectedDisconnectingSeat, match.AbandoningSeatNumber);
+        Assert.AreEqual(expectedVersion, match.MatchStateVersion);
+        Assert.IsNull(match.CurrentTurnSeatNumber);
+    }
+
+    [TestMethod]
+    public void ConcludeAsInconclusiveByDisconnection_SecondCall_ReturnsMatchFinishedWithoutMutating()
+    {
+        Match match = CreateInProgressMatch(40);
+        GameplayMatchRules.InitializeStartedMatch(match, BaseUtc);
+        _ = GameplayMatchRules.ConcludeAsInconclusiveByDisconnection(
+            match,
+            ReversiEngine.Black,
+            BaseUtc.AddSeconds(10));
+        long expectedVersion = 1L;
+
+        MatchStatus second = GameplayMatchRules.ConcludeAsInconclusiveByDisconnection(
+            match,
+            ReversiEngine.White,
+            BaseUtc.AddSeconds(12));
+
+        Assert.AreEqual(MatchStatus.MatchFinished, second);
+        Assert.AreEqual(expectedVersion, match.MatchStateVersion);
+    }
+
+    [TestMethod]
     public void CreateSnapshot_MutatingOriginalMatch_DoesNotAffectSnapshot()
     {
         Match match = CreateInProgressMatch(40);

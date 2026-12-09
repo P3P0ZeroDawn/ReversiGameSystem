@@ -404,6 +404,30 @@ public sealed class MatchRepositoryIntegrationTests : RepositoryIntegrationTestB
     }
 
     [TestMethod]
+    public void LoadMatchHistory_InconclusiveDisconnectionMatch_IncludesInconclusiveGame()
+    {
+        long creatorId = SeedAccount(CreatorUsername, CreatorEmail);
+        MatchRepository repository = new MatchRepository(NullLogger<MatchRepository>.Instance);
+        Match match = CreateSystemMatch(repository, creatorId);
+        PlayHumanTurn(match);
+        _ = GameplayMatchRules.ConcludeAsInconclusiveByDisconnection(
+            match,
+            ReversiEngine.Black,
+            DateTime.UtcNow);
+        repository.SynchronizeMatch(match);
+
+        Match[] history = repository.LoadMatchHistory(creatorId).Value
+            ?? throw new InvalidOperationException("The history query failed.");
+
+        Match loaded = history.Single();
+        Assert.AreEqual(match.Id, loaded.Id);
+        Assert.AreEqual(MatchStates.Inconclusive, loaded.State);
+        Assert.AreEqual(MatchEndReasons.ConnectionLost, loaded.EndReason);
+        Assert.IsNull(loaded.WinnerSeatNumber);
+        Assert.IsFalse(loaded.CountsTowardStatistics);
+    }
+
+    [TestMethod]
     public void SynchronizeMatch_RejectedMove_LogsRetryWarning()
     {
         long creatorId = SeedAccount(CreatorUsername, CreatorEmail);

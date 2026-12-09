@@ -25,4 +25,10 @@ public enum MatchEndReason
     /// </summary>
     [EnumMember]
     Abandonment,
+
+    /// <summary>
+    /// A participant lost connection and did not reconnect in time.
+    /// </summary>
+    [EnumMember]
+    ConnectionLost,
 }

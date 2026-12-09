@@ -475,6 +475,7 @@ internal static class ContractCatalogExpectations
             "InProgress",
             "Finished",
             "Cancelled",
+            "Inconclusive",
         },
         ["BoardCellState"] = new[]
         {
@@ -493,6 +494,7 @@ internal static class ContractCatalogExpectations
             "NoLegalMoves",
             "Inactivity",
             "Abandonment",
+            "ConnectionLost",
         },
         ["FriendChange"] = new[]
         {
