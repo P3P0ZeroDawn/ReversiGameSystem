@@ -235,6 +235,11 @@ public sealed class MatchApplicationService
                 handler(joinResult.Value);
             }
 
+            lock (_lobbySync)
+            {
+                RemoveTrackedMatchById(joinResult.Value.Id);
+            }
+
             _sessions.RenewLobbySessions(joinResult.Value.Id, _clock.UtcNow);
             if (!joinResult.Value.IsPrivate)
             {
@@ -348,20 +353,37 @@ public sealed class MatchApplicationService
 
     public long[] CancelWaitingForSession(string token)
     {
+        return CancelWaitingForSessionCore(token, markPendingCleanup: true);
+    }
+
+    public long[] CancelWaitingForDisconnectedSession(string token)
+    {
+        return CancelWaitingForSessionCore(token, markPendingCleanup: false);
+    }
+
+    private long[] CancelWaitingForSessionCore(string token, bool markPendingCleanup)
+    {
         PendingLobbyCancellation[] toCancel;
         lock (_lobbySync)
         {
-            _sessionsPendingLobbyCleanup.Add(token);
+            if (markPendingCleanup)
+            {
+                _sessionsPendingLobbyCleanup.Add(token);
+            }
+
             toCancel = DetachTrackedMatches(token);
         }
 
-        long[] cancelledIds = CancelMatchesInRepository(toCancel, retainPendingCleanup: true);
+        long[] cancelledIds = CancelMatchesInRepository(
+            toCancel,
+            retainPendingCleanup: markPendingCleanup);
 
         if (cancelledIds.Length > 0)
         {
             _logger.LogInformation(
-                "Cancelled {MatchCount} waiting lobby match(es) for closed session.",
-                cancelledIds.Length);
+                "Cancelled {MatchCount} waiting lobby match(es) for {Reason}.",
+                cancelledIds.Length,
+                markPendingCleanup ? "closed session" : "disconnected session");
             AvailableMatchesChanged?.Invoke();
         }
 
@@ -582,6 +604,23 @@ public sealed class MatchApplicationService
     {
         return _createdMatches.TryGetValue(token, out Dictionary<long, MatchPlayer>? matches)
             && matches.ContainsKey(matchId);
+    }
+
+    private void RemoveTrackedMatchById(long matchId)
+    {
+        foreach (KeyValuePair<string, Dictionary<long, MatchPlayer>> entry in _createdMatches)
+        {
+            if (entry.Value.Remove(matchId))
+            {
+                if (entry.Value.Count == 0)
+                {
+                    _createdMatches.Remove(entry.Key);
+                    _sessionsPendingLobbyCleanup.Remove(entry.Key);
+                }
+
+                return;
+            }
+        }
     }
 
     private void RemoveTrackedMatch(string token, long matchId)

@@ -274,6 +274,62 @@ public sealed class MatchLobbyViewModelTests
         }
     }
 
+    [TestMethod]
+    public async Task RestoreLobbySubscription_InProgressMatch_RaisesMatchStarted()
+    {
+        using LobbyHost host = new LobbyHost();
+        host.LobbyState = Proxy.MatchState.InProgress;
+        using GameplayClient gameplay = MatchClientsTests.CreateGameplay(SessionToken);
+        await host.Client.CreateMatch(InitialTurnSeconds);
+        MatchLobbyViewModel lobby = new MatchLobbyViewModel(
+            host.Client,
+            gameplay,
+            CreateSession(),
+            host.Client.ReadCurrentLobby());
+        using ManualResetEventSlim started = new ManualResetEventSlim();
+        lobby.MatchStarted += started.Set;
+        lobby.StartMonitoringLobby();
+        try
+        {
+            host.Client.NotifyNetworkLost();
+            host.Client.NotifyNetworkRecovered();
+
+            Assert.IsTrue(started.Wait(TimeSpan.FromSeconds(5), TestContext.CancellationToken));
+        }
+        finally
+        {
+            lobby.StopMonitoringLobby();
+        }
+    }
+
+    [TestMethod]
+    public async Task RestoreLobbySubscription_CancelledMatch_RaisesLobbyClosed()
+    {
+        using LobbyHost host = new LobbyHost();
+        host.LobbyState = Proxy.MatchState.Cancelled;
+        using GameplayClient gameplay = MatchClientsTests.CreateGameplay(SessionToken);
+        await host.Client.CreateMatch(InitialTurnSeconds);
+        MatchLobbyViewModel lobby = new MatchLobbyViewModel(
+            host.Client,
+            gameplay,
+            CreateSession(),
+            host.Client.ReadCurrentLobby());
+        using ManualResetEventSlim closed = new ManualResetEventSlim();
+        lobby.LobbyClosed += closed.Set;
+        lobby.StartMonitoringLobby();
+        try
+        {
+            host.Client.NotifyNetworkLost();
+            host.Client.NotifyNetworkRecovered();
+
+            Assert.IsTrue(closed.Wait(TimeSpan.FromSeconds(5), TestContext.CancellationToken));
+        }
+        finally
+        {
+            lobby.StopMonitoringLobby();
+        }
+    }
+
     private static ClientSession CreateSession()
     {
         ClientSession session = new ClientSession();
@@ -371,6 +427,7 @@ public sealed class MatchLobbyViewModelTests
         internal bool RejectJoining { get; set; }
         internal bool FailListing { get; set; }
         internal bool EmptyListing { get; set; }
+        internal Proxy.MatchState LobbyState { get; set; } = Proxy.MatchState.Waiting;
 
         internal LobbyHost()
         {
@@ -450,7 +507,7 @@ public sealed class MatchLobbyViewModelTests
             {
                 MatchId = matchId,
                 MatchCode = "ABC123",
-                State = Proxy.MatchState.Waiting,
+                State = LobbyState,
                 Configuration = new Proxy.MatchConfiguration
                 {
                     TurnDurationSeconds = 60,

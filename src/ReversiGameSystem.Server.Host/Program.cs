@@ -286,7 +286,7 @@ internal static class Program
                                     {
                                         presenceRegistry.Unregister(sessionToken);
                                         lobbySubscriptions.RemoveAndAbortSession(sessionToken);
-                                        CancelWaitingLobbiesForSession(
+                                        CancelWaitingLobbiesForDisconnectedSession(
                                             sessionToken,
                                             matchApplicationService,
                                             lobbySubscriptions);
@@ -539,9 +539,31 @@ internal static class Program
         MatchApplicationService applicationService,
         MatchCallbackSubscriptions<IMatchLobbyServiceCallback> subscriptions)
     {
-        foreach (long matchId in applicationService.CancelWaitingForSession(sessionToken))
+        PublishCancelledLobbies(
+            applicationService.CancelWaitingForSession(sessionToken),
+            applicationService,
+            subscriptions);
+    }
+
+    private static void CancelWaitingLobbiesForDisconnectedSession(
+        string sessionToken,
+        MatchApplicationService applicationService,
+        MatchCallbackSubscriptions<IMatchLobbyServiceCallback> subscriptions)
+    {
+        PublishCancelledLobbies(
+            applicationService.CancelWaitingForDisconnectedSession(sessionToken),
+            applicationService,
+            subscriptions);
+    }
+
+    private static void PublishCancelledLobbies(
+        long[] matchIds,
+        MatchApplicationService applicationService,
+        MatchCallbackSubscriptions<IMatchLobbyServiceCallback> subscriptions)
+    {
+        for (int index = 0; index < matchIds.Length; index++)
         {
-            PublishLobbyClosed(matchId, applicationService, subscriptions);
+            PublishLobbyClosed(matchIds[index], applicationService, subscriptions);
         }
     }
 

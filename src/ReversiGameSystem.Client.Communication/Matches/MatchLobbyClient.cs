@@ -11,6 +11,9 @@ namespace ReversiGameSystem.Matches;
 [CallbackBehavior(UseSynchronizationContext = false, ConcurrencyMode = ConcurrencyMode.Multiple)]
 internal sealed class MatchLobbyClient : IDisposable, Proxy.IMatchLobbyServiceCallback
 {
+    private const int ReconnectionWindowSeconds = 30;
+    private static readonly TimeSpan ReconnectionWindow =
+        TimeSpan.FromSeconds(ReconnectionWindowSeconds);
     private readonly string _sessionToken;
     private readonly object _lobbyDataLock = new object();
     private readonly DuplexChannel<Proxy.MatchLobbyServiceClient, Proxy.IMatchLobbyService>
@@ -148,7 +151,8 @@ internal sealed class MatchLobbyClient : IDisposable, Proxy.IMatchLobbyServiceCa
 
             _channel.RegisterActiveSubscription(
                 (channelClient, token) =>
-                    RestoreLobbySubscription(channelClient, lobby.MatchId, token));
+                    RestoreLobbySubscription(channelClient, lobby.MatchId, token),
+                ReconnectionWindow);
         }
 
         return SendMatchOperation(UpdateLobby, cancellation);
@@ -167,6 +171,12 @@ internal sealed class MatchLobbyClient : IDisposable, Proxy.IMatchLobbyServiceCa
         if (snapshot == null || snapshot.State == Proxy.MatchState.Cancelled)
         {
             LobbyClosed?.Invoke(matchId);
+            return;
+        }
+
+        if (snapshot.State == Proxy.MatchState.InProgress)
+        {
+            MatchStarted?.Invoke(CreateStartedMatchSnapshot(matchId));
             return;
         }
 
@@ -239,6 +249,18 @@ internal sealed class MatchLobbyClient : IDisposable, Proxy.IMatchLobbyServiceCa
     {
         LobbyClosed?.Invoke(matchId);
     }
+    private static MatchStateSnapshot CreateStartedMatchSnapshot(long matchId)
+    {
+        return new MatchStateSnapshot(
+            matchId,
+            0,
+            ConfirmedMatchState.InProgress,
+            Array.Empty<ConfirmedBoardCell>(),
+            0,
+            0,
+            null);
+    }
+
     private static Proxy.MatchConfiguration CreateConfiguration(int seconds)
     {
         return new Proxy.MatchConfiguration

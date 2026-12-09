@@ -217,4 +217,54 @@ public sealed class MatchApplicationServiceJoinAndCancelTests
         Assert.AreEqual(expectedCount, actualCount);
         Assert.AreEqual(expectedCancelledId, actualCancelledId);
     }
+
+    [TestMethod]
+    public void CancelWaitingForDisconnectedSession_WithTrackedMatch_CancelsAndAllowsNewMatch()
+    {
+        string token = AddAuthenticatedSession(10L, "PlayerTen");
+        long firstMatchId = 42L;
+        long secondMatchId = 43L;
+        Matches.CreateMatchResult = new MatchResult<Match>(new Match
+        {
+            Id = firstMatchId
+        });
+        Service.CreateMatch(token, new MatchSettings());
+
+        long[] cancelledIds = Service.CancelWaitingForDisconnectedSession(token);
+        Matches.CreateMatchResult = new MatchResult<Match>(new Match
+        {
+            Id = secondMatchId
+        });
+        MatchResult<Match> recreated = Service.CreateMatch(token, new MatchSettings());
+
+        Assert.AreEqual(1, cancelledIds.Length);
+        Assert.AreEqual(firstMatchId, cancelledIds[0]);
+        Assert.AreEqual(MatchStatus.Success, recreated.Status);
+        Assert.IsNotNull(recreated.Value);
+        Assert.AreEqual(secondMatchId, recreated.Value.Id);
+    }
+
+    [TestMethod]
+    public void CancelWaitingForDisconnectedSession_AfterJoinMatch_DoesNotCancelStartedMatch()
+    {
+        string creatorToken = AddAuthenticatedSession(10L, "PlayerTen");
+        string opponentToken = AddAuthenticatedSession(20L, "PlayerTwenty");
+        long matchId = 44L;
+        Matches.CreateMatchResult = new MatchResult<Match>(new Match
+        {
+            Id = matchId
+        });
+        Service.CreateMatch(creatorToken, new MatchSettings());
+        Matches.JoinMatchResult = new MatchResult<Match>(new Match
+        {
+            Id = matchId
+        });
+        Service.JoinMatch(opponentToken, "ABC234");
+        int cancelCallsBeforeDisconnect = Matches.CancelMatchCalls;
+
+        long[] cancelledIds = Service.CancelWaitingForDisconnectedSession(creatorToken);
+
+        Assert.AreEqual(0, cancelledIds.Length);
+        Assert.AreEqual(cancelCallsBeforeDisconnect, Matches.CancelMatchCalls);
+    }
 }
