@@ -244,7 +244,8 @@ public sealed class FriendshipSubscriptions : IDisposable
                     "Disconnected friendship callback channel for account {AccountId} removed.",
                     subscriber.AccountId);
             }
-            catch (Exception exception)
+            catch (Exception exception) when (
+                !ServiceErrorBehavior.IsFatalException(exception))
             {
                 _logger.LogError(
                     exception,
@@ -298,7 +299,8 @@ public sealed class FriendshipSubscriptions : IDisposable
             {
                 action();
             }
-            catch (Exception exception)
+            catch (Exception exception) when (
+                !ServiceErrorBehavior.IsFatalException(exception))
             {
                 _logger.LogError(
                     exception,
