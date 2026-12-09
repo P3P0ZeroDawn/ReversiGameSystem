@@ -25,7 +25,11 @@ internal sealed class MatchReplayViewModel
     internal int TurnDurationSeconds { get { return _recording.TurnDurationSeconds; } }
     internal bool IsFinished
     {
-        get { return _recording.Match.State == ConfirmedMatchState.Finished; }
+        get
+        {
+            return _recording.Match.State == ConfirmedMatchState.Finished
+                || _recording.Match.State == ConfirmedMatchState.Inconclusive;
+        }
     }
     internal string FinalResult
     {
@@ -34,7 +38,11 @@ internal sealed class MatchReplayViewModel
             LocalizationManager localization = LocalizationManager.Instance;
             RemoteMatchConclusion? conclusion = _recording.Match.Conclusion;
             string description = localization["MatchInformation_NoFinalResult"];
-            if (IsFinished && conclusion != null)
+            if (_recording.Match.State == ConfirmedMatchState.Inconclusive)
+            {
+                description = localization["MatchHistory_InconclusiveResult"];
+            }
+            else if (IsFinished && conclusion != null)
             {
                 description = conclusion.WinnerSeatNumber.HasValue
                     ? string.Format(localization["MatchInformation_WinnerFormat"],

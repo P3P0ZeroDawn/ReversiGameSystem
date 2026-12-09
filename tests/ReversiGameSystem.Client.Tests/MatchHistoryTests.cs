@@ -292,4 +292,43 @@ public sealed class MatchHistoryTests
             model.Matches[0].ResultText);
         model.StopLoadingHistory();
     }
+
+    [TestMethod]
+    public async Task History_InconclusiveConnectionLost_ShowsInconclusiveResultAndReason()
+    {
+        using ObservableGameplayServiceStub service = new ObservableGameplayServiceStub();
+        service.History[0].State = Proxy.MatchState.Inconclusive;
+        service.History[0].Conclusion!.Reason = Proxy.MatchEndReason.ConnectionLost;
+        service.History[0].Conclusion!.WinnerSeatNumber = null;
+        MatchHistoryViewModel model = new MatchHistoryViewModel(
+            ObservableGameplayServiceStub.CreateSession(), service.Gameplay);
+        LocalizationManager localization = LocalizationManager.Instance;
+
+        await model.LoadHistory();
+
+        MatchHistoryItem item = model.Matches[0];
+        Assert.AreEqual(localization["MatchHistory_InconclusiveResult"], item.ResultText);
+        StringAssert.Contains(item.StateText, localization["MatchHistory_InconclusiveState"]);
+        StringAssert.Contains(
+            item.EndReasonText,
+            localization["MatchHistory_ConnectionLostReason"]);
+        model.StopLoadingHistory();
+    }
+
+    [TestMethod]
+    public async Task Replay_InconclusiveConnectionLost_MarksFinishedAndShowsInconclusiveResult()
+    {
+        using ObservableGameplayServiceStub service = new ObservableGameplayServiceStub();
+        service.Recording.State = Proxy.MatchState.Inconclusive;
+        service.Recording.Conclusion!.Reason = Proxy.MatchEndReason.ConnectionLost;
+        service.Recording.Conclusion!.WinnerSeatNumber = null;
+        await service.Gameplay.LoadMatchDetails(MatchId);
+        MatchReplayViewModel model = new MatchReplayViewModel(
+            service.Gameplay.ReadMatchDetails(MatchId));
+
+        Assert.IsTrue(model.IsFinished);
+        Assert.AreEqual(
+            LocalizationManager.Instance["MatchHistory_InconclusiveResult"],
+            model.FinalResult);
+    }
 }

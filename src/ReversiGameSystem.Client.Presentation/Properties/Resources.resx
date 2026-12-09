@@ -1068,13 +1068,16 @@
   <data name="MatchHistory_StateFormat" xml:space="preserve"><value>Status: {0}</value></data>
   <data name="MatchHistory_FinishedState" xml:space="preserve"><value>Finished</value></data>
   <data name="MatchHistory_InProgressState" xml:space="preserve"><value>In progress</value></data>
+  <data name="MatchHistory_InconclusiveState" xml:space="preserve"><value>Inconclusive</value></data>
   <data name="MatchHistory_FinalScoreFormat" xml:space="preserve"><value>Final score: {0}–{1}</value></data>
   <data name="MatchHistory_CurrentScoreFormat" xml:space="preserve"><value>Current score: {0}–{1}</value></data>
   <data name="MatchHistory_InProgressResult" xml:space="preserve"><value>In progress</value></data>
+  <data name="MatchHistory_InconclusiveResult" xml:space="preserve"><value>No result</value></data>
   <data name="MatchHistory_EndReasonFormat" xml:space="preserve"><value>End reason: {0}</value></data>
   <data name="MatchHistory_BoardCompletedReason" xml:space="preserve"><value>Board completed</value></data>
   <data name="MatchHistory_InactivityReason" xml:space="preserve"><value>Inactivity</value></data>
   <data name="MatchHistory_AbandonmentReason" xml:space="preserve"><value>Abandonment</value></data>
+  <data name="MatchHistory_ConnectionLostReason" xml:space="preserve"><value>Connection lost</value></data>
   <data name="MatchHistory_ServerConnectionFailedTitle" xml:space="preserve"><value>Match history unavailable</value></data>
   <data name="MatchHistory_ServerConnectionFailedMessage" xml:space="preserve"><value>We couldn't connect to the server to retrieve your match history.</value></data>
   <data name="MatchHistory_RetrievalErrorTitle" xml:space="preserve"><value>Could not retrieve match history</value></data>
@@ -1164,6 +1167,8 @@
   <data name="Game_MatchResultTitle" xml:space="preserve"><value>Match result</value></data>
   <data name="Game_DrawResultMessage" xml:space="preserve"><value>The match ended in a draw.</value></data>
   <data name="Game_InactivityResultMessage" xml:space="preserve"><value>Victory for “{0}”. The opponent exhausted three consecutive turns.</value></data>
+  <data name="Game_InconclusiveTitle" xml:space="preserve"><value>Match inconclusive</value></data>
+  <data name="Game_ConnectionLostResultMessage" xml:space="preserve"><value>The match could not be completed because the opponent lost connection and failed to reconnect. This match will not count toward your statistics.</value></data>
   <data name="Game_ServerConnectionFailedTitle" xml:space="preserve"><value>Game connection lost</value></data>
   <data name="Game_ServerConnectionFailedMessage" xml:space="preserve"><value>The move could not be confirmed because communication with the server was lost. The last confirmed board was kept.</value></data>
   <data name="Game_PresenceUnknown" xml:space="preserve"><value>Connection unknown</value></data>

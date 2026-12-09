@@ -8,7 +8,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $taskWorkspace = Split-Path -Parent $PSScriptRoot
-$clientDirectory = Join-Path $taskWorkspace 'src\ReversiGameSystem.Client.Presentation'
+$clientDirectory = Join-Path $taskWorkspace 'src\ReversiGameSystem.Client.Communication'
 $objectDirectory = [IO.Path]::GetFullPath((Join-Path $clientDirectory 'obj'))
 $metadataDirectory = Join-Path $objectDirectory ('ServiceMetadata-' + [Guid]::NewGuid().ToString('N'))
 $referenceDirectory = Join-Path $clientDirectory 'Connected Services\Server'

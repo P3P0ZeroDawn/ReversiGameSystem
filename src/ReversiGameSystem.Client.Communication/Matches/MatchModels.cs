@@ -98,7 +98,8 @@ internal enum ConfirmedMatchState
     Waiting,
     InProgress,
     Finished,
-    Cancelled
+    Cancelled,
+    Inconclusive
 }
 
 internal enum ConfirmedBoardCell
@@ -143,7 +144,8 @@ internal enum RemoteMatchEndReason
 {
     NoLegalMoves,
     Inactivity,
-    Abandonment
+    Abandonment,
+    ConnectionLost
 }
 
 internal sealed class RemoteMatchConclusion

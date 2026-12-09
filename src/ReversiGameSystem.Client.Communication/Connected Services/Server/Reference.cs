@@ -1370,6 +1370,9 @@ namespace ReversiGameSystem.ServerProxy
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
         Cancelled = 3,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        Inconclusive = 4,
     }
     
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
@@ -1415,6 +1418,9 @@ namespace ReversiGameSystem.ServerProxy
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
         Abandonment = 2,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        ConnectionLost = 3,
     }
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]

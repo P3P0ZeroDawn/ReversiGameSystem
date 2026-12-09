@@ -1068,13 +1068,16 @@
   <data name="MatchHistory_StateFormat" xml:space="preserve"><value>Estado: {0}</value></data>
   <data name="MatchHistory_FinishedState" xml:space="preserve"><value>Finalizada</value></data>
   <data name="MatchHistory_InProgressState" xml:space="preserve"><value>En curso</value></data>
+  <data name="MatchHistory_InconclusiveState" xml:space="preserve"><value>Inconclusa</value></data>
   <data name="MatchHistory_FinalScoreFormat" xml:space="preserve"><value>Puntaje final: {0}–{1}</value></data>
   <data name="MatchHistory_CurrentScoreFormat" xml:space="preserve"><value>Puntaje actual: {0}–{1}</value></data>
   <data name="MatchHistory_InProgressResult" xml:space="preserve"><value>En curso</value></data>
+  <data name="MatchHistory_InconclusiveResult" xml:space="preserve"><value>Sin resultado</value></data>
   <data name="MatchHistory_EndReasonFormat" xml:space="preserve"><value>Motivo de finalización: {0}</value></data>
   <data name="MatchHistory_BoardCompletedReason" xml:space="preserve"><value>Tablero completado</value></data>
   <data name="MatchHistory_InactivityReason" xml:space="preserve"><value>Inactividad</value></data>
   <data name="MatchHistory_AbandonmentReason" xml:space="preserve"><value>Abandono</value></data>
+  <data name="MatchHistory_ConnectionLostReason" xml:space="preserve"><value>Pérdida de conexión</value></data>
   <data name="MatchHistory_ServerConnectionFailedTitle" xml:space="preserve"><value>Historial de partidas no disponible</value></data>
   <data name="MatchHistory_ServerConnectionFailedMessage" xml:space="preserve"><value>No se pudo establecer comunicación con el servidor para recuperar tu historial de partidas.</value></data>
   <data name="MatchHistory_RetrievalErrorTitle" xml:space="preserve"><value>No fue posible consultar el historial</value></data>
@@ -1164,6 +1167,8 @@
   <data name="Game_MatchResultTitle" xml:space="preserve"><value>Resultado de la partida</value></data>
   <data name="Game_DrawResultMessage" xml:space="preserve"><value>La partida terminó en empate.</value></data>
   <data name="Game_InactivityResultMessage" xml:space="preserve"><value>Victoria de “{0}”. El oponente agotó tres turnos consecutivos.</value></data>
+  <data name="Game_InconclusiveTitle" xml:space="preserve"><value>Partida inconclusa</value></data>
+  <data name="Game_ConnectionLostResultMessage" xml:space="preserve"><value>No se pudo finalizar la partida porque el oponente perdió la conexión y no logró reconectarse. Esta partida no contará en tus estadísticas.</value></data>
   <data name="Game_ServerConnectionFailedTitle" xml:space="preserve"><value>Se perdió la conexión de la partida</value></data>
   <data name="Game_ServerConnectionFailedMessage" xml:space="preserve"><value>No se pudo confirmar el movimiento porque se perdió la comunicación con el servidor. Se conservó el último tablero confirmado.</value></data>
   <data name="Game_PresenceUnknown" xml:space="preserve"><value>Conexión desconocida</value></data>

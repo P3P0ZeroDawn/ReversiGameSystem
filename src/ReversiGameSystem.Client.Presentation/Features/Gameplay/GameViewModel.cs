@@ -31,6 +31,7 @@ internal sealed class GameViewModel : INotifyPropertyChanged
     private const string ReconnectionFailedMessageKey = "Game_ReconnectionFailed";
     private const string PlayerMutedMessageKey = "Chat_PlayerMutedMessage";
     private const string AbandonmentReasonKey = "MatchHistory_AbandonmentReason";
+    private const string ConnectionLostReasonKey = "MatchHistory_ConnectionLostReason";
     private const string UnavailablePlayerNameKey = "AccountInformation_UnavailableValue";
     private const string SystemPlayerNameKey = "Game_SystemPlayerName";
     private const string GeneralDateTimeFormat = "g";
@@ -121,7 +122,9 @@ internal sealed class GameViewModel : INotifyPropertyChanged
     {
         get
         {
-            return _gameplay.HasMatchState(_matchId) && State.State == ConfirmedMatchState.Finished;
+            return _gameplay.HasMatchState(_matchId)
+                && (State.State == ConfirmedMatchState.Finished
+                    || State.State == ConfirmedMatchState.Inconclusive);
         }
     }
     public BitmapSource? BlackPlayerPicture
@@ -265,6 +268,11 @@ internal sealed class GameViewModel : INotifyPropertyChanged
             else if (IsFinished && State.Conclusion?.Reason == RemoteMatchEndReason.Abandonment)
             {
                 text = localization[AbandonmentReasonKey];
+            }
+            else if (IsFinished
+                && State.Conclusion?.Reason == RemoteMatchEndReason.ConnectionLost)
+            {
+                text = localization[ConnectionLostReasonKey];
             }
             return text;
         }

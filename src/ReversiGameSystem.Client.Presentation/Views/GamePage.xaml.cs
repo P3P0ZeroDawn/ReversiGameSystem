@@ -42,6 +42,8 @@ public partial class GamePage : Page
     private const string GameDarkPiecesNameKey = "Game_DarkPiecesName";
     private const string GameDrawResultMessageKey = "Game_DrawResultMessage";
     private const string GameInactivityResultMessageKey = "Game_InactivityResultMessage";
+    private const string GameInconclusiveTitleKey = "Game_InconclusiveTitle";
+    private const string GameConnectionLostResultMessageKey = "Game_ConnectionLostResultMessage";
     private const string GameLeaveConfirmationMessageKey = "Game_LeaveConfirmationMessage";
     private const string GameLeaveConfirmationTitleKey = "Game_LeaveConfirmationTitle";
     private const string GameLeaveMatchButtonKey = "Game_LeaveMatchButton";
@@ -410,7 +412,13 @@ public partial class GamePage : Page
         string message = GameDrawResultMessageKey;
         string title = GameMatchResultTitleKey;
         object[] arguments = Array.Empty<object>();
-        if (conclusion.WinnerSeatNumber.HasValue)
+        if (conclusion.Reason == RemoteMatchEndReason.ConnectionLost
+            || _viewModel.State.State == ConfirmedMatchState.Inconclusive)
+        {
+            message = GameConnectionLostResultMessageKey;
+            title = GameInconclusiveTitleKey;
+        }
+        else if (conclusion.WinnerSeatNumber.HasValue)
         {
             message = conclusion.Reason == RemoteMatchEndReason.Inactivity
                 ? GameInactivityResultMessageKey : GameVictoryMessageKey;

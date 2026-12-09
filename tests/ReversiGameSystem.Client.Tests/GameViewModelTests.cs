@@ -3,6 +3,7 @@ using System.Threading;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Chat;
 using ReversiGameSystem.Features.Gameplay;
+using ReversiGameSystem.Localization;
 using ReversiGameSystem.Matches;
 using Proxy = ReversiGameSystem.ServerProxy;
 
@@ -69,5 +70,35 @@ public sealed class GameViewModelTests
         ChatStatus status = model.SendChatMessage().GetAwaiter().GetResult();
 
         Assert.AreEqual(ChatStatus.PlayerMuted, status);
+    }
+
+    [TestMethod]
+    public void OnMatchStateChanged_InconclusiveConnectionLost_MarksFinishedAndSetsStatusText()
+    {
+        using GameplayClient gameplay = MatchClientsTests.CreateGameplay("unused");
+        using MatchChatClient chat = MatchClientsTests.CreateChat("unused");
+        gameplay.OnMatchStateChanged(new Proxy.MatchStateSnapshot
+        {
+            MatchId = MatchId,
+            MatchStateVersion = 2,
+            State = Proxy.MatchState.Inconclusive,
+            Board = new Proxy.BoardCellState[64],
+            Conclusion = new Proxy.MatchConclusion
+            {
+                MatchId = MatchId,
+                MatchStateVersion = 2,
+                Reason = Proxy.MatchEndReason.ConnectionLost,
+                WinnerSeatNumber = null,
+                EndedAtUtc = DateTime.UtcNow
+            }
+        });
+        GameViewModel model = new GameViewModel(
+            gameplay, chat, MatchId, false, new SynchronizationContext());
+
+        Assert.IsTrue(model.IsFinished);
+        Assert.IsFalse(model.CanPlacePiece);
+        Assert.AreEqual(
+            LocalizationManager.Instance["MatchHistory_ConnectionLostReason"],
+            model.StatusText);
     }
 }
