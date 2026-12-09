@@ -198,7 +198,12 @@ public sealed class ServiceErrorBehavior : IServiceBehavior, IErrorHandler
             or AccessViolationException;
     }
 
-    internal static bool IsCriticalFailure(Exception error)
+    /// <summary>
+    /// Identifies fatal process errors and database infrastructure failures.
+    /// </summary>
+    /// <param name="error">The failure being classified.</param>
+    /// <returns>Whether the exception chain contains a critical failure.</returns>
+    public static bool IsCriticalFailure(Exception error)
     {
         const int MaximumDepth = 8;
         Exception? current = error;

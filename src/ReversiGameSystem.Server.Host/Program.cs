@@ -517,7 +517,11 @@ internal static class Program
         }
         catch (Exception exception)
         {
-            logger.LogError(
+            LogLevel level = ServiceErrorBehavior.IsCriticalFailure(exception)
+                ? LogLevel.Critical
+                : LogLevel.Error;
+            logger.Log(
+                level,
                 exception,
                 "Failed to publish presence change for account {AccountId}.",
                 accountId);

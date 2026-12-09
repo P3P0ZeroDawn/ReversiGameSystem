@@ -84,9 +84,13 @@ internal sealed class PeriodicTaskRunner : IDisposable
         catch (Exception exception)
         {
             string correlationId = Guid.NewGuid().ToString("D");
+            LogLevel level = ServiceErrorBehavior.IsCriticalFailure(exception)
+                ? LogLevel.Critical
+                : LogLevel.Error;
             try
             {
-                _logger.LogError(
+                _logger.Log(
+                    level,
                     exception,
                     "The {Operation} periodic task failed. CorrelationId: {CorrelationId}",
                     _operationName,

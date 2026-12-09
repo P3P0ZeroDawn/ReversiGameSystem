@@ -1,6 +1,8 @@
 using System;
+using System.Data.Common;
 using System.Linq;
 using System.Threading;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Server.Host;
@@ -109,6 +111,49 @@ public sealed class PeriodicTaskRunnerTests
         runner.Dispose();
 
         Assert.IsTrue(resumed);
+    }
+
+    [TestMethod]
+    public void Tick_DatabaseFailure_LogsCriticalSeverity()
+    {
+        StubDbException failure = new StubDbException("Simulated database failure.");
+        RecordingLogger<PeriodicTaskRunner> logger = new RecordingLogger<PeriodicTaskRunner>();
+        using PeriodicTaskRunner runner = new PeriodicTaskRunner(OperationName, TickInterval,
+            () => throw failure, logger);
+
+        runner.Start();
+        if (!SpinWait.SpinUntil(() => logger.Entries.Count > 0, CompletionTimeout))
+        {
+            throw new TimeoutException("The periodic database failure was not recorded.");
+        }
+        runner.Dispose();
+
+        Assert.AreEqual(LogLevel.Critical, logger.Entries.First().Level);
+    }
+
+    [TestMethod]
+    public void Tick_NonCriticalFailure_LogsErrorSeverity()
+    {
+        InvalidOperationException failure = new InvalidOperationException("Test action failure.");
+        RecordingLogger<PeriodicTaskRunner> logger = new RecordingLogger<PeriodicTaskRunner>();
+        using PeriodicTaskRunner runner = new PeriodicTaskRunner(OperationName, TickInterval,
+            () => throw failure, logger);
+
+        runner.Start();
+        if (!SpinWait.SpinUntil(() => logger.Entries.Count > 0, CompletionTimeout))
+        {
+            throw new TimeoutException("The periodic failure was not recorded.");
+        }
+        runner.Dispose();
+
+        Assert.AreEqual(LogLevel.Error, logger.Entries.First().Level);
+    }
+
+    private sealed class StubDbException : DbException
+    {
+        internal StubDbException(string message) : base(message)
+        {
+        }
     }
 
     private static void CompleteOperation()
