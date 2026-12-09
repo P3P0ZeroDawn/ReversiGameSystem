@@ -40,11 +40,30 @@ public sealed class SmtpEmailSender : IEmailSender
             SecureSocketOptions security = _settings.EncryptOnConnect
                 ? SecureSocketOptions.SslOnConnect
                 : SecureSocketOptions.StartTls;
-            await client.ConnectAsync(_settings.Host, _settings.Port, security, cancellation)
-                .ConfigureAwait(false);
-            await client.AuthenticateAsync(_settings.Username, _settings.Password, cancellation)
-                .ConfigureAwait(false);
-            await client.SendAsync(message, cancellation).ConfigureAwait(false);
+            await ExecuteStageAsync(
+                () => client.ConnectAsync(_settings.Host, _settings.Port, security, cancellation),
+                SmtpFailureStage.Connect).ConfigureAwait(false);
+            await ExecuteStageAsync(
+                () => client.AuthenticateAsync(
+                    _settings.Username, _settings.Password, cancellation),
+                SmtpFailureStage.Authenticate).ConfigureAwait(false);
+            await ExecuteStageAsync(
+                () => client.SendAsync(message, cancellation),
+                SmtpFailureStage.Send).ConfigureAwait(false);
+        }
+    }
+
+    private static async Task ExecuteStageAsync(Func<Task> operation, SmtpFailureStage stage)
+    {
+        try
+        {
+            await operation().ConfigureAwait(false);
+        }
+        catch (Exception exception)
+        {
+            FailureContext.SetDiagnosticValueIfWritable(
+                exception, FailureContext.SmtpFailureStageKey, stage);
+            throw;
         }
     }
 

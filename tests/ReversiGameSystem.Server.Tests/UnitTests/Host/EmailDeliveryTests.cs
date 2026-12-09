@@ -4,6 +4,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using System.Threading;
+using MailKit.Net.Smtp;
+using MailKit.Security;
 using Microsoft.Extensions.Logging;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Server.Application.Common;
@@ -441,6 +443,75 @@ public sealed class EmailDeliveryTests
         using EmailDeliveryLoggerStub logger = new EmailDeliveryLoggerStub();
 
         CompleteFatalDelivery(sender, logger);
+
+        Assert.Contains(LogLevel.Critical, logger.Levels);
+    }
+
+    [TestMethod]
+    public void Delivery_SmtpAuthenticationFailure_RecordsCriticalSeverity()
+    {
+        EmailSenderStub sender = new EmailSenderStub
+        {
+            Failure = new AuthenticationException("private-smtp-credential")
+        };
+        using EmailDeliveryBuffer queue = new EmailDeliveryBuffer();
+        using EmailDeliveryLoggerStub logger = new EmailDeliveryLoggerStub();
+        using (EmailDeliveryWorker worker = new EmailDeliveryWorker(
+            queue, sender, new UtcClockStub(), logger))
+        {
+            EnqueueEmail(queue, CreateEmail());
+            if (!logger.Finished.Wait(CompletionTimeout, TestContext.CancellationToken))
+            {
+                throw new TimeoutException("The authentication failure was not recorded.");
+            }
+        }
+
+        Assert.Contains(LogLevel.Critical, logger.Levels);
+    }
+
+    [TestMethod]
+    public void Delivery_SmtpRecipientRejected_RecordsErrorSeverity()
+    {
+        EmailSenderStub sender = new EmailSenderStub
+        {
+            Failure = new SmtpCommandException(
+                SmtpErrorCode.RecipientNotAccepted,
+                SmtpStatusCode.MailboxUnavailable,
+                "private-recipient")
+        };
+        using EmailDeliveryBuffer queue = new EmailDeliveryBuffer();
+        using EmailDeliveryLoggerStub logger = new EmailDeliveryLoggerStub();
+        using (EmailDeliveryWorker worker = new EmailDeliveryWorker(
+            queue, sender, new UtcClockStub(), logger))
+        {
+            EnqueueEmail(queue, CreateEmail());
+            if (!logger.Finished.Wait(CompletionTimeout, TestContext.CancellationToken))
+            {
+                throw new TimeoutException("The SMTP command failure was not recorded.");
+            }
+        }
+
+        Assert.Contains(LogLevel.Error, logger.Levels);
+    }
+
+    [TestMethod]
+    public void Delivery_SmtpProtocolFailureDuringAuthentication_RecordsCriticalSeverity()
+    {
+        SmtpProtocolException failure = new SmtpProtocolException("private-auth-error");
+        FailureContext.SetDiagnosticValueIfWritable(
+            failure, FailureContext.SmtpFailureStageKey, SmtpFailureStage.Authenticate);
+        EmailSenderStub sender = new EmailSenderStub { Failure = failure };
+        using EmailDeliveryBuffer queue = new EmailDeliveryBuffer();
+        using EmailDeliveryLoggerStub logger = new EmailDeliveryLoggerStub();
+        using (EmailDeliveryWorker worker = new EmailDeliveryWorker(
+            queue, sender, new UtcClockStub(), logger))
+        {
+            EnqueueEmail(queue, CreateEmail());
+            if (!logger.Finished.Wait(CompletionTimeout, TestContext.CancellationToken))
+            {
+                throw new TimeoutException("The SMTP protocol failure was not recorded.");
+            }
+        }
 
         Assert.Contains(LogLevel.Critical, logger.Levels);
     }

@@ -4,6 +4,8 @@ using System.Data.Common;
 using System.Data.SqlClient;
 using System.Globalization;
 using System.IO;
+using System.Net.Sockets;
+using System.Security.Authentication;
 using System.Text;
 using System.Threading;
 using ReversiGameSystem.Server.Application.Common;
@@ -65,6 +67,13 @@ public static class FailureDiagnostics
     {
         diagnostic.Append(error.GetType().FullName);
         diagnostic.Append(" HResult=").Append(error.HResult).AppendLine();
+        AppendSafeFailureSummary(diagnostic, error);
+        AppendApprovedContext(diagnostic, error);
+        diagnostic.AppendLine(error.StackTrace);
+    }
+
+    private static void AppendSafeFailureSummary(StringBuilder diagnostic, Exception error)
+    {
         if (error is SqlException sqlException)
         {
             diagnostic.Append("SqlErrorNumber=")
@@ -80,7 +89,20 @@ public static class FailureDiagnostics
         {
             diagnostic.AppendLine("The operation timed out.");
         }
+        else if (error is SocketException socketException)
+        {
+            diagnostic.Append("SocketError=")
+                .AppendLine(socketException.SocketErrorCode.ToString());
+            diagnostic.AppendLine(DescribeSocketErrorCode(socketException.SocketErrorCode));
+        }
+        else if (error is AuthenticationException)
+        {
+            diagnostic.AppendLine("Authentication with the remote endpoint failed.");
+        }
+    }
 
+    private static void AppendApprovedContext(StringBuilder diagnostic, Exception error)
+    {
         if (error.Data[FailureContext.AffectedAccountIdKey] is long accountId && accountId > 0)
         {
             diagnostic.Append("AffectedAccountId: ")
@@ -91,12 +113,28 @@ public static class FailureDiagnostics
         {
             diagnostic.Append("ImageFailure: ").AppendLine(reason.ToString());
         }
-        diagnostic.AppendLine(error.StackTrace);
+        if (error.Data[FailureContext.SmtpFailureStageKey] is SmtpFailureStage smtpStage
+            && Enum.IsDefined(typeof(SmtpFailureStage), smtpStage))
+        {
+            diagnostic.AppendLine(DescribeSmtpStage(smtpStage));
+        }
+    }
+
+    private static string DescribeSmtpStage(SmtpFailureStage stage)
+    {
+        string description = stage switch
+        {
+            SmtpFailureStage.Connect => "SMTP connection to the mail server failed.",
+            SmtpFailureStage.Authenticate => "SMTP authentication failed.",
+            SmtpFailureStage.Send => "SMTP message delivery failed.",
+            _ => "An SMTP operation failed."
+        };
+        return description;
     }
 
     internal static string DescribeSqlErrorCode(int errorNumber)
     {
-        return errorNumber switch
+        string description = errorNumber switch
         {
             18456 or 229 or 230 or 262 or 297 or 15247 =>
                 "Database authentication or permission check failed.",
@@ -110,6 +148,26 @@ public static class FailureDiagnostics
             547 => "Database referential or check constraint violation occurred.",
             _ => "The database operation could not be completed."
         };
+        return description;
+    }
+
+    private static string DescribeSocketErrorCode(SocketError socketError)
+    {
+        string description = socketError switch
+        {
+            SocketError.HostNotFound or SocketError.TryAgain or SocketError.NoData =>
+                "Remote host name could not be resolved.",
+            SocketError.NetworkUnreachable or SocketError.HostUnreachable =>
+                "Remote network or host is unreachable.",
+            SocketError.ConnectionRefused =>
+                "Remote endpoint refused the connection.",
+            SocketError.TimedOut =>
+                "Network connection attempt timed out.",
+            SocketError.ConnectionReset or SocketError.ConnectionAborted =>
+                "Network connection was reset or aborted.",
+            _ => "A network socket failure occurred."
+        };
+        return description;
     }
 
     /// <summary>

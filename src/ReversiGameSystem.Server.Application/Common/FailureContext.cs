@@ -6,6 +6,7 @@ public static class FailureContext
 {
     public const string AffectedAccountIdKey = "ReversiGameSystem.AffectedAccountId";
     public const string ImageFailureReasonKey = "ReversiGameSystem.ImageFailureReason";
+    public const string SmtpFailureStageKey = "ReversiGameSystem.SmtpFailureStage";
 
     public static void SetDiagnosticValueIfWritable(Exception error, string key, object value)
     {

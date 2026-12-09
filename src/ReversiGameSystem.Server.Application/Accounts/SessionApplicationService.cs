@@ -54,6 +54,10 @@ public sealed class SessionApplicationService
         StoredVerificationCode activeCode = _verificationCodes.FindActiveCode(identity);
         if (activeCode.Exists)
         {
+            _logger.LogInformation(
+                "Reusing active login verification code for account {AccountId}; "
+                    + "no new email was queued.",
+                account.AccountId);
             return new SessionResult<DateTime>(activeCode.ExpiresAtUtc);
         }
         if (!_loginAttempts.RecordCodeIssuance(account))

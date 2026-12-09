@@ -4,6 +4,7 @@ using System.Net.Sockets;
 using System.Threading;
 using System.Threading.Tasks;
 using MailKit.Net.Smtp;
+using MailKit.Security;
 using Microsoft.Extensions.Logging;
 using ReversiGameSystem.Server.Application.Common;
 using ReversiGameSystem.Server.Persistence.Mail;
@@ -17,6 +18,9 @@ internal sealed class EmailDeliveryWorker : IDisposable
     private const int MaximumDeliveryAttempts = 3;
     private const int FirstTemporaryStatusCode = 400;
     private const int FirstPermanentStatusCode = 500;
+    private const int AuthenticationMechanismWeakStatusCode = 534;
+    private const int AuthenticationCredentialsInvalidStatusCode = 535;
+    private const int MaximumExceptionInspectionDepth = 8;
     private static readonly TimeSpan RetryDelay = TimeSpan.FromSeconds(1);
     private readonly EmailDeliveryBuffer _emailBuffer;
     private readonly IEmailSender _sender;
@@ -87,7 +91,9 @@ internal sealed class EmailDeliveryWorker : IDisposable
                     RecordDeliveryFailure(exception, correlationId, LogLevel.Critical);
                     throw;
                 }
-                LogLevel level = hasPendingEmail ? LogLevel.Error : LogLevel.Critical;
+                LogLevel level = hasPendingEmail && !IsCriticalProviderFailure(exception)
+                    ? LogLevel.Error
+                    : LogLevel.Critical;
                 RecordDeliveryFailure(exception, correlationId, level);
                 if (!hasPendingEmail)
                 {
@@ -153,6 +159,11 @@ internal sealed class EmailDeliveryWorker : IDisposable
 
     private static bool IsTemporaryDeliveryFailure(Exception exception)
     {
+        if (IsAuthenticationStage(exception))
+        {
+            return false;
+        }
+
         bool isTemporary;
         if (exception is SmtpCommandException commandFailure)
         {
@@ -167,6 +178,49 @@ internal sealed class EmailDeliveryWorker : IDisposable
                 || exception is SmtpProtocolException;
         }
         return isTemporary;
+    }
+
+    private static bool IsCriticalProviderFailure(Exception exception)
+    {
+        Exception? current = exception;
+        for (int depth = 0; current != null && depth < MaximumExceptionInspectionDepth; depth++)
+        {
+            if (IsCriticalProviderLeaf(current))
+            {
+                return true;
+            }
+
+            current = current.InnerException;
+        }
+
+        return false;
+    }
+
+    private static bool IsCriticalProviderLeaf(Exception exception)
+    {
+        if (IsAuthenticationStage(exception)
+            || exception is MailKit.Security.AuthenticationException
+            || exception is System.Security.Authentication.AuthenticationException
+            || exception is SslHandshakeException)
+        {
+            return true;
+        }
+
+        if (exception is SmtpCommandException commandFailure)
+        {
+            int statusCode = (int)commandFailure.StatusCode;
+            return commandFailure.StatusCode == SmtpStatusCode.AuthenticationRequired
+                || statusCode == AuthenticationMechanismWeakStatusCode
+                || statusCode == AuthenticationCredentialsInvalidStatusCode;
+        }
+
+        return false;
+    }
+
+    private static bool IsAuthenticationStage(Exception exception)
+    {
+        return exception.Data[FailureContext.SmtpFailureStageKey] is SmtpFailureStage stage
+            && stage == SmtpFailureStage.Authenticate;
     }
 
     private void RecordDeliveryFailure(

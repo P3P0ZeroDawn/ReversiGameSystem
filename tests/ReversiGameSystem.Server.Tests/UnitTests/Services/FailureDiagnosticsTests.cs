@@ -1,5 +1,7 @@
 using System;
 using System.IO;
+using System.Net.Sockets;
+using System.Security.Authentication;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Server.Application.Common;
 using ReversiGameSystem.Server.Application.Players;
@@ -139,6 +141,53 @@ public sealed class FailureDiagnosticsTests
         string actualDescription = FailureDiagnostics.DescribeSqlErrorCode(sqlErrorNumber);
 
         Assert.AreEqual(expectedDescription, actualDescription);
+    }
+
+    [TestMethod]
+    [DataRow(SocketError.HostNotFound, "Remote host name could not be resolved.")]
+    [DataRow(SocketError.NetworkUnreachable, "Remote network or host is unreachable.")]
+    [DataRow(SocketError.ConnectionRefused, "Remote endpoint refused the connection.")]
+    [DataRow(SocketError.TimedOut, "Network connection attempt timed out.")]
+    [DataRow(SocketError.ConnectionReset, "Network connection was reset or aborted.")]
+    [DataRow(SocketError.AccessDenied, "A network socket failure occurred.")]
+    public void Describe_SocketFailure_IncludesSafeSocketDiagnostic(
+        SocketError socketError,
+        string expectedDescription)
+    {
+        SocketException failure = new SocketException((int)socketError);
+
+        string actualDiagnostic = FailureDiagnostics.Describe(failure);
+
+        Assert.Contains(expectedDescription, actualDiagnostic);
+    }
+
+    [TestMethod]
+    public void Describe_AuthenticationFailure_IncludesSafeMessageWithoutPrivateData()
+    {
+        AuthenticationException failure =
+            new AuthenticationException("private-smtp-credential");
+
+        string actualDiagnostic = FailureDiagnostics.Describe(failure);
+
+        Assert.Contains("Authentication with the remote endpoint failed.", actualDiagnostic);
+        Assert.DoesNotContain("private-", actualDiagnostic);
+    }
+
+    [TestMethod]
+    [DataRow(SmtpFailureStage.Connect, "SMTP connection to the mail server failed.")]
+    [DataRow(SmtpFailureStage.Authenticate, "SMTP authentication failed.")]
+    [DataRow(SmtpFailureStage.Send, "SMTP message delivery failed.")]
+    public void Describe_SmtpFailureStage_IncludesSafeStageMessage(
+        SmtpFailureStage stage,
+        string expectedDescription)
+    {
+        IOException failure = new IOException("private-smtp-detail");
+        FailureContext.SetDiagnosticValueIfWritable(
+            failure, FailureContext.SmtpFailureStageKey, stage);
+
+        string actualDiagnostic = FailureDiagnostics.Describe(failure);
+
+        Assert.Contains(expectedDescription, actualDiagnostic);
     }
 
 }
