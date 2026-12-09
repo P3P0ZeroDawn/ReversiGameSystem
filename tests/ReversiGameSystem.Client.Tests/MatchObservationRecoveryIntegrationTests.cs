@@ -22,7 +22,8 @@ public sealed class MatchObservationRecoveryIntegrationTests
         long expectedVersion = UpdatedStateVersion;
 
         scenario.Service.DisconnectObserverChannel();
-        await ObserverRecoveryScenario.WaitUntil(() => scenario.Observer.State.Version == expectedVersion);
+        await ObserverRecoveryScenario.WaitUntil(
+            () => scenario.Observer.State.Version == expectedVersion);
         long actualVersion = scenario.Observer.State.Version;
 
         Assert.AreEqual(expectedVersion, actualVersion);
@@ -36,7 +37,8 @@ public sealed class MatchObservationRecoveryIntegrationTests
         int expectedHistoryReads = ExpectedHistoryReads;
 
         scenario.Service.DisconnectObserverChannel();
-        await ObserverRecoveryScenario.WaitUntil(() => scenario.Service.MoveHistoryCalls >= expectedHistoryReads);
+        await ObserverRecoveryScenario.WaitUntil(
+            () => scenario.Service.MoveHistoryCalls >= expectedHistoryReads);
         int actualHistoryReads = scenario.Service.MoveHistoryCalls;
 
         Assert.IsTrue(actualHistoryReads >= expectedHistoryReads);
@@ -50,7 +52,8 @@ public sealed class MatchObservationRecoveryIntegrationTests
         string expectedMessage = string.Empty;
 
         scenario.Service.DisconnectObserverChannel();
-        await ObserverRecoveryScenario.WaitUntil(() => scenario.Observer.State.Version == UpdatedStateVersion
+        await ObserverRecoveryScenario.WaitUntil(
+            () => scenario.Observer.State.Version == UpdatedStateVersion
             && scenario.Observer.ConnectionMessage.Length == 0);
         string actualMessage = scenario.Observer.ConnectionMessage;
 

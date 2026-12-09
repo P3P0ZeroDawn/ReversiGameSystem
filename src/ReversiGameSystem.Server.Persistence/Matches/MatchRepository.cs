@@ -295,7 +295,8 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
 
         Match[] matches = context.GameMatch.Include(match => match.MatchParticipant1)
             .Where(match => publicMatchIds.Contains(match.matchId)
-                && match.statusCode == MatchDatabase.WaitingStatusCode && match.MatchParticipant1.Count == 1
+                && match.statusCode == MatchDatabase.WaitingStatusCode
+                    && match.MatchParticipant1.Count == 1
                 && match.MatchParticipant1.All(participant =>
                     participant.participantTypeCode == MatchDatabase.GuestParticipantTypeCode
                     || participant.Account.statusCode == ActiveAccountStatusCode)
@@ -322,7 +323,8 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
 
         GameMatch? match = context.GameMatch.Include(candidate => candidate.MatchParticipant1)
             .SingleOrDefault(candidate =>
-                candidate.matchCode == code && candidate.statusCode == MatchDatabase.WaitingStatusCode);
+                candidate.matchCode == code
+                    && candidate.statusCode == MatchDatabase.WaitingStatusCode);
         if (match == null || match.MatchParticipant1.Count != WaitingParticipantCount)
         {
             return new MatchResult<Match>(MatchStatus.MatchCodeUnavailable);
@@ -686,7 +688,8 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
             return MatchStatus.MatchNotFound;
         }
 
-        if (match.statusCode != MatchDatabase.WaitingStatusCode && match.statusCode != MatchDatabase.CancelledStatusCode)
+        if (match.statusCode != MatchDatabase.WaitingStatusCode
+            && match.statusCode != MatchDatabase.CancelledStatusCode)
         {
             return MatchStatus.MatchNotWaiting;
         }
@@ -759,7 +762,8 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
             .Include(candidate => candidate.MatchParticipant1)
             .Include(candidate => candidate.GameMove)
             .Where(candidate => candidate.MatchParticipant1.Any(player =>
-                player.accountId == accountId && player.participantTypeCode == RegisteredParticipantType)
+                player.accountId == accountId
+                    && player.participantTypeCode == RegisteredParticipantType)
                 && (candidate.statusCode == MatchDatabase.FinishedStatusCode
                     || candidate.statusCode == MatchDatabase.InconclusiveStatusCode))
             .OrderByDescending(candidate => candidate.createdAtUtc)
@@ -851,7 +855,8 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
         {
             seatNumber = seat,
             accountId = player.AccountId,
-            participantTypeCode = player.IsGuest ? MatchDatabase.GuestParticipantTypeCode : RegisteredParticipantType,
+            participantTypeCode =
+                player.IsGuest ? MatchDatabase.GuestParticipantTypeCode : RegisteredParticipantType,
             displayNameSnapshot = player.DisplayName,
             pieceColorCode = seat == 1 ? BlackPieceColorCode : WhitePieceColorCode,
             joinedAtUtc = now,

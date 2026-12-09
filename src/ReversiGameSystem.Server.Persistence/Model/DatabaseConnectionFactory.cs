@@ -14,7 +14,8 @@ internal static class DatabaseConnectionFactory
 
     internal static string CreateEntityConnectionString()
     {
-        string providerConnectionString = EnvironmentSettings.ReadRequired(ConnectionStringVariable);
+        string providerConnectionString = EnvironmentSettings.ReadRequired(
+            ConnectionStringVariable);
         SqlConnectionStringBuilder sqlBuilder = ParseConnection(providerConnectionString);
         if (string.IsNullOrWhiteSpace(sqlBuilder.DataSource)
             || string.IsNullOrWhiteSpace(sqlBuilder.InitialCatalog))

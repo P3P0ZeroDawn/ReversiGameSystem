@@ -194,7 +194,8 @@ internal static class MatchDatabase
             mapped.WinnerSeatNumber = winner.seatNumber;
         }
 
-        if (string.Equals(match.endReasonCode, MatchEndReasons.Abandonment, StringComparison.Ordinal))
+        if (string.Equals(match.endReasonCode, MatchEndReasons.Abandonment,
+            StringComparison.Ordinal))
         {
             PersistentMatchParticipant? abandoner = match.MatchParticipant1
                 .FirstOrDefault(player => player.resultCode == LossResultCode);

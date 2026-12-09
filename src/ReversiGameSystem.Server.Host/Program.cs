@@ -266,10 +266,12 @@ internal static class Program
                                 {
                                     if (accountId.HasValue)
                                     {
-                                        _ = presenceRegistry.Register(sessionToken, accountId.Value);
+                                        _ = presenceRegistry.Register(sessionToken,
+                                            accountId.Value);
                                     }
                                 };
-                                sessions.SessionConnectivityChanged += (sessionToken, accountId, isConnected) =>
+                                sessions.SessionConnectivityChanged += (sessionToken, accountId,
+                                    isConnected) =>
                                 {
                                     if (isConnected)
                                     {
@@ -306,9 +308,11 @@ internal static class Program
                                         matchApplicationService,
                                         lobbySubscriptions);
                                 };
-                                sessions.SessionRevoked += gameplaySubscriptions.RemoveAndAbortSession;
+                                sessions.SessionRevoked +=
+                                    gameplaySubscriptions.RemoveAndAbortSession;
                                 sessions.SessionRevoked += chatSubscriptions.RemoveAndAbortSession;
-                                sessions.SessionRevoked += catalogSubscriptions.RemoveAndAbortSession;
+                                sessions.SessionRevoked +=
+                                    catalogSubscriptions.RemoveAndAbortSession;
                                 ServiceHost[] hosts =
                                 {
                                     CreateServiceHost(accountService, loggerFactory),

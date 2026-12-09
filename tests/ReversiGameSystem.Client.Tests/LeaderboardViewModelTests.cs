@@ -168,7 +168,8 @@ public sealed partial class LeaderboardViewModelTests
         [OperationContract(Action = "urn:reversi:services:v1/ILeaderboardService/GetLeaderboard",
             ReplyAction = "urn:reversi:services:v1/ILeaderboardService/GetLeaderboardResponse")]
         [FaultContract(typeof(Proxy.LeaderboardFault),
-            Action = "urn:reversi:services:v1/ILeaderboardService/GetLeaderboardLeaderboardFaultFault",
+            Action =
+                "urn:reversi:services:v1/ILeaderboardService/GetLeaderboardLeaderboardFaultFault",
             Name = "LeaderboardFault", Namespace = "urn:reversi:contracts:v1")]
         [FaultContract(typeof(Proxy.ServiceFault),
             Action = "urn:reversi:services:v1/ILeaderboardService/GetLeaderboardServiceFaultFault",

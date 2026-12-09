@@ -156,7 +156,8 @@ public sealed class MatchApplicationService
 
         MatchInvitationPreparation preparation = prepareResult.Value;
         SendInvitationOrCancel(token, player, preparation);
-        MatchResult<Match> invitationResult = FinalizeInvitationDelivery(token, player, preparation);
+        MatchResult<Match> invitationResult = FinalizeInvitationDelivery(token, player,
+            preparation);
         if (invitationResult.Status == MatchStatus.Success && invitationResult.Value != null)
         {
             _logger.LogInformation(
@@ -305,7 +306,8 @@ public sealed class MatchApplicationService
             return new MatchResult<Match>(MatchStatus.InvalidTurnDuration);
         }
 
-        MatchResult<Match> result = _matches.ChangeTurnDuration(playerResult.Value, matchId, seconds);
+        MatchResult<Match> result = _matches.ChangeTurnDuration(playerResult.Value, matchId,
+            seconds);
         if (result.Status == MatchStatus.Success && result.Value != null)
         {
             AvailableMatchesChanged?.Invoke();
@@ -633,9 +635,11 @@ public sealed class MatchApplicationService
                 {
                     cancelled.Add(entry.MatchId);
                 }
-                else if (status != MatchStatus.MatchNotWaiting && status != MatchStatus.MatchNotFound)
+                else if (status != MatchStatus.MatchNotWaiting
+                    && status != MatchStatus.MatchNotFound)
                 {
-                    throw new InvalidOperationException("Failed to cancel tracked match: " + status);
+                    throw new InvalidOperationException(
+                        "Failed to cancel tracked match: " + status);
                 }
             }
             catch
@@ -688,7 +692,8 @@ public sealed class MatchApplicationService
         string creatorDisplayName,
         string matchCode)
     {
-        Dictionary<string, string> templateValues = new Dictionary<string, string>(StringComparer.Ordinal)
+        Dictionary<string, string> templateValues = new Dictionary<string, string>(
+            StringComparer.Ordinal)
         {
             { "CreatorDisplayName", creatorDisplayName },
             { "MatchCode", matchCode }

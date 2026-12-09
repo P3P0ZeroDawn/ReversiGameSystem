@@ -5,14 +5,16 @@ namespace ReversiGameSystem.Preferences;
 
 internal interface IPlayerPreferencesClient
 {
-    bool HasPreferences { get; }
-    Task<PreferencesStatus> LoadPreferences(string sessionToken);
-    PlayerPreferences ReadPreferences();
-    Task<PreferencesStatus> UpdatePreferences(string sessionToken, PlayerPreferences preferences);
-    Task<PreferencesStatus> LoadBoardBackground(string sessionToken);
-    bool HasBoardBackground { get; }
-    PlayerImageContent ReadBoardBackground();
-    Task<PreferencesStatus> ChangeBoardBackground(string sessionToken, PlayerImageContent image);
-    Task<PreferencesStatus> ChangeLanguage(string sessionToken, string localeCode);
-    void DiscardSession();
+    public bool HasPreferences { get; }
+    public Task<PreferencesStatus> LoadPreferences(string sessionToken);
+    public PlayerPreferences ReadPreferences();
+    public Task<PreferencesStatus> UpdatePreferences(
+        string sessionToken, PlayerPreferences preferences);
+    public Task<PreferencesStatus> LoadBoardBackground(string sessionToken);
+    public bool HasBoardBackground { get; }
+    public PlayerImageContent ReadBoardBackground();
+    public Task<PreferencesStatus> ChangeBoardBackground(
+        string sessionToken, PlayerImageContent image);
+    public Task<PreferencesStatus> ChangeLanguage(string sessionToken, string localeCode);
+    public void DiscardSession();
 }

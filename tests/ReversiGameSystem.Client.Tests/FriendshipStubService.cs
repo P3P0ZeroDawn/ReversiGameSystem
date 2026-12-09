@@ -84,7 +84,8 @@ internal sealed class FriendshipStubService : Proxy.IFriendshipService
             Sender = new Proxy.AccountReference { AccountId = 1, Username = "Alice" },
             Recipient = new Proxy.AccountReference
             {
-                AccountId = recipientAccountId, Username = "Bob"
+                AccountId = recipientAccountId,
+                Username = "Bob"
             },
             CreatedAtUtc = DateTime.UtcNow
         };

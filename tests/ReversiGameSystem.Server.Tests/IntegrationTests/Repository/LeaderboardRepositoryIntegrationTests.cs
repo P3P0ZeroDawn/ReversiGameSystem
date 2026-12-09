@@ -19,24 +19,24 @@ public sealed class LeaderboardRepositoryIntegrationTests : RepositoryIntegratio
     private const string InactiveUsername = "inactiveBoard";
     private const string SampleImageReference = "img/a.png";
 
-    private static LocalDbTestDatabase? _database;
+    private static LocalDbTestDatabase? s_database;
 
     [ClassInitialize]
     public static void ClassInitialize(TestContext context)
     {
-        _database = InitializeDatabase();
+        s_database = InitializeDatabase();
     }
 
     [ClassCleanup]
     public static void ClassCleanup()
     {
-        CleanupDatabase(_database);
+        CleanupDatabase(s_database);
     }
 
     [TestInitialize]
     public void TestInitialize()
     {
-        _database?.ResetMutableTables();
+        s_database?.ResetMutableTables();
     }
 
     [TestMethod]

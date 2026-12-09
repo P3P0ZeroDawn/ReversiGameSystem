@@ -26,24 +26,24 @@ public sealed class AccountRepositoryIntegrationTests : RepositoryIntegrationTes
     private const string EnglishLocaleCode = "en-US";
     private const string StandardPieceStyleCode = "STANDARD";
 
-    private static LocalDbTestDatabase? _database;
+    private static LocalDbTestDatabase? s_database;
 
     [ClassInitialize]
     public static void ClassInitialize(TestContext context)
     {
-        _database = InitializeDatabase();
+        s_database = InitializeDatabase();
     }
 
     [ClassCleanup]
     public static void ClassCleanup()
     {
-        CleanupDatabase(_database);
+        CleanupDatabase(s_database);
     }
 
     [TestInitialize]
     public void TestInitialize()
     {
-        _database?.ResetMutableTables();
+        s_database?.ResetMutableTables();
     }
 
     [TestMethod]
@@ -88,7 +88,8 @@ public sealed class AccountRepositoryIntegrationTests : RepositoryIntegrationTes
         string username = duplicateUsername ? SampleUsername : OtherUsername;
         string emailAddress = duplicateUsername ? OtherEmail : SampleEmail;
 
-        AccountStatus actualStatus = repository.CheckRegistrationAvailability(username, emailAddress);
+        AccountStatus actualStatus = repository.CheckRegistrationAvailability(username,
+            emailAddress);
 
         Assert.AreEqual(expectedStatus, actualStatus);
     }

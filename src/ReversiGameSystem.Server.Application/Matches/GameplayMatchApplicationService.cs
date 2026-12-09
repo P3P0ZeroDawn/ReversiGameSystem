@@ -90,7 +90,8 @@ public sealed class GameplayMatchApplicationService
         {
             RecordMatchTransition(match);
             if (transitionResult.Value != null
-                && string.Equals(transitionResult.Value.State, MatchStates.Finished, StringComparison.Ordinal))
+                && string.Equals(transitionResult.Value.State, MatchStates.Finished,
+                    StringComparison.Ordinal))
             {
                 _logger.LogInformation(
                     "Match {MatchId} finished with reason {EndReason} and winner seat {WinnerSeatNumber}.",
@@ -389,7 +390,8 @@ public sealed class GameplayMatchApplicationService
         }
 
         Match[] snapshots = candidates.Values
-            .Where(match => string.Equals(match.State, MatchStates.InProgress, StringComparison.Ordinal))
+            .Where(match => string.Equals(match.State, MatchStates.InProgress,
+                StringComparison.Ordinal))
             .OrderBy(match => match.Id)
             .ToArray();
         return new MatchResult<Match[]>(snapshots);
@@ -700,7 +702,8 @@ public sealed class GameplayMatchApplicationService
         {
             return participant;
         }
-        if (participant || string.Equals(match.State, MatchStates.InProgress, StringComparison.Ordinal))
+        if (participant || string.Equals(match.State, MatchStates.InProgress,
+            StringComparison.Ordinal))
         {
             return true;
         }

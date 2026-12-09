@@ -21,24 +21,24 @@ public sealed class PreferencesRepositoryIntegrationTests : RepositoryIntegratio
     private const string SamplePieceStyle = "MARBLE";
     private const string SampleBackgroundReference = "board-backgrounds/wood.png";
 
-    private static LocalDbTestDatabase? _database;
+    private static LocalDbTestDatabase? s_database;
 
     [ClassInitialize]
     public static void ClassInitialize(TestContext context)
     {
-        _database = InitializeDatabase();
+        s_database = InitializeDatabase();
     }
 
     [ClassCleanup]
     public static void ClassCleanup()
     {
-        CleanupDatabase(_database);
+        CleanupDatabase(s_database);
     }
 
     [TestInitialize]
     public void TestInitialize()
     {
-        _database?.ResetMutableTables();
+        s_database?.ResetMutableTables();
     }
 
     [TestMethod]

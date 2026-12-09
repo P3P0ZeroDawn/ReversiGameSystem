@@ -21,7 +21,8 @@ public sealed class GetObservableMatchesTests
     private static ServiceHost s_catalogHost = null!;
     private static Uri s_address = null!;
     private static Uri s_catalogAddress = null!;
-    private static MatchCallbackSubscriptions<IGameplayMatchServiceCallback> s_subscriptions = null!;
+    private static MatchCallbackSubscriptions<IGameplayMatchServiceCallback> s_subscriptions =
+        null!;
     private static MatchCallbackSubscriptions<IMatchCatalogServiceCallback>
         s_catalogSubscriptions = null!;
 

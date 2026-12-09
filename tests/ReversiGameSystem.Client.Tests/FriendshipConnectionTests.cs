@@ -82,8 +82,8 @@ public sealed class FriendshipConnectionTests
     {
         string address = "net.pipe://localhost/ReversiFriendshipTests/"
             + Guid.NewGuid().ToString("N");
-        FriendshipStubService service = new();
-        ServiceHost host = new(service, new Uri(address));
+        FriendshipStubService service = new FriendshipStubService();
+        ServiceHost host = new ServiceHost(service, new Uri(address));
         try
         {
             ServiceEndpoint endpoint = host.AddServiceEndpoint(
@@ -95,7 +95,8 @@ public sealed class FriendshipConnectionTests
                 operation.TaskMethod = null;
             }
             host.Open();
-            using FriendshipClient client = new(NullLogger<FriendshipClient>.Instance,
+            using FriendshipClient client = new FriendshipClient(
+                NullLogger<FriendshipClient>.Instance,
                 context => new Proxy.FriendshipServiceClient(
                     context, CreateBinding(), new EndpointAddress(address)));
             client.LoadFriends("test-session").GetAwaiter().GetResult();
@@ -133,8 +134,8 @@ public sealed class FriendshipConnectionTests
     {
         string address = "net.pipe://localhost/ReversiFriendshipTests/"
             + Guid.NewGuid().ToString("N");
-        FriendshipStubService service = new();
-        ServiceHost host = new(service, new Uri(address));
+        FriendshipStubService service = new FriendshipStubService();
+        ServiceHost host = new ServiceHost(service, new Uri(address));
         try
         {
             ServiceEndpoint endpoint = host.AddServiceEndpoint(
@@ -144,15 +145,16 @@ public sealed class FriendshipConnectionTests
                 operation.TaskMethod = null;
             }
             host.Open();
-            using FriendshipClient client = new(NullLogger<FriendshipClient>.Instance,
+            using FriendshipClient client = new FriendshipClient(
+                NullLogger<FriendshipClient>.Instance,
                 context => new Proxy.FriendshipServiceClient(
                     context, CreateBinding(), new EndpointAddress(address)));
             client.LoadFriends("test-session").GetAwaiter().GetResult();
             Assert.AreEqual(true, client.IsConnected);
             Assert.AreEqual(1, client.ReadFriends().Length);
 
-            using ManualResetEventSlim started = new();
-            using ManualResetEventSlim release = new();
+            using ManualResetEventSlim started = new ManualResetEventSlim();
+            using ManualResetEventSlim release = new ManualResetEventSlim();
             service.RequestStarted = started;
             service.ContinueRequest = release;
             Task refresh = client.LoadFriends("test-session");
@@ -176,8 +178,8 @@ public sealed class FriendshipConnectionTests
     {
         string address = "net.pipe://localhost/ReversiFriendshipTests/"
             + Guid.NewGuid().ToString("N");
-        FriendshipStubService service = new();
-        ServiceHost host = new(service, new Uri(address));
+        FriendshipStubService service = new FriendshipStubService();
+        ServiceHost host = new ServiceHost(service, new Uri(address));
         try
         {
             ServiceEndpoint endpoint = host.AddServiceEndpoint(
@@ -188,7 +190,8 @@ public sealed class FriendshipConnectionTests
             }
             host.Open();
             Proxy.FriendshipServiceClient? latestClient = null;
-            using FriendshipClient client = new(NullLogger<FriendshipClient>.Instance,
+            using FriendshipClient client = new FriendshipClient(
+                NullLogger<FriendshipClient>.Instance,
                 context =>
                 {
                     latestClient = new Proxy.FriendshipServiceClient(
@@ -217,10 +220,13 @@ public sealed class FriendshipConnectionTests
         }
     }
 
-    private static NetNamedPipeBinding CreateBinding() => new(NetNamedPipeSecurityMode.None)
+    private static NetNamedPipeBinding CreateBinding()
     {
-        OpenTimeout = TimeSpan.FromSeconds(5),
-        SendTimeout = TimeSpan.FromSeconds(5),
-        CloseTimeout = TimeSpan.FromSeconds(5)
-    };
+        return new NetNamedPipeBinding(NetNamedPipeSecurityMode.None)
+        {
+            OpenTimeout = TimeSpan.FromSeconds(5),
+            SendTimeout = TimeSpan.FromSeconds(5),
+            CloseTimeout = TimeSpan.FromSeconds(5)
+        };
+    }
 }

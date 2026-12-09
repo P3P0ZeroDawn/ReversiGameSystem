@@ -140,7 +140,8 @@ public partial class WaitingForOpponentPage : Page
 
     private async void OnModifySettingsClick(object sender, RoutedEventArgs args)
     {
-        int selectedTurnDuration = _dialogs.SelectTurnDuration(this, _viewModel.Lobby.TurnDurationSeconds);
+        int selectedTurnDuration = _dialogs.SelectTurnDuration(
+            this, _viewModel.Lobby.TurnDurationSeconds);
         if (selectedTurnDuration == _viewModel.Lobby.TurnDurationSeconds)
         {
             return;

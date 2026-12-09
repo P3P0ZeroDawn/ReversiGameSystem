@@ -28,7 +28,9 @@ public sealed class AccountPresenceRegistry
     /// </summary>
     /// <param name="sessionToken">The authenticated session token.</param>
     /// <param name="accountId">The account identifier.</param>
-    /// <returns>A disposable registration that unregisters the presence connection on disposal.</returns>
+    /// <returns>
+    /// A disposable registration that unregisters the presence connection on disposal.
+    /// </returns>
     /// <exception cref="ArgumentException">The session token is null or whitespace.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The account ID is not positive.</exception>
     public IDisposable Register(string sessionToken, long accountId)
@@ -40,7 +42,8 @@ public sealed class AccountPresenceRegistry
 
         if (accountId <= 0)
         {
-            throw new ArgumentOutOfRangeException(nameof(accountId), "Account ID must be positive.");
+            throw new ArgumentOutOfRangeException(nameof(accountId),
+                "Account ID must be positive.");
         }
 
         bool transitionedToOnline = false;
@@ -99,7 +102,8 @@ public sealed class AccountPresenceRegistry
 
         lock (_gate)
         {
-            if (!_sessionRegistrations.TryGetValue(sessionToken, out HashSet<long>? registrationSet))
+            if (!_sessionRegistrations.TryGetValue(sessionToken,
+                out HashSet<long>? registrationSet))
             {
                 return;
             }
@@ -163,7 +167,8 @@ public sealed class AccountPresenceRegistry
             _registrations.Remove(registrationId);
             accountId = entry.AccountId;
 
-            if (_sessionRegistrations.TryGetValue(entry.SessionToken, out HashSet<long>? registrationSet))
+            if (_sessionRegistrations.TryGetValue(entry.SessionToken,
+                out HashSet<long>? registrationSet))
             {
                 registrationSet.Remove(registrationId);
                 if (registrationSet.Count == 0)

@@ -58,7 +58,8 @@ public sealed class FriendRepositoryIntegrationTests : RepositoryIntegrationTest
         SeedFriendship(new FriendshipSeedData(callerId, expectedZedId, AcceptedStatus, null));
         SeedFriendship(new FriendshipSeedData(callerId, expectedAmyId, AcceptedStatus, null));
         SeedFriendship(new FriendshipSeedData(callerId, pendingId, PendingStatus, null));
-        SeedFriendship(new FriendshipSeedData(callerId, removedId, AcceptedStatus, DateTime.UtcNow));
+        SeedFriendship(new FriendshipSeedData(callerId, removedId, AcceptedStatus,
+            DateTime.UtcNow));
         SeedFriendship(new FriendshipSeedData(callerId, inactiveId, AcceptedStatus, null));
         FriendRepository repository = new FriendRepository();
 

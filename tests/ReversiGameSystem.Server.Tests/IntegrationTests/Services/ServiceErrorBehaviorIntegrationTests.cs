@@ -260,20 +260,20 @@ internal interface IErrorProbeService
 {
     [OperationContract]
     [FaultContract(typeof(ServiceFault), Namespace = ContractNamespaces.Diagnostics)]
-    void FailUnexpectedly();
+    public void FailUnexpectedly();
 
     [OperationContract]
     [FaultContract(typeof(ServiceFault), Namespace = ContractNamespaces.Diagnostics)]
-    void FailAfterCreatingCorrelation(string correlationId);
+    public void FailAfterCreatingCorrelation(string correlationId);
 
     [OperationContract]
     [FaultContract(typeof(ServiceFault), Namespace = ContractNamespaces.Diagnostics)]
-    void ThrowUndeclaredFault();
+    public void ThrowUndeclaredFault();
 
     [OperationContract]
     [FaultContract(typeof(LeaderboardFault), Namespace = ContractNamespaces.Data)]
     [FaultContract(typeof(ServiceFault), Namespace = ContractNamespaces.Diagnostics)]
-    void RejectAsBusinessFault();
+    public void RejectAsBusinessFault();
 }
 
 [ServiceBehavior(InstanceContextMode = InstanceContextMode.Single)]

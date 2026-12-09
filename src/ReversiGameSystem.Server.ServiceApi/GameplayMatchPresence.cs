@@ -27,10 +27,12 @@ public sealed class GameplayMatchPresence
     /// <param name="applicationService">The gameplay match application service.</param>
     /// <param name="logger">The presence audit logger.</param>
     /// <exception cref="ArgumentNullException">A required dependency is null.</exception>
-    public GameplayMatchPresence(IUtcClock clock, GameplayMatchApplicationService applicationService, ILogger<GameplayMatchPresence> logger)
+    public GameplayMatchPresence(IUtcClock clock,
+        GameplayMatchApplicationService applicationService, ILogger<GameplayMatchPresence> logger)
     {
         _clock = clock ?? throw new ArgumentNullException(nameof(clock));
-        _applicationService = applicationService ?? throw new ArgumentNullException(nameof(applicationService));
+        _applicationService = applicationService ?? throw new ArgumentNullException(nameof(
+            applicationService));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
 

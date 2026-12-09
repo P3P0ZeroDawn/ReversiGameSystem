@@ -68,7 +68,8 @@ public sealed class RemoteCallTests
         {
             return Task.FromException<int>(failure);
         }
-        RemoteCall.SendServiceCall(client, FailRequest, NullLogger<Proxy.PlayerPreferencesServiceClient>.Instance)
+        RemoteCall.SendServiceCall(client, FailRequest,
+            NullLogger<Proxy.PlayerPreferencesServiceClient>.Instance)
             .GetAwaiter().GetResult();
     }
 }

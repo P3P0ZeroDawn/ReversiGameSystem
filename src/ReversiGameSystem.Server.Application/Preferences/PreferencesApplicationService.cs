@@ -46,7 +46,8 @@ public sealed class PreferencesApplicationService
                 PlayerPreferences stored = preferences.Preferences;
                 PlayerPreferences effective = new PlayerPreferences
                 {
-                    PreferredLocaleCode = LocalePolicy.GetEffectiveLocale(stored.PreferredLocaleCode),
+                    PreferredLocaleCode = LocalePolicy.GetEffectiveLocale(
+                        stored.PreferredLocaleCode),
                     PieceStyleCode = stored.PieceStyleCode,
                     TimeZoneId = stored.TimeZoneId,
                     UseCustomBoardBackground = stored.UseCustomBoardBackground,

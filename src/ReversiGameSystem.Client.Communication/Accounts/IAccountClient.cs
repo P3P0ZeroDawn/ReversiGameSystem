@@ -4,17 +4,17 @@ namespace ReversiGameSystem.Accounts;
 
 internal interface IAccountClient
 {
-    Task<AccountStatus> RequestRegistrationCode(string username, string emailAddress);
+    public Task<AccountStatus> RequestRegistrationCode(string username, string emailAddress);
 
-    Task<AccountStatus> CompleteRegistration(NewAccount account);
+    public Task<AccountStatus> CompleteRegistration(NewAccount account);
 
-    Task<AccountStatus> ChangePassword(
+    public Task<AccountStatus> ChangePassword(
         string sessionToken, string currentPassword, string newPassword);
 
-    Task<AccountStatus> RequestPasswordResetCode(string emailAddress);
+    public Task<AccountStatus> RequestPasswordResetCode(string emailAddress);
 
-    Task<AccountStatus> ResetPassword(
+    public Task<AccountStatus> ResetPassword(
         string emailAddress, string verificationCode, string newPassword);
 
-    Task<AccountStatus> DeactivateAccount(string sessionToken, string currentPassword);
+    public Task<AccountStatus> DeactivateAccount(string sessionToken, string currentPassword);
 }

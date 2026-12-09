@@ -5,5 +5,11 @@ namespace ReversiGameSystem.Server.Host;
 
 internal sealed class SystemUtcClock : IUtcClock
 {
-    public DateTime UtcNow => DateTime.UtcNow;
+    public DateTime UtcNow
+    {
+        get
+        {
+            return DateTime.UtcNow;
+        }
+    }
 }

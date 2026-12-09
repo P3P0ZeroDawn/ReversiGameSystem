@@ -12,9 +12,10 @@ public abstract class FriendshipApplicationServiceTestBase
 
     private protected FriendshipRepositoryStub Friendships { get; }
 
-    private protected RecordingLogger<Server.Application.Friendships.FriendshipApplicationService>
-        Logger { get; } =
-            new RecordingLogger<Server.Application.Friendships.FriendshipApplicationService>();
+    private protected RecordingLogger<
+        Server.Application.Friendships.FriendshipApplicationService> Logger
+    { get; } =
+        new RecordingLogger<Server.Application.Friendships.FriendshipApplicationService>();
 
     protected Server.Application.Friendships.FriendshipApplicationService Service { get; }
 

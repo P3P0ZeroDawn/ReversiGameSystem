@@ -4,5 +4,5 @@ namespace ReversiGameSystem.Server.Application.Common;
 
 public interface IUtcClock
 {
-    DateTime UtcNow { get; }
+    public DateTime UtcNow { get; }
 }

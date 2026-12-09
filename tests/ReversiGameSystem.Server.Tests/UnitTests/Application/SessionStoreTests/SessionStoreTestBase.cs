@@ -16,7 +16,8 @@ public abstract class SessionStoreTestBase
     public void SetUp()
     {
         Clock = new UtcClockStub(new DateTime(2026, 9, 26, 12, 0, 0, DateTimeKind.Utc));
-        Store = new SessionStore(Clock, TimeSpan.FromMinutes(30), NullLogger<SessionStore>.Instance);
+        Store = new SessionStore(Clock, TimeSpan.FromMinutes(30),
+            NullLogger<SessionStore>.Instance);
     }
 
     private protected AuthenticatedSession CreateAuthenticatedSession(

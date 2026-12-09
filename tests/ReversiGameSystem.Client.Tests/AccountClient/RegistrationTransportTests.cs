@@ -65,8 +65,10 @@ public sealed class RegistrationTransportTests
 
         await client.CompleteRegistration(account);
 
-        CollectionAssert.AreEqual(account.ProfileImage.Content, host.Service.Registration!.ProfileImage.Content);
-        Assert.AreEqual(account.ProfileImage.MediaType, host.Service.Registration.ProfileImage.MediaType);
+        CollectionAssert.AreEqual(account.ProfileImage.Content,
+            host.Service.Registration!.ProfileImage.Content);
+        Assert.AreEqual(account.ProfileImage.MediaType,
+            host.Service.Registration.ProfileImage.MediaType);
     }
 
     [TestMethod]
@@ -81,13 +83,16 @@ public sealed class RegistrationTransportTests
     }
 
     [TestMethod]
-    [DataRow(Proxy.AccountFailure.InvalidVerificationCode, (int)AccountStatus.InvalidVerificationCode)]
-    [DataRow(Proxy.AccountFailure.ExpiredVerificationCode, (int)AccountStatus.ExpiredVerificationCode)]
+    [DataRow(Proxy.AccountFailure.InvalidVerificationCode,
+        (int)AccountStatus.InvalidVerificationCode)]
+    [DataRow(Proxy.AccountFailure.ExpiredVerificationCode,
+        (int)AccountStatus.ExpiredVerificationCode)]
     public async Task CompleteRegistration_RejectedCode_ReturnsMappedStatus(
         Proxy.AccountFailure reason, int expectedStatus)
     {
         using RegistrationHost host = new RegistrationHost();
-        host.Service.Failure = new FaultException<Proxy.AccountFault>(new Proxy.AccountFault { Reason = reason });
+        host.Service.Failure =
+            new FaultException<Proxy.AccountFault>(new Proxy.AccountFault { Reason = reason });
         Accounts.AccountClient client = host.CreateClient();
 
         AccountStatus actualStatus = await client.CompleteRegistration(CreateAccount());
@@ -117,7 +122,8 @@ public sealed class RegistrationTransportTests
         host.Service.Failure = CreateServiceFault();
         Accounts.AccountClient client = host.CreateClient();
 
-        FaultException<Proxy.ServiceFault> failure = await Assert.ThrowsExactlyAsync<FaultException<Proxy.ServiceFault>>(
+        FaultException<Proxy.ServiceFault> failure =
+            await Assert.ThrowsExactlyAsync<FaultException<Proxy.ServiceFault>>(
             () => client.CompleteRegistration(CreateAccount()));
 
         Assert.AreEqual("registration-correlation", failure.Detail.CorrelationId);
@@ -146,7 +152,8 @@ public sealed class RegistrationTransportTests
         });
         Accounts.AccountClient client = host.CreateClient();
 
-        FaultException<Proxy.AccountFault> failure = await Assert.ThrowsExactlyAsync<FaultException<Proxy.AccountFault>>(
+        FaultException<Proxy.AccountFault> failure =
+            await Assert.ThrowsExactlyAsync<FaultException<Proxy.AccountFault>>(
             () => client.CompleteRegistration(CreateAccount()));
 
         Assert.AreEqual(Proxy.AccountFailure.InactiveAccount, failure.Detail.Reason);
@@ -155,13 +162,15 @@ public sealed class RegistrationTransportTests
     [TestMethod]
     [DataRow(0)]
     [DataRow(-1)]
-    public async Task CompleteRegistration_InvalidAccountReference_ThrowsInvalidOperation(int accountId)
+    public async Task CompleteRegistration_InvalidAccountReference_ThrowsInvalidOperation(
+        int accountId)
     {
         using RegistrationHost host = new RegistrationHost();
         host.Service.AccountReference = new Proxy.AccountReference { AccountId = accountId };
         Accounts.AccountClient client = host.CreateClient();
 
-        await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => client.CompleteRegistration(CreateAccount()));
+        await Assert.ThrowsExactlyAsync<InvalidOperationException>(
+            () => client.CompleteRegistration(CreateAccount()));
     }
 
     [TestMethod]
@@ -171,13 +180,15 @@ public sealed class RegistrationTransportTests
         host.Service.AccountReference = null;
         Accounts.AccountClient client = host.CreateClient();
 
-        await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => client.CompleteRegistration(CreateAccount()));
+        await Assert.ThrowsExactlyAsync<InvalidOperationException>(
+            () => client.CompleteRegistration(CreateAccount()));
     }
 
     [TestMethod]
     public async Task RequestRegistrationCode_ClientFactoryFailure_PropagatesProgrammingException()
     {
-        Accounts.AccountClient client = new Accounts.AccountClient(NullLogger<Accounts.AccountClient>.Instance,
+        Accounts.AccountClient client = new Accounts.AccountClient(
+            NullLogger<Accounts.AccountClient>.Instance,
             () => throw new InvalidOperationException("Test client creation failure."));
 
         await Assert.ThrowsExactlyAsync<InvalidOperationException>(
@@ -201,7 +212,8 @@ public sealed class RegistrationTransportTests
         using RegistrationHost host = new RegistrationHost();
         Accounts.AccountClient client = host.CreateClient();
 
-        AccountStatus actualStatus = await client.RequestRegistrationCode("remote-player", "player@example.test");
+        AccountStatus actualStatus = await client.RequestRegistrationCode("remote-player",
+            "player@example.test");
 
         Assert.AreEqual(AccountStatus.Success, actualStatus);
     }
@@ -209,10 +221,12 @@ public sealed class RegistrationTransportTests
     [TestMethod]
     public async Task RequestRegistrationCode_Timeout_ReturnsServiceUnavailable()
     {
-        Accounts.AccountClient client = new Accounts.AccountClient(NullLogger<Accounts.AccountClient>.Instance,
+        Accounts.AccountClient client = new Accounts.AccountClient(
+            NullLogger<Accounts.AccountClient>.Instance,
             () => throw new TimeoutException("Test timeout."));
 
-        AccountStatus actualStatus = await client.RequestRegistrationCode("remote-player", "player@example.test");
+        AccountStatus actualStatus = await client.RequestRegistrationCode("remote-player",
+            "player@example.test");
 
         Assert.AreEqual(AccountStatus.ServiceUnavailable, actualStatus);
     }
@@ -244,22 +258,24 @@ public sealed class RegistrationTransportTests
         [OperationContract]
         [FaultContract(typeof(Proxy.AccountFault), Namespace = "urn:reversi:contracts:v1")]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = "urn:reversi:diagnostics:v1")]
-        DateTime RequestRegistrationCode(string username, string emailAddress);
+        public DateTime RequestRegistrationCode(string username, string emailAddress);
 
         [OperationContract]
         [FaultContract(typeof(Proxy.AccountFault), Namespace = "urn:reversi:contracts:v1")]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = "urn:reversi:diagnostics:v1")]
-        Proxy.AccountReference? CompleteRegistration(Proxy.NewAccount account);
+        public Proxy.AccountReference? CompleteRegistration(Proxy.NewAccount account);
     }
 
-    [ServiceBehavior(InstanceContextMode = InstanceContextMode.Single, UseSynchronizationContext = false)]
+    [ServiceBehavior(InstanceContextMode = InstanceContextMode.Single, UseSynchronizationContext =
+        false)]
     public sealed class RegistrationServiceStub : IRegistrationTransportService
     {
         internal string RequestedIdentity { get; private set; } = string.Empty;
         internal Proxy.NewAccount? Registration { get; private set; }
         internal int CompletionCalls { get; private set; }
         internal Exception? Failure { get; set; }
-        internal Proxy.AccountReference? AccountReference { get; set; } = new Proxy.AccountReference { AccountId = 41 };
+        internal Proxy.AccountReference? AccountReference { get; set; } =
+            new Proxy.AccountReference { AccountId = 41 };
 
         public DateTime RequestRegistrationCode(string username, string emailAddress)
         {
@@ -297,14 +313,16 @@ public sealed class RegistrationTransportTests
             listener.Stop();
             _address = "net.tcp://localhost:" + port + "/RegistrationTransportTests";
             _host = new ServiceHost(Service);
-            _host.AddServiceEndpoint(typeof(IRegistrationTransportService), CreateBinding(), _address);
+            _host.AddServiceEndpoint(typeof(IRegistrationTransportService), CreateBinding(),
+                _address);
             _host.Open();
         }
 
         internal Accounts.AccountClient CreateClient()
         {
             return new Accounts.AccountClient(NullLogger<Accounts.AccountClient>.Instance,
-                () => new Proxy.AccountServiceClient(CreateBinding(), new EndpointAddress(_address)));
+                () => new Proxy.AccountServiceClient(CreateBinding(), new EndpointAddress(
+                    _address)));
         }
 
         private static NetTcpBinding CreateBinding()

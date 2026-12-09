@@ -72,7 +72,8 @@ internal sealed class MatchHistoryItem
         bool black = match.AssignedSeatNumber == BlackSeatNumber;
         ScoreText = string.Format(localization[(finished || inconclusive)
             ? "MatchHistory_FinalScoreFormat"
-            : "MatchHistory_CurrentScoreFormat"], black ? match.BlackPieceCount : match.WhitePieceCount,
+            : "MatchHistory_CurrentScoreFormat"],
+            black ? match.BlackPieceCount : match.WhitePieceCount,
             black ? match.WhitePieceCount : match.BlackPieceCount);
         EndReasonText = string.Empty;
         if (match.Conclusion != null)

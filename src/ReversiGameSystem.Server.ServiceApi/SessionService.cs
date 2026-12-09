@@ -5,9 +5,11 @@ using ReversiGameSystem.Server.Application.Accounts;
 using ReversiGameSystem.Server.Contracts.Common;
 using ReversiGameSystem.Server.Contracts.Faults;
 using ReversiGameSystem.Server.Contracts.Services;
-using ApplicationAuthenticatedSession = ReversiGameSystem.Server.Application.Accounts.AuthenticatedSession;
+using ApplicationAuthenticatedSession =
+    ReversiGameSystem.Server.Application.Accounts.AuthenticatedSession;
 using ApplicationGuestSession = ReversiGameSystem.Server.Application.Accounts.GuestSession;
-using ContractAuthenticatedSession = ReversiGameSystem.Server.Contracts.Accounts.AuthenticatedSession;
+using ContractAuthenticatedSession =
+    ReversiGameSystem.Server.Contracts.Accounts.AuthenticatedSession;
 using ContractGuestSession = ReversiGameSystem.Server.Contracts.Accounts.GuestSession;
 
 namespace ReversiGameSystem.Server.ServiceApi;

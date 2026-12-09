@@ -204,7 +204,8 @@ public sealed class GameplayClientTransportTests
         public Proxy.MatchStateSnapshot GetMatchState(string sessionToken, long matchId);
 
         [OperationContract]
-        public Proxy.MatchStateSnapshot PlacePiece(string sessionToken, Proxy.PiecePlacement placement);
+        public Proxy.MatchStateSnapshot PlacePiece(string sessionToken,
+            Proxy.PiecePlacement placement);
     }
 
     [ServiceBehavior(InstanceContextMode = InstanceContextMode.Single,

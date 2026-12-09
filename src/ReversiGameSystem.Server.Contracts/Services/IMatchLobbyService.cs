@@ -215,7 +215,8 @@ public interface IMatchLobbyService
     public void CancelMatch(string sessionToken, long matchId);
 
     /// <summary>
-    /// Reads the current lobby snapshot for an authorized participant, or null when no longer found.
+    /// Reads the current lobby snapshot for an authorized participant, or null when no longer
+    /// found.
     /// </summary>
     /// <param name="sessionToken">
     /// The opaque session token identifying the caller.

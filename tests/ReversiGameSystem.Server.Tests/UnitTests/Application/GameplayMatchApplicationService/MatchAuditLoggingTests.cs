@@ -1,4 +1,4 @@
-    using System.Linq;
+using System.Linq;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -52,7 +52,12 @@ public sealed class MatchAuditLoggingTests
         startedMatch.Participants = new[]
         {
             new MatchParticipant { SeatNumber = 1, AccountId = 10, DisplayName = "HostPlayer" },
-            new MatchParticipant { SeatNumber = 2, DisplayName = "Guest-Challenger", IsGuest = true }
+            new MatchParticipant
+            {
+                SeatNumber = 2,
+                DisplayName = "Guest-Challenger",
+                IsGuest = true
+            }
         };
         MatchRepositoryStub repository = new MatchRepositoryStub
         {

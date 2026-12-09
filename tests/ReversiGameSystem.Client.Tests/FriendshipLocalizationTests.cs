@@ -10,7 +10,7 @@ public sealed class FriendshipLocalizationTests
     [TestMethod]
     public void Presence_SupportedCultures_ContainStatusAndRecoveryMessages()
     {
-        ResourceManager resources = new("ReversiGameSystem.Properties.Resources",
+        ResourceManager resources = new ResourceManager("ReversiGameSystem.Properties.Resources",
             typeof(ReversiGameSystem.App).Assembly);
         foreach (string culture in new[] { "en-US", "es-MX" })
         {

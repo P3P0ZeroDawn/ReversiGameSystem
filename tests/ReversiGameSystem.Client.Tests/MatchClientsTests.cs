@@ -57,10 +57,30 @@ public sealed class MatchClientsTests
             MatchStateVersion = 3,
             Board = Array.Empty<Proxy.BoardCellState>()
         });
-        chat.OnChatMessageReceived(new Proxy.MatchChatEntry { MatchId = 7, MessageNumber = 2, Content = "second" });
-        chat.OnChatMessageReceived(new Proxy.MatchChatEntry { MatchId = 7, MessageNumber = 1, Content = "first" });
-        chat.OnChatMessageReceived(new Proxy.MatchChatEntry { MatchId = 7, MessageNumber = 2, Content = "second" });
-        chat.OnChatMessageReceived(new Proxy.MatchChatEntry { MatchId = 8, MessageNumber = 1, Content = "other" });
+        chat.OnChatMessageReceived(new Proxy.MatchChatEntry
+        {
+            MatchId = 7,
+            MessageNumber = 2,
+            Content = "second"
+        });
+        chat.OnChatMessageReceived(new Proxy.MatchChatEntry
+        {
+            MatchId = 7,
+            MessageNumber = 1,
+            Content = "first"
+        });
+        chat.OnChatMessageReceived(new Proxy.MatchChatEntry
+        {
+            MatchId = 7,
+            MessageNumber = 2,
+            Content = "second"
+        });
+        chat.OnChatMessageReceived(new Proxy.MatchChatEntry
+        {
+            MatchId = 8,
+            MessageNumber = 1,
+            Content = "other"
+        });
         client.OnParticipantConnectionChanged(7, 1, true);
         client.OnParticipantConnectionChanged(7, 2, false);
         Assert.AreEqual(1, stateChanges);
@@ -86,7 +106,8 @@ public sealed class MatchClientsTests
     [TestMethod]
     public void Faults_SupportedCultures_ResolveLocalizedRecoveryAndRejectionMessages()
     {
-        ResourceManager resources = new("ReversiGameSystem.Properties.Resources", typeof(ReversiGameSystem.App).Assembly);
+        ResourceManager resources = new ResourceManager("ReversiGameSystem.Properties.Resources",
+            typeof(ReversiGameSystem.App).Assembly);
         foreach (string culture in new[] { "en-US", "es-MX" })
         {
             foreach (string key in new[]

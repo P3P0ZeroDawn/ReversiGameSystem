@@ -104,7 +104,12 @@ public sealed class MatchApplicationServiceJoinAndCancelTests
             Id = MatchId,
             Participants = new[]
             {
-                new MatchParticipant { SeatNumber = GuestSeat, IsGuest = true, DisplayName = "Guest" }
+                new MatchParticipant
+                {
+                    SeatNumber = GuestSeat,
+                    IsGuest = true,
+                    DisplayName = "Guest"
+                }
             }
         };
         Matches.JoinMatchResult = new MatchResult<Match>(match);

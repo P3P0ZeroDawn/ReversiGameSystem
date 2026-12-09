@@ -2,17 +2,17 @@ namespace ReversiGameSystem.Server.Application.Accounts;
 
 public interface IAccountRepository
 {
-    AccountResult<LoginAccount> FindByLogin(string loginIdentifier);
+    public AccountResult<LoginAccount> FindByLogin(string loginIdentifier);
 
-    AccountResult<LoginAccount> FindByEmail(string emailAddress);
+    public AccountResult<LoginAccount> FindByEmail(string emailAddress);
 
-    AccountResult<LoginAccount> FindById(long accountId);
+    public AccountResult<LoginAccount> FindById(long accountId);
 
-    AccountStatus CheckRegistrationAvailability(string username, string emailAddress);
+    public AccountStatus CheckRegistrationAvailability(string username, string emailAddress);
 
-    AccountResult<long> CreateAccount(AccountRegistrationData registration);
+    public AccountResult<long> CreateAccount(AccountRegistrationData registration);
 
-    AccountStatus UpdatePasswordHash(long accountId, string newPasswordHash);
+    public AccountStatus UpdatePasswordHash(long accountId, string newPasswordHash);
 
-    AccountStatus DeactivateAccount(long accountId);
+    public AccountStatus DeactivateAccount(long accountId);
 }

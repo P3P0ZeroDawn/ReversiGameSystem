@@ -21,50 +21,50 @@ public sealed class SystemAndGuestMatchSystemTests
     private const string SoloPassword = "StrongPassword1!";
     private const string GuestDisplayName = "GuestAlias";
 
-    private static SystemTestHost? _host;
+    private static SystemTestHost? s_host;
 
     [ClassInitialize]
     public static void ClassInitialize(TestContext context)
     {
-        _host = new SystemTestHost();
+        s_host = new SystemTestHost();
     }
 
     [ClassCleanup]
     public static void ClassCleanup()
     {
-        _host?.Dispose();
+        s_host?.Dispose();
     }
 
     [TestInitialize]
     public void TestInitialize()
     {
-        _host?.ResetState();
+        s_host?.ResetState();
     }
 
     [TestMethod]
     public void SystemMatch_GuestSessionAndSystemOpponent_DoesNotAlterLeaderboardStatistics()
     {
-        if (_host == null)
+        if (s_host == null)
         {
             Assert.Fail("SystemTestHost was not initialized.");
             return;
         }
 
-        AuthenticatedSession player = _host.RegisterAndLogin(
+        AuthenticatedSession player = s_host.RegisterAndLogin(
             SoloUsername,
             SoloEmail,
             SoloPassword);
 
         using SystemTestHost.ClientChannelScope<ISessionService> sessionScope =
-            _host.OpenChannel<ISessionService>();
+            s_host.OpenChannel<ISessionService>();
         using SystemTestHost.ClientChannelScope<IMatchLobbyService> lobbyScope =
-            _host.OpenDuplexChannel<IMatchLobbyService, IMatchLobbyServiceCallback>(
+            s_host.OpenDuplexChannel<IMatchLobbyService, IMatchLobbyServiceCallback>(
                 new NoOpLobbyCallback());
         using SystemTestHost.ClientChannelScope<IGameplayMatchService> gameplayScope =
-            _host.OpenDuplexChannel<IGameplayMatchService, IGameplayMatchServiceCallback>(
+            s_host.OpenDuplexChannel<IGameplayMatchService, IGameplayMatchServiceCallback>(
                 new NoOpGameplayCallback());
         using SystemTestHost.ClientChannelScope<ILeaderboardService> leaderboardScope =
-            _host.OpenChannel<ILeaderboardService>();
+            s_host.OpenChannel<ILeaderboardService>();
 
         GuestSession guestSession = sessionScope.Channel.OpenGuestSession(GuestDisplayName);
         LobbySnapshot waitingLobby = lobbyScope.Channel.CreateMatch(

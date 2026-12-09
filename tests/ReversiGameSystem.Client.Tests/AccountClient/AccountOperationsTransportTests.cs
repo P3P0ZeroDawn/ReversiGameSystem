@@ -189,23 +189,23 @@ public sealed class AccountOperationsTransportTests
         [FaultContract(typeof(Proxy.AccountFault), Namespace = "urn:reversi:contracts:v1")]
         [FaultContract(typeof(Proxy.SessionFault), Namespace = "urn:reversi:contracts:v1")]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = "urn:reversi:diagnostics:v1")]
-        void ChangePassword(string sessionToken, string currentPassword, string newPassword);
+        public void ChangePassword(string sessionToken, string currentPassword, string newPassword);
 
         [OperationContract]
         [FaultContract(typeof(Proxy.AccountFault), Namespace = "urn:reversi:contracts:v1")]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = "urn:reversi:diagnostics:v1")]
-        DateTime RequestPasswordResetCode(string emailAddress);
+        public DateTime RequestPasswordResetCode(string emailAddress);
 
         [OperationContract]
         [FaultContract(typeof(Proxy.AccountFault), Namespace = "urn:reversi:contracts:v1")]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = "urn:reversi:diagnostics:v1")]
-        void ResetPassword(string emailAddress, string verificationCode, string newPassword);
+        public void ResetPassword(string emailAddress, string verificationCode, string newPassword);
 
         [OperationContract]
         [FaultContract(typeof(Proxy.AccountFault), Namespace = "urn:reversi:contracts:v1")]
         [FaultContract(typeof(Proxy.SessionFault), Namespace = "urn:reversi:contracts:v1")]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = "urn:reversi:diagnostics:v1")]
-        void DeactivateAccount(string sessionToken, string currentPassword);
+        public void DeactivateAccount(string sessionToken, string currentPassword);
     }
 
     [ServiceBehavior(InstanceContextMode = InstanceContextMode.Single,

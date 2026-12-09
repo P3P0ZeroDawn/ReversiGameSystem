@@ -121,27 +121,28 @@ internal sealed class InMemoryClientWcfHost : IDisposable
         [OperationContract]
         [FaultContract(typeof(Proxy.SessionFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = DiagnosticsNamespace)]
-        DateTime RequestLoginCode(string loginIdentifier, string password);
+        public DateTime RequestLoginCode(string loginIdentifier, string password);
 
         [OperationContract]
         [FaultContract(typeof(Proxy.SessionFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = DiagnosticsNamespace)]
-        Proxy.AuthenticatedSession CompleteLogin(string loginIdentifier, string verificationCode);
+        public Proxy.AuthenticatedSession CompleteLogin(string loginIdentifier,
+            string verificationCode);
 
         [OperationContract]
         [FaultContract(typeof(Proxy.SessionFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = DiagnosticsNamespace)]
-        Proxy.GuestSession OpenGuestSession(string displayName);
+        public Proxy.GuestSession OpenGuestSession(string displayName);
 
         [OperationContract]
         [FaultContract(typeof(Proxy.SessionFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = DiagnosticsNamespace)]
-        void CloseSession(string sessionToken);
+        public void CloseSession(string sessionToken);
 
         [OperationContract]
         [FaultContract(typeof(Proxy.SessionFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = DiagnosticsNamespace)]
-        void ReportSessionHeartbeat(string sessionToken);
+        public void ReportSessionHeartbeat(string sessionToken);
     }
 
     [ServiceContract(
@@ -154,43 +155,43 @@ internal sealed class InMemoryClientWcfHost : IDisposable
         [FaultContract(typeof(Proxy.FriendshipFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.SessionFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = DiagnosticsNamespace)]
-        void OpenFriendshipChannel(string sessionToken);
+        public void OpenFriendshipChannel(string sessionToken);
 
         [OperationContract]
         [FaultContract(typeof(Proxy.FriendshipFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.SessionFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = DiagnosticsNamespace)]
-        Proxy.PlayerSummary[] FindPlayers(string sessionToken, string searchText);
+        public Proxy.PlayerSummary[] FindPlayers(string sessionToken, string searchText);
 
         [OperationContract]
         [FaultContract(typeof(Proxy.FriendshipFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.SessionFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = DiagnosticsNamespace)]
-        Proxy.FriendRequest SendFriendRequest(string sessionToken, long recipientAccountId);
+        public Proxy.FriendRequest SendFriendRequest(string sessionToken, long recipientAccountId);
 
         [OperationContract]
         [FaultContract(typeof(Proxy.FriendshipFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.SessionFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = DiagnosticsNamespace)]
-        Proxy.FriendRequest[] GetPendingFriendRequests(string sessionToken);
+        public Proxy.FriendRequest[] GetPendingFriendRequests(string sessionToken);
 
         [OperationContract]
         [FaultContract(typeof(Proxy.FriendshipFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.SessionFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = DiagnosticsNamespace)]
-        void RespondToFriendRequest(string sessionToken, string requestId, bool accept);
+        public void RespondToFriendRequest(string sessionToken, string requestId, bool accept);
 
         [OperationContract]
         [FaultContract(typeof(Proxy.FriendshipFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.SessionFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = DiagnosticsNamespace)]
-        Proxy.FriendSummary[] GetFriends(string sessionToken);
+        public Proxy.FriendSummary[] GetFriends(string sessionToken);
 
         [OperationContract]
         [FaultContract(typeof(Proxy.FriendshipFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.SessionFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = DiagnosticsNamespace)]
-        void RemoveFriend(string sessionToken, long friendAccountId);
+        public void RemoveFriend(string sessionToken, long friendAccountId);
     }
 
     [ServiceContract(Name = "IPlayerPreferencesService", Namespace = ServicesNamespace)]
@@ -200,25 +201,26 @@ internal sealed class InMemoryClientWcfHost : IDisposable
         [FaultContract(typeof(Proxy.PreferencesFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.SessionFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = DiagnosticsNamespace)]
-        Proxy.PlayerPreferences GetPlayerPreferences(string sessionToken);
+        public Proxy.PlayerPreferences GetPlayerPreferences(string sessionToken);
 
         [OperationContract]
         [FaultContract(typeof(Proxy.PreferencesFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.SessionFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = DiagnosticsNamespace)]
-        void UpdatePlayerPreferences(string sessionToken, Proxy.PlayerPreferences preferences);
+        public void UpdatePlayerPreferences(string sessionToken,
+            Proxy.PlayerPreferences preferences);
 
         [OperationContract]
         [FaultContract(typeof(Proxy.PreferencesFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.SessionFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = DiagnosticsNamespace)]
-        Proxy.ImageContent GetBoardBackground(string sessionToken);
+        public Proxy.ImageContent GetBoardBackground(string sessionToken);
 
         [OperationContract]
         [FaultContract(typeof(Proxy.PreferencesFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.SessionFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = DiagnosticsNamespace)]
-        void ChangeBoardBackground(string sessionToken, Proxy.ImageContent image);
+        public void ChangeBoardBackground(string sessionToken, Proxy.ImageContent image);
     }
 
     [ServiceContract(
@@ -231,13 +233,13 @@ internal sealed class InMemoryClientWcfHost : IDisposable
         [FaultContract(typeof(Proxy.MatchFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.SessionFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = DiagnosticsNamespace)]
-        void OpenLobbyChannel(string sessionToken, long matchId);
+        public void OpenLobbyChannel(string sessionToken, long matchId);
 
         [OperationContract]
         [FaultContract(typeof(Proxy.MatchFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.SessionFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = DiagnosticsNamespace)]
-        Proxy.LobbySnapshot CreateMatch(
+        public Proxy.LobbySnapshot CreateMatch(
             string sessionToken,
             Proxy.MatchConfiguration configuration);
 
@@ -246,7 +248,7 @@ internal sealed class InMemoryClientWcfHost : IDisposable
         [FaultContract(typeof(Proxy.FriendshipFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.SessionFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = DiagnosticsNamespace)]
-        Proxy.LobbySnapshot InviteToMatch(
+        public Proxy.LobbySnapshot InviteToMatch(
             string sessionToken,
             long friendAccountId,
             Proxy.MatchConfiguration configuration);
@@ -255,19 +257,19 @@ internal sealed class InMemoryClientWcfHost : IDisposable
         [FaultContract(typeof(Proxy.MatchFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.SessionFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = DiagnosticsNamespace)]
-        Proxy.AvailableMatch[] GetAvailableMatches(string sessionToken);
+        public Proxy.AvailableMatch[] GetAvailableMatches(string sessionToken);
 
         [OperationContract]
         [FaultContract(typeof(Proxy.MatchFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.SessionFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = DiagnosticsNamespace)]
-        Proxy.LobbySnapshot JoinMatch(string sessionToken, string matchCode);
+        public Proxy.LobbySnapshot JoinMatch(string sessionToken, string matchCode);
 
         [OperationContract]
         [FaultContract(typeof(Proxy.MatchFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.SessionFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = DiagnosticsNamespace)]
-        Proxy.LobbySnapshot ChangeTurnDuration(
+        public Proxy.LobbySnapshot ChangeTurnDuration(
             string sessionToken,
             long matchId,
             int turnDurationSeconds);
@@ -276,19 +278,19 @@ internal sealed class InMemoryClientWcfHost : IDisposable
         [FaultContract(typeof(Proxy.MatchFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.SessionFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = DiagnosticsNamespace)]
-        Proxy.MatchStateSnapshot StartSystemMatch(string sessionToken, long matchId);
+        public Proxy.MatchStateSnapshot StartSystemMatch(string sessionToken, long matchId);
 
         [OperationContract]
         [FaultContract(typeof(Proxy.MatchFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.SessionFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = DiagnosticsNamespace)]
-        void CancelMatch(string sessionToken, long matchId);
+        public void CancelMatch(string sessionToken, long matchId);
 
         [OperationContract]
         [FaultContract(typeof(Proxy.MatchFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.SessionFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = DiagnosticsNamespace)]
-        Proxy.LobbySnapshot? GetLobbyState(string sessionToken, long matchId);
+        public Proxy.LobbySnapshot? GetLobbyState(string sessionToken, long matchId);
     }
 
     [ServiceContract(
@@ -301,25 +303,25 @@ internal sealed class InMemoryClientWcfHost : IDisposable
         [FaultContract(typeof(Proxy.MatchFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.SessionFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = DiagnosticsNamespace)]
-        void OpenCatalogChannel(string sessionToken);
+        public void OpenCatalogChannel(string sessionToken);
 
         [OperationContract]
         [FaultContract(typeof(Proxy.MatchFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.SessionFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = DiagnosticsNamespace)]
-        void CloseCatalogChannel(string sessionToken);
+        public void CloseCatalogChannel(string sessionToken);
 
         [OperationContract]
         [FaultContract(typeof(Proxy.MatchFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.SessionFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = DiagnosticsNamespace)]
-        Proxy.AvailableMatch[] GetAvailableMatches(string sessionToken);
+        public Proxy.AvailableMatch[] GetAvailableMatches(string sessionToken);
 
         [OperationContract]
         [FaultContract(typeof(Proxy.MatchFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.SessionFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = DiagnosticsNamespace)]
-        Proxy.MatchInformation[] GetObservableMatches(string sessionToken);
+        public Proxy.MatchInformation[] GetObservableMatches(string sessionToken);
     }
 
     [ServiceContract(
@@ -332,61 +334,62 @@ internal sealed class InMemoryClientWcfHost : IDisposable
         [FaultContract(typeof(Proxy.MatchFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.SessionFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = DiagnosticsNamespace)]
-        void OpenMatchChannel(string sessionToken, long matchId);
+        public void OpenMatchChannel(string sessionToken, long matchId);
 
         [OperationContract]
         [FaultContract(typeof(Proxy.MatchFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.SessionFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = DiagnosticsNamespace)]
-        Proxy.MatchInformation GetMatchInformation(string sessionToken, long matchId);
+        public Proxy.MatchInformation GetMatchInformation(string sessionToken, long matchId);
 
         [OperationContract]
         [FaultContract(typeof(Proxy.MatchFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.SessionFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = DiagnosticsNamespace)]
-        Proxy.MatchInformation[] GetObservableMatches(string sessionToken);
+        public Proxy.MatchInformation[] GetObservableMatches(string sessionToken);
 
         [OperationContract]
         [FaultContract(typeof(Proxy.MatchFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.SessionFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = DiagnosticsNamespace)]
-        Proxy.MatchStateSnapshot GetMatchState(string sessionToken, long matchId);
+        public Proxy.MatchStateSnapshot GetMatchState(string sessionToken, long matchId);
 
         [OperationContract]
         [FaultContract(typeof(Proxy.MatchFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.SessionFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = DiagnosticsNamespace)]
-        Proxy.MatchStateSnapshot PlacePiece(string sessionToken, Proxy.PiecePlacement placement);
+        public Proxy.MatchStateSnapshot PlacePiece(string sessionToken,
+            Proxy.PiecePlacement placement);
 
         [OperationContract]
         [FaultContract(typeof(Proxy.MatchFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.SessionFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = DiagnosticsNamespace)]
-        Proxy.MatchConclusion ForfeitMatch(string sessionToken, long matchId);
+        public Proxy.MatchConclusion ForfeitMatch(string sessionToken, long matchId);
 
         [OperationContract]
         [FaultContract(typeof(Proxy.MatchFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.SessionFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = DiagnosticsNamespace)]
-        Proxy.MatchStateSnapshot ObserveMatch(string sessionToken, long matchId);
+        public Proxy.MatchStateSnapshot ObserveMatch(string sessionToken, long matchId);
 
         [OperationContract]
         [FaultContract(typeof(Proxy.MatchFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.SessionFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = DiagnosticsNamespace)]
-        Proxy.MatchSummary[] GetMatchHistory(string sessionToken);
+        public Proxy.MatchSummary[] GetMatchHistory(string sessionToken);
 
         [OperationContract]
         [FaultContract(typeof(Proxy.MatchFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.SessionFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = DiagnosticsNamespace)]
-        Proxy.MatchDetails GetMatchDetails(string sessionToken, long matchId);
+        public Proxy.MatchDetails GetMatchDetails(string sessionToken, long matchId);
 
         [OperationContract]
         [FaultContract(typeof(Proxy.MatchFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.SessionFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = DiagnosticsNamespace)]
-        Proxy.MoveRecord[] GetMoveHistory(string sessionToken, long matchId);
+        public Proxy.MoveRecord[] GetMoveHistory(string sessionToken, long matchId);
     }
 
     [ServiceContract(
@@ -399,20 +402,21 @@ internal sealed class InMemoryClientWcfHost : IDisposable
         [FaultContract(typeof(Proxy.SessionFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.MatchFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = DiagnosticsNamespace)]
-        void OpenChatChannel(string sessionToken, long matchId);
+        public void OpenChatChannel(string sessionToken, long matchId);
 
         [OperationContract]
         [FaultContract(typeof(Proxy.ChatFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.SessionFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.MatchFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = DiagnosticsNamespace)]
-        Proxy.MatchChatEntry SendChatMessage(string sessionToken, long matchId, string content);
+        public Proxy.MatchChatEntry SendChatMessage(string sessionToken, long matchId,
+            string content);
 
         [OperationContract]
         [FaultContract(typeof(Proxy.SessionFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.MatchFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = DiagnosticsNamespace)]
-        Proxy.MatchChatEntry[] GetChatHistory(string sessionToken, long matchId);
+        public Proxy.MatchChatEntry[] GetChatHistory(string sessionToken, long matchId);
     }
 
     [ServiceBehavior(
@@ -456,7 +460,10 @@ internal sealed class InMemoryClientWcfHost : IDisposable
             else
             {
                 throw new FaultException<Proxy.SessionFault>(
-                    new Proxy.SessionFault { Reason = Proxy.SessionFailure.InvalidVerificationCode });
+                    new Proxy.SessionFault
+                    {
+                        Reason = Proxy.SessionFailure.InvalidVerificationCode
+                    });
             }
 
             string token = "auth-" + Guid.NewGuid().ToString("N");
@@ -752,20 +759,20 @@ internal sealed class InMemoryClientWcfHost : IDisposable
     {
         private sealed class MatchRecordState
         {
-            internal long MatchId;
-            internal string MatchCode = string.Empty;
-            internal Proxy.MatchConfiguration Configuration = new Proxy.MatchConfiguration();
-            internal Proxy.MatchState State;
-            internal List<Proxy.MatchParticipantSummary> Participants =
+            internal long _matchId;
+            internal string _matchCode = string.Empty;
+            internal Proxy.MatchConfiguration _configuration = new Proxy.MatchConfiguration();
+            internal Proxy.MatchState _state;
+            internal List<Proxy.MatchParticipantSummary> _participants =
                 new List<Proxy.MatchParticipantSummary>();
-            internal Proxy.BoardCellState[] Board = new Proxy.BoardCellState[64];
-            internal long Version;
-            internal int? CurrentTurnSeatNumber;
-            internal Dictionary<long, Proxy.IGameplayMatchServiceCallback> GameplayCallbacks =
+            internal Proxy.BoardCellState[] _board = new Proxy.BoardCellState[64];
+            internal long _version;
+            internal int? _currentTurnSeatNumber;
+            internal Dictionary<long, Proxy.IGameplayMatchServiceCallback> _gameplayCallbacks =
                 new Dictionary<long, Proxy.IGameplayMatchServiceCallback>();
-            internal Dictionary<long, Proxy.IMatchChatServiceCallback> ChatCallbacks =
+            internal Dictionary<long, Proxy.IMatchChatServiceCallback> _chatCallbacks =
                 new Dictionary<long, Proxy.IMatchChatServiceCallback>();
-            internal List<Proxy.MatchChatEntry> ChatMessages = new List<Proxy.MatchChatEntry>();
+            internal List<Proxy.MatchChatEntry> _chatMessages = new List<Proxy.MatchChatEntry>();
         }
 
         private readonly InMemorySessionBackend _sessions;
@@ -815,11 +822,11 @@ internal sealed class InMemoryClientWcfHost : IDisposable
                 long matchId = ++_nextMatchId;
                 MatchRecordState match = new MatchRecordState
                 {
-                    MatchId = matchId,
-                    MatchCode = "M" + matchId,
-                    Configuration = configuration,
-                    State = Proxy.MatchState.Waiting,
-                    Participants = new List<Proxy.MatchParticipantSummary>
+                    _matchId = matchId,
+                    _matchCode = "M" + matchId,
+                    _configuration = configuration,
+                    _state = Proxy.MatchState.Waiting,
+                    _participants = new List<Proxy.MatchParticipantSummary>
                     {
                         new Proxy.MatchParticipantSummary
                         {
@@ -849,13 +856,13 @@ internal sealed class InMemoryClientWcfHost : IDisposable
             lock (_sync)
             {
                 return _matches.Values
-                    .Where(match => match.State == Proxy.MatchState.Waiting
-                        && !match.Participants.Any(player => player.AccountId == accountId))
+                    .Where(match => match._state == Proxy.MatchState.Waiting
+                        && !match._participants.Any(player => player.AccountId == accountId))
                     .Select(match => new Proxy.AvailableMatch
                     {
-                        MatchCode = match.MatchCode,
-                        CreatorDisplayName = match.Participants[0].DisplayName,
-                        TurnDurationSeconds = match.Configuration.TurnDurationSeconds
+                        MatchCode = match._matchCode,
+                        CreatorDisplayName = match._participants[0].DisplayName,
+                        TurnDurationSeconds = match._configuration.TurnDurationSeconds
                     })
                     .ToArray();
             }
@@ -871,15 +878,15 @@ internal sealed class InMemoryClientWcfHost : IDisposable
             lock (_sync)
             {
                 MatchRecordState? match = _matches.Values.FirstOrDefault(
-                    item => string.Equals(item.MatchCode, matchCode, StringComparison.Ordinal)
-                        && item.State == Proxy.MatchState.Waiting);
+                    item => string.Equals(item._matchCode, matchCode, StringComparison.Ordinal)
+                        && item._state == Proxy.MatchState.Waiting);
                 if (match == null)
                 {
                     throw new FaultException<Proxy.MatchFault>(
                         new Proxy.MatchFault { Reason = Proxy.MatchFailure.MatchCodeUnavailable });
                 }
 
-                match.Participants.Add(new Proxy.MatchParticipantSummary
+                match._participants.Add(new Proxy.MatchParticipantSummary
                 {
                     SeatNumber = SecondPlayerSeatNumber,
                     Kind = Proxy.ParticipantKind.Registered,
@@ -890,7 +897,7 @@ internal sealed class InMemoryClientWcfHost : IDisposable
                 startedState = ToMatchStateSnapshot(match);
                 lobbySnapshot = ToLobbySnapshot(match);
 
-                long? creatorId = match.Participants[0].AccountId;
+                long? creatorId = match._participants[0].AccountId;
                 if (creatorId.HasValue)
                 {
                     _lobbyCallbacks.TryGetValue(creatorId.Value, out creatorCallback);
@@ -921,7 +928,7 @@ internal sealed class InMemoryClientWcfHost : IDisposable
             lock (_sync)
             {
                 MatchRecordState match = RequireParticipantMatch(accountId, matchId);
-                match.Configuration.TurnDurationSeconds = turnDurationSeconds;
+                match._configuration.TurnDurationSeconds = turnDurationSeconds;
                 return ToLobbySnapshot(match);
             }
         }
@@ -932,7 +939,7 @@ internal sealed class InMemoryClientWcfHost : IDisposable
             lock (_sync)
             {
                 MatchRecordState match = RequireParticipantMatch(accountId, matchId);
-                match.Participants.Add(new Proxy.MatchParticipantSummary
+                match._participants.Add(new Proxy.MatchParticipantSummary
                 {
                     SeatNumber = SecondPlayerSeatNumber,
                     Kind = Proxy.ParticipantKind.System,
@@ -950,7 +957,7 @@ internal sealed class InMemoryClientWcfHost : IDisposable
             lock (_sync)
             {
                 MatchRecordState match = RequireParticipantMatch(accountId, matchId);
-                match.State = Proxy.MatchState.Cancelled;
+                match._state = Proxy.MatchState.Cancelled;
             }
         }
 
@@ -976,22 +983,22 @@ internal sealed class InMemoryClientWcfHost : IDisposable
             lock (_sync)
             {
                 MatchRecordState match = RequireParticipantMatch(accountId, matchId);
-                callerSeat = match.Participants
+                callerSeat = match._participants
                     .First(player => player.AccountId == accountId)
                     .SeatNumber;
-                match.GameplayCallbacks[accountId] = callback;
+                match._gameplayCallbacks[accountId] = callback;
 
-                foreach (Proxy.MatchParticipantSummary participant in match.Participants)
+                foreach (Proxy.MatchParticipantSummary participant in match._participants)
                 {
                     if (participant.AccountId.HasValue
-                        && match.GameplayCallbacks.ContainsKey(participant.AccountId.Value))
+                        && match._gameplayCallbacks.ContainsKey(participant.AccountId.Value))
                     {
                         notifications.Add((callback, participant.SeatNumber));
                     }
                 }
 
                 foreach (KeyValuePair<long, Proxy.IGameplayMatchServiceCallback> entry
-                    in match.GameplayCallbacks)
+                    in match._gameplayCallbacks)
                 {
                     if (entry.Key != accountId)
                     {
@@ -1019,15 +1026,15 @@ internal sealed class InMemoryClientWcfHost : IDisposable
             lock (_sync)
             {
                 MatchRecordState match = RequireParticipantMatch(accountId, matchId);
-                int seat = match.Participants
+                int seat = match._participants
                     .First(player => player.AccountId == accountId)
                     .SeatNumber;
                 return new Proxy.MatchInformation
                 {
-                    MatchId = match.MatchId,
-                    Participants = match.Participants.ToArray(),
+                    MatchId = match._matchId,
+                    Participants = match._participants.ToArray(),
                     AssignedSeatNumber = seat,
-                    TurnDurationSeconds = match.Configuration.TurnDurationSeconds
+                    TurnDurationSeconds = match._configuration.TurnDurationSeconds
                 };
             }
         }
@@ -1059,20 +1066,20 @@ internal sealed class InMemoryClientWcfHost : IDisposable
             lock (_sync)
             {
                 MatchRecordState match = RequireParticipantMatch(accountId, placement.MatchId);
-                int callerSeat = match.Participants
+                int callerSeat = match._participants
                     .First(player => player.AccountId == accountId)
                     .SeatNumber;
-                if (match.CurrentTurnSeatNumber != callerSeat)
+                if (match._currentTurnSeatNumber != callerSeat)
                 {
                     throw new FaultException<Proxy.MatchFault>(
                         new Proxy.MatchFault { Reason = Proxy.MatchFailure.NotPlayersTurn });
                 }
 
                 ApplyReversiMove(match, placement.Row, placement.Column, callerSeat);
-                match.Version++;
-                match.CurrentTurnSeatNumber = GetOpponentSeatNumber(callerSeat);
+                match._version++;
+                match._currentTurnSeatNumber = GetOpponentSeatNumber(callerSeat);
                 snapshot = ToMatchStateSnapshot(match);
-                callbacks = match.GameplayCallbacks.Values.ToArray();
+                callbacks = match._gameplayCallbacks.Values.ToArray();
             }
 
             foreach (Proxy.IGameplayMatchServiceCallback callback in callbacks)
@@ -1096,21 +1103,21 @@ internal sealed class InMemoryClientWcfHost : IDisposable
             lock (_sync)
             {
                 MatchRecordState match = RequireParticipantMatch(accountId, matchId);
-                int callerSeat = match.Participants
+                int callerSeat = match._participants
                     .First(player => player.AccountId == accountId)
                     .SeatNumber;
-                match.State = Proxy.MatchState.Finished;
-                match.Version++;
+                match._state = Proxy.MatchState.Finished;
+                match._version++;
                 return new Proxy.MatchConclusion
                 {
-                    MatchId = match.MatchId,
-                    MatchStateVersion = match.Version,
+                    MatchId = match._matchId,
+                    MatchStateVersion = match._version,
                     Reason = Proxy.MatchEndReason.Abandonment,
                     AbandoningSeatNumber = callerSeat,
                     WinnerSeatNumber = GetOpponentSeatNumber(callerSeat),
-                    BlackPieceCount = match.Board.Count(
+                    BlackPieceCount = match._board.Count(
                         cell => cell == Proxy.BoardCellState.Black),
-                    WhitePieceCount = match.Board.Count(
+                    WhitePieceCount = match._board.Count(
                         cell => cell == Proxy.BoardCellState.White),
                     EndedAtUtc = DateTime.UtcNow
                 };
@@ -1145,7 +1152,7 @@ internal sealed class InMemoryClientWcfHost : IDisposable
             lock (_sync)
             {
                 MatchRecordState match = RequireParticipantMatch(accountId, matchId);
-                match.ChatCallbacks[accountId] = callback;
+                match._chatCallbacks[accountId] = callback;
             }
         }
 
@@ -1167,19 +1174,19 @@ internal sealed class InMemoryClientWcfHost : IDisposable
             lock (_sync)
             {
                 MatchRecordState match = RequireParticipantMatch(accountId, matchId);
-                int callerSeat = match.Participants
+                int callerSeat = match._participants
                     .First(player => player.AccountId == accountId)
                     .SeatNumber;
                 entry = new Proxy.MatchChatEntry
                 {
-                    MatchId = match.MatchId,
-                    MessageNumber = match.ChatMessages.Count + 1,
+                    MatchId = match._matchId,
+                    MessageNumber = match._chatMessages.Count + 1,
                     SenderSeatNumber = callerSeat,
                     Content = trimmed,
                     SentAtUtc = DateTime.UtcNow
                 };
-                match.ChatMessages.Add(entry);
-                callbacks = match.ChatCallbacks.Values.ToArray();
+                match._chatMessages.Add(entry);
+                callbacks = match._chatCallbacks.Values.ToArray();
             }
 
             foreach (Proxy.IMatchChatServiceCallback callback in callbacks)
@@ -1203,7 +1210,7 @@ internal sealed class InMemoryClientWcfHost : IDisposable
             lock (_sync)
             {
                 MatchRecordState match = RequireParticipantMatch(accountId, matchId);
-                return match.ChatMessages.ToArray();
+                return match._chatMessages.ToArray();
             }
         }
 
@@ -1218,16 +1225,16 @@ internal sealed class InMemoryClientWcfHost : IDisposable
                 _lobbyCallbacks.Remove(accountId);
                 foreach (MatchRecordState match in _matches.Values)
                 {
-                    match.GameplayCallbacks.Remove(accountId);
-                    match.ChatCallbacks.Remove(accountId);
-                    Proxy.MatchParticipantSummary? participant = match.Participants
+                    match._gameplayCallbacks.Remove(accountId);
+                    match._chatCallbacks.Remove(accountId);
+                    Proxy.MatchParticipantSummary? participant = match._participants
                         .FirstOrDefault(player => player.AccountId == accountId);
-                    if (participant != null && match.State == Proxy.MatchState.InProgress)
+                    if (participant != null && match._state == Proxy.MatchState.InProgress)
                     {
                         foreach (Proxy.IGameplayMatchServiceCallback callback
-                            in match.GameplayCallbacks.Values)
+                            in match._gameplayCallbacks.Values)
                         {
-                            notifications.Add((match.MatchId, participant.SeatNumber, callback));
+                            notifications.Add((match._matchId, participant.SeatNumber, callback));
                         }
                     }
                 }
@@ -1262,19 +1269,20 @@ internal sealed class InMemoryClientWcfHost : IDisposable
             }
         }
 
-        private void RemoveGameplayCallback(long matchId, Proxy.IGameplayMatchServiceCallback callback)
+        private void RemoveGameplayCallback(long matchId,
+            Proxy.IGameplayMatchServiceCallback callback)
         {
             lock (_sync)
             {
                 if (_matches.TryGetValue(matchId, out MatchRecordState? match))
                 {
-                    long[] disconnectedAccounts = match.GameplayCallbacks
+                    long[] disconnectedAccounts = match._gameplayCallbacks
                         .Where(entry => ReferenceEquals(entry.Value, callback))
                         .Select(entry => entry.Key)
                         .ToArray();
                     foreach (long accountId in disconnectedAccounts)
                     {
-                        match.GameplayCallbacks.Remove(accountId);
+                        match._gameplayCallbacks.Remove(accountId);
                     }
                 }
             }
@@ -1286,13 +1294,13 @@ internal sealed class InMemoryClientWcfHost : IDisposable
             {
                 if (_matches.TryGetValue(matchId, out MatchRecordState? match))
                 {
-                    long[] disconnectedAccounts = match.ChatCallbacks
+                    long[] disconnectedAccounts = match._chatCallbacks
                         .Where(entry => ReferenceEquals(entry.Value, callback))
                         .Select(entry => entry.Key)
                         .ToArray();
                     foreach (long accountId in disconnectedAccounts)
                     {
-                        match.ChatCallbacks.Remove(accountId);
+                        match._chatCallbacks.Remove(accountId);
                     }
                 }
             }
@@ -1313,7 +1321,7 @@ internal sealed class InMemoryClientWcfHost : IDisposable
                     new Proxy.MatchFault { Reason = Proxy.MatchFailure.MatchNotFound });
             }
 
-            if (!match.Participants.Any(player => player.AccountId == accountId))
+            if (!match._participants.Any(player => player.AccountId == accountId))
             {
                 throw new FaultException<Proxy.MatchFault>(
                     new Proxy.MatchFault { Reason = Proxy.MatchFailure.Unauthorized });
@@ -1324,14 +1332,14 @@ internal sealed class InMemoryClientWcfHost : IDisposable
 
         private static void InitializeBoard(MatchRecordState match)
         {
-            Array.Clear(match.Board, 0, match.Board.Length);
-            match.Board[27] = Proxy.BoardCellState.White;
-            match.Board[28] = Proxy.BoardCellState.Black;
-            match.Board[35] = Proxy.BoardCellState.Black;
-            match.Board[36] = Proxy.BoardCellState.White;
-            match.State = Proxy.MatchState.InProgress;
-            match.Version = InitialMatchVersion;
-            match.CurrentTurnSeatNumber = FirstPlayerSeatNumber;
+            Array.Clear(match._board, 0, match._board.Length);
+            match._board[27] = Proxy.BoardCellState.White;
+            match._board[28] = Proxy.BoardCellState.Black;
+            match._board[35] = Proxy.BoardCellState.Black;
+            match._board[36] = Proxy.BoardCellState.White;
+            match._state = Proxy.MatchState.InProgress;
+            match._version = InitialMatchVersion;
+            match._currentTurnSeatNumber = FirstPlayerSeatNumber;
         }
 
         private static void ApplyReversiMove(
@@ -1346,7 +1354,7 @@ internal sealed class InMemoryClientWcfHost : IDisposable
             Proxy.BoardCellState opponent = seatNumber == FirstPlayerSeatNumber
                 ? Proxy.BoardCellState.White
                 : Proxy.BoardCellState.Black;
-            match.Board[(row * 8) + column] = mine;
+            match._board[(row * 8) + column] = mine;
 
             int[] directions = { -1, 0, 1 };
             foreach (int dRow in directions)
@@ -1364,15 +1372,15 @@ internal sealed class InMemoryClientWcfHost : IDisposable
                     while (currentRow >= 0 && currentRow < 8 && currentCol >= 0 && currentCol < 8)
                     {
                         int index = (currentRow * 8) + currentCol;
-                        if (match.Board[index] == opponent)
+                        if (match._board[index] == opponent)
                         {
                             toFlip.Add(index);
                         }
-                        else if (match.Board[index] == mine && toFlip.Count > 0)
+                        else if (match._board[index] == mine && toFlip.Count > 0)
                         {
                             foreach (int flipIndex in toFlip)
                             {
-                                match.Board[flipIndex] = mine;
+                                match._board[flipIndex] = mine;
                             }
                             break;
                         }
@@ -1392,11 +1400,11 @@ internal sealed class InMemoryClientWcfHost : IDisposable
         {
             return new Proxy.LobbySnapshot
             {
-                MatchId = match.MatchId,
-                MatchCode = match.MatchCode,
-                Participants = match.Participants.ToArray(),
-                Configuration = match.Configuration,
-                State = match.State
+                MatchId = match._matchId,
+                MatchCode = match._matchCode,
+                Participants = match._participants.ToArray(),
+                Configuration = match._configuration,
+                State = match._state
             };
         }
 
@@ -1404,13 +1412,13 @@ internal sealed class InMemoryClientWcfHost : IDisposable
         {
             return new Proxy.MatchStateSnapshot
             {
-                MatchId = match.MatchId,
-                MatchStateVersion = match.Version,
-                State = match.State,
-                Board = match.Board.ToArray(),
-                BlackPieceCount = match.Board.Count(cell => cell == Proxy.BoardCellState.Black),
-                WhitePieceCount = match.Board.Count(cell => cell == Proxy.BoardCellState.White),
-                CurrentTurnSeatNumber = match.CurrentTurnSeatNumber,
+                MatchId = match._matchId,
+                MatchStateVersion = match._version,
+                State = match._state,
+                Board = match._board.ToArray(),
+                BlackPieceCount = match._board.Count(cell => cell == Proxy.BoardCellState.Black),
+                WhitePieceCount = match._board.Count(cell => cell == Proxy.BoardCellState.White),
+                CurrentTurnSeatNumber = match._currentTurnSeatNumber,
                 TurnStartedAtUtc = DateTime.UtcNow
             };
         }

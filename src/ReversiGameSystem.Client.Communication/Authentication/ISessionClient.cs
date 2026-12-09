@@ -4,21 +4,21 @@ namespace ReversiGameSystem.Authentication;
 
 internal interface ISessionClient
 {
-    Task<SessionStatus> RequestLoginCode(string loginIdentifier, string password);
+    public Task<SessionStatus> RequestLoginCode(string loginIdentifier, string password);
 
-    Task<SessionStatus> CompleteLogin(
+    public Task<SessionStatus> CompleteLogin(
         string loginIdentifier,
         string verificationCode);
 
-    Task<SessionStatus> OpenGuestSession(string displayName);
+    public Task<SessionStatus> OpenGuestSession(string displayName);
 
-    Task<SessionStatus> CloseSession(string sessionToken);
+    public Task<SessionStatus> CloseSession(string sessionToken);
 
-    Task<SessionStatus> ReportSessionHeartbeat(string sessionToken);
+    public Task<SessionStatus> ReportSessionHeartbeat(string sessionToken);
 
-    AuthenticatedAccountSession ReadAuthenticatedSession();
+    public AuthenticatedAccountSession ReadAuthenticatedSession();
 
-    GuestAccountSession ReadGuestSession();
+    public GuestAccountSession ReadGuestSession();
 
-    void DiscardSession();
+    public void DiscardSession();
 }

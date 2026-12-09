@@ -10,7 +10,7 @@ public sealed class FriendshipSnapshotTests
     [TestMethod]
     public void Refresh_ConcurrentConnection_PreservesLatestPresence()
     {
-        FriendshipSnapshot snapshot = new();
+        FriendshipSnapshot snapshot = new FriendshipSnapshot();
         snapshot.BeginRefresh();
         snapshot.Change(2, FriendChange.Connected);
         snapshot.CompleteRefresh(new[] { Bob(false) });
@@ -20,7 +20,7 @@ public sealed class FriendshipSnapshotTests
     [TestMethod]
     public void Refresh_ConcurrentRemoval_DoesNotRestoreFriend()
     {
-        FriendshipSnapshot snapshot = new();
+        FriendshipSnapshot snapshot = new FriendshipSnapshot();
         snapshot.BeginRefresh();
         snapshot.Change(2, FriendChange.Removed);
         snapshot.CompleteRefresh(new[] { Bob(true) });
@@ -30,7 +30,7 @@ public sealed class FriendshipSnapshotTests
     [TestMethod]
     public void Notifications_LastChangeWins_AndReadsAreIsolated()
     {
-        FriendshipSnapshot snapshot = new();
+        FriendshipSnapshot snapshot = new FriendshipSnapshot();
         snapshot.BeginRefresh();
         snapshot.Change(2, FriendChange.Connected);
         snapshot.Change(2, FriendChange.Disconnected);
@@ -46,9 +46,12 @@ public sealed class FriendshipSnapshotTests
         Assert.AreEqual(0, snapshot.Read().Length);
     }
 
-    private static Proxy.FriendSummary Bob(bool online) => new()
+    private static Proxy.FriendSummary Bob(bool online)
     {
-        Account = new Proxy.AccountReference { AccountId = 2, Username = "Bob" },
-        IsOnline = online
-    };
+        return new Proxy.FriendSummary
+        {
+            Account = new Proxy.AccountReference { AccountId = 2, Username = "Bob" },
+            IsOnline = online
+        };
+    }
 }

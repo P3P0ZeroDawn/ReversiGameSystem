@@ -278,7 +278,10 @@ public partial class AccountInformationPage : Page
         while (true)
         {
             TextInputDialogWindow dialog = new TextInputDialogWindow(
-                options, LocalizationManager.Instance) { Owner = Window.GetWindow(this) };
+                options, LocalizationManager.Instance)
+            {
+                Owner = Window.GetWindow(this)
+            };
             if (dialog.ShowDialog() != true)
             {
                 return;

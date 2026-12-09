@@ -218,7 +218,8 @@ public sealed class GameplayMatchRulesTests
     }
 
     [TestMethod]
-    public void ConcludeAsInconclusiveByDisconnection_InProgressMatch_SetsInconclusiveWithoutWinner()
+    public void
+        ConcludeAsInconclusiveByDisconnection_InProgressMatch_SetsInconclusiveWithoutWinner()
     {
         Match match = CreateInProgressMatch(40);
         GameplayMatchRules.InitializeStartedMatch(match, BaseUtc);
@@ -241,7 +242,8 @@ public sealed class GameplayMatchRulesTests
     }
 
     [TestMethod]
-    public void ConcludeAsInconclusiveByDisconnection_SecondCall_ReturnsMatchFinishedWithoutMutating()
+    public void
+        ConcludeAsInconclusiveByDisconnection_SecondCall_ReturnsMatchFinishedWithoutMutating()
     {
         Match match = CreateInProgressMatch(40);
         GameplayMatchRules.InitializeStartedMatch(match, BaseUtc);

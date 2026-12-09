@@ -4,23 +4,24 @@ namespace ReversiGameSystem.Friendships;
 
 internal interface IFriendshipClient
 {
-    bool IsConnected { get; }
+    public bool IsConnected { get; }
 
-    FriendSummary[] ReadFriends();
+    public FriendSummary[] ReadFriends();
 
-    PlayerAccount[] ReadPlayers();
+    public PlayerAccount[] ReadPlayers();
 
-    PendingFriendRequest[] ReadPendingRequests();
+    public PendingFriendRequest[] ReadPendingRequests();
 
-    Task<FriendshipStatus> LoadFriends(string sessionToken);
+    public Task<FriendshipStatus> LoadFriends(string sessionToken);
 
-    Task<FriendshipStatus> FindPlayers(string sessionToken, string searchText);
+    public Task<FriendshipStatus> FindPlayers(string sessionToken, string searchText);
 
-    Task<FriendshipStatus> LoadPendingRequests(string sessionToken);
+    public Task<FriendshipStatus> LoadPendingRequests(string sessionToken);
 
-    Task<FriendshipStatus> SendFriendRequest(string sessionToken, long recipientAccountId);
+    public Task<FriendshipStatus> SendFriendRequest(string sessionToken, long recipientAccountId);
 
-    Task<FriendshipStatus> RespondToFriendRequest(string sessionToken, string requestId, bool accept);
+    public Task<FriendshipStatus> RespondToFriendRequest(
+        string sessionToken, string requestId, bool accept);
 
-    Task<FriendshipStatus> RemoveFriend(string sessionToken, long friendAccountId);
+    public Task<FriendshipStatus> RemoveFriend(string sessionToken, long friendAccountId);
 }

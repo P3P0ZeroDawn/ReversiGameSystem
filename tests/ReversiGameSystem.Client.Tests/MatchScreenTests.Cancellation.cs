@@ -155,7 +155,8 @@ public sealed partial class MatchScreenTests
             Control<Button>(page, triggerName).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             if (!canceled)
             {
-                throw new InvalidOperationException("The owned cancellation dialog was not exercised.");
+                throw new InvalidOperationException(
+                    "The owned cancellation dialog was not exercised.");
             }
         }
         finally
@@ -191,7 +192,8 @@ public sealed partial class MatchScreenTests
                     .GetAwaiter().GetResult();
                 if (creation != MatchStatus.Success)
                 {
-                    throw new InvalidOperationException("The cancellation match could not be prepared.");
+                    throw new InvalidOperationException(
+                        "The cancellation match could not be prepared.");
                 }
                 SynchronizationContext.SetSynchronizationContext(
                     new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));

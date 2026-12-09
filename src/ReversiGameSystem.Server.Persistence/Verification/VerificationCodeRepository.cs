@@ -58,8 +58,14 @@ WHERE identityKey = @identity;";
                 SavePendingCodeCommand,
                 IdentityParameter(pendingCode.IdentityKey),
                 DigestParameter(pendingCode.Digest),
-                new SqlParameter("@expires", SqlDbType.DateTime2) { Value = pendingCode.ExpiresAtUtc },
-                new SqlParameter("@created", SqlDbType.DateTime2) { Value = pendingCode.CreatedAtUtc },
+                new SqlParameter("@expires", SqlDbType.DateTime2)
+                {
+                    Value = pendingCode.ExpiresAtUtc
+                },
+                new SqlParameter("@created", SqlDbType.DateTime2)
+                {
+                    Value = pendingCode.CreatedAtUtc
+                },
                 new SqlParameter("@email", SqlDbType.NVarChar, 254)
                 {
                     Value = pendingCode.RecipientAddress
@@ -173,13 +179,16 @@ WHERE identityKey = @identity;";
         return storedCode;
     }
 
-    private static string GetPurposeCode(VerificationPurpose purpose) => purpose switch
+    private static string GetPurposeCode(VerificationPurpose purpose)
     {
-        VerificationPurpose.Login => "LOGIN",
-        VerificationPurpose.Registration => "ACCOUNT_CREATION",
-        VerificationPurpose.PasswordReset => "PASSWORD_RESET",
-        _ => throw new ArgumentOutOfRangeException(nameof(purpose))
-    };
+        return purpose switch
+        {
+            VerificationPurpose.Login => "LOGIN",
+            VerificationPurpose.Registration => "ACCOUNT_CREATION",
+            VerificationPurpose.PasswordReset => "PASSWORD_RESET",
+            _ => throw new ArgumentOutOfRangeException(nameof(purpose))
+        };
+    }
 
     private static SqlParameter IdentityParameter(string key)
     {

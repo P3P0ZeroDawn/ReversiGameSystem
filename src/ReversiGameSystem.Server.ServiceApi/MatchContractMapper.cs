@@ -268,17 +268,20 @@ public static class MatchContractMapper
 
     internal static MatchEndReason MapEndReason(string? endReason)
     {
-        if (string.Equals(endReason, MatchEndReasons.Inactivity, StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(endReason, MatchEndReasons.Inactivity,
+            StringComparison.OrdinalIgnoreCase))
         {
             return MatchEndReason.Inactivity;
         }
 
-        if (string.Equals(endReason, MatchEndReasons.Abandonment, StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(endReason, MatchEndReasons.Abandonment,
+            StringComparison.OrdinalIgnoreCase))
         {
             return MatchEndReason.Abandonment;
         }
 
-        if (string.Equals(endReason, MatchEndReasons.ConnectionLost, StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(endReason, MatchEndReasons.ConnectionLost,
+            StringComparison.OrdinalIgnoreCase))
         {
             return MatchEndReason.ConnectionLost;
         }

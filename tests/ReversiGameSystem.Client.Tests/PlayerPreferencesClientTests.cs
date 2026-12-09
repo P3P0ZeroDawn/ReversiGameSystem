@@ -312,7 +312,7 @@ public sealed class PlayerPreferencesClientTests
     public void DiscardSession_PendingLoad_DoesNotRestoreConfirmedCache()
     {
         using PreferencesHost host = new PreferencesHost();
-        host.Service.DelayPreferencesRead = true;
+        host.Service._delayPreferencesRead = true;
         PlayerPreferencesClient client = host.CreateClient();
         Task<PreferencesStatus> pending = client.LoadPreferences(SessionToken);
         try
@@ -360,7 +360,7 @@ public sealed class PlayerPreferencesClientTests
     public void ChangeLanguage_DiscardDuringRead_DoesNotWrite()
     {
         using PreferencesHost host = new PreferencesHost();
-        host.Service.DelayPreferencesRead = true;
+        host.Service._delayPreferencesRead = true;
         PlayerPreferencesClient client = host.CreateClient();
         Task<PreferencesStatus> pending = client.ChangeLanguage(SessionToken, RequestedLocale);
         try
@@ -404,19 +404,20 @@ public sealed class PlayerPreferencesClientTests
     internal interface IPreferencesTestService
     {
         [OperationContract]
-        Proxy.PlayerPreferences GetPlayerPreferences(string sessionToken);
+        public Proxy.PlayerPreferences GetPlayerPreferences(string sessionToken);
 
         [OperationContract]
         [FaultContract(typeof(Proxy.PreferencesFault), Namespace = ContractNamespace)]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = DiagnosticsNamespace)]
-        void UpdatePlayerPreferences(string sessionToken, Proxy.PlayerPreferences preferences);
+        public void UpdatePlayerPreferences(string sessionToken,
+            Proxy.PlayerPreferences preferences);
 
         [OperationContract]
-        Proxy.ImageContent? GetBoardBackground(string sessionToken);
+        public Proxy.ImageContent? GetBoardBackground(string sessionToken);
 
         [OperationContract]
         [FaultContract(typeof(Proxy.PreferencesFault), Namespace = ContractNamespace)]
-        void ChangeBoardBackground(string sessionToken, Proxy.ImageContent image);
+        public void ChangeBoardBackground(string sessionToken, Proxy.ImageContent image);
     }
 
     [ServiceBehavior(InstanceContextMode = InstanceContextMode.Single,
@@ -435,7 +436,7 @@ public sealed class PlayerPreferencesClientTests
 
         internal int PreferenceReads { get; private set; }
 
-        internal volatile bool DelayPreferencesRead;
+        internal volatile bool _delayPreferencesRead;
         internal Proxy.ImageContent? Background { get; set; }
 
         internal ManualResetEventSlim ReadStarted { get; } = new ManualResetEventSlim();
@@ -454,7 +455,7 @@ public sealed class PlayerPreferencesClientTests
         public Proxy.PlayerPreferences GetPlayerPreferences(string sessionToken)
         {
             PreferenceReads++;
-            if (DelayPreferencesRead)
+            if (_delayPreferencesRead)
             {
                 ReadStarted.Set();
                 if (!ContinueRead.Wait(PendingReadTimeout))

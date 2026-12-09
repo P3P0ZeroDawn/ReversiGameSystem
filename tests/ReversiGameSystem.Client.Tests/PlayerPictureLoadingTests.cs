@@ -373,7 +373,10 @@ public sealed class PlayerPictureLoadingTests
         {
             return new Proxy.PlayerProfile
             {
-                Account = new Proxy.AccountReference { AccountId = targetAccountId ?? LocalAccount },
+                Account = new Proxy.AccountReference
+                {
+                    AccountId = targetAccountId ?? LocalAccount
+                },
                 Statistics = new Proxy.PlayerStatistics(),
                 HasProfileImage = targetAccountId != OpponentAccount || OpponentHasImage
             };

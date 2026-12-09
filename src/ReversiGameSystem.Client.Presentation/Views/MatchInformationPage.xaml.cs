@@ -175,9 +175,11 @@ public partial class MatchInformationPage : Page
         LocalizationManager localization = LocalizationManager.Instance;
         MatchStateSnapshot state = _spectator.State;
         modeTextBlock.Text = localization["MatchInformation_SpectatorMode"];
-        blackPlayerTextBlock.Text = string.Format(localization["MatchInformation_BlackPlayerFormat"],
+        blackPlayerTextBlock.Text = string.Format(
+            localization["MatchInformation_BlackPlayerFormat"],
             _spectator.GetPlayerName(BlackSeatNumber));
-        whitePlayerTextBlock.Text = string.Format(localization["MatchInformation_WhitePlayerFormat"],
+        whitePlayerTextBlock.Text = string.Format(
+            localization["MatchInformation_WhitePlayerFormat"],
             _spectator.GetPlayerName(WhiteSeatNumber));
         string stateKey = "MatchInformation_InProgressState";
         if (state.State == ConfirmedMatchState.Finished)
@@ -234,9 +236,11 @@ public partial class MatchInformationPage : Page
         LocalizationManager localization = LocalizationManager.Instance;
         modeTextBlock.Text = localization["MatchInformation_ReplayMode"];
         blackPlayerTextBlock.Text = string.Format(
-            localization["MatchInformation_BlackPlayerFormat"], Replay.GetPlayerName(BlackSeatNumber));
+            localization["MatchInformation_BlackPlayerFormat"],
+            Replay.GetPlayerName(BlackSeatNumber));
         whitePlayerTextBlock.Text = string.Format(
-            localization["MatchInformation_WhitePlayerFormat"], Replay.GetPlayerName(WhiteSeatNumber));
+            localization["MatchInformation_WhitePlayerFormat"],
+            Replay.GetPlayerName(WhiteSeatNumber));
         stateTextBlock.Text = string.Format(localization["MatchInformation_StateFormat"],
             localization[Replay.IsFinished ? "MatchInformation_FinishedState"
                 : "MatchInformation_InProgressState"]);

@@ -23,7 +23,7 @@ internal static class ClientRuntime
 
     private const int ExitSessionCloseTimeoutMilliseconds = 1500;
 
-    private static readonly object s_heartbeatLock = new object();
+    private static readonly object HeartbeatLock = new object();
 
     private static MatchLobbyClient? s_lobby;
 
@@ -362,7 +362,7 @@ internal static class ClientRuntime
     {
         if (status == SessionStatus.ServiceUnavailable)
         {
-            lock (s_heartbeatLock)
+            lock (HeartbeatLock)
             {
                 s_wasHeartbeatUnavailable = true;
             }
@@ -370,7 +370,7 @@ internal static class ClientRuntime
         else if (status == SessionStatus.Success)
         {
             bool recovered = false;
-            lock (s_heartbeatLock)
+            lock (HeartbeatLock)
             {
                 if (s_wasHeartbeatUnavailable)
                 {
@@ -392,7 +392,7 @@ internal static class ClientRuntime
 
     private static void StartHeartbeatTimer()
     {
-        lock (s_heartbeatLock)
+        lock (HeartbeatLock)
         {
             s_wasHeartbeatUnavailable = false;
             if (s_heartbeatTimer != null)
@@ -413,7 +413,7 @@ internal static class ClientRuntime
 
     private static void StopHeartbeatTimer()
     {
-        lock (s_heartbeatLock)
+        lock (HeartbeatLock)
         {
             s_wasHeartbeatUnavailable = false;
             s_heartbeatTimer?.Dispose();

@@ -296,10 +296,12 @@ public sealed partial class LeaderboardViewModelTests
         [OperationContract(Action = "urn:reversi:services:v1/IPlayerProfileService/GetProfileImage",
             ReplyAction = "urn:reversi:services:v1/IPlayerProfileService/GetProfileImageResponse")]
         [FaultContract(typeof(Proxy.ProfileFault),
-            Action = "urn:reversi:services:v1/IPlayerProfileService/GetProfileImageProfileFaultFault",
+            Action =
+                "urn:reversi:services:v1/IPlayerProfileService/GetProfileImageProfileFaultFault",
             Name = "ProfileFault", Namespace = "urn:reversi:contracts:v1")]
         [FaultContract(typeof(Proxy.ServiceFault),
-            Action = "urn:reversi:services:v1/IPlayerProfileService/GetProfileImageServiceFaultFault",
+            Action =
+                "urn:reversi:services:v1/IPlayerProfileService/GetProfileImageServiceFaultFault",
             Name = "ServiceFault", Namespace = "urn:reversi:diagnostics:v1")]
         public Proxy.ImageContent GetProfileImage(string sessionToken, long? targetAccountId);
     }

@@ -20,8 +20,10 @@ public sealed class MatchEndToEndTests
     public void TwoPlayers_RealServer_StartsConfirmedBoardAndExchangesChat()
     {
         using InMemoryClientWcfHost host = new InMemoryClientWcfHost();
-        SessionClient sessions = new(NullLogger<SessionClient>.Instance, () => new Proxy.SessionServiceClient(
-            InMemoryClientWcfHost.CreateBinding(), host.SessionEndpoint));
+        SessionClient sessions = new SessionClient(
+            NullLogger<SessionClient>.Instance,
+            () => new Proxy.SessionServiceClient(
+                InMemoryClientWcfHost.CreateBinding(), host.SessionEndpoint));
         AuthenticatedAccountSession alpha = Authenticate(sessions, "ReviewAlpha", "000001");
         AuthenticatedAccountSession? beta = null;
         GuestAccountSession? guest = null;
@@ -30,21 +32,21 @@ public sealed class MatchEndToEndTests
             beta = Authenticate(sessions, "ReviewBeta", "000002");
             VerifyLanguagePersistence(host, alpha.SessionToken);
             Console.WriteLine("PASS: language persisted through the real preferences proxy.");
-            using MatchLobbyClient firstLobby = new(alpha.SessionToken,
+            using MatchLobbyClient firstLobby = new MatchLobbyClient(alpha.SessionToken,
                 host.MatchLobbyEndpoint.Uri.AbsoluteUri, NullLogger<MatchLobbyClient>.Instance);
-            using MatchCatalogClient firstCatalog = new(alpha.SessionToken,
+            using MatchCatalogClient firstCatalog = new MatchCatalogClient(alpha.SessionToken,
                 host.MatchCatalogEndpoint.Uri.AbsoluteUri, NullLogger<MatchCatalogClient>.Instance);
-            using GameplayClient first = new(alpha.SessionToken,
+            using GameplayClient first = new GameplayClient(alpha.SessionToken,
                 host.GameplayMatchEndpoint.Uri.AbsoluteUri, NullLogger<GameplayClient>.Instance);
-            using MatchChatClient firstChat = new(alpha.SessionToken,
+            using MatchChatClient firstChat = new MatchChatClient(alpha.SessionToken,
                 host.MatchChatEndpoint.Uri.AbsoluteUri, NullLogger<MatchChatClient>.Instance);
-            using MatchLobbyClient secondLobby = new(beta.SessionToken,
+            using MatchLobbyClient secondLobby = new MatchLobbyClient(beta.SessionToken,
                 host.MatchLobbyEndpoint.Uri.AbsoluteUri, NullLogger<MatchLobbyClient>.Instance);
-            using MatchCatalogClient secondCatalog = new(beta.SessionToken,
+            using MatchCatalogClient secondCatalog = new MatchCatalogClient(beta.SessionToken,
                 host.MatchCatalogEndpoint.Uri.AbsoluteUri, NullLogger<MatchCatalogClient>.Instance);
-            using GameplayClient second = new(beta.SessionToken,
+            using GameplayClient second = new GameplayClient(beta.SessionToken,
                 host.GameplayMatchEndpoint.Uri.AbsoluteUri, NullLogger<GameplayClient>.Instance);
-            using MatchChatClient secondChat = new(beta.SessionToken,
+            using MatchChatClient secondChat = new MatchChatClient(beta.SessionToken,
                 host.MatchChatEndpoint.Uri.AbsoluteUri, NullLogger<MatchChatClient>.Instance);
             CancelledCode_RemoteBoundary_RejectsJoin(firstLobby, secondLobby, second);
             Console.WriteLine("PASS: canceled code and registered outsider authorization.");
@@ -54,7 +56,8 @@ public sealed class MatchEndToEndTests
             Assert.AreEqual(false, LoadMatches(firstCatalog)
                 .Any(match => match.MatchCode == waiting.MatchCode));
             Assert.AreEqual(true, LoadMatches(secondCatalog)
-                .Any(match => match.MatchCode == waiting.MatchCode && match.CreatorDisplayName == "ReviewAlpha"));
+                .Any(match => match.MatchCode == waiting.MatchCode
+                    && match.CreatorDisplayName == "ReviewAlpha"));
 
             LobbySnapshot joined = JoinMatch(secondLobby, waiting.MatchCode);
             Assert.AreEqual(waiting.MatchId, joined.MatchId);
@@ -66,8 +69,10 @@ public sealed class MatchEndToEndTests
             MatchInformation secondInfo = LoadInformation(second, waiting.MatchId);
             Assert.AreEqual(1, firstInfo.AssignedSeatNumber);
             Assert.AreEqual(2, secondInfo.AssignedSeatNumber);
-            Assert.AreEqual("ReviewAlpha", firstInfo.Participants.Single(player => player.SeatNumber == 1).DisplayName);
-            Assert.AreEqual("ReviewBeta", firstInfo.Participants.Single(player => player.SeatNumber == 2).DisplayName);
+            Assert.AreEqual("ReviewAlpha", firstInfo.Participants.Single(
+                player => player.SeatNumber == 1).DisplayName);
+            Assert.AreEqual("ReviewBeta", firstInfo.Participants.Single(
+                player => player.SeatNumber == 2).DisplayName);
             Assert.AreEqual(40, firstInfo.TurnDurationSeconds);
             Assert.AreEqual(true, SpinWait.SpinUntil(
                 () => first.ReadParticipantConnection(waiting.MatchId, 1)
@@ -76,7 +81,8 @@ public sealed class MatchEndToEndTests
                     == ParticipantConnectionState.Connected,
                 TimeSpan.FromSeconds(10)));
             Console.WriteLine("PASS: two participants, lobby callback and initial board.");
-            Chat_RealDuplex_ReconcilesReturnCallbackAndHistory(firstChat, secondChat, waiting.MatchId);
+            Chat_RealDuplex_ReconcilesReturnCallbackAndHistory(firstChat, secondChat,
+                waiting.MatchId);
             Console.WriteLine("PASS: two-way chat, history reconciliation and moderation.");
 
             sessions.CloseSession(beta.SessionToken).GetAwaiter().GetResult();
@@ -88,16 +94,17 @@ public sealed class MatchEndToEndTests
             Assert.AreEqual(
                 ConfirmedMatchState.InProgress,
                 LoadState(first, waiting.MatchId).State);
-            Console.WriteLine("PASS: session closure publishes participant disconnection without ending the match.");
+            Console.WriteLine(
+                "PASS: session closure publishes participant disconnection without ending the match.");
 
             guest = OpenGuest(
                 sessions,
                 "Outsider" + Guid.NewGuid().ToString("N").Substring(0, 6));
-            using MatchLobbyClient outsiderLobby = new(guest.SessionToken,
+            using MatchLobbyClient outsiderLobby = new MatchLobbyClient(guest.SessionToken,
                 host.MatchLobbyEndpoint.Uri.AbsoluteUri, NullLogger<MatchLobbyClient>.Instance);
-            using GameplayClient outsider = new(guest.SessionToken,
+            using GameplayClient outsider = new GameplayClient(guest.SessionToken,
                 host.GameplayMatchEndpoint.Uri.AbsoluteUri, NullLogger<GameplayClient>.Instance);
-            using MatchChatClient outsiderChat = new(guest.SessionToken,
+            using MatchChatClient outsiderChat = new MatchChatClient(guest.SessionToken,
                 host.MatchChatEndpoint.Uri.AbsoluteUri, NullLogger<MatchChatClient>.Instance);
             MatchStatus guestInformation = outsider
                 .LoadMatchInformation(waiting.MatchId).GetAwaiter().GetResult();
@@ -108,8 +115,14 @@ public sealed class MatchEndToEndTests
         }
         finally
         {
-            if (guest != null) { sessions.CloseSession(guest.SessionToken).GetAwaiter().GetResult(); }
-            if (beta != null) { sessions.CloseSession(beta.SessionToken).GetAwaiter().GetResult(); }
+            if (guest != null)
+            {
+                sessions.CloseSession(guest.SessionToken).GetAwaiter().GetResult();
+            }
+            if (beta != null)
+            {
+                sessions.CloseSession(beta.SessionToken).GetAwaiter().GetResult();
+            }
             sessions.CloseSession(alpha.SessionToken).GetAwaiter().GetResult();
         }
     }
@@ -223,13 +236,15 @@ public sealed class MatchEndToEndTests
 
     private static AvailableMatch[] LoadMatches(MatchCatalogClient client)
     {
-        Assert.AreEqual(MatchStatus.Success, client.LoadAvailableMatches().GetAwaiter().GetResult());
+        Assert.AreEqual(MatchStatus.Success,
+            client.LoadAvailableMatches().GetAwaiter().GetResult());
         return client.ReadAvailableMatches();
     }
 
     private static MatchStateSnapshot LoadState(GameplayClient client, long matchId)
     {
-        Assert.AreEqual(MatchStatus.Success, client.LoadMatchState(matchId).GetAwaiter().GetResult());
+        Assert.AreEqual(MatchStatus.Success,
+            client.LoadMatchState(matchId).GetAwaiter().GetResult());
         return client.ReadMatchState(matchId);
     }
 

@@ -26,40 +26,40 @@ public sealed class MultiplayerMatchSystemTests
     private const string ChatGreeting = "Good luck!";
     private const int CallbackWaitMilliseconds = 5000;
 
-    private static SystemTestHost? _host;
+    private static SystemTestHost? s_host;
 
     [ClassInitialize]
     public static void ClassInitialize(TestContext context)
     {
-        _host = new SystemTestHost();
+        s_host = new SystemTestHost();
     }
 
     [ClassCleanup]
     public static void ClassCleanup()
     {
-        _host?.Dispose();
+        s_host?.Dispose();
     }
 
     [TestInitialize]
     public void TestInitialize()
     {
-        _host?.ResetState();
+        s_host?.ResetState();
     }
 
     [TestMethod]
     public void TwoPlayerMatch_LobbyChatGameplayForfeitAndLeaderboard_CompletesEndToEnd()
     {
-        if (_host == null)
+        if (s_host == null)
         {
             Assert.Fail("SystemTestHost was not initialized.");
             return;
         }
 
-        AuthenticatedSession playerOne = _host.RegisterAndLogin(
+        AuthenticatedSession playerOne = s_host.RegisterAndLogin(
             PlayerOneUsername,
             PlayerOneEmail,
             SharedPassword);
-        AuthenticatedSession playerTwo = _host.RegisterAndLogin(
+        AuthenticatedSession playerTwo = s_host.RegisterAndLogin(
             PlayerTwoUsername,
             PlayerTwoEmail,
             SharedPassword);
@@ -72,28 +72,28 @@ public sealed class MultiplayerMatchSystemTests
         RecordingChatCallback chatTwoCallback = new RecordingChatCallback();
 
         using SystemTestHost.ClientChannelScope<IMatchLobbyService> lobbyOne =
-            _host.OpenDuplexChannel<IMatchLobbyService, IMatchLobbyServiceCallback>(
+            s_host.OpenDuplexChannel<IMatchLobbyService, IMatchLobbyServiceCallback>(
                 lobbyOneCallback);
         using SystemTestHost.ClientChannelScope<IMatchLobbyService> lobbyTwo =
-            _host.OpenDuplexChannel<IMatchLobbyService, IMatchLobbyServiceCallback>(
+            s_host.OpenDuplexChannel<IMatchLobbyService, IMatchLobbyServiceCallback>(
                 lobbyTwoCallback);
         using SystemTestHost.ClientChannelScope<IMatchCatalogService> catalogTwo =
-            _host.OpenDuplexChannel<IMatchCatalogService, IMatchCatalogServiceCallback>(
+            s_host.OpenDuplexChannel<IMatchCatalogService, IMatchCatalogServiceCallback>(
                 new RecordingCatalogCallback());
         using SystemTestHost.ClientChannelScope<IGameplayMatchService> gameplayOne =
-            _host.OpenDuplexChannel<IGameplayMatchService, IGameplayMatchServiceCallback>(
+            s_host.OpenDuplexChannel<IGameplayMatchService, IGameplayMatchServiceCallback>(
                 gameplayOneCallback);
         using SystemTestHost.ClientChannelScope<IGameplayMatchService> gameplayTwo =
-            _host.OpenDuplexChannel<IGameplayMatchService, IGameplayMatchServiceCallback>(
+            s_host.OpenDuplexChannel<IGameplayMatchService, IGameplayMatchServiceCallback>(
                 gameplayTwoCallback);
         using SystemTestHost.ClientChannelScope<IMatchChatService> chatOne =
-            _host.OpenDuplexChannel<IMatchChatService, IMatchChatServiceCallback>(
+            s_host.OpenDuplexChannel<IMatchChatService, IMatchChatServiceCallback>(
                 chatOneCallback);
         using SystemTestHost.ClientChannelScope<IMatchChatService> chatTwo =
-            _host.OpenDuplexChannel<IMatchChatService, IMatchChatServiceCallback>(
+            s_host.OpenDuplexChannel<IMatchChatService, IMatchChatServiceCallback>(
                 chatTwoCallback);
         using SystemTestHost.ClientChannelScope<ILeaderboardService> leaderboard =
-            _host.OpenChannel<ILeaderboardService>();
+            s_host.OpenChannel<ILeaderboardService>();
 
         LobbySnapshot createdLobby = lobbyOne.Channel.CreateMatch(
             playerOne.SessionToken,

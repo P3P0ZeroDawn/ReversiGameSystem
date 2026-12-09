@@ -29,24 +29,24 @@ public sealed class MatchRepositoryIntegrationTests : RepositoryIntegrationTestB
     private const string WaitingStatusCode = "WAITING";
     private const string InProgressStatusCode = "IN_PROGRESS";
 
-    private static LocalDbTestDatabase? _database;
+    private static LocalDbTestDatabase? s_database;
 
     [ClassInitialize]
     public static void ClassInitialize(TestContext context)
     {
-        _database = InitializeDatabase();
+        s_database = InitializeDatabase();
     }
 
     [ClassCleanup]
     public static void ClassCleanup()
     {
-        CleanupDatabase(_database);
+        CleanupDatabase(s_database);
     }
 
     [TestInitialize]
     public void TestInitialize()
     {
-        _database?.ResetMutableTables();
+        s_database?.ResetMutableTables();
     }
 
     [TestMethod]
@@ -89,8 +89,10 @@ public sealed class MatchRepositoryIntegrationTests : RepositoryIntegrationTestB
         int expectedOpponentMatchCount = 1;
         long? expectedMatchId = created.Value?.Id;
 
-        MatchResult<Match[]> actualCreatorList = repository.GetAvailableMatches(CreatePlayer(creatorId, CreatorUsername));
-        MatchResult<Match[]> actualOpponentList = repository.GetAvailableMatches(CreatePlayer(opponentId, OpponentUsername));
+        MatchResult<Match[]> actualCreatorList = repository.GetAvailableMatches(CreatePlayer(
+            creatorId, CreatorUsername));
+        MatchResult<Match[]> actualOpponentList = repository.GetAvailableMatches(CreatePlayer(
+            opponentId, OpponentUsername));
 
         Assert.AreEqual(expectedCreatorMatchCount, actualCreatorList.Value?.Length);
         Assert.AreEqual(expectedOpponentMatchCount, actualOpponentList.Value?.Length);
@@ -522,7 +524,8 @@ public sealed class MatchRepositoryIntegrationTests : RepositoryIntegrationTestB
         Match created = repository.CreateMatch(CreatePlayer(creatorId, CreatorUsername),
             new MatchSettings(), now).Value
             ?? throw new InvalidOperationException("The waiting match could not be created.");
-        return repository.StartSystemMatch(CreatePlayer(creatorId, CreatorUsername), created.Id, now).Value
+        return repository.StartSystemMatch(CreatePlayer(creatorId, CreatorUsername), created.Id,
+            now).Value
             ?? throw new InvalidOperationException("The system match could not be started.");
     }
 
