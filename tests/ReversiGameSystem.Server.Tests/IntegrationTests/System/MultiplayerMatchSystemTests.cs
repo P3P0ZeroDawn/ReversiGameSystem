@@ -148,12 +148,12 @@ public sealed class MultiplayerMatchSystemTests
         LeaderboardEntry loserEntry = ranking.Single(
             entry => entry.Account.AccountId == playerTwo.Account.AccountId);
 
-        Assert.AreEqual(expectedAvailableCount, availableMatches.Length);
+        Assert.HasCount(expectedAvailableCount, availableMatches);
         Assert.IsTrue(chatDelivered);
         Assert.IsTrue(moveDelivered);
-        Assert.IsTrue(afterMove.MatchStateVersion >= expectedMinVersion);
+        Assert.IsGreaterThanOrEqualTo(expectedMinVersion, afterMove.MatchStateVersion);
         Assert.AreEqual(expectedWinnerSeat, conclusion.WinnerSeatNumber);
-        Assert.AreEqual(expectedPlayerCount, ranking.Length);
+        Assert.HasCount(expectedPlayerCount, ranking);
         Assert.AreEqual(expectedUncountedWins, winnerEntry.Wins);
         Assert.AreEqual(expectedUncountedWins, loserEntry.Wins);
     }

@@ -113,15 +113,15 @@ public sealed class FriendshipPresenceSystemTests
         int expectedCount = 1;
         int expectedEmptyCount = 0;
 
-        Assert.AreEqual(expectedCount, searchResults.Length);
+        Assert.HasCount(expectedCount, searchResults);
         Assert.IsTrue(requestReceived);
-        Assert.AreEqual(expectedCount, pendingForTwo.Length);
+        Assert.HasCount(expectedCount, pendingForTwo);
         Assert.IsTrue(responseReceived);
         Assert.IsTrue(connectedReceived);
-        Assert.AreEqual(expectedCount, friendsOnline.Length);
+        Assert.HasCount(expectedCount, friendsOnline);
         Assert.IsTrue(friendsOnline[0].IsOnline);
         Assert.IsTrue(disconnectedReceived);
-        Assert.AreEqual(expectedEmptyCount, friendsAfterRemoval.Length);
+        Assert.HasCount(expectedEmptyCount, friendsAfterRemoval);
     }
 
     [CallbackBehavior(

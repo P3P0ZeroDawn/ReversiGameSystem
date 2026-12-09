@@ -30,6 +30,8 @@ public sealed class PlayerPreferencesClientTests
     private const string ServerCorrelation = "preferences-test-correlation";
     private static readonly TimeSpan PendingReadTimeout = TimeSpan.FromSeconds(5);
 
+    public TestContext TestContext { get; set; } = null!;
+
     [TestMethod]
     [DataRow(false)]
     [DataRow(true)]
@@ -90,32 +92,32 @@ public sealed class PlayerPreferencesClientTests
     }
 
     [TestMethod]
-    public void ChangeLanguage_UnknownFault_PropagatesFailure()
+    public async Task ChangeLanguage_UnknownFault_PropagatesFailure()
     {
         using PreferencesHost host = new PreferencesHost();
         host.Service.ThrowUnknownFault = true;
         PlayerPreferencesClient client = host.CreateClient();
 
-        Assert.Throws<FaultException>(() =>
-            client.ChangeLanguage(SessionToken, RequestedLocale).GetAwaiter().GetResult());
+        await Assert.ThrowsAsync<FaultException>(() =>
+            client.ChangeLanguage(SessionToken, RequestedLocale));
     }
 
     [TestMethod]
-    public void ChangeLanguage_ServiceFault_PreservesServerCorrelation()
+    public async Task ChangeLanguage_ServiceFault_PreservesServerCorrelation()
     {
         using PreferencesHost host = new PreferencesHost();
         host.Service.ThrowServiceFault = true;
         PlayerPreferencesClient client = host.CreateClient();
 
         FaultException<Proxy.ServiceFault> fault =
-            Assert.Throws<FaultException<Proxy.ServiceFault>>(() =>
-                client.ChangeLanguage(SessionToken, RequestedLocale).GetAwaiter().GetResult());
+            await Assert.ThrowsAsync<FaultException<Proxy.ServiceFault>>(() =>
+                client.ChangeLanguage(SessionToken, RequestedLocale));
 
         Assert.AreEqual(ServerCorrelation, fault.Detail.CorrelationId);
     }
 
     [TestMethod]
-    public void ChangeLanguage_InvalidClientConfiguration_PropagatesFailure()
+    public async Task ChangeLanguage_InvalidClientConfiguration_PropagatesFailure()
     {
         Proxy.PlayerPreferencesServiceClient CreateInvalidClient()
         {
@@ -124,8 +126,8 @@ public sealed class PlayerPreferencesClientTests
         PlayerPreferencesClient client = new PlayerPreferencesClient(
             NullLogger<PlayerPreferencesClient>.Instance, CreateInvalidClient);
 
-        Assert.Throws<InvalidOperationException>(() =>
-            client.ChangeLanguage(SessionToken, RequestedLocale).GetAwaiter().GetResult());
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            client.ChangeLanguage(SessionToken, RequestedLocale));
     }
 
     [TestMethod]
@@ -276,8 +278,7 @@ public sealed class PlayerPreferencesClientTests
 
         Assert.AreEqual(PreferencesStatus.Success, status);
         Assert.AreEqual(JpegMediaType, client.ReadBoardBackground().MediaType);
-        CollectionAssert.AreEqual(new byte[] { 4, 5, 6 },
-            client.ReadBoardBackground().Content);
+        Assert.AreSequenceEqual(new byte[] { 4, 5, 6 }, client.ReadBoardBackground().Content);
     }
 
     [TestMethod]
@@ -317,7 +318,8 @@ public sealed class PlayerPreferencesClientTests
         Task<PreferencesStatus> pending = client.LoadPreferences(SessionToken);
         try
         {
-            Assert.IsTrue(host.Service.ReadStarted.Wait(PendingReadTimeout));
+            Assert.IsTrue(host.Service.ReadStarted.Wait(PendingReadTimeout,
+                TestContext.CancellationToken));
             client.DiscardSession();
         }
         finally
@@ -365,7 +367,8 @@ public sealed class PlayerPreferencesClientTests
         Task<PreferencesStatus> pending = client.ChangeLanguage(SessionToken, RequestedLocale);
         try
         {
-            Assert.IsTrue(host.Service.ReadStarted.Wait(PendingReadTimeout));
+            Assert.IsTrue(host.Service.ReadStarted.Wait(PendingReadTimeout,
+                TestContext.CancellationToken));
             client.DiscardSession();
         }
         finally
@@ -397,7 +400,7 @@ public sealed class PlayerPreferencesClientTests
             .GetAwaiter().GetResult();
 
         Assert.AreEqual(PreferencesStatus.InvalidImage, status);
-        CollectionAssert.AreEqual(new byte[] { 1, 2, 3 }, client.ReadBoardBackground().Content);
+        Assert.AreSequenceEqual(new byte[] { 1, 2, 3 }, client.ReadBoardBackground().Content);
     }
 
     [ServiceContract(Name = "IPlayerPreferencesService", Namespace = ServiceNamespace)]

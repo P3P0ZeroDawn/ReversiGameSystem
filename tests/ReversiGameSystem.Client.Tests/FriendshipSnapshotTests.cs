@@ -14,7 +14,7 @@ public sealed class FriendshipSnapshotTests
         snapshot.BeginRefresh();
         snapshot.Change(2, FriendChange.Connected);
         snapshot.CompleteRefresh(new[] { Bob(false) });
-        Assert.AreEqual(true, snapshot.Read()[0].IsOnline);
+        Assert.IsTrue(snapshot.Read()[0].IsOnline);
     }
 
     [TestMethod]
@@ -24,7 +24,7 @@ public sealed class FriendshipSnapshotTests
         snapshot.BeginRefresh();
         snapshot.Change(2, FriendChange.Removed);
         snapshot.CompleteRefresh(new[] { Bob(true) });
-        Assert.AreEqual(0, snapshot.Read().Length);
+        Assert.IsEmpty(snapshot.Read());
     }
 
     [TestMethod]
@@ -36,14 +36,14 @@ public sealed class FriendshipSnapshotTests
         snapshot.Change(2, FriendChange.Disconnected);
         snapshot.CompleteRefresh(new[] { Bob(true) });
         FriendSummary[] first = snapshot.Read();
-        Assert.AreEqual(false, first[0].IsOnline);
+        Assert.IsFalse(first[0].IsOnline);
         first[0].IsOnline = true;
-        Assert.AreEqual(false, snapshot.Read()[0].IsOnline);
+        Assert.IsFalse(snapshot.Read()[0].IsOnline);
         Assert.AreEqual("Bob", snapshot.Read()[0].Username);
         snapshot.Change(2, FriendChange.Connected);
-        Assert.AreEqual(true, snapshot.Read()[0].IsOnline);
+        Assert.IsTrue(snapshot.Read()[0].IsOnline);
         snapshot.Change(2, FriendChange.Removed);
-        Assert.AreEqual(0, snapshot.Read().Length);
+        Assert.IsEmpty(snapshot.Read());
     }
 
     private static Proxy.FriendSummary Bob(bool online)

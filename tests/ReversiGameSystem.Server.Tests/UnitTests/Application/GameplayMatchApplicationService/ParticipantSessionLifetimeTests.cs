@@ -56,7 +56,7 @@ public sealed class ParticipantSessionLifetimeTests : GameplayMatchApplicationSe
             Sessions.FindAuthenticated(opponentToken).Value!.ExpiresAtUtc
         };
 
-        CollectionAssert.AreEqual(
+        Assert.AreSequenceEqual(
             new[] { expectedExpiration, expectedExpiration }, actualExpirations);
     }
 

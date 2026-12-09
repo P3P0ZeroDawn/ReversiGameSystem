@@ -31,7 +31,7 @@ public sealed class GameViewModelTests
 
         model.UpdateClock(MuteExpiration.AddSeconds(-1));
 
-        Assert.AreEqual(true, model.IsMuted);
+        Assert.IsTrue(model.IsMuted);
     }
 
     [TestMethod]
@@ -50,7 +50,7 @@ public sealed class GameViewModelTests
 
         model.UpdateClock(MuteExpiration);
 
-        Assert.AreEqual(false, model.IsMuted);
+        Assert.IsFalse(model.IsMuted);
     }
 
     [TestMethod]

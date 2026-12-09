@@ -101,7 +101,7 @@ public sealed class SystemAndGuestMatchSystemTests
 
         Assert.IsFalse(string.IsNullOrWhiteSpace(guestSession.SessionToken));
         Assert.AreEqual(waitingLobby.MatchId, startedState.MatchId);
-        Assert.IsTrue(afterMove.MatchStateVersion >= expectedMinVersion);
+        Assert.IsGreaterThanOrEqualTo(expectedMinVersion, afterMove.MatchStateVersion);
         Assert.AreEqual(expectedWinnerSeat, conclusion.WinnerSeatNumber);
         Assert.AreEqual(expectedMatchesPlayed, soloEntry.MatchesPlayed);
         Assert.AreEqual(expectedWins, soloEntry.Wins);

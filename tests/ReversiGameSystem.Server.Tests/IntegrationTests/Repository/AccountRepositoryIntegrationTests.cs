@@ -62,7 +62,7 @@ public sealed partial class AccountRepositoryIntegrationTests : RepositoryIntegr
         AccountResult<long> actualResult = repository.CreateAccount(registration);
 
         Assert.AreEqual(expectedStatus, actualResult.Status);
-        Assert.IsTrue(actualResult.Value > 0);
+        Assert.IsGreaterThan(0, actualResult.Value);
         using ReversiGameSystemEntities verificationContext = CreateFreshContext();
         Account? persistedAccount = verificationContext.Account
             .SingleOrDefault(account => account.accountId == actualResult.Value);

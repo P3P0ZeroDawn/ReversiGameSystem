@@ -29,7 +29,7 @@ public sealed class FriendshipOperationsTests : FriendshipApplicationServiceTest
 
         FriendshipResult<FriendAccount[]> result = Service.FindPlayers(token, " ");
 
-        Assert.AreEqual(0, result.Value!.Length);
+        Assert.IsEmpty(TestAssert.IsNotNull(result.Value));
     }
 
     [TestMethod]

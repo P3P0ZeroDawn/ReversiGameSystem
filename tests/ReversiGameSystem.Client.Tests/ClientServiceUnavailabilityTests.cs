@@ -21,6 +21,8 @@ public sealed class ClientServiceUnavailabilityTests
     private const long MatchId = 7;
     private const int DynamicPort = 0;
 
+    public TestContext TestContext { get; set; } = null!;
+
     [TestMethod]
     public async Task LoadAvailableMatches_UnavailableServer_ReturnsServiceUnavailable()
     {
@@ -28,7 +30,7 @@ public sealed class ClientServiceUnavailabilityTests
             SessionToken, CreateUnavailableEndpoint(), NullLogger<MatchCatalogClient>.Instance);
         MatchStatus expectedStatus = MatchStatus.ServiceUnavailable;
 
-        MatchStatus actualStatus = await client.LoadAvailableMatches();
+        MatchStatus actualStatus = await client.LoadAvailableMatches(TestContext.CancellationToken);
 
         Assert.AreEqual(expectedStatus, actualStatus);
     }
@@ -40,7 +42,7 @@ public sealed class ClientServiceUnavailabilityTests
             SessionToken, CreateUnavailableEndpoint(), NullLogger<GameplayClient>.Instance);
         MatchStatus expectedStatus = MatchStatus.ServiceUnavailable;
 
-        MatchStatus actualStatus = await client.LoadMatchHistory();
+        MatchStatus actualStatus = await client.LoadMatchHistory(TestContext.CancellationToken);
 
         Assert.AreEqual(expectedStatus, actualStatus);
     }
@@ -52,7 +54,8 @@ public sealed class ClientServiceUnavailabilityTests
             SessionToken, CreateUnavailableEndpoint(), NullLogger<MatchChatClient>.Instance);
         ChatStatus expectedStatus = ChatStatus.ServiceUnavailable;
 
-        ChatStatus actualStatus = await client.SendChatMessage(MatchId, MessageContent);
+        ChatStatus actualStatus = await client.SendChatMessage(MatchId, MessageContent,
+            TestContext.CancellationToken);
 
         Assert.AreEqual(expectedStatus, actualStatus);
     }
@@ -64,7 +67,8 @@ public sealed class ClientServiceUnavailabilityTests
             SessionToken, CreateUnavailableEndpoint(), NullLogger<MatchChatClient>.Instance);
         ChatStatus expectedStatus = ChatStatus.ServiceUnavailable;
 
-        ChatStatus actualStatus = await client.LoadChatHistory(MatchId);
+        ChatStatus actualStatus = await client.LoadChatHistory(MatchId,
+            TestContext.CancellationToken);
 
         Assert.AreEqual(expectedStatus, actualStatus);
     }

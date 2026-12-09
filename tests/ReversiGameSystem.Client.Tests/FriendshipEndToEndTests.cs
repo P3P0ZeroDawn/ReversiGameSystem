@@ -96,9 +96,9 @@ public sealed class FriendshipEndToEndTests
 
     private static void AssertSingleFriend(FriendSummary[] friends, string username, bool online)
     {
-        Assert.AreEqual(1, friends.Length);
+        Assert.HasCount(1, friends);
         Assert.AreEqual(username, friends[0].Username);
-        Assert.IsTrue(friends[0].AccountId > 0);
+        Assert.IsGreaterThan(0, friends[0].AccountId);
         Assert.AreEqual(online, friends[0].IsOnline);
     }
 
@@ -132,5 +132,4 @@ public sealed class FriendshipEndToEndTests
         Assert.AreEqual(SessionStatus.Success, status);
         return sessions.ReadAuthenticatedSession();
     }
-
 }

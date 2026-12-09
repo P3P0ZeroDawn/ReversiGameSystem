@@ -27,6 +27,8 @@ public sealed class SessionInvalidationTests
     private const int DialogPollMilliseconds = 20;
     private const int OffscreenPosition = -20000;
 
+    public TestContext TestContext { get; set; } = null!;
+
     [TestMethod]
     public void SessionRejection_MainWindow_ReturnsToLogin()
     {
@@ -208,7 +210,8 @@ public sealed class SessionInvalidationTests
                 DrainDispatcher();
 
                 Assert.ThrowsExactly<ObjectDisposedException>(() =>
-                    previous.LoadAvailableMatches().GetAwaiter().GetResult());
+                    previous.LoadAvailableMatches(
+                        TestContext.CancellationToken).GetAwaiter().GetResult());
             }
             finally
             {

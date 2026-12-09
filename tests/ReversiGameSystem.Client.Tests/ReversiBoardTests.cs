@@ -36,7 +36,7 @@ public sealed class ReversiBoardTests
 
         IReadOnlyList<BoardPosition> moves = board.GetValidMoves(DiscColor.Black);
 
-        Assert.AreEqual(4, moves.Count);
+        Assert.HasCount(4, moves);
         Assert.IsTrue(Contains(moves, new BoardPosition(2, 3)));
         Assert.IsTrue(Contains(moves, new BoardPosition(3, 2)));
         Assert.IsTrue(Contains(moves, new BoardPosition(4, 5)));

@@ -20,6 +20,8 @@ public sealed partial class MatchScreenTests
     private const int OriginalTurnDurationSeconds = 40;
     private const string EditedTurnDurationText = "60";
 
+    public TestContext TestContext { get; set; } = null!;
+
     [TestMethod]
     [DataRow(false)]
     [DataRow(true)]
@@ -70,7 +72,8 @@ public sealed partial class MatchScreenTests
                 CancelOwnedDialog(window, page, "modifySettingsButton", true, closeWindow);
                 window.Content = null;
                 PumpUntil(() => !page.IsLoaded);
-                AwaitUi(opponent.JoinMatch(lobby.ReadCurrentLobby().MatchCode));
+                AwaitUi(opponent.JoinMatch(
+                    lobby.ReadCurrentLobby().MatchCode, TestContext.CancellationToken));
                 int actualDuration = opponent.ReadCurrentLobby().TurnDurationSeconds;
 
                 Assert.AreEqual(OriginalTurnDurationSeconds, actualDuration);
@@ -93,7 +96,8 @@ public sealed partial class MatchScreenTests
             GameplayClient gameplay, MatchChatClient chat)
         {
             LobbySnapshot waiting = lobby.ReadCurrentLobby();
-            opponent.JoinMatch(waiting.MatchCode).GetAwaiter().GetResult();
+            opponent.JoinMatch(
+                waiting.MatchCode, TestContext.CancellationToken).GetAwaiter().GetResult();
             GamePage page = new GamePage(gameplay, chat, waiting.MatchId, null);
             Window window = CreateScreenWindow(page);
             try
@@ -102,7 +106,7 @@ public sealed partial class MatchScreenTests
                 PumpUntil(() => Control<Button>(page, "sendMessageButton").IsEnabled);
 
                 CancelOwnedDialog(window, page, "leaveMatchButton", false, closeWindow);
-                AwaitUi(gameplay.LoadMatchState(waiting.MatchId));
+                AwaitUi(gameplay.LoadMatchState(waiting.MatchId, TestContext.CancellationToken));
                 ConfirmedMatchState actualState = gameplay.ReadMatchState(waiting.MatchId).State;
 
                 Assert.AreEqual(ConfirmedMatchState.InProgress, actualState);
@@ -209,4 +213,5 @@ public sealed partial class MatchScreenTests
 
         WpfTestApplication.Current.VerifyScreen(VerifyCancellation);
     }
+
 }

@@ -37,7 +37,7 @@ public sealed class ReversiBoardControlTests
 
             picture.CopyPixels(new Int32Rect(0, 0, 1, 1), pixel, pixel.Length, 0);
 
-            Assert.IsTrue(picture.PixelWidth > 0);
+            Assert.IsGreaterThan(0, picture.PixelWidth);
         }
         finally
         {
@@ -85,7 +85,7 @@ public sealed class ReversiBoardControlTests
             }
 
             const int MinimumContrast = 100;
-            Assert.IsTrue(maximum - minimum >= MinimumContrast);
+            Assert.IsGreaterThanOrEqualTo(MinimumContrast, maximum - minimum);
         }
         finally
         {
@@ -127,7 +127,7 @@ public sealed class ReversiBoardControlTests
             Ellipse picture = (Ellipse)systemPiece.Children[1];
             BitmapImage avatar = (BitmapImage)((ImageBrush)picture.Fill).ImageSource;
 
-            StringAssert.EndsWith(avatar.UriSource.AbsoluteUri, "/SystemProfilePicture.png");
+            Assert.EndsWith("/SystemProfilePicture.png", avatar.UriSource.AbsoluteUri);
         }
         finally
         {
@@ -204,5 +204,4 @@ public sealed class ReversiBoardControlTests
 
         Assert.AreEqual(expectedSelections, selections);
     }
-
 }

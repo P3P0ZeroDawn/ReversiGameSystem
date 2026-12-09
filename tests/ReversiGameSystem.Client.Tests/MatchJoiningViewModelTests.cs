@@ -58,7 +58,7 @@ public sealed class MatchJoiningViewModelTests
 
             await model.LoadAvailableMatches();
 
-            CollectionAssert.AreEqual(confirmedEntries, model.Matches);
+            Assert.AreSequenceEqual(confirmedEntries, model.Matches);
         }
         finally
         {
@@ -80,16 +80,10 @@ public sealed class MatchJoiningViewModelTests
             JoinableMatchItem[] confirmedEntries = model.Matches;
             host.FailListing = true;
 
-            try
-            {
-                await model.LoadAvailableMatches();
-            }
-            catch (FaultException<Proxy.ServiceFault>)
-            {
-                CollectionAssert.AreEqual(confirmedEntries, model.Matches);
-                return;
-            }
-            Assert.Fail("The service fault was not propagated.");
+            await Assert.ThrowsExactlyAsync<FaultException<Proxy.ServiceFault>>(
+                () => model.LoadAvailableMatches());
+
+            Assert.AreSequenceEqual(confirmedEntries, model.Matches);
         }
         finally
         {
@@ -112,7 +106,7 @@ public sealed class MatchJoiningViewModelTests
 
             await model.LoadAvailableMatches();
 
-            Assert.AreEqual(0, model.Matches.Length);
+            Assert.IsEmpty(model.Matches);
         }
         finally
         {
@@ -133,7 +127,7 @@ public sealed class MatchJoiningViewModelTests
             MatchStatus status = await model.LoadAvailableMatches();
 
             Assert.AreEqual(MatchStatus.Success, status);
-            Assert.AreEqual(1, model.Matches.Length);
+            Assert.HasCount(1, model.Matches);
             Assert.AreEqual(MatchCode, model.Matches[0].Match.MatchCode);
             Assert.AreEqual("Host", model.Matches[0].Match.CreatorDisplayName);
             Assert.IsFalse(model.IsBusy);
@@ -158,7 +152,7 @@ public sealed class MatchJoiningViewModelTests
 
             Assert.AreEqual(MatchStatus.Success, status);
             Assert.AreEqual(MatchCode, host.JoinedCode);
-            Assert.IsTrue(model.ReadJoinedLobby().MatchId > 0);
+            Assert.IsGreaterThan(0, model.ReadJoinedLobby().MatchId);
         }
         finally
         {
@@ -199,7 +193,7 @@ public sealed class MatchJoiningViewModelTests
             MatchStatus status = await model.LoadAvailableMatches();
 
             Assert.AreEqual(MatchStatus.InvalidSession, status);
-            Assert.AreEqual(0, model.Matches.Length);
+            Assert.IsEmpty(model.Matches);
             Assert.IsFalse(model.IsBusy);
         }
         finally
@@ -256,7 +250,7 @@ public sealed class MatchJoiningViewModelTests
                 () => model.LoadAvailableMatches());
 
             Assert.IsFalse(model.IsBusy);
-            Assert.AreEqual(0, model.Matches.Length);
+            Assert.IsEmpty(model.Matches);
         }
         finally
         {

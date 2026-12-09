@@ -16,12 +16,12 @@ public sealed class FailureDiagnosticsTests
         Exception diagnostic = FailureDiagnostics.ForLogging(failure);
         string output = diagnostic.ToString();
 
-        Assert.AreEqual<Exception?>(null, diagnostic.InnerException);
-        Assert.AreEqual(0, diagnostic.Data.Count);
-        Assert.IsTrue(output.Contains(typeof(InvalidOperationException).FullName));
-        Assert.IsTrue(output.Contains(typeof(TimeoutException).FullName));
-        Assert.IsTrue(output.Contains(nameof(CaptureFailure)));
-        Assert.IsFalse(output.Contains("private-"));
+        Assert.IsNull(diagnostic.InnerException);
+        Assert.IsEmpty(diagnostic.Data);
+        Assert.Contains(typeof(InvalidOperationException).FullName, output);
+        Assert.Contains(typeof(TimeoutException).FullName, output);
+        Assert.Contains(nameof(CaptureFailure), output);
+        Assert.DoesNotContain("private-", output);
     }
 
     private static Exception CaptureFailure()

@@ -21,6 +21,8 @@ public sealed partial class LeaderboardViewModelTests
 {
     private const int ReopenedLeaderboardEntryLimit = 10;
 
+    public TestContext TestContext { get; set; } = null!;
+
     [TestMethod]
     public async Task ReopenLeaderboard_ConfirmedSnapshot_RestoresRowsBeforeQuery()
     {
@@ -77,13 +79,13 @@ public sealed partial class LeaderboardViewModelTests
         host.Service.BeforeResponse = model.StopLoadingLeaderboard;
         LeaderboardStatus discarded = await model.LoadLeaderboard(10);
         Assert.AreEqual(LeaderboardStatus.Inactive, discarded);
-        Assert.AreEqual(0, model.Rows.Length);
+        Assert.IsEmpty(model.Rows);
         Assert.IsFalse(model.IsLoaded);
         Assert.IsFalse(model.IsBusy);
         host.Service.BeforeResponse = null;
         model.EnableLeaderboardLoading();
         Assert.AreEqual(LeaderboardStatus.Success, await model.LoadLeaderboard(10));
-        Assert.AreEqual(1, model.Rows.Length);
+        Assert.HasCount(1, model.Rows);
     }
 
     [TestMethod]
@@ -108,7 +110,7 @@ public sealed partial class LeaderboardViewModelTests
         model.EnableLeaderboardLoading();
         Assert.AreEqual(LeaderboardStatus.Success, await model.LoadLeaderboard(10));
         Assert.IsTrue(model.IsLoaded);
-        Assert.AreEqual(0, model.Rows.Length);
+        Assert.IsEmpty(model.Rows);
     }
 
     [TestMethod]
@@ -121,7 +123,7 @@ public sealed partial class LeaderboardViewModelTests
         host.Service.BeforeResponse = () =>
         {
             entered.SetResult(true);
-            if (!release.Wait(TimeSpan.FromSeconds(10)))
+            if (!release.Wait(TimeSpan.FromSeconds(10), TestContext.CancellationToken))
             {
                 throw new TimeoutException("The leaderboard test response was not released.");
             }

@@ -17,6 +17,8 @@ public sealed class FriendshipClientOperationsTests
     private const long RecipientId = 2;
     private static readonly TimeSpan CallbackTimeout = TimeSpan.FromSeconds(3);
 
+    public TestContext TestContext { get; set; } = null!;
+
     [TestMethod]
     public async Task LoadFriends_ConnectedChannel_PreservesCallbackConnection()
     {
@@ -97,7 +99,7 @@ public sealed class FriendshipClientOperationsTests
 
         await host.Client.RemoveFriend(SessionToken, RecipientId);
 
-        Assert.AreEqual(0, host.Client.ReadFriends().Length);
+        Assert.IsEmpty(host.Client.ReadFriends());
     }
 
     [TestMethod]
@@ -156,7 +158,7 @@ public sealed class FriendshipClientOperationsTests
 
         await host.Client.LoadPendingRequests(SessionToken);
 
-        Assert.AreEqual(0, host.Client.ReadPendingRequests().Length);
+        Assert.IsEmpty(host.Client.ReadPendingRequests());
     }
 
     [TestMethod]
@@ -168,7 +170,7 @@ public sealed class FriendshipClientOperationsTests
 
         host.Client.Close();
 
-        Assert.AreEqual(0, host.Client.ReadPendingRequests().Length);
+        Assert.IsEmpty(host.Client.ReadPendingRequests());
     }
 
     [TestMethod]
@@ -182,7 +184,8 @@ public sealed class FriendshipClientOperationsTests
 
         host.Service.Callback!.OnFriendRequestReceived(CreateRequest());
 
-        Task completed = await Task.WhenAny(notification.Task, Task.Delay(CallbackTimeout));
+        Task completed = await Task.WhenAny(notification.Task, Task.Delay(CallbackTimeout,
+            TestContext.CancellationToken));
 
         Assert.AreSame(notification.Task, completed);
     }
@@ -198,7 +201,8 @@ public sealed class FriendshipClientOperationsTests
 
         host.Service.Callback!.OnFriendRequestResponded("opaque-request", true);
 
-        Task completed = await Task.WhenAny(notification.Task, Task.Delay(CallbackTimeout));
+        Task completed = await Task.WhenAny(notification.Task, Task.Delay(CallbackTimeout,
+            TestContext.CancellationToken));
 
         Assert.AreSame(notification.Task, completed);
     }

@@ -69,15 +69,13 @@ public sealed class SessionModelsTests
                 "LoginScreen_VerificationCodeDialogMessage"
             })
             {
-                Assert.AreEqual(
-                    false,
+                Assert.IsFalse(
                     string.IsNullOrWhiteSpace(LocalizationManager.Instance[key]));
             }
 
-            Assert.AreEqual(
-                false,
-                LocalizationManager.Instance[
-                    "LoginScreen_VerificationCodeDialogMessage"].Contains("{0}"));
+            Assert.DoesNotContain(
+                "{0}", LocalizationManager.Instance[
+                    "LoginScreen_VerificationCodeDialogMessage"]);
             Assert.AreEqual("Guest-Player", GuestNameFormatter.Format("Guest-Player"));
         }
     }

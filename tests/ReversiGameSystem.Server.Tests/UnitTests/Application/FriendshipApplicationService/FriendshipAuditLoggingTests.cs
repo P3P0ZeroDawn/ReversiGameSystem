@@ -36,7 +36,7 @@ public sealed class FriendshipAuditLoggingTests : FriendshipApplicationServiceTe
 
         Service.SendFriendRequest(token, RecipientId);
 
-        Assert.AreEqual(expectedLogCount, Logger.Entries.Count);
+        Assert.HasCount(expectedLogCount, Logger.Entries);
     }
 
     [TestMethod]
@@ -67,7 +67,7 @@ public sealed class FriendshipAuditLoggingTests : FriendshipApplicationServiceTe
 
         Service.RespondToFriendRequest(token, request.RequestId, true);
 
-        Assert.AreEqual(expectedLogCount, Logger.Entries.Count);
+        Assert.HasCount(expectedLogCount, Logger.Entries);
     }
 
     [TestMethod]
@@ -90,7 +90,7 @@ public sealed class FriendshipAuditLoggingTests : FriendshipApplicationServiceTe
 
         Service.RemoveFriendship(token, RecipientId);
 
-        Assert.AreEqual(expectedLogCount, Logger.Entries.Count);
+        Assert.HasCount(expectedLogCount, Logger.Entries);
     }
 
     [TestMethod]

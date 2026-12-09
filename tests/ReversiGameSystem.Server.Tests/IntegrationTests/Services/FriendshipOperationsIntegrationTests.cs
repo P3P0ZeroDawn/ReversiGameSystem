@@ -20,6 +20,8 @@ public sealed class FriendshipOperationsIntegrationTests : FriendshipServiceTest
     private const long RecipientId = 20;
     private static readonly TimeSpan CallbackTimeout = TimeSpan.FromSeconds(3);
 
+    public TestContext TestContext { get; set; } = null!;
+
     [TestCleanup]
     public void CloseSubscriptions()
     {
@@ -67,7 +69,8 @@ public sealed class FriendshipOperationsIntegrationTests : FriendshipServiceTest
         scope.Channel.OpenFriendshipChannel(recipientToken);
 
         scope.Channel.SendFriendRequest(senderToken, RecipientId);
-        bool received = callback.RequestReceived.Wait(CallbackTimeout);
+        bool received = callback.RequestReceived.Wait(
+            CallbackTimeout, TestContext.CancellationToken);
 
         Assert.AreEqual((true, request.RequestId), (received, callback.RequestId));
     }
@@ -86,7 +89,8 @@ public sealed class FriendshipOperationsIntegrationTests : FriendshipServiceTest
         scope.Channel.OpenFriendshipChannel(senderToken);
 
         scope.Channel.RespondToFriendRequest(recipientToken, request.RequestId, accept);
-        bool received = callback.ResponseReceived.Wait(CallbackTimeout);
+        bool received = callback.ResponseReceived.Wait(
+            CallbackTimeout, TestContext.CancellationToken);
 
         Assert.AreEqual((true, request.RequestId, accept),
             (received, callback.RequestId, callback.Accepted));
@@ -102,7 +106,8 @@ public sealed class FriendshipOperationsIntegrationTests : FriendshipServiceTest
         scope.Channel.OpenFriendshipChannel(recipientToken);
 
         scope.Channel.RemoveFriend(senderToken, RecipientId);
-        bool received = callback.ChangeReceived.Wait(CallbackTimeout);
+        bool received = callback.ChangeReceived.Wait(
+            CallbackTimeout, TestContext.CancellationToken);
 
         Assert.AreEqual((true, SenderId, FriendChange.Removed),
             (received, callback.ChangedAccountId, callback.Change));

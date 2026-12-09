@@ -48,11 +48,17 @@ public sealed class RegistrationTransportTests
         await client.CompleteRegistration(account);
 
         Proxy.NewAccount received = host.Service.Registration!;
-        CollectionAssert.AreEqual(
-            new[] { account.VerificationCode, account.Username, account.EmailAddress,
-                account.Password, account.PreferredLocaleCode },
-            new[] { received.VerificationCode, received.Username, received.EmailAddress,
-                received.Password, received.PreferredLocaleCode });
+        Assert.AreSequenceEqual(
+            new[]
+            {
+                account.VerificationCode, account.Username, account.EmailAddress,
+                account.Password, account.PreferredLocaleCode
+            },
+            new[]
+            {
+                received.VerificationCode, received.Username, received.EmailAddress,
+                received.Password, received.PreferredLocaleCode
+            });
     }
 
     [TestMethod]
@@ -65,7 +71,7 @@ public sealed class RegistrationTransportTests
 
         await client.CompleteRegistration(account);
 
-        CollectionAssert.AreEqual(account.ProfileImage.Content,
+        Assert.AreSequenceEqual(account.ProfileImage.Content,
             host.Service.Registration!.ProfileImage.Content);
         Assert.AreEqual(account.ProfileImage.MediaType,
             host.Service.Registration.ProfileImage.MediaType);

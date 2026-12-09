@@ -20,7 +20,7 @@ public sealed class FriendshipLocalizationTests
                 "Friends_PresenceUnavailable", "Friends_SessionUnavailable"
             })
             {
-                Assert.AreEqual(false, string.IsNullOrWhiteSpace(
+                Assert.IsFalse(string.IsNullOrWhiteSpace(
                     resources.GetString(key, CultureInfo.GetCultureInfo(culture))));
             }
         }

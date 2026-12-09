@@ -15,6 +15,8 @@ namespace ReversiGameSystem.Client.Tests;
 [TestClass]
 public sealed class MatchClientsTests
 {
+    public TestContext TestContext { get; set; } = null!;
+
     [TestMethod]
     public void StartCatalog_ServerUnavailable_ReturnsUnavailable()
     {
@@ -23,7 +25,8 @@ public sealed class MatchClientsTests
         using MatchCatalogClient client = new MatchCatalogClient("test-session", address,
             NullLogger<MatchCatalogClient>.Instance);
 
-        MatchStatus status = client.StartCatalog().GetAwaiter().GetResult();
+        MatchStatus status =
+            client.StartCatalog(TestContext.CancellationToken).GetAwaiter().GetResult();
 
         Assert.AreEqual(MatchStatus.ServiceUnavailable, status);
     }
@@ -86,12 +89,12 @@ public sealed class MatchClientsTests
         Assert.AreEqual(1, stateChanges);
         Assert.AreEqual(3, messageChanges);
         Assert.AreEqual(2, presenceChanges);
-        Assert.AreEqual(true, client.HasMatchState(7));
+        Assert.IsTrue(client.HasMatchState(7));
         MatchStateSnapshot state = client.ReadMatchState(7);
         Assert.AreEqual(3L, state.Version);
-        Assert.AreEqual(2, chat.ReadMessages(7).Length);
+        Assert.HasCount(2, chat.ReadMessages(7));
         Assert.AreEqual("first", chat.ReadMessages(7)[0].Content);
-        Assert.AreEqual(1, chat.ReadMessages(8).Length);
+        Assert.HasCount(1, chat.ReadMessages(8));
         Assert.AreEqual(
             ParticipantConnectionState.Connected,
             client.ReadParticipantConnection(7, 1));
@@ -143,7 +146,7 @@ public sealed class MatchClientsTests
                 string? localizedValue = resources.GetString(
                     key,
                     CultureInfo.GetCultureInfo(culture));
-                Assert.AreEqual(false, string.IsNullOrWhiteSpace(localizedValue));
+                Assert.IsFalse(string.IsNullOrWhiteSpace(localizedValue));
             }
         }
         Assert.AreEqual("JoinMatch_MatchCodeNotAvailableMessage",
@@ -198,13 +201,14 @@ public sealed class MatchClientsTests
         List<ChannelConnectionState> states = new List<ChannelConnectionState>();
         catalog.ConnectionStateChanged += states.Add;
 
-        MatchStatus startStatus = catalog.StartCatalog().GetAwaiter().GetResult();
+        MatchStatus startStatus =
+            catalog.StartCatalog(TestContext.CancellationToken).GetAwaiter().GetResult();
         catalog.StopCatalog().GetAwaiter().GetResult();
 
         Assert.AreEqual(MatchStatus.Success, startStatus);
-        CollectionAssert.AreEqual(
+        Assert.AreSequenceEqual(
             new[] { ChannelConnectionState.Connected, ChannelConnectionState.Disconnected },
-            states);
+                states);
     }
 
     [TestMethod]
@@ -219,13 +223,14 @@ public sealed class MatchClientsTests
         List<ChannelConnectionState> states = new List<ChannelConnectionState>();
         lobby.ConnectionStateChanged += states.Add;
 
-        MatchStatus createStatus = lobby.CreateMatch(60).GetAwaiter().GetResult();
+        MatchStatus createStatus = lobby.CreateMatch(60,
+            TestContext.CancellationToken).GetAwaiter().GetResult();
         lobby.StopLobby().GetAwaiter().GetResult();
 
         Assert.AreEqual(MatchStatus.Success, createStatus);
-        CollectionAssert.AreEqual(
+        Assert.AreSequenceEqual(
             new[] { ChannelConnectionState.Connected, ChannelConnectionState.Disconnected },
-            states);
+                states);
     }
 
     private static string OpenAuthenticatedToken(InMemoryClientWcfHost host)

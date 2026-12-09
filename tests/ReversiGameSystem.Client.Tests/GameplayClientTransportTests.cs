@@ -19,6 +19,8 @@ public sealed class GameplayClientTransportTests
     private const long StateVersion = 9;
     private static readonly TimeSpan TestTimeout = TimeSpan.FromSeconds(5);
 
+    public TestContext TestContext { get; set; } = null!;
+
     [TestMethod]
     public void RestoreMatchConnection_FinishedMatch_LoadsFinalState()
     {
@@ -44,7 +46,8 @@ public sealed class GameplayClientTransportTests
         bool cancelled = false;
         try
         {
-            Assert.IsTrue(host.Service.StateReadStarted.Wait(TestTimeout));
+            Assert.IsTrue(host.Service.StateReadStarted.Wait(TestTimeout,
+                TestContext.CancellationToken));
             cancellation.Cancel();
             loading.GetAwaiter().GetResult();
         }
@@ -77,7 +80,8 @@ public sealed class GameplayClientTransportTests
             Column = 3
         };
 
-        MatchStatus status = client.PlacePiece(placement).GetAwaiter().GetResult();
+        MatchStatus status = client.PlacePiece(placement,
+            TestContext.CancellationToken).GetAwaiter().GetResult();
 
         Assert.AreEqual(MatchStatus.Success, status);
         Proxy.PiecePlacement received = host.Service.Placement
@@ -103,8 +107,8 @@ public sealed class GameplayClientTransportTests
         CallbackErrorBehavior.FailureReported += OnFailure;
         try
         {
-            client.LoadMatchState(MatchId).GetAwaiter().GetResult();
-            Assert.IsTrue(reported.Wait(TestTimeout));
+            client.LoadMatchState(MatchId, TestContext.CancellationToken).GetAwaiter().GetResult();
+            Assert.IsTrue(reported.Wait(TestTimeout, TestContext.CancellationToken));
             Assert.IsInstanceOfType<ArgumentNullException>(captured);
         }
         finally
@@ -119,7 +123,8 @@ public sealed class GameplayClientTransportTests
         using GameplayHost host = new GameplayHost();
         using GameplayClient client = host.CreateClient();
 
-        MatchStatus status = client.ObserveMatch(MatchId).GetAwaiter().GetResult();
+        MatchStatus status = client.ObserveMatch(MatchId,
+            TestContext.CancellationToken).GetAwaiter().GetResult();
 
         Assert.AreEqual(MatchStatus.Success, status);
         Assert.AreEqual(1, host.Service.ObservationCalls);
@@ -133,7 +138,8 @@ public sealed class GameplayClientTransportTests
         using GameplayHost host = new GameplayHost();
         using GameplayClient client = host.CreateClient();
 
-        MatchStatus status = client.LoadMoveHistory(MatchId).GetAwaiter().GetResult();
+        MatchStatus status = client.LoadMoveHistory(MatchId,
+            TestContext.CancellationToken).GetAwaiter().GetResult();
 
         Assert.AreEqual(MatchStatus.Success, status);
         Assert.AreEqual(StateVersion, client.ReadMoveHistory(MatchId)[0].MoveNumber);
@@ -147,9 +153,10 @@ public sealed class GameplayClientTransportTests
         using GameplayClient client = host.CreateClient();
         using ManualResetEventSlim disconnected = new ManualResetEventSlim();
         client.ConnectionLost += disconnected.Set;
-        Assert.AreEqual(MatchStatus.Success, client.ObserveMatch(MatchId).GetAwaiter().GetResult());
+        Assert.AreEqual(MatchStatus.Success, client.ObserveMatch(MatchId,
+            TestContext.CancellationToken).GetAwaiter().GetResult());
         host.Service.AbortObserverChannel();
-        Assert.IsTrue(disconnected.Wait(TestTimeout));
+        Assert.IsTrue(disconnected.Wait(TestTimeout, TestContext.CancellationToken));
 
         MatchStatus status = client.RestoreMatchConnection(MatchId, CancellationToken.None)
             .GetAwaiter().GetResult();
@@ -166,10 +173,11 @@ public sealed class GameplayClientTransportTests
         using GameplayClient client = host.CreateClient();
         using ManualResetEventSlim disconnected = new ManualResetEventSlim();
         client.ConnectionLost += disconnected.Set;
-        Assert.AreEqual(MatchStatus.Success, client.ObserveMatch(MatchId).GetAwaiter().GetResult());
+        Assert.AreEqual(MatchStatus.Success, client.ObserveMatch(MatchId,
+            TestContext.CancellationToken).GetAwaiter().GetResult());
         host.Service.IsFinished = true;
         host.Service.AbortObserverChannel();
-        Assert.IsTrue(disconnected.Wait(TestTimeout));
+        Assert.IsTrue(disconnected.Wait(TestTimeout, TestContext.CancellationToken));
 
         MatchStatus status = client.RestoreMatchConnection(MatchId, CancellationToken.None)
             .GetAwaiter().GetResult();

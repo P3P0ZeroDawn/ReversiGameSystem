@@ -53,7 +53,8 @@ public sealed partial class MatchScreenTests
             GameplayClient gameplay, MatchChatClient chat)
         {
             LobbySnapshot waiting = lobby.ReadCurrentLobby();
-            opponent.JoinMatch(waiting.MatchCode).GetAwaiter().GetResult();
+            opponent.JoinMatch(
+                waiting.MatchCode, TestContext.CancellationToken).GetAwaiter().GetResult();
             GamePage page = new GamePage(gameplay, chat, waiting.MatchId, null);
             Window window = CreateScreenWindow(page);
             try

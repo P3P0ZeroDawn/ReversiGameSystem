@@ -66,7 +66,7 @@ public sealed class GameplayMatchRulesTests
             : GameplayMatchRules.ApplyTimeoutIfExpired(match, expiredTurn);
 
         Assert.IsTrue(applied);
-        Assert.AreEqual(expectedMoveCount, match.Moves.Count);
+        Assert.HasCount(expectedMoveCount, match.Moves);
         MatchMove move = match.Moves[0];
         Assert.IsTrue(ReversiEngine.IsLegalMove(
             originalBoard, move.Row, move.Column, ReversiEngine.Black));
@@ -88,7 +88,7 @@ public sealed class GameplayMatchRulesTests
             BaseUtc.Add(GameplayMatchRules.SystemMoveDelay));
 
         Assert.AreEqual(isSystem, applied);
-        Assert.AreEqual(expectedMoveCount, match.Moves.Count);
+        Assert.HasCount(expectedMoveCount, match.Moves);
     }
 
     [TestMethod]
@@ -103,7 +103,7 @@ public sealed class GameplayMatchRulesTests
         Assert.AreEqual(expectedVersion, match.MatchStateVersion);
         Assert.AreEqual(expectedTurnSeat, match.CurrentTurnSeatNumber);
         Assert.AreEqual(BaseUtc, match.TurnStartedAtUtc);
-        Assert.AreEqual(ReversiEngine.CellCount, match.Board.Length);
+        Assert.HasCount(ReversiEngine.CellCount, match.Board);
         Assert.AreEqual(ReversiEngine.White, match.Board[(3 * 8) + 3]);
         Assert.AreEqual(ReversiEngine.Black, match.Board[(3 * 8) + 4]);
     }
@@ -167,9 +167,9 @@ public sealed class GameplayMatchRulesTests
         Assert.AreEqual(expectedVersion, match.MatchStateVersion);
         Assert.AreEqual(expectedTimeouts, blackPlayer.ConsecutiveTimeoutCount);
         Assert.AreEqual(expectedNextTurnSeat, match.CurrentTurnSeatNumber);
-        Assert.AreEqual(expectedMoveCount, match.Moves.Count);
+        Assert.HasCount(expectedMoveCount, match.Moves);
         Assert.AreEqual(expectedSnapshotVersion, beforeMoveSnapshot.MatchStateVersion);
-        Assert.AreEqual(expectedSnapshotMoves, beforeMoveSnapshot.Moves.Count);
+        Assert.HasCount(expectedSnapshotMoves, beforeMoveSnapshot.Moves);
         Assert.AreEqual(ReversiEngine.Empty, beforeMoveSnapshot.Board[(2 * 8) + 3]);
     }
 
@@ -284,7 +284,7 @@ public sealed class GameplayMatchRulesTests
         match.Moves.Clear();
 
         Assert.AreEqual(ReversiEngine.Black, snapshot.Board[(2 * 8) + 3]);
-        Assert.AreEqual(expectedMoveCount, snapshot.Moves.Count);
+        Assert.HasCount(expectedMoveCount, snapshot.Moves);
         Assert.AreEqual(expectedRow, snapshot.Moves[0].Row);
         Assert.AreEqual(expectedTimeouts, snapshot.Participants[0].ConsecutiveTimeoutCount);
         Assert.IsTrue(snapshot.Participants[1].IsSystem);

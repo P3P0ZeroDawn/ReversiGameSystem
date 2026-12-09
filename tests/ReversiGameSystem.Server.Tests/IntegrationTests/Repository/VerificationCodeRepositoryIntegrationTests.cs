@@ -130,7 +130,7 @@ public sealed class VerificationCodeRepositoryIntegrationTests : RepositoryInteg
         VerificationCode[] actualRows = verificationContext.VerificationCode
             .Where(row => row.identityKey == SampleIdentityKey)
             .ToArray();
-        Assert.AreEqual(expectedRowCount, actualRows.Length);
+        Assert.HasCount(expectedRowCount, actualRows);
         Assert.AreEqual(LoginPurposeCode, actualRows[0].purposeCode);
         Assert.AreEqual(expectedFailedAttempts, actualRows[0].failedAttempts);
         Assert.IsNull(actualRows[0].usedAtUtc);
@@ -164,7 +164,7 @@ public sealed class VerificationCodeRepositoryIntegrationTests : RepositoryInteg
                 digest => observedDigest = digest));
 
         Assert.AreEqual(expectedStatus, actualStatus);
-        CollectionAssert.AreEqual(expectedDigest, observedDigest);
+        Assert.AreSequenceEqual(expectedDigest, observedDigest);
         using ReversiGameSystemEntities verificationContext = CreateFreshContext();
         DateTime? actualUsedAtUtc = verificationContext.VerificationCode
             .Single(row => row.identityKey == SampleIdentityKey)

@@ -25,6 +25,8 @@ public sealed class MatchLobbyViewModelTests
     private static readonly DateTime NowUtc =
         new DateTime(2026, 11, 28, 12, 0, 0, DateTimeKind.Utc);
 
+    public TestContext TestContext { get; set; } = null!;
+
     [TestMethod]
     public async Task CreateMatch_ConfirmedReply_ExposesCreatedLobby()
     {
@@ -126,7 +128,7 @@ public sealed class MatchLobbyViewModelTests
         Task<MatchStatus> first = creation.CreateMatch(InitialTurnSeconds.ToString());
         try
         {
-            Assert.IsTrue(entered.Wait(TimeSpan.FromSeconds(5)));
+            Assert.IsTrue(entered.Wait(TimeSpan.FromSeconds(5), TestContext.CancellationToken));
             MatchStatus second = await creation.CreateMatch(InitialTurnSeconds.ToString());
 
             Assert.AreEqual(MatchStatus.SubmissionInProgress, second);
@@ -141,7 +143,7 @@ public sealed class MatchLobbyViewModelTests
         void WaitForRelease()
         {
             entered.Set();
-            release.Wait(TimeSpan.FromSeconds(5));
+            release.Wait(TimeSpan.FromSeconds(5), TestContext.CancellationToken);
         }
     }
 

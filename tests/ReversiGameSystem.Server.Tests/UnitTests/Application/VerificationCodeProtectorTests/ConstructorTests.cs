@@ -38,6 +38,6 @@ public sealed class ConstructorTests
             "login:42:PLAYER@EXAMPLE.COM",
             "123456");
 
-        CollectionAssert.AreEqual(expectedDigest, actualDigest);
+        Assert.AreSequenceEqual(expectedDigest, actualDigest);
     }
 }

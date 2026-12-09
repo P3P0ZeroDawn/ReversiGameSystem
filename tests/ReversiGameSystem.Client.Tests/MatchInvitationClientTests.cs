@@ -27,6 +27,8 @@ public sealed class MatchInvitationClientTests
         "InviteMatch_DeliveryFailedMessage"
     };
 
+    public TestContext TestContext { get; set; } = null!;
+
     [TestMethod]
     public void RemoteMatchMessages_FriendshipFaultAccountUnavailable_ResolvesExpectedResourceKey()
     {
@@ -166,7 +168,7 @@ public sealed class MatchInvitationClientTests
         MatchLobbyClient client = MatchClientsTests.CreateLobby("test-token");
         try
         {
-            MatchStatus status = client.InviteToMatch(100, 40)
+            MatchStatus status = client.InviteToMatch(100, 40, TestContext.CancellationToken)
                 .GetAwaiter().GetResult();
             Assert.AreEqual(MatchStatus.ServiceUnavailable, status);
         }
@@ -175,5 +177,6 @@ public sealed class MatchInvitationClientTests
             client.Dispose();
         }
     }
+
 }
 

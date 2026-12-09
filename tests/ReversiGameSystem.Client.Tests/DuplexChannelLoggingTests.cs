@@ -51,7 +51,7 @@ public sealed class DuplexChannelLoggingTests
         WaitForRecoveryLog();
         string[] actualEvents = _logger.Entries.Select(entry => entry.Message).ToArray();
 
-        CollectionAssert.AreEqual(new[]
+        Assert.AreSequenceEqual(new[]
         {
             "Service channel recovery started.",
             "Service channel recovered."
@@ -217,7 +217,7 @@ public sealed class DuplexChannelLoggingTests
             .Where(entry => entry.Level >= LogLevel.Information)
             .Select(entry => entry.Message).ToArray();
 
-        CollectionAssert.AreEqual(new[]
+        Assert.AreSequenceEqual(new[]
         {
             "Service channel recovery started.",
             "Service channel recovery cancelled."

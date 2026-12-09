@@ -144,9 +144,9 @@ public sealed class VerificationCodeWorkflowTests
         EmailMessage spanishEmail = TestAssert.IsNotNull(spanishContext.Email);
         EmailMessage fallbackEmail = TestAssert.IsNotNull(fallbackContext.Email);
         Assert.AreEqual(expectedSpanishSubject, spanishEmail.Subject);
-        Assert.IsTrue(spanishEmail.Body.Contains("Tu código de verificación"));
+        Assert.Contains("Tu código de verificación", spanishEmail.Body);
         Assert.AreEqual(expectedEnglishSubject, fallbackEmail.Subject);
-        Assert.IsTrue(fallbackEmail.Body.Contains("Your sign-in verification code"));
+        Assert.Contains("Your sign-in verification code", fallbackEmail.Body);
     }
 
     private static string ExtractDeliveredCode(SessionTestContext context)

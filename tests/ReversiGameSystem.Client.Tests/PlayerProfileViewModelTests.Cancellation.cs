@@ -47,7 +47,7 @@ public sealed partial class PlayerProfileViewModelTests
         (string RetriedUsername, string Message) observed =
             ObserveUsernameChange(profile, session, cultureName);
 
-        StringAssert.StartsWith(observed.Message, expectedPrefix);
+        Assert.StartsWith(expectedPrefix, observed.Message);
     }
 
     [TestMethod]
@@ -84,7 +84,7 @@ public sealed partial class PlayerProfileViewModelTests
         (string RetriedUsername, string Message) observed =
             ObserveUsernameChange(profile, session, cultureName);
 
-        StringAssert.StartsWith(observed.Message, expectedPrefix);
+        Assert.StartsWith(expectedPrefix, observed.Message);
     }
 
     [TestMethod]

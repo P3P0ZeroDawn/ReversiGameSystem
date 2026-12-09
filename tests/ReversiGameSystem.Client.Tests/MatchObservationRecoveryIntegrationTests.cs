@@ -41,7 +41,7 @@ public sealed class MatchObservationRecoveryIntegrationTests
             () => scenario.Service.MoveHistoryCalls >= expectedHistoryReads);
         int actualHistoryReads = scenario.Service.MoveHistoryCalls;
 
-        Assert.IsTrue(actualHistoryReads >= expectedHistoryReads);
+        Assert.IsGreaterThanOrEqualTo(expectedHistoryReads, actualHistoryReads);
     }
 
     [TestMethod]

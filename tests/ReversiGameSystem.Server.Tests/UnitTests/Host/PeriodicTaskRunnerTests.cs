@@ -16,6 +16,8 @@ public sealed class PeriodicTaskRunnerTests
     private static readonly TimeSpan TickInterval = TimeSpan.FromMilliseconds(20);
     private static readonly TimeSpan CompletionTimeout = TimeSpan.FromSeconds(5);
 
+    public TestContext TestContext { get; set; } = null!;
+
     [TestMethod]
     [DataRow(null)]
     [DataRow("")]
@@ -103,7 +105,7 @@ public sealed class PeriodicTaskRunnerTests
             FailOnce, NullLogger.Instance);
 
         runner.Start();
-        bool resumed = nextTick.Wait(CompletionTimeout);
+        bool resumed = nextTick.Wait(CompletionTimeout, TestContext.CancellationToken);
         runner.Dispose();
 
         Assert.IsTrue(resumed);

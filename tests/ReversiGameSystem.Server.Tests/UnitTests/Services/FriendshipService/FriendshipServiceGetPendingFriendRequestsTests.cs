@@ -30,7 +30,7 @@ public sealed class FriendshipServiceGetPendingFriendRequestsTests : FriendshipS
 
         FriendRequest[] actualRequests = Service.GetPendingFriendRequests(token);
 
-        Assert.AreEqual(expectedCount, actualRequests.Length);
+        Assert.HasCount(expectedCount, actualRequests);
         Assert.AreEqual(pending.RequestId, actualRequests[0].RequestId);
         Assert.AreEqual(SenderId, actualRequests[0].Sender.AccountId);
         Assert.AreEqual(CallerId, actualRequests[0].Recipient.AccountId);

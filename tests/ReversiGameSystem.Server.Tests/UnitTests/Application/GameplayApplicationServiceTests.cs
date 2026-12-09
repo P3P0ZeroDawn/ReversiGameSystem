@@ -43,7 +43,7 @@ public sealed class GameplayApplicationServiceTests
 
         Assert.AreEqual(expectedVersion, match.MatchStateVersion);
         Assert.AreEqual(expectedTurnSeat, match.CurrentTurnSeatNumber);
-        Assert.AreEqual(expectedBoardLength, match.Board.Length);
+        Assert.HasCount(expectedBoardLength, match.Board);
         Assert.AreEqual(ReversiEngine.White, match.Board[27]);
         Assert.AreEqual(ReversiEngine.Black, match.Board[28]);
         Assert.AreEqual(ReversiEngine.Black, match.Board[35]);
@@ -159,10 +159,10 @@ public sealed class GameplayApplicationServiceTests
             new MatchPlacement(
                 match.Id, expectedVersion, IllegalPositionCoordinate, IllegalPositionCoordinate));
 
-        CollectionAssert.AreEqual(expectedBoard, match.Board);
+        Assert.AreSequenceEqual(expectedBoard, match.Board);
         Assert.AreEqual(expectedTurnSeat, match.CurrentTurnSeatNumber);
         Assert.AreEqual(expectedVersion, match.MatchStateVersion);
-        CollectionAssert.AreEqual(expectedMoves, match.Moves.ToArray());
+        Assert.AreSequenceEqual(expectedMoves, match.Moves.ToArray());
     }
 
     [TestMethod]
@@ -188,7 +188,7 @@ public sealed class GameplayApplicationServiceTests
             context.PlayerOne.SessionToken, match.Id);
 
         Assert.AreEqual(FinishedState, match.State);
-        CollectionAssert.AreEqual(
+        Assert.AreSequenceEqual(
             expectedMoves,
             result.Value?.Select(move => (move.MoveNumber, move.SeatNumber, move.Row, move.Column))
                 .ToArray());
@@ -214,9 +214,8 @@ public sealed class GameplayApplicationServiceTests
         MatchResult<MatchMove[]> result = context.ApplicationService.GetMoveHistory(
             context.PlayerOne.SessionToken, match.Id);
 
-        CollectionAssert.AreEqual(
-            expectedMoveNumbers,
-            result.Value?.Select(move => move.MoveNumber).ToArray());
+        Assert.AreSequenceEqual(
+            expectedMoveNumbers, result.Value?.Select(move => move.MoveNumber).ToArray());
     }
 
     [TestMethod]
@@ -243,7 +242,7 @@ public sealed class GameplayApplicationServiceTests
         Assert.AreEqual(expectedTurnSeat, updated.CurrentTurnSeatNumber);
         Assert.AreEqual(ReversiEngine.Black, updated.Board[2 * 8 + 3]);
         Assert.AreEqual(ReversiEngine.Black, updated.Board[3 * 8 + 3]);
-        Assert.AreEqual(expectedMoveCount, updated.Moves.Count);
+        Assert.HasCount(expectedMoveCount, updated.Moves);
         Assert.AreEqual(PlayerOrigin, updated.LastMove?.Origin ?? string.Empty);
         Assert.AreEqual(expectedSyncCalls, context.Repository.SynchronizeCalls);
     }
@@ -378,7 +377,7 @@ public sealed class GameplayApplicationServiceTests
 
         Match[] updated = context.ApplicationService.ProcessTurnTimeouts();
 
-        Assert.AreEqual(expectedCount, updated.Length);
+        Assert.HasCount(expectedCount, updated);
         Assert.AreEqual(expectedCount, match.Participants[0].ConsecutiveTimeoutCount);
     }
 
@@ -396,7 +395,7 @@ public sealed class GameplayApplicationServiceTests
         Match[] updated = context.ApplicationService.ProcessTurnTimeouts();
         context.ApplicationService.SynchronizePendingMatches();
 
-        Assert.AreEqual(expectedCount, updated.Length);
+        Assert.HasCount(expectedCount, updated);
         Assert.AreEqual(expectedCount, match.Participants[0].ConsecutiveTimeoutCount);
         Assert.AreEqual(expectedVersion, match.MatchStateVersion);
         Assert.AreEqual(expectedTurnSeat, match.CurrentTurnSeatNumber);
@@ -422,7 +421,7 @@ public sealed class GameplayApplicationServiceTests
         Match[] updated = context.ApplicationService.ProcessTurnTimeouts();
         context.ApplicationService.SynchronizePendingMatches();
 
-        Assert.AreEqual(expectedUpdatedCount, updated.Length);
+        Assert.HasCount(expectedUpdatedCount, updated);
         Assert.AreEqual(expectedTimeouts, match.Participants[0].ConsecutiveTimeoutCount);
         Assert.AreEqual(FinishedState, match.State);
         Assert.AreEqual(expectedEndReason, match.EndReason);
@@ -484,7 +483,7 @@ public sealed class GameplayApplicationServiceTests
 
         Assert.AreEqual(expectedStatus, result.Status);
         MatchMove[] moves = TestAssert.IsNotNull(result.Value);
-        Assert.AreEqual(expectedCount, moves.Length);
+        Assert.HasCount(expectedCount, moves);
         Assert.AreEqual(expectedCount, moves[0].MoveNumber);
         Assert.AreEqual(expectedRow, moves[0].Row);
         Assert.AreEqual(expectedColumn, moves[0].Column);
@@ -561,7 +560,7 @@ public sealed class GameplayApplicationServiceTests
 
         Match[] updated = context.ApplicationService.ProcessTurnTimeouts();
 
-        Assert.AreEqual(expectedUpdatedCount, updated.Length);
+        Assert.HasCount(expectedUpdatedCount, updated);
         Assert.AreEqual(expectedVersion, updated[0].MatchStateVersion);
         Assert.AreEqual(TimeoutOrigin, updated[0].LastMove?.Origin ?? string.Empty);
         Assert.AreEqual(expectedSyncCalls, context.Repository.SynchronizeCalls);

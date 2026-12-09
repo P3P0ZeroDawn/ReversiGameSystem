@@ -97,7 +97,7 @@ public sealed partial class PlayerImageRepositoryIntegrationTests
         CaptureImageWriteFailure(new byte[] { 4, 5, 6 }, path);
         string[] actualTemporaryFiles = Directory.GetFiles(_root, "*.tmp");
 
-        Assert.AreEqual(0, actualTemporaryFiles.Length);
+        Assert.IsEmpty(actualTemporaryFiles);
     }
 
     [TestMethod]
@@ -111,7 +111,7 @@ public sealed partial class PlayerImageRepositoryIntegrationTests
         CaptureImageWriteFailure(new byte[] { 4, 5, 6 }, path);
         byte[] actualContent = File.ReadAllBytes(path);
 
-        CollectionAssert.AreEqual(expectedContent, actualContent);
+        Assert.AreSequenceEqual(expectedContent, actualContent);
     }
 
     [TestMethod]
@@ -140,7 +140,7 @@ public sealed partial class PlayerImageRepositoryIntegrationTests
             actualFailure = (AggregateException)CaptureImageWriteFailure(new byte[] { 1 }, path);
         }
 
-        Assert.AreEqual(2, actualFailure.InnerExceptions.Count);
+        Assert.HasCount(2, actualFailure.InnerExceptions);
     }
 
     [TestMethod]

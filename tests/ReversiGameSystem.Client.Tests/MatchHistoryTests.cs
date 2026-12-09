@@ -19,6 +19,8 @@ public sealed class MatchHistoryTests
     private const long MatchId = 19;
     private const int RecordedColumn = 7;
 
+    public TestContext TestContext { get; set; } = null!;
+
     [TestMethod]
     public async Task ReopenHistory_ConfirmedSnapshot_RestoresEntriesBeforeQuery()
     {
@@ -50,7 +52,7 @@ public sealed class MatchHistoryTests
         MatchHistoryItem[] retainedEntries = model.Matches;
         model.StopLoadingHistory();
 
-        CollectionAssert.AreEqual(confirmedEntries, retainedEntries);
+        Assert.AreSequenceEqual(confirmedEntries, retainedEntries);
     }
 
     [TestMethod]
@@ -88,8 +90,8 @@ public sealed class MatchHistoryTests
     {
         using ObservableGameplayServiceStub service = new ObservableGameplayServiceStub();
 
-        await service.Gameplay.LoadMatchHistory();
-        await service.Gameplay.LoadMatchDetails(MatchId);
+        await service.Gameplay.LoadMatchHistory(TestContext.CancellationToken);
+        await service.Gameplay.LoadMatchDetails(MatchId, TestContext.CancellationToken);
 
         Assert.AreEqual(0, service.OpenCalls + service.ObserveCalls);
     }
@@ -100,7 +102,7 @@ public sealed class MatchHistoryTests
         using ObservableGameplayServiceStub service = new ObservableGameplayServiceStub();
         service.HistoryFailure = Proxy.MatchFailure.InactiveAccount;
 
-        MatchStatus status = await service.Gameplay.LoadMatchHistory();
+        MatchStatus status = await service.Gameplay.LoadMatchHistory(TestContext.CancellationToken);
 
         Assert.AreEqual(MatchStatus.InactiveAccount, status);
     }
@@ -112,7 +114,7 @@ public sealed class MatchHistoryTests
         service.DetailsTechnicalFailure = true;
 
         await Assert.ThrowsExactlyAsync<FaultException<Proxy.ServiceFault>>(
-            () => service.Gameplay.LoadMatchDetails(MatchId));
+            () => service.Gameplay.LoadMatchDetails(MatchId, TestContext.CancellationToken));
     }
 
     [TestMethod]
@@ -122,7 +124,7 @@ public sealed class MatchHistoryTests
         service.Recording.BoardFrames = Array.Empty<Proxy.BoardCellState[]>();
 
         await Assert.ThrowsExactlyAsync<InvalidOperationException>(
-            () => service.Gameplay.LoadMatchDetails(MatchId));
+            () => service.Gameplay.LoadMatchDetails(MatchId, TestContext.CancellationToken));
     }
 
     [TestMethod]
@@ -176,14 +178,14 @@ public sealed class MatchHistoryTests
 
         session.Clear();
 
-        Assert.AreEqual(0, model.Matches.Length);
+        Assert.IsEmpty(model.Matches);
     }
 
     [TestMethod]
     public async Task Replay_NextFrame_UsesServerBoardWithoutRecalculatingMove()
     {
         using ObservableGameplayServiceStub service = new ObservableGameplayServiceStub();
-        await service.Gameplay.LoadMatchDetails(MatchId);
+        await service.Gameplay.LoadMatchDetails(MatchId, TestContext.CancellationToken);
         MatchReplayViewModel model = new MatchReplayViewModel(
             service.Gameplay.ReadMatchDetails(MatchId));
 
@@ -196,7 +198,7 @@ public sealed class MatchHistoryTests
     public async Task Replay_PreviousFrame_DoesNotPassInitialBoard()
     {
         using ObservableGameplayServiceStub service = new ObservableGameplayServiceStub();
-        await service.Gameplay.LoadMatchDetails(MatchId);
+        await service.Gameplay.LoadMatchDetails(MatchId, TestContext.CancellationToken);
         MatchReplayViewModel model = new MatchReplayViewModel(
             service.Gameplay.ReadMatchDetails(MatchId));
 
@@ -209,7 +211,7 @@ public sealed class MatchHistoryTests
     public async Task Replay_FinalFrame_StopsAutomaticPlayback()
     {
         using ObservableGameplayServiceStub service = new ObservableGameplayServiceStub();
-        await service.Gameplay.LoadMatchDetails(MatchId);
+        await service.Gameplay.LoadMatchDetails(MatchId, TestContext.CancellationToken);
         MatchReplayViewModel model = new MatchReplayViewModel(
             service.Gameplay.ReadMatchDetails(MatchId));
         model.TogglePlayback();
@@ -225,7 +227,7 @@ public sealed class MatchHistoryTests
         using ObservableGameplayServiceStub service = new ObservableGameplayServiceStub();
         service.Recording.Moves = Array.Empty<Proxy.MoveRecord>();
         service.Recording.BoardFrames = new[] { service.Recording.BoardFrames[0] };
-        await service.Gameplay.LoadMatchDetails(MatchId);
+        await service.Gameplay.LoadMatchDetails(MatchId, TestContext.CancellationToken);
         MatchReplayViewModel model = new MatchReplayViewModel(
             service.Gameplay.ReadMatchDetails(MatchId));
 
@@ -244,7 +246,7 @@ public sealed class MatchHistoryTests
 
         await model.LoadHistory();
 
-        Assert.AreEqual(0, model.Matches.Length);
+        Assert.IsEmpty(model.Matches);
         model.StopLoadingHistory();
     }
 
@@ -252,7 +254,7 @@ public sealed class MatchHistoryTests
     public async Task Replay_PlayAfterFinalFrame_StartsFromInitialBoard()
     {
         using ObservableGameplayServiceStub service = new ObservableGameplayServiceStub();
-        await service.Gameplay.LoadMatchDetails(MatchId);
+        await service.Gameplay.LoadMatchDetails(MatchId, TestContext.CancellationToken);
         MatchReplayViewModel model = new MatchReplayViewModel(
             service.Gameplay.ReadMatchDetails(MatchId));
         model.NextFrame();
@@ -267,7 +269,7 @@ public sealed class MatchHistoryTests
     {
         using ObservableGameplayServiceStub service = new ObservableGameplayServiceStub();
         service.Recording.Participants[1].Kind = Proxy.ParticipantKind.System;
-        await service.Gameplay.LoadMatchDetails(MatchId);
+        await service.Gameplay.LoadMatchDetails(MatchId, TestContext.CancellationToken);
         MatchReplayViewModel model = new MatchReplayViewModel(
             service.Gameplay.ReadMatchDetails(MatchId));
 
@@ -308,10 +310,8 @@ public sealed class MatchHistoryTests
 
         MatchHistoryItem item = model.Matches[0];
         Assert.AreEqual(localization["MatchHistory_InconclusiveResult"], item.ResultText);
-        StringAssert.Contains(item.StateText, localization["MatchHistory_InconclusiveState"]);
-        StringAssert.Contains(
-            item.EndReasonText,
-            localization["MatchHistory_ConnectionLostReason"]);
+        Assert.Contains(localization["MatchHistory_InconclusiveState"], item.StateText);
+        Assert.Contains(localization["MatchHistory_ConnectionLostReason"], item.EndReasonText);
         model.StopLoadingHistory();
     }
 
@@ -322,7 +322,7 @@ public sealed class MatchHistoryTests
         service.Recording.State = Proxy.MatchState.Inconclusive;
         service.Recording.Conclusion!.Reason = Proxy.MatchEndReason.ConnectionLost;
         service.Recording.Conclusion!.WinnerSeatNumber = null;
-        await service.Gameplay.LoadMatchDetails(MatchId);
+        await service.Gameplay.LoadMatchDetails(MatchId, TestContext.CancellationToken);
         MatchReplayViewModel model = new MatchReplayViewModel(
             service.Gameplay.ReadMatchDetails(MatchId));
 

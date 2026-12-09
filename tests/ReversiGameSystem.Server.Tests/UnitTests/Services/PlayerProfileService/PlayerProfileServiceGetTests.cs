@@ -154,6 +154,6 @@ public sealed class PlayerProfileServiceGetTests : PlayerProfileServiceTestBase
         string actualMediaType = actualImage.MediaType;
         byte[] actualContent = actualImage.Content;
         Assert.AreEqual(expectedMediaType, actualMediaType);
-        CollectionAssert.AreEqual(expectedContent, actualContent);
+        Assert.AreSequenceEqual(expectedContent, actualContent);
     }
 }

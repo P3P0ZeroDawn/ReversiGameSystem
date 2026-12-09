@@ -23,6 +23,8 @@ public sealed class LobbySettingsTests
         "WaitingForOpponent_TurnTimeFormat"
     };
 
+    public TestContext TestContext { get; set; } = null!;
+
     [TestMethod]
     public void ChangeTurnDuration_UnreachableServer_ReturnsServiceUnavailable()
     {
@@ -30,7 +32,8 @@ public sealed class LobbySettingsTests
         const int TurnDurationSeconds = 60;
         using MatchLobbyClient client = MatchClientsTests.CreateLobby("test-token");
 
-        MatchStatus status = client.ChangeTurnDuration(MatchId, TurnDurationSeconds)
+        MatchStatus status = client.ChangeTurnDuration(MatchId, TurnDurationSeconds,
+            TestContext.CancellationToken)
             .GetAwaiter()
             .GetResult();
 
@@ -61,7 +64,7 @@ public sealed class LobbySettingsTests
             foreach (string key in RequiredResourceKeys)
             {
                 string? localizedValue = resources.GetString(key, cultureInfo);
-                Assert.AreEqual(false, string.IsNullOrWhiteSpace(localizedValue));
+                Assert.IsFalse(string.IsNullOrWhiteSpace(localizedValue));
             }
         }
     }

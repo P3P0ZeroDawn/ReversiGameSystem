@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.ServiceModel;
+using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Authentication;
 using ReversiGameSystem.Client.Tests.TestDoubles;
@@ -33,11 +34,11 @@ public sealed class LoadObservableMatchesTests
             .Select(match => match.MatchId).ToArray();
         reopened.StopLoadingMatches();
 
-        CollectionAssert.AreEqual(confirmedMatches, restoredMatches);
+        Assert.AreSequenceEqual(confirmedMatches, restoredMatches);
     }
 
     [TestMethod]
-    public void LoadObservableMatches_TechnicalFailure_PreservesConfirmedMatches()
+    public async Task LoadObservableMatches_TechnicalFailure_PreservesConfirmedMatches()
     {
         using ObservableGameplayServiceStub service = new ObservableGameplayServiceStub();
         ObservableMatchesViewModel model = new ObservableMatchesViewModel(
@@ -49,17 +50,11 @@ public sealed class LoadObservableMatchesTests
             throw new FaultException<Proxy.ServiceFault>(new Proxy.ServiceFault());
         };
 
-        try
-        {
-            model.LoadObservableMatches().GetAwaiter().GetResult();
-        }
-        catch (FaultException<Proxy.ServiceFault>)
-        {
-            CollectionAssert.AreEqual(confirmedMatches,
-                model.ObservableMatches.Select(match => match.MatchId).ToArray());
-            return;
-        }
-        Assert.Fail("The service fault was not propagated.");
+        await Assert.ThrowsExactlyAsync<FaultException<Proxy.ServiceFault>>(
+            () => model.LoadObservableMatches());
+
+        Assert.AreSequenceEqual(confirmedMatches,
+            model.ObservableMatches.Select(match => match.MatchId).ToArray());
     }
 
     [TestMethod]
@@ -73,7 +68,7 @@ public sealed class LoadObservableMatchesTests
 
         model.LoadObservableMatches().GetAwaiter().GetResult();
 
-        Assert.AreEqual(0, model.ObservableMatches.Length);
+        Assert.IsEmpty(model.ObservableMatches);
     }
 
     [TestMethod]
@@ -99,7 +94,7 @@ public sealed class LoadObservableMatchesTests
 
         model.LoadObservableMatches().GetAwaiter().GetResult();
 
-        CollectionAssert.AreEqual(new long[] { 19, 20 },
+        Assert.AreSequenceEqual(new long[] { 19, 20 },
             model.ObservableMatches.Select(match => match.MatchId).ToArray());
     }
 

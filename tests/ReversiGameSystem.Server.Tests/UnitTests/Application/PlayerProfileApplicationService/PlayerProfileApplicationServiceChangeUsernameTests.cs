@@ -66,7 +66,7 @@ public sealed class PlayerProfileApplicationServiceChangeUsernameTests
             Sessions.FindAuthenticated(secondToken).Value!.Username
         };
 
-        CollectionAssert.AreEqual(expectedNames, actualNames);
+        Assert.AreSequenceEqual(expectedNames, actualNames);
     }
 
     [TestMethod]
@@ -89,7 +89,7 @@ public sealed class PlayerProfileApplicationServiceChangeUsernameTests
             Sessions.FindAuthenticated(secondToken).Value!.ExpiresAtUtc
         };
 
-        CollectionAssert.AreEqual(expectedExpirations, actualExpirations);
+        Assert.AreSequenceEqual(expectedExpirations, actualExpirations);
     }
 
     [TestMethod]

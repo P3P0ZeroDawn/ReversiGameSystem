@@ -22,7 +22,7 @@ public sealed partial class FriendshipViewModelTests
 
         FriendshipViewModel viewModel = new FriendshipViewModel(client, CreateSession());
 
-        Assert.AreEqual(expectedCount, viewModel.IncomingRequests.Length);
+        Assert.HasCount(expectedCount, viewModel.IncomingRequests);
     }
 
     [TestMethod]

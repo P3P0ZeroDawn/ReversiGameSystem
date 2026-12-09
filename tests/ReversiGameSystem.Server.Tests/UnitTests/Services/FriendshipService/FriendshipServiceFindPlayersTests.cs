@@ -29,7 +29,7 @@ public sealed class FriendshipServiceFindPlayersTests : FriendshipServiceTestBas
 
         PlayerSummary[] actualPlayers = Service.FindPlayers(token, SearchQuery);
 
-        Assert.AreEqual(expectedCount, actualPlayers.Length);
+        Assert.HasCount(expectedCount, actualPlayers);
         Assert.AreEqual(MatchAccountId, actualPlayers[0].Account.AccountId);
         Assert.AreEqual(MatchUsername, actualPlayers[0].Account.Username);
         Assert.IsTrue(actualPlayers[0].HasProfileImage);

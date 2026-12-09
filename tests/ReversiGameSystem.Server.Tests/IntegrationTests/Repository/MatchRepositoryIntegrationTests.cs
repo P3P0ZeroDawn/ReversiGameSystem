@@ -32,6 +32,8 @@ public sealed class MatchRepositoryIntegrationTests : RepositoryIntegrationTestB
 
     private static LocalDbTestDatabase? s_database;
 
+    public TestContext TestContext { get; set; } = null!;
+
     [ClassInitialize]
     public static void ClassInitialize(TestContext context)
     {
@@ -343,7 +345,8 @@ public sealed class MatchRepositoryIntegrationTests : RepositoryIntegrationTestB
             CreatePlayer(rivalId, RivalUsername),
             matchCode,
             nowUtc));
-        Task.WaitAll(firstJoinTask, secondJoinTask);
+        Task.WaitAll(
+            new Task[] { firstJoinTask, secondJoinTask }, TestContext.CancellationToken);
 
         MatchResult<Match>[] results = new[] { firstJoinTask.Result, secondJoinTask.Result };
         int actualSuccessCount = results.Count(result => result.Status == MatchStatus.Success);
@@ -442,7 +445,7 @@ public sealed class MatchRepositoryIntegrationTests : RepositoryIntegrationTestB
             ?? throw new InvalidOperationException("The history query failed.");
         long[] actualMatchIds = history.Select(match => match.Id).ToArray();
 
-        CollectionAssert.AreEqual(expectedMatchIds, actualMatchIds);
+        Assert.AreSequenceEqual(expectedMatchIds, actualMatchIds);
     }
 
     [TestMethod]

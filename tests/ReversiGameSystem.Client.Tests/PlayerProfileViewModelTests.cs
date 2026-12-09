@@ -320,7 +320,7 @@ public sealed partial class PlayerProfileViewModelTests
 
         await host.Profiles.LoadProfileImage();
 
-        Assert.AreEqual(0, host.Profiles.ReadProfileImage().Content.Length);
+        Assert.IsEmpty(host.Profiles.ReadProfileImage().Content);
         Assert.IsNull(PlayerImageService.CreatePreview(host.Profiles.ReadProfileImage()));
     }
 

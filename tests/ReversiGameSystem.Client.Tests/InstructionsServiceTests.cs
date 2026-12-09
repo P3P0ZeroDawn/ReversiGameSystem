@@ -39,7 +39,7 @@ public sealed class InstructionsServiceTests
         {
             failed = true;
         }
-        Assert.AreEqual(true, failed);
+        Assert.IsTrue(failed);
     }
 
     [TestMethod]
@@ -55,7 +55,7 @@ public sealed class InstructionsServiceTests
         {
             failed = true;
         }
-        Assert.AreEqual(true, failed);
+        Assert.IsTrue(failed);
     }
 
     private static InstructionsService CreateService(string contextFormat)

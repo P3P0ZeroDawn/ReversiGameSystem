@@ -80,7 +80,7 @@ public sealed class SessionHeartbeatTests : SessionStoreTestBase
 
         store.ProcessConnectivityAndExpirations();
 
-        Assert.AreEqual(false, actualConnected);
+        Assert.IsFalse(actualConnected);
     }
 
     [TestMethod]
@@ -129,7 +129,7 @@ public sealed class SessionHeartbeatTests : SessionStoreTestBase
 
         store.RecordSessionHeartbeat(session.SessionToken);
 
-        Assert.AreEqual(true, actualConnected);
+        Assert.IsTrue(actualConnected);
     }
 
     [TestMethod]

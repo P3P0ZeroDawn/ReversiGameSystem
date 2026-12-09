@@ -30,6 +30,6 @@ public sealed class VerificationCodePolicyTests
         PasswordValidationError status = PasswordPolicy.Validate(password);
 
         Assert.AreEqual(PasswordValidationError.None, status);
-        Assert.IsTrue(password.Length <= PasswordPolicy.MaximumInputLength);
+        Assert.IsLessThanOrEqualTo(PasswordPolicy.MaximumInputLength, password.Length);
     }
 }

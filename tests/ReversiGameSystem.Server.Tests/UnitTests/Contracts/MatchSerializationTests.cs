@@ -97,7 +97,7 @@ public sealed class MatchSerializationTests
 
         Assert.IsNull(result.AssignedSeatNumber);
         Assert.AreEqual(expectedTurnDuration, result.TurnDurationSeconds);
-        Assert.AreEqual(expectedParticipantCount, result.Participants.Length);
+        Assert.HasCount(expectedParticipantCount, result.Participants);
         Assert.AreEqual(expectedRegisteredKind, result.Participants[0].Kind);
         Assert.AreEqual(expectedAccountId, result.Participants[0].AccountId);
         Assert.AreEqual(expectedGuestKind, result.Participants[1].Kind);
@@ -134,10 +134,10 @@ public sealed class MatchSerializationTests
 
         MatchDetails result = ContractSerializationTests.RoundTrip(details);
 
-        Assert.AreEqual(expectedFrameCount, result.BoardFrames.Length);
+        Assert.HasCount(expectedFrameCount, result.BoardFrames);
         AssertBoard(initialBoard, result.BoardFrames[0]);
         AssertBoard(nextBoard, result.BoardFrames[1]);
-        Assert.AreEqual(expectedMoveCount, result.Moves.Length);
+        Assert.HasCount(expectedMoveCount, result.Moves);
         MoveRecord move = result.Moves[0];
         Assert.AreEqual(expectedMoveNumber, move.MoveNumber);
         Assert.AreEqual(expectedSeatNumber, move.SeatNumber);
@@ -191,9 +191,9 @@ public sealed class MatchSerializationTests
 
         MatchDetails result = ContractSerializationTests.RoundTrip(details);
 
-        Assert.AreEqual(expectedMoveCount, TestAssert.IsNotNull(result.Moves).Length);
-        Assert.AreEqual(expectedFrameCount, result.BoardFrames.Length);
-        Assert.AreEqual(expectedBoardLength, result.BoardFrames[0].Length);
+        Assert.HasCount(expectedMoveCount, TestAssert.IsNotNull(result.Moves));
+        Assert.HasCount(expectedFrameCount, result.BoardFrames);
+        Assert.HasCount(expectedBoardLength, result.BoardFrames[0]);
     }
 
     private static MatchStateSnapshot CreateActiveState()
@@ -284,7 +284,7 @@ public sealed class MatchSerializationTests
     private static void AssertBoard(BoardCellState[] expected, BoardCellState[] actual)
     {
         int expectedLength = 64;
-        Assert.AreEqual(expectedLength, actual.Length);
+        Assert.HasCount(expectedLength, actual);
         Assert.IsTrue(expected.SequenceEqual(actual), "Board cells changed during transport.");
     }
 }

@@ -27,7 +27,7 @@ public sealed class SessionConnectionTests
         try
         {
             Assert.AreEqual("Guest-" + name, first.DisplayName);
-            Assert.AreEqual(false, string.IsNullOrWhiteSpace(first.SessionToken));
+            Assert.IsFalse(string.IsNullOrWhiteSpace(first.SessionToken));
             AssertNameReserved(client, name);
             client.CloseSession(first.SessionToken).GetAwaiter().GetResult();
             client.CloseSession(first.SessionToken).GetAwaiter().GetResult();
@@ -38,7 +38,7 @@ public sealed class SessionConnectionTests
             try
             {
                 Assert.AreEqual("Guest-" + name, second.DisplayName);
-                Assert.AreEqual(false, first.SessionToken == second.SessionToken);
+                Assert.AreNotEqual(second.SessionToken, first.SessionToken);
             }
             finally
             {

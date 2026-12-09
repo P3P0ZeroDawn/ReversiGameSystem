@@ -65,7 +65,7 @@ public sealed partial class FriendRepositoryIntegrationTests : RepositoryIntegra
 
         FriendAccount[] actualFriends = repository.GetFriends(callerId);
 
-        Assert.AreEqual(expectedFriendCount, actualFriends.Length);
+        Assert.HasCount(expectedFriendCount, actualFriends);
         Assert.AreEqual(expectedAmyId, actualFriends[0].AccountId);
         Assert.AreEqual(AmyUsername, actualFriends[0].Username);
         Assert.IsFalse(actualFriends[0].HasProfileImage);
@@ -112,7 +112,7 @@ public sealed partial class FriendRepositoryIntegrationTests : RepositoryIntegra
         long[] expectedIds = new[] { friendOneId, friendTwoId }
             .OrderBy(id => id)
             .ToArray();
-        CollectionAssert.AreEqual(expectedIds, actualIds);
+        Assert.AreSequenceEqual(expectedIds, actualIds);
     }
 
     [TestMethod]
@@ -128,7 +128,7 @@ public sealed partial class FriendRepositoryIntegrationTests : RepositoryIntegra
 
         FriendAccount[] actualMatches = repository.FindPlayers(callerId, "alpha");
 
-        Assert.AreEqual(expectedCount, actualMatches.Length);
+        Assert.HasCount(expectedCount, actualMatches);
         Assert.AreEqual(expectedTargetId, actualMatches[0].AccountId);
         Assert.AreEqual(expectedUsername, actualMatches[0].Username);
     }
@@ -148,7 +148,7 @@ public sealed partial class FriendRepositoryIntegrationTests : RepositoryIntegra
 
         FriendAccount[] actualMatches = repository.FindPlayers(callerId, "");
 
-        CollectionAssert.AreEqual(expectedMatches, actualMatches);
+        Assert.AreSequenceEqual(expectedMatches, actualMatches);
     }
 
     [TestMethod]
@@ -167,7 +167,7 @@ public sealed partial class FriendRepositoryIntegrationTests : RepositoryIntegra
         long[] actualAccountIds = repository.FindPlayers(callerId, AmyUsername)
             .Select(account => account.AccountId).ToArray();
 
-        CollectionAssert.AreEqual(expectedAccountIds, actualAccountIds);
+        Assert.AreSequenceEqual(expectedAccountIds, actualAccountIds);
     }
 
     [TestMethod]
@@ -264,7 +264,7 @@ public sealed partial class FriendRepositoryIntegrationTests : RepositoryIntegra
 
         PendingFriendRequest[] actualRequests = repository.ReadPendingRequests(senderId);
 
-        Assert.AreEqual(0, actualRequests.Length);
+        Assert.IsEmpty(actualRequests);
     }
 
     [TestMethod]
@@ -299,7 +299,7 @@ public sealed partial class FriendRepositoryIntegrationTests : RepositoryIntegra
         long[] actualSenders = repository.ReadPendingRequests(callerId)
             .Select(request => request.Sender.AccountId).ToArray();
 
-        CollectionAssert.AreEqual(new[] { senderId }, actualSenders);
+        Assert.AreSequenceEqual(new[] { senderId }, actualSenders);
     }
 
     private static void SeedFriendship(FriendshipSeedData seed)

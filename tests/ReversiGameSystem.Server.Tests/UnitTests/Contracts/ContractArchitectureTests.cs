@@ -145,7 +145,7 @@ public sealed class ContractArchitectureTests
             Type expectedReturnType = typeof(void);
             int expectedFaultCount = 0;
             Assert.AreEqual(expectedReturnType, method.ReturnType);
-            Assert.AreEqual(expectedFaultCount, faults.Length);
+            Assert.HasCount(expectedFaultCount, faults);
             return;
         }
 
@@ -258,7 +258,7 @@ public sealed class ContractArchitectureTests
     {
         Type? type = typeof(ServiceFault).Assembly.GetExportedTypes()
             .SingleOrDefault(candidate => candidate.Name == name);
-        Assert.IsTrue(type != null, $"Catalog contract {name} is missing.");
+        Assert.IsNotNull(type, $"Catalog contract {name} is missing.");
         return TestAssert.IsNotNull(type);
     }
 

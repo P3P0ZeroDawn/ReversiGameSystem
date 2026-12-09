@@ -1,4 +1,5 @@
 using System;
+using System.Threading.Tasks;
 using System.Collections.Generic;
 using System.Linq;
 using System.ServiceModel;
@@ -23,8 +24,10 @@ public sealed class MatchEndToEndTests
     private const string PreviouslyConfirmedMessage = "Confirmed message";
     private static readonly TimeSpan CallbackTimeout = TimeSpan.FromSeconds(10);
 
+    public TestContext TestContext { get; set; } = null!;
+
     [TestMethod]
-    public void SendChatMessage_WriteFails_PreservesDraft()
+    public async Task SendChatMessage_WriteFails_PreservesDraft()
     {
         using MatchClientsScope clients = new MatchClientsScope();
         long matchId = clients.StartMatch();
@@ -36,8 +39,8 @@ public sealed class MatchEndToEndTests
             model.MessageText = UnsentMessage;
             clients.Host.RejectChatSubmissions = true;
 
-            Assert.ThrowsExactly<FaultException<Proxy.ServiceFault>>(
-                () => model.SendChatMessage().GetAwaiter().GetResult());
+            await Assert.ThrowsExactlyAsync<FaultException<Proxy.ServiceFault>>(
+                () => model.SendChatMessage());
 
             Assert.AreEqual(UnsentMessage, model.MessageText);
         }
@@ -48,7 +51,7 @@ public sealed class MatchEndToEndTests
     }
 
     [TestMethod]
-    public void SendChatMessage_WriteFails_PreservesConfirmedHistory()
+    public async Task SendChatMessage_WriteFails_PreservesConfirmedHistory()
     {
         using MatchClientsScope clients = new MatchClientsScope();
         long matchId = clients.StartMatch();
@@ -57,19 +60,20 @@ public sealed class MatchEndToEndTests
         try
         {
             model.ActivateMatch().GetAwaiter().GetResult();
-            RequireSuccess(clients.FirstChat.SendChatMessage(matchId, PreviouslyConfirmedMessage)
+            RequireSuccess(clients.FirstChat.SendChatMessage(
+                matchId, PreviouslyConfirmedMessage, TestContext.CancellationToken)
                 .GetAwaiter().GetResult());
             string[] expectedMessages = model.MessageHistory.Select(message => message.Content)
                 .ToArray();
             model.MessageText = UnsentMessage;
             clients.Host.RejectChatSubmissions = true;
 
-            Assert.ThrowsExactly<FaultException<Proxy.ServiceFault>>(
-                () => model.SendChatMessage().GetAwaiter().GetResult());
+            await Assert.ThrowsExactlyAsync<FaultException<Proxy.ServiceFault>>(
+                () => model.SendChatMessage());
             string[] actualMessages = model.MessageHistory.Select(message => message.Content)
                 .ToArray();
 
-            CollectionAssert.AreEqual(expectedMessages, actualMessages);
+            Assert.AreSequenceEqual(expectedMessages, actualMessages);
         }
         finally
         {
@@ -121,7 +125,8 @@ public sealed class MatchEndToEndTests
             clients.Host.MatchCatalogEndpoint.Uri.AbsoluteUri,
             NullLogger<MatchCatalogClient>.Instance);
 
-        RequireSuccess(catalog.LoadAvailableMatches().GetAwaiter().GetResult());
+        RequireSuccess(catalog.LoadAvailableMatches(
+            TestContext.CancellationToken).GetAwaiter().GetResult());
         bool actualVisible = catalog.ReadAvailableMatches().Any(
             match => match.MatchCode == waiting.MatchCode
                 && match.CreatorDisplayName == "ReviewAlpha");
@@ -135,7 +140,8 @@ public sealed class MatchEndToEndTests
         using MatchClientsScope clients = new MatchClientsScope();
         LobbySnapshot waiting = clients.CreateMatch();
 
-        RequireSuccess(clients.SecondLobby.JoinMatch(waiting.MatchCode).GetAwaiter().GetResult());
+        RequireSuccess(clients.SecondLobby.JoinMatch(
+            waiting.MatchCode, TestContext.CancellationToken).GetAwaiter().GetResult());
 
         Assert.AreEqual(waiting.MatchId, clients.SecondLobby.ReadCurrentLobby().MatchId);
     }
@@ -148,7 +154,8 @@ public sealed class MatchEndToEndTests
         int started = 0;
         clients.FirstLobby.MatchStarted += _ => Interlocked.Increment(ref started);
 
-        RequireSuccess(clients.SecondLobby.JoinMatch(waiting.MatchCode).GetAwaiter().GetResult());
+        RequireSuccess(clients.SecondLobby.JoinMatch(
+            waiting.MatchCode, TestContext.CancellationToken).GetAwaiter().GetResult());
         bool received = SpinWait.SpinUntil(() => Volatile.Read(ref started) > 0, CallbackTimeout);
 
         Assert.AreEqual((true, 1), (received, Volatile.Read(ref started)));
@@ -163,11 +170,12 @@ public sealed class MatchEndToEndTests
         long matchId = clients.StartMatch();
         GameplayClient gameplay = creator ? clients.FirstGameplay : clients.SecondGameplay;
 
-        RequireSuccess(gameplay.LoadMatchState(matchId).GetAwaiter().GetResult());
+        RequireSuccess(gameplay.LoadMatchState(
+            matchId, TestContext.CancellationToken).GetAwaiter().GetResult());
         MatchStateSnapshot state = gameplay.ReadMatchState(matchId);
 
         Assert.AreEqual(ConfirmedMatchState.InProgress, state.State);
-        Assert.AreEqual(64, state.Board.Length);
+        Assert.HasCount(64, state.Board);
         Assert.AreEqual(2, state.BlackPieceCount);
         Assert.AreEqual(2, state.WhitePieceCount);
         Assert.AreEqual(1, state.CurrentTurnSeatNumber);
@@ -187,7 +195,8 @@ public sealed class MatchEndToEndTests
         long matchId = clients.StartMatch();
         GameplayClient gameplay = creator ? clients.FirstGameplay : clients.SecondGameplay;
 
-        RequireSuccess(gameplay.LoadMatchInformation(matchId).GetAwaiter().GetResult());
+        RequireSuccess(gameplay.LoadMatchInformation(
+            matchId, TestContext.CancellationToken).GetAwaiter().GetResult());
 
         Assert.AreEqual(seat, gameplay.ReadMatchInformation(matchId).AssignedSeatNumber);
     }
@@ -200,7 +209,8 @@ public sealed class MatchEndToEndTests
         using MatchClientsScope clients = new MatchClientsScope();
         long matchId = clients.StartMatch();
 
-        RequireSuccess(clients.FirstGameplay.LoadMatchInformation(matchId)
+        RequireSuccess(clients.FirstGameplay.LoadMatchInformation(
+            matchId, TestContext.CancellationToken)
             .GetAwaiter().GetResult());
         MatchInformation information = clients.FirstGameplay.ReadMatchInformation(matchId);
 
@@ -214,7 +224,8 @@ public sealed class MatchEndToEndTests
         using MatchClientsScope clients = new MatchClientsScope();
         long matchId = clients.StartMatch();
 
-        RequireSuccess(clients.FirstGameplay.LoadMatchInformation(matchId)
+        RequireSuccess(clients.FirstGameplay.LoadMatchInformation(
+            matchId, TestContext.CancellationToken)
             .GetAwaiter().GetResult());
 
         Assert.AreEqual(TurnDurationSeconds,
@@ -244,7 +255,8 @@ public sealed class MatchEndToEndTests
         long matchId = clients.StartMatch();
         clients.OpenChatChannels(matchId);
 
-        RequireSuccess(clients.FirstChat.LoadChatHistory(matchId).GetAwaiter().GetResult());
+        RequireSuccess(clients.FirstChat.LoadChatHistory(
+            matchId, TestContext.CancellationToken).GetAwaiter().GetResult());
 
         Assert.IsEmpty(clients.FirstChat.ReadMessages(matchId));
     }
@@ -261,7 +273,8 @@ public sealed class MatchEndToEndTests
         MatchChatClient sender = creator ? clients.FirstChat : clients.SecondChat;
         MatchChatClient receiver = creator ? clients.SecondChat : clients.FirstChat;
 
-        RequireSuccess(sender.SendChatMessage(matchId, content).GetAwaiter().GetResult());
+        RequireSuccess(sender.SendChatMessage(
+            matchId, content, TestContext.CancellationToken).GetAwaiter().GetResult());
         RequireCallback(() => receiver.ReadMessages(matchId).Length == 1);
         ChatMessage actual = receiver.ReadMessages(matchId)[0];
 
@@ -274,12 +287,15 @@ public sealed class MatchEndToEndTests
         using MatchClientsScope clients = new MatchClientsScope();
         long matchId = clients.StartMatch();
         clients.OpenChatChannels(matchId);
-        RequireSuccess(clients.FirstChat.SendChatMessage(matchId, "Hello from alpha")
+        RequireSuccess(clients.FirstChat.SendChatMessage(
+            matchId, "Hello from alpha", TestContext.CancellationToken)
             .GetAwaiter().GetResult());
         RequireCallback(() => clients.SecondChat.ReadMessages(matchId).Length == 1);
 
-        RequireSuccess(clients.FirstChat.LoadChatHistory(matchId).GetAwaiter().GetResult());
-        RequireSuccess(clients.SecondChat.LoadChatHistory(matchId).GetAwaiter().GetResult());
+        RequireSuccess(clients.FirstChat.LoadChatHistory(
+            matchId, TestContext.CancellationToken).GetAwaiter().GetResult());
+        RequireSuccess(clients.SecondChat.LoadChatHistory(
+            matchId, TestContext.CancellationToken).GetAwaiter().GetResult());
 
         Assert.AreEqual((1, 1), (clients.FirstChat.ReadMessages(matchId).Length,
             clients.SecondChat.ReadMessages(matchId).Length));
@@ -291,7 +307,8 @@ public sealed class MatchEndToEndTests
         using MatchClientsScope clients = new MatchClientsScope();
         long matchId = clients.StartMatch();
         clients.OpenChatChannels(matchId);
-        RequireSuccess(clients.FirstChat.SendChatMessage(matchId, "Hello from alpha")
+        RequireSuccess(clients.FirstChat.SendChatMessage(
+            matchId, "Hello from alpha", TestContext.CancellationToken)
             .GetAwaiter().GetResult());
         RequireCallback(() => clients.SecondChat.ReadMessages(matchId).Length == 1);
         (string, int)[] expectedMessages =
@@ -300,14 +317,16 @@ public sealed class MatchEndToEndTests
             ("Hello from beta", 2)
         };
 
-        RequireSuccess(clients.SecondChat.SendChatMessage(matchId, "Hello from beta")
+        RequireSuccess(clients.SecondChat.SendChatMessage(
+            matchId, "Hello from beta", TestContext.CancellationToken)
             .GetAwaiter().GetResult());
         RequireCallback(() => clients.FirstChat.ReadMessages(matchId).Length == 2);
-        RequireSuccess(clients.FirstChat.LoadChatHistory(matchId).GetAwaiter().GetResult());
+        RequireSuccess(clients.FirstChat.LoadChatHistory(
+            matchId, TestContext.CancellationToken).GetAwaiter().GetResult());
         (string, int)[] actualMessages = clients.FirstChat.ReadMessages(matchId)
             .Select(message => (message.Content, message.SenderSeatNumber)).ToArray();
 
-        CollectionAssert.AreEqual(expectedMessages, actualMessages);
+        Assert.AreSequenceEqual(expectedMessages, actualMessages);
     }
 
     [TestMethod]
@@ -317,7 +336,8 @@ public sealed class MatchEndToEndTests
         long matchId = clients.StartMatch();
         clients.OpenChatChannels(matchId);
 
-        ChatStatus status = clients.FirstChat.SendChatMessage(matchId, "blockedword")
+        ChatStatus status = clients.FirstChat.SendChatMessage(
+            matchId, "blockedword", TestContext.CancellationToken)
             .GetAwaiter().GetResult();
 
         Assert.AreEqual(ChatStatus.MessageBlocked, status);
@@ -329,16 +349,19 @@ public sealed class MatchEndToEndTests
         using MatchClientsScope clients = new MatchClientsScope();
         long matchId = clients.StartMatch();
         clients.OpenChatChannels(matchId);
-        RequireSuccess(clients.SecondChat.SendChatMessage(matchId, "Hello from beta")
+        RequireSuccess(clients.SecondChat.SendChatMessage(
+            matchId, "Hello from beta", TestContext.CancellationToken)
             .GetAwaiter().GetResult());
 
-        ChatStatus status = clients.FirstChat.SendChatMessage(matchId, "blockedword")
+        ChatStatus status = clients.FirstChat.SendChatMessage(
+            matchId, "blockedword", TestContext.CancellationToken)
             .GetAwaiter().GetResult();
         if (status != ChatStatus.MessageBlocked)
         {
             throw new InvalidOperationException("The moderation rejection was not received.");
         }
-        RequireSuccess(clients.FirstChat.LoadChatHistory(matchId).GetAwaiter().GetResult());
+        RequireSuccess(clients.FirstChat.LoadChatHistory(
+            matchId, TestContext.CancellationToken).GetAwaiter().GetResult());
 
         Assert.AreEqual("Hello from beta",
             clients.FirstChat.ReadMessages(matchId).Single().Content);
@@ -371,7 +394,8 @@ public sealed class MatchEndToEndTests
         clients.Sessions.CloseSession(clients.SecondToken).GetAwaiter().GetResult();
         RequireCallback(() => clients.FirstGameplay.ReadParticipantConnection(matchId, 2)
             == ParticipantConnectionState.Disconnected);
-        RequireSuccess(clients.FirstGameplay.LoadMatchState(matchId).GetAwaiter().GetResult());
+        RequireSuccess(clients.FirstGameplay.LoadMatchState(
+            matchId, TestContext.CancellationToken).GetAwaiter().GetResult());
 
         Assert.AreEqual(ConfirmedMatchState.InProgress,
             clients.FirstGameplay.ReadMatchState(matchId).State);
@@ -383,7 +407,8 @@ public sealed class MatchEndToEndTests
         using MatchClientsScope clients = new MatchClientsScope();
         LobbySnapshot waiting = clients.CreateMatch();
 
-        MatchStatus status = clients.SecondGameplay.LoadMatchInformation(waiting.MatchId)
+        MatchStatus status = clients.SecondGameplay.LoadMatchInformation(
+            waiting.MatchId, TestContext.CancellationToken)
             .GetAwaiter().GetResult();
 
         Assert.AreEqual(MatchStatus.Unauthorized, status);
@@ -394,9 +419,11 @@ public sealed class MatchEndToEndTests
     {
         using MatchClientsScope clients = new MatchClientsScope();
         LobbySnapshot waiting = clients.CreateMatch();
-        RequireSuccess(clients.FirstLobby.CancelMatch(waiting.MatchId).GetAwaiter().GetResult());
+        RequireSuccess(clients.FirstLobby.CancelMatch(
+            waiting.MatchId, TestContext.CancellationToken).GetAwaiter().GetResult());
 
-        MatchStatus status = clients.SecondLobby.JoinMatch(waiting.MatchCode)
+        MatchStatus status = clients.SecondLobby.JoinMatch(
+            waiting.MatchCode, TestContext.CancellationToken)
             .GetAwaiter().GetResult();
 
         Assert.AreEqual(MatchStatus.MatchCodeUnavailable, status);
@@ -412,7 +439,8 @@ public sealed class MatchEndToEndTests
             clients.Host.GameplayMatchEndpoint.Uri.AbsoluteUri,
             NullLogger<GameplayClient>.Instance);
 
-        MatchStatus status = outsider.LoadMatchInformation(matchId).GetAwaiter().GetResult();
+        MatchStatus status = outsider.LoadMatchInformation(
+            matchId, TestContext.CancellationToken).GetAwaiter().GetResult();
 
         Assert.AreEqual(MatchStatus.InvalidSession, status);
     }
@@ -427,7 +455,8 @@ public sealed class MatchEndToEndTests
             clients.Host.MatchChatEndpoint.Uri.AbsoluteUri,
             NullLogger<MatchChatClient>.Instance);
 
-        ChatStatus status = outsider.OpenChatChannel(matchId).GetAwaiter().GetResult();
+        ChatStatus status = outsider.OpenChatChannel(
+            matchId, TestContext.CancellationToken).GetAwaiter().GetResult();
 
         Assert.AreEqual(ChatStatus.InvalidSession, status);
     }
@@ -590,4 +619,5 @@ public sealed class MatchEndToEndTests
             }
         }
     }
+
 }

@@ -14,6 +14,8 @@ namespace ReversiGameSystem.Client.Tests;
 [TestCategory("Integration")]
 public sealed class DuplexChannelTests
 {
+    public TestContext TestContext { get; set; } = null!;
+
     [TestMethod]
     public void ActivateSubscription_ValidChannel_TransitionsToConnected()
     {
@@ -25,12 +27,12 @@ public sealed class DuplexChannelTests
         channel.ConnectionStateChanged += states.Add;
 
         channel.ActivateSubscription(
-            (client, _) => client.OpenCatalogChannelAsync(token)).GetAwaiter().GetResult();
+            (client, _) => client.OpenCatalogChannelAsync(token),
+            cancellation: TestContext.CancellationToken).GetAwaiter().GetResult();
 
         Assert.AreEqual(ChannelConnectionState.Connected, channel.ConnectionState);
-        CollectionAssert.AreEqual(
-            new[] { ChannelConnectionState.Connected },
-            states);
+        Assert.AreSequenceEqual(
+            new[] { ChannelConnectionState.Connected }, states);
     }
 
     [TestMethod]
@@ -62,13 +64,13 @@ public sealed class DuplexChannelTests
             }
 
             return client.OpenCatalogChannelAsync(token);
-        }).GetAwaiter().GetResult();
+        }, cancellation: TestContext.CancellationToken).GetAwaiter().GetResult();
 
         latestClient!.Close();
-        bool recovered = reconnected.Wait(TimeSpan.FromSeconds(5));
+        bool recovered = reconnected.Wait(TimeSpan.FromSeconds(5), TestContext.CancellationToken);
 
         Assert.IsTrue(recovered);
-        Assert.IsFalse(states.Contains(ChannelConnectionState.Reconnecting));
+        Assert.DoesNotContain(ChannelConnectionState.Reconnecting, states);
         Assert.AreEqual(ChannelConnectionState.Connected, channel.ConnectionState);
     }
 
@@ -109,20 +111,19 @@ public sealed class DuplexChannelTests
             }
 
             return client.OpenCatalogChannelAsync(token);
-        }).GetAwaiter().GetResult();
+        }, cancellation: TestContext.CancellationToken).GetAwaiter().GetResult();
 
         latestClient!.Close();
-        bool recovered = reconnected.Wait(TimeSpan.FromSeconds(5));
+        bool recovered = reconnected.Wait(TimeSpan.FromSeconds(5), TestContext.CancellationToken);
 
         Assert.IsTrue(recovered);
-        CollectionAssert.AreEqual(
+        Assert.AreSequenceEqual(
             new[]
             {
                 ChannelConnectionState.Connected,
                 ChannelConnectionState.Reconnecting,
                 ChannelConnectionState.Connected
-            },
-            states);
+            }, states);
     }
 
     [TestMethod]
@@ -158,10 +159,10 @@ public sealed class DuplexChannelTests
             }
 
             return client.OpenCatalogChannelAsync(token);
-        }).GetAwaiter().GetResult();
+        }, cancellation: TestContext.CancellationToken).GetAwaiter().GetResult();
 
         latestClient!.Abort();
-        bool failed = failedSignal.Wait(TimeSpan.FromSeconds(5));
+        bool failed = failedSignal.Wait(TimeSpan.FromSeconds(5), TestContext.CancellationToken);
 
         Assert.IsTrue(failed);
         Assert.IsInstanceOfType(capturedFailure, typeof(FaultException));
@@ -202,10 +203,11 @@ public sealed class DuplexChannelTests
             }
 
             return client.OpenCatalogChannelAsync(token);
-        }).GetAwaiter().GetResult();
+        }, cancellation: TestContext.CancellationToken).GetAwaiter().GetResult();
 
         latestClient!.Abort();
-        Assert.IsTrue(reconnectingSignal.Wait(TimeSpan.FromSeconds(5)));
+        Assert.IsTrue(reconnectingSignal.Wait(TimeSpan.FromSeconds(5),
+            TestContext.CancellationToken));
 
         channel.DeactivateSubscription().GetAwaiter().GetResult();
 
@@ -253,14 +255,16 @@ public sealed class DuplexChannelTests
             }
 
             return client.OpenCatalogChannelAsync(token);
-        }).GetAwaiter().GetResult();
+        }, cancellation: TestContext.CancellationToken).GetAwaiter().GetResult();
 
         latestClient!.Abort();
-        Assert.IsTrue(reconnectingSignal.Wait(TimeSpan.FromSeconds(5)));
+        Assert.IsTrue(reconnectingSignal.Wait(TimeSpan.FromSeconds(5),
+            TestContext.CancellationToken));
 
         Volatile.Write(ref allowRecovery, true);
         channel.NotifyNetworkRecovered();
-        bool recoveredImmediately = connectedAfterRecovery.Wait(TimeSpan.FromMilliseconds(900));
+        bool recoveredImmediately = connectedAfterRecovery.Wait(TimeSpan.FromMilliseconds(900),
+            TestContext.CancellationToken);
 
         Assert.IsTrue(recoveredImmediately);
         Assert.AreEqual(ChannelConnectionState.Connected, channel.ConnectionState);

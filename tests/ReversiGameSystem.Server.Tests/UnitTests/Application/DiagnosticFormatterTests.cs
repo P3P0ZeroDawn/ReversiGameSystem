@@ -30,8 +30,8 @@ public sealed class DiagnosticFormatterTests
         Assert.IsTrue(
             ReferenceEquals(failure, logger.Exception),
             "The logging provider must receive the original exception object.");
-        Assert.IsTrue(
-            output.Contains("[Error] DiagnosticTests"),
+        Assert.Contains(
+            "[Error] DiagnosticTests", output,
             "The severity and category must remain available.");
         Assert.IsTrue(
             output.Contains("LoadProfile") && output.Contains("diagnostic-correlation"),
@@ -44,8 +44,8 @@ public sealed class DiagnosticFormatterTests
             output.Contains("HResult=" + failure.HResult)
                 && output.Contains(nameof(CaptureFailure)),
             "The original status and stack location must remain available.");
-        Assert.IsFalse(
-            output.Contains("private-"),
+        Assert.DoesNotContain(
+            "private-", output,
             "Provider messages and exception data must never reach console output.");
     }
 
@@ -64,8 +64,8 @@ public sealed class DiagnosticFormatterTests
 
         string output = logger.Output.ToString();
 
-        Assert.IsTrue(
-            output.Contains("[Information] DiagnosticTests"),
+        Assert.Contains(
+            "[Information] DiagnosticTests", output,
             "Normal information entries must retain their level and category.");
         Assert.IsTrue(
             output.Contains("CorrelationId=scope-correlation")
@@ -110,8 +110,8 @@ public sealed class DiagnosticFormatterTests
             rendered.Contains(typeof(InvalidOperationException).FullName)
                 && rendered.Contains(nameof(CaptureFailure)),
             "The real console provider must retain safe exception diagnostics.");
-        Assert.IsFalse(
-            rendered.Contains("private-"),
+        Assert.DoesNotContain(
+            "private-", rendered,
             "The real console provider must suppress private provider messages and data.");
     }
 

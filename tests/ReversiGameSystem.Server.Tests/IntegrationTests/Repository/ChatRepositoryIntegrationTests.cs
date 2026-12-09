@@ -116,7 +116,7 @@ public sealed class ChatRepositoryIntegrationTests : RepositoryIntegrationTestBa
 
         Assert.AreEqual(expectedStatus, actualSubmission.Status);
         Assert.AreEqual(expectedStatus, actualHistory.Status);
-        Assert.AreEqual(expectedMessageCount, actualHistory.Messages.Length);
+        Assert.HasCount(expectedMessageCount, actualHistory.Messages);
         Assert.AreEqual(CleanMessage, actualHistory.Messages[0].Content);
         Assert.AreEqual(expectedSenderSeat, actualHistory.Messages[0].SenderSeatNumber);
     }

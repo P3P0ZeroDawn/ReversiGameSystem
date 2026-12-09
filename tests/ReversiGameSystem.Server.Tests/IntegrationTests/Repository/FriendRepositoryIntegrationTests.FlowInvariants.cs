@@ -152,7 +152,7 @@ public sealed partial class FriendRepositoryIntegrationTests
             Assert.Throws<DbUpdateException>(operation);
 
             object[] actualState = ReadFriendshipState();
-            CollectionAssert.AreEqual(expectedState, actualState);
+            Assert.AreSequenceEqual(expectedState, actualState);
         }
         finally
         {

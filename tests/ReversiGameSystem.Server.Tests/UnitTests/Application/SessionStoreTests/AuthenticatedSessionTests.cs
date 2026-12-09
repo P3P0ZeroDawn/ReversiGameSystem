@@ -108,7 +108,7 @@ public sealed class AuthenticatedSessionTests : SessionStoreTestBase
         Store.RevokeAccountSessions(42);
         SessionResult<AuthenticatedSession> actualOther = Store.FindAuthenticated("token-b1");
 
-        Assert.AreEqual(expectedRevokedCount, actualRevoked.Count);
+        Assert.HasCount(expectedRevokedCount, actualRevoked);
         Assert.AreEqual(expectedOtherStatus, actualOther.Status);
     }
 

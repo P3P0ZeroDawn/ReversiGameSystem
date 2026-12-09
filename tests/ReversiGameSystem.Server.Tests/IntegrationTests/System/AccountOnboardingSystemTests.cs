@@ -131,12 +131,12 @@ public sealed class AccountOnboardingSystemTests
         Assert.AreEqual(UpdatedUsername, actualProfile.Account.Username);
         Assert.IsTrue(actualProfile.HasProfileImage);
         Assert.AreEqual(JpegMediaType, actualAvatar.MediaType);
-        Assert.IsTrue(actualAvatar.Content.Length > 0);
+        Assert.IsNotEmpty(actualAvatar.Content);
         Assert.AreEqual(SpanishLocaleCode, actualPreferences.PreferredLocaleCode);
         Assert.AreEqual(SampleTimeZone, actualPreferences.TimeZoneId);
         Assert.IsTrue(actualPreferences.UseCustomBoardBackground);
         Assert.AreEqual(JpegMediaType, actualBackground.MediaType);
-        Assert.IsTrue(actualBackground.Content.Length > 0);
+        Assert.IsNotEmpty(actualBackground.Content);
     }
 
     private static byte[] CreatePngBytes(Color fillColor)

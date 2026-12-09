@@ -101,7 +101,7 @@ public sealed class FriendshipServiceIntegrationTests
 
         PlayerSummary[] actualPlayers = scope.Channel.FindPlayers(_senderToken, "Recip");
 
-        Assert.AreEqual(expectedCount, actualPlayers.Length);
+        Assert.HasCount(expectedCount, actualPlayers);
         Assert.AreEqual(RecipientId, actualPlayers[0].Account.AccountId);
         Assert.AreEqual(RecipientUsername, actualPlayers[0].Account.Username);
     }

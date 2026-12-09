@@ -49,7 +49,7 @@ public sealed class LeaderboardRepositoryIntegrationTests : RepositoryIntegratio
 
         IReadOnlyList<LeaderboardPlayer> actualPlayers = repository.GetLeaderboardPlayers();
 
-        Assert.AreEqual(expectedPlayerCount, actualPlayers.Count);
+        Assert.HasCount(expectedPlayerCount, actualPlayers);
         Assert.AreEqual(expectedActiveId, actualPlayers[0].AccountId);
         Assert.AreEqual(AlphaUsername, actualPlayers[0].Username);
     }

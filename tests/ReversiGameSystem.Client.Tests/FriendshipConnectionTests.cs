@@ -16,6 +16,8 @@ public sealed class FriendshipConnectionTests
 {
     private const int ResponseTimeoutSeconds = 5;
 
+    public TestContext TestContext { get; set; } = null!;
+
     [TestMethod]
     public async Task LoadFriends_ServerUnavailable_ReturnsUnavailable()
     {
@@ -58,7 +60,8 @@ public sealed class FriendshipConnectionTests
         try
         {
             Task<FriendshipStatus> request = client.LoadFriends("test-session");
-            if (!requestStarted.Wait(TimeSpan.FromSeconds(ResponseTimeoutSeconds)))
+            if (!requestStarted.Wait(TimeSpan.FromSeconds(ResponseTimeoutSeconds),
+                TestContext.CancellationToken))
             {
                 throw new TimeoutException("The friends query did not reach the test server.");
             }
@@ -100,27 +103,27 @@ public sealed class FriendshipConnectionTests
                 context => new Proxy.FriendshipServiceClient(
                     context, CreateBinding(), new EndpointAddress(address)));
             client.LoadFriends("test-session").GetAwaiter().GetResult();
-            Assert.AreEqual(false, client.ReadFriends()[0].IsOnline);
-            Assert.AreEqual(true, Guid.TryParse(service.LastCorrelationId, out _));
+            Assert.IsFalse(client.ReadFriends()[0].IsOnline);
+            Assert.IsTrue(Guid.TryParse(service.LastCorrelationId, out _));
             TestAssert.IsNotNull(service.Callback).OnFriendChanged(2, Proxy.FriendChange.Connected);
-            Assert.AreEqual(true, SpinWait.SpinUntil(
+            Assert.IsTrue(SpinWait.SpinUntil(
                 () => client.ReadFriends()[0].IsOnline, TimeSpan.FromSeconds(5)));
             service.Callback!.OnFriendChanged(2, Proxy.FriendChange.Disconnected);
-            Assert.AreEqual(true, SpinWait.SpinUntil(
+            Assert.IsTrue(SpinWait.SpinUntil(
                 () => !client.ReadFriends()[0].IsOnline, TimeSpan.FromSeconds(5)));
             service.Callback.OnFriendChanged(2, Proxy.FriendChange.Removed);
-            Assert.AreEqual(true, SpinWait.SpinUntil(
+            Assert.IsTrue(SpinWait.SpinUntil(
                 () => client.ReadFriends().Length == 0, TimeSpan.FromSeconds(5)));
             service.RejectSession = true;
             FriendshipStatus rejected = client.LoadFriends("test-session").GetAwaiter().GetResult();
             Assert.AreEqual(FriendshipStatus.InvalidSession, rejected);
-            Assert.AreEqual(false, client.IsConnected);
+            Assert.IsFalse(client.IsConnected);
             service.RejectSession = false;
             client.LoadFriends("test-session").GetAwaiter().GetResult();
-            Assert.AreEqual(1, client.ReadFriends().Length);
+            Assert.HasCount(1, client.ReadFriends());
             client.Close();
-            Assert.AreEqual(false, client.IsConnected);
-            Assert.AreEqual(0, client.ReadFriends().Length);
+            Assert.IsFalse(client.IsConnected);
+            Assert.IsEmpty(client.ReadFriends());
             host.Close();
         }
         finally
@@ -150,21 +153,21 @@ public sealed class FriendshipConnectionTests
                 context => new Proxy.FriendshipServiceClient(
                     context, CreateBinding(), new EndpointAddress(address)));
             client.LoadFriends("test-session").GetAwaiter().GetResult();
-            Assert.AreEqual(true, client.IsConnected);
-            Assert.AreEqual(1, client.ReadFriends().Length);
+            Assert.IsTrue(client.IsConnected);
+            Assert.HasCount(1, client.ReadFriends());
 
             using ManualResetEventSlim started = new ManualResetEventSlim();
             using ManualResetEventSlim release = new ManualResetEventSlim();
             service.RequestStarted = started;
             service.ContinueRequest = release;
             Task refresh = client.LoadFriends("test-session");
-            Assert.AreEqual(true, started.Wait(TimeSpan.FromSeconds(5)));
-            Task close = Task.Run(() => client.Close());
-            Assert.AreEqual(false, close.Wait(TimeSpan.FromMilliseconds(100)));
+            Assert.IsTrue(started.Wait(TimeSpan.FromSeconds(5), TestContext.CancellationToken));
+            Task close = Task.Run(() => client.Close(), TestContext.CancellationToken);
+            Assert.IsFalse(close.Wait(TimeSpan.FromMilliseconds(100)));
             release.Set();
             Task.WhenAll(refresh, close).GetAwaiter().GetResult();
-            Assert.AreEqual(false, client.IsConnected);
-            Assert.AreEqual(0, client.ReadFriends().Length);
+            Assert.IsFalse(client.IsConnected);
+            Assert.IsEmpty(client.ReadFriends());
             host.Close();
         }
         finally
@@ -210,7 +213,7 @@ public sealed class FriendshipConnectionTests
                 TimeSpan.FromSeconds(5));
 
             Assert.IsTrue(reconnected);
-            Assert.IsFalse(states.Contains(ChannelConnectionState.Reconnecting));
+            Assert.DoesNotContain(ChannelConnectionState.Reconnecting, states);
             Assert.IsTrue(client.IsConnected);
             host.Close();
         }

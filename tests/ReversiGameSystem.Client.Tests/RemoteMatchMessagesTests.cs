@@ -71,7 +71,7 @@ public sealed class RemoteMatchMessagesTests
             string? message = new ResourceManager("ReversiGameSystem.Properties.Resources",
                 typeof(App).Assembly).GetString(resourceKey,
                 CultureInfo.GetCultureInfo(cultureName));
-            Assert.AreEqual(false, string.IsNullOrWhiteSpace(message));
+            Assert.IsFalse(string.IsNullOrWhiteSpace(message));
         }
     }
 }

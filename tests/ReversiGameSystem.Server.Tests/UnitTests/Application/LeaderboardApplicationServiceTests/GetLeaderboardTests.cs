@@ -27,7 +27,7 @@ public sealed class GetLeaderboardTests : LeaderboardApplicationServiceTestBase
             .Select(entry => entry.Username)
             .ToArray();
 
-        CollectionAssert.AreEqual(expectedOrder, actualOrder);
+        Assert.AreSequenceEqual(expectedOrder, actualOrder);
     }
 
     [TestMethod]
@@ -45,7 +45,7 @@ public sealed class GetLeaderboardTests : LeaderboardApplicationServiceTestBase
             .Select(entry => entry.Position)
             .ToArray();
 
-        CollectionAssert.AreEqual(expectedPositions, actualPositions);
+        Assert.AreSequenceEqual(expectedPositions, actualPositions);
     }
 
     [TestMethod]

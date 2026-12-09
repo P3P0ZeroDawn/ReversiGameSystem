@@ -49,7 +49,7 @@ public sealed class ContractSerializationTests
         Assert.AreEqual(credentials.EmailAddress, result.EmailAddress);
         Assert.AreEqual(credentials.PreferredLocaleCode, result.PreferredLocaleCode);
         Assert.AreEqual(PngMediaType, image.MediaType);
-        Assert.AreEqual(expectedContentLength, image.Content.Length);
+        Assert.HasCount(expectedContentLength, image.Content);
     }
 
     [TestMethod]
@@ -79,7 +79,7 @@ public sealed class ContractSerializationTests
 
         LeaderboardEntry[] result = RoundTrip(standings);
 
-        Assert.AreEqual(expectedEntryCount, result.Length);
+        Assert.HasCount(expectedEntryCount, result);
         Assert.AreEqual(expectedPosition, result[0].Position);
         Assert.AreEqual(SampleUsername, result[0].Account.Username);
         Assert.AreEqual(expectedWins, result[0].Wins);

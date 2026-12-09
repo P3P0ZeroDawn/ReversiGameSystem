@@ -24,8 +24,8 @@ public sealed class RemoteCallTests
 
         TimeoutException reportedFailure = Assert.Throws<TimeoutException>(SendRequest);
 
-        Assert.AreEqual(true, ReferenceEquals(originalFailure, reportedFailure.InnerException));
-        Assert.AreEqual(true, reportedFailure.Message.Contains("CorrelationId:"));
+        Assert.IsTrue(ReferenceEquals(originalFailure, reportedFailure.InnerException));
+        Assert.Contains("CorrelationId:", reportedFailure.Message);
     }
 
     [TestMethod]
@@ -40,8 +40,8 @@ public sealed class RemoteCallTests
         CommunicationException reportedFailure =
             Assert.Throws<CommunicationException>(SendRequest);
 
-        Assert.AreEqual(true, ReferenceEquals(originalFailure, reportedFailure.InnerException));
-        Assert.AreEqual(true, reportedFailure.Message.Contains("CorrelationId:"));
+        Assert.IsTrue(ReferenceEquals(originalFailure, reportedFailure.InnerException));
+        Assert.Contains("CorrelationId:", reportedFailure.Message);
     }
 
     [TestMethod]
@@ -56,7 +56,7 @@ public sealed class RemoteCallTests
         InvalidOperationException reportedFailure =
             Assert.Throws<InvalidOperationException>(SendRequest);
 
-        Assert.AreEqual(true, ReferenceEquals(originalFailure, reportedFailure));
+        Assert.IsTrue(ReferenceEquals(originalFailure, reportedFailure));
     }
 
     private static void SendFailingRequest(Exception failure)

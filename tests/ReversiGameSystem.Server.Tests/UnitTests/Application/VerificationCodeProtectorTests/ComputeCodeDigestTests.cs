@@ -33,7 +33,7 @@ public sealed class ComputeCodeDigestTests
             "login:42:PLAYER@EXAMPLE.COM",
             "000012");
 
-        CollectionAssert.AreEqual(expectedDigest, actualDigest);
+        Assert.AreSequenceEqual(expectedDigest, actualDigest);
     }
 
     [TestMethod]

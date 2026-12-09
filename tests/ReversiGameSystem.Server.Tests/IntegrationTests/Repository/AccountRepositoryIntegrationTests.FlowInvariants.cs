@@ -80,7 +80,7 @@ public sealed partial class AccountRepositoryIntegrationTests
             actualMatch.statusCode,
             actualMatch.countsTowardStatistics, actualMatch.createdAtUtc,
             actualMatch.startedAtUtc, actualMatch.endedAtUtc };
-        CollectionAssert.AreEqual(expectedHistory, actualHistory);
+        Assert.AreSequenceEqual(expectedHistory, actualHistory);
     }
 
     [TestMethod]
@@ -104,7 +104,7 @@ public sealed partial class AccountRepositoryIntegrationTests
             { actualAccountStatus, actualParticipant.accountId,
                 actualParticipant.displayNameSnapshot,
             actualParticipant.resultCode, actualParticipant.finalPieceCount };
-        CollectionAssert.AreEqual(expectedResult, actualResult);
+        Assert.AreSequenceEqual(expectedResult, actualResult);
     }
 
     [TestMethod]
@@ -125,7 +125,7 @@ public sealed partial class AccountRepositoryIntegrationTests
             HistoricalMoveColumn, ManualMoveSourceCode, HistoricalTimestampUtc };
         object[] actualHistory = { actualAccountStatus, actualMove.seatNumber, actualMove.rowIndex,
             actualMove.columnIndex, actualMove.moveSourceCode, actualMove.playedAtUtc };
-        CollectionAssert.AreEqual(expectedMove, actualHistory);
+        Assert.AreSequenceEqual(expectedMove, actualHistory);
     }
 
     [TestMethod]
@@ -148,7 +148,7 @@ public sealed partial class AccountRepositoryIntegrationTests
         object[] actualHistory = { actualAccountStatus, actualMessage.senderSeatNumber,
             actualMessage.content,
             actualMessage.sentAtUtc };
-        CollectionAssert.AreEqual(expectedMessage, actualHistory);
+        Assert.AreSequenceEqual(expectedMessage, actualHistory);
     }
 
     private static long SeedFinishedMatchHistory(long accountId)

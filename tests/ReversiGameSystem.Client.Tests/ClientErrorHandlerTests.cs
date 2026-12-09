@@ -46,14 +46,14 @@ public sealed class ClientErrorHandlerTests
     public void IsConnectionFailure_UnknownFault_DoesNotTreatAsDisconnection()
     {
         bool expected = RemoteCall.IsConnectionFailure(new FaultException("Unknown fault"));
-        Assert.AreEqual(false, expected);
+        Assert.IsFalse(expected);
     }
 
     [TestMethod]
     public void IsConnectionFailure_ProgrammingError_DoesNotTreatAsDisconnection()
     {
         bool expected = RemoteCall.IsConnectionFailure(new InvalidOperationException());
-        Assert.AreEqual(false, expected);
+        Assert.IsFalse(expected);
     }
 
     [TestMethod]
@@ -61,7 +61,7 @@ public sealed class ClientErrorHandlerTests
     {
         FaultException<Proxy.MatchFault> fault = new FaultException<Proxy.MatchFault>(
             new Proxy.MatchFault { Reason = (Proxy.MatchFailure)int.MaxValue });
-        Assert.AreEqual(false, MatchContractMapper.CanMapFailure(fault));
+        Assert.IsFalse(MatchContractMapper.CanMapFailure(fault));
     }
 
     [TestMethod]
@@ -83,8 +83,8 @@ public sealed class ClientErrorHandlerTests
         try
         {
             new CallbackErrorBehavior().HandleError(failure);
-            Assert.AreEqual(true, ReferenceEquals(failure, reported));
-            Assert.AreEqual(false, fatalReported);
+            Assert.IsTrue(ReferenceEquals(failure, reported));
+            Assert.IsFalse(fatalReported);
         }
         finally
         {
@@ -106,7 +106,7 @@ public sealed class ClientErrorHandlerTests
         try
         {
             new CallbackErrorBehavior().HandleError(failure);
-            Assert.AreEqual(true, ReferenceEquals(failure, reported));
+            Assert.IsTrue(ReferenceEquals(failure, reported));
         }
         finally
         {
@@ -127,9 +127,9 @@ public sealed class ClientErrorHandlerTests
                 new IOException("private-cleanup-value"));
             logger.LogError(failure, "A test operation failed.");
             string output = File.ReadAllText(path);
-            Assert.AreEqual(true, output.Contains(typeof(InvalidOperationException).FullName));
-            Assert.AreEqual(true, output.Contains(typeof(IOException).FullName));
-            Assert.AreEqual(false, output.Contains("private-"));
+            Assert.Contains(typeof(InvalidOperationException).FullName, output);
+            Assert.Contains(typeof(IOException).FullName, output);
+            Assert.DoesNotContain("private-", output);
         }
         finally
         {
@@ -151,13 +151,13 @@ public sealed class ClientErrorHandlerTests
             string correlation = handler.RecordFailure(failure, "RecoveryTest", LogLevel.Critical);
 
             string output = File.ReadAllText(emergency.LastWrittenPath);
-            Assert.AreEqual(true, output.Contains(correlation));
-            Assert.AreEqual(true, output.Contains("server-test-reference"));
-            Assert.AreEqual(true, output.Contains("RecoveryTest"));
-            Assert.AreEqual(true, output.Contains(typeof(IOException).FullName));
-            Assert.AreEqual(true, output.Contains(typeof(FaultException<Proxy.ServiceFault>)
-                .FullName));
-            Assert.AreEqual(false, output.Contains("private-logger-value"));
+            Assert.Contains(correlation, output);
+            Assert.Contains("server-test-reference", output);
+            Assert.Contains("RecoveryTest", output);
+            Assert.Contains(typeof(IOException).FullName, output);
+            Assert.Contains(typeof(FaultException<Proxy.ServiceFault>)
+                .FullName, output);
+            Assert.DoesNotContain("private-logger-value", output);
         }
         finally
         {
@@ -189,12 +189,11 @@ public sealed class ClientErrorHandlerTests
                 "CorrelationId: fallback-reference");
 
             string output = File.ReadAllText(emergency.LastWrittenPath);
-            Assert.AreEqual(true, output.Contains("fallback-reference"));
-            Assert.AreEqual(true, output.Contains("FallbackOperation"));
-            Assert.AreEqual(true, output.Contains(typeof(InvalidOperationException).FullName));
-            Assert.AreEqual(true, output.Contains(
-                typeof(UnauthorizedAccessException).FullName));
-            Assert.AreEqual(false, output.Contains("private-original-value"));
+            Assert.Contains("fallback-reference", output);
+            Assert.Contains("FallbackOperation", output);
+            Assert.Contains(typeof(InvalidOperationException).FullName, output);
+            Assert.Contains(typeof(UnauthorizedAccessException).FullName, output);
+            Assert.DoesNotContain("private-original-value", output);
         }
         finally
         {
@@ -225,7 +224,7 @@ public sealed class ClientErrorHandlerTests
             handler.RecordFailure(new InvalidOperationException("private-original-value"),
                 "UnavailableDiagnosticsTest", LogLevel.Critical);
 
-            Assert.AreEqual(true, handler.DiagnosticsUnavailable);
+            Assert.IsTrue(handler.DiagnosticsUnavailable);
             Assert.AreEqual(string.Empty, emergency.LastWrittenPath);
         }
         finally
