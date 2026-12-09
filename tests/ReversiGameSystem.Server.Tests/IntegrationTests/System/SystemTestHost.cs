@@ -48,6 +48,7 @@ internal sealed class SystemTestHost : IDisposable
     private readonly string _profileImagesDirectory;
     private readonly string _boardBackgroundsDirectory;
     private readonly CapturingTemplatedEmailSenderStub _emailSender;
+    private readonly UtcClockStub _clock = new UtcClockStub(DateTime.UtcNow);
     private readonly List<ServiceHost> _hosts = new List<ServiceHost>();
     private readonly List<IDisposable> _disposables = new List<IDisposable>();
     private readonly Dictionary<Type, Uri> _endpoints = new Dictionary<Type, Uri>();
@@ -170,16 +171,20 @@ internal sealed class SystemTestHost : IDisposable
         }
     }
 
+    internal void AdvanceClock(TimeSpan duration)
+    {
+        _clock.UtcNow = _clock.UtcNow.Add(duration);
+    }
+
     private void InitializeServices()
     {
-        UtcClockStub clock = new UtcClockStub(DateTime.UtcNow);
-        SessionStore sessions = new SessionStore(clock, NullLogger<SessionStore>.Instance);
-        AccountRepository accountRepository = new AccountRepository(clock);
+        SessionStore sessions = new SessionStore(_clock, NullLogger<SessionStore>.Instance);
+        AccountRepository accountRepository = new AccountRepository(_clock);
         VerificationCodeService verificationCodes = new VerificationCodeService(
             new VerificationCodeProtector(CreateHmacKey()),
             new VerificationCodeRepository(),
             _emailSender,
-            clock);
+            _clock);
         PlayerImageRepository profileImages = new PlayerImageRepository(_profileImagesDirectory);
         PlayerImageRepository boardBackgrounds = new PlayerImageRepository(
             _boardBackgroundsDirectory,
@@ -194,7 +199,7 @@ internal sealed class SystemTestHost : IDisposable
         SessionService sessionService = new SessionService(
             new SessionApplicationService(accountRepository, verificationCodes, sessions,
                 NullLogger<SessionApplicationService>.Instance,
-                new LoginAttemptLimiter(clock)),
+                new LoginAttemptLimiter(_clock)),
             NullLogger<SessionService>.Instance);
         PlayerProfileService playerProfileService = new PlayerProfileService(
             new PlayerProfileApplicationService(
@@ -217,14 +222,14 @@ internal sealed class SystemTestHost : IDisposable
         MatchApplicationService matchApplicationService = new MatchApplicationService(
             sessions,
             matchRepository,
-            clock,
+            _clock,
             _emailSender,
             NullLogger<MatchApplicationService>.Instance);
         GameplayMatchApplicationService gameplayApplicationService =
             new GameplayMatchApplicationService(
                 sessions,
                 matchRepository,
-                clock,
+                _clock,
                 NullLogger<GameplayMatchApplicationService>.Instance);
         MatchCallbackSubscriptions<IMatchLobbyServiceCallback> lobbySubscriptions =
             new MatchCallbackSubscriptions<IMatchLobbyServiceCallback>(
@@ -252,7 +257,7 @@ internal sealed class SystemTestHost : IDisposable
             matchCatalogService.NotifyObservableMatchesChanged;
 
         GameplayMatchPresence gameplayPresence = new GameplayMatchPresence(
-                clock,
+                _clock,
                 gameplayApplicationService,
                 NullLogger<GameplayMatchPresence>.Instance);
         MatchCallbackSubscriptions<IGameplayMatchServiceCallback> gameplaySubscriptions =
@@ -269,8 +274,8 @@ internal sealed class SystemTestHost : IDisposable
 
         ChatApplicationService chatApplicationService = new ChatApplicationService(
             sessions,
-            new ChatRepository(clock),
-            clock);
+            new ChatRepository(_clock),
+            _clock);
         MatchCallbackSubscriptions<IMatchChatServiceCallback> chatSubscriptions =
             new MatchCallbackSubscriptions<IMatchChatServiceCallback>(
                 (token, matchId) => chatApplicationService

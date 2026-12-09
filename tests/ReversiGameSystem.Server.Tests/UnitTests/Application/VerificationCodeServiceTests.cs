@@ -77,19 +77,23 @@ public sealed class VerificationCodeWorkflowTests
         context.Codes.IssueVerificationCode(Identity);
         string deliveredCode = ExtractDeliveredCode(context);
         VerificationStatus expectedInvalid = VerificationStatus.Invalid;
+        VerificationStatus expectedExhausted = VerificationStatus.AttemptsExhausted;
         int expectedFailures = 5;
 
         for (int attempt = 0; attempt < 5; attempt++)
         {
             VerificationStatus attemptStatus = context.Codes.VerifyCode(Identity, "999999");
-            Assert.AreEqual(expectedInvalid, attemptStatus);
+            VerificationStatus expectedAttemptStatus = attempt < 4
+                ? expectedInvalid
+                : expectedExhausted;
+            Assert.AreEqual(expectedAttemptStatus, attemptStatus);
         }
 
         StoredVerificationCode stored = TestAssert.IsNotNull(context.Stored);
         VerificationStatus afterLockout = context.Codes.VerifyCode(Identity, deliveredCode);
         Assert.AreEqual(expectedFailures, stored.FailedAttempts);
         Assert.IsNotNull(stored.InvalidatedAtUtc);
-        Assert.AreEqual(expectedInvalid, afterLockout);
+        Assert.AreEqual(expectedExhausted, afterLockout);
     }
 
     [TestMethod]

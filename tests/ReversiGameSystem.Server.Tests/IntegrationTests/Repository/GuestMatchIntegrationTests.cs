@@ -150,7 +150,8 @@ public sealed class GuestMatchIntegrationTests : RepositoryIntegrationTestBase
 
         Match finished = _gameplay.ForfeitDisconnectedParticipant(match.Id, OpponentSeat).Value!;
 
-        Assert.AreEqual(CreatorSeat, finished.WinnerSeatNumber);
+        Assert.AreEqual("Inconclusive", finished.State);
+        Assert.IsNull(finished.WinnerSeatNumber);
     }
 
     [TestMethod]

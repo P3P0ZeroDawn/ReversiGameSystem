@@ -68,7 +68,7 @@ public sealed class GameplayReconnectionIntegrationTests : GameplayMatchApplicat
         Clock.UtcNow = Clock.UtcNow.Add(RequiredReconnectionWindow);
         (long MatchId, int SeatNumber) expiredSeat =
             _presence.CollectExpiredReconnections().Single();
-        string expectedState = "Finished";
+        string expectedState = "Inconclusive";
 
         MatchResult<Match> actualForfeit = Service.ForfeitDisconnectedParticipant(
             expiredSeat.MatchId, expiredSeat.SeatNumber);
@@ -84,7 +84,7 @@ public sealed class GameplayReconnectionIntegrationTests : GameplayMatchApplicat
         Clock.UtcNow = Clock.UtcNow.Add(RequiredReconnectionWindow);
         (long MatchId, int SeatNumber) expiredSeat =
             _presence.CollectExpiredReconnections().Single();
-        string expectedReason = "ABANDONMENT";
+        string expectedReason = "CONNECTION_LOST";
 
         MatchResult<Match> actualForfeit = Service.ForfeitDisconnectedParticipant(
             expiredSeat.MatchId, expiredSeat.SeatNumber);
@@ -100,7 +100,7 @@ public sealed class GameplayReconnectionIntegrationTests : GameplayMatchApplicat
         Clock.UtcNow = Clock.UtcNow.Add(RequiredReconnectionWindow);
         (long MatchId, int SeatNumber) expiredSeat =
             _presence.CollectExpiredReconnections().Single();
-        int expectedWinnerSeat = OpponentSeat;
+        int? expectedWinnerSeat = null;
 
         MatchResult<Match> actualForfeit = Service.ForfeitDisconnectedParticipant(
             expiredSeat.MatchId, expiredSeat.SeatNumber);

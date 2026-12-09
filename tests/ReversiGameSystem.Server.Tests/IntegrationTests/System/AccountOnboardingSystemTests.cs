@@ -1,3 +1,4 @@
+using System;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.IO;
@@ -106,6 +107,7 @@ public sealed class AccountOnboardingSystemTests
                 Content = backgroundBytes
             });
         sessionScope.Channel.CloseSession(firstSession.SessionToken);
+        _host.AdvanceClock(TimeSpan.FromMinutes(1));
 
         sessionScope.Channel.RequestLoginCode(UpdatedUsername, PlayerPassword);
         string secondLoginCode = _host.GetLatestVerificationCode(PlayerEmail);
