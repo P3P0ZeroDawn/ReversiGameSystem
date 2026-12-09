@@ -18,6 +18,18 @@ public sealed class FriendshipClientOperationsTests
     private static readonly TimeSpan CallbackTimeout = TimeSpan.FromSeconds(3);
 
     [TestMethod]
+    public async Task LoadFriends_ConnectedChannel_PreservesCallbackConnection()
+    {
+        using FriendshipHost host = new FriendshipHost();
+        await host.Client.LoadFriends(SessionToken);
+        Proxy.IFriendshipServiceCallback expectedCallback = host.Service.Callback!;
+
+        await host.Client.LoadFriends(SessionToken);
+
+        Assert.AreSame(expectedCallback, host.Service.Callback);
+    }
+
+    [TestMethod]
     public async Task FindPlayers_ConfirmedSearch_MapsPublicIdentity()
     {
         using FriendshipHost host = new FriendshipHost();

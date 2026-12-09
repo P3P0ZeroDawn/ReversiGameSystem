@@ -56,8 +56,9 @@ public sealed partial class FriendshipViewModelTests
             FriendshipViewModel viewModel = new FriendshipViewModel(client, CreateSession());
             viewModel.LoadPendingRequests().GetAwaiter().GetResult();
             FriendRequestItem expectedItem = viewModel.IncomingRequests.Single();
-            FriendRequestsPage page = new FriendRequestsPage(viewModel);
-            ItemsControl items = (ItemsControl)page.FindName("requestsItemsControl");
+            FriendRequestsWindow requestsWindow = new FriendRequestsWindow(viewModel);
+            FrameworkElement page = (FrameworkElement)requestsWindow.Content;
+            ItemsControl items = (ItemsControl)requestsWindow.FindName("requestsItemsControl");
             Button review = RenderSocialButton(page, items, "FriendRequests_ReviewButton");
             page.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(Cancel));
 
@@ -109,7 +110,8 @@ public sealed partial class FriendshipViewModelTests
         WpfTestApplication.Current.VerifyScreen(VerifyCancellation);
     }
 
-    private static Button RenderSocialButton(Page page, ItemsControl items, string contentKey)
+    private static Button RenderSocialButton(
+        FrameworkElement page, ItemsControl items, string contentKey)
     {
         Size size = new Size(SocialPageWidth, SocialPageHeight);
         page.Measure(size);

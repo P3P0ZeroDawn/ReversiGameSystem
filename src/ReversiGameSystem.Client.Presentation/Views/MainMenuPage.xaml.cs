@@ -381,7 +381,8 @@ public partial class MainMenuPage : Page
 
     private void OnFriendRequestsClick(object sender, RoutedEventArgs e)
     {
-        NavigationService?.Navigate(new FriendRequestsPage());
+        FriendRequestsWindow dialog = new FriendRequestsWindow { Owner = Window.GetWindow(this) };
+        dialog.ShowDialog();
     }
 
     private void OnLeaderboardProfileClick(object sender, RoutedEventArgs e)
