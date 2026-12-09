@@ -11,6 +11,9 @@ public static class PasswordHasher
     private const int MaximumAcceptedIterationCount = 1000000;
     private const int SaltSize = 16;
     private const int HashSize = 32;
+    private const int EncodedHashPartCount = 4;
+    private const int SaltPartIndex = 2;
+    private const int HashPartIndex = 3;
 
     public static string Hash(string password)
     {
@@ -42,58 +45,48 @@ public static class PasswordHasher
             return false;
         }
 
-        if (!TryParse(encodedHash, out PasswordHashComponents? components)
-            || components == null)
+        string[] parts = encodedHash.Split('$');
+        if (!HasValidHeader(parts))
         {
             return false;
         }
 
-        byte[] actualHash = Derive(password, components.Salt, components.Iterations);
-        return FixedTimeEquals(components.Hash, actualHash);
+        if (!int.TryParse(parts[1], out int iterations)
+            || iterations < 1 || iterations > MaximumAcceptedIterationCount)
+        {
+            return false;
+        }
+
+        return VerifyHashContent(password, parts, iterations);
     }
 
-    private static bool TryParse(
-        string encodedHash,
-        out PasswordHashComponents? components)
+    private static bool HasValidHeader(string[] parts)
     {
-        components = null;
-        string[] parts = encodedHash.Split('$');
-        if (!HasValidHeader(parts, out int iterations))
-        {
-            return false;
-        }
+        return parts.Length == EncodedHashPartCount
+            && string.Equals(parts[0], Algorithm, StringComparison.Ordinal);
+    }
 
-        bool isExtracted;
+    private static bool VerifyHashContent(string password, string[] encodedParts, int iterations)
+    {
+        byte[] salt;
+        byte[] expectedHash;
         try
         {
-            byte[] salt = Convert.FromBase64String(parts[2]);
-            byte[] hash = Convert.FromBase64String(parts[3]);
-            if (salt.Length != SaltSize || hash.Length != HashSize)
-            {
-                isExtracted = false;
-            }
-            else
-            {
-                components = new PasswordHashComponents(iterations, salt, hash);
-                isExtracted = true;
-            }
+            salt = Convert.FromBase64String(encodedParts[SaltPartIndex]);
+            expectedHash = Convert.FromBase64String(encodedParts[HashPartIndex]);
         }
-        catch (Exception exception) when (exception is FormatException or ArgumentException)
+        catch (FormatException)
         {
-            isExtracted = false;
+            return false;
         }
 
-        return isExtracted;
-    }
+        if (salt.Length != SaltSize || expectedHash.Length != HashSize)
+        {
+            return false;
+        }
 
-    private static bool HasValidHeader(string[] parts, out int iterations)
-    {
-        iterations = 0;
-        return parts.Length == 4
-            && string.Equals(parts[0], Algorithm, StringComparison.Ordinal)
-            && int.TryParse(parts[1], out iterations)
-            && iterations >= 1
-            && iterations <= MaximumAcceptedIterationCount;
+        byte[] actualHash = Derive(password, salt, iterations);
+        return FixedTimeEquals(expectedHash, actualHash);
     }
 
     private static byte[] Derive(string password, byte[] salt, int iterations)
@@ -123,21 +116,5 @@ public static class PasswordHasher
         }
 
         return difference == 0;
-    }
-
-    private sealed class PasswordHashComponents
-    {
-        internal PasswordHashComponents(int iterations, byte[] salt, byte[] hash)
-        {
-            Iterations = iterations;
-            Salt = salt;
-            Hash = hash;
-        }
-
-        internal int Iterations { get; }
-
-        internal byte[] Salt { get; }
-
-        internal byte[] Hash { get; }
     }
 }

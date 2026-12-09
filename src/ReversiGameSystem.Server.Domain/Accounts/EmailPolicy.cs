@@ -33,14 +33,7 @@ public static class EmailPolicy
         }
 
         string domain = email.Substring(atSignIndex + 1);
-        if (!TryGetValidAsciiDomain(domain, out string asciiDomain))
-        {
-            return EmailValidationStatus.InvalidDomain;
-        }
-
-        return localPart.Length + 1 + asciiDomain.Length <= MaximumAddressLength
-            ? EmailValidationStatus.Success
-            : EmailValidationStatus.TooLong;
+        return ValidateDomain(domain, localPart.Length);
     }
 
     private static bool IsValidLocalPart(string localPart)
@@ -69,44 +62,46 @@ public static class EmailPolicy
         return true;
     }
 
-    private static bool TryGetValidAsciiDomain(string domain, out string asciiDomain)
+    private static EmailValidationStatus ValidateDomain(string domain, int localPartLength)
     {
-        asciiDomain = string.Empty;
         if (domain.Length == 0 || domain.IndexOf('@') >= 0)
         {
-            return false;
+            return EmailValidationStatus.InvalidDomain;
         }
 
+        string asciiDomain;
         try
         {
             asciiDomain = new IdnMapping().GetAscii(domain);
         }
         catch (ArgumentException)
         {
-            return false;
+            return EmailValidationStatus.InvalidDomain;
         }
 
         if (asciiDomain.Length > MaximumDomainLength)
         {
-            return false;
+            return EmailValidationStatus.InvalidDomain;
         }
 
         string[] labels = asciiDomain.Split('.');
         if (labels.Length < MinimumDomainLabelCount
             || labels[labels.Length - 1].Length < MinimumTopLevelDomainLength)
         {
-            return false;
+            return EmailValidationStatus.InvalidDomain;
         }
 
         foreach (string label in labels)
         {
             if (!IsValidDomainLabel(label))
             {
-                return false;
+                return EmailValidationStatus.InvalidDomain;
             }
         }
 
-        return true;
+        return localPartLength + 1 + asciiDomain.Length <= MaximumAddressLength
+            ? EmailValidationStatus.Success
+            : EmailValidationStatus.TooLong;
     }
 
     private static bool IsValidDomainLabel(string label)
