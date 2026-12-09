@@ -319,7 +319,8 @@ internal sealed class SystemTestHost : IDisposable
         _disposables.Add(subscriptions);
         FriendshipApplicationService applicationService = new FriendshipApplicationService(
             sessions,
-            new FriendRepository());
+            new FriendRepository(),
+            NullLogger<FriendshipApplicationService>.Instance);
         presenceRegistry.PresenceChanged += (accountId, isOnline) =>
         {
             FriendChange change = isOnline ? FriendChange.Connected : FriendChange.Disconnected;

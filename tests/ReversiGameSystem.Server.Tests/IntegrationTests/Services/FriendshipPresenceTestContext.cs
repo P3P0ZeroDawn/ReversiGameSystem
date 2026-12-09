@@ -130,7 +130,8 @@ internal sealed class FriendshipPresenceTestContext : IDisposable, IFriendshipRe
     {
         PresenceRegistry = new AccountPresenceRegistry();
         Subscriptions = new FriendshipSubscriptions(logger);
-        ApplicationService = new FriendshipApplicationService(_sessions, this);
+        ApplicationService = new FriendshipApplicationService(_sessions, this,
+            NullLogger<FriendshipApplicationService>.Instance);
         PresenceRegistry.PresenceChanged += (accountId, isOnline) =>
         {
             try

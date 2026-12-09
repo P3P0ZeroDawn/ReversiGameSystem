@@ -12,6 +12,10 @@ public abstract class FriendshipApplicationServiceTestBase
 
     private protected FriendshipRepositoryStub Friendships { get; }
 
+    private protected RecordingLogger<Server.Application.Friendships.FriendshipApplicationService>
+        Logger { get; } =
+            new RecordingLogger<Server.Application.Friendships.FriendshipApplicationService>();
+
     protected Server.Application.Friendships.FriendshipApplicationService Service { get; }
 
     protected FriendshipApplicationServiceTestBase()
@@ -21,7 +25,8 @@ public abstract class FriendshipApplicationServiceTestBase
         Friendships = new FriendshipRepositoryStub();
         Service = new Server.Application.Friendships.FriendshipApplicationService(
             Sessions,
-            Friendships);
+            Friendships,
+            Logger);
     }
 
     protected string AddAuthenticatedSession(

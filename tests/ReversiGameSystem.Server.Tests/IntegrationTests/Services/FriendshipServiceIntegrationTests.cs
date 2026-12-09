@@ -70,7 +70,8 @@ public sealed class FriendshipServiceIntegrationTests
             _subscriptions.Remove(sessionToken);
         };
         FriendshipApplicationService applicationService =
-            new FriendshipApplicationService(_sessions, _friendships);
+            new FriendshipApplicationService(_sessions, _friendships,
+                NullLogger<FriendshipApplicationService>.Instance);
         _service = new FriendshipService(applicationService, _presence, _subscriptions);
         _senderToken = TestSessionHelper.CreateSession(
             _sessions, SenderId, SenderUsername).SessionToken;

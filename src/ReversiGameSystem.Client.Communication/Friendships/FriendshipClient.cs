@@ -105,7 +105,8 @@ internal sealed class FriendshipClient : IFriendshipClient, IDisposable
 
         try
         {
-            return await ExecuteFriendshipCall(sessionToken, RefreshFriendsChannel)
+            return await ExecuteFriendshipCall(
+                sessionToken, nameof(LoadFriends), RefreshFriendsChannel)
                 .ConfigureAwait(false);
         }
         catch (OperationCanceledException exception)
@@ -147,7 +148,7 @@ internal sealed class FriendshipClient : IFriendshipClient, IDisposable
             }
         }
 
-        return SendOperation(sessionToken, SearchPlayers);
+        return SendOperation(sessionToken, nameof(FindPlayers), SearchPlayers);
     }
 
     public Task<FriendshipStatus> LoadPendingRequests(string sessionToken)
@@ -169,7 +170,7 @@ internal sealed class FriendshipClient : IFriendshipClient, IDisposable
             }
         }
 
-        return SendOperation(sessionToken, ReadRequests);
+        return SendOperation(sessionToken, nameof(LoadPendingRequests), ReadRequests);
     }
 
     public async Task<FriendshipStatus> SendFriendRequest(
@@ -193,6 +194,7 @@ internal sealed class FriendshipClient : IFriendshipClient, IDisposable
 
         FriendshipStatus status = await SendOperation(
             sessionToken,
+            nameof(SendFriendRequest),
             SendRequest,
             failure => failure is Proxy.FriendshipFailure.InvalidAccountId
                 or Proxy.FriendshipFailure.CannotSendRequestToSelf
@@ -215,6 +217,7 @@ internal sealed class FriendshipClient : IFriendshipClient, IDisposable
     {
         FriendshipStatus status = await SendOperation(
             sessionToken,
+            nameof(RespondToFriendRequest),
             client => client.RespondToFriendRequestAsync(sessionToken, requestId, accept),
             failure => failure is Proxy.FriendshipFailure.MissingRequestId
                 or Proxy.FriendshipFailure.RequestUnavailable
@@ -237,6 +240,7 @@ internal sealed class FriendshipClient : IFriendshipClient, IDisposable
     {
         FriendshipStatus status = await SendOperation(
             sessionToken,
+            nameof(RemoveFriend),
             client => client.RemoveFriendAsync(sessionToken, friendAccountId),
             failure => failure is Proxy.FriendshipFailure.InvalidAccountId
                 or Proxy.FriendshipFailure.FriendshipNotFound
@@ -334,6 +338,7 @@ internal sealed class FriendshipClient : IFriendshipClient, IDisposable
 
     private Task<FriendshipStatus> SendOperation(
         string sessionToken,
+        string operationName,
         Func<Proxy.FriendshipServiceClient, Task> operation,
         Func<Proxy.FriendshipFailure, bool>? canMapFailure = null)
     {
@@ -349,12 +354,14 @@ internal sealed class FriendshipClient : IFriendshipClient, IDisposable
 
         return ExecuteFriendshipCall(
             sessionToken,
+            operationName,
             () => _channel.SendServiceCall(RunWithChannel, CancellationToken.None),
             canMapFailure);
     }
 
     private async Task<FriendshipStatus> ExecuteFriendshipCall(
         string sessionToken,
+        string operationName,
         Func<Task> action,
         Func<Proxy.FriendshipFailure, bool>? canMapFailure = null)
     {
@@ -403,7 +410,9 @@ internal sealed class FriendshipClient : IFriendshipClient, IDisposable
         }
         catch (Exception exception) when (RemoteCall.IsConnectionFailure(exception))
         {
-            _logger.LogWarning(exception, "The friendship operation failed.");
+            _logger.LogWarning(exception,
+                "The {Operation} friendship operation could not be confirmed "
+                    + "because communication with the server failed.", operationName);
             return FriendshipStatus.ServiceUnavailable;
         }
     }

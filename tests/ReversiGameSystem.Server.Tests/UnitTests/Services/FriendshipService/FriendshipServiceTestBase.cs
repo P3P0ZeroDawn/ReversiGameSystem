@@ -27,7 +27,8 @@ public abstract class FriendshipServiceTestBase
         Clock = new UtcClockStub();
         Sessions = new SessionStore(Clock, NullLogger<SessionStore>.Instance);
         Friendships = new FriendshipRepositoryStub();
-        ApplicationService = new FriendshipApplicationService(Sessions, Friendships);
+        ApplicationService = new FriendshipApplicationService(Sessions, Friendships,
+            NullLogger<FriendshipApplicationService>.Instance);
         PresenceRegistry = new AccountPresenceRegistry();
         Subscriptions = new FriendshipSubscriptions(NullLogger<FriendshipSubscriptions>.Instance);
         Service = new Server.ServiceApi.FriendshipService(

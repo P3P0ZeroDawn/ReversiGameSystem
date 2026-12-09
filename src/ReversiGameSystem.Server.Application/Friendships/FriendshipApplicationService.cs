@@ -1,4 +1,5 @@
 using System;
+using Microsoft.Extensions.Logging;
 using ReversiGameSystem.Server.Application.Accounts;
 
 namespace ReversiGameSystem.Server.Application.Friendships;
@@ -7,13 +8,16 @@ public sealed class FriendshipApplicationService
 {
     private readonly SessionStore _sessions;
     private readonly IFriendshipRepository _friendships;
+    private readonly ILogger<FriendshipApplicationService> _logger;
 
     public FriendshipApplicationService(
         SessionStore sessions,
-        IFriendshipRepository friendships)
+        IFriendshipRepository friendships,
+        ILogger<FriendshipApplicationService> logger)
     {
         _sessions = sessions ?? throw new ArgumentNullException(nameof(sessions));
         _friendships = friendships ?? throw new ArgumentNullException(nameof(friendships));
+        _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
 
     public FriendshipResult<AuthenticatedSession> EvaluateChannelAccess(string sessionToken)
@@ -92,7 +96,16 @@ public sealed class FriendshipApplicationService
             return new FriendshipResult<PendingFriendRequest>(
                 FriendshipStatus.CannotSendRequestToSelf);
         }
-        return _friendships.CreatePendingRequest(session.AccountId, recipientAccountId);
+        FriendshipResult<PendingFriendRequest> submission =
+            _friendships.CreatePendingRequest(session.AccountId, recipientAccountId);
+        if (submission.Status == FriendshipStatus.Success)
+        {
+            _logger.LogInformation(
+                "Friend request sent. SenderAccountId: {SenderAccountId}. "
+                    + "RecipientAccountId: {RecipientAccountId}.",
+                session.AccountId, recipientAccountId);
+        }
+        return submission;
     }
 
     public FriendshipResult<PendingFriendRequest[]> ReadPendingRequests(string sessionToken)
@@ -136,6 +149,14 @@ public sealed class FriendshipApplicationService
             }
             FriendshipStatus status = _friendships.RespondToRequest(
                 session.AccountId, request, accept);
+            if (status == FriendshipStatus.Success)
+            {
+                string decision = accept ? "accepted" : "rejected";
+                _logger.LogInformation(
+                    "Friend request {Decision}. SenderAccountId: {SenderAccountId}. "
+                        + "RecipientAccountId: {RecipientAccountId}.",
+                    decision, request.Sender.AccountId, request.Recipient.AccountId);
+            }
             FriendshipResult<PendingFriendRequest> response = status == FriendshipStatus.Success
                 ? new FriendshipResult<PendingFriendRequest>(request)
                 : new FriendshipResult<PendingFriendRequest>(status);
@@ -158,6 +179,12 @@ public sealed class FriendshipApplicationService
             return new FriendshipResult<long>(FriendshipStatus.InvalidAccountId);
         }
         FriendshipStatus status = _friendships.RemoveFriendship(session.AccountId, friendAccountId);
+        if (status == FriendshipStatus.Success)
+        {
+            _logger.LogInformation(
+                "Friendship removed. AccountId: {AccountId}. FriendAccountId: {FriendAccountId}.",
+                session.AccountId, friendAccountId);
+        }
         FriendshipResult<long> removal = status == FriendshipStatus.Success
             ? new FriendshipResult<long>(session.AccountId)
             : new FriendshipResult<long>(status);
