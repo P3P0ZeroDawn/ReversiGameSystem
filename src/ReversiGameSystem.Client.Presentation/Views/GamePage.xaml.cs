@@ -32,6 +32,7 @@ public partial class GamePage : Page
     private const int ClockRefreshSeconds = 1;
     private const string AbandonMatchServerConnectionFailedTitleKey =
         "AbandonMatch_ServerConnectionFailedTitle";
+    private const string AbandonMatchSuccessMessageKey = "AbandonMatch_SuccessMessage";
     private const string ChatMessageFormatKey = "Chat_MessageFormat";
     private const string ChatNoMessagesMessageKey = "Chat_NoMessagesMessage";
     private const string ChatPlayerMutedMessageKey = "Chat_PlayerMutedMessage";
@@ -71,6 +72,7 @@ public partial class GamePage : Page
         Interval = TimeSpan.FromSeconds(ClockRefreshSeconds)
     };
     private bool _conclusionShown;
+    private bool _forfeitingMatch;
 
     internal GamePage(
         GameplayClient gameplay, MatchChatClient chat, long matchId, string? guestName)
@@ -399,7 +401,8 @@ public partial class GamePage : Page
 
     private void ShowConclusion()
     {
-        if (!_viewModel.IsFinished || _conclusionShown || _viewModel.IsLeaving || !IsLoaded)
+        if (!_viewModel.IsFinished || _conclusionShown || _forfeitingMatch
+            || _viewModel.IsLeaving || !IsLoaded)
         {
             return;
         }
@@ -479,10 +482,21 @@ public partial class GamePage : Page
 
     private async Task ForfeitMatchAndLeave()
     {
-        MatchStatus status = await _viewModel.ForfeitMatch();
+        MatchStatus status;
+        _forfeitingMatch = true;
+        try
+        {
+            status = await _viewModel.ForfeitMatch();
+        }
+        finally
+        {
+            _forfeitingMatch = false;
+        }
         if (IsLoaded && status == MatchStatus.Success)
         {
             _conclusionShown = true;
+            _dialogs.ShowInformation(this, GameMatchResultTitleKey,
+                AbandonMatchSuccessMessageKey);
             NavigateToMenu();
         }
         else if (IsLoaded && status != MatchStatus.ServiceUnavailable

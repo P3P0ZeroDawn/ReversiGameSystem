@@ -200,8 +200,13 @@ public partial class AvailableMatchesPage : Page
                 ShowJoinWarning("InvalidMatchCode");
                 continue;
             }
-            await JoinRemoteMatch(code);
-            return;
+            MatchStatus status = await JoinRemoteMatch(code);
+            if (!IsLoaded || status is not (MatchStatus.InvalidMatchCode
+                or MatchStatus.MatchNotFound or MatchStatus.MatchCodeUnavailable
+                or MatchStatus.MatchNotWaiting or MatchStatus.CannotJoinOwnMatch))
+            {
+                return;
+            }
         }
     }
 
@@ -383,20 +388,21 @@ public partial class AvailableMatchesPage : Page
         await JoinRemoteMatch(matchCode);
     }
 
-    private async Task JoinRemoteMatch(string code)
+    private async Task<MatchStatus> JoinRemoteMatch(string code)
     {
         MatchJoiningViewModel? joining = _joining;
         if (joining == null)
         {
-            return;
+            return MatchStatus.InvalidSession;
         }
+        MatchStatus status = MatchStatus.ServiceUnavailable;
         IsEnabled = false;
         try
         {
-            MatchStatus status = await joining.JoinMatch(code);
+            status = await joining.JoinMatch(code);
             if (!CanUpdateMatchLists(joining))
             {
-                return;
+                return MatchStatus.InvalidSession;
             }
             if (status == MatchStatus.Success)
             {
@@ -415,6 +421,7 @@ public partial class AvailableMatchesPage : Page
         }
         catch (FaultException<ServerProxy.ServiceFault> exception)
         {
+            status = MatchStatus.ServiceUnavailable;
             ReportMatchListFailure(exception, nameof(JoinRemoteMatch), joining);
         }
         finally
@@ -424,6 +431,7 @@ public partial class AvailableMatchesPage : Page
                 IsEnabled = true;
             }
         }
+        return status;
     }
 
     private bool CanUpdateMatchLists(MatchJoiningViewModel joining)

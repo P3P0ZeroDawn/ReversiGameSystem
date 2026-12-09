@@ -159,6 +159,8 @@ public partial class WaitingForOpponentPage : Page
             if (status == MatchStatus.Success)
             {
                 UpdateTurnTimeText();
+                _dialogs.ShowInformation(this, "MatchSettings_SuccessTitle",
+                    "MatchSettings_SuccessMessage");
                 return;
             }
 
