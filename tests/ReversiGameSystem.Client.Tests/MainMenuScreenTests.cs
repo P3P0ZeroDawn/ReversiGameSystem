@@ -55,6 +55,23 @@ public sealed class MainMenuScreenTests
     }
 
     [TestMethod]
+    public void MainMenu_NoGlobalSession_KeepsDefaultFriendPicture()
+    {
+        ClientRuntime.CurrentSession.Clear();
+        FriendshipStub friends = new FriendshipStub
+        {
+            Friends = new[] { new FriendSummary(FriendAccountId, FriendName, true, true) }
+        };
+        void VerifyPicture(MainMenuPage page)
+        {
+            ItemsControl rows = (ItemsControl)page.FindName("friendsItemsControl");
+
+            Assert.IsNull(((FriendItem)rows.Items[0]).Picture);
+        }
+        VerifyMenu(friends, VerifyPicture);
+    }
+
+    [TestMethod]
     [DataRow((int)FriendshipStatus.ServiceUnavailable, "Friends_PresenceUnavailable")]
     [DataRow((int)FriendshipStatus.InvalidSession, "Friends_SessionUnavailable")]
     [DataRow((int)FriendshipStatus.InactiveAccount, "Friends_SessionUnavailable")]

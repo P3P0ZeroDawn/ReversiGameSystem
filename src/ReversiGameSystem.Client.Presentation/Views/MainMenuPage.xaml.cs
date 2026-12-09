@@ -137,6 +137,18 @@ public partial class MainMenuPage : Page
             ClientRuntime.ProfileService, ClientRuntime.CurrentSession);
     }
 
+    private async Task LoadFriendPictures()
+    {
+        if (ClientRuntime.CurrentSession.IsGuest
+            || ClientRuntime.CurrentSession.SessionToken == null || !IsLoaded
+            || !_friendsViewModel.IsCurrentSession())
+        {
+            return;
+        }
+        await _friendsViewModel.LoadFriendPictures(
+            ClientRuntime.ProfileService, ClientRuntime.Errors);
+    }
+
     private void ReportMenuOperationFailure(Exception exception, string operation)
     {
         bool requiresFriendshipSession = operation is nameof(LoadFriends)
@@ -232,8 +244,7 @@ public partial class MainMenuPage : Page
             if (status == FriendshipStatus.Success)
             {
                 RenderFriends();
-                await _friendsViewModel.LoadFriendPictures(
-                    ClientRuntime.ProfileService, ClientRuntime.Errors);
+                await LoadFriendPictures();
             }
             else
             {
@@ -312,8 +323,7 @@ public partial class MainMenuPage : Page
         if (IsLoaded && _friendsSubscribed)
         {
             RenderFriends();
-            await _friendsViewModel.LoadFriendPictures(
-                ClientRuntime.ProfileService, ClientRuntime.Errors);
+            await LoadFriendPictures();
         }
     }
 
