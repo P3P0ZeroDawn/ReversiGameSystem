@@ -10,7 +10,7 @@ namespace ReversiGameSystem.Server.Application.Accounts;
 public sealed class SessionStore
 {
     private static readonly TimeSpan DefaultLifetime = TimeSpan.FromHours(1);
-    private static readonly TimeSpan DefaultConnectivityTimeout = TimeSpan.FromSeconds(25);
+    private static readonly TimeSpan DefaultConnectivityTimeout = TimeSpan.FromSeconds(15);
     private static readonly TimeSpan DefaultInactivityLifetime = TimeSpan.FromMinutes(3);
     private readonly ConcurrentDictionary<string, AuthenticatedSession> _authenticated =
         new ConcurrentDictionary<string, AuthenticatedSession>(StringComparer.Ordinal);

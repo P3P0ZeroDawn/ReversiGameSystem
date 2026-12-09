@@ -19,7 +19,7 @@ namespace ReversiGameSystem.Services;
 
 internal static class ClientRuntime
 {
-    private const int HeartbeatIntervalSeconds = 10;
+    private const int HeartbeatIntervalSeconds = 5;
 
     private const int ExitSessionCloseTimeoutMilliseconds = 1500;
 

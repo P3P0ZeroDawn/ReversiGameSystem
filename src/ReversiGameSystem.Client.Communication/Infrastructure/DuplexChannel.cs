@@ -25,6 +25,7 @@ internal sealed class DuplexChannel<TClient, TContract> : IDisposable
     private const string CorrelationHeader = "CorrelationId";
     private const string DiagnosticsNamespace = "urn:reversi:diagnostics:v1";
     private const int ChannelReceiveTimeoutHours = 1;
+    private const int ChannelOpenTimeoutSeconds = 5;
     private const int ChannelSendTimeoutSeconds = 15;
     private const int InitialRetryDelaySeconds = 1;
     private const int SecondRetryDelaySeconds = 2;
@@ -87,6 +88,7 @@ internal sealed class DuplexChannel<TClient, TContract> : IDisposable
         {
             return new NetNamedPipeBinding(NetNamedPipeSecurityMode.None)
             {
+                OpenTimeout = TimeSpan.FromSeconds(ChannelOpenTimeoutSeconds),
                 ReceiveTimeout = TimeSpan.FromHours(ChannelReceiveTimeoutHours),
                 SendTimeout = TimeSpan.FromSeconds(ChannelSendTimeoutSeconds),
                 MaxReceivedMessageSize = MaximumMessageBytes
@@ -100,6 +102,7 @@ internal sealed class DuplexChannel<TClient, TContract> : IDisposable
     {
         return new NetTcpBinding(SecurityMode.None)
         {
+            OpenTimeout = TimeSpan.FromSeconds(ChannelOpenTimeoutSeconds),
             ReceiveTimeout = TimeSpan.FromHours(ChannelReceiveTimeoutHours),
             SendTimeout = TimeSpan.FromSeconds(ChannelSendTimeoutSeconds),
             MaxReceivedMessageSize = MaximumMessageBytes

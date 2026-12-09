@@ -48,7 +48,7 @@ internal static class Program
     private const int TurnTimeoutCheckIntervalSeconds = 1;
     private const int FriendshipSweepIntervalSeconds = 5;
     private const int LobbyExpiryCheckIntervalSeconds = 5;
-    private const int SessionExpiryCheckIntervalSeconds = 5;
+    private const int SessionExpiryCheckIntervalSeconds = 2;
     private const string BoardBackgroundDirectoryName = "board-backgrounds";
     private const string BoardBackgroundReferencePrefix = "board-backgrounds/";
     private const long MaximumLogFileSizeBytes = 10_485_760;

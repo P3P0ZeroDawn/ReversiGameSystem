@@ -14,9 +14,9 @@ namespace ReversiGameSystem.Client.Tests;
 public sealed class ClientRuntimeHeartbeatTests
 {
     [TestMethod]
-    public void CreateSessionHeartbeatClient_ConfiguresThreeSecondTimeouts()
+    public void CreateSessionHeartbeatClient_ConfiguresTwoSecondTimeouts()
     {
-        TimeSpan expectedTimeout = TimeSpan.FromSeconds(3);
+        TimeSpan expectedTimeout = TimeSpan.FromSeconds(2);
         Proxy.SessionServiceClient client = ServerConnectionFactory.CreateSessionHeartbeatClient();
 
         try
