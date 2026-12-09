@@ -99,6 +99,12 @@ public sealed class FriendRepository : IFriendshipRepository
         IQueryable<Account> accounts = context.Account.AsNoTracking()
             .Where(account => account.accountId != accountId
                 && account.statusCode == ActiveStatus && account.username.Contains(searchText))
+            .Where(account => !context.Friendship.Any(relationship =>
+                relationship.statusCode == AcceptedStatus && relationship.endedAtUtc == null
+                && ((relationship.accountIdA == accountId
+                        && relationship.accountIdB == account.accountId)
+                    || (relationship.accountIdB == accountId
+                        && relationship.accountIdA == account.accountId))))
             .OrderBy(account => account.username).ThenBy(account => account.accountId);
         return ReadFriendAccounts(accounts);
     }
