@@ -290,6 +290,37 @@ public sealed partial class MatchScreenTests
         VerifySpectatorScreen(VerifyLateResponse);
     }
 
+    [TestMethod]
+    public void Spectator_InconclusiveCallback_ShowsInconclusiveStateAndNoResult()
+    {
+        void VerifyInconclusive(MatchInformationPage page, ObservableGameplayServiceStub service)
+        {
+            PrepareNextObserverState(service);
+            service.MatchState = Proxy.MatchState.Inconclusive;
+            service.Conclusion = new Proxy.MatchConclusion
+            {
+                MatchId = ObservedMatchId,
+                MatchStateVersion = UpdatedObserverVersion,
+                Reason = Proxy.MatchEndReason.ConnectionLost,
+                WinnerSeatNumber = null,
+                EndedAtUtc = DateTime.UtcNow
+            };
+            LocalizationManager localization = LocalizationManager.Instance;
+            string expectedState = string.Format(
+                localization["MatchInformation_StateFormat"],
+                localization["MatchHistory_InconclusiveState"]);
+            string expectedResult = localization["MatchHistory_InconclusiveResult"];
+
+            service.PublishMatchState(ObservedMatchId);
+            PumpUntil(() => Control<TextBlock>(page, "stateTextBlock").Text == expectedState);
+
+            Assert.AreEqual(expectedState, Control<TextBlock>(page, "stateTextBlock").Text);
+            Assert.AreEqual(expectedResult, Control<TextBlock>(page, "resultTextBlock").Text);
+        }
+
+        VerifySpectatorScreen(VerifyInconclusive);
+    }
+
     private static void PrepareNextObserverState(ObservableGameplayServiceStub service)
     {
         service.Board = CreateReplayRecording().BoardFrames[1]

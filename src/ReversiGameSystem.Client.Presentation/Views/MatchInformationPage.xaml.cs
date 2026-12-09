@@ -179,15 +179,28 @@ public partial class MatchInformationPage : Page
             _spectator.GetPlayerName(BlackSeatNumber));
         whitePlayerTextBlock.Text = string.Format(localization["MatchInformation_WhitePlayerFormat"],
             _spectator.GetPlayerName(WhiteSeatNumber));
+        string stateKey = "MatchInformation_InProgressState";
+        if (state.State == ConfirmedMatchState.Finished)
+        {
+            stateKey = "MatchInformation_FinishedState";
+        }
+        else if (state.State == ConfirmedMatchState.Inconclusive)
+        {
+            stateKey = "MatchHistory_InconclusiveState";
+        }
+
         stateTextBlock.Text = string.Format(localization["MatchInformation_StateFormat"],
-            localization[state.State == ConfirmedMatchState.Finished
-                ? "MatchInformation_FinishedState" : "MatchInformation_InProgressState"]);
+            localization[stateKey]);
         turnTimeTextBlock.Text = string.Format(localization["MatchInformation_TurnTimeFormat"],
             _spectator.Information.TurnDurationSeconds);
         scoreTextBlock.Text = string.Format(localization["MatchInformation_ScoreFormat"],
             state.BlackPieceCount, state.WhitePieceCount);
         string resultText;
-        if (state.Conclusion == null)
+        if (state.State == ConfirmedMatchState.Inconclusive)
+        {
+            resultText = localization["MatchHistory_InconclusiveResult"];
+        }
+        else if (state.Conclusion == null)
         {
             resultText = localization["MatchInformation_NoFinalResult"];
         }
