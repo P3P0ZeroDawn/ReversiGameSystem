@@ -81,7 +81,7 @@ CREATE TABLE dbo.GameMatch (
     endedAtUtc datetime2(3) NULL,
     endReasonCode varchar(30) NULL CONSTRAINT CK_GameMatch_EndReason CHECK (
         endReasonCode IS NULL OR endReasonCode IN
-            ('BOARD_FULL', 'NO_LEGAL_MOVES', 'ABANDONMENT', 'INACTIVITY', 'CREATOR_CANCELLED', 'NO_CONTEST')
+            ('BOARD_FULL', 'NO_LEGAL_MOVES', 'ABANDONMENT', 'INACTIVITY', 'CREATOR_CANCELLED', 'CONNECTION_LOST')
     ),
     currentTurnSeatNumber tinyint NULL,
     turnStartedAtUtc datetime2(3) NULL,

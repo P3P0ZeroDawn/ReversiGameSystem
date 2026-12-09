@@ -50,6 +50,6 @@ public static class MatchEndReasons
     /// <summary>The match creator cancelled the waiting lobby.</summary>
     public const string CreatorCancelled = "CREATOR_CANCELLED";
 
-    /// <summary>The match ended inconclusively with no contest.</summary>
-    public const string NoContest = "NO_CONTEST";
+    /// <summary>The match ended inconclusively after a participant lost connection.</summary>
+    public const string ConnectionLost = "CONNECTION_LOST";
 }

@@ -116,6 +116,18 @@ internal static class MatchDatabase
         return origin;
     }
 
+    internal static bool IsConcludedState(string? state)
+    {
+        return string.Equals(state, MatchStates.Finished, StringComparison.Ordinal)
+            || string.Equals(state, MatchStates.Inconclusive, StringComparison.Ordinal);
+    }
+
+    internal static bool IsConcludedStatusCode(string? statusCode)
+    {
+        return string.Equals(statusCode, FinishedStatusCode, StringComparison.Ordinal)
+            || string.Equals(statusCode, InconclusiveStatusCode, StringComparison.Ordinal);
+    }
+
     internal static string MapStatusCode(string state)
     {
         switch (state)

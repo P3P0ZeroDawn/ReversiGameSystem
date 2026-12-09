@@ -459,15 +459,12 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
         int persistentVersion = persistentMatch.GameMove.Count == 0
             ? 0
             : persistentMatch.GameMove.Max(move => move.moveNumber);
-        bool snapshotFinished = string
-            .Equals(match.State, MatchStates.Finished, StringComparison.Ordinal);
-        bool persistenceFinished = string.Equals(
-            persistentMatch.statusCode,
-            MatchDatabase.FinishedStatusCode,
-            StringComparison.Ordinal);
+        bool snapshotConcluded = MatchDatabase.IsConcludedState(match.State);
+        bool persistenceConcluded = MatchDatabase.IsConcludedStatusCode(
+            persistentMatch.statusCode);
 
         if (match.MatchStateVersion < persistentVersion
-            || persistenceFinished && !snapshotFinished)
+            || (persistenceConcluded && !snapshotConcluded))
         {
             transaction.Commit();
             return;
@@ -484,9 +481,9 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
             InsertMove(context, match.Id, missingMoves[index]);
         }
 
-        if (snapshotFinished)
+        if (snapshotConcluded)
         {
-            ApplyFinishedState(context, match);
+            ApplyConcludedState(context, match);
         }
         else if (string.Equals(match.State, MatchStates.InProgress, StringComparison.Ordinal))
         {
@@ -495,7 +492,7 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
         else
         {
             throw new InvalidOperationException(
-                "Only active or finished matches can be synchronized.");
+                "Only active or concluded matches can be synchronized.");
         }
 
         ApplyParticipantState(context, match);
@@ -525,11 +522,14 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
             new SqlParameter("@matchId", match.Id));
     }
 
-    private static void ApplyFinishedState(ReversiGameSystemEntities context, Match match)
+    private static void ApplyConcludedState(ReversiGameSystemEntities context, Match match)
     {
+        bool countsTowardStatistics = match.CountsTowardStatistics
+            && string.Equals(match.State, MatchStates.Finished, StringComparison.Ordinal);
         context.Database.ExecuteSqlCommand(
             "UPDATE dbo.GameMatch SET statusCode = @statusCode, endReasonCode = @endReasonCode, "
-            + "endedAtUtc = @endedAtUtc, currentTurnSeatNumber = NULL, turnStartedAtUtc = NULL "
+            + "endedAtUtc = @endedAtUtc, countsTowardStatistics = @countsTowardStatistics, "
+            + "currentTurnSeatNumber = NULL, turnStartedAtUtc = NULL "
             + "WHERE matchId = @matchId",
             new SqlParameter("@statusCode", MatchDatabase.MapStatusCode(match.State)),
             new SqlParameter("@endReasonCode", (object?)match.EndReason ?? DBNull.Value),
@@ -538,6 +538,10 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
                 Value = match.EndedAtUtc.HasValue
                     ? (object)match.EndedAtUtc.Value
                     : DBNull.Value
+            },
+            new SqlParameter("@countsTowardStatistics", SqlDbType.Bit)
+            {
+                Value = countsTowardStatistics
             },
             new SqlParameter("@matchId", match.Id));
     }
