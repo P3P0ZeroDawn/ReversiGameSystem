@@ -39,10 +39,10 @@ public sealed class VerificationEvaluationResultTests
     }
 
     [TestMethod]
-    public void FailedAttemptConstructor_WithInvalidation_SetsInvalidStatusAndTimestamp()
+    public void FailedAttemptConstructor_WithInvalidation_SetsExhaustedStatusAndTimestamp()
     {
         DateTime expectedInvalidatedAtUtc = new DateTime(2026, 9, 26, 12, 0, 0, DateTimeKind.Utc);
-        VerificationStatus expectedStatus = VerificationStatus.Invalid;
+        VerificationStatus expectedStatus = VerificationStatus.AttemptsExhausted;
 
         VerificationEvaluationResult actualResult = new VerificationEvaluationResult(
             5,

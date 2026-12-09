@@ -109,7 +109,8 @@ public sealed class PlayerImageAssociationIntegrationTests
             };
             preferences.StoredPreferences.BoardBackgroundReference = _previousReference;
             PreferencesApplicationService service = new PreferencesApplicationService(
-                _sessions, preferences, _images);
+                _sessions, preferences, _images,
+                NullLogger<PreferencesApplicationService>.Instance);
             _readStoredReference = () => preferences.StoredPreferences.BoardBackgroundReference;
             update = () => service.ChangeBoardBackground(_session.SessionToken, _image);
         }

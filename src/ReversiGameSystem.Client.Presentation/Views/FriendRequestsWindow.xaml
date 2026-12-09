@@ -1,0 +1,86 @@
+<Window x:Class="ReversiGameSystem.Views.FriendRequestsWindow"
+        x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:localization="clr-namespace:ReversiGameSystem.Localization"
+        Title="{Binding [FriendRequests_Title]}" Width="760" Height="520"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="NoResize" WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        DataContext="{x:Static localization:LocalizationManager.Instance}">
+    <Border Margin="16" Padding="28" Background="White"
+            BorderBrush="#D8E5DC" BorderThickness="1" CornerRadius="14">
+        <Border.Effect>
+            <DropShadowEffect Color="#20342A" Opacity="0.22" BlurRadius="20" ShadowDepth="4" />
+        </Border.Effect>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <TextBlock Text="{Binding [FriendRequests_Title]}"
+                       Style="{StaticResource AuthenticationTitleStyle}" Margin="0,0,0,8"
+                       MouseLeftButtonDown="OnTitleMouseLeftButtonDown" />
+            <TextBlock Grid.Row="1" Text="{Binding [FriendRequests_Description]}"
+                       Style="{StaticResource AuthenticationSupportingTextStyle}"
+                       TextWrapping="Wrap" Margin="0,0,0,16" />
+            <Grid Grid.Row="2">
+                <ScrollViewer VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled"
+                              CanContentScroll="False">
+                    <ItemsControl x:Name="requestsItemsControl">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource FriendshipRowStyle}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="48" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Button Width="42" Height="42"
+                                                IsHitTestVisible="False" Focusable="False"
+                                                Style="{StaticResource ProfilePictureButtonStyle}">
+                                            <Button.Background>
+                                                <ImageBrush ImageSource="/Assets/Images/DefaultProfilePicture.png"
+                                                            Stretch="UniformToFill" />
+                                            </Button.Background>
+                                        </Button>
+                                        <StackPanel Grid.Column="1" Margin="12,0,20,0"
+                                                    VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Request.Sender.Username}"
+                                                       FontSize="15" FontWeight="SemiBold"
+                                                       Foreground="#20342A"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       ToolTip="{Binding Request.Sender.Username}" />
+                                            <TextBlock Text="{Binding DateText}"
+                                                       Foreground="#52685B" FontSize="13"
+                                                       Margin="0,4,0,0" />
+                                        </StackPanel>
+                                        <Button Grid.Column="2"
+                                            Content="{Binding [FriendRequests_ReviewButton],
+                                                Source={x:Static localization:LocalizationManager.Instance}}"
+                                            Click="OnReviewRequestClick"
+                                            Style="{StaticResource FriendshipRowActionStyle}" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <TextBlock x:Name="emptyRequestsTextBlock"
+                           Text="{Binding [FriendRequests_EmptyMessage]}"
+                           Style="{StaticResource MainMenuEmptyTextStyle}"
+                           TextAlignment="Center" TextWrapping="Wrap"
+                           VerticalAlignment="Center" HorizontalAlignment="Center"
+                           Visibility="Collapsed" Margin="16" />
+            </Grid>
+            <Button Grid.Row="3" Content="{Binding [Common_CloseButton]}"
+                    Click="OnCloseClick" IsCancel="True" MinWidth="120"
+                    HorizontalAlignment="Right" Margin="0,16,0,0"
+                    Style="{StaticResource AuthenticationSecondaryButtonStyle}" />
+        </Grid>
+    </Border>
+</Window>

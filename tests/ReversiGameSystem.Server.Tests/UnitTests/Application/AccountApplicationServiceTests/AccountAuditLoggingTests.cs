@@ -14,6 +14,39 @@ namespace ReversiGameSystem.Server.Tests.UnitTests.Application.AccountApplicatio
 public sealed class AccountAuditLoggingTests : AccountApplicationServiceTestBase
 {
     [TestMethod]
+    [DataRow(AccountStatus.EmailUnavailable)]
+    [DataRow(AccountStatus.UsernameUnavailable)]
+    public void RequestRegistrationCode_ReservedIdentity_LogsSingleSafeDiagnostic(
+        AccountStatus status)
+    {
+        Accounts.CheckRegistrationAvailabilityResult = status;
+        RecordingLogger<AccountApplicationService> logger =
+            new RecordingLogger<AccountApplicationService>();
+        AccountApplicationService service = CreateAuditedAccountService(logger);
+        string expectedMessage = "Registration code request rejected for p***@example.com: "
+            + status + ". No verification code was issued or email queued.";
+
+        service.RequestRegistrationCode("PlayerOne", "player@example.com");
+
+        Assert.AreEqual(expectedMessage, logger.Entries.Single().Message);
+    }
+
+    [TestMethod]
+    [DataRow(AccountStatus.EmailUnavailable)]
+    [DataRow(AccountStatus.UsernameUnavailable)]
+    public void RequestRegistrationCode_ReservedIdentity_LogsWarning(AccountStatus status)
+    {
+        Accounts.CheckRegistrationAvailabilityResult = status;
+        RecordingLogger<AccountApplicationService> logger =
+            new RecordingLogger<AccountApplicationService>();
+        AccountApplicationService service = CreateAuditedAccountService(logger);
+
+        service.RequestRegistrationCode("PlayerOne", "player@example.com");
+
+        Assert.AreEqual(LogLevel.Warning, logger.Entries.Single().Level);
+    }
+
+    [TestMethod]
     public void CompleteRegistration_ValidCode_LogsInformationWithAccountIdAndMaskedEmail()
     {
         Accounts.CreateAccountResult = new AccountResult<long>(88);
@@ -179,7 +212,7 @@ public sealed class AccountAuditLoggingTests : AccountApplicationServiceTestBase
     }
 
     [TestMethod]
-    public void ChangeUsername_ValidName_LogsInformationWithAccountIdAndUsernameWithoutToken()
+    public void ChangeUsername_ValidName_LogsAccountWithoutUsernameOrToken()
     {
         const string token = "profile-token-1";
         AddAuthenticatedSession(token, 33, "old@example.com");
@@ -197,7 +230,7 @@ public sealed class AccountAuditLoggingTests : AccountApplicationServiceTestBase
         bool actualLogged = logger.Entries.Any(entry =>
             entry.Level == LogLevel.Information
             && entry.Message.Contains("33")
-            && entry.Message.Contains("NewName33")
+            && !entry.Message.Contains("NewName33")
             && !entry.Message.Contains(token));
 
         Assert.AreEqual(expectedLogged, actualLogged);

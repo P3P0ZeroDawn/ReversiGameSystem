@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using Microsoft.Extensions.Logging;
 using ReversiGameSystem.Server.Application.Accounts;
 using ReversiGameSystem.Server.Application.Common;
 using ReversiGameSystem.Server.Application.Players;
@@ -9,21 +10,22 @@ namespace ReversiGameSystem.Server.Application.Preferences;
 
 public sealed class PreferencesApplicationService
 {
-    private const string EnglishLocale = "en-US";
-    private const string SpanishLocale = "es-MX";
     private const string StandardPieceStyle = "STANDARD";
     private const string ProfilePicturesPieceStyle = "PROFILE_PICTURES";
     private readonly object _backgroundReplacementLock = new object();
     private readonly SessionStore _sessions;
     private readonly IPreferencesRepository _preferences;
     private readonly IPlayerImageRepository _images;
+    private readonly ILogger<PreferencesApplicationService> _logger;
 
     public PreferencesApplicationService(SessionStore sessions,
-        IPreferencesRepository preferences, IPlayerImageRepository images)
+        IPreferencesRepository preferences, IPlayerImageRepository images,
+        ILogger<PreferencesApplicationService> logger)
     {
         _sessions = sessions ?? throw new ArgumentNullException(nameof(sessions));
         _preferences = preferences ?? throw new ArgumentNullException(nameof(preferences));
         _images = images ?? throw new ArgumentNullException(nameof(images));
+        _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
 
     public PreferencesAccess GetPreferences(string sessionToken)
@@ -38,6 +40,26 @@ public sealed class PreferencesApplicationService
         else
         {
             preferences = _preferences.ReadPreferences(access.Value.AccountId);
+            if (preferences.Status == PreferencesStatus.Success
+                && !LocalePolicy.IsSupported(preferences.Preferences.PreferredLocaleCode))
+            {
+                PlayerPreferences stored = preferences.Preferences;
+                PlayerPreferences effective = new PlayerPreferences
+                {
+                    PreferredLocaleCode = LocalePolicy.GetEffectiveLocale(stored.PreferredLocaleCode),
+                    PieceStyleCode = stored.PieceStyleCode,
+                    TimeZoneId = stored.TimeZoneId,
+                    UseCustomBoardBackground = stored.UseCustomBoardBackground,
+                    BoardBackgroundReference = stored.BoardBackgroundReference
+                };
+                preferences = new PreferencesAccess(effective, preferences.BackgroundImage);
+                _logger.LogWarning(
+                    "The stored preferences language is unsupported. AccountId: {AccountId}. "
+                        + "Field: {Field}. EffectiveLocale: {EffectiveLocale}.",
+                    access.Value.AccountId,
+                    nameof(PlayerPreferences.PreferredLocaleCode),
+                    effective.PreferredLocaleCode);
+            }
         }
         return preferences;
     }
@@ -172,8 +194,7 @@ public sealed class PreferencesApplicationService
         {
             return PreferencesStatus.MissingPreferences;
         }
-        if (preferences.PreferredLocaleCode != EnglishLocale
-            && preferences.PreferredLocaleCode != SpanishLocale)
+        if (!LocalePolicy.IsSupported(preferences.PreferredLocaleCode))
         {
             status = PreferencesStatus.InvalidLocale;
         }

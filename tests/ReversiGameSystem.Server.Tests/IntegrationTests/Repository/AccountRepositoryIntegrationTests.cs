@@ -78,10 +78,49 @@ public sealed class AccountRepositoryIntegrationTests : RepositoryIntegrationTes
     }
 
     [TestMethod]
-    public void CreateAccount_DuplicateUsername_ReturnsUsernameUnavailable()
+    [DataRow(true, AccountStatus.UsernameUnavailable)]
+    [DataRow(false, AccountStatus.EmailUnavailable)]
+    public void CheckRegistrationAvailability_DeactivatedIdentity_ReturnsUnavailable(
+        bool duplicateUsername, AccountStatus expectedStatus)
     {
         AccountRepository repository = new AccountRepository(new UtcClockStub());
-        SeedAccount(SampleUsername, SampleEmail);
+        SeedAccount(SampleUsername, SampleEmail, DeactivatedStatusCode);
+        string username = duplicateUsername ? SampleUsername : OtherUsername;
+        string emailAddress = duplicateUsername ? OtherEmail : SampleEmail;
+
+        AccountStatus actualStatus = repository.CheckRegistrationAvailability(username, emailAddress);
+
+        Assert.AreEqual(expectedStatus, actualStatus);
+    }
+
+    [TestMethod]
+    [DataRow(true)]
+    [DataRow(false)]
+    public void CreateAccount_DeactivatedIdentity_DoesNotReactivateOriginalAccount(
+        bool duplicateUsername)
+    {
+        AccountRepository repository = new AccountRepository(new UtcClockStub());
+        long accountId = SeedAccount(SampleUsername, SampleEmail, DeactivatedStatusCode);
+        AccountRegistrationData registration = new AccountRegistrationData(
+            duplicateUsername ? SampleUsername : OtherUsername,
+            duplicateUsername ? OtherEmail : SampleEmail,
+            InitialPasswordHash, SpanishLocaleCode, null);
+
+        repository.CreateAccount(registration);
+
+        using ReversiGameSystemEntities context = CreateFreshContext();
+        string actualStatus = context.Account.Single(account => account.accountId == accountId)
+            .statusCode;
+        Assert.AreEqual(DeactivatedStatusCode, actualStatus);
+    }
+
+    [TestMethod]
+    [DataRow(ActiveStatusCode)]
+    [DataRow(DeactivatedStatusCode)]
+    public void CreateAccount_DuplicateUsername_ReturnsUsernameUnavailable(string statusCode)
+    {
+        AccountRepository repository = new AccountRepository(new UtcClockStub());
+        SeedAccount(SampleUsername, SampleEmail, statusCode);
         AccountStatus expectedStatus = AccountStatus.UsernameUnavailable;
         int expectedAccountCount = 1;
 
@@ -100,10 +139,12 @@ public sealed class AccountRepositoryIntegrationTests : RepositoryIntegrationTes
     }
 
     [TestMethod]
-    public void CreateAccount_DuplicateEmail_ReturnsEmailUnavailable()
+    [DataRow(ActiveStatusCode)]
+    [DataRow(DeactivatedStatusCode)]
+    public void CreateAccount_DuplicateEmail_ReturnsEmailUnavailable(string statusCode)
     {
         AccountRepository repository = new AccountRepository(new UtcClockStub());
-        SeedAccount(SampleUsername, SampleEmail);
+        SeedAccount(SampleUsername, SampleEmail, statusCode);
         AccountStatus expectedStatus = AccountStatus.EmailUnavailable;
         int expectedAccountCount = 1;
 

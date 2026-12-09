@@ -72,6 +72,18 @@ WHERE identityKey = @identity;";
         }
     }
 
+    public StoredVerificationCode ReadCode(string identityKey)
+    {
+        using (ReversiGameSystemEntities context = new ReversiGameSystemEntities())
+        {
+            VerificationCodeRow? row = context.Database
+                .SqlQuery<VerificationCodeRow>(
+                    SelectLockedCodeCommand, IdentityParameter(identityKey))
+                .SingleOrDefault();
+            return MapStoredCode(row);
+        }
+    }
+
     public VerificationStatus ProcessVerificationAttempt(
         string identityKey,
         Func<StoredVerificationCode, VerificationEvaluationResult> evaluateAttempt)
@@ -86,7 +98,8 @@ WHERE identityKey = @identity;";
             IsolationLevel.Serializable))
         {
             VerificationCodeRow? row = context.Database
-                .SqlQuery<VerificationCodeRow>(SelectLockedCodeCommand, IdentityParameter(identityKey))
+                .SqlQuery<VerificationCodeRow>(
+                    SelectLockedCodeCommand, IdentityParameter(identityKey))
                 .SingleOrDefault();
             StoredVerificationCode storedCode = MapStoredCode(row);
             VerificationEvaluationResult evaluationResult = evaluateAttempt(storedCode);

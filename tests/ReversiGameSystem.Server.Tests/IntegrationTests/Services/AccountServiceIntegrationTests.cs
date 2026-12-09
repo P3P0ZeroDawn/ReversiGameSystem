@@ -228,6 +228,11 @@ public sealed class AccountServiceIntegrationTests
         {
         }
 
+        public StoredVerificationCode ReadCode(string identityKey)
+        {
+            return new StoredVerificationCode();
+        }
+
         public VerificationStatus ProcessVerificationAttempt(
             string identityKey,
             Func<StoredVerificationCode, VerificationEvaluationResult> evaluateAttempt)

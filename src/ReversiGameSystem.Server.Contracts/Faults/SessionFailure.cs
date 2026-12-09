@@ -27,7 +27,7 @@ public enum SessionFailure
     InvalidVerificationCode,
 
     /// <summary>
-    /// The code associated with the authorized process has expired.
+    /// The code lifetime ended by elapsed time or exhausted verification attempts.
     /// </summary>
     [EnumMember]
     ExpiredVerificationCode,
@@ -55,4 +55,10 @@ public enum SessionFailure
     /// </summary>
     [EnumMember]
     InvalidSession,
+
+    /// <summary>
+    /// The login request or verification attempt limit has been reached temporarily.
+    /// </summary>
+    [EnumMember]
+    RateLimitExceeded,
 }

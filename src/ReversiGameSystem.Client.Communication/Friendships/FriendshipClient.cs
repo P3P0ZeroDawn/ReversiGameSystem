@@ -89,12 +89,23 @@ internal sealed class FriendshipClient : IFriendshipClient, IDisposable
 
     public async Task<FriendshipStatus> LoadFriends(string sessionToken)
     {
+        Task RefreshFriendsChannel()
+        {
+            if (_channel.ConnectionState == ChannelConnectionState.Connected)
+            {
+                _channel.RegisterActiveSubscription(
+                    (client, token) => RefreshFriendsSubscription(client, sessionToken, token));
+                return _channel.SendServiceCall(
+                    client => RefreshFriendsSubscription(
+                        client, sessionToken, CancellationToken.None), CancellationToken.None);
+            }
+            return _channel.ActivateSubscription(
+                (client, token) => RefreshFriendsSubscription(client, sessionToken, token));
+        }
+
         try
         {
-            return await ExecuteFriendshipCall(
-                sessionToken,
-                () => _channel.ActivateSubscription(
-                    (client, token) => RefreshFriendsSubscription(client, sessionToken, token)))
+            return await ExecuteFriendshipCall(sessionToken, RefreshFriendsChannel)
                 .ConfigureAwait(false);
         }
         catch (OperationCanceledException exception)

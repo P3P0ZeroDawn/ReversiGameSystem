@@ -198,6 +198,96 @@ ejecución en `server-20261207_001.log`, a las 01:51 UTC del 8 de diciembre, reg
 solo fallo de arranque en CancelInterruptedMatches, sin paradas del correo ni pilas de
 cancelación. Punto cerrado con esa evidencia y las pruebas de cierre del correo.
 
+### Revisión de autenticación y cuentas
+
+Primera revisión de CU-01, CU-02, CU-05, CU-10 y CU-28 en la primera entrega, junto con
+login, cierre e invalidación de sesión. Perfil y cambio de nombre se revisan en el bloque siguiente.
+Pasaron 241 pruebas existentes del servidor (aplicación, contratos y WCF local con dobles)
+y 116 del cliente (ViewModels, diálogos y transporte local), sin BD de trabajo ni SMTP real.
+Evidencia: `obj/AccountsReview/accounts-functional-review.trx` y
+`obj/AccountsReview/client-accounts-functional-review.trx`. No se ejecutaron en esta pasada
+las pruebas de repositorios SQL ni se verificó cada flujo completo en WPF contra SQL real.
+
+Hallazgo por inspección: SaveVerifiedAccount guarda la imagen antes de CreateAccount;
+una excepción puede dejar un archivo residual, pero no demuestra que la cuenta no se haya
+guardado: podría fallar la confirmación del commit. Perfil y preferencias ya conservan
+las imágenes ante ese resultado incierto. No borrar automáticamente el archivo por una
+excepción. El test existente cubre UsernameUnavailable y elimina la imagen; el de WCF
+comprueba el ServiceFault técnico, sin verificar la conservación del archivo.
+Criterio aprobado y aplicado: preparar datos y hash antes de guardar la imagen; conservar
+la distinción entre éxito, rechazo e incertidumbre. Se reutilizaron los dobles existentes
+para verificar que la excepción original se propaga y que la imagen guardada no se elimina.
+Compilación Release correcta; 22 pruebas de registro y su límite WCF aprobadas, incluidas
+dos nuevas, en `obj/AccountsReview/registration-image-preservation.trx`. Revisión propia.
+No se introduce reconciliación ni se declara limpieza completa ante resultados inciertos.
+Este alcance queda cerrado; los demás pendientes de autenticación continúan abiertos.
+
+Discrepancias documentales: CU-02 aún separa código y contraseña y revela la inexistencia
+de una cuenta; el cliente ya usa un formulario conjunto y respuesta no reveladora.
+Los CU de correo describen aviso inmediato de fallo, pero el envío aprobado usa cola
+asíncrona. Los CU continúan pendientes de actualización autorizada. El catálogo incorpora
+ahora RateLimitExceeded para login; su implementación y comprobaciones se describen abajo.
+La política de cuentas desactivadas quedó acordada y verificada; otros datos malformados
+continúan pendientes según el alcance descrito abajo.
+Revisión propia: estas ejecuciones no demuestran cobertura total de todos los flujos.
+
+Coordinación con César: los cambios integrados incorporan constantes y soporte de
+persistencia para Inconclusive/NO_CONTEST y la migración
+`20261207_GameMatchInconclusiveStatus.sql`, pero todavía no implementan esa regla de
+finalización. Pedro indicó no aplicar la migración ni modificar ese comportamiento
+por ahora. Mantenerlo separado de la revisión de autenticación y confirmar con César
+la implementación completa antes de retomarlo.
+
+### Revisión de perfil y cambio de nombre
+
+CU-03 y CU-04 contrastados con cliente, servidor y pruebas existentes. Pasaron 95 pruebas
+del servidor y 29 del cliente; no equivalen a cobertura completa de todos sus flujos.
+Primer bloque aprobado e implementado en servidor: tras guardar correctamente el nombre,
+PlayerProfileApplicationService llama a SessionStore.UpdateAccountUsername. Se actualizan
+las sesiones de esa cuenta bajo el bloqueo de memoria existente, sin cambiar tokens,
+vencimientos ni actividad. Username admite modificación interna como ExpiresAtUtc; los
+participantes nuevos copian el nombre actualizado y los ya creados conservan su nombre.
+La comprobación de ocupación incluye cuentas desactivadas, conservando transacción y
+restricción única SQL. Rechazos y excepciones no modifican el nombre de las sesiones.
+Compilación Release correcta y 150 pruebas relacionadas aprobadas en
+`obj/ProfileReview/profile-session-username.trx`; después se amplió la prueba de vencimientos
+distintos para dos sesiones y pasaron los 17 casos de cambio de nombre en
+`obj/ProfileReview/profile-username-expirations.trx`. Revisión propia; Pedro confirmó el
+cambio de nombre y la creación posterior de una partida con la misma sesión.
+Tras esa comprobación se retiró el nombre del log de éxito: conserva únicamente AccountId.
+El servidor y el cliente rechazan el nombre actual después de quitar espacios exteriores
+e ignorar mayúsculas, según la decisión de Pedro. Se conserva InvalidUsername en WCF,
+ampliando su definición en el catálogo; el cliente distingue localmente Unchanged y
+muestra «Escribe un nombre distinto al actual» sin enviar la solicitud.
+Compilaciones correctas: 66 pruebas del servidor y 43 del cliente aprobadas en
+`obj/ProfileReview/username-unchanged-server.trx` y
+`obj/ProfileReview/username-unchanged-client.trx`. Incluyen privacidad del log y variantes
+del mismo nombre. Revisión propia; Pedro confirmó manualmente ambos ajustes y cerró este
+bloque. `server-20261208.log` registra el cambio de la cuenta 7 a las 23:54:08 UTC sin
+incluir el nombre, seguido de la creación de la partida 10119 y cierre normal de sesión.
+El rechazo local del mismo nombre está confirmado por Pedro; no requiere un log servidor
+porque el cliente no envía esa solicitud. El resto de ajustes del diálogo continúa pendiente.
+Estas pruebas no verifican el orden de dos cambios de nombre simultáneos sobre la misma
+cuenta ni la apertura concurrente de una sesión durante el cambio.
+Bloque del diálogo implementado: UsernameUnavailable vuelve a abrir la captura conservando
+el texto ingresado. Fallos de conexión usan el mensaje propio de cambio de nombre; los
+ServiceFault conservan su diagnóstico y correlación mediante ClientErrorHandler, con un
+mensaje específico. No se afirma que la BD mantuvo el nombre anterior cuando falta la
+confirmación; se conserva en pantalla el último nombre confirmado y se indica consultar
+el perfil antes de reintentar. No se reenvía automáticamente una modificación incierta.
+Compilación Debug correcta y 39 pruebas de perfil aprobadas en
+`obj/ProfileReview/username-dialog-recovery.trx`, incluidas seis nuevas de diálogo ocupado,
+mensajes en ambos idiomas y fallo de respuesta después de guardar en el servidor simulado.
+Revisión propia del ajuste; Pedro confirmó la prueba manual. El log servidor registra
+UsernameUnavailable a las 00:15:03 UTC del 9 de diciembre y cambios confirmados sin nombre
+a las 00:15:12 y 00:15:16. El log cliente registra la desconexión de ChangeUsername a las
+00:15:33 UTC. Esta evidencia manual cubre ocupación, éxito y falta de conexión; el resultado
+incierto después de guardar está cubierto por el servidor simulado de las pruebas.
+CU-04 FA-03 exige volver a la captura tras nombre ocupado. FE-02 debe precisarse en una
+actualización documental autorizada: conservar en pantalla el último nombre confirmado
+no garantiza que SQL mantuvo el anterior si se perdió la confirmación. No se editó el CU.
+Sin cambios WCF ni de servidor en este bloque de interfaz. Pedro dio el punto por cerrado.
+
 ### Incidencia con servidor apagado
 
 El log real identificó un cierre por OperationCanceledException durante LoadFriends
@@ -379,9 +469,11 @@ El guardado del idioma y su recuperación al iniciar sesión están comprobados 
    e informar los fallos sin cerrar la aplicación, restaurar controles y conservar el
    estado confirmado. Mantener el cierre global para errores no recuperados.
 
-6. El pipeline de SonarCloud y la publicación de cobertura ya funcionan. Continuar con el
-   quality gate y revisar las exclusiones de código generado. La revisión general de las pruebas
-   sigue pendiente: los resultados actuales no sustituyen esa revisión.
+6. Reparar el pipeline de SonarCloud: Pedro reportó que volvió a fallar. Revisar el error
+   de la ejecución vigente cuando corresponda este bloque, recuperar el análisis y la
+   publicación de cobertura, y después continuar con el quality gate y las exclusiones
+   de código generado. No esperar sus ejecuciones durante el desarrollo. La revisión
+   general de las pruebas sigue pendiente; los resultados actuales no la sustituyen.
 
 La verificación debe cubrir gameplay/MVVM, rival automático e inactividad, reconexión de 30 segundos,
 chat (muteo y límite de mensajes), idioma persistente, cierre de sesión, clasificación de excepciones
@@ -455,29 +547,130 @@ son mejoras o defectos pendientes; no forman parte de esa comprobación satisfac
 
 ### Autenticación y cuentas
 
-- Revisar y decidir la política de nuevo registro con el correo de una cuenta desactivada.
-  Actualmente el repositorio mantiene ocupado tanto el correo como el nombre de usuario,
-  sin excluir cuentas desactivadas. No implementar reactivación implícita sin acordarla.
-- Diseñar e implementar rate limiting en login, contemplando solicitud y comprobación del
-  código, concurrencia y recuperación tras el límite; definir los umbrales con el equipo.
-- Revisar el vencimiento de sesión de extremo a extremo. El servidor revoca sesiones vencidas
-  y devuelve InvalidSession; comprobar callbacks, estado local, avisos y navegación en todas
-  las pantallas, incluyendo partidas activas. Definir el comportamiento antes de uniformarlo.
-- Restaurar en recuperación el texto no revelador: si existe una cuenta habilitada asociada
-  al correo, recibirá el código. Mostrarlo en el formulario sin afirmar que el envío ocurrió.
-  El servidor conserva actualmente la respuesta no reveladora para cuentas inexistentes.
-- Reunir código de recuperación, nueva contraseña y confirmación en el mismo formulario:
-  ResetPassword recibe correo, código y nueva contraseña en una sola operación. No presentar
-  el paso del código como una validación que todavía no se ha realizado.
-- Añadir la opción de mostrar u ocultar la contraseña en todos los campos correspondientes,
-  inicialmente oculta y sin registrar ni persistir el texto por esta función.
-- Diseñar entradas compactas con una casilla por carácter de código, conservando pegado,
-  navegación por teclado y validación preventiva. Diferenciar códigos numéricos de códigos
-  de partida y respetar sus caracteres permitidos.
-- Investigar el login con datos de cuenta inconsistentes, como correo vacío tras una edición
-  manual en SQL. Distinguir el diagnóstico técnico del rechazo de credenciales en los logs
-  del servidor, sin exponer datos sensibles ni detalles técnicos al cliente. Registrar el
-  identificador de cuenta y el campo inconsistente, sin incluir su contenido.
+- Política de registro con cuentas desactivadas cerrada: Pedro aprobó conservar reservados
+  su correo y nombre de usuario, sin reactivación mediante un nuevo registro. La
+  implementación existente ya consulta todas las cuentas en CheckRegistrationAvailability
+  y vuelve a comprobar la unicidad al guardar, dentro de la transacción de registro.
+  Devuelve EmailUnavailable o UsernameUnavailable; el cliente muestra el mensaje de dato
+  ocupado. Si falla la disponibilidad inicial no se emite código ni se encola correo.
+  No se cambió la política ni los contratos. Se ampliaron las pruebas SQL existentes
+  con seis ejecuciones para cuentas desactivadas: disponibilidad, rechazo al guardar,
+  ausencia de cuenta duplicada y conservación del estado DEACTIVATED.
+  Compilación Release correcta y 45 pruebas relacionadas aprobadas en
+  `obj/AccountsReview/deactivated-registration-policy.trx`, incluyendo SQL LocalDB temporal,
+  aplicación y frontera WCF. Revisión propia de las pruebas; el agente no modificó cuentas
+  de la base de trabajo. Pedro confirmó la prueba manual con correos de cuentas activa y
+  desactivada. `server-20261208.log` registra ambos rechazos EmailUnavailable a las
+  21:57:34 y 22:00:35 UTC, sin emisión de código ni correo para esas solicitudes.
+  El acceso posterior de la cuenta 13 corresponde a una reactivación manual en BD,
+  confirmada por Pedro; no fue consecuencia del registro. Punto cerrado.
+  Rechazo inicial de registro con identidad ocupada: ahora registra un Warning con el
+  motivo y correo enmascarado, indicando que no se emitió código ni se encoló correo.
+  No consulta el estado de la cuenta ni duplica el registro del manejador global.
+  Compilación Release correcta y 22 pruebas de registro y auditoría aprobadas en
+  `obj/AccountsReview/registration-availability-logging.trx`, incluidas cuatro nuevas.
+- Rate limiting de login implementado: cinco intentos de credenciales y cinco comprobaciones
+  por minuto, más una emisión de código por minuto por cuenta. Las ventanas comienzan al
+  registrar la primera operación admitida de cada tipo. LoginAttemptLimiter
+  pertenece a Application y comparte la instancia entre llamadas del servicio; usa el
+  IUtcClock del host y un lock corto sin acceso a BD ni correo dentro del bloqueo.
+  Correo y nombre de una misma cuenta comparten AccountId. Para cuentas inexistentes se
+  normaliza el identificador; los identificadores malformados comparten una entrada.
+  Se admiten hasta 1024 identidades por operación para acotar memoria; si no hay espacio
+  tras retirar entradas vencidas, se rechaza temporalmente hasta liberar una ventana.
+  Los rechazos no prolongan la espera. Reiniciar el servidor reinicia este estado en RAM.
+  Ajuste tras la prueba manual: agotar las comprobaciones también impide solicitar otro
+  código mientras siga vigente esa ventana. La comprobación y el registro de solicitud
+  ocurren bajo el mismo lock. El bloqueo de solicitudes no impide confirmar el último
+  código válido si quedan comprobaciones disponibles. No se genera ni reemplaza un código
+  ni se encola correo cuando se rechaza la solicitud por el bloqueo de comprobación.
+  Tras validar credenciales, se consulta el código persistido y se reanuda el login si
+  continúa vigente, no consumido ni invalidado y con intentos disponibles. Se devuelve
+  su vencimiento original sin escribir, reenviar ni reemplazarlo, incluso tras el minuto
+  de espera de emisión. Cancelar el diálogo no invalida ese código.
+  Si no existe un código reutilizable, RecordCodeIssuance reserva atómicamente la única
+  emisión del minuto antes de generar y guardar otro. El reenvío voluntario antes de que
+  caduque un código requiere un flujo explícito distinto; volver al login no lo solicita.
+  Una contraseña incorrecta no reserva emisión. Un fallo técnico durante la emisión
+  conserva la espera, evitando repetir inmediatamente una operación con resultado incierto.
+  Esta regla no altera los reintentos existentes del correo en segundo plano.
+  Se conserva el máximo existente de cinco fallos por código; solicitar otro código no
+  reinicia el contador temporal de comprobaciones. El quinto fallo acumulado devuelve
+  ExpiredVerificationCode, incluso repartido entre distintas ventanas de un minuto.
+  El código anterior continúa rechazado tras vencer el límite temporal; solo uno nuevo
+  permite otro proceso. Inexistentes y consumidos siguen devolviendo InvalidVerificationCode.
+  VerificationStatus.AttemptsExhausted es una causa interna para mapear al fault existente
+  y distinguirla de Expired por tiempo en el mismo log. No se añade otro valor contractual.
+  El mensaje localizado explica tiempo o intentos agotados y el cliente cierra su captura.
+  La consulta de cuenta sigue necesitando
+  BD: este control no sustituye una defensa general contra saturación o múltiples identidades.
+  Catálogo y enum del proxy actualizados con SessionFailure.RateLimitExceeded a partir de
+  metadatos generados, conservando las interfaces asíncronas existentes del cliente.
+  El cliente muestra un aviso localizado de esperar hasta un minuto: no abre el código
+  tras rechazo inicial y sale del ciclo de comprobación si el rechazo ocurre después.
+  No cambia partidas ni sesiones abiertas. Rate limiting cerrado con la confirmación manual
+  de Pedro. El último recorrido de `server-20261208.log` registra cuatro InvalidVerificationCode
+  y el quinto ExpiredVerificationCode con causa AttemptsExhausted a las 18:01:19 UTC.
+  Se contrastó también el solapamiento entre códigos: una solicitud rechazada por frecuencia
+  no se compara ni incrementa fallos del código. Ambos límites son independientes.
+  Cancelar y retomar reutiliza el código activo; el reenvío voluntario permanece separado.
+  Compilaciones Release del servidor y Debug del cliente correctas. Pasaron 186 pruebas del
+  servidor en `obj/AccountsReview/verification-lifetime-attempts-final.trx`, incluidas SQL
+  LocalDB y WCF con fallos espaciados; y 25 del cliente en
+  `obj/AccountsReview/expired-code-dialog.trx`, con cierre y mensajes en ambos idiomas.
+  Las pruebas previas del limitador cubren concurrencia y capacidad acotada. Revisión propia
+  del ajuste; estas comprobaciones no sustituyen la revisión total de estándar pendiente.
+- Vencimiento de sesión implementado y comprobado en el bloque descrito arriba: una hora,
+  protección en partidas y regreso al login ante InvalidSession. No equivale a haber probado
+  manualmente el aviso desde cada pantalla; conservar esa comprobación en el cierre transversal.
+- Recuperación ya muestra el texto no revelador en el formulario, cubierto en ambos idiomas
+  por PasswordRecoveryDialogTests. No afirmar que el proveedor ya entregó el correo.
+- Recuperación ya reúne código, nueva contraseña y confirmación en NewPasswordDialogWindow;
+  ResetPassword los comprueba conjuntamente. Actualizar el CU cuando el equipo lo autorice.
+- La opción de mostrar y ocultar contraseña ya usa PasswordInput en login, registro,
+  recuperación, modificación y confirmación de contraseña actual. Contrastar las pruebas
+  del control en el cierre general, sin volver a implementar esta funcionalidad.
+- Las entradas de códigos ya usan CodeInput en los diálogos de verificación y recuperación;
+  completar su contraste de pegado, teclado y CodeKind en la revisión general de controles.
+- Correo almacenado validado por SessionApplicationService con EmailPolicy antes de emitir
+  el código y antes de completar la sesión, incluida la segunda lectura posterior a verificar
+  el código. Un dato inconsistente registra un único Error con AccountId y Field; el cliente
+  conserva sus rechazos contractuales y no recibe datos internos. No se emite correo ni código
+  cuando falla la validación inicial. Compilación Release correcta; 88 pruebas relacionadas
+  aprobadas, incluidas 16 nuevas, en `obj/AccountsReview/stored-account-email.trx`.
+  Se reutilizan los dobles; OnVerificationAttempt permite simular corrupción entre lecturas.
+  Revisión propia del alcance. Pedro comprobó el caso real: el último log registra dos
+  rechazos con AccountId y Field: EmailAddress, sin emitir código para esos intentos.
+  Tras corregir el dato, se emitió el código, el proveedor aceptó el correo y se abrió y
+  cerró la sesión correctamente. Validación del correo almacenado cerrada con esta evidencia.
+- Identificador y nombre almacenados validados en el servidor: ValidateStoredAccount exige
+  AccountId positivo y reutiliza UsernamePolicy, conservando la comprobación del correo.
+  Se detiene en el primer campo inválido y registra un único diagnóstico, sin valores del
+  nombre ni nuevos estados contractuales. Las comprobaciones se realizan antes de emitir
+  código y en ambas lecturas al completar el login. El cliente conserva sus validaciones.
+  Las pruebas de correo se agruparon con las de identidad en StoredAccountDataTests,
+  reutilizando los dobles existentes y cubriendo cambios durante la verificación.
+  Compilación Release correcta; 108 pruebas relacionadas aprobadas, incluidas 20 nuevas,
+  en `obj/AccountsReview/stored-account-identity.trx`. Revisión propia del alcance.
+  Alcance de implementación cerrado. Pedro reportó una comprobación manual; el último
+  intento de `server-20261207_001.log` registra Field: EmailAddress para la cuenta 13.
+  Esa evidencia confirma el rechazo del correo; las validaciones nuevas de identificador
+  y nombre están comprobadas automáticamente, sin evidencia manual específica en ese log.
+- Idioma almacenado inconsistente: respaldo aprobado a `en-US` para valores vacíos o no
+  soportados. LocalePolicy comparte la regla entre login y preferencias; `es-MX` y `en-US`
+  válidos se conservan. Las consultas no escriben ni modifican el objeto almacenado.
+  Un guardado confirmado sí puede persistir el inglés efectivo junto con las preferencias;
+  seleccionar español sigue guardando español. Warning incluye cuenta, campo e idioma
+  efectivo, sin el valor inválido original. Los errores reales de recursos del cliente
+  mantienen su tratamiento de error y no se ocultan mediante este respaldo.
+  Compilación Release con advertencias como errores correcta; 192 pruebas relacionadas
+  aprobadas, incluidas 22 nuevas, en `obj/AccountsReview/stored-locale-fallback-final.trx`.
+  Revisión propia del alcance. Pedro confirmó la prueba manual; `server-20261208.log`
+  registra el respaldo a inglés para la cuenta 7 al emitir el código, abrir la sesión y
+  consultar preferencias, seguido de cierre normal. Punto cerrado.
+- El estado activo y el formato del hash ya se comprueban; PasswordHasher también limita
+  iteraciones y tamaños. Evitar duplicar esas validaciones; su diagnóstico técnico puede
+  revisarse después para distinguir corrupción del hash de contraseña incorrecta.
 
 ### Interfaz y conexiones
 
@@ -510,6 +703,9 @@ son mejoras o defectos pendientes; no forman parte de esa comprobación satisfac
 - Antes del cierre, revisar archivos residuales y datos sin uso en la base de datos.
   Contrastar sus referencias y finalidad antes de eliminarlos; distinguir datos de prueba
   descartables de información histórica que debe conservarse.
+  Incluir columnas sin efecto funcional: AccountSettings.timeZoneId se consulta, valida y
+  guarda, pero las fechas visibles usan la zona local del equipo mediante ToLocalTime.
+  Revisar su necesidad y compatibilidad contractual antes de proponer su retirada.
 
 ## Observación de partidas
 

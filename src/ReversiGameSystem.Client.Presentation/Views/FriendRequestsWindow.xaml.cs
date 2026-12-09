@@ -1,9 +1,11 @@
 using System;
+using System.ComponentModel;
 using System.ServiceModel;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
+using System.Windows.Input;
 using Microsoft.Extensions.Logging;
 using ReversiGameSystem.Features.Friendships;
 using ReversiGameSystem.Friendships;
@@ -12,25 +14,26 @@ using ReversiGameSystem.Services;
 
 namespace ReversiGameSystem.Views;
 
-public partial class FriendRequestsPage : Page
+internal partial class FriendRequestsWindow : Window
 {
     private readonly DialogService _dialogService = new DialogService(LocalizationManager.Instance);
     private readonly FriendshipViewModel _viewModel;
     private bool _subscribed;
 
-    public FriendRequestsPage() : this(new FriendshipViewModel(
+    internal FriendRequestsWindow() : this(new FriendshipViewModel(
         ClientRuntime.FriendshipService, ClientRuntime.CurrentSession))
     {
     }
 
-    internal FriendRequestsPage(FriendshipViewModel viewModel)
+    internal FriendRequestsWindow(FriendshipViewModel viewModel)
     {
         _viewModel = viewModel ?? throw new ArgumentNullException(nameof(viewModel));
         InitializeComponent();
         requestsItemsControl.SetBinding(ItemsControl.ItemsSourceProperty,
             new Binding(nameof(FriendshipViewModel.IncomingRequests)) { Source = _viewModel });
         Loaded += OnLoaded;
-        Unloaded += OnUnloaded;
+        Closed += OnClosed;
+        Closing += OnClosing;
     }
 
     private async void OnLoaded(object sender, RoutedEventArgs e)
@@ -44,7 +47,7 @@ public partial class FriendRequestsPage : Page
         await LoadRequests();
     }
 
-    private void OnUnloaded(object sender, RoutedEventArgs e)
+    private void OnClosed(object? sender, EventArgs e)
     {
         _viewModel.IsActive = false;
         ClientRuntime.FriendshipService.RequestsChanged -= OnRequestsChanged;
@@ -149,12 +152,12 @@ public partial class FriendRequestsPage : Page
             if (IsLoaded)
             {
                 ClientRuntime.Errors.ReportOperationFailure(
-                    exception, nameof(FriendRequestsPage));
+                    exception, nameof(FriendRequestsWindow));
             }
             else
             {
                 ClientRuntime.Errors.RecordFailure(
-                    exception, nameof(FriendRequestsPage), LogLevel.Error);
+                    exception, nameof(FriendRequestsWindow), LogLevel.Error);
             }
         }
         finally
@@ -163,14 +166,21 @@ public partial class FriendRequestsPage : Page
         }
     }
 
-    private void OnBackClick(object sender, RoutedEventArgs e)
+    private void OnCloseClick(object sender, RoutedEventArgs e)
     {
-        NavigationService?.Navigate(new MainMenuPage());
+        Close();
     }
 
-    private async void OnLanguageSelectionChanged(object sender, SelectionChangedEventArgs e)
+    private void OnClosing(object? sender, CancelEventArgs e)
     {
-        await LanguageChangeService.ConfirmSelection((ComboBox)sender);
-        _viewModel.RefreshConfirmedRequests();
+        e.Cancel = _viewModel.IsSubmitting;
+    }
+
+    private void OnTitleMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ButtonState == MouseButtonState.Pressed)
+        {
+            DragMove();
+        }
     }
 }

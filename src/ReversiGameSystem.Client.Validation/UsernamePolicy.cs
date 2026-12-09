@@ -36,5 +36,6 @@ public enum UsernameValidationError
     None,
     Missing,
     InvalidLength,
-    InvalidCharacters
+    InvalidCharacters,
+    Unchanged
 }

@@ -229,6 +229,7 @@ public sealed class SessionAuditLoggingTests : SessionApplicationServiceTestBase
             Accounts,
             VerificationService,
             store ?? Sessions,
-            serviceLogger);
+            serviceLogger,
+            new LoginAttemptLimiter(Clock));
     }
 }

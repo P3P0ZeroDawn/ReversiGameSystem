@@ -211,7 +211,10 @@ public partial class AccountInformationPage : Page
         if (IsLoaded && ReferenceEquals(viewModel, _profileViewModel)
             && viewModel.IsCurrentSession())
         {
-            ClientRuntime.Errors.ReportOperationFailure(exception, operation);
+            string messageKey = operation == nameof(PlayerProfileViewModel.ChangeUsername)
+                ? "UsernameModification_PersistenceErrorMessage"
+                : "Client_OperationFailedMessage";
+            ClientRuntime.Errors.ReportOperationFailure(exception, operation, messageKey);
         }
         else
         {
@@ -296,8 +299,10 @@ public partial class AccountInformationPage : Page
                 }
                 if (status == ProfileStatus.UsernameUnavailable)
                 {
-                    _dialogService.ShowWarning(this, "AccountCreation_UsernameAlreadyTakenTitle",
-                        "AccountCreation_UsernameAlreadyTakenMessage");
+                    _dialogService.ShowWarning(this, "UsernameModification_AlreadyTakenTitle",
+                        "UsernameModification_AlreadyTakenMessage");
+                    options.InitialText = enteredUsername;
+                    continue;
                 }
                 else if (status == ProfileStatus.Success)
                 {
@@ -306,7 +311,7 @@ public partial class AccountInformationPage : Page
                 }
                 else
                 {
-                    ShowProfileLoadError(status == ProfileStatus.ServiceUnavailable);
+                    ShowUsernameChangeError(status);
                 }
             }
             catch (CommunicationException exception) when (RemoteCall.IsDeclaredFault(exception))
@@ -320,13 +325,31 @@ public partial class AccountInformationPage : Page
 
     private void ShowUsernameValidationWarning(UsernameValidationError validationError)
     {
-        string resourcePrefix = validationError == UsernameValidationError.Missing
-            ? "UsernameModification_Missing"
-            : "UsernameModification_InvalidFormat";
+        string resourcePrefix = validationError switch
+        {
+            UsernameValidationError.Missing => "UsernameModification_Missing",
+            UsernameValidationError.Unchanged => "UsernameModification_Unchanged",
+            _ => "UsernameModification_InvalidFormat"
+        };
         _dialogService.ShowWarning(
             this,
             resourcePrefix + "Title",
             resourcePrefix + "Message");
+    }
+
+    private void ShowUsernameChangeError(ProfileStatus status)
+    {
+        (string title, string message) = status switch
+        {
+            ProfileStatus.ServiceUnavailable => ("UsernameModification_ServerConnectionFailedTitle",
+                "UsernameModification_ServerConnectionFailedMessage"),
+            ProfileStatus.InactiveAccount or ProfileStatus.AccountNotFound =>
+                ("AccountInformation_AccountNotAvailableTitle",
+                    "AccountInformation_AccountNotAvailableMessage"),
+            _ => ("UsernameModification_PersistenceErrorTitle",
+                "UsernameModification_UnconfirmedMessage")
+        };
+        _dialogService.ShowError(this, title, message);
     }
 
     private void OnChangePasswordClick(object sender, RoutedEventArgs e)

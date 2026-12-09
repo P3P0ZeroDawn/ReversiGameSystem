@@ -49,6 +49,90 @@ public sealed class SessionServiceIntegrationTests
     }
 
     [TestMethod]
+    public void RequestLoginCode_LimitReached_ReturnsRateLimitFaultThroughWcf()
+    {
+        const int allowedAttempts = 5;
+        for (int attempt = 0; attempt < allowedAttempts; attempt++)
+        {
+            _context.ApplicationService.RequestLoginCode(DefaultUsername, "WrongPassword1!");
+        }
+
+        Action requestCode = () => _channel.RequestLoginCode(DefaultUsername, DefaultPassword);
+        FaultException<SessionFault> failure =
+            Assert.Throws<FaultException<SessionFault>>(requestCode);
+
+        Assert.AreEqual(SessionFailure.RateLimitExceeded, failure.Detail.Reason);
+    }
+
+    [TestMethod]
+    public void RequestLoginCode_SecondRequest_ResumesOriginalCodeThroughWcf()
+    {
+        DateTime originalExpiration = _channel.RequestLoginCode(DefaultUsername, DefaultPassword);
+
+        DateTime resumedExpiration = _channel.RequestLoginCode(DefaultUsername, DefaultPassword);
+
+        Assert.AreEqual(originalExpiration, resumedExpiration);
+    }
+
+    [TestMethod]
+    public void CompleteLogin_AfterResumingLogin_AcceptsOriginalEmailedCode()
+    {
+        const long expectedAccountId = 42;
+        _channel.RequestLoginCode(DefaultUsername, DefaultPassword);
+        EmailMessage email = TestAssert.IsNotNull(_context.Email);
+        string code = Regex.Match(email.Body, @"(?<!#)\b(\d{6})\b").Groups[1].Value;
+        _channel.RequestLoginCode(DefaultUsername, DefaultPassword);
+
+        ContractAuthenticatedSession session = _channel.CompleteLogin(DefaultUsername, code);
+
+        Assert.AreEqual(expectedAccountId, session.Account.AccountId);
+    }
+
+    [TestMethod]
+    public void CompleteLogin_FifthFailureAcrossMinutes_ReturnsExpiredFault()
+    {
+        const int previousFailures = 4;
+        PrepareSpacedCodeFailures(previousFailures);
+
+        Action completeLogin = () => _channel.CompleteLogin(DefaultUsername, string.Empty);
+        FaultException<SessionFault> failure =
+            Assert.Throws<FaultException<SessionFault>>(completeLogin);
+
+        Assert.AreEqual(SessionFailure.ExpiredVerificationCode, failure.Detail.Reason);
+    }
+
+    [TestMethod]
+    public void CompleteLogin_ExhaustedCodeAfterRateWindow_StillReturnsExpiredFault()
+    {
+        const int failedAttempts = 5;
+        PrepareSpacedCodeFailures(failedAttempts);
+        _context.UtcNow = _context.UtcNow.AddMinutes(1);
+
+        Action completeLogin = () => _channel.CompleteLogin(DefaultUsername, string.Empty);
+        FaultException<SessionFault> failure =
+            Assert.Throws<FaultException<SessionFault>>(completeLogin);
+
+        Assert.AreEqual(SessionFailure.ExpiredVerificationCode, failure.Detail.Reason);
+    }
+
+    [TestMethod]
+    public void CompleteLogin_LimitReached_ReturnsRateLimitFaultThroughWcf()
+    {
+        const int allowedAttempts = 5;
+        _context.ConsumeStatus = VerificationStatus.Invalid;
+        for (int attempt = 0; attempt < allowedAttempts; attempt++)
+        {
+            _context.ApplicationService.CompleteLogin(DefaultUsername, "000001");
+        }
+
+        Action completeLogin = () => _channel.CompleteLogin(DefaultUsername, "000001");
+        FaultException<SessionFault> failure =
+            Assert.Throws<FaultException<SessionFault>>(completeLogin);
+
+        Assert.AreEqual(SessionFailure.RateLimitExceeded, failure.Detail.Reason);
+    }
+
+    [TestMethod]
     public void RequestLoginCode_WcfCorrelation_IsPreservedInEmail()
     {
         const string ExpectedCorrelationId = "512b234b-c915-4ab8-924b-98abb1e5133a";
@@ -195,4 +279,15 @@ public sealed class SessionServiceIntegrationTests
         Assert.AreEqual(expectedReason, actualReason);
         Assert.AreEqual(expectedChannelState, actualChannelState);
     }
+    private void PrepareSpacedCodeFailures(int failedAttempts)
+    {
+        const int secondsBetweenAttempts = 40;
+        _channel.RequestLoginCode(DefaultUsername, DefaultPassword);
+        for (int attempt = 0; attempt < failedAttempts; attempt++)
+        {
+            _context.ApplicationService.CompleteLogin(DefaultUsername, string.Empty);
+            _context.UtcNow = _context.UtcNow.AddSeconds(secondsBetweenAttempts);
+        }
+    }
+
 }

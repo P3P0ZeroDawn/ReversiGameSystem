@@ -38,6 +38,22 @@ public sealed class VerificationCodeService
         return expirationUtc;
     }
 
+    public StoredVerificationCode FindActiveCode(VerificationIdentity identity)
+    {
+        if (identity == null)
+        {
+            throw new ArgumentNullException(nameof(identity));
+        }
+        StoredVerificationCode code = _repository.ReadCode(identity.Key);
+        if (code.Exists && (code.ExpiresAtUtc <= _clock.UtcNow
+            || code.UsedAtUtc.HasValue || code.InvalidatedAtUtc.HasValue
+            || code.FailedAttempts >= MaximumFailedAttempts))
+        {
+            code = new StoredVerificationCode();
+        }
+        return code;
+    }
+
     public DateTime IssueVerificationCode(VerificationIdentity identity)
     {
         if (identity == null)
@@ -116,10 +132,17 @@ public sealed class VerificationCodeService
         byte[] candidateDigest,
         DateTime evaluationTimeUtc)
     {
-        if (!storedCode.Exists
-            || storedCode.UsedAtUtc.HasValue
-            || storedCode.InvalidatedAtUtc.HasValue
-            || storedCode.FailedAttempts >= MaximumFailedAttempts)
+        if (!storedCode.Exists || storedCode.UsedAtUtc.HasValue)
+        {
+            return new VerificationEvaluationResult(VerificationStatus.Invalid);
+        }
+
+        if (storedCode.FailedAttempts >= MaximumFailedAttempts)
+        {
+            return new VerificationEvaluationResult(VerificationStatus.AttemptsExhausted);
+        }
+
+        if (storedCode.InvalidatedAtUtc.HasValue)
         {
             return new VerificationEvaluationResult(VerificationStatus.Invalid);
         }

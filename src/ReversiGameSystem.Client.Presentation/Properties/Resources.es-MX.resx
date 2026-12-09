@@ -664,7 +664,7 @@
     <value>Nombre de usuario inválido</value>
   </data>
   <data name="UsernameModification_InvalidFormatMessage" xml:space="preserve">
-    <value>Usa de 3 a 32 caracteres. Comienza con una letra o número y después usa solo letras, números o guiones bajos.</value>
+    <value>Usa de 3 a 32 caracteres. Comienza con una letra o número y después usa solo letras, números o guiones bajos. El nuevo nombre debe ser distinto al actual.</value>
   </data>
   <data name="UsernameModification_AlreadyTakenTitle" xml:space="preserve">
     <value>Nombre de usuario ocupado</value>
@@ -682,13 +682,13 @@
     <value>Conexión no disponible</value>
   </data>
   <data name="UsernameModification_ServerConnectionFailedMessage" xml:space="preserve">
-    <value>No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.</value>
+    <value>No pudimos comunicarnos con el servidor para confirmar el cambio de nombre. En pantalla se conserva el último nombre confirmado. Vuelve a consultar el perfil antes de reintentarlo.</value>
   </data>
   <data name="UsernameModification_PersistenceErrorTitle" xml:space="preserve">
-    <value>No se guardó el nombre de usuario</value>
+    <value>Cambio de nombre sin confirmar</value>
   </data>
   <data name="UsernameModification_PersistenceErrorMessage" xml:space="preserve">
-    <value>No pudimos guardar el nuevo nombre de usuario. El nombre anterior permanece sin cambios.</value>
+    <value>No pudimos confirmar el cambio de nombre. En pantalla se conserva el último nombre confirmado. Vuelve a consultar el perfil antes de reintentarlo. Referencia: {0}.</value>
   </data>
   <data name="PasswordModification_DialogTitle" xml:space="preserve">
     <value>Cambiar contraseña</value>
@@ -1306,7 +1306,7 @@
   <data name="LoginScreen_InvalidCodeTitle" xml:space="preserve"><value>Código de verificación inválido</value></data>
   <data name="LoginScreen_InvalidCodeMessage" xml:space="preserve"><value>Revisa el código e intenta de nuevo.</value></data>
   <data name="LoginScreen_ExpiredCodeTitle" xml:space="preserve"><value>Código de verificación caducado</value></data>
-  <data name="LoginScreen_ExpiredCodeMessage" xml:space="preserve"><value>Inicia sesión otra vez para solicitar un nuevo código.</value></data>
+  <data name="LoginScreen_ExpiredCodeMessage" xml:space="preserve"><value>El código ya no es válido porque venció o se agotaron los intentos. Inicia sesión otra vez para solicitar uno nuevo.</value></data>
   <data name="Session_CloseFailedTitle" xml:space="preserve"><value>Cierre de sesión sin confirmar</value></data>
   <data name="Session_CloseFailedMessage" xml:space="preserve"><value>El servidor no pudo confirmar el cierre de sesión. Intenta de nuevo.</value></data>
   <data name="Friends_Refresh" xml:space="preserve"><value>Actualizar amigos</value></data>
@@ -1469,4 +1469,9 @@
   <data name="AvailableMatches_CatalogLoadFailureMessage" xml:space="preserve"><value>No pudimos consultar las listas de partidas. Se conservan las entradas cargadas anteriormente, si las hay. Vuelve a abrir esta pantalla para reintentar. Referencia: {0}.</value></data>
   <data name="Session_InvalidatedTitle" xml:space="preserve"><value>Sesión finalizada</value></data>
   <data name="Session_InvalidatedMessage" xml:space="preserve"><value>Tu sesión ha finalizado. Inicia sesión de nuevo para continuar.</value></data>
+  <data name="LoginScreen_RateLimitTitle" xml:space="preserve"><value>Demasiados intentos de acceso</value></data>
+  <data name="LoginScreen_RateLimitMessage" xml:space="preserve"><value>Has realizado demasiados intentos de acceso. Espera hasta un minuto antes de volver a intentarlo.</value></data>
+  <data name="UsernameModification_UnchangedTitle" xml:space="preserve"><value>Nombre de usuario sin cambios</value></data>
+  <data name="UsernameModification_UnchangedMessage" xml:space="preserve"><value>Escribe un nombre distinto al actual.</value></data>
+  <data name="UsernameModification_UnconfirmedMessage" xml:space="preserve"><value>No pudimos confirmar el cambio de nombre. En pantalla se conserva el último nombre confirmado. Vuelve a consultar el perfil antes de reintentarlo.</value></data>
 </root>

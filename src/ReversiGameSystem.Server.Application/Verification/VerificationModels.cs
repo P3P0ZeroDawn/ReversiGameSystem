@@ -181,7 +181,9 @@ public sealed class VerificationEvaluationResult
         int updatedFailedAttempts,
         DateTime? invalidatedAtUtc)
     {
-        Status = VerificationStatus.Invalid;
+        Status = invalidatedAtUtc.HasValue
+            ? VerificationStatus.AttemptsExhausted
+            : VerificationStatus.Invalid;
         UpdatedFailedAttempts = updatedFailedAttempts;
         InvalidatedAtUtc = invalidatedAtUtc;
     }
@@ -199,5 +201,6 @@ public enum VerificationStatus
 {
     Accepted,
     Invalid,
-    Expired
+    Expired,
+    AttemptsExhausted
 }

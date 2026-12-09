@@ -40,7 +40,9 @@ public abstract class SessionApplicationServiceTestBase
             VerificationCodes,
             EmailSender,
             Clock);
-        Service = new SessionApplicationService(Accounts, VerificationService, Sessions, NullLogger<SessionApplicationService>.Instance);
+        Service = new SessionApplicationService(
+            Accounts, VerificationService, Sessions,
+            NullLogger<SessionApplicationService>.Instance, new LoginAttemptLimiter(Clock));
     }
 
     private protected static LoginAccount CreateLoginAccount(

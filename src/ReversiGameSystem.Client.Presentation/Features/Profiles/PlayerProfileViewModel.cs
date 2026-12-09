@@ -151,6 +151,11 @@ internal sealed class PlayerProfileViewModel : INotifyPropertyChanged
         }
         username = username.Trim();
         UsernameValidation = UsernamePolicy.Validate(username);
+        if (UsernameValidation == UsernameValidationError.None
+            && string.Equals(username, Username, StringComparison.OrdinalIgnoreCase))
+        {
+            UsernameValidation = UsernameValidationError.Unchanged;
+        }
         if (UsernameValidation != UsernameValidationError.None)
         {
             return ProfileStatus.InvalidUsername;

@@ -184,6 +184,7 @@ public sealed class SessionService : ISessionService
             SessionStatus.GuestNameUnavailable => SessionFailure.GuestNameUnavailable,
             SessionStatus.MissingSessionToken => SessionFailure.MissingSessionToken,
             SessionStatus.InvalidSession => SessionFailure.InvalidSession,
+            SessionStatus.RateLimitExceeded => SessionFailure.RateLimitExceeded,
             _ => throw new ArgumentOutOfRangeException(
                 nameof(status),
                 "Unsupported session operation status.")

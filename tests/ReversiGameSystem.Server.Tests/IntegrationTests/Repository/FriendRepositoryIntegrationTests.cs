@@ -133,6 +133,43 @@ public sealed class FriendRepositoryIntegrationTests : RepositoryIntegrationTest
     }
 
     [TestMethod]
+    [DataRow(true)]
+    [DataRow(false)]
+    public void FindPlayers_AcceptedFriendship_ExcludesFriend(bool callerCreatedFirst)
+    {
+        long firstAccountId = SeedAccount(CallerUsername, CallerEmail);
+        long secondAccountId = SeedAccount(AmyUsername, "amy.search@example.com");
+        long callerId = callerCreatedFirst ? firstAccountId : secondAccountId;
+        SeedFriendship(new FriendshipSeedData(
+            firstAccountId, secondAccountId, AcceptedStatus, null));
+        FriendRepository repository = new FriendRepository();
+        FriendAccount[] expectedMatches = Array.Empty<FriendAccount>();
+
+        FriendAccount[] actualMatches = repository.FindPlayers(callerId, "");
+
+        CollectionAssert.AreEqual(expectedMatches, actualMatches);
+    }
+
+    [TestMethod]
+    [DataRow(PendingStatus, false)]
+    [DataRow(RemovedStatus, true)]
+    [DataRow(AcceptedStatus, true)]
+    public void FindPlayers_UnconfirmedFriendship_IncludesPlayer(string statusCode, bool ended)
+    {
+        long callerId = SeedAccount(CallerUsername, CallerEmail);
+        long targetId = SeedAccount(AmyUsername, "amy.search@example.com");
+        DateTime? endedAtUtc = ended ? DateTime.UtcNow : null;
+        SeedFriendship(new FriendshipSeedData(callerId, targetId, statusCode, endedAtUtc));
+        FriendRepository repository = new FriendRepository();
+        long[] expectedAccountIds = { targetId };
+
+        long[] actualAccountIds = repository.FindPlayers(callerId, AmyUsername)
+            .Select(account => account.AccountId).ToArray();
+
+        CollectionAssert.AreEqual(expectedAccountIds, actualAccountIds);
+    }
+
+    [TestMethod]
     public void CreatePendingRequest_ValidAccounts_PersistsOrderedPendingRow()
     {
         long secondCreatedId = SeedAccount(CallerUsername, CallerEmail);

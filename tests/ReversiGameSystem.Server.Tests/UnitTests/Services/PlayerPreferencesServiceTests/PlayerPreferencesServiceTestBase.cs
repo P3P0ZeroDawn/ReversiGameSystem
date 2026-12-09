@@ -31,7 +31,8 @@ public abstract class PlayerPreferencesServiceTestBase
         Images = new TestDoubles.PlayerImageRepositoryStub();
         Session = TestSessionHelper.CreateSession(Sessions, 1, "PreferencesPlayer", "es-MX");
         PreferencesApplicationService applicationService =
-            new PreferencesApplicationService(Sessions, Repository, Images);
+            new PreferencesApplicationService(
+                Sessions, Repository, Images, NullLogger<PreferencesApplicationService>.Instance);
         Service = new PlayerPreferencesService(applicationService);
     }
 
