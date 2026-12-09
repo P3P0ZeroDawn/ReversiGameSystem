@@ -1,5 +1,7 @@
 using System;
 using System.Collections.ObjectModel;
+using System.Data;
+using System.Data.Common;
 using System.ServiceModel;
 using System.ServiceModel.Channels;
 using System.ServiceModel.Description;
@@ -119,12 +121,24 @@ public sealed class ServiceErrorBehavior : IServiceBehavior, IErrorHandler
     {
         try
         {
-            _logger.LogError(
-                error,
-                "The {Operation} operation failed unexpectedly. "
-                + "CorrelationId: {CorrelationId}",
-                operation,
-                correlationId);
+            if (IsCriticalFailure(error))
+            {
+                _logger.LogCritical(
+                    error,
+                    "The {Operation} operation failed critically. "
+                    + "CorrelationId: {CorrelationId}",
+                    operation,
+                    correlationId);
+            }
+            else
+            {
+                _logger.LogError(
+                    error,
+                    "The {Operation} operation failed unexpectedly. "
+                    + "CorrelationId: {CorrelationId}",
+                    operation,
+                    correlationId);
+            }
         }
         catch (Exception loggingFailure)
         {
@@ -182,5 +196,45 @@ public sealed class ServiceErrorBehavior : IServiceBehavior, IErrorHandler
         return error is OutOfMemoryException
             or StackOverflowException
             or AccessViolationException;
+    }
+
+    internal static bool IsCriticalFailure(Exception error)
+    {
+        const int MaximumDepth = 8;
+        Exception? current = error;
+        for (int depth = 0; current != null && depth < MaximumDepth; depth++)
+        {
+            if (IsCriticalLeaf(current))
+            {
+                return true;
+            }
+
+            if (current is AggregateException aggregateException)
+            {
+                ReadOnlyCollection<Exception> innerExceptions =
+                    aggregateException.Flatten().InnerExceptions;
+                int limit = Math.Min(innerExceptions.Count, MaximumDepth);
+                for (int index = 0; index < limit; index++)
+                {
+                    if (IsCriticalLeaf(innerExceptions[index]))
+                    {
+                        return true;
+                    }
+                }
+
+                break;
+            }
+
+            current = current.InnerException;
+        }
+
+        return false;
+    }
+
+    private static bool IsCriticalLeaf(Exception error)
+    {
+        return IsFatalException(error)
+            || error is DbException
+            || error is DataException;
     }
 }

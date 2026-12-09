@@ -1,4 +1,6 @@
 using System;
+using System.Data;
+using System.Data.Common;
 using System.IO;
 using System.ServiceModel;
 using System.ServiceModel.Channels;
@@ -99,7 +101,7 @@ public sealed class ServiceErrorBehaviorTests
     }
 
     [TestMethod]
-    public void HandleError_FatalException_LogsAndReturnsFalse()
+    public void HandleError_FatalException_LogsAsCriticalAndReturnsFalse()
     {
         RecordingLoggerStub logger = new RecordingLoggerStub();
         ServiceErrorBehavior behavior = new ServiceErrorBehavior(logger);
@@ -107,7 +109,7 @@ public sealed class ServiceErrorBehaviorTests
         int expectedLogCount = 1;
 
         bool actualHandled = behavior.HandleError(error);
-        int actualLogCount = logger.ErrorCount;
+        int actualLogCount = logger.CriticalCount;
 
         Assert.IsFalse(actualHandled);
         Assert.AreEqual(expectedLogCount, actualLogCount);
@@ -187,9 +189,62 @@ public sealed class ServiceErrorBehaviorTests
         Assert.AreEqual(1, logger.ErrorCount);
     }
 
+    [TestMethod]
+    public void HandleError_NestedDatabaseException_LogsAsCritical()
+    {
+        RecordingLoggerStub logger = new RecordingLoggerStub();
+        ServiceErrorBehavior behavior = new ServiceErrorBehavior(logger);
+        InvalidOperationException error = new InvalidOperationException(
+            "Wrapper failure",
+            new StubDbException("private-db-error"));
+
+        bool actualHandled = behavior.HandleError(error);
+
+        Assert.IsTrue(actualHandled);
+        Assert.AreEqual(1, logger.CriticalCount);
+        Assert.AreEqual(0, logger.ErrorCount);
+    }
+
+    [TestMethod]
+    public void HandleError_DataException_LogsAsCritical()
+    {
+        RecordingLoggerStub logger = new RecordingLoggerStub();
+        ServiceErrorBehavior behavior = new ServiceErrorBehavior(logger);
+        DataException error = new DataException("private-entity-error");
+
+        bool actualHandled = behavior.HandleError(error);
+
+        Assert.IsTrue(actualHandled);
+        Assert.AreEqual(1, logger.CriticalCount);
+        Assert.AreEqual(0, logger.ErrorCount);
+    }
+
+    [TestMethod]
+    public void HandleError_UnexpectedNonDatabaseException_LogsAsError()
+    {
+        RecordingLoggerStub logger = new RecordingLoggerStub();
+        ServiceErrorBehavior behavior = new ServiceErrorBehavior(logger);
+        InvalidOperationException error = new InvalidOperationException("Unexpected state");
+
+        bool actualHandled = behavior.HandleError(error);
+
+        Assert.IsTrue(actualHandled);
+        Assert.AreEqual(1, logger.ErrorCount);
+        Assert.AreEqual(0, logger.CriticalCount);
+    }
+
+    private sealed class StubDbException : DbException
+    {
+        internal StubDbException(string message) : base(message)
+        {
+        }
+    }
+
     private sealed class RecordingLoggerStub : ILogger<ServiceErrorBehavior>
     {
         internal int ErrorCount { get; private set; }
+
+        internal int CriticalCount { get; private set; }
 
         public IDisposable? BeginScope<TState>(TState state)
             where TState : notnull
@@ -199,7 +254,7 @@ public sealed class ServiceErrorBehaviorTests
 
         public bool IsEnabled(LogLevel logLevel)
         {
-            return logLevel == LogLevel.Error;
+            return logLevel == LogLevel.Error || logLevel == LogLevel.Critical;
         }
 
         public void Log<TState>(
@@ -209,7 +264,11 @@ public sealed class ServiceErrorBehaviorTests
             Exception? exception,
             Func<TState, Exception?, string> formatter)
         {
-            if (logLevel == LogLevel.Error)
+            if (logLevel == LogLevel.Critical)
+            {
+                CriticalCount++;
+            }
+            else if (logLevel == LogLevel.Error)
             {
                 ErrorCount++;
             }
