@@ -367,6 +367,7 @@ internal sealed class DuplexChannel<TClient, TContract> : IDisposable
 
             using CancellationTokenRegistration registration = cancellation.Register(client.Abort);
             cancellation.ThrowIfCancellationRequested();
+            await RemoteCall.EnsureChannelOpenAsync(client, cancellation).ConfigureAwait(false);
             Task request;
             using (OperationContextScope scope = new OperationContextScope(client.InnerChannel))
             {

@@ -506,7 +506,8 @@ internal static class ClientRuntime
     {
         return new SessionClient(
             Logging.Value.CreateLogger<SessionClient>(),
-            ServerConnectionFactory.CreateSessionClient);
+            ServerConnectionFactory.CreateSessionClient,
+            ServerConnectionFactory.CreateSessionHeartbeatClient);
     }
 
     private static PlayerProfileClient CreateProfileService()

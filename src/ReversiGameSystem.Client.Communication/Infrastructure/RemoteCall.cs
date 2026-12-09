@@ -1,6 +1,7 @@
 using System;
 using System.ServiceModel;
 using System.ServiceModel.Channels;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Proxy = ReversiGameSystem.ServerProxy;
@@ -9,6 +10,7 @@ namespace ReversiGameSystem.Infrastructure;
 
 internal static class RemoteCall
 {
+    private const int DefaultOpenTimeoutMinutes = 1;
     private const string RequestFailureMessagePrefix = "The remote request failed. CorrelationId: ";
     private const string ConnectionFailureMessage =
         "The remote connection failed. CorrelationId: {CorrelationId}";
@@ -25,6 +27,44 @@ internal static class RemoteCall
         {
             SessionRejected?.Invoke(sessionToken);
         }
+    }
+
+    internal static async Task EnsureChannelOpenAsync<TContract>(
+        ClientBase<TContract> client,
+        CancellationToken cancellation = default)
+        where TContract : class
+    {
+        if (client.State != CommunicationState.Created)
+        {
+            return;
+        }
+
+        TimeSpan openTimeout = client.Endpoint.Binding?.OpenTimeout
+            ?? TimeSpan.FromMinutes(DefaultOpenTimeoutMinutes);
+        using CancellationTokenSource timeoutSource =
+            CancellationTokenSource.CreateLinkedTokenSource(cancellation);
+        if (openTimeout > TimeSpan.Zero && openTimeout < TimeSpan.MaxValue)
+        {
+            timeoutSource.CancelAfter(openTimeout);
+        }
+
+        Task openTask = Task.Run(() => Task.Factory.FromAsync(
+            client.InnerChannel.BeginOpen,
+            client.InnerChannel.EndOpen,
+            null));
+        Task timeoutTask = Task.Delay(Timeout.InfiniteTimeSpan, timeoutSource.Token);
+        Task completedTask = await Task.WhenAny(timeoutTask, openTask).ConfigureAwait(false);
+        if (ReferenceEquals(completedTask, timeoutTask) || timeoutSource.IsCancellationRequested)
+        {
+            client.Abort();
+            _ = openTask.ContinueWith(
+                faulted => _ = faulted.Exception,
+                TaskContinuationOptions.OnlyOnFaulted);
+            cancellation.ThrowIfCancellationRequested();
+            throw new TimeoutException("Opening the service channel timed out.");
+        }
+
+        await openTask.ConfigureAwait(false);
     }
 
     internal static async Task<TResult> SendServiceCall<TContract, TResult, TCategory>(
