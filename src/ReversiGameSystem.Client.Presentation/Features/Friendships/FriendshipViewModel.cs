@@ -33,6 +33,7 @@ internal sealed class FriendshipViewModel : INotifyPropertyChanged
         _accountId = session.AccountId;
         IsActive = true;
         RefreshConfirmedFriends();
+        RefreshConfirmedRequests();
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
