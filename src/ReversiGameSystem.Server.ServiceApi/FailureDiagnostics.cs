@@ -1,5 +1,6 @@
 using System;
 using System.Collections.ObjectModel;
+using System.Data.Common;
 using System.Data.SqlClient;
 using System.Globalization;
 using System.IO;
@@ -64,9 +65,20 @@ public static class FailureDiagnostics
     {
         diagnostic.Append(error.GetType().FullName);
         diagnostic.Append(" HResult=").Append(error.HResult).AppendLine();
-        if (error is SqlException)
+        if (error is SqlException sqlException)
         {
-            diagnostic.AppendLine("The database operation could not be completed.");
+            diagnostic.Append("SqlErrorNumber=")
+                .Append(sqlException.Number.ToString(CultureInfo.InvariantCulture))
+                .AppendLine();
+            diagnostic.AppendLine(DescribeSqlErrorCode(sqlException.Number));
+        }
+        else if (error is DbException)
+        {
+            diagnostic.AppendLine("The database provider operation failed.");
+        }
+        else if (error is TimeoutException)
+        {
+            diagnostic.AppendLine("The operation timed out.");
         }
 
         if (error.Data[FailureContext.AffectedAccountIdKey] is long accountId && accountId > 0)
@@ -80,6 +92,24 @@ public static class FailureDiagnostics
             diagnostic.Append("ImageFailure: ").AppendLine(reason.ToString());
         }
         diagnostic.AppendLine(error.StackTrace);
+    }
+
+    internal static string DescribeSqlErrorCode(int errorNumber)
+    {
+        return errorNumber switch
+        {
+            18456 or 229 or 230 or 262 or 297 or 15247 =>
+                "Database authentication or permission check failed.",
+            4060 => "Database could not be opened or is unavailable.",
+            208 or 2812 => "Database schema object is missing or uninitialized.",
+            -2 => "Database operation timed out.",
+            -1 or 2 or 40 or 53 or 233 or 10053 or 10054 or 10060 or 10061 or 11001 =>
+                "Database server is unreachable or the connection was lost.",
+            1205 => "Database transaction failed due to a deadlock.",
+            2601 or 2627 => "Database unique constraint violation occurred.",
+            547 => "Database referential or check constraint violation occurred.",
+            _ => "The database operation could not be completed."
+        };
     }
 
     /// <summary>

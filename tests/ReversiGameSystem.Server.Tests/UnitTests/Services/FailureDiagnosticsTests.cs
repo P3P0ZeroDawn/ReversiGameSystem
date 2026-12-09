@@ -110,4 +110,35 @@ public sealed class FailureDiagnosticsTests
         Assert.Contains("ImageFailure: " + reason, actualDiagnostic);
     }
 
+    [TestMethod]
+    public void Describe_TimeoutFailure_IncludesSafeMessageWithoutPrivateData()
+    {
+        TimeoutException failure = new TimeoutException("private-timeout-detail");
+
+        string actualDiagnostic = FailureDiagnostics.Describe(failure);
+
+        Assert.Contains("The operation timed out.", actualDiagnostic);
+        Assert.DoesNotContain("private-", actualDiagnostic);
+    }
+
+    [TestMethod]
+    [DataRow(18456, "Database authentication or permission check failed.")]
+    [DataRow(229, "Database authentication or permission check failed.")]
+    [DataRow(4060, "Database could not be opened or is unavailable.")]
+    [DataRow(208, "Database schema object is missing or uninitialized.")]
+    [DataRow(-2, "Database operation timed out.")]
+    [DataRow(53, "Database server is unreachable or the connection was lost.")]
+    [DataRow(1205, "Database transaction failed due to a deadlock.")]
+    [DataRow(2627, "Database unique constraint violation occurred.")]
+    [DataRow(547, "Database referential or check constraint violation occurred.")]
+    [DataRow(99999, "The database operation could not be completed.")]
+    public void DescribeSqlErrorCode_KnownAndUnknownNumbers_ReturnsSafeDescription(
+        int sqlErrorNumber,
+        string expectedDescription)
+    {
+        string actualDescription = FailureDiagnostics.DescribeSqlErrorCode(sqlErrorNumber);
+
+        Assert.AreEqual(expectedDescription, actualDescription);
+    }
+
 }
