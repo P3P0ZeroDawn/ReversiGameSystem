@@ -109,6 +109,11 @@ internal sealed class MatchCatalogClient : IDisposable, Proxy.IMatchCatalogServi
         return _channel.DeactivateSubscription(CloseCatalogOnServer);
     }
 
+    internal void NotifyNetworkLost()
+    {
+        _channel.NotifyNetworkLost();
+    }
+
     internal void NotifyNetworkRecovered()
     {
         _channel.NotifyNetworkRecovered();

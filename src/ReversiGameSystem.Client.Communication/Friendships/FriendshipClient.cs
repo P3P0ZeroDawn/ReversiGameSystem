@@ -121,6 +121,11 @@ internal sealed class FriendshipClient : IFriendshipClient, IDisposable
         return _channel.DeactivateSubscription();
     }
 
+    internal void NotifyNetworkLost()
+    {
+        _channel.NotifyNetworkLost();
+    }
+
     internal void NotifyNetworkRecovered()
     {
         _channel.NotifyNetworkRecovered();

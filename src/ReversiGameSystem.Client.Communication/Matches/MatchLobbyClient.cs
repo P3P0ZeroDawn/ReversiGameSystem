@@ -87,6 +87,11 @@ internal sealed class MatchLobbyClient : IDisposable, Proxy.IMatchLobbyServiceCa
         return _channel.DeactivateSubscription();
     }
 
+    internal void NotifyNetworkLost()
+    {
+        _channel.NotifyNetworkLost();
+    }
+
     internal void NotifyNetworkRecovered()
     {
         _channel.NotifyNetworkRecovered();
