@@ -274,7 +274,9 @@
                                                             IsHitTestVisible="False"
                                                             Style="{StaticResource ProfilePictureButtonStyle}">
                                                         <Button.Background>
-                                                            <ImageBrush ImageSource="/Assets/Images/DefaultProfilePicture.png"
+                                                            <ImageBrush ImageSource="{Binding Picture,
+                                                                        TargetNullValue={StaticResource
+                                                                            DefaultPlayerPicture}}"
                                                                         Stretch="UniformToFill" />
                                                         </Button.Background>
                                                     </Button>

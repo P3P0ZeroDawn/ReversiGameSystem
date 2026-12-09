@@ -1,5 +1,11 @@
 using System;
 using System.ComponentModel;
+using System.Collections.Generic;
+using System.IO;
+using System.Windows.Media.Imaging;
+using Microsoft.Extensions.Logging;
+using ReversiGameSystem.Profiles;
+using ReversiGameSystem.Infrastructure;
 using System.Globalization;
 using System.Linq;
 using System.Threading;
@@ -12,6 +18,11 @@ namespace ReversiGameSystem.Features.Friendships;
 
 internal sealed class FriendshipViewModel : INotifyPropertyChanged
 {
+    private const int FriendPictureSize = 96;
+
+    private readonly Dictionary<long, BitmapSource?> _friendPictures
+        = new Dictionary<long, BitmapSource?>();
+
     private static readonly TimeSpan SearchTypingDelay = TimeSpan.FromMilliseconds(300);
 
     private readonly IFriendshipClient _friendships;
@@ -19,6 +30,7 @@ internal sealed class FriendshipViewModel : INotifyPropertyChanged
     private readonly string _sessionToken;
     private readonly long? _accountId;
     private CancellationTokenSource? _playerSearchCancellation;
+    private int _friendPictureGeneration;
     private bool _active;
     private bool _loadingRequests;
     private bool _reloadRequests;
@@ -95,6 +107,8 @@ internal sealed class FriendshipViewModel : INotifyPropertyChanged
         StopPlayerSearch();
         Players = Array.Empty<PlayerAccount>();
         Friends = Array.Empty<FriendItem>();
+        _friendPictures.Clear();
+        _friendPictureGeneration++;
         IncomingRequests = Array.Empty<FriendRequestItem>();
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Players)));
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Friends)));
@@ -232,6 +246,8 @@ internal sealed class FriendshipViewModel : INotifyPropertyChanged
                 }
                 if (status == FriendshipStatus.Success)
                 {
+                    _friendPictures.Clear();
+                    _friendPictureGeneration++;
                     RefreshConfirmedFriends();
                 }
             }
@@ -252,7 +268,53 @@ internal sealed class FriendshipViewModel : INotifyPropertyChanged
         }
         Friends = _friendships.ReadFriends()
             .Select(friend => new FriendItem(friend, IsConnected)).ToArray();
+        foreach (FriendItem friend in Friends)
+        {
+            if (friend.HasProfileImage && _friendPictures.ContainsKey(friend.AccountId))
+            {
+                friend.Picture = _friendPictures[friend.AccountId];
+            }
+        }
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Friends)));
+    }
+
+    internal async Task LoadFriendPictures(PlayerProfileClient profiles, ClientErrorHandler errors)
+    {
+        int generation = _friendPictureGeneration;
+        foreach (FriendItem friend in Friends.Where(item => item.HasProfileImage
+            && !_friendPictures.ContainsKey(item.AccountId)))
+        {
+            if (!IsCurrentSession())
+            {
+                return;
+            }
+            try
+            {
+                ProfileStatus status = await profiles.LoadProfileImage(friend.AccountId);
+                if (!IsCurrentSession() || generation != _friendPictureGeneration
+                    || status is ProfileStatus.InvalidSession or ProfileStatus.ServiceUnavailable)
+                {
+                    return;
+                }
+                if (status == ProfileStatus.Success)
+                {
+                    PlayerImageContent image = profiles.ReadProfileImage(friend.AccountId);
+                    BitmapSource? picture = PlayerImageService.CreatePreview(
+                        image, FriendPictureSize);
+                    _friendPictures[friend.AccountId] = picture;
+                    foreach (FriendItem currentFriend in Friends.Where(
+                        item => item.AccountId == friend.AccountId && item.HasProfileImage))
+                    {
+                        currentFriend.Picture = picture;
+                    }
+                }
+            }
+            catch (Exception exception) when (RemoteCall.IsDeclaredFault(exception)
+                || exception is IOException or NotSupportedException or FormatException)
+            {
+                errors.RecordFailure(exception, nameof(LoadFriendPictures), LogLevel.Warning);
+            }
+        }
     }
 
     internal async Task<FriendshipStatus> SendFriendRequest(long recipientAccountId)

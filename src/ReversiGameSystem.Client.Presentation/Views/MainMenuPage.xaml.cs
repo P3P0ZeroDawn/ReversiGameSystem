@@ -232,6 +232,8 @@ public partial class MainMenuPage : Page
             if (status == FriendshipStatus.Success)
             {
                 RenderFriends();
+                await _friendsViewModel.LoadFriendPictures(
+                    ClientRuntime.ProfileService, ClientRuntime.Errors);
             }
             else
             {
@@ -302,13 +304,17 @@ public partial class MainMenuPage : Page
 
     private void OnFriendsChanged()
     {
-        Dispatcher.BeginInvoke(new Action(() =>
+        Dispatcher.BeginInvoke(new Action(OnFriendListInvalidated));
+    }
+
+    private async void OnFriendListInvalidated()
+    {
+        if (IsLoaded && _friendsSubscribed)
         {
-            if (_friendsSubscribed)
-            {
-                RenderFriends();
-            }
-        }));
+            RenderFriends();
+            await _friendsViewModel.LoadFriendPictures(
+                ClientRuntime.ProfileService, ClientRuntime.Errors);
+        }
     }
 
     private void OnFriendshipConnectionStateChanged(ChannelConnectionState state)
