@@ -89,6 +89,12 @@ public sealed class PlayerImageRepository : IPlayerImageRepository
                 error, FailureContext.ImageFailureReasonKey, ImageFailureReason.AccessDenied);
             throw;
         }
+        catch (SecurityException error)
+        {
+            FailureContext.SetDiagnosticValueIfWritable(
+                error, FailureContext.ImageFailureReasonKey, ImageFailureReason.AccessDenied);
+            throw;
+        }
     }
 
     private static ImageFailureReason GetImageFailureReason(IOException error)
