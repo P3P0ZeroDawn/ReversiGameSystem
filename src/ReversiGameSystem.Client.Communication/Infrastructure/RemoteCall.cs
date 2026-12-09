@@ -48,10 +48,12 @@ internal static class RemoteCall
             timeoutSource.CancelAfter(openTimeout);
         }
 
-        Task openTask = Task.Run(() => Task.Factory.FromAsync(
-            client.InnerChannel.BeginOpen,
-            client.InnerChannel.EndOpen,
-            null));
+        Task openTask = Task.Run(
+            () => Task.Factory.FromAsync(
+                client.InnerChannel.BeginOpen,
+                client.InnerChannel.EndOpen,
+                null),
+            timeoutSource.Token);
         Task timeoutTask = Task.Delay(Timeout.InfiniteTimeSpan, timeoutSource.Token);
         Task completedTask = await Task.WhenAny(timeoutTask, openTask).ConfigureAwait(false);
         if (ReferenceEquals(completedTask, timeoutTask) || timeoutSource.IsCancellationRequested)

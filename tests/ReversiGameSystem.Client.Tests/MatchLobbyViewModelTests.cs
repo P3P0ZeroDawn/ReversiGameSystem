@@ -280,7 +280,7 @@ public sealed class MatchLobbyViewModelTests
         using LobbyHost host = new LobbyHost();
         host.LobbyState = Proxy.MatchState.InProgress;
         using GameplayClient gameplay = MatchClientsTests.CreateGameplay(SessionToken);
-        await host.Client.CreateMatch(InitialTurnSeconds);
+        await host.Client.CreateMatch(InitialTurnSeconds, TestContext.CancellationToken);
         MatchLobbyViewModel lobby = new MatchLobbyViewModel(
             host.Client,
             gameplay,
@@ -308,7 +308,7 @@ public sealed class MatchLobbyViewModelTests
         using LobbyHost host = new LobbyHost();
         host.LobbyState = Proxy.MatchState.Cancelled;
         using GameplayClient gameplay = MatchClientsTests.CreateGameplay(SessionToken);
-        await host.Client.CreateMatch(InitialTurnSeconds);
+        await host.Client.CreateMatch(InitialTurnSeconds, TestContext.CancellationToken);
         MatchLobbyViewModel lobby = new MatchLobbyViewModel(
             host.Client,
             gameplay,

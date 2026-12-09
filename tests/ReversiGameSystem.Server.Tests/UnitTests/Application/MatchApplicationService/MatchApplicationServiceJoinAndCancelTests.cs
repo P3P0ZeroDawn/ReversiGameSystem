@@ -237,7 +237,7 @@ public sealed class MatchApplicationServiceJoinAndCancelTests
         });
         MatchResult<Match> recreated = Service.CreateMatch(token, new MatchSettings());
 
-        Assert.AreEqual(1, cancelledIds.Length);
+        Assert.HasCount(1, cancelledIds);
         Assert.AreEqual(firstMatchId, cancelledIds[0]);
         Assert.AreEqual(MatchStatus.Success, recreated.Status);
         Assert.IsNotNull(recreated.Value);
@@ -264,7 +264,7 @@ public sealed class MatchApplicationServiceJoinAndCancelTests
 
         long[] cancelledIds = Service.CancelWaitingForDisconnectedSession(creatorToken);
 
-        Assert.AreEqual(0, cancelledIds.Length);
+        Assert.IsEmpty(cancelledIds);
         Assert.AreEqual(cancelCallsBeforeDisconnect, Matches.CancelMatchCalls);
     }
 }
