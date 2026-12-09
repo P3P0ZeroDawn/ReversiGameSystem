@@ -234,6 +234,7 @@ public sealed class MatchApplicationService
                 handler(joinResult.Value);
             }
 
+            _sessions.RenewLobbySessions(joinResult.Value.Id, _clock.UtcNow);
             if (!joinResult.Value.IsPrivate)
             {
                 AvailableMatchesChanged?.Invoke();
@@ -255,16 +256,15 @@ public sealed class MatchApplicationService
             session.Value, matchId, _clock.UtcNow);
         if (result.Value != null)
         {
-            lock (_lobbySync)
-            {
-                RemoveTrackedMatch(token, matchId);
-            }
-
             _logger.LogInformation(
                 "System match {MatchId} started by {Actor}.",
                 result.Value.Id,
                 FormatActor(session.Value));
             MatchStarted?.Invoke(result.Value);
+            lock (_lobbySync)
+            {
+                RemoveTrackedMatch(token, matchId);
+            }
             AvailableMatchesChanged?.Invoke();
         }
 
@@ -560,6 +560,7 @@ public sealed class MatchApplicationService
             }
 
             TrackCreatedMatch(token, player, matchId);
+            _sessions.ProtectLobbySession(token, matchId);
             return true;
         }
     }
@@ -586,6 +587,7 @@ public sealed class MatchApplicationService
         if (_createdMatches.TryGetValue(token, out Dictionary<long, MatchPlayer>? matches))
         {
             matches.Remove(matchId);
+            _sessions.RenewLobbySessions(matchId, _clock.UtcNow);
             if (matches.Count == 0)
             {
                 _createdMatches.Remove(token);
@@ -606,6 +608,7 @@ public sealed class MatchApplicationService
         int index = 0;
         foreach (KeyValuePair<long, MatchPlayer> entry in matches)
         {
+            _sessions.RenewLobbySessions(entry.Key, _clock.UtcNow);
             snapshot[index] = new PendingLobbyCancellation(token, entry.Key, entry.Value);
             index++;
         }

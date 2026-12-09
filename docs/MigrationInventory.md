@@ -34,7 +34,7 @@ Orden posterior:
 | Arranque sin BD | Rechazo controlado antes de crear workers si fallan CancelInterruptedMatches o WarmUp. Pedro confirmó un único diagnóstico de arranque, sin fallos en cascada de workers. |
 | Reinicio del servidor | Pedro confirmó regreso al login ante InvalidSession explícito, con un aviso y limpieza de estado y canales. La falta de respuesta no invalida por sí sola la sesión. |
 | Organización de Communication | Archivos y namespaces por funcionalidad; infraestructura compartida separada. Reorganización verificada sin cambios funcionales. No repetir la antigua migración de Services. |
-| Sesiones | Una hora de vigencia, protegida para participantes de partidas en curso. Al concluir reciben una nueva hora; lobby y observadores no conceden protección. Pedro comprobó vencimiento fuera de partida y protección dentro usando temporalmente un minuto; el valor definitivo volvió a una hora. |
+| Sesiones | Una hora de vigencia, protegida para participantes de partidas en curso. Al concluir reciben una nueva hora. El lobby conectado también protege a su creador según la ampliación del 9 de diciembre; observadores no conceden protección. Pedro comprobó vencimiento fuera de partida y protección dentro usando temporalmente un minuto; el valor definitivo volvió a una hora. |
 | Registro e imágenes | Preparación y hash antes de guardar imagen. Un rechazo confirmado permite limpiar; una excepción con resultado incierto no autoriza borrar una imagen posiblemente referenciada. Pruebas de propagación y conservación aprobadas. |
 | Identidad almacenada | Servidor valida correo, identificador y nombre antes de emitir código y al completar login. El log identifica cuenta y campo sin incluir el valor inválido. Correo comprobado manualmente; identificador y nombre cuentan con pruebas automatizadas. |
 | Idioma almacenado | Respaldo a en-US para valores vacíos o no soportados; es-MX y en-US válidos se conservan. Leer no modifica la BD. Pedro confirmó el respaldo y la conservación de la preferencia elegida. |
@@ -98,9 +98,15 @@ Cada punto requiere comprobar su estado actual antes de modificarlo.
 - Integrar el logo cuando Pedro tenga el recurso; acordar menú e icono y formatos necesarios.
 - Contrastar idioma de apertura, correos e identidad visible de invitados, manteniendo el
   nombre elegido y la preferencia persistida; Invitado en español y Guest en inglés.
-- Revisar la espera prolongada en configuración de partidas: distinguir vencimiento de sesión,
-  cierre del canal y expiración del lobby. Las sesiones ya tienen su regla de una hora;
-  no atribuir automáticamente cualquier cancelación al antiguo problema de salas pendientes.
+- Protección de lobby ampliada por decisión de Pedro el 9 de diciembre: la sesión creadora,
+  autenticada o invitada, no vence por la hora mientras mantiene conectividad y una sala
+  en espera. Al iniciar se activa gameplay antes de retirar la protección del lobby;
+  cancelar o limpiar la sala retira su protección y renueva una hora si la sesión aún existe.
+  Cierre, revocación y detección de desconexión siguen efectivos. No protege observadores
+  ni otras sesiones de la misma cuenta. Sin cambios WCF, BD o temporizadores.
+  Compilación Release correcta y 209 pruebas relacionadas aprobadas, incluidas once nuevas,
+  en `obj/LobbySessionProtection/lobby-session-protection.trx`. Revisión propia del cambio;
+  falta comprobación manual con ejecutables actualizados.
 - Verificar la demora de invitaciones con la cola actual. SendTemplatedEmail ya reserva y
   confirma entrega a la cola; no afirmar que espera SMTP sin medirlo. Revisar también el
   tratamiento de un fallo de reserva y la confirmación que recibe el usuario.

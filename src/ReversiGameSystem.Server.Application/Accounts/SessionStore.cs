@@ -126,16 +126,46 @@ public sealed class SessionStore
         }
     }
 
+    public void ProtectLobbySession(string sessionToken, long matchId)
+    {
+        if (matchId <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(matchId));
+        }
+        lock (_sessionSync)
+        {
+            if (_activity.TryGetValue(sessionToken, out SessionActivity? activity)
+                && activity.IsConnected)
+            {
+                activity.ActiveLobbyIds.Add(matchId);
+            }
+        }
+    }
+
+    public void RenewLobbySessions(long matchId, DateTime endedAtUtc)
+    {
+        RenewProtectedSessions(matchId, endedAtUtc, true);
+    }
+
     public void RenewMatchSessions(long matchId, DateTime endedAtUtc)
     {
+        RenewProtectedSessions(matchId, endedAtUtc, false);
+    }
+
+    private void RenewProtectedSessions(long matchId, DateTime endedAtUtc, bool isLobby)
+    {
         DateTime expiresAtUtc = endedAtUtc.Add(_sessionLifetime);
+        string activityName = isLobby ? "lobby" : "match";
         List<long> renewedAccountIds = new List<long>();
         List<string> renewedGuestNames = new List<string>();
         lock (_sessionSync)
         {
             foreach (KeyValuePair<string, SessionActivity> entry in _activity)
             {
-                if (!entry.Value.ActiveMatchIds.Remove(matchId))
+                bool protectionRemoved = isLobby
+                    ? entry.Value.ActiveLobbyIds.Remove(matchId)
+                    : entry.Value.ActiveMatchIds.Remove(matchId);
+                if (!protectionRemoved)
                 {
                     continue;
                 }
@@ -156,9 +186,10 @@ public sealed class SessionStore
         foreach (long accountId in renewedAccountIds)
         {
             _logger.LogInformation(
-                "Authenticated session renewed for account {AccountId} after match {MatchId}; "
+                "Authenticated session renewed for account {AccountId} after {Activity} {MatchId}; "
                     + "new expiration at {ExpiresAtUtc:O}.",
                 accountId,
+                activityName,
                 matchId,
                 expiresAtUtc);
         }
@@ -166,9 +197,10 @@ public sealed class SessionStore
         foreach (string guestName in renewedGuestNames)
         {
             _logger.LogInformation(
-                "Guest session renewed for {GuestDisplayName} after match {MatchId}; "
+                "Guest session renewed for {GuestDisplayName} after {Activity} {MatchId}; "
                     + "new expiration at {ExpiresAtUtc:O}.",
                 LogSanitizer.SanitizeText(guestName),
+                activityName,
                 matchId,
                 expiresAtUtc);
         }
@@ -535,9 +567,11 @@ public sealed class SessionStore
 
     private bool HasSessionExpired(string sessionToken, DateTime expiresAtUtc, DateTime nowUtc)
     {
-        bool protectedByMatch = _activity.TryGetValue(sessionToken, out SessionActivity? activity)
-            && activity.ActiveMatchIds.Count > 0;
-        return expiresAtUtc <= nowUtc && !protectedByMatch;
+        bool protectedByActivity =
+            _activity.TryGetValue(sessionToken, out SessionActivity? activity)
+            && (activity.ActiveMatchIds.Count > 0
+                || (activity.IsConnected && activity.ActiveLobbyIds.Count > 0));
+        return expiresAtUtc <= nowUtc && !protectedByActivity;
     }
 
     private bool IsGuestNameInUse(string displayName)
@@ -645,5 +679,7 @@ public sealed class SessionStore
         internal bool IsConnected { get; set; }
 
         internal HashSet<long> ActiveMatchIds { get; } = new HashSet<long>();
+
+        internal HashSet<long> ActiveLobbyIds { get; } = new HashSet<long>();
     }
 }

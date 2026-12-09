@@ -196,6 +196,7 @@ public sealed class MatchApplicationServiceJoinAndCancelTests
         });
         Service.CreateMatch(expiredToken, new MatchSettings());
         Clock.UtcNow = Clock.UtcNow.AddHours(25);
+        Sessions.ProcessConnectivityAndExpirations();
         string activeToken = AddAuthenticatedSession(20L, "PlayerTwenty");
         Matches.CreateMatchResult = new MatchResult<Match>(new Match
         {
