@@ -16,7 +16,7 @@ namespace ReversiGameSystem.Client.Tests;
 
 [TestClass]
 [DoNotParallelize]
-public sealed class LoginScreenTests
+public sealed partial class LoginScreenTests
 {
     private const string LoginIdentifier = "PlayerOne";
     private const string Password = "Password1!";
@@ -242,7 +242,7 @@ public sealed class LoginScreenTests
         }
     }
 
-    private sealed class SessionClientStub : ISessionClient
+    internal sealed class SessionClientStub : ISessionClient
     {
         private readonly Task<SessionStatus> _validation;
 
@@ -253,7 +253,11 @@ public sealed class LoginScreenTests
 
         internal SessionStatus CompletionStatus { get; set; }
 
+        internal SessionStatus GuestStatus { get; set; } = SessionStatus.GuestNameUnavailable;
+
         internal int GuestSessionRequests { get; private set; }
+
+        internal SessionStatus CloseStatus { get; set; } = SessionStatus.Success;
 
         public Task<SessionStatus> RequestLoginCode(string loginIdentifier, string password)
         {
@@ -268,12 +272,12 @@ public sealed class LoginScreenTests
         public Task<SessionStatus> OpenGuestSession(string displayName)
         {
             GuestSessionRequests++;
-            return Task.FromResult(SessionStatus.GuestNameUnavailable);
+            return Task.FromResult(GuestStatus);
         }
 
         public Task<SessionStatus> CloseSession(string sessionToken)
         {
-            throw new NotSupportedException();
+            return Task.FromResult(CloseStatus);
         }
 
         public Task<SessionStatus> ReportSessionHeartbeat(string sessionToken)

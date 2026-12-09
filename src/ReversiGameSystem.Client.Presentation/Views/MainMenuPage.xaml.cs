@@ -27,16 +27,14 @@ public partial class MainMenuPage : Page
     private const int LeaderboardEntryLimit = 10;
 
     private readonly string? _guestName;
-    private readonly SessionViewModel _sessionViewModel = new SessionViewModel(
-        ClientRuntime.SessionService, ClientRuntime.CurrentSession);
+    private readonly SessionViewModel _sessionViewModel;
     private readonly DialogService _dialogService =
         new DialogService(LocalizationManager.Instance);
     private readonly InstructionsService _instructionsService =
         new InstructionsService(key => LocalizationManager.Instance[key]);
     private readonly FriendshipViewModel _friendsViewModel;
     private bool _friendsSubscribed;
-    private readonly LeaderboardViewModel _leaderboardViewModel =
-        new LeaderboardViewModel(ClientRuntime.LeaderboardService, ClientRuntime.Errors);
+    private readonly LeaderboardViewModel _leaderboardViewModel;
 
     public MainMenuPage() : this(new FriendshipViewModel(
         ClientRuntime.FriendshipService, ClientRuntime.CurrentSession))
@@ -44,7 +42,19 @@ public partial class MainMenuPage : Page
     }
 
     internal MainMenuPage(FriendshipViewModel friendsViewModel)
+        : this(friendsViewModel,
+            new LeaderboardViewModel(ClientRuntime.LeaderboardService, ClientRuntime.Errors),
+            new SessionViewModel(ClientRuntime.SessionService, ClientRuntime.CurrentSession))
     {
+    }
+
+    internal MainMenuPage(FriendshipViewModel friendsViewModel,
+        LeaderboardViewModel leaderboardViewModel, SessionViewModel sessionViewModel)
+    {
+        _leaderboardViewModel = leaderboardViewModel
+            ?? throw new ArgumentNullException(nameof(leaderboardViewModel));
+        _sessionViewModel = sessionViewModel
+            ?? throw new ArgumentNullException(nameof(sessionViewModel));
         _friendsViewModel = friendsViewModel
             ?? throw new ArgumentNullException(nameof(friendsViewModel));
         InitializeComponent();

@@ -252,7 +252,7 @@ public sealed partial class MatchScreenTests
         request.GetAwaiter().GetResult();
     }
 
-    private static void PumpUntil(Func<bool> condition)
+    internal static void PumpUntil(Func<bool> condition)
     {
         DateTime deadline = DateTime.UtcNow.Add(ScreenUpdateTimeout);
         do

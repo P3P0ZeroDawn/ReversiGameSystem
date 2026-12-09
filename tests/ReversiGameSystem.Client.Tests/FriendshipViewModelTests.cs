@@ -488,7 +488,7 @@ public sealed partial class FriendshipViewModelTests
             new PlayerAccount(recipientId, "Recipient", false), DateTime.UtcNow);
     }
 
-    private sealed class FriendshipClientStub : IFriendshipClient
+    internal sealed class FriendshipClientStub : IFriendshipClient
     {
         public bool IsConnected { get; set; } = true;
         internal List<string> Searches { get; } = new List<string>();
@@ -500,6 +500,7 @@ public sealed partial class FriendshipViewModelTests
         internal FriendSummary[] Friends { get; set; } = Array.Empty<FriendSummary>();
         internal FriendshipStatus RequestsStatus { get; set; } = FriendshipStatus.Success;
         internal FriendshipStatus FriendsStatus { get; set; } = FriendshipStatus.Success;
+        internal Exception? FriendsFailure { get; set; }
         internal Task<FriendshipStatus>? SearchDelay { get; set; }
         internal Task<FriendshipStatus>? RequestsDelay { get; set; }
         internal Task<FriendshipStatus> Operation { get; set; }
@@ -537,7 +538,8 @@ public sealed partial class FriendshipViewModelTests
 
         public Task<FriendshipStatus> LoadFriends(string sessionToken)
         {
-            return Task.FromResult(FriendsStatus);
+            return FriendsFailure == null ? Task.FromResult(FriendsStatus)
+                : Task.FromException<FriendshipStatus>(FriendsFailure);
         }
 
         public FriendSummary[] ReadFriends()

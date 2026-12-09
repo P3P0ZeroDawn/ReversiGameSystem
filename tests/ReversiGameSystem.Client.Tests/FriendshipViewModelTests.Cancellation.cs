@@ -126,7 +126,7 @@ public sealed partial class FriendshipViewModelTests
             .Single(button => Equals(button.Content, content));
     }
 
-    private static IEnumerable<DependencyObject> SocialVisualChildren(DependencyObject parent)
+    internal static IEnumerable<DependencyObject> SocialVisualChildren(DependencyObject parent)
     {
         for (int index = 0; index < VisualTreeHelper.GetChildrenCount(parent); index++)
         {

@@ -239,7 +239,7 @@ public sealed partial class LeaderboardViewModelTests
         }
     }
 
-    private sealed class LeaderboardHost : IDisposable
+    internal sealed class LeaderboardHost : IDisposable
     {
         private readonly ServiceHost _host;
         private readonly string _address;

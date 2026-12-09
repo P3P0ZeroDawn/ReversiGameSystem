@@ -17,12 +17,17 @@ namespace ReversiGameSystem.Views;
 internal partial class AddFriendsWindow : Window
 {
     private readonly DialogService _dialogService = new DialogService(LocalizationManager.Instance);
-    private readonly FriendshipViewModel _viewModel = new FriendshipViewModel(
-        ClientRuntime.FriendshipService, ClientRuntime.CurrentSession);
+    private readonly FriendshipViewModel _viewModel;
     private bool _ready;
 
-    internal AddFriendsWindow()
+    internal AddFriendsWindow() : this(new FriendshipViewModel(
+        ClientRuntime.FriendshipService, ClientRuntime.CurrentSession))
     {
+    }
+
+    internal AddFriendsWindow(FriendshipViewModel viewModel)
+    {
+        _viewModel = viewModel ?? throw new ArgumentNullException(nameof(viewModel));
         InitializeComponent();
         resultsItemsControl.SetBinding(ItemsControl.ItemsSourceProperty,
             new Binding(nameof(FriendshipViewModel.Players)) { Source = _viewModel });

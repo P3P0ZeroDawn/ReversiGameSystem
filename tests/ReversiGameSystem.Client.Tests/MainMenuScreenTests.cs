@@ -1,0 +1,326 @@
+using System;
+using System.Linq;
+using System.ServiceModel;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using ReversiGameSystem.Authentication;
+using ReversiGameSystem.Features.Authentication;
+using ReversiGameSystem.Features.Friendships;
+using ReversiGameSystem.Features.Leaderboards;
+using ReversiGameSystem.Friendships;
+using ReversiGameSystem.Localization;
+using ReversiGameSystem.Services;
+using ReversiGameSystem.Views;
+using FriendshipStub = ReversiGameSystem.Client.Tests.FriendshipViewModelTests.FriendshipClientStub;
+using LeaderboardHost = ReversiGameSystem.Client.Tests.LeaderboardViewModelTests.LeaderboardHost;
+using SessionStub = ReversiGameSystem.Client.Tests.LoginScreenTests.SessionClientStub;
+
+namespace ReversiGameSystem.Client.Tests;
+
+[TestClass]
+[DoNotParallelize]
+public sealed class MainMenuScreenTests
+{
+    private const long AccountId = 1;
+    private const long FriendAccountId = 2;
+    private const string FriendName = "Bob";
+
+    [TestMethod]
+    public void MainMenu_ConfirmedFriends_DisplaysFriend()
+    {
+        FriendshipStub friends = CreateFriends();
+        void VerifyFriends(MainMenuPage page)
+        {
+            ItemsControl rows = (ItemsControl)page.FindName("friendsItemsControl");
+
+            Assert.AreEqual(FriendName, ((FriendItem)rows.Items[0]).Username);
+        }
+        VerifyMenu(friends, VerifyFriends);
+    }
+
+    [TestMethod]
+    public void MainMenu_ConfirmedEmptyFriends_ShowsEmptyMessage()
+    {
+        FriendshipStub friends = new FriendshipStub();
+        void VerifyEmpty(MainMenuPage page)
+        {
+            TextBlock empty = (TextBlock)page.FindName("friendsEmptyTextBlock");
+
+            Assert.AreEqual(Visibility.Visible, empty.Visibility);
+        }
+        VerifyMenu(friends, VerifyEmpty);
+    }
+
+    [TestMethod]
+    [DataRow((int)FriendshipStatus.ServiceUnavailable, "Friends_PresenceUnavailable")]
+    [DataRow((int)FriendshipStatus.InvalidSession, "Friends_SessionUnavailable")]
+    [DataRow((int)FriendshipStatus.InactiveAccount, "Friends_SessionUnavailable")]
+    public void MainMenu_FriendsUnavailable_ShowsSpecificStatus(int statusCode, string resourceKey)
+    {
+        FriendshipStub friends = CreateFriends();
+        friends.FriendsStatus = (FriendshipStatus)statusCode;
+        friends.IsConnected = false;
+        void VerifyUnavailable(MainMenuPage page)
+        {
+            TextBlock status = (TextBlock)page.FindName("friendsStatusTextBlock");
+
+            Assert.AreEqual(LocalizationManager.Instance[resourceKey], status.Text);
+        }
+        VerifyMenu(friends, VerifyUnavailable);
+    }
+
+    [TestMethod]
+    public void MainMenu_RefreshWithoutConnection_PreservesFriends()
+    {
+        FriendshipStub friends = CreateFriends();
+        void VerifyRetainedRows(MainMenuPage page)
+        {
+            friends.FriendsStatus = FriendshipStatus.ServiceUnavailable;
+            friends.IsConnected = false;
+            Button refresh = (Button)page.FindName("refreshFriendsButton");
+            using ModalDialogDriver dialogs = new ModalDialogDriver(dialog => dialog.Close());
+
+            dialogs.Submit(refresh, () => refresh.IsEnabled);
+
+            Assert.AreEqual(1, ((ItemsControl)page.FindName("friendsItemsControl")).Items.Count);
+        }
+        VerifyMenu(friends, VerifyRetainedRows);
+    }
+
+    [TestMethod]
+    [DataRow((int)FriendshipStatus.Success, "FriendRemoval_SuccessMessage")]
+    [DataRow((int)FriendshipStatus.FriendshipNotFound, "FriendRemoval_NotFoundMessage")]
+    [DataRow((int)FriendshipStatus.ServiceUnavailable, "Friendship_ServiceUnavailableMessage")]
+    public void MainMenu_RemoveFriend_ShowsConfirmedOutcome(int statusCode, string messageKey)
+    {
+        FriendshipStub friends = CreateFriends();
+        friends.Operation = Task.FromResult((FriendshipStatus)statusCode);
+        void VerifyRemoval(MainMenuPage page)
+        {
+            Button remove = FindFriendButton(page, "MainMenu_RemoveFriendButton");
+            using ModalDialogDriver dialogs = new ModalDialogDriver(dialog => dialog.Close())
+            {
+                RespondToChoice = ConfirmChoice
+            };
+            string expectedMessage = string.Format(LocalizationManager.Instance[messageKey],
+                FriendName);
+
+            dialogs.Submit(remove, () => page.IsEnabled);
+
+            Assert.AreEqual(expectedMessage, dialogs.LastMessage);
+        }
+        VerifyMenu(friends, VerifyRemoval);
+    }
+
+    [TestMethod]
+    public void MainMenu_Instructions_ShowsRules()
+    {
+        void VerifyInstructions(MainMenuPage page)
+        {
+            Button instructions = (Button)page.FindName("instructionsButton");
+            using ModalDialogDriver dialogs = new ModalDialogDriver(dialog => dialog.Close());
+            InstructionsService service = new InstructionsService(
+                key => LocalizationManager.Instance[key]);
+            string expectedMessage = service.LoadGeneral().Message;
+
+            dialogs.Submit(instructions, () => instructions.IsEnabled);
+
+            Assert.AreEqual(expectedMessage, dialogs.LastMessage);
+        }
+        VerifyMenu(CreateFriends(), VerifyInstructions);
+    }
+
+    [TestMethod]
+    public void MainMenu_LogoutUnavailable_ShowsRetryMessage()
+    {
+        void VerifySession(MainMenuPage page)
+        {
+            Button logout = (Button)page.FindName("logoutButton");
+            using ModalDialogDriver dialogs = new ModalDialogDriver(dialog => dialog.Close());
+
+            dialogs.Submit(logout, () => page.IsEnabled);
+
+            Assert.AreEqual(LocalizationManager.Instance["Session_CloseFailedMessage"],
+                dialogs.LastMessage);
+        }
+        VerifyMenu(CreateFriends(), VerifySession, SessionStatus.ServiceUnavailable);
+    }
+
+    [TestMethod]
+    public void MainMenu_CreateMatch_OpensConfiguration()
+    {
+        void VerifyNavigation(MainMenuPage page)
+        {
+            ClientRuntime.CurrentSession.StartAuthenticated(new AuthenticatedAccountSession(
+                "navigation-test-session", AccountId, "Alice", "alice@example.test", "en-US",
+                DateTime.MaxValue));
+            try
+            {
+                Frame navigation = (Frame)Window.GetWindow(page).Content;
+                Button create = (Button)page.FindName("createGameButton");
+                using ModalDialogDriver dialogs = new ModalDialogDriver(dialog => dialog.Close());
+
+                dialogs.Submit(create, () => navigation.Content is MatchCreationPage);
+
+                Assert.IsInstanceOfType<MatchCreationPage>(navigation.Content);
+            }
+            finally
+            {
+                ClientRuntime.CurrentSession.Clear();
+            }
+        }
+        VerifyMenu(CreateFriends(), VerifyNavigation);
+    }
+
+    [TestMethod]
+    public void MainMenu_CreateMatchWithInvalidDuration_ShowsValidation()
+    {
+        void VerifyDuration(MainMenuPage page)
+        {
+            ClientRuntime.CurrentSession.StartAuthenticated(new AuthenticatedAccountSession(
+                "duration-test-session", AccountId, "Alice", "alice@example.test", "en-US",
+                DateTime.MaxValue));
+            try
+            {
+                Frame navigation = (Frame)Window.GetWindow(page).Content;
+                ((Button)page.FindName("createGameButton"))
+                    .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                MatchScreenTests.PumpUntil(() =>
+                    navigation.Content is MatchCreationPage creation && creation.IsLoaded);
+                MatchCreationPage creationPage = (MatchCreationPage)navigation.Content;
+                ((TextBox)creationPage.FindName("turnTimeTextBox")).Text = "0";
+                using ModalDialogDriver dialogs = new ModalDialogDriver(dialog => dialog.Close());
+                Button create = (Button)creationPage.FindName("createMatchButton");
+
+                dialogs.Submit(create, () => creationPage.IsEnabled);
+
+                string expectedMessage =
+                    LocalizationManager.Instance["MatchCreation_InvalidTurnTimeMessage"];
+                Assert.AreEqual(expectedMessage, dialogs.LastMessage);
+            }
+            finally
+            {
+                ClientRuntime.CurrentSession.Clear();
+            }
+        }
+        VerifyMenu(CreateFriends(), VerifyDuration);
+    }
+
+    [TestMethod]
+    public void MainMenu_Guest_HidesFriends()
+    {
+        void VerifyGuest()
+        {
+            MainMenuPage page = new MainMenuPage("GuestOne");
+
+            Assert.AreEqual(Visibility.Collapsed,
+                ((Border)page.FindName("friendsCardBorder")).Visibility);
+        }
+        WpfTestApplication.Current.VerifyScreen(VerifyGuest);
+    }
+
+    [TestMethod]
+    public void MainMenu_RefreshTechnicalFault_ShowsFriendsDiagnostic()
+    {
+        FriendshipStub friends = CreateFriends();
+        void VerifyDiagnostic(MainMenuPage page)
+        {
+            friends.FriendsFailure = new FaultException<ServerProxy.ServiceFault>(
+                new ServerProxy.ServiceFault());
+            Button refresh = (Button)page.FindName("refreshFriendsButton");
+            using ModalDialogDriver dialogs = new ModalDialogDriver(dialog => dialog.Close());
+            string expectedPrefix = LocalizationManager.Instance["Friends_LoadFailureMessage"]
+                .Split('{')[0];
+
+            dialogs.Submit(refresh, () => refresh.IsEnabled);
+
+            Assert.IsTrue(dialogs.LastMessage.StartsWith(expectedPrefix, StringComparison.Ordinal));
+        }
+        VerifyMenu(friends, VerifyDiagnostic);
+    }
+
+    [TestMethod]
+    public void MainMenu_ConfirmedLanguageChange_UpdatesSectionText()
+    {
+        void VerifyLanguage(MainMenuPage page)
+        {
+            string previousCulture = LocalizationManager.Instance.CultureName;
+            string targetCulture = previousCulture == "en-US" ? "es-MX" : "en-US";
+            using ModalDialogDriver dialogs = new ModalDialogDriver(dialog => dialog.Close())
+            {
+                RespondToChoice = ConfirmChoice
+            };
+            ComboBox language = (ComboBox)page.FindName("languageComboBox");
+            try
+            {
+                dialogs.Perform(() => language.SelectedValue = targetCulture,
+                    () => LocalizationManager.Instance.CultureName == targetCulture);
+
+                string expectedTitle = LocalizationManager.Instance["MainMenu_FriendsTitle"];
+                TextBlock title = (TextBlock)page.FindName("friendsTitleTextBlock");
+                MatchScreenTests.PumpUntil(() => title.Text == expectedTitle);
+                Assert.AreEqual(expectedTitle, title.Text);
+            }
+            finally
+            {
+                LocalizationManager.Instance.TrySetCulture(previousCulture);
+            }
+        }
+        VerifyMenu(CreateFriends(), VerifyLanguage);
+    }
+
+    private static void ConfirmChoice(Window dialog)
+    {
+        ((Button)dialog.FindName("confirmButton"))
+            .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+    }
+
+    private static Button FindFriendButton(MainMenuPage page, string resourceKey)
+    {
+        page.UpdateLayout();
+        ItemsControl rows = (ItemsControl)page.FindName("friendsItemsControl");
+        string caption = LocalizationManager.Instance[resourceKey];
+        return FriendshipViewModelTests.SocialVisualChildren(rows).OfType<Button>()
+            .Single(button => Equals(button.Content, caption));
+    }
+
+    private static FriendshipStub CreateFriends()
+    {
+        return new FriendshipStub
+        {
+            Friends = new[] { new FriendSummary(FriendAccountId, FriendName, false, true) }
+        };
+    }
+
+    private static void VerifyMenu(FriendshipStub friends, Action<MainMenuPage> verification,
+        SessionStatus closeStatus = SessionStatus.Success)
+    {
+        using LeaderboardHost host = new LeaderboardHost();
+        ClientSession session = new ClientSession();
+        session.StartAuthenticated(new AuthenticatedAccountSession("menu-test-session", AccountId,
+            "Alice", "alice@example.test", "en-US", DateTime.MaxValue));
+        SessionStub sessions = new SessionStub(Task.FromResult(SessionStatus.Success))
+        {
+            CloseStatus = closeStatus
+        };
+        ClientErrorHandler errors = new ClientErrorHandler(
+            NullLogger<ClientErrorHandler>.Instance, (title, message) => Assert.Fail(message));
+        LeaderboardViewModel leaderboard = new LeaderboardViewModel(host.CreateClient(), errors);
+        MainMenuPage? page = null;
+        void VerifyLoadedMenu(FrameworkElement control, Window window)
+        {
+            MatchScreenTests.PumpUntil(() => page!.IsLoaded && leaderboard.IsLoaded);
+            verification(page!);
+        }
+        FrameworkElement CreateMenuFrame()
+        {
+            page = new MainMenuPage(new FriendshipViewModel(friends, session), leaderboard,
+                new SessionViewModel(sessions, session));
+            return new Frame { Content = page };
+        }
+        WpfTestApplication.Current.VerifyLoadedControl(CreateMenuFrame, VerifyLoadedMenu);
+    }
+}
