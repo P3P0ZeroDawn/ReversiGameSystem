@@ -33,7 +33,8 @@ internal static class PlayerImageService
                 offset += bytesRead;
             }
             string mediaType = Path.GetExtension(imagePath).Equals(
-                ".png", StringComparison.OrdinalIgnoreCase) ? "image/png" : "image/jpeg";
+                ".png", StringComparison.OrdinalIgnoreCase)
+                ? PlayerImagePolicy.PngMediaType : PlayerImagePolicy.JpegMediaType;
             return new PlayerImageContent(bytes, mediaType);
         }
     }

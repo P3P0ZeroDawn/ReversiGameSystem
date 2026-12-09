@@ -139,7 +139,7 @@ public sealed class Match
                 return _currentTurnSeatNumber.Value;
             }
 
-            if (State == "InProgress")
+            if (State == MatchStates.InProgress)
             {
                 return 1;
             }

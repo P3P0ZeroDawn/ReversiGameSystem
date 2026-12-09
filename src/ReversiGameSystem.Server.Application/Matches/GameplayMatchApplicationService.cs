@@ -121,7 +121,7 @@ public sealed class GameplayMatchApplicationService
 
         for (int i = 0; i < expiredMatches.Count; i++)
         {
-            Match? snapshot = ApplyTimeoutIfExpired(expiredMatches[i], now);
+            Match? snapshot = ApplyTimedMatchTransition(expiredMatches[i], now);
             if (snapshot != null)
             {
                 updatedSnapshots.Add(snapshot);
@@ -562,7 +562,7 @@ public sealed class GameplayMatchApplicationService
         return expiredMatches;
     }
 
-    private Match? ApplyTimeoutIfExpired(Match match, DateTime now)
+    private Match? ApplyTimedMatchTransition(Match match, DateTime now)
     {
         Match? snapshot = null;
         lock (match.SyncRoot)
