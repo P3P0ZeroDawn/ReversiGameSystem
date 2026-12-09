@@ -22,10 +22,41 @@ internal static class Program
         }
         if (args.Length == 1 && args[0] == "--match-end-to-end")
         {
+            MatchEndToEndTests matchFlowTests = new MatchEndToEndTests();
             return Run(new Action[]
             {
-                new MatchEndToEndTests()
-                    .TwoPlayers_RealServer_StartsConfirmedBoardAndExchangesChat
+                matchFlowTests.ChangeLanguage_ConfirmedWrite_PersistsSelectedLocale,
+                matchFlowTests.ChangeLanguage_ConfirmedWrite_PreservesOtherPreferences,
+                () => matchFlowTests.LoadAvailableMatches_WaitingMatch_OnlyOtherPlayerCanJoin(true),
+                () => matchFlowTests
+                    .LoadAvailableMatches_WaitingMatch_OnlyOtherPlayerCanJoin(false),
+                matchFlowTests.JoinMatch_AvailableCode_ReturnsCreatedMatch,
+                matchFlowTests.JoinMatch_SecondPlayerJoins_PublishesOneStartCallback,
+                () => matchFlowTests.LoadMatchState_StartedMatch_ReturnsInitialBoard(true),
+                () => matchFlowTests.LoadMatchState_StartedMatch_ReturnsInitialBoard(false),
+                () => matchFlowTests.LoadMatchInformation_Participant_ReturnsAssignedSeat(true, 1),
+                () => matchFlowTests.LoadMatchInformation_Participant_ReturnsAssignedSeat(false, 2),
+                () => matchFlowTests.LoadMatchInformation_StartedMatch_ReturnsParticipantName(
+                    1, "ReviewAlpha"),
+                () => matchFlowTests.LoadMatchInformation_StartedMatch_ReturnsParticipantName(
+                    2, "ReviewBeta"),
+                matchFlowTests.LoadMatchInformation_StartedMatch_ReturnsConfiguredDuration,
+                matchFlowTests.OpenMatchChannels_TwoParticipants_PublishesBothConnectedSeats,
+                matchFlowTests.LoadChatHistory_NewMatch_ReturnsEmptyHistory,
+                () => matchFlowTests.SendChatMessage_Participant_PublishesNormalizedMessage(
+                    true, "  Hello from alpha  ", "Hello from alpha", 1),
+                () => matchFlowTests.SendChatMessage_Participant_PublishesNormalizedMessage(
+                    false, "Hello from beta", "Hello from beta", 2),
+                matchFlowTests.LoadChatHistory_MessageAlreadyReceived_DoesNotDuplicateCallback,
+                matchFlowTests.LoadChatHistory_BothParticipantsSend_PreservesOrderedMessages,
+                matchFlowTests.SendChatMessage_ProhibitedContent_ReturnsMessageBlocked,
+                matchFlowTests.SendChatMessage_ProhibitedContent_DoesNotEnterConfirmedHistory,
+                matchFlowTests.CloseSession_ConnectedParticipant_PublishesDisconnectedPresence,
+                matchFlowTests.CloseSession_ConnectedParticipant_DoesNotEndMatchImmediately,
+                matchFlowTests.LoadMatchInformation_RegisteredOutsider_ReturnsUnauthorized,
+                matchFlowTests.JoinMatch_CancelledCode_ReturnsMatchCodeUnavailable,
+                matchFlowTests.LoadMatchInformation_GuestOutsider_ReturnsInvalidSession,
+                matchFlowTests.OpenChatChannel_GuestOutsider_ReturnsInvalidSession
             });
         }
         if (args.Length == 1 && args[0] == "--friendship-end-to-end")
