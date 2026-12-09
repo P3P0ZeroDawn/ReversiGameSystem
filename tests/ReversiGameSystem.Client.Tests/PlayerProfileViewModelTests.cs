@@ -461,6 +461,8 @@ public sealed partial class PlayerProfileViewModelTests
         internal int ImageWrites { get; private set; }
         internal bool FailProfile { get; set; }
         internal bool FailUsername { get; set; }
+        internal bool RejectUsername { get; set; }
+        internal bool PersistUsernameBeforeFailure { get; set; }
         internal bool RejectSession { get; set; }
         internal bool ReturnWrongAccount { get; set; }
         internal PlayerProfileClient Profiles { get; }
@@ -536,8 +538,20 @@ public sealed partial class PlayerProfileViewModelTests
 
         public void ChangeUsername(string sessionToken, string username)
         {
+            if (RejectUsername)
+            {
+                throw new FaultException<Proxy.ProfileFault>(new Proxy.ProfileFault
+                {
+                    Reason = Proxy.ProfileFailure.UsernameUnavailable
+                });
+            }
             if (FailUsername)
             {
+                if (PersistUsernameBeforeFailure)
+                {
+                    _username = username;
+                    UsernameWrites++;
+                }
                 throw new FaultException<Proxy.ServiceFault>(new Proxy.ServiceFault());
             }
             UsernameWrites++;

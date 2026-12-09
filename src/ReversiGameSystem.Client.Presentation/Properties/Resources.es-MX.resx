@@ -682,13 +682,13 @@
     <value>Conexión no disponible</value>
   </data>
   <data name="UsernameModification_ServerConnectionFailedMessage" xml:space="preserve">
-    <value>No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.</value>
+    <value>No pudimos comunicarnos con el servidor para confirmar el cambio de nombre. En pantalla se conserva el último nombre confirmado. Vuelve a consultar el perfil antes de reintentarlo.</value>
   </data>
   <data name="UsernameModification_PersistenceErrorTitle" xml:space="preserve">
-    <value>No se guardó el nombre de usuario</value>
+    <value>Cambio de nombre sin confirmar</value>
   </data>
   <data name="UsernameModification_PersistenceErrorMessage" xml:space="preserve">
-    <value>No pudimos guardar el nuevo nombre de usuario. El nombre anterior permanece sin cambios.</value>
+    <value>No pudimos confirmar el cambio de nombre. En pantalla se conserva el último nombre confirmado. Vuelve a consultar el perfil antes de reintentarlo. Referencia: {0}.</value>
   </data>
   <data name="PasswordModification_DialogTitle" xml:space="preserve">
     <value>Cambiar contraseña</value>
@@ -1468,4 +1468,5 @@
   <data name="LoginScreen_RateLimitMessage" xml:space="preserve"><value>Has realizado demasiados intentos de acceso. Espera hasta un minuto antes de volver a intentarlo.</value></data>
   <data name="UsernameModification_UnchangedTitle" xml:space="preserve"><value>Nombre de usuario sin cambios</value></data>
   <data name="UsernameModification_UnchangedMessage" xml:space="preserve"><value>Escribe un nombre distinto al actual.</value></data>
+  <data name="UsernameModification_UnconfirmedMessage" xml:space="preserve"><value>No pudimos confirmar el cambio de nombre. En pantalla se conserva el último nombre confirmado. Vuelve a consultar el perfil antes de reintentarlo.</value></data>
 </root>

@@ -682,13 +682,13 @@
     <value>Connection unavailable</value>
   </data>
   <data name="UsernameModification_ServerConnectionFailedMessage" xml:space="preserve">
-    <value>We couldn't connect to the server. Check your connection and try again.</value>
+    <value>We couldn't reach the server to confirm the username change. The last confirmed username remains on screen. Reload your profile before trying again.</value>
   </data>
   <data name="UsernameModification_PersistenceErrorTitle" xml:space="preserve">
-    <value>Username not saved</value>
+    <value>Username change not confirmed</value>
   </data>
   <data name="UsernameModification_PersistenceErrorMessage" xml:space="preserve">
-    <value>We couldn't save your new username. Your previous username remains unchanged.</value>
+    <value>We couldn't confirm the username change. The last confirmed username remains on screen. Reload your profile before trying again. Reference: {0}.</value>
   </data>
   <data name="PasswordModification_DialogTitle" xml:space="preserve">
     <value>Change password</value>
@@ -1468,4 +1468,5 @@
   <data name="LoginScreen_RateLimitMessage" xml:space="preserve"><value>Too many sign-in attempts. Wait up to one minute before trying again.</value></data>
   <data name="UsernameModification_UnchangedTitle" xml:space="preserve"><value>Username unchanged</value></data>
   <data name="UsernameModification_UnchangedMessage" xml:space="preserve"><value>Enter a username different from your current one.</value></data>
+  <data name="UsernameModification_UnconfirmedMessage" xml:space="preserve"><value>We couldn't confirm the username change. The last confirmed username remains on screen. Reload your profile before trying again.</value></data>
 </root>

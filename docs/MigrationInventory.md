@@ -269,9 +269,24 @@ El rechazo local del mismo nombre está confirmado por Pedro; no requiere un log
 porque el cliente no envía esa solicitud. El resto de ajustes del diálogo continúa pendiente.
 Estas pruebas no verifican el orden de dos cambios de nombre simultáneos sobre la misma
 cuenta ni la apertura concurrente de una sesión durante el cambio.
-Siguiente bloque: conservar el diálogo y el texto al recibir UsernameUnavailable y usar
-mensajes propios del cambio de nombre ante fallos, distinguiendo falta de confirmación
-de un rechazo que garantiza que no se guardó. No se modifican contratos WCF.
+Bloque del diálogo implementado: UsernameUnavailable vuelve a abrir la captura conservando
+el texto ingresado. Fallos de conexión usan el mensaje propio de cambio de nombre; los
+ServiceFault conservan su diagnóstico y correlación mediante ClientErrorHandler, con un
+mensaje específico. No se afirma que la BD mantuvo el nombre anterior cuando falta la
+confirmación; se conserva en pantalla el último nombre confirmado y se indica consultar
+el perfil antes de reintentar. No se reenvía automáticamente una modificación incierta.
+Compilación Debug correcta y 39 pruebas de perfil aprobadas en
+`obj/ProfileReview/username-dialog-recovery.trx`, incluidas seis nuevas de diálogo ocupado,
+mensajes en ambos idiomas y fallo de respuesta después de guardar en el servidor simulado.
+Revisión propia del ajuste; Pedro confirmó la prueba manual. El log servidor registra
+UsernameUnavailable a las 00:15:03 UTC del 9 de diciembre y cambios confirmados sin nombre
+a las 00:15:12 y 00:15:16. El log cliente registra la desconexión de ChangeUsername a las
+00:15:33 UTC. Esta evidencia manual cubre ocupación, éxito y falta de conexión; el resultado
+incierto después de guardar está cubierto por el servidor simulado de las pruebas.
+CU-04 FA-03 exige volver a la captura tras nombre ocupado. FE-02 debe precisarse en una
+actualización documental autorizada: conservar en pantalla el último nombre confirmado
+no garantiza que SQL mantuvo el anterior si se perdió la confirmación. No se editó el CU.
+Sin cambios WCF ni de servidor en este bloque de interfaz. Pedro dio el punto por cerrado.
 
 ### Incidencia con servidor apagado
 
