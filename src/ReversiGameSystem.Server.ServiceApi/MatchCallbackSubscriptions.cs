@@ -240,7 +240,8 @@ public sealed class MatchCallbackSubscriptions<TCallback> : IDisposable
                 Log(LogLevel.Warning, "MatchCallback", exception);
                 RemoveAndAbort(channel, true);
             }
-            catch (Exception exception)
+            catch (Exception exception) when (
+                !ServiceErrorBehavior.IsFatalException(exception))
             {
                 Log(LogLevel.Error, "MatchCallback", exception);
             }
@@ -279,7 +280,8 @@ public sealed class MatchCallbackSubscriptions<TCallback> : IDisposable
             {
                 _subscriptionRemoved(channel.Token, channel.MatchId);
             }
-            catch (Exception exception)
+            catch (Exception exception) when (
+                !ServiceErrorBehavior.IsFatalException(exception))
             {
                 Log(LogLevel.Error, "MatchChannelCleanup", exception);
             }
@@ -374,7 +376,8 @@ public sealed class MatchCallbackSubscriptions<TCallback> : IDisposable
             {
                 action();
             }
-            catch (Exception exception)
+            catch (Exception exception) when (
+                !ServiceErrorBehavior.IsFatalException(exception))
             {
                 Log(LogLevel.Error, "MatchCallbackDispatch", exception);
             }
