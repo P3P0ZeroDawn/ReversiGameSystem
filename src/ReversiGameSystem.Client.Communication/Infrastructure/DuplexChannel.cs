@@ -246,6 +246,37 @@ internal sealed class DuplexChannel<TClient, TContract> : IDisposable
         }
     }
 
+    internal void NotifyNetworkLost()
+    {
+        TClient? clientToAbort = null;
+        bool handleDisconnect = false;
+        lock (_channelLock)
+        {
+            if (_disposed)
+            {
+                return;
+            }
+
+            if (_restoreSubscription != null
+                && _connectionState == ChannelConnectionState.Connected)
+            {
+                clientToAbort = DetachClientLocked();
+                handleDisconnect = true;
+            }
+            else if (_restoreSubscription == null && _client != null)
+            {
+                clientToAbort = DetachClientLocked();
+            }
+        }
+
+        clientToAbort?.Abort();
+        if (handleDisconnect)
+        {
+            UpdateConnectionState(ChannelConnectionState.Reconnecting);
+            HandleDisconnect(CancellationToken.None);
+        }
+    }
+
     internal void NotifyNetworkRecovered()
     {
         TaskCompletionSource<bool>? recoveryStart = null;
@@ -336,6 +367,7 @@ internal sealed class DuplexChannel<TClient, TContract> : IDisposable
 
             using CancellationTokenRegistration registration = cancellation.Register(client.Abort);
             cancellation.ThrowIfCancellationRequested();
+            await RemoteCall.EnsureChannelOpenAsync(client, cancellation).ConfigureAwait(false);
             Task request;
             using (OperationContextScope scope = new OperationContextScope(client.InnerChannel))
             {

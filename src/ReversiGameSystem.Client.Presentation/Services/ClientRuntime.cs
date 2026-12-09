@@ -21,6 +21,8 @@ internal static class ClientRuntime
 {
     private const int HeartbeatIntervalSeconds = 5;
 
+    private const int HeartbeatFailureThreshold = 2;
+
     private const int ExitSessionCloseTimeoutMilliseconds = 1500;
 
     private static readonly object HeartbeatLock = new object();
@@ -40,6 +42,10 @@ internal static class ClientRuntime
     private static Timer? s_heartbeatTimer;
 
     private static bool s_wasHeartbeatUnavailable;
+
+    private static int s_consecutiveHeartbeatFailures;
+
+    private static bool s_networkLostRaised;
 
     private static int s_heartbeatInFlight;
 
@@ -64,10 +70,12 @@ internal static class ClientRuntime
     static ClientRuntime()
     {
         CurrentSession.SessionChanged += OnSessionChanged;
+        NetworkLost += OnNetworkLost;
         NetworkRecovered += OnNetworkRecovered;
         RemoteCall.SessionRejected += OnSessionRejected;
     }
 
+    internal static event Action? NetworkLost;
     internal static event Action? NetworkRecovered;
     internal static event Action? SessionInvalidated;
 
@@ -222,6 +230,18 @@ internal static class ClientRuntime
         return token;
     }
 
+    private static void OnNetworkLost()
+    {
+        s_lobby?.NotifyNetworkLost();
+        s_catalog?.NotifyNetworkLost();
+        s_gameplay?.NotifyNetworkLost();
+        s_chat?.NotifyNetworkLost();
+        if (Friendship.IsValueCreated)
+        {
+            Friendship.Value.NotifyNetworkLost();
+        }
+    }
+
     private static void OnNetworkRecovered()
     {
         s_lobby?.NotifyNetworkRecovered();
@@ -362,9 +382,22 @@ internal static class ClientRuntime
     {
         if (status == SessionStatus.ServiceUnavailable)
         {
+            bool raiseNetworkLost = false;
             lock (HeartbeatLock)
             {
                 s_wasHeartbeatUnavailable = true;
+                s_consecutiveHeartbeatFailures++;
+                if (s_consecutiveHeartbeatFailures >= HeartbeatFailureThreshold
+                    && !s_networkLostRaised)
+                {
+                    s_networkLostRaised = true;
+                    raiseNetworkLost = true;
+                }
+            }
+
+            if (raiseNetworkLost)
+            {
+                NetworkLost?.Invoke();
             }
         }
         else if (status == SessionStatus.Success)
@@ -372,6 +405,8 @@ internal static class ClientRuntime
             bool recovered = false;
             lock (HeartbeatLock)
             {
+                s_consecutiveHeartbeatFailures = 0;
+                s_networkLostRaised = false;
                 if (s_wasHeartbeatUnavailable)
                 {
                     s_wasHeartbeatUnavailable = false;
@@ -395,6 +430,8 @@ internal static class ClientRuntime
         lock (HeartbeatLock)
         {
             s_wasHeartbeatUnavailable = false;
+            s_consecutiveHeartbeatFailures = 0;
+            s_networkLostRaised = false;
             if (s_heartbeatTimer != null)
             {
                 return;
@@ -416,6 +453,8 @@ internal static class ClientRuntime
         lock (HeartbeatLock)
         {
             s_wasHeartbeatUnavailable = false;
+            s_consecutiveHeartbeatFailures = 0;
+            s_networkLostRaised = false;
             s_heartbeatTimer?.Dispose();
             s_heartbeatTimer = null;
         }
@@ -467,7 +506,8 @@ internal static class ClientRuntime
     {
         return new SessionClient(
             Logging.Value.CreateLogger<SessionClient>(),
-            ServerConnectionFactory.CreateSessionClient);
+            ServerConnectionFactory.CreateSessionClient,
+            ServerConnectionFactory.CreateSessionHeartbeatClient);
     }
 
     private static PlayerProfileClient CreateProfileService()

@@ -13,6 +13,20 @@ namespace ReversiGameSystem.Client.Tests;
 [TestCategory("Unit")]
 public sealed class ClientRuntimeHeartbeatTests
 {
+    [TestInitialize]
+    public void ResetHeartbeatStateBeforeTest()
+    {
+        StubSessionClient resetClient = new StubSessionClient(SessionStatus.Success);
+        ClientRuntime.SendSessionHeartbeat(resetClient, "reset-token").GetAwaiter().GetResult();
+    }
+
+    [TestCleanup]
+    public void ResetHeartbeatStateAfterTest()
+    {
+        StubSessionClient resetClient = new StubSessionClient(SessionStatus.Success);
+        ClientRuntime.SendSessionHeartbeat(resetClient, "reset-token").GetAwaiter().GetResult();
+    }
+
     [TestMethod]
     public void CreateSessionHeartbeatClient_ConfiguresTwoSecondTimeouts()
     {
@@ -89,6 +103,105 @@ public sealed class ClientRuntimeHeartbeatTests
         ClientRuntime.SendSessionHeartbeat(sessionClient, string.Empty).GetAwaiter().GetResult();
 
         Assert.AreEqual(0, sessionClient.HeartbeatCalls);
+    }
+
+    [TestMethod]
+    public void SendSessionHeartbeat_SingleUnavailable_DoesNotRaiseNetworkLost()
+    {
+        StubSessionClient sessionClient = new StubSessionClient(SessionStatus.ServiceUnavailable);
+        int expectedLostCount = 0;
+        int actualLostCount = 0;
+        Action handler = () => actualLostCount++;
+        ClientRuntime.NetworkLost += handler;
+
+        try
+        {
+            ClientRuntime.SendSessionHeartbeat(sessionClient, "token-1").GetAwaiter().GetResult();
+
+            Assert.AreEqual(expectedLostCount, actualLostCount);
+        }
+        finally
+        {
+            ClientRuntime.NetworkLost -= handler;
+        }
+    }
+
+    [TestMethod]
+    public void SendSessionHeartbeat_TwoConsecutiveUnavailable_RaisesNetworkLostOnce()
+    {
+        StubSessionClient sessionClient = new StubSessionClient(
+            SessionStatus.ServiceUnavailable,
+            SessionStatus.ServiceUnavailable);
+        int expectedLostCount = 1;
+        int actualLostCount = 0;
+        Action handler = () => actualLostCount++;
+        ClientRuntime.NetworkLost += handler;
+
+        try
+        {
+            ClientRuntime.SendSessionHeartbeat(sessionClient, "token-1").GetAwaiter().GetResult();
+            ClientRuntime.SendSessionHeartbeat(sessionClient, "token-1").GetAwaiter().GetResult();
+
+            Assert.AreEqual(expectedLostCount, actualLostCount);
+        }
+        finally
+        {
+            ClientRuntime.NetworkLost -= handler;
+        }
+    }
+
+    [TestMethod]
+    public void SendSessionHeartbeat_RepeatedUnavailableAfterThreshold_RaisesNetworkLostOnce()
+    {
+        StubSessionClient sessionClient = new StubSessionClient(
+            SessionStatus.ServiceUnavailable,
+            SessionStatus.ServiceUnavailable,
+            SessionStatus.ServiceUnavailable);
+        int expectedLostCount = 1;
+        int actualLostCount = 0;
+        Action handler = () => actualLostCount++;
+        ClientRuntime.NetworkLost += handler;
+
+        try
+        {
+            ClientRuntime.SendSessionHeartbeat(sessionClient, "token-1").GetAwaiter().GetResult();
+            ClientRuntime.SendSessionHeartbeat(sessionClient, "token-1").GetAwaiter().GetResult();
+            ClientRuntime.SendSessionHeartbeat(sessionClient, "token-1").GetAwaiter().GetResult();
+
+            Assert.AreEqual(expectedLostCount, actualLostCount);
+        }
+        finally
+        {
+            ClientRuntime.NetworkLost -= handler;
+        }
+    }
+
+    [TestMethod]
+    public void SendSessionHeartbeat_UnavailableResetBySuccess_RaisesNetworkLostOnNextPair()
+    {
+        StubSessionClient sessionClient = new StubSessionClient(
+            SessionStatus.ServiceUnavailable,
+            SessionStatus.Success,
+            SessionStatus.ServiceUnavailable,
+            SessionStatus.ServiceUnavailable);
+        int expectedLostCount = 1;
+        int actualLostCount = 0;
+        Action handler = () => actualLostCount++;
+        ClientRuntime.NetworkLost += handler;
+
+        try
+        {
+            ClientRuntime.SendSessionHeartbeat(sessionClient, "token-1").GetAwaiter().GetResult();
+            ClientRuntime.SendSessionHeartbeat(sessionClient, "token-1").GetAwaiter().GetResult();
+            ClientRuntime.SendSessionHeartbeat(sessionClient, "token-1").GetAwaiter().GetResult();
+            ClientRuntime.SendSessionHeartbeat(sessionClient, "token-1").GetAwaiter().GetResult();
+
+            Assert.AreEqual(expectedLostCount, actualLostCount);
+        }
+        finally
+        {
+            ClientRuntime.NetworkLost -= handler;
+        }
     }
 
     internal sealed class StubSessionClient : ISessionClient

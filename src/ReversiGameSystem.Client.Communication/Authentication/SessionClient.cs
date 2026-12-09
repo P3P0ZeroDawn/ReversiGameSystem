@@ -124,7 +124,11 @@ internal sealed class SessionClient : ISessionClient
     {
         return SendSessionOperation(
             _createHeartbeatClient,
-            client => client.ReportSessionHeartbeatAsync(sessionToken));
+            async client =>
+            {
+                await RemoteCall.EnsureChannelOpenAsync(client).ConfigureAwait(false);
+                await client.ReportSessionHeartbeatAsync(sessionToken).ConfigureAwait(false);
+            });
     }
 
     public AuthenticatedAccountSession ReadAuthenticatedSession()

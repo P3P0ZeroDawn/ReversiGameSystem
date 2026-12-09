@@ -105,6 +105,11 @@ internal sealed class GameplayClient : IDisposable, Proxy.IGameplayMatchServiceC
         }
     }
 
+    internal void NotifyNetworkLost()
+    {
+        _channel.NotifyNetworkLost();
+    }
+
     internal void NotifyNetworkRecovered()
     {
         _channel.NotifyNetworkRecovered();

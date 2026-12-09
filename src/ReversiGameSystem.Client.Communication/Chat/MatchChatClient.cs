@@ -94,6 +94,11 @@ internal sealed class MatchChatClient : IDisposable, Proxy.IMatchChatServiceCall
         return _channel.DeactivateSubscription();
     }
 
+    internal void NotifyNetworkLost()
+    {
+        _channel.NotifyNetworkLost();
+    }
+
     internal void NotifyNetworkRecovered()
     {
         _channel.NotifyNetworkRecovered();
