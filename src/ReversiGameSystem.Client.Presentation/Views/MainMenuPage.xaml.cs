@@ -51,6 +51,7 @@ public partial class MainMenuPage : Page
         topWinnersItemsControl.DataContext = _leaderboardViewModel;
         friendsItemsControl.SetBinding(ItemsControl.ItemsSourceProperty,
             new Binding(nameof(FriendshipViewModel.Friends)) { Source = _friendsViewModel });
+        pendingRequestsBorder.DataContext = _friendsViewModel;
     }
 
     public MainMenuPage(string guestName) : this()
@@ -128,7 +129,9 @@ public partial class MainMenuPage : Page
 
     private void ReportMenuOperationFailure(Exception exception, string operation)
     {
-        bool isCurrentOperation = operation != nameof(LoadFriends)
+        bool requiresFriendshipSession = operation is nameof(LoadFriends)
+            or nameof(FriendshipViewModel.LoadPendingRequests);
+        bool isCurrentOperation = !requiresFriendshipSession
             || _friendsViewModel.IsCurrentSession();
         if (IsLoaded && isCurrentOperation)
         {
@@ -136,6 +139,7 @@ public partial class MainMenuPage : Page
             {
                 nameof(LeaderboardViewModel.LoadLeaderboard) => "Leaderboard_LoadFailureMessage",
                 nameof(LoadFriends) => "Friends_LoadFailureMessage",
+                nameof(FriendshipViewModel.LoadPendingRequests) => "Friends_RequestsFailureMessage",
                 _ => "Client_OperationFailedMessage"
             };
             ClientRuntime.Errors.ReportOperationFailure(exception, operation, messageKey);
@@ -173,6 +177,7 @@ public partial class MainMenuPage : Page
         ClientRuntime.FriendshipService.ConnectionStateChanged +=
             OnFriendshipConnectionStateChanged;
         ClientRuntime.FriendshipService.MembershipChanged += OnMembershipChanged;
+        ClientRuntime.FriendshipService.RequestsChanged += OnPendingRequestsChanged;
         _friendsSubscribed = true;
     }
 
@@ -187,6 +192,7 @@ public partial class MainMenuPage : Page
             ClientRuntime.FriendshipService.ConnectionStateChanged -=
                 OnFriendshipConnectionStateChanged;
             ClientRuntime.FriendshipService.MembershipChanged -= OnMembershipChanged;
+            ClientRuntime.FriendshipService.RequestsChanged -= OnPendingRequestsChanged;
             _friendsSubscribed = false;
             _ = ClientRuntime.FriendshipService.StopFriends();
         }
@@ -252,6 +258,36 @@ public partial class MainMenuPage : Page
     private async void OnRefreshFriendsClick(object sender, RoutedEventArgs e)
     {
         await LoadFriends();
+        await LoadPendingRequests();
+    }
+
+    private void OnPendingRequestsChanged()
+    {
+        Dispatcher.BeginInvoke(new Action(OnPendingRequestsInvalidated));
+    }
+
+    private async void OnPendingRequestsInvalidated()
+    {
+        if (IsLoaded && _friendsSubscribed)
+        {
+            await LoadPendingRequests();
+        }
+    }
+
+    private async Task LoadPendingRequests()
+    {
+        if (!IsLoaded || !_friendsSubscribed)
+        {
+            return;
+        }
+        try
+        {
+            await _friendsViewModel.LoadPendingRequests();
+        }
+        catch (FaultException<ServerProxy.ServiceFault> exception)
+        {
+            ReportMenuOperationFailure(exception, nameof(FriendshipViewModel.LoadPendingRequests));
+        }
     }
 
     private void OnFriendsChanged()
@@ -284,6 +320,7 @@ public partial class MainMenuPage : Page
             if (state == ChannelConnectionState.Connected)
             {
                 RenderFriends();
+                OnPendingRequestsChanged();
             }
             else
             {

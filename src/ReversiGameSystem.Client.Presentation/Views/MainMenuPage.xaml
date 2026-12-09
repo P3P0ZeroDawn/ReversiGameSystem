@@ -212,10 +212,32 @@
                             <Button Content="{Binding [AddFriends_Title]}" Click="OnAddFriendsClick"
                                     Style="{StaticResource AuthenticationPrimaryButtonStyle}"
                                     Margin="0,0,0,10" />
-                            <Button Content="{Binding [FriendRequests_Title]}"
-                                    Click="OnFriendRequestsClick"
+                            <Button Click="OnFriendRequestsClick"
                                     Style="{StaticResource AuthenticationSecondaryButtonStyle}"
-                                    Margin="0" />
+                                    Margin="0">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding [FriendRequests_Title]}"
+                                               VerticalAlignment="Center" />
+                                    <Border x:Name="pendingRequestsBorder" Margin="10,0,0,0"
+                                            Background="#176B50" CornerRadius="10"
+                                            Padding="7,1" VerticalAlignment="Center">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Style.Triggers>
+                                                    <DataTrigger Value="0"
+                                                        Binding="{Binding IncomingRequests.Length}">
+                                                        <Setter Property="Visibility"
+                                                                Value="Collapsed" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <TextBlock x:Name="pendingRequestsCountTextBlock"
+                                                   Text="{Binding IncomingRequests.Length}"
+                                                   Foreground="White" FontWeight="SemiBold" />
+                                    </Border>
+                                </StackPanel>
+                            </Button>
                         </StackPanel>
                         <Border Grid.Row="2" BorderBrush="#D8E5DC" BorderThickness="0,1,0,0"
                                 Margin="0,0,0,16" />

@@ -142,7 +142,8 @@ internal static class Program
                             loggerFactory.CreateLogger<FriendshipSubscriptions>()))
                     {
                         FriendshipApplicationService friendshipApplicationService =
-                            new FriendshipApplicationService(sessions, new FriendRepository());
+                            new FriendshipApplicationService(sessions, new FriendRepository(),
+                                loggerFactory.CreateLogger<FriendshipApplicationService>());
                         presenceRegistry.PresenceChanged += (accountId, isOnline) =>
                             PublishPresenceChange(
                                 accountId,
