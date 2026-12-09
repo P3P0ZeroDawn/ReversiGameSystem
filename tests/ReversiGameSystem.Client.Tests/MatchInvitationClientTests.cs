@@ -28,23 +28,6 @@ public sealed class MatchInvitationClientTests
     };
 
     [TestMethod]
-    public void RunAll()
-    {
-        RemoteMatchMessages_FriendshipFaultAccountUnavailable_ResolvesExpectedResourceKey();
-        RemoteMatchMessages_FriendshipFaultFriendshipNotFound_ResolvesExpectedResourceKey();
-        RemoteMatchMessages_FriendshipFaultInvalidAccountId_ResolvesExpectedResourceKey();
-        RemoteMatchMessages_FriendshipFaultInactiveAccount_ResolvesExpectedResourceKey();
-        RemoteMatchMessages_MatchFaultUnauthorized_ResolvesExpectedResourceKey();
-        RemoteMatchMessages_MatchFaultInactiveAccount_ResolvesExpectedResourceKey();
-        RemoteMatchMessages_MatchFaultMatchNotWaiting_ResolvesExpectedResourceKey();
-        RemoteMatchMessages_ServiceUnavailable_ResolvesConnectionFailedKey();
-        LocalizationResources_InvitationKeys_ArePresentInAllSupportedCultures();
-        TurnTimePolicy_ValidRange_AcceptsConfiguredSeconds();
-        TurnTimePolicy_OutOfRange_RejectsDuration();
-        MatchLobbyClient_InviteToMatch_CommunicationException_AbortsWithoutAutoRetry();
-    }
-
-    [TestMethod]
     public void RemoteMatchMessages_FriendshipFaultAccountUnavailable_ResolvesExpectedResourceKey()
     {
         FaultException<Proxy.FriendshipFault> fault = new FaultException<Proxy.FriendshipFault>(
@@ -156,23 +139,29 @@ public sealed class MatchInvitationClientTests
     }
 
     [TestMethod]
-    public void TurnTimePolicy_ValidRange_AcceptsConfiguredSeconds()
+    [DataRow(10)]
+    [DataRow(40)]
+    [DataRow(120)]
+    public void TurnTimePolicy_ValidRange_AcceptsConfiguredSeconds(int durationSeconds)
     {
-        Assert.IsTrue(TurnTimePolicy.IsValid(10));
-        Assert.IsTrue(TurnTimePolicy.IsValid(40));
-        Assert.IsTrue(TurnTimePolicy.IsValid(120));
+        bool actualIsValid = TurnTimePolicy.IsValid(durationSeconds);
+
+        Assert.IsTrue(actualIsValid);
     }
 
     [TestMethod]
-    public void TurnTimePolicy_OutOfRange_RejectsDuration()
+    [DataRow(9)]
+    [DataRow(121)]
+    [DataRow(-10)]
+    public void TurnTimePolicy_OutOfRange_RejectsDuration(int durationSeconds)
     {
-        Assert.IsFalse(TurnTimePolicy.IsValid(9));
-        Assert.IsFalse(TurnTimePolicy.IsValid(121));
-        Assert.IsFalse(TurnTimePolicy.IsValid(-10));
+        bool actualIsValid = TurnTimePolicy.IsValid(durationSeconds);
+
+        Assert.IsFalse(actualIsValid);
     }
 
     [TestMethod]
-    public void MatchLobbyClient_InviteToMatch_CommunicationException_AbortsWithoutAutoRetry()
+    public void InviteToMatch_UnreachableService_ReturnsServiceUnavailable()
     {
         MatchLobbyClient client = MatchClientsTests.CreateLobby("test-token");
         try

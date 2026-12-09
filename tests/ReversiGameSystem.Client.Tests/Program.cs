@@ -160,10 +160,15 @@ internal static class Program
                 .RemoteMatchMessages_ServiceUnavailable_ResolvesConnectionFailedKey,
             matchInvitationClientTests
                 .LocalizationResources_InvitationKeys_ArePresentInAllSupportedCultures,
-            matchInvitationClientTests.TurnTimePolicy_ValidRange_AcceptsConfiguredSeconds,
-            matchInvitationClientTests.TurnTimePolicy_OutOfRange_RejectsDuration,
+            () => matchInvitationClientTests.TurnTimePolicy_ValidRange_AcceptsConfiguredSeconds(10),
+            () => matchInvitationClientTests.TurnTimePolicy_ValidRange_AcceptsConfiguredSeconds(40),
+            () => matchInvitationClientTests
+                .TurnTimePolicy_ValidRange_AcceptsConfiguredSeconds(120),
+            () => matchInvitationClientTests.TurnTimePolicy_OutOfRange_RejectsDuration(9),
+            () => matchInvitationClientTests.TurnTimePolicy_OutOfRange_RejectsDuration(121),
+            () => matchInvitationClientTests.TurnTimePolicy_OutOfRange_RejectsDuration(-10),
             matchInvitationClientTests
-                .MatchLobbyClient_InviteToMatch_CommunicationException_AbortsWithoutAutoRetry,
+                .InviteToMatch_UnreachableService_ReturnsServiceUnavailable,
             connectionFactoryTests.GetServerHost_VariableAbsent_ReturnsLocalhost,
             connectionFactoryTests.GetServerHost_EnvironmentVariableProvided_ReturnsConfiguredHost,
             connectionFactoryTests
