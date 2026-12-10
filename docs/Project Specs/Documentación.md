@@ -9,6 +9,8 @@
 # Índice
 
 1. [[#Introducción a la problemática]]
+	- [[#1.1 Objetivo del proyecto]]
+	- [[#1.2 Alcance del proyecto]]
 2. [[#Reglas del juego]]
 3. [[#Diseño]]
 	- [[#3.1 Frontera del sistema y actores]]
@@ -18,6 +20,7 @@
 	- [[#3.5 Prototipos de interfaz e internacionalización]]
 	- [[#3.6 Arquitectura y justificación de frameworks y tecnologías]]
 	- [[#3.7 Documentación del código y estándar de desarrollo]]
+	- [[#3.8 Diagramas de clases de implementación]]
 4. [[#Pruebas]]
 	- [[#4.1 Estrategia de pruebas]]
 	- [[#4.2 Casos de prueba principales]]
@@ -38,6 +41,7 @@
 	- [[#Anexo A: Diagrama de despliegue y vistas arquitectónicas de soporte]]
 	- [[#Anexo B: Documentos anexos independientes]]
 	- [[#Anexo C: Figuras de diseño e interfaz]]
+		- [[#C.5 Diagramas de clases de implementación]]
 
 ---
 
@@ -51,32 +55,39 @@ El sistema también considera aspectos de **internacionalización y localizació
 
 La problemática central es que un juego por turnos en línea exige reglas justas, un estado de partida consistente entre los participantes y persistencia confiable de cuentas, estadísticas e historial. Si el cliente tuviera autoridad sobre las reglas, un jugador podría manipular jugadas, provocar desincronización del tablero o alterar resultados. Por ello, el servidor mantiene la autoridad sobre las reglas, los turnos y temporizadores, la moderación del chat y la persistencia, mientras que el cliente de escritorio se encarga de la presentación y de validaciones ligeras que mejoran la experiencia del jugador.
 
+## 1.1 Objetivo del proyecto
+
+Desarrollar un sistema cliente-servidor de escritorio que permita jugar Reversi en línea entre dos participantes o contra un oponente controlado por el sistema. El servidor debe validar las jugadas y mantener el estado compartido de las partidas. La aplicación debe ofrecer gestión de cuentas y funciones sociales, con personalización de la interfaz y consulta de resultados, conforme a los requisitos y restricciones del proyecto.
+
+## 1.2 Alcance del proyecto
+
+El entregable comprende el cliente de escritorio para Windows, el servidor de aplicación y la persistencia en SQL Server. Incluye las siguientes capacidades:
+
+- **Cuentas y personalización:** registro, inicio de sesión con verificación por correo y acceso como invitado; recuperación y cambio de contraseña, consulta y modificación del perfil, desactivación de cuenta y preferencias de idioma e imágenes. La interfaz está disponible en español e inglés.
+- **Partidas:** creación y configuración de salas, invitación a amigos y unión por código, juego contra otro participante o contra el sistema, control de turnos y movimientos automáticos por inactividad. Incluye recuperación ante desconexiones temporales y observación de partidas para usuarios registrados.
+- **Funciones sociales:** búsqueda de jugadores, solicitudes y gestión de amistades, consulta de presencia y chat de partida entre usuarios registrados, con moderación y muteos temporales.
+- **Consulta de resultados:** historial de partidas, reproducción de movimientos y consulta de estadísticas y clasificación de jugadores registrados.
+
+El escenario operativo definido contempla ocho jugadores activos en cuatro partidas simultáneas. Las operaciones de verificación dependen de un proveedor externo de correo SMTP. El modo sin conexión y los clientes web o móviles quedan fuera del alcance; la administración de la infraestructura de red y de los servicios externos corresponde al entorno de despliegue.
+
+La [[#3.1 Frontera del sistema y actores|sección 3.1]] detalla la frontera del sistema y la [[#3.2 Especificación de requisitos|sección 3.2]] establece los requisitos que delimitan estas capacidades. Las reglas específicas de las partidas se presentan en [[#Reglas del juego]].
+
 ---
 
 # Reglas del juego
 
-- **Tablero:** Se juega en un tablero de 8 × 8 casillas, identificadas con letras de la A a la H en horizontal y números del 1 al 8 en vertical.
-- **Fichas y turno inicial:** Cada jugador utiliza un color asignado (por defecto, blanco o negro). Inicia el jugador con las fichas negras.
-- **Posición inicial:** La partida comienza con 4 fichas en el centro del tablero: fichas blancas en D4 y E5, y fichas negras en D5 y E4.
-- **Movimientos:** Un movimiento solo es válido si flanquea (atrapa) una o más fichas continuas del oponente.
-	- Un flanqueo ocurre cuando se forma una línea recta (horizontal, vertical o diagonal) de fichas enemigas situadas entre la ficha recién colocada y otra ficha del mismo color que ya estaba en el tablero.
-	- Si un solo movimiento forma líneas de flanqueo en varias direcciones al mismo tiempo se deben atrapar y voltear todas las fichas enemigas involucradas en cada una de esas direcciones.
-	- **Cambio de color:** Al realizar un flanqueo válido, todas las fichas enemigas atrapadas en las líneas formadas cambian inmediatamente al color del jugador en turno.
-	 - **Pasar turno por falta de movimientos:** Si un jugador en su turno no tiene ningún movimiento válido disponible (no puede flanquear fichas del oponente), su turno se omite automáticamente y pasa al oponente. Si el oponente sí tiene movimientos válidos, continuará jugando.
-- **Tiempo por turno:** Cada jugador dispone por defecto de 40 segundos para realizar un movimiento en su turno, aunque puede modificar este tiempo al crear la partida.
-- **Penalización por inactividad (AFK):** Si el contador definido se agota sin que el jugador realice una jugada válida, el sistema determinará las posiciones donde se puede jugar, y a partir de un número aleatorio colocará la ficha en una de las posiciones posibles.
-- **Derrota por inactividad:** Si un jugador acumula 3 turnos agotados por inactividad consecutivos, será clasificado como inactivo y perderá la partida automáticamente.
-- **Código de conducta en el chat**
-	- **Respeto:** Se exige mantener una convivencia sana. Queda estrictamente prohibido el uso de lenguaje vulgar, insultos, acoso, discriminación o conductas ofensivas hacia el oponente.
-	- **Sanciones:** El incumplimiento del código de conducta en el chat puede derivar en el silencio del chat (muteo) o en la suspensión temporal o definitiva de la cuenta de usuario.
-- **Finalización de la partida:** La partida concluye únicamente cuando se cumple una de las siguientes condiciones:
-	 - Ninguno de los dos jugadores puede realizar un movimiento válido.
-	- El tablero se llena completamente de fichas.
-	- Uno de los jugadores pierde por acumulación de inactividad o por abandono.
-- **Condición de victoria:** Al finalizar la partida por falta de movimientos o tablero lleno, gana el jugador que posea la mayor cantidad de fichas de su color en el tablero. En caso de que ambos posean exactamente el mismo número de fichas (32 a 32), la partida finalizará en Empate (Tablas).
-- **Arte del juego**
-	- **Fichas:** Los colores de las fichas serán por defecto blancas y negras, pero si el usuario desea podrá cambiarlo para que se muestren las fotos de perfil de cada jugador en lugar del color por defecto, esto solo aplica a la propia vista del jugador.
-	- **Tablero:** El tema del tablero podrá ser personalizable por el jugador mediante una imagen de fondo subida por él o ella, la cual solo será visible en su propia vista de la partida.
+- **Tablero y comienzo:** Se utiliza un tablero de 8 × 8 casillas, con columnas A–H y filas 1–8. Las blancas comienzan en D4 y E5; las negras, en D5 y E4. Inician las negras.
+- **Movimiento válido:** La casilla debe estar vacía y la ficha colocada debe encerrar una línea continua de fichas contrarias entre ella y otra del mismo color. Se voltean todas las fichas encerradas en cada dirección horizontal, vertical o diagonal válida.
+- **Paso de turno:** Si un participante no tiene movimientos válidos, se omite su turno. Si ninguno puede mover, termina la partida, aunque queden casillas vacías.
+- **Tiempo por turno:** El valor predeterminado es de 40 segundos. El creador puede configurarlo entre 10 y 120 segundos antes de comenzar. El servidor controla su vencimiento; el cliente muestra los segundos restantes.
+- **Inactividad:** En los dos primeros turnos consecutivos agotados, el servidor realiza una jugada válida aleatoria. Al tercer agotamiento consecutivo, el jugador pierde sin otra jugada automática. Una jugada manual válida reinicia su contador individual.
+- **Oponente del sistema:** El humano ocupa el primer asiento y el sistema el segundo. El sistema selecciona una jugada válida aleatoria después de aproximadamente cinco segundos. El humano conserva el tiempo configurado. Estas partidas no cuentan para las estadísticas.
+- **Finalización y resultado:** La partida termina por falta de movimientos, tablero lleno, tercer agotamiento consecutivo o abandono voluntario. Por puntuación, gana quien tenga más fichas; cualquier igualdad produce empate. Por inactividad o abandono voluntario gana el oponente.
+- **Pérdida de conexión:** Tras detectar la desconexión del participante, el servidor concede 30 segundos para recuperar su conexión. El turno sigue corriendo. Si vence la ventana y la partida sigue activa, concluye como Inconclusa por pérdida de conexión, sin ganador ni cómputo estadístico. Cerrar la vista como observador no constituye abandono.
+- **Estadísticas:** Solo se contabilizan las partidas finalizadas habilitadas para estadísticas entre cuentas registradas. Se excluyen partidas contra el sistema, con invitados o inconclusas.
+- **Chat:** Se habilita para participantes de una partida en curso entre cuentas registradas. No está disponible contra el sistema ni cuando alguno es invitado. Admite hasta 200 caracteres por mensaje y dos mensajes por cuenta en una ventana de un segundo.
+- **Moderación:** El contenido prohibido se bloquea y genera una infracción. Tres infracciones en 24 horas aplican un muteo de diez minutos; se consideran entre partidas. El muteo impide enviar hasta su vencimiento, sin impedir leer. No se contempla suspensión automática de la cuenta por esta política.
+- **Personalización:** Las fotos de perfil pueden mostrarse en las fichas; el sistema utiliza su avatar de robot. El fondo y las fichas personalizadas afectan únicamente la vista del usuario que activa esas preferencias, conservando la distinción entre colores.
 
 ---
 
@@ -91,22 +102,22 @@ La frontera del Sistema de Juego Reversi (SJR) delimita las capacidades bajo res
 1. **Gestión de cuentas, acceso e identidad:**
 	- Registro de nuevas cuentas de jugador con generación, envío y validación de códigos de verificación temporales por correo electrónico.
 	- Autenticación segura de credenciales, soporte para autenticación de dos factores (2FA), control de presencia/sesión activa y restablecimiento o cambio de contraseña.
-	- Acceso en **modo invitado** sin necesidad de cuenta registrada, permitiendo jugar partidas sin persistir perfil, historial ni relaciones sociales.
+	- Acceso en **modo invitado** sin crear una cuenta. Permite jugar con identidad temporal, sin acceso a perfiles de cuenta, historial personal, estadísticas, observación ni funcionalidades sociales. Las partidas pueden conservarse en el servidor sin generar estadísticas del invitado.
 2. **Perfil, personalización e internacionalización:**
 	- Consulta de perfil propio y perfil público de otros jugadores.
 	- Edición de datos de perfil (como nombre de usuario), carga y almacenamiento seguro de imagen de perfil y personalización del fondo del tablero.
 	- Selección y persistencia de preferencias de idioma (`es-MX` / `en-US`) para cuentas registradas y cambio dinámico en la interfaz para invitados.
 3. **Administración de partidas y motor autoritativo de Reversi:**
-	- Creación de salas de partida (públicas o por código), configuración de tiempo límite por turno, listado de salas disponibles, unión por código, sala de espera en tiempo real y modo espectador.
+	- Creación de partidas públicas o privadas por invitación, configuración del tiempo antes de comenzar y unión a partidas disponibles. Las privadas no aparecen en la lista pública y validan al destinatario de la invitación. Las cuentas registradas pueden observar partidas en curso públicas o privadas, sin ocupar un asiento.
 	- Alternativa de partida contra un oponente controlado por el sistema ante ausencia de otro jugador.
-	- Validación autoritativa en el servidor de cada jugada conforme a las reglas de Reversi, cálculo de flanqueo y volteo, control de turnos y temporizadores, jugada automática al agotarse el tiempo, derrota por tres turnos consecutivos de inactividad, abandono, ventana de reincorporación ante desconexión temporal (30 segundos) y difusión del estado del tablero en tiempo real.
+	- Validación autoritativa en el servidor de cada jugada conforme a las reglas de Reversi, cálculo de flanqueo y volteo, control de turnos y temporizadores, jugada automática durante los dos primeros agotamientos consecutivos, derrota en el tercero y abandono voluntario. Se concede una ventana de reconexión de 30 segundos tras detectar la desconexión, sin detener el turno; su vencimiento concluye la partida activa como Inconclusa, sin ganador. El estado se difunde a los clientes y se sincroniza con la base de datos; ante un fallo de persistencia se conserva en memoria y se reintenta el guardado.
 	- Consulta de las reglas de Reversi durante una partida en curso.
 4. **Historial, estadísticas y clasificación:**
-	- Persistencia de partidas finalizadas y su secuencia de movimientos.
-	- Consulta de historial de partidas pasadas (incluyendo detalle/repetición de jugadas), estadísticas acumuladas del jugador y tabla de clasificación (*leaderboard*).
+	- Persistencia de partidas finalizadas o inconclusas y su secuencia de movimientos.
+	- Consulta del historial personal y repetición de jugadas para cuentas registradas. Las estadísticas y la clasificación consideran únicamente partidas finalizadas habilitadas para su cómputo; excluyen las partidas contra el sistema, con invitados o inconclusas.
 5. **Interacción social y moderación:**
-	- Búsqueda de jugadores y gestión de relaciones de amistad (envío, aceptación, rechazo y eliminación de solicitudes/amigos).
-	- Chat en tiempo real dentro de partidas activas, con detección automática de violaciones al código de conducta, persistencia del historial e incidencias, aplicación de sanciones (muteo temporal o suspensión de cuenta) y consulta de muteo activo.
+	- Búsqueda de cuentas activas, envío de solicitudes de amistad, aceptación o rechazo de solicitudes recibidas y eliminación de amistades. La búsqueda excluye la cuenta propia y los amigos aceptados. No se incluye cancelación de solicitudes enviadas.
+	- Chat entre participantes de partidas en curso formadas por cuentas registradas, con historial y detección de contenido prohibido. No se habilita contra el sistema ni con invitados. Admite hasta 200 caracteres por mensaje y dos mensajes por cuenta en una ventana de un segundo. Tres infracciones en 24 horas aplican un muteo de diez minutos, sin impedir la lectura del chat.
 6. **Bitácora y auditoría operativa:**
 	- Registro estructurado y sanitizado de eventos relevantes y fallos técnicos para trazabilidad y diagnóstico sin exponer datos confidenciales ni detalles internos al cliente.
 
@@ -115,14 +126,14 @@ La frontera del Sistema de Juego Reversi (SJR) delimita las capacidades bajo res
 - **`DEP-01` — Servicio externo de correo electrónico (SMTP):** El sistema delega en un proveedor SMTP externo la entrega física de los correos con códigos de verificación, restablecimiento de contraseña y 2FA. 
 - **Entorno de ejecución e infraestructura de red:** La conectividad de red entre cliente y servidor, así como la administración del sistema operativo anfitrión y de la instancia de SQL Server como servicio base, pertenecen al entorno de despliegue y no forman parte de la lógica construida.
 
-### Stakeholders
+### Actores e interesados
 
-Los actores que interactúan con el sistema o establecen restricciones sobre él son los siguientes:
+Los actores principales son el jugador con cuenta registrada y el invitado con sesión temporal. El proveedor SMTP es un servicio externo colaborador; el oponente automático forma parte del sistema. La siguiente tabla identifica a los interesados y las fuentes de restricciones; sus entradas no representan necesariamente actores del diagrama de casos de uso:
 
 | ID         | Actor / Stakeholder          | Relación e interés principal                                                                                                                                                                  |
 | ---------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **STK-01** | **Jugador**                  | Usuario principal de los servicios de partida, comunicación y consulta. Busca jugar de forma sencilla, justa y confiable, conservar su progreso y recuperarse ante interrupciones temporales. |
-| **STK-02** | **Equipo de desarrollo**     | Responsable de diseñar, implementar, probar, desplegar y mantener el sistema. Requiere cambios localizados, módulos probables de forma independiente y control de dependencias.               |
+| **STK-02** | **Equipo de desarrollo**     | Responsable de diseñar, implementar, probar, desplegar y mantener el sistema. Requiere cambios localizados, módulos comprobables de forma independiente y control de dependencias.               |
 | **STK-05** | **Adversario**               | Puede intentar manipular el cliente, enviar jugadas ilegales, alterar mensajes o acceder sin autorización.                                                                                    |
 | **STK-06** | **Autoridad organizacional** | Establece restricciones obligatorias de alcance, tecnología, proceso y criterios de evaluación.                                                                                               |
 | **STK-07** | **Responsable del producto** | Define capacidades y prioriza valor dentro del tiempo disponible.                                                                                                                             |
@@ -142,37 +153,45 @@ Los actores que interactúan con el sistema o establecen restricciones sobre él
 - **RF-JUG-06:** El sistema debe permitir consultar la información de perfil pública de otro jugador.
 - **RF-JUG-07:** El sistema debe enviar un código de verificación temporal por correo electrónico para confirmar el registro de una cuenta nueva.
 - **RF-JUG-08:** El sistema debe enviar un código de verificación temporal por correo electrónico para autorizar el restablecimiento de la contraseña.
-- **RF-JUG-09:** El sistema debe enviar un código de verificación temporal por correo electrónico para validar el inicio de sesión mediante autenticación de dos factores.
+- **RF-JUG-09:** El sistema debe validar las credenciales antes de solicitar el código de inicio de sesión por correo; la interfaz no debe esperar la entrega física del mensaje.
+- **RF-JUG-10:** El sistema debe permitir desactivar la cuenta propia tras verificar la contraseña actual, conservar su historial y revocar sus sesiones. El correo de una cuenta desactivada permanece reservado.
+- **RF-JUG-11:** El sistema debe guardar las preferencias de idioma y personalización de cuentas registradas; los invitados pueden cambiar el idioma localmente.
+- **RF-JUG-12:** El sistema debe limitar los intentos de inicio de sesión y las comprobaciones de códigos. Los códigos tienen vigencia de cinco minutos y dejan de ser utilizables tras cinco comprobaciones incorrectas.
+- **RF-JUG-13:** La solicitud de recuperación no debe revelar si el correo corresponde a una cuenta activa. La confirmación debe recibir el código y la nueva contraseña en un mismo formulario.
 
 #### Módulo Partida y reglas de juego (`PAR`)
 - **RF-PAR-01:** El sistema debe controlar el tiempo límite asignado a cada turno de juego.
-- **RF-PAR-02:** El sistema debe ejecutar una jugada automática válida cuando se agote el tiempo del turno.
-- **RF-PAR-03:** El sistema debe declarar la derrota por inactividad tras acumular tres turnos consecutivos sin jugada directa.
+- **RF-PAR-02:** El sistema debe ejecutar una jugada válida aleatoria en los dos primeros turnos consecutivos agotados por un participante.
+- **RF-PAR-03:** El sistema debe declarar la derrota al tercer turno consecutivo agotado, sin otra jugada automática. Una jugada manual válida reinicia el contador individual.
 - **RF-PAR-04:** El sistema debe validar jugadas conforme a las reglas de Reversi.
 - **RF-PAR-05:** El sistema debe calcular el resultado de una jugada.
 - **RF-PAR-06:** El sistema debe compartir el nuevo estado del tablero al realizarse una nueva jugada.
 - **RF-PAR-07:** El sistema debe permitir la creación de partidas.
 - **RF-PAR-08:** El sistema debe permitir a un jugador unirse a una partida cuando la partida aún no inicia y hay un cupo disponible.
-- **RF-PAR-09:** El sistema debe permitir configurar el tiempo por turno de una partida antes de que inicie la partida.
+- **RF-PAR-09:** El creador debe poder configurar el tiempo por turno entre 10 y 120 segundos antes de iniciar; el valor predeterminado es de 40 segundos.
 - **RF-PAR-10:** El sistema debe permitir una alternativa de juego contra el sistema ante la ausencia de oponente.
 - **RF-PAR-11:** El sistema debe permitir la consulta de las reglas de Reversi durante una partida en curso.
+- **RF-PAR-12:** El sistema debe permitir a cuentas registradas observar partidas en curso, públicas o privadas, sin ocupar un asiento ni alterar su resultado al cerrar la vista.
+- **RF-PAR-13:** El sistema debe permitir recuperar la conexión durante 30 segundos desde la detección de desconexión, manteniendo el turno en marcha. Si la ventana vence y la partida sigue activa, debe concluir como Inconclusa, sin ganador.
+- **RF-PAR-14:** El abandono voluntario de un participante debe finalizar la partida y conceder la victoria al oponente.
+- **RF-PAR-15:** El servidor debe conservar el estado de juego aceptado en memoria y reintentar la sincronización ante indisponibilidad de la base de datos, sin revertir jugadas confirmadas por ese motivo.
 
 #### Módulo Social y Moderación (`SOC`)
-- **RF-SOC-01:** El sistema debe transmitir mensajes de texto entre los jugadores de una partida activa.
+- **RF-SOC-01:** El sistema debe transmitir mensajes de hasta 200 caracteres entre participantes de una partida en curso entre cuentas registradas, con un límite de dos mensajes por cuenta en una ventana de un segundo.
 - **RF-SOC-02:** El sistema debe registrar las violaciones al código de conducta detectadas en el chat.
-- **RF-SOC-03:** El sistema debe aplicar las sanciones de suspensión o silenciamiento determinadas para una cuenta.
-- **RF-SOC-04:** El sistema debe permitir relaciones de amistad entre los jugadores.
+- **RF-SOC-03:** El sistema debe aplicar un muteo de diez minutos al acumular tres infracciones de chat en 24 horas, considerando las infracciones de la cuenta entre partidas.
+- **RF-SOC-04:** El sistema debe permitir buscar cuentas activas, enviar solicitudes de amistad, consultar las recibidas pendientes, aceptarlas o rechazarlas y eliminar amistades existentes, evitando relaciones duplicadas.
 - **RF-SOC-05:** El sistema debe permitirle al jugador consultar si cuenta con un muteo activo.
 
 #### Módulo Historial (`HIS`)
-- **RF-HIS-01:** El sistema debe registrar el resultado de una partida.
+- **RF-HIS-01:** El sistema debe registrar el resultado y motivo de conclusión de las partidas, distinguiendo una partida inconclusa de una victoria, derrota o empate.
 - **RF-HIS-02:** El sistema debe permitir la consulta de partidas pasadas.
-- **RF-HIS-03:** El sistema debe permitir la consulta de estadísticas acumuladas del jugador.
+- **RF-HIS-03:** El sistema debe permitir consultar estadísticas y clasificación calculadas únicamente con partidas finalizadas habilitadas para estadísticas, excluyendo sistema, invitados e inconclusas.
 
 ### Restricciones tecnológicas, supuestos y condiciones organizacionales
 
 - **RES-TEC-01:** La persistencia deberá implementarse utilizando Entity Framework.
-- **RES-TEC-02:** Necesidad de comunicación remota.
+- **RES-TEC-02:** La comunicación remota entre cliente y servidor deberá implementarse mediante WCF.
 - **RES-TEC-03:** El cliente de escritorio deberá implementarse utilizando Windows Presentation Foundation (WPF).
 - **RES-TEC-04:** La persistencia relacional del sistema deberá utilizar Microsoft SQL Server.
 - **ASM-01 (Postergado):** El modo offline se excluye del entregable principal para priorizar la arquitectura cliente-servidor en línea acordada con `STK-06`.
@@ -222,6 +241,16 @@ Véase la [[#Figura 3.1|Figura 3.1]] en el Anexo C.
 
 ---
 
+Los identificadores **GUI-** nombran vistas o mensajes conceptuales; varios pueden presentarse como diálogos dentro de una misma pantalla. FN significa flujo normal, FA flujo alterno y FE flujo de excepción.
+
+Condiciones comunes de los casos de uso:
+
+- El cliente valida antes de enviar; el servidor comprueba las reglas y la autorización. Una sesión inválida o vencida exige volver a iniciar sesión.
+- Cancelar antes de confirmar no envía la modificación. Cerrar una pantalla después de enviar no garantiza cancelar una operación que ya procesa el servidor.
+- Si se pierde la respuesta de una modificación, el resultado queda sin confirmar: el servidor pudo completarla. El cliente conserva su último estado confirmado, sin asegurar éxito ni reversión.
+- Una consulta fallida se informa como falta de disponibilidad, no como una lista vacía. Los datos confirmados disponibles se conservan sin presentarlos como recién actualizados. Los errores recuperables no cierran la aplicación.
+- Los mensajes describen la operación afectada. Los detalles técnicos quedan en la bitácora con correlación, sin contraseñas, códigos de verificación ni otros secretos.
+
 ### CU-01 Crear cuenta
 
 #### Actor principal
@@ -251,20 +280,20 @@ El **Jugador** selecciona la opción Crear cuenta en la GUI-LoginScreen.
 5. El **Jugador** selecciona la opción de continuar con el registro.
 6. El **SJR** verifica que todos los datos obligatorios hayan sido proporcionados. (FA-09)
 7. El **SJR** valida el formato del correo electrónico. (FA-08)
-8. El **SJR** verifica que el nombre de usuario no se encuentre registrado. (**FA-05**)
-9. El **SJR** verifica que el correo electrónico no se encuentre asociado a otra cuenta. (**FA-06)**
+8. El **SJR** valida el formato del nombre y comprueba su disponibilidad. (**FA-05**) (**FA-10**)
+9. El **SJR** comprueba que el correo no pertenezca a otra cuenta, activa o desactivada. (**FA-06**)
 10. El **SJR** comprueba que ambas contraseñas coincidan y cumplan la política establecida. (**FA-01) (FA-02)**
-11. El **SJR** genera un código de verificación temporal y lo envía al correo electrónico indicado. (**FE-02)**
+11. El **SJR** reserva capacidad de envío, genera un código de seis dígitos válido por cinco minutos y programa el correo en segundo plano. Su aceptación no garantiza entrega inmediata. (**FE-02**)
 12. El **SJR** muestra la GUI-ConfirmationCodeRequired con el campo para ingresar el código recibido.
 13. El **Jugador** introduce el código en el campo.
 14. El **Jugador** selecciona la opción para validar el código recibido.
 15. El **SJR** comprueba que el código corresponda al proceso de registro, se encuentre vigente y no haya sido utilizado. (**FA-03) (FA-04)**
 16. El **SJR** cierra la GUI-ConfirmationCodeRequired
 17. El **SJR** almacena de forma segura la contraseña.
-18. El **SJR** crea una **Cuenta** con estado activo en la base de datos a partir de los datos proporcionados e invalida el código de verificación utilizado. (**FE-03)**
+18. El **SJR** crea una **Cuenta** con estado activo en la base de datos a partir de los datos proporcionados e invalida el código de verificación utilizado. (**FE-03**)
 19. El **SJR** muestra la GUI-AccountCreationSuccessful informando que la cuenta fue creada correctamente con la opción para cerrar.
 20. El **Jugador** selecciona la opción para cerrar la GUI-AccountCreationSuccessful
-21. El **SJR** cierra la GUI-AccountCreationSuccessful y muestra la GUI-MainMenu
+21. El **SJR** cierra la GUI-AccountCreationSuccessful y muestra la GUI-LoginScreen con el correo registrado; no inicia sesión automáticamente.
 
 #### Flujos alternos
 
@@ -291,10 +320,9 @@ El **Jugador** selecciona la opción Crear cuenta en la GUI-LoginScreen.
 
 **FA-04. Código expirado**
 
-1. El **SJR** muestra la **GUI-ExpiredConfirmationCode** indicando que el código perdió vigencia con la opción para enviar uno nuevo.
-2. El jugador solicita la opción para enviar un nuevo código.
-3. El **SJR** cierra la **GUI-ExpiredConfirmationCode.**
-4. El flujo continúa en el paso 11 del FN.
+1. El **SJR** informa que el código venció por tiempo o por cinco comprobaciones incorrectas.
+2. El **Jugador** cierra el aviso.
+3. Termina el intento; para obtener otro código debe iniciar otra solicitud de registro.
 
 **FA-05. Nombre de usuario ocupado**
 
@@ -331,28 +359,32 @@ El **Jugador** selecciona la opción Crear cuenta en la GUI-LoginScreen.
 3. El **SJR** cierra la **GUI-MissingRequiredInformation.**
 4. El flujo continúa en el paso 2 del FN.
 
+**FA-10. Nombre con formato inválido**
+
+1. El **SJR** informa los requisitos incumplidos y permite corregir el nombre en el formulario.
+2. El flujo continúa en el paso 2 del FN.
+
+**FA-11. Cancelación de la confirmación**
+
+1. El **Jugador** cierra el diálogo sin confirmar el registro.
+2. El **SJR** conserva la pantalla de creación y descarta los datos temporales de confirmación del intento.
+
 #### Flujos de excepción
 
-**FE-01. No se puede conectar con el servidor**
+**FE-01. Fallo de comunicación**
 
-1. El **SJR** muestra la **GUI-ServerConnectionFailed** indicando que no se pudo establecer conexión con el servidor y la opción para cerrar.
-2. El **Jugador** selecciona la opción para cerrar la **GUI-ServerConnectionFailed.**
-3. El **SJR** cierra la **GUI-ServerConnectionFailed.**
-4. Termina el caso de uso.
+1. El **SJR** informa que no pudo completar o confirmar el registro y mantiene la pantalla disponible.
+2. Si la creación ya fue enviada, se aplica la condición común de resultado sin confirmar.
 
-**FE-02. No es posible enviar el correo de verificación**
+**FE-02. No se puede preparar el correo de verificación**
 
-- El **SJR** muestra la **GUI-CannotSendEmail** indicando que no se pudo enviar el correo de verificación y la opción para cerrar.
-- El **Jugador** selecciona la opción para cerrar la **GUI-CannotSendEmail.**
-- El **SJR** cierra la **GUI-CannotSendEmail.**
-- Termina el caso de uso.
+1. Si falla la reserva de envío o el guardado del código, el **SJR** no presenta la solicitud como aceptada e informa el fallo.
+2. Después de aceptarla, la entrega y sus reintentos se procesan y registran en segundo plano; un retraso del proveedor no produce una alerta inmediata al cliente.
 
 **FE-03. Error al almacenar la cuenta**
 
-- El **SJR** muestra la **GUI-AccountCreationPersistenceError** indicando que no se pudo almacenar la cuenta en la base de datos y la opción para cerrar.
-- El **Jugador** selecciona la opción para cerrar la **GUI-AccountCreationPersistenceError.**
-- El **SJR** cierra la **GUI-AccountCreationPersistenceError**
-- Termina el caso de uso.
+1. El **SJR** no informa éxito sin confirmación e indica que no pudo completar o confirmar el registro.
+2. Si el código ya fue consumido, debe solicitarse otro para reiniciar el registro.
 
 #### Postcondiciones
 
@@ -390,123 +422,87 @@ El **Jugador** selecciona la opción Reiniciar contraseña en la GUI-LoginScreen
 
 #### Flujo normal
 
-1. El **SJR** muestra la **GUI-PasswordReset** con el campo para ingresar el correo electrónico asociado a la **Cuenta**.
-2. El **Jugador** ingresa su correo electrónico.
-3. El **Jugador** selecciona la opción para continuar.
-4. El **SJR** verifica que el correo electrónico haya sido proporcionado. (**FA-01**)
-5. El **SJR** valida el formato del correo electrónico. (**FA-02**)
-6. El **SJR** verifica que el correo electrónico corresponda a una **Cuenta** registrada y activa. (**FA-03**)
-7. El **SJR** genera un código de verificación temporal asociado al proceso de reinicio de contraseña y lo envía al correo electrónico registrado. (**FE-02**)
-8. El **SJR** muestra la **GUI-ConfirmationCodeRequired** con el campo para ingresar el código recibido.
-9. El **Jugador** introduce el código en el campo.
-10. El **Jugador** selecciona la opción para validar el código recibido.
-11. El **SJR** comprueba que el código corresponda al correo y al proceso de reinicio, se encuentre vigente y no haya sido utilizado. (**FA-04**) (**FA-05**) (**FA-06**)
-12. El **SJR** cierra la **GUI-ConfirmationCodeRequired.**
-13. El **SJR** muestra la **GUI-NewPasswordRequired** con los campos para la nueva contraseña y confirmación de contraseña.
-14. El **Jugador** ingresa la nueva contraseña y su confirmación.
-15. El **Jugador** selecciona la opción para confirmar el cambio.
-16. El **SJR** comprueba que ambas contraseñas coincidan. (**FA-07**)
-17. El **SJR** comprueba que la nueva contraseña cumpla la política establecida. (**FA-08**)
-18. El **SJR** almacena de forma segura la nueva contraseña sustituyendo la contraseña anterior e invalida el código de verificación utilizado. (**FE-03**)
-19. El **SJR** cierra la **GUI-NewPasswordRequired.**
-20. El **SJR** muestra la **GUI-PasswordResetSuccessful** informando que la contraseña fue actualizada correctamente con la opción para cerrar.
-21. El **Jugador** selecciona la opción para cerrar la **GUI-PasswordResetSuccessful.**
-22. El **SJR** cierra la **GUI-PasswordResetSuccessful** y muestra la **GUI-LoginScreen.**
+1. El **SJR** solicita el correo en la **GUI-PasswordReset**.
+2. El **Jugador** proporciona el correo y continúa. (**FA-01**) (**FA-02**) (**FA-09**)
+3. El **SJR** busca una cuenta activa. Si existe, genera un código de seis dígitos válido por cinco minutos y programa su envío en segundo plano. (**FA-03**) (**FE-02**)
+4. El **SJR** comunica que, si existe una cuenta válida asociada, recibirá un correo; no revela el resultado de la búsqueda.
+5. El **SJR** muestra la **GUI-NewPasswordRequired** con el código, nueva contraseña y confirmación en un mismo formulario.
+6. El **Jugador** introduce los tres valores y confirma. (**FA-09**)
+7. El **SJR** comprueba formato del código, coincidencia de contraseñas y política de contraseña. (**FA-04**) (**FA-07**) (**FA-08**)
+8. El servidor verifica que el código corresponda al correo y a la recuperación, esté vigente y no esté consumido. (**FA-04**) (**FA-05**) (**FA-06**)
+9. El **SJR** consume el código y sustituye el hash de la contraseña. (**FE-01**) (**FE-03**)
+10. El **SJR** informa el éxito y vuelve a la GUI-LoginScreen con el correo proporcionado, sin iniciar sesión.
 
 #### Flujos alternos
 
-**FA-01. Correo electrónico no proporcionado**
+**FA-01. Correo no proporcionado**
 
-1. El **SJR** muestra la **GUI-MissingRequiredInformation** indicando que debe proporcionarse el correo electrónico y la opción para cerrar.
-2. El **Jugador** selecciona la opción para cerrar la **GUI-MissingRequiredInformation**.
-3. El **SJR** cierra la **GUI-MissingRequiredInformation.**
-4. El flujo continúa en el paso 2 del FN.
+1. El **SJR** solicita el dato obligatorio y permite corregirlo en el paso 2 del FN.
 
 **FA-02. Formato de correo inválido**
 
-1. El **SJR** muestra la **GUI-InvalidEmailFormat** indicando que el formato del correo no es válido y la opción para cerrar.
-2. El **Jugador** selecciona la opción para cerrar la **GUI-InvalidEmailFormat**.
-3. El **SJR** cierra la **GUI-InvalidEmailFormat**.
-4. El flujo continúa en el paso 2 del FN.
+1. El **SJR** informa el formato inválido y permite corregirlo en el paso 2 del FN.
 
-**FA-03. Correo electrónico no asociado a una cuenta activa**
+**FA-03. Correo sin cuenta activa asociada**
 
-1. El **SJR** muestra la **GUI-AccountNotFound** indicando que no existe una **Cuenta** activa asociada al correo proporcionado y la opción para cerrar.
-2. El **Jugador** selecciona la opción para cerrar la **GUI-AccountNotFound**.
-3. El **SJR** cierra la **GUI-AccountNotFound**.
-4. El flujo continúa en el paso 2 del FN.
+1. El **SJR** no programa un correo y devuelve la misma confirmación no reveladora del paso 4 del FN.
+2. Continúa mostrando el formulario, sin revelar si existe la cuenta. La confirmación posterior no permite restablecer una cuenta inexistente o desactivada.
 
-**FA-04. Código incorrecto**
+**FA-04. Código incorrecto o con formato inválido**
 
-1. El **SJR** muestra la **GUI-InvalidConfirmationCode** indicando que el código ingresado es incorrecto y la opción para cerrar.
-2. El **Jugador** selecciona la opción para cerrar la **GUI-InvalidConfirmationCode**.
-3. El **SJR** cierra la **GUI-InvalidConfirmationCode**.
-4. El flujo continúa en el paso 9 del FN.
+1. El **SJR** informa que el código no es válido y permite volver al paso 6 del FN mientras el intento siga vigente.
+2. Las comprobaciones incorrectas en el servidor consumen los intentos disponibles del código.
 
-**FA-05. Código expirado**
+**FA-05. Código vencido o con intentos agotados**
 
-1. El **SJR** muestra la **GUI-ExpiredConfirmationCode** indicando que el código perdió vigencia y la opción para solicitar uno nuevo.
-2. El **Jugador** selecciona la opción para solicitar un nuevo código.
-3. El **SJR** cierra la **GUI-ExpiredConfirmationCode**.
-4. El flujo continúa en el paso 7 del FN.
+1. Al superar cinco minutos o alcanzar cinco comprobaciones incorrectas, el código deja de ser utilizable.
+2. El **SJR** informa su vencimiento y termina el intento. Para continuar debe iniciarse otra recuperación.
 
-**FA-06. Código utilizado previamente**
+**FA-06. Código consumido o inexistente**
 
-1. El **SJR** muestra la **GUI-ConfirmationCodeAlreadyUsed** indicando que el código ya fue utilizado y la opción para solicitar uno nuevo.
-2. El **Jugador** selecciona la opción para solicitar un nuevo código.
-3. El **SJR** cierra la **GUI-ConfirmationCodeAlreadyUsed**.
-4. El flujo continúa en el paso 7 del FN.
+1. El **SJR** devuelve la respuesta de código inválido, sin revelar si fue usado.
+2. El jugador puede reiniciar la recuperación si no dispone de un código vigente.
 
 **FA-07. Contraseñas diferentes**
 
-1. El **SJR** muestra la **GUI-PasswordMismatch** indicando que las contraseñas no coinciden y la opción para cerrar.
-2. El **Jugador** selecciona la opción para cerrar la **GUI-PasswordMismatch**.
-3. El **SJR** cierra la **GUI-PasswordMismatch**.
-4. El flujo continúa en el paso 14 del FN.
+1. El **SJR** señala la diferencia y mantiene el formulario para corregirla en el paso 6 del FN.
 
-**FA-08. Contraseña no cumple la política**
+**FA-08. Contraseña fuera de política**
 
-1. El **SJR** muestra la **GUI-InvalidPasswordFormat** informando qué requisitos no se cumplen y la opción para cerrar.
-2. El **Jugador** selecciona la opción para cerrar la **GUI-InvalidPasswordFormat**.
-3. El **SJR** cierra la **GUI-InvalidPasswordFormat**.
-4. El flujo continúa en el paso 14 del FN.
+1. El **SJR** informa los requisitos incumplidos y mantiene el formulario para corregirlos en el paso 6 del FN.
+
+**FA-09. Cancelación**
+
+1. El **Jugador** cierra el diálogo antes de confirmar.
+2. El **SJR** permanece en el inicio de sesión sin solicitar el cambio de contraseña.
 
 #### Flujos de excepción
 
-**FE-01. No se puede conectar con el servidor**
+**FE-01. Fallo de comunicación**
 
-1. El **SJR** muestra la **GUI-ServerConnectionFailed** indicando que no se pudo establecer comunicación con el servidor y la opción para cerrar.
-2. El **Jugador** selecciona la opción para cerrar la **GUI-ServerConnectionFailed**.
-3. El **SJR** cierra la **GUI-ServerConnectionFailed**.
-4. Termina el caso de uso.
+1. El **SJR** informa que no pudo completar o confirmar la recuperación y mantiene disponible el inicio de sesión.
+2. Si se perdió la respuesta de la actualización, no garantiza que la contraseña anterior siga vigente.
 
-**FE-02. No es posible enviar el correo de verificación**
+**FE-02. No se puede preparar el correo**
 
-1. El **SJR** muestra la **GUI-CannotSendEmail** indicando que no fue posible enviar el código de verificación y la opción para cerrar.
-2. El **Jugador** selecciona la opción para cerrar la **GUI-CannotSendEmail**.
-3. El **SJR** cierra la **GUI-CannotSendEmail.**
-4. Termina el caso de uso.
+1. Si falla la reserva de envío o el guardado del código, el **SJR** informa que la solicitud no pudo completarse.
+2. Tras aceptar la solicitud, los problemas del proveedor se gestionan y registran en segundo plano; la aceptación no garantiza entrega inmediata.
 
-**FE-03. Error al almacenar la nueva contraseña**
+**FE-03. Error al sustituir la contraseña**
 
-1. El **SJR** conserva la contraseña anterior.
-2. El **SJR** muestra la **GUI-PasswordResetPersistenceError** indicando que no fue posible actualizar la contraseña y la opción para cerrar.
-3. El **Jugador** selecciona la opción para cerrar la **GUI-PasswordResetPersistenceError**.
-4. El **SJR** cierra la **GUI-PasswordResetPersistenceError.**
-5. Termina el caso de uso.
+1. El **SJR** no presenta el cambio como confirmado e informa el fallo.
+2. El código puede haber sido consumido antes del fallo; en ese caso debe iniciarse otra recuperación.
 
 #### Postcondiciones
 
 **En caso de éxito:**
 
-- La contraseña anterior ha sido sustituida por la nueva contraseña.
-- La nueva contraseña queda almacenada de forma segura.
-- El código de verificación utilizado queda invalidado.
+- La contraseña nueva sustituye a la anterior y se almacena mediante un hash seguro.
+- El código consumido no puede reutilizarse. El jugador permanece sin sesión iniciada.
 
 **En caso de fallo:**
 
-- La contraseña anterior permanece sin modificaciones.
-- No queda ningún cambio parcial utilizable en la **Cuenta**.
+- No se informa éxito sin confirmación; ante pérdida de respuesta se aplica la condición común de resultado sin confirmar.
 
 ### CU-03 Mostrar información de cuenta
 
@@ -520,7 +516,7 @@ Permitir que un **Jugador** consulte la información autorizada de su propia **C
 
 #### Precondiciones
 
-- El **Jugador** debe tener una sesión iniciada.
+- El **Jugador** debe tener una sesión de cuenta registrada y activa.
 - Debe existir comunicación entre el cliente y el servidor.
 
 #### Disparador
@@ -585,13 +581,13 @@ El **Jugador** selecciona la opción para consultar un perfil propio o de otro *
 
 #### Postcondiciones
 
-En caso de éxito:
+**En caso de éxito:**
 
-- El Jugador visualiza únicamente la información de la **Cuenta** para la cual posee autorización.
+- Se muestra el perfil autorizado; el correo solo se presenta al propietario.
 
-En caso de fallo:
+**En caso de fallo:**
 
-- No se muestra información de ninguna **Cuenta**.
+- Se conservan los datos confirmados disponibles. Si falla la imagen, puede mantenerse la anterior o la predeterminada sin cerrar la aplicación.
 
 ### CU-04 Modificar nombre de usuario
 
@@ -619,11 +615,11 @@ El **Jugador** selecciona la opción para modificar su nombre de usuario en la *
 2. El **Jugador** ingresa el nuevo nombre de usuario.
 3. El **Jugador** selecciona la opción para confirmar.
 4. El **SJR** verifica que el nuevo nombre haya sido proporcionado. (FA-01)
-5. El **SJR** verifica que el nombre cumpla las reglas de formato establecidas. (FA-02)
+5. El **SJR** verifica el formato y que el nombre difiera del actual. (**FA-02**) (**FA-05**)
 6. El **SJR** comprueba que el nuevo nombre no se encuentre utilizado por otra **Cuenta**. (FA-03)
 7. El **SJR** sustituye el nombre de usuario anterior por el nuevo. (FE-02)
 8. El **SJR** cierra la **GUI-UsernameModification.**
-9. El **SJR** muestra la **GUI-UsernameModificationSuccessful** indicando que el cambio se realizó efectivamente y con la opción parar cerrar.
+9. El **SJR** muestra la **GUI-UsernameModificationSuccessful** indicando que el cambio se realizó efectivamente y con la opción para cerrar.
 10. El **Jugador** selecciona la opción para cerrar la **GUI-UsernameModificationSuccessful.**
 11. El **SJR** cierra la **GUI-UsernameModificationSuccessful** y muestra la **GUI-AccountInformation** actualizada.
 
@@ -657,6 +653,11 @@ FA-04. El jugador cancela la modificación
 3. El SJR muestra la **GUI-AccountInformation** sin realizar cambios.
 4. Termina el caso de uso.
 
+**FA-05. El nombre no cambia**
+
+1. El **SJR** compara el nombre propuesto y el actual sin distinguir mayúsculas ni espacios exteriores.
+2. Si son iguales, pide un nombre distinto y vuelve al paso 2 del FN sin guardar.
+
 #### Flujos de excepción
 
 FE-01. No se puede conectar con el servidor
@@ -668,9 +669,9 @@ FE-01. No se puede conectar con el servidor
 
 FE-02. Error al actualizar la cuenta
 
-1. El SJR conserva el nombre de usuario anterior.
+1. El SJR conserva en la vista el último nombre confirmado, sin asegurar la reversión de un cambio cuya respuesta se perdió.
 2. El SJR muestra la **GUI-UsernameModificationPersistenceError** indicando que ocurrió un error al guardar el cambio y con la opción para cerrar.
-3. El Jugador selecciona la opción parar cerrar la **GUI-UsernameModificationPersistenceError**.
+3. El Jugador selecciona la opción para cerrar la **GUI-UsernameModificationPersistenceError**.
 4. El SJR cierra la **GUI-UsernameModificationPersistenceError.**
 5. Termina el caso de uso.
 
@@ -683,7 +684,7 @@ En caso de éxito:
 
 En caso de fallo:
 
-- El nombre de usuario anterior permanece sin modificaciones.
+- Se conserva el último nombre confirmado en la vista; una nueva consulta permite comprobar un cambio sin respuesta.
 
 ### CU-05 Modificar contraseña
 
@@ -711,9 +712,9 @@ El Jugador selecciona la opción para modificar contraseña desde la **GUI-Accou
 2. El Jugador proporciona los tres valores.
 3. El Jugador selecciona la opción para confirmar.
 4. El SJR verifica que todos los campos requeridos hayan sido proporcionados. (FA-01)
-5. El SJR verifica que la contraseña actual sea correcta. (FA-02)
-6. El SJR comprueba que la nueva contraseña y su confirmación coincidan. (FA-03)
-7. El SJR comprueba que la nueva contraseña cumpla la política establecida. (FA-04)
+5. El SJR comprueba que las contraseñas nuevas coincidan. (FA-03)
+6. El SJR verifica la política de contraseña. (FA-04)
+7. El servidor comprueba la contraseña actual. (FA-02)
 8. El SJR almacena de forma segura la nueva contraseña sustituyendo la anterior. (FE-02)
 9. El SJR cierra la GUI-PasswordModification.
 10. El SJR muestra la GUI-PasswordModificationSuccessful indicando que la modificación de la contraseña se realizó correctamente y la opción para cerrar.
@@ -767,7 +768,7 @@ FE-01. No se puede conectar con el servidor
 
 FE-02. Error al almacenar la nueva contraseña
 
-1. El SJR conserva la contraseña anterior.
+1. El SJR no presenta el cambio como confirmado si no recibe su confirmación.
 2. El **SJR** muestra la **GUI-PasswordModificationPersistenceError** indicando que no fue posible actualizar la contraseña y la opción para cerrar.
 3. El **Jugador** selecciona la opción para cerrar la **GUI-PasswordModificationPersistenceError**.
 4. El **SJR** cierra la **GUI-PasswordModificationPersistenceError.**
@@ -782,7 +783,7 @@ En caso de éxito:
 
 En caso de fallo:
 
-- La contraseña anterior permanece válida y sin modificaciones.
+- Un rechazo confirmado no cambia la contraseña. Si se pierde la respuesta, no se garantiza cuál contraseña quedó vigente.
 
 ### CU-06 Guardar foto de perfil
 
@@ -796,7 +797,8 @@ Permitir que un **Jugador** seleccione una imagen para utilizarla como foto de p
 
 #### Precondiciones
 
--
+- Para modificar una foto existente, se requiere una cuenta registrada y consultar el perfil propio.
+- Durante CU-01, la selección se conserva temporalmente hasta crear la cuenta.
 
 #### Disparador
 
@@ -804,14 +806,14 @@ El **Jugador** selecciona la opción para cambiar su foto de perfil en la GUI-Ac
 
 #### Flujo normal
 
-1. El **SJR** muestra la GUI-ProfileImageModification.
-2. El **Jugador** selecciona la opción para buscar una imagen.
+1. El **Jugador** selecciona cambiar la foto.
+2. El **SJR** abre el selector de archivos del equipo.
 3. El **Jugador** selecciona una imagen almacenada en su equipo. (**FA-02**)
-4. El **SJR** comprueba que la imagen posea un formato permitido y pueda ser procesada. (**FA-01**)
+4. El **SJR** comprueba que sea PNG o JPEG procesable, de hasta 5 MiB y 4096 píxeles por lado. (**FA-01**)
 5. El **SJR** muestra la **GUI-ProfileImageModificationConfirmation** solicitando confirmación del usuario para utilizar la imagen seleccionada.
 6. El **Jugador** confirma que desea utilizar la imagen seleccionada. (**FA-03**)
 7. El **SJR** cierra la **GUI-ProfileImageModificationConfirmation.**
-8. El **SJR** almacena la imagen en el servidor y la asocia a la **Cuenta** del **Jugador**. (**FE-02**) (**FE-01**)
+8. El servidor recodifica la imagen a JPEG con fondo blanco y dimensión máxima de salida de 256 píxeles, y guarda su asociación a la cuenta. Durante el registro se aplica FA-04. (**FE-02**) (**FE-01**)
 9. El **SJR** sustituye la foto anterior (si existía una) asociada a la **Cuenta** del **Jugador**.
 10. El **SJR** muestra la **GUI-ProfileImageModificationSuccessful** indicando que la modificación se realizó correctamente y la opción para cerrar.
 11. El **Jugador** selecciona la opción para cerrar la **GUI-ProfileImageModificationSuccessful**.
@@ -831,7 +833,7 @@ El **Jugador** selecciona la opción para cambiar su foto de perfil en la GUI-Ac
 
 1. El **Jugador** cierra el selector sin escoger una imagen.
 2. El **SJR** conserva la foto anterior.
-3. El flujo continúa en el paso 1 del FN.
+3. Termina la selección sin modificar la foto.
 
 **FA-03. El jugador cancela antes de guardar**
 
@@ -839,6 +841,12 @@ El **Jugador** selecciona la opción para cambiar su foto de perfil en la GUI-Ac
 2. El **SJR** cierra la **GUI-ProfileImageModificationConfirmation**.
 3. El **SJR** conserva la foto anterior.
 4. Termina el caso de uso.
+
+**FA-04. Selección durante el registro**
+
+1. El **SJR** conserva la selección y su vista previa en la GUI-AccountCreation.
+2. No guarda una foto en el servidor ni muestra éxito de actualización todavía.
+3. La imagen se envía al completar CU-01; cancelar el registro descarta la selección temporal.
 
 #### Flujos de excepción
 
@@ -851,7 +859,7 @@ El **Jugador** selecciona la opción para cambiar su foto de perfil en la GUI-Ac
 
 **FE-02. Error al almacenar la imagen**
 
-1. El **SJR** conserva la fotografía anterior.
+1. El **SJR** conserva en la vista la fotografía confirmada, sin garantizar reversión ante pérdida de respuesta.
 2. El **SJR** muestra la **GUI-ProfileImagePersistenceError** indicando que no fue posible actualizar la foto de perfil y la opción para cerrar.
 3. El **Jugador** selecciona la opción para cerrar la **GUI-ProfileImagePersistenceError**.
 4. El **SJR** cierra la **GUI-ProfileImagePersistenceError.**
@@ -861,11 +869,11 @@ El **Jugador** selecciona la opción para cambiar su foto de perfil en la GUI-Ac
 
 **En caso de éxito:**
 
-- La nueva fotografía queda asociada a la **Cuenta**.
+- En una cuenta existente, la fotografía confirmada queda asociada a la cuenta en el servidor. En el registro queda seleccionada hasta completar CU-01.
 
 **En caso de fallo:**
 
-- La fotografía anterior permanece asociada a la **Cuenta**.
+- Se conserva en la vista la foto confirmada o predeterminada; un resultado sin respuesta no se presenta como éxito.
 
 ### CU-07 Mostrar estadísticas del jugador
 
@@ -879,7 +887,7 @@ Permitir que un **Jugador** consulte las estadísticas obtenidas a partir de las
 
 #### Precondiciones
 
-- El **Jugador** debe tener una sesión iniciada.
+- El **Jugador** debe tener una sesión de cuenta registrada y activa.
 - Debe existir comunicación entre el cliente y el servidor.
 
 #### Disparador
@@ -889,7 +897,7 @@ El **Jugador** selecciona la opción para consultar las estadísticas de un perf
 #### Flujo normal
 
 1. El **SJR** identifica al **Jugador** cuyas estadísticas serán consultadas.
-2. El **SJR** consulta las partidas finalizadas en las que participó. (**FA-01**)
+2. El **SJR** consulta sus partidas finalizadas habilitadas para estadísticas, excluyendo partidas contra el sistema, con invitados o inconclusas. (**FA-01**)
 3. El **SJR** determina el resultado obtenido en cada partida.
 4. El **SJR** calcula el total de partidas jugadas, victorias, derrotas y empates.
 5. El **SJR** calcula el porcentaje de victorias cuando corresponda.
@@ -944,7 +952,7 @@ Permitir que un **Jugador** establezca una imagen personalizada como fondo de su
 
 #### Precondiciones
 
-- El **Jugador** debe tener una sesión iniciada.
+- El **Jugador** debe tener una sesión de cuenta registrada y activa.
 
 #### Disparador
 
@@ -953,15 +961,15 @@ El **Jugador** selecciona la opción para personalizar el fondo del tablero en l
 #### Flujo normal
 
 1. El **SJR** muestra la **GUI-BackgroundImageConfiguration** con una selección de archivos del dispositivo del **Jugador**.
-2. El **Jugador** selecciona una imagen. (**FA-02)**
+2. El **Jugador** selecciona una imagen. (**FA-02**)
 3. El **SJR** comprueba que la imagen sea válida. (**FA-01**)
 4. El **SJR** cierra la **GUI-BackgroundImageConfiguration.**
 5. El **SJR** muestra la **GUI-BackgroundImageConfigurationConfirmation** solicitando la confirmación del **Jugador** para usar la imagen.
-6. El **Jugador** confirma el cambio. (**FA-03)**
+6. El **Jugador** confirma el cambio. (**FA-03**)
 7. El **SJR** cierra la **GUI-BackgroundImageConfigurationConfirmation.**
-8. El **SJR** almacena la imagen seleccionada en el servidor y la asocia a la **Cuenta** del **Jugador**. (**FE-02**)
+8. El servidor valida el PNG o JPEG de hasta 5 MiB y 4096 píxeles por lado, lo recodifica a JPEG con fondo blanco y dimensión máxima de salida de 1024 píxeles, y guarda su referencia. Se mantiene un fondo vigente por cuenta y se limpia el sustituido después de confirmar el cambio. (**FE-02**)
 9. El **SJR** muestra la **GUI-BackgroundImageConfigurationSuccessful** indicando que la imagen se configuró correctamente y la opción para cerrar.
-10. El **Jugador** selecciona la opción parar cerrar la **GUI-BackgroundImageConfigurationSuccessful**
+10. El **Jugador** selecciona la opción para cerrar la **GUI-BackgroundImageConfigurationSuccessful**
 11. El **SJR** cierra la **GUI-BackgroundImageConfigurationSuccessful** y muestra la **GUI-Settings**.
 
 #### Flujos alternos
@@ -1010,7 +1018,7 @@ El **Jugador** selecciona la opción para personalizar el fondo del tablero en l
 
 **En caso de fallo:**
 
-- Se conserva la configuración anterior.
+- La vista conserva la configuración confirmada. Si se perdió la respuesta, una nueva consulta permite comprobar el cambio.
 
 ### CU-09 Modificar idioma de interfaz
 
@@ -1024,7 +1032,7 @@ Permitir que un **Jugador** seleccione uno de los idiomas soportados por el **SJ
 
 #### Precondiciones
 
--
+- La aplicación debe estar abierta; no es obligatorio tener una sesión iniciada.
 
 #### Disparador
 
@@ -1035,11 +1043,11 @@ El **Jugador** selecciona la opción para modificar el idioma en la **GUI-LoginS
 1. El **SJR** muestra la **GUI-LanguageSettings** con los idiomas soportados.
 2. El **Jugador** selecciona un idioma. (**FA-03) (FA-02)**
 3. El **SJR** muestra la **GUI-LanguageChangeConfirmation** solicitando confirmación al **Jugador** sobre el cambio de idioma.
-4. El **Jugador** confirma el cambio. (**FA-04)**
+4. El **Jugador** confirma el cambio. (**FA-04**)
 5. El **SJR** comprueba que el idioma continúe disponible entre los idiomas soportados. (**FA-01**)
 6. El **SJR** cierra la **GUI-LanguageChangeConfirmation.**
 7. El **SJR** cierra la **GUI-LanguageSettings.**
-8. El **SJR** guarda el idioma como preferencia del **Jugador**. (**FE-01**)
+8. Con una cuenta registrada, el SJR guarda el idioma en el servidor. Sin sesión o como invitado, el cambio es local. (**FE-01**)
 9. El **SJR** carga los recursos correspondientes al idioma seleccionado. (**FE-02**)
 10. El **SJR** actualiza los textos de la interfaz.
 
@@ -1084,7 +1092,7 @@ El **Jugador** selecciona la opción para modificar el idioma en la **GUI-LoginS
 
 **FE-02. Error al cargar los recursos del idioma**
 
-1. El **SJR** conserva el idioma anterior.
+1. El **SJR** conserva el idioma anterior en la interfaz; si el guardado remoto ya fue confirmado, el servidor puede conservar la preferencia nueva.
 2. El **SJR** muestra la **GUI-LanguageResourcesError** indicando que ocurrió un error al cargar los recursos del idioma seleccionado y la opción cerrar.
 3. El **Jugador** selecciona la opción cerrar.
 4. El **SJR** cierra la **GUI-LanguageResourcesError.**
@@ -1094,12 +1102,12 @@ El **Jugador** selecciona la opción para modificar el idioma en la **GUI-LoginS
 
 **En caso de éxito:**
 
-- El idioma queda asociado a la configuración del **Jugador**.
+- Con cuenta registrada, el idioma confirmado se guarda y se carga al iniciar sesión. En los demás casos se aplica localmente.
 - Los textos propios del sistema se muestran utilizando el idioma seleccionado.
 
 **En caso de fallo:**
 
-- El idioma previamente configurado permanece activo.
+- El idioma anterior permanece activo en la interfaz. Si el guardado remoto ya terminó o su respuesta se perdió, debe consultarse la preferencia del servidor para conocer su estado.
 
 ### CU-10 Desactivar cuenta
 
@@ -1123,9 +1131,9 @@ El **Jugador** selecciona la opción Desactivar cuenta desde la **GUI-AccountInf
 #### Flujo normal
 
 1. El **SJR** muestra la **GUI-AccountDeactivationConfirmation** solicitando confirmación.
-2. El **Jugador** selecciona la opción para desactivar la **Cuenta**.
+2. El **Jugador** confirma y proporciona su contraseña actual; el servidor la verifica. (**FA-02**) (**FA-03**)
 3. El **SJR** comprueba que el **Jugador** no participe en una partida activa. (**FA-01**)
-4. El **SJR** modifica el estado de la **Cuenta** a desactivada sin eliminarla físicamente. (**FE-01)** (**FE-02**)
+4. El **SJR** modifica el estado de la **Cuenta** a desactivada sin eliminarla físicamente. (**FE-01**) (**FE-02**)
 5. El **SJR** conserva las partidas, movimientos, mensajes y resultados históricos asociados.
 6. El **SJR** termina la sesión del **Jugador**.
 7. El **SJR** muestra la **GUI-AccountDeactivationSuccessful** indicando que la desactivación se realizó correctamente y la opción cerrar.
@@ -1150,6 +1158,11 @@ El **Jugador** selecciona la opción Desactivar cuenta desde la **GUI-AccountInf
 3. La **Cuenta** permanece activa.
 4. Termina el caso de uso.
 
+**FA-03. Contraseña actual incorrecta**
+
+1. El **SJR** rechaza la desactivación e informa que la contraseña actual no es correcta.
+2. La cuenta permanece activa; el jugador puede volver a iniciar la operación.
+
 #### Flujos de excepción
 
 **FE-01. No se puede conectar con el servidor**
@@ -1161,7 +1174,7 @@ El **Jugador** selecciona la opción Desactivar cuenta desde la **GUI-AccountInf
 
 **FE-02. Error al modificar el estado de la cuenta**
 
-1. El **SJR** mantiene la **Cuenta** activa.
+1. El **SJR** no confirma la desactivación y aplica la condición de resultado sin confirmar si se pierde la respuesta.
 2. El **SJR** muestra la **GUI-AccountDeactivationPersistenceError** indicando que ocurrió un error al modificar el estado de la cuenta y la opción cerrar.
 3. El **Jugador** selecciona la opción para cerrar la **GUI-AccountDeactivationPersistenceError.**
 4. El **SJR** cierra la **GUI-AccountDeactivationPersistenceError**.
@@ -1174,10 +1187,11 @@ El **Jugador** selecciona la opción Desactivar cuenta desde la **GUI-AccountInf
 - La **Cuenta** queda desactivada.
 - El **Jugador** deja de poder utilizarla.
 - La información histórica permanece almacenada.
+- Se revocan las sesiones y el correo sigue reservado, sin permitir otra cuenta con él.
 
 **En caso de fallo:**
 
-- La **Cuenta** permanece activa.
+- Un rechazo confirmado conserva la cuenta activa. Si se pierde la respuesta, debe comprobarse su estado antes de asegurar que no fue desactivada.
 
 ### CU-11 Crear partida
 
@@ -1201,8 +1215,8 @@ El **Jugador** selecciona la opción Crear partida desde la **GUI-MainMenu**.
 #### Flujo normal
 
 1. El **SJR** muestra la **GUI-MatchCreation** con la configuración de tiempo disponible por turno.
-2. El **Jugador** establece el tiempo por turno.
-3. El **Jugador** selecciona la opción para crear la **Partida**. (**FA-04)**
+2. El **Jugador** establece un tiempo entre 10 y 120 segundos. (**FA-01**)
+3. El **Jugador** selecciona la opción para crear la **Partida**. (**FA-04**)
 4. El **SJR** comprueba que la configuración proporcionada sea válida. (**FA-02**)
 5. El **SJR** crea una nueva **Partida**. (**FE-01**) (**FE-02**)
 6. El **SJR** registra al **Jugador** creador como primer participante.
@@ -1212,7 +1226,7 @@ El **Jugador** selecciona la opción Crear partida desde la **GUI-MainMenu**.
 10. El **SJR** establece la **Partida** en estado Esperando.
 11. El **SJR** cierra la **GUI-MatchCreation**.
 12. El **SJR** muestra la **GUI-WaitingForOpponent** mostrando el **Código de partida** y la opción para jugar contra el sistema
-13. Después de cierta cantidad de tiempo, otro **Jugador** se conecta a la partida. (**FA-03)**
+13. Después de cierta cantidad de tiempo, otro **Jugador** se conecta a la partida. (**FA-03**)
 14. El **SJR** asigna la configuración inicial del tablero y el turno inicial.
 15. El **SJR** establece la **Partida** en estado En curso.
 16. El **SJR** deja de aceptar nuevas conexiones mediante el **Código de partida**.
@@ -1229,14 +1243,14 @@ El **Jugador** selecciona la opción Crear partida desde la **GUI-MainMenu**.
 **FA-02. Configuración de tiempo inválida**
 
 1. El **SJR** muestra la **GUI-InvalidTurnTime** indicando que la configuración ingresada de tiempo no es válida y la opción cerrar.
-2. El **Jugador** selecciona la opción para cerra la **GUI-InvalidTurnTime**.
+2. El **Jugador** selecciona la opción para cerrar la **GUI-InvalidTurnTime**.
 3. El **SJR** cierra la **GUI-InvalidTurnTime.**
 4. El flujo continúa en el paso 2 del FN.
 
 **FA-03. Crear partida contra el SJR**
 
 1. El **Jugador** selecciona jugar contra un oponente controlado por el **SJR**.
-2. El **SJR** crea la **Partida** con ambos participantes.
+2. El **SJR** incorpora el oponente del sistema a la partida en espera existente, sin crear otra partida.
 3. El **SJR** asigna la configuración inicial del tablero y el turno inicial.
 4. El **SJR** establece la **Partida** en estado En curso.
 5. El **SJR** deja de aceptar conexiones mediante el **Código de partida.**
@@ -1257,6 +1271,13 @@ El **Jugador** selecciona la opción Crear partida desde la **GUI-MainMenu**.
 3. El **SJR** cierra la **GUI-WaitingForOpponent**.
 4. El **SJR** muestra la **GUI-MainMenu**.
 5. Termina el caso de uso.
+
+**FA-06. Partida por invitación**
+
+1. Una cuenta registrada selecciona un amigo para invitarlo y configura la partida.
+2. El **SJR** crea una partida privada y prepara la invitación; la entrega del correo se procesa en segundo plano.
+3. La partida no se publica en la lista de partidas disponibles y su ingreso se valida contra el destinatario de la invitación.
+4. El creador permanece en espera hasta que se incorpore el destinatario o cancele la partida.
 
 #### Flujos de excepción
 
@@ -1283,7 +1304,8 @@ El **Jugador** selecciona la opción Crear partida desde la **GUI-MainMenu**.
 - El tablero posee la configuración inicial válida.
 - El **Jugador** creador se encuentra registrado como participante.
 - La **Partida** queda Esperando o En curso según el tipo de oponente.
-- La **Partida** posee un **Código de partida** válido que permite a otro participante localizarla directamente.
+- El código permite localizarla mientras espera y deja de admitir participantes al comenzar.
+- Contra el sistema, el humano ocupa el asiento 1 y el sistema el 2; no se habilita chat ni cómputo estadístico.
 
 **En caso de fallo:**
 
@@ -1301,7 +1323,7 @@ Permitir que un **Jugador** consulte la información y el estado correspondiente
 
 #### Precondiciones
 
-- El **Jugador** debe tener una sesión iniciada.
+- El **Jugador** debe tener una sesión de cuenta registrada y activa.
 - Debe existir comunicación con el servidor.
 
 #### Disparador
@@ -1310,7 +1332,7 @@ El **Jugador** selecciona una **Partida** para consultar su información.
 
 #### Flujo normal
 
-1. El **SJR** obtiene el identificador de la **Partida** seleccionada. (**FE-02)**
+1. El **SJR** obtiene el identificador de la **Partida** seleccionada. (**FE-02**)
 2. El **SJR** verifica que la **Partida** exista. (**FA-01**)
 3. El **SJR** consulta los participantes.
 4. El **SJR** consulta el estado de la **Partida**.
@@ -1339,6 +1361,18 @@ El **Jugador** selecciona una **Partida** para consultar su información.
 2. El **SJR** muestra el estado actual sin resultado final.
 3. El flujo continúa en el paso 10 del FN.
 
+**FA-03. Repetición de una partida del historial**
+
+1. El **SJR** muestra los movimientos recuperados y permite avanzar, retroceder o reproducirlos sobre el tablero.
+2. La repetición no modifica la partida ni vuelve a ejecutar sus reglas en el servidor.
+
+**FA-04. Observación de una partida en curso**
+
+1. Una cuenta registrada consulta las partidas observables en curso, públicas o por invitación.
+2. Al seleccionar una, el **SJR** valida que siga activa y abre la vista como observador, sin asiento de jugador.
+3. El observador recibe los cambios del tablero y puede recuperar su canal ante una desconexión. Cerrar la vista no modifica la partida ni su resultado.
+4. Los invitados no tienen acceso a esta opción.
+
 #### Flujos de excepción
 
 **FE-01. No se puede conectar con el servidor**
@@ -1363,7 +1397,7 @@ El **Jugador** selecciona una **Partida** para consultar su información.
 
 **En caso de fallo:**
 
-- No se muestra el estado de la **Partida**.
+- No se presenta información fallida como actualizada; el estado confirmado disponible se conserva conforme a las condiciones comunes.
 
 ### CU-13 Mostrar partidas disponibles
 
@@ -1385,7 +1419,7 @@ El **Jugador** selecciona la opción Unirse a una partida desde la GUI-MainMenu.
 
 #### Flujo normal
 
-1. El **SJR** consulta las **Partidas** en estado Esperando.
+1. El **SJR** consulta las partidas públicas en estado Esperando con creador activo, excluyendo la partida propia.
 2. El **SJR** excluye aquellas que ya poseen dos participantes.
 3. El **SJR** excluye las partidas contra un oponente controlado por el **SJR**.
 4. El **SJR** muestra la GUI-AvailableMatches con las partidas disponibles. (**FA-01**)
@@ -1430,7 +1464,7 @@ El **Jugador** selecciona la opción Unirse a una partida desde la GUI-MainMenu.
 
 **En caso de fallo:**
 
-- No se muestra la lista de partidas.
+- Se conserva la lista confirmada disponible y se informa el fallo; una falta de conexión no se presenta como ausencia de partidas.
 
 ### CU-14 Modificar partida
 
@@ -1456,10 +1490,10 @@ El **Jugador creador** selecciona la opción para modificar la configuración de
 
 1. El **SJR** muestra la **GUI-MatchSettings** con la configuración actual de tiempo disponible por turno y la opción para guardar.
 2. El **Jugador creador** modifica el tiempo disponible por turno.
-3. El **Jugador creador** selecciona la opción para guardar. (**FA-04)**
+3. El **Jugador creador** selecciona la opción para guardar. (**FA-04**)
 4. El **SJR** verifica que la **Partida** continúe en estado Esperando. (**FA-01**)
 5. El **SJR** verifica que el **Jugador** continúe siendo el creador. (**FA-02**)
-6. El **SJR** valida la nueva configuración. (**FA-03**)
+6. El **SJR** valida que el tiempo esté entre 10 y 120 segundos. Si coincide con el actual, termina sin enviar una modificación. (**FA-03**)
 7. El **SJR** actualiza la configuración de la **Partida**. (**FE-02**)
 8. El **SJR** muestra la **GUI-MatchSettingsModificationSuccessful** indicando que la configuración fue modificada exitosamente y la opción para cerrar.
 9. El **Jugador** selecciona la opción para cerrar la **GUI-MatchSettingsModificationSuccessful**.
@@ -1507,7 +1541,7 @@ El **Jugador creador** selecciona la opción para modificar la configuración de
 
 **FE-02. Error al actualizar la partida**
 
-1. El **SJR** conserva la configuración anterior.
+1. El **SJR** conserva en la vista la última configuración confirmada; si se perdió la respuesta, no asegura que el cambio fue revertido.
 2. El **SJR** muestra la **GUI-MatchSettingsPersistenceError** indicando que no fue posible modificar la configuración de la partida y la opción para cerrar.
 3. El **Jugador** selecciona la opción para cerrar la **GUI-MatchSettingsPersistenceError**.
 4. El **SJR** cierra la **GUI-MatchSettingsPersistenceError**.
@@ -1522,7 +1556,7 @@ El **Jugador creador** selecciona la opción para modificar la configuración de
 
 **En caso de fallo:**
 
-- Se conserva la configuración anterior.
+- Un rechazo conserva la configuración anterior. Si se pierde la respuesta, la vista mantiene la última confirmada hasta consultar el estado vigente.
 
 ### CU-15 Unirse a partida
 
@@ -1536,7 +1570,7 @@ Permitir que un **Jugador** se incorpore como segundo participante de una **Part
 
 #### Precondiciones
 
-- El **Jugador** debe tener una sesión iniciada.
+- El **Jugador** debe tener una sesión de cuenta registrada o de invitado activa.
 - Debe existir una **Partida** disponible a la cual se desea unir.
 
 #### Disparador
@@ -1545,7 +1579,7 @@ El **Jugador** selecciona una **Partida** en la **GUI-AvailableMatches** o selec
 
 #### Flujo normal
 
-1. El jugador no selecciona Unirse mediante código (**FA-04)**
+1. El jugador no selecciona Unirse mediante código (**FA-04**)
 2. El **SJR** obtiene el identificador de la **Partida** seleccionada.
 3. El **SJR** vuelve a consultar el estado actual de la **Partida**.
 4. El **SJR** verifica que continúe en estado Esperando. (**FA-01**)
@@ -1569,7 +1603,7 @@ El **Jugador** selecciona una **Partida** en la **GUI-AvailableMatches** o selec
 
 **FA-02. El jugador intenta unirse a su propia partida**
 
-1. El **SJR** muestra la **GUI-CannotJoinOwnMatch** indicando que no un jugador no puede unirse a su propia partida y la opción para cerrar.
+1. El **SJR** muestra la **GUI-CannotJoinOwnMatch** indicando que un jugador no puede unirse a su propia partida y la opción para cerrar.
 2. El **Jugador** selecciona la opción para cerrar la **GUI-CannotJoinOwnMatch.**
 3. El **SJR** cierra la **GUI-CannotJoinOwnMatch**.
 4. El flujo continúa en CU-13.
@@ -1587,7 +1621,7 @@ El **Jugador** selecciona una **Partida** en la **GUI-AvailableMatches** o selec
 3. El **Jugador** ingresa el código.
 4. El **Jugador** selecciona la opción para unirse.
 5. El **SJR** verifica que se haya proporcionado un código y que cumpla el formato establecido. (**FA-05**)
-6. El **SJR** busca una **Partida** disponible asociada al código proporcionado. (**FA-06**)
+6. El **SJR** busca una partida disponible y verifica la autorización de la invitación si es privada. (**FA-06**) (**FA-07**)
 7. El **SJR** obtiene el identificador de la **Partida** correspondiente.
 8. El **SJR** cierra la **GUI-JoinMatchByCode**.
 9. El flujo continúa en el paso 3 del FN.
@@ -1606,6 +1640,11 @@ El **Jugador** selecciona una **Partida** en la **GUI-AvailableMatches** o selec
 3. El **Jugador** o **Invitado** selecciona la opción para cerrar la **GUI-MatchCodeNotAvailable**.
 4. El **SJR** cierra la **GUI-MatchCodeNotAvailable**.
 5. El flujo continúa en el paso 3 del FA-04.
+
+**FA-07. Invitación no autorizada o no confirmada**
+
+1. El **SJR** rechaza el ingreso a una partida privada si la cuenta no corresponde al destinatario o la invitación todavía no está confirmada.
+2. No incorpora otro participante ni inicia la partida por ese intento.
 
 #### Flujos de excepción
 
@@ -1632,12 +1671,12 @@ El **Jugador** selecciona una **Partida** en la **GUI-AvailableMatches** o selec
 - La **Partida** se encuentra En curso.
 - Existe un turno inicial definido.
 - El **Código de partida** deja de permitir el ingreso de nuevos participantes.
-- Si participa un **Invitado**, este conserva las restricciones propias de su sesión temporal.
+- Si participa un invitado, el chat se deshabilita para ambos y la partida no cuenta para estadísticas. Entre cuentas registradas se habilita su cómputo conforme al resultado final.
 
 **En caso de fallo:**
 
 - El **Jugador** no queda parcialmente asociado a la **Partida**.
-- La disponibilidad del código no cambia como consecuencia de un intento fallido.
+- Un rechazo confirmado no modifica la disponibilidad del código. Si se perdió la respuesta, debe consultarse la partida para conocer el resultado.
 
 ### CU-16 Realizar movimiento
 
@@ -1666,9 +1705,9 @@ Comienza el turno del **Jugador** en la GUI-Game.
 2. El **SJR** identifica visualmente las posiciones válidas en el tablero.
 3. El **SJR** inicia el temporizador del turno utilizando el tiempo configurado para la **Partida**. (**FA-03**) (**FA-04**)
 4. El **Jugador** selecciona una posición del tablero.
-5. El **SJR** comprueba que la posición continúe siendo válida. (**FA-01**)
+5. El cliente impide enviar posiciones fuera de los movimientos válidos conocidos. El servidor vuelve a validar posición, turno y versión esperada antes de aplicar la jugada. (**FA-01**) (**FA-07**)
 6. El **SJR** determina las fichas que deben cambiar conforme a las reglas de Reversi.
-7. El **SJR** crea el registro del **Movimiento**, indicando que fue realizado por el **Jugador**. (**FE-02**)
+7. El **SJR** incorpora el movimiento al estado autorizado en memoria y encola su sincronización a la base de datos, indicando su origen manual. (**FE-02**)
 8. El **SJR** actualiza el estado del tablero.
 9. El **SJR** reinicia el contador de agotamientos consecutivos del **Jugador**, debido a que realizó el movimiento dentro del tiempo disponible.
 10. El **SJR** actualiza la cantidad de fichas de cada participante.
@@ -1739,39 +1778,37 @@ Comienza el turno del **Jugador** en la GUI-Game.
 6. El **SJR** muestra la GUI-MatchResult con el resultado definitivo.
 7. Termina el caso de uso.
 
+**FA-07. Turno o versión desactualizados**
+
+1. El servidor rechaza una solicitud que no corresponda al turno o a la versión vigente.
+2. El cliente recupera el estado autorizado antes de permitir una nueva jugada.
+
 #### Flujos de excepción
 
-**FE-01. Se pierde la conexión con el servidor antes de registrar el movimiento**
+**FE-01. Pérdida de comunicación durante una jugada**
 
-1. El **SJR** no considera confirmado el movimiento.
-2. El SJR muestra la **GUI-ServerConnectionFailed** indicando que no se pudo establecer comunicación con el servidor y la opción para cerrar.
-3. El Jugador selecciona la opción para cerrar la **GUI-ServerConnectionFailed.**
-4. El SJR cierra la **GUI-ServerConnectionFailed.**
-5. El estado persistido de la **Partida** permanece en el último movimiento confirmado.
-6. Termina el caso de uso.
+1. El cliente no presenta una jugada como confirmada si no recibió la confirmación del servidor.
+2. Inicia la recuperación del canal y conserva el último tablero confirmado; el turno sigue corriendo en el servidor.
+3. Al recuperar la conexión, consulta el estado vigente, que puede incluir la jugada cuya respuesta se perdió. No reenvía a ciegas esa jugada.
+4. Si vence la ventana de reconexión y la partida sigue activa, el servidor la concluye como Inconclusa por pérdida de conexión, sin ganador.
 
-**FE-02. Error al registrar el movimiento o actualizar el tablero**
+**FE-02. Indisponibilidad de persistencia durante la sincronización**
 
-1. El **SJR** evita almacenar un **Movimiento** sin su correspondiente actualización de estado.
-2. El **SJR** conserva el último estado válido de la **Partida**.
-3. El **SJR** muestra la **GUI-MovementPersistenceError** indicando que no se pudo registrar el movimiento ni actualizar el tablero y la opción cerrar.
-4. El **Jugador** selecciona la opción para cerrar la **GUI-MovementPersistenceError.**
-5. El **SJR** cierra la **GUI-MovementPersistenceError.**
-6. Termina el caso de uso.
+1. El estado confirmado en memoria sigue siendo la autoridad de la partida; no se revierte una jugada aceptada porque la base no esté disponible.
+2. El servidor registra el fallo y conserva el trabajo pendiente para reintentar la sincronización, con una espera de cinco segundos ante fallos.
+3. Los clientes continúan recibiendo el estado de juego. No se muestra una alerta de guardado por cada reintento interno.
 
-**FE-03. Error al registrar el resultado de una partida finalizada**
+**FE-03. Resultado pendiente de sincronización**
 
-1. El **SJR** muestra la **GUI-MatchResultPersistenceError** indicando que no se pudo guardar el resultado de la partida y la opción para cerrar.
-2. El **Jugador** selecciona la opción para cerrar la **GUI-MatchResultPersistenceError.**
-3. El **SJR** cierra la **GUI-MatchResultPersistenceError.**
-4. El **SJR** evita aceptar nuevos movimientos hasta resolver el estado persistente de la **Partida**.
-5. Termina el caso de uso.
+1. La partida terminada en memoria no acepta nuevos movimientos.
+2. El servidor conserva el resultado pendiente y reintenta guardarlo cuando la base vuelve a estar disponible.
+3. El historial y las estadísticas pueden no reflejar el resultado hasta completar la sincronización. No se garantiza recuperar cambios solo en memoria tras detener el proceso servidor.
 
 #### Postcondiciones
 
 **En caso de éxito con continuación de la partida:**
 
-- Existe un nuevo **Movimiento** válido registrado.
+- Existe un movimiento válido confirmado en memoria, con su sincronización persistente pendiente o completada.
 - El tablero corresponde al movimiento realizado.
 - La cantidad de fichas se encuentra actualizada.
 - El turno siguiente ha sido determinado correctamente.
@@ -1784,7 +1821,7 @@ Comienza el turno del **Jugador** en la GUI-Game.
 
 **En caso de fallo:**
 
-- El estado persistente de la **Partida** permanece en el último estado válido confirmado.
+- El cliente conserva su último estado confirmado hasta recuperar el autorizado por el servidor. Un fallo de SQL no revierte un estado ya aceptado en memoria.
 
 ### CU-17 Abandonar partida
 
@@ -1814,9 +1851,9 @@ El **Jugador** selecciona la opción para abandonar la partida en la **GUI-Game*
 6. El **SJR** modifica el estado de la **Partida** a Finalizada.
 7. El **SJR** registra Abandono como motivo de finalización. (**FE-02**)
 8. El **SJR** conserva todos los movimientos anteriores.
-9. El **SJR** muestra la **GUI-MatchResult** indicando el ganador de la partida y la opción para cerrar.
-10. El **Jugador** selecciona la opción para cerrar la **GUI-MatchResult.**
-11. El **SJR** cierra la **GUI-MatchResult.**
+9. El **SJR** confirma el abandono al solicitante y notifica el resultado al oponente.
+10. El jugador que abandonó cierra la confirmación.
+11. El **SJR** devuelve al jugador que abandonó a la GUI-MainMenu.
 12. Termina el caso de uso.
 
 #### Flujos alternos
@@ -1836,23 +1873,23 @@ El **Jugador** selecciona la opción para abandonar la partida en la **GUI-Game*
 3. El **SJR** muestra la **GUI-MatchResult** existente.
 4. Termina el caso de uso.
 
+**FA-03. El usuario es observador**
+
+1. Cierra la vista y su canal de observación.
+2. No solicita abandono ni modifica la partida de los participantes.
+
 #### Flujos de excepción
 
-**FE-01. No se puede conectar con el servidor**
+**FE-01. No se puede confirmar el abandono**
 
-1. El **SJR** no confirma el abandono.
-2. El SJR muestra la **GUI-ServerConnectionFailed** indicando que no se pudo establecer comunicación con el servidor y la opción para cerrar.
-3. El Jugador selecciona la opción para cerrar la **GUI-ServerConnectionFailed.**
-4. El SJR cierra la **GUI-ServerConnectionFailed.**
-5. Termina el caso de uso.
+1. El **SJR** informa el fallo de comunicación y no presenta la operación como confirmada.
+2. La pérdida de respuesta no prueba que el servidor rechazara el abandono; al recuperar la conexión se consulta el estado vigente.
+3. Agotar la ventana de reconexión mientras la partida sigue activa causa una conclusión Inconclusa, distinta del abandono voluntario.
 
-**FE-02. Error al registrar la finalización**
+**FE-02. Error al sincronizar la finalización**
 
-1. El **SJR** muestra la **GUI-MatchResultPersistenceError** indicando que ocurrió un error al registrar la finalización de la **Partida** y con la opción para cerrar.
-2. El **Jugador** selecciona la opción para cerrar la **GUI-MatchResultPersistenceError.**
-3. El **SJR** cierra la **GUI-MatchResultPersistenceError.**
-4. El **SJR** evita registrar un resultado parcial.
-5. Termina el caso de uso.
+1. El servidor mantiene el resultado confirmado en memoria y registra el fallo de persistencia.
+2. Conserva la sincronización pendiente y reintenta, sin deshacer el abandono ni aceptar nuevas jugadas.
 
 #### Postcondiciones
 
@@ -1878,7 +1915,7 @@ Permitir que un **Jugador** consulte las **Partidas** en las que ha participado 
 
 #### Precondiciones
 
-- El **Jugador** debe tener una sesión iniciada.
+- El **Jugador** debe tener una sesión de cuenta registrada y activa.
 
 #### Disparador
 
@@ -1886,9 +1923,9 @@ El **Jugador** selecciona la opción para el historial de partidas en la **GUI-M
 
 #### Flujo normal
 
-1. El **SJR** consulta las **Partidas** asociadas al **Jugador**. (**FE-01) (FE-02)**
+1. El **SJR** consulta las partidas Finalizadas o Inconclusas asociadas a la cuenta, incluidas las jugadas contra el sistema. (**FE-01**) (**FE-02**)
 2. El **SJR** obtiene para cada partida el oponente, fecha, estado, resultado, puntaje final y motivo de finalización cuando corresponda.
-3. El **SJR** ordena las partidas de la más reciente a la más antigua.
+3. El **SJR** ordena las partidas por fecha de creación descendente.
 4. El **SJR** muestra la **GUI-MatchHistory**. (**FA-01**)
 5. El **Jugador** consulta el historial.
 6. El **Jugador** puede seleccionar una partida para iniciar CU-12 Mostrar información de partida.
@@ -1927,7 +1964,7 @@ El **Jugador** selecciona la opción para el historial de partidas en la **GUI-M
 
 **En caso de fallo:**
 
-- No se muestra ninguna **Partida**.
+- Se conservan los registros confirmados disponibles y se informa la indisponibilidad, sin presentarla como un historial vacío.
 
 ### CU-19 Mostrar información de movimiento
 
@@ -1952,7 +1989,7 @@ El **Jugador** selecciona la opción para consultar los movimientos de una **Par
 1. El **SJR** obtiene el identificador de la **Partida**.
 2. El **SJR** consulta sus **Movimientos**.
 3. El **SJR** ordena los movimientos conforme a su secuencia.
-4. El **SJR** obtiene para cada movimiento el jugador, posición, fecha y hora, fichas afectadas y origen manual o automático (agrupando en *automático* tanto movimientos por vencimiento de turno como los realizados por el sistema, sin distinción en la vista).
+4. El **SJR** obtiene para cada movimiento el jugador, posición, fecha y hora local, cantidad de fichas volteadas y origen manual o automático (agrupando en *automático* tanto movimientos por vencimiento de turno como los realizados por el sistema, sin distinción en la vista).
 5. El **SJR** muestra la **GUI-MovementHistory** con la información de los **Movimientos** y la opción para cerrar. (**FA-01**)
 6. El **Jugador** consulta la información.
 7. El **Jugador** selecciona la opción para cerrar la **GUI-MovementHistory**.
@@ -1960,7 +1997,10 @@ El **Jugador** selecciona la opción para consultar los movimientos de una **Par
 
 #### Flujos alternos
 
--
+**FA-01. Partida sin movimientos registrados**
+
+1. El **SJR** muestra la información de la partida sin entradas de movimientos.
+2. No inventa movimientos para reconstruir un historial vacío.
 
 #### Flujos de excepción
 
@@ -1986,7 +2026,7 @@ El **Jugador** selecciona la opción para consultar los movimientos de una **Par
 
 **En caso de fallo:**
 
-- Ningún **Movimiento** es mostrado.
+- Se informa el fallo sin presentar los datos disponibles como una recuperación completa y actualizada.
 
 ### CU-20 Consultar instrucciones
 
@@ -2001,6 +2041,8 @@ Permitir que un **Jugador** consulte las instrucciones y reglas de Reversi dispo
 #### Precondiciones
 
 - El **SJR** debe disponer de los recursos de instrucciones correspondientes.
+
+Durante una partida, las instrucciones incluyen el color asignado y el tiempo configurado.
 
 #### Disparador
 
@@ -2061,14 +2103,14 @@ Permitir que un **Jugador** envíe una solicitud de amistad a otro **Jugador**.
 
 #### Precondiciones
 
-- El **Jugador** debe tener una sesión iniciada.
+- El **Jugador** debe tener una sesión de cuenta registrada y activa.
 - La **Cuenta** destinataria debe encontrarse activa.
 
 #### Disparador
 
 El **Jugador** selecciona la opción para agregar amigo desde el perfil de otro **Jugador, GUI-AccountInformation**.
 
-El **Jugador** selecciona la opción para enviar solicitud desde la **GUI-AddFriends.**
+El **Jugador** abre la ventana flotante GUI-AddFriends desde el menú, busca por nombre y selecciona enviar solicitud. La búsqueda excluye su propia cuenta, las inactivas y los amigos aceptados. Una solicitud pendiente puede aparecer, pero no permite duplicarla.
 
 #### Flujo normal
 
@@ -2100,15 +2142,15 @@ El **Jugador** selecciona la opción para enviar solicitud desde la **GUI-AddFri
 **FA-03. Ya existe una solicitud pendiente**
 
 1. El **SJR** muestra la **GUI-FriendRequestAlreadyPending** indicando que ya existe una solicitud pendiente y la opción para cerrar.
-2. El **Jugador** selecciona la opción para cerrar la **GUI-FriendshipAlreadyExists.**
-3. El **SJR** cierra la **GUI-FriendshipAlreadyExists.**
+2. El **Jugador** selecciona la opción para cerrar la **GUI-FriendRequestAlreadyPending.**
+3. El **SJR** cierra la **GUI-FriendRequestAlreadyPending.**
 4. Termina el caso de uso.
 
 **FA-04. La cuenta destinataria dejó de estar disponible**
 
 1. El **SJR** muestra la **GUI-AccountNotAvailable** indicando que la cuenta seleccionada ya no está disponible y la opción para cerrar.
-2. El **Jugador** selecciona la opción para cerrar la **GUI-FriendshipAlreadyExists.**
-3. El **SJR** cierra la **GUI-FriendshipAlreadyExists.**
+2. El **Jugador** selecciona la opción para cerrar la **GUI-AccountNotAvailable.**
+3. El **SJR** cierra la **GUI-AccountNotAvailable.**
 4. Termina el caso de uso.
 
 #### Flujos de excepción
@@ -2150,7 +2192,7 @@ Permitir que un **Jugador** consulte las solicitudes de amistad pendientes que h
 
 #### Precondiciones
 
-- El **Jugador** debe tener una sesión iniciada.
+- El **Jugador** debe tener una sesión de cuenta registrada y activa.
 
 #### Disparador
 
@@ -2197,7 +2239,7 @@ El **Jugador** selecciona la opción para ver solicitudes de amistad en la **GUI
 
 **En caso de fallo:**
 
-- Ninguna solicitud es mostrada.
+- Se conserva la última lista confirmada disponible y se informa que no pudo actualizarse; no se presenta el fallo como ausencia de solicitudes.
 
 ### CU-23 Responder solicitud de amistad
 
@@ -2211,7 +2253,7 @@ Permitir que el **Jugador** destinatario acepte o rechace una solicitud de amist
 
 #### Precondiciones
 
-- El **Jugador** debe tener una sesión iniciada.
+- El **Jugador** debe tener una sesión de cuenta registrada y activa.
 - Debe existir una solicitud Pendiente dirigida al **Jugador**.
 
 #### Disparador
@@ -2220,14 +2262,14 @@ El **Jugador** selecciona una solicitud desde la **GUI-FriendRequests**.
 
 #### Flujo normal
 
-1. El **SJR** muestra la información de la solicitud y las opciones Aceptar y Rechazar.
+1. El **SJR** muestra la solicitud y las opciones Aceptar, Rechazar y Cancelar. (**FA-04**)
 2. El **Jugador** selecciona Aceptar. (**FA-01**)
 3. El **SJR** verifica que la solicitud continúe en estado Pendiente. (**FA-02**)
 4. El **SJR** verifica que el **Jugador** sea su destinatario. (**FA-03**)
 5. El **SJR** cambia el estado de la solicitud a Aceptada. (**FE-02**)
 6. El **SJR** establece la relación de amistad entre ambos jugadores.
 7. El **SJR** muestra la **GUI-FriendRequestAccepted** indicando que la solicitud de amistad fue aceptada de manera exitosa y la opción para cerrar.
-8. El **Jugador** selecciona la opción parar cerrar la **GUI-FriendRequestAccepted**.
+8. El **Jugador** selecciona la opción para cerrar la **GUI-FriendRequestAccepted**.
 9. El **SJR** cierra la **GUI-FriendRequestAccepted.**
 10. El **SJR** actualiza la **GUI-FriendRequests**.
 
@@ -2275,7 +2317,7 @@ El **Jugador** selecciona una solicitud desde la **GUI-FriendRequests**.
 
 **FE-02. Error al actualizar la solicitud**
 
-1. El **SJR** conserva su estado anterior.
+1. El **SJR** conserva en la vista el último estado confirmado, sin asegurar que una solicitud sin respuesta no fue actualizada.
 2. El **SJR** muestra la **GUI-FriendRequestPersistenceError** indicando que ocurrió un error al actualizar el estado de la solicitud y la opción cerrar.
 3. El **Jugador** selecciona la opción para cerrar la **GUI-FriendRequestPersistenceError.**
 4. El **SJR** cierra la **GUI-FriendRequestPersistenceError**.
@@ -2295,7 +2337,7 @@ El **Jugador** selecciona una solicitud desde la **GUI-FriendRequests**.
 
 **En caso de fallo:**
 
-- La solicitud conserva su estado anterior.
+- Si se perdió la respuesta, una nueva consulta determina si la solicitud ya fue aceptada o rechazada.
 
 ### CU-24 Mostrar amigos
 
@@ -2309,17 +2351,17 @@ Permitir que un **Jugador** consulte la lista de jugadores con los que mantiene 
 
 #### Precondiciones
 
-- El **Jugador** debe tener una sesión iniciada.
+- El **Jugador** debe tener una sesión de cuenta registrada y activa.
 
 #### Disparador
 
-El **Jugador** selecciona la opción Amigos en la **GUI-MainMenu**.
+El **Jugador** accede al panel de amigos integrado en la GUI-MainMenu.
 
 #### Flujo normal
 
-1. El **SJR** consulta las relaciones de amistad del **Jugador**. (**FE-01)** (**FE-02)**
+1. El **SJR** consulta las relaciones de amistad del **Jugador**. (**FE-01**) (**FE-02**)
 2. El **SJR** selecciona únicamente las relaciones aceptadas y válidas.
-3. El **SJR** obtiene el nombre de usuario, foto de perfil e información pública necesaria de cada amigo.
+3. El **SJR** obtiene nombre y presencia de los amigos de cuentas activas. Las fotos se cargan por separado; si una falla, se mantiene la confirmada o la predeterminada sin descartar la lista.
 4. El **SJR** muestra la **GUI-Friends** con la lista de amigos. (**FA-01**)
 5. El **Jugador** consulta su lista de amigos.
 6. El **Jugador** puede seleccionar un amigo para consultar su perfil o iniciar CU-25 Eliminar amigo.
@@ -2328,10 +2370,8 @@ El **Jugador** selecciona la opción Amigos en la **GUI-MainMenu**.
 
 **FA-01. El jugador no tiene amigos**
 
-1. El **SJR** muestra la **GUI-Friends** sin registros y un mensaje informativo indicando que no hay amigos aún y la opción para cerrar.
-2. El **Jugador** selecciona la opción para cerrar la **GUI-Friends.**
-3. El **SJR** cierra la **GUI-Friends.**
-4. Termina el caso de uso.
+1. Tras una consulta exitosa sin amistades, el **SJR** mantiene el panel visible e informa que el jugador aún no tiene amigos.
+2. El jugador puede buscar usuarios para enviar una solicitud o continuar en el menú.
 
 #### Flujos de excepción
 
@@ -2357,7 +2397,7 @@ El **Jugador** selecciona la opción Amigos en la **GUI-MainMenu**.
 
 **En caso de fallo:**
 
-- No se muestra ninguna relación.
+- El panel conserva la última lista confirmada y muestra un aviso de disponibilidad. No presenta la presencia como recién comprobada si el canal está desconectado.
 
 ### CU-25 Eliminar amigo
 
@@ -2371,7 +2411,7 @@ Permitir que un **Jugador** termine una relación de amistad existente con otro 
 
 #### Precondiciones
 
-- El **Jugador** debe tener una sesión iniciada.
+- El **Jugador** debe tener una sesión de cuenta registrada y activa.
 - Debe existir una relación de amistad aceptada.
 
 #### Disparador
@@ -2403,7 +2443,7 @@ El **Jugador** selecciona la opción Eliminar amigo desde la **GUI-Friends**.
 **FA-02. La relación ya no existe**
 
 1. El **SJR** muestra la **GUI-FriendshipNotFound** con un mensaje informativo indicando que no se encontró la relación de amistad y la opción para cerrar.
-2. El **Jugador** selecciona la opción para cerrar la **GUI-FiendshipNotFound**.
+2. El **Jugador** selecciona la opción para cerrar la **GUI-FriendshipNotFound**.
 3. El **SJR** cierra la **GUI-FriendshipNotFound**.
 4. El **SJR** actualiza la lista de amigos.
 5. Termina el caso de uso.
@@ -2419,7 +2459,7 @@ El **Jugador** selecciona la opción Eliminar amigo desde la **GUI-Friends**.
 
 **FE-02. Error al eliminar la relación**
 
-1. El **SJR** conserva la amistad.
+1. El **SJR** no confirma la eliminación y conserva la última lista confirmada hasta una nueva consulta.
 2. El **SJR** muestra la **GUI-FriendRemovalPersistenceError** indicando que ocurrió un error al eliminar la amistad y la opción cerrar.
 3. El **Jugador** selecciona la opción para cerrar la **GUI-FriendRemovalPersistenceError.**
 4. El **SJR** cierra la **GUI-FriendRemovalPersistenceError**.
@@ -2434,7 +2474,7 @@ El **Jugador** selecciona la opción Eliminar amigo desde la **GUI-Friends**.
 
 **En caso de fallo:**
 
-- La relación permanece sin modificaciones.
+- Un rechazo confirmado no elimina la relación. Si se perdió la respuesta, una nueva consulta permite comprobar si la eliminación llegó a realizarse.
 
 ### CU-26 Enviar mensaje
 
@@ -2448,8 +2488,8 @@ Permitir que un **Jugador** envíe un mensaje dentro de una conversación autori
 
 #### Precondiciones
 
-- El **Jugador** debe tener una sesión iniciada.
-- El **Jugador** debe tener autorización para participar en la conversación.
+- El **Jugador** debe tener una sesión de cuenta registrada y activa.
+- El jugador debe participar en una partida en curso entre cuentas registradas. No se habilita chat contra el sistema ni si algún participante es invitado.
 - Debe existir comunicación entre el cliente y el servidor.
 
 #### Disparador
@@ -2459,10 +2499,10 @@ El **Jugador** escribe un mensaje en la **GUI-Chat** y selecciona la opción par
 #### Flujo normal
 
 1. El **SJR** obtiene el contenido escrito por el **Jugador**.
-2. El **SJR** verifica que el contenido no se encuentre vacío. (**FA-01**)
+2. El **SJR** comprueba que el contenido no esté vacío ni supere 200 caracteres. (**FA-01**) (**FA-06**)
 3. El **SJR** verifica que el **Jugador** continúe autorizado para participar en la conversación. (**FA-02**)
 4. El **SJR** consulta si el **Jugador** posee un **Muteo** vigente. (**FA-03**)
-5. El **SJR** analiza el contenido utilizando las reglas de moderación correspondientes a los idiomas soportados. (**FA-04**)
+5. El **SJR** comprueba el límite de dos mensajes por cuenta en una ventana de un segundo y analiza el contenido con las reglas de moderación. (**FA-04**) (**FA-07**)
 6. El **SJR** determina que el mensaje no contiene ninguna palabra o expresión prohibida.
 7. El **SJR** crea el **Mensaje** asociándolo con el **Jugador**, la conversación y la fecha y hora correspondientes. (**FE-02**)
 8. El **SJR** almacena el **Mensaje**.
@@ -2502,7 +2542,7 @@ El **Jugador** escribe un mensaje en la **GUI-Chat** y selecciona la opción par
 2. El **SJR** impide el envío del **Mensaje**.
 3. El **SJR** registra una **Infracción de chat** asociada al **Jugador**, la conversación, la regla detectada y la fecha y hora. (**FE-03**)
 4. El **SJR** consulta las infracciones anteriores correspondientes.
-5. El **SJR** determina la medida aplicable conforme a la política de moderación. (**FA-05**)
+5. El **SJR** comprueba las infracciones de la cuenta durante las últimas 24 horas; al alcanzar tres, aplica un muteo de diez minutos. (**FA-05**)
 6. El **SJR** muestra la **GUI-MessageBlocked** indicando que el contenido no puede enviarse por contener contenido prohibido y la opción cerrar.
 7. El **Jugador** selecciona la opción para cerrar la **GUI-MessageBlocked.**
 8. El **SJR** cierra la **GUI-MessageBlocked**.
@@ -2517,6 +2557,16 @@ El **Jugador** escribe un mensaje en la **GUI-Chat** y selecciona la opción par
 5. El **Jugador** selecciona la opción para cerrar la **GUI-PlayerMuted**.
 6. El **SJR** cierra la **GUI-PlayerMuted**.
 7. Termina el caso de uso.
+
+**FA-06. Mensaje demasiado largo**
+
+1. El **SJR** impide enviar más de 200 caracteres e informa el límite.
+2. El jugador conserva el borrador para corregirlo.
+
+**FA-07. Límite de frecuencia alcanzado**
+
+1. Si ya existen dos mensajes de la cuenta en la ventana de un segundo, el **SJR** rechaza el nuevo envío e informa que debe esperar.
+2. Se conserva el borrador y no se crea otro mensaje por ese intento.
 
 #### Flujos de excepción
 
@@ -2546,11 +2596,11 @@ El **Jugador** escribe un mensaje en la **GUI-Chat** y selecciona la opción par
 
 **FE-04. Error al registrar el muteo**
 
-1. El **SJR** conserva la infracción registrada cuando corresponda.
+1. La infracción y el muteo se guardan en una misma transacción; un fallo no implica una infracción confirmada con un muteo guardado por separado.
 2. El **SJR** no informa que el muteo fue aplicado si no pudo persistirse correctamente.
 3. El **SJR** muestra la **GUI-MutePersistenceError** indicando que ocurrió un error al registrar el muteo del **Jugador** y la opción cerrar**.**
-4. El **Jugador** selecciona la opción para cerrar la **GUI-ModerationPersistenceError.**
-5. El **SJR** cierra la **GUI-ModerationPersistenceError.**
+4. El **Jugador** cierra el aviso del fallo de moderación.
+5. El **SJR** conserva la conversación y el borrador sin afirmar que la sanción fue guardada.
 6. Termina el caso de uso.
 
 #### Postcondiciones
@@ -2568,7 +2618,7 @@ El **Jugador** escribe un mensaje en la **GUI-Chat** y selecciona la opción par
 
 **En caso de fallo:**
 
-- No se muestra como enviado un **Mensaje** que no haya sido almacenado correctamente.
+- Se conservan el borrador y los mensajes confirmados; el borrador se limpia solo tras confirmar el envío. Perder la respuesta no garantiza que el mensaje no exista en el servidor.
 - No se considera aplicado un **Muteo** que no haya sido persistido.
 
 ### CU-27 Leer mensajes
@@ -2583,8 +2633,8 @@ Permitir que un **Jugador** autorizado consulte los mensajes pertenecientes a un
 
 #### Precondiciones
 
-- El **Jugador** debe tener una sesión iniciada.
-- El **Jugador** debe estar autorizado para consultar la conversación.
+- El **Jugador** debe tener una sesión de cuenta registrada y activa.
+- El jugador debe participar en una partida en curso entre cuentas registradas. No se habilita chat contra el sistema ni si algún participante es invitado.
 
 #### Disparador
 
@@ -2596,7 +2646,7 @@ El **Jugador** abre la **GUI-Chat** correspondiente a una conversación.
 2. El **SJR** verifica que el **Jugador** tenga autorización para consultarla. (**FA-01**)
 3. El **SJR** consulta los **Mensajes** pertenecientes a la conversación.
 4. El **SJR** obtiene el emisor, contenido, fecha y hora de cada mensaje.
-5. El **SJR** ordena los mensajes cronológicamente.
+5. El **SJR** ordena los mensajes por su número de secuencia y evita duplicados.
 6. El **SJR** muestra los mensajes en la GUI-Chat. (**FA-02**)
 7. El **Jugador** consulta los mensajes.
 8. Mientras la GUI-Chat permanezca abierta, el **SJR** incorpora los nuevos mensajes autorizados que sean recibidos. (**FA-03**)
@@ -2619,7 +2669,7 @@ El **Jugador** abre la **GUI-Chat** correspondiente a una conversación.
 **FA-03. Se recibe un nuevo mensaje mientras el chat está abierto**
 
 1. El **SJR** recibe el nuevo **Mensaje**.
-2. El **SJR** lo agrega respetando el orden cronológico.
+2. El **SJR** lo incorpora una sola vez, respetando su número de secuencia.
 3. El flujo continúa en el paso 7 del FN.
 
 #### Flujos de excepción
@@ -2647,7 +2697,7 @@ El **Jugador** abre la **GUI-Chat** correspondiente a una conversación.
 
 **En caso de fallo:**
 
-- Ningún **Mensaje** es mostrado.
+- Se mantienen los mensajes confirmados disponibles y se informa el fallo. Al recuperar el canal se consulta el historial sin duplicar mensajes.
 
 ### CU-28 Entrar como invitado
 
@@ -2662,7 +2712,7 @@ Permitir que un **Invitado** acceda a las funcionalidades de juego sin crear una
 #### Precondiciones
 
 - El **Invitado** no debe tener una sesión de **Cuenta** iniciada.
-- El **SJR** debe encontrarse en la **GUI-MainMenu**.
+- El **SJR** debe encontrarse en la GUI-LoginScreen.
 - Para utilizar funcionalidades de juego en línea, debe existir comunicación entre el cliente y el servidor.
 
 #### Disparador
@@ -2684,7 +2734,7 @@ El **Invitado** selecciona la opción Jugar como invitado en la **GUI-Login**.
 7. El **SJR** verifica que el nombre temporal resultante no se encuentre utilizado por otra sesión de invitado activa. (**FA-03**)
 8. El **SJR** antepone al nombre proporcionado el prefijo reservado `Guest-`.
 9. El **SJR** crea una sesión temporal de **Invitado** utilizando el nombre resultante. (**FE-01**)
-10. El **SJR** configura la sesión para impedir el acceso a las funcionalidades de estadísticas persistentes, chat y amistades.
+10. El **SJR** impide al invitado acceder a perfiles de cuenta, historial y estadísticas persistentes, observación, preferencias remotas, chat y amistades; permite jugar y cambiar el idioma localmente.
 11. El **SJR** cierra la **GUI-GuestAccess**.
 12. El **SJR** muestra la **GUI-MainMenu** identificando al usuario mediante su nombre temporal y habilitando únicamente las funcionalidades disponibles para el **Invitado**.
 
@@ -2716,7 +2766,7 @@ El **Invitado** selecciona la opción Jugar como invitado en la **GUI-Login**.
 
 1. El **Invitado** selecciona la opción para cancelar.
 2. El **SJR** cierra la **GUI-GuestAccess**.
-3. El **SJR** muestra la **GUI-MainMenu** sin iniciar una sesión de invitado.
+3. El **SJR** permanece en la GUI-LoginScreen sin iniciar una sesión de invitado.
 4. Termina el caso de uso.
 
 #### Flujos de excepción
@@ -2734,7 +2784,7 @@ El **Invitado** selecciona la opción Jugar como invitado en la **GUI-Login**.
 **En caso de éxito:**
 
 - Existe una sesión temporal de **Invitado**.
-- El nombre visible del **Invitado** contiene el prefijo reservado `Guest-`.
+- La identidad del servidor usa el prefijo reservado `Guest-`; la interfaz localiza su presentación como Guest o Invitado según el idioma.
 - No se crea una **Cuenta** en la base de datos.
 - No se almacenan estadísticas asociadas al **Invitado**.
 - Las funcionalidades de chat y amistades permanecen deshabilitadas para el **Invitado**.
@@ -3587,6 +3637,38 @@ El estándar de codificación se presenta como documento independiente en el Ane
 
 ---
 
+## 3.8 Diagramas de clases de implementación
+
+Los diagramas de clases describen la implementación del cliente y del servidor. Se organizan por funcionalidad para facilitar la lectura de las responsabilidades y las relaciones entre clases. Las clases parciales se representan una sola vez en el modelo y se reutilizan en las vistas correspondientes. Se excluyen las clases de prueba.
+
+Las imágenes se presentan en el [[#C.5 Diagramas de clases de implementación|apartado C.5 del Anexo C]]. La siguiente tabla permite localizar cada vista. Los proxies WCF y las entidades generadas por Entity Framework se agrupan aparte de las clases de aplicación. La última vista identifica los tipos residuales de registro que permanecen en el código y están fuera de los servicios WCF activos.
+
+| Área | Figuras del Anexo C |
+| --- | --- |
+| Cuentas | [[#Figura 3.130\|3.130]], [[#Figura 3.131\|3.131]] |
+| Sesiones y autenticación | [[#Figura 3.132\|3.132]], [[#Figura 3.133\|3.133]], [[#Figura 3.134\|3.134]] |
+| Verificación y correo | [[#Figura 3.135\|3.135]], [[#Figura 3.136\|3.136]], [[#Figura 3.137\|3.137]], [[#Figura 3.138\|3.138]] |
+| Perfil y estadísticas | [[#Figura 3.139\|3.139]], [[#Figura 3.140\|3.140]], [[#Figura 3.141\|3.141]] |
+| Preferencias e imágenes | [[#Figura 3.142\|3.142]], [[#Figura 3.143\|3.143]], [[#Figura 3.144\|3.144]], [[#Figura 3.145\|3.145]] |
+| Leaderboard | [[#Figura 3.146\|3.146]], [[#Figura 3.147\|3.147]], [[#Figura 3.148\|3.148]] |
+| Amistades y presencia | [[#Figura 3.149\|3.149]], [[#Figura 3.150\|3.150]], [[#Figura 3.151\|3.151]], [[#Figura 3.152\|3.152]], [[#Figura 3.153\|3.153]] |
+| Lobby e invitaciones | [[#Figura 3.154\|3.154]], [[#Figura 3.155\|3.155]], [[#Figura 3.156\|3.156]], [[#Figura 3.157\|3.157]], [[#Figura 3.158\|3.158]] |
+| Catálogo, unión y observación | [[#Figura 3.159\|3.159]], [[#Figura 3.160\|3.160]], [[#Figura 3.161\|3.161]], [[#Figura 3.162\|3.162]], [[#Figura 3.163\|3.163]] |
+| Gameplay y reglas | [[#Figura 3.164\|3.164]], [[#Figura 3.165\|3.165]], [[#Figura 3.166\|3.166]], [[#Figura 3.167\|3.167]], [[#Figura 3.168\|3.168]] |
+| Chat y moderación | [[#Figura 3.169\|3.169]], [[#Figura 3.170\|3.170]], [[#Figura 3.171\|3.171]], [[#Figura 3.172\|3.172]] |
+| Historial y repeticiones | [[#Figura 3.173\|3.173]], [[#Figura 3.174\|3.174]], [[#Figura 3.175\|3.175]] |
+| Infraestructura de presentación | [[#Figura 3.176\|3.176]], [[#Figura 3.177\|3.177]], [[#Figura 3.178\|3.178]], [[#Figura 3.179\|3.179]], [[#Figura 3.180\|3.180]] |
+| Comunicación y errores del cliente | [[#Figura 3.181\|3.181]], [[#Figura 3.182\|3.182]], [[#Figura 3.183\|3.183]] |
+| Infraestructura del servidor | [[#Figura 3.184\|3.184]], [[#Figura 3.185\|3.185]], [[#Figura 3.186\|3.186]], [[#Figura 3.187\|3.187]] |
+| Validaciones y auxiliares | [[#Figura 3.188\|3.188]], [[#Figura 3.189\|3.189]], [[#Figura 3.190\|3.190]], [[#Figura 3.191\|3.191]] |
+| Proxies WCF: servicios | [[#Figura 3.192\|3.192]], [[#Figura 3.193\|3.193]], [[#Figura 3.194\|3.194]], [[#Figura 3.195\|3.195]], [[#Figura 3.196\|3.196]], [[#Figura 3.197\|3.197]], [[#Figura 3.198\|3.198]] |
+| Proxies WCF: modelos de datos | [[#Figura 3.199\|3.199]], [[#Figura 3.200\|3.200]], [[#Figura 3.201\|3.201]], [[#Figura 3.202\|3.202]], [[#Figura 3.203\|3.203]] |
+| Entidades y contexto de Entity Framework | [[#Figura 3.204\|3.204]], [[#Figura 3.205\|3.205]], [[#Figura 3.206\|3.206]] |
+| Recursos generados del cliente | [[#Figura 3.207\|3.207]] |
+| Contratos complementarios | [[#Figura 3.208\|3.208]], [[#Figura 3.209\|3.209]] |
+
+---
+
 # Pruebas
 
 ## 4.1 Estrategia de pruebas
@@ -3640,59 +3722,96 @@ Se excluyen del análisis los proxies WCF generados y los archivos `*.Designer.c
 
 ### Resultado consultado
 
-La consulta realizada el **4 de diciembre de 2026** recuperó como último análisis disponible el ejecutado el **3 de diciembre de 2026 a las 20:32:25 UTC** (14:32:25, hora de Ciudad de México). Corresponde al proyecto `P3P0ZeroDawn_ReversiGameSystem`, rama `master`, revisión `6d51c906e415fa7f161e2b7f730b7b0dfab9374f`.
+La consulta realizada el **9 de diciembre de 2026** identificó el análisis de la rama `master` ejecutado el **9 de diciembre de 2026 a las 20:01:46, hora de Ciudad de México** (10 de diciembre a las 02:01:46 UTC). Corresponde al proyecto `P3P0ZeroDawn_ReversiGameSystem`, revisión `46baef33a530f6fb415d5edd8cacc7e34a2512c1` e identificador de análisis `0b8fb202-89de-4bb9-95ee-189320834c48`.
+
+El **Quality Gate está aprobado** (`OK`). Sus condiciones sobre código nuevo presentan los siguientes resultados:
 
 | Condición sobre código nuevo | Resultado obtenido | Criterio del Quality Gate | Evaluación |
 | --- | --- | --- | --- |
-| Cobertura | 74.3 % | Al menos 80 % | No cumple |
+| Cobertura | 82.7 % | Al menos 80 % | Cumple |
 | Confiabilidad | A | Calificación A | Cumple |
 | Seguridad | A | Calificación A | Cumple |
 | Mantenibilidad | A | Calificación A | Cumple |
-| Densidad de líneas duplicadas | 0.6 % | Como máximo 3 % | Cumple |
+| Densidad de líneas duplicadas | 0.4 % | Como máximo 3 % | Cumple |
 | Puntos sensibles de seguridad revisados | 100 % | 100 % | Cumple |
 
-El **Quality Gate no está aprobado** en esa revisión debido a la cobertura insuficiente del código nuevo. La diferencia respecto del umbral es de 5.7 puntos porcentuales. Estas métricas corresponden al código nuevo según el periodo configurado en SonarQube Cloud; no deben interpretarse como valores globales de todo el proyecto. La calificación A y la revisión de puntos sensibles tampoco demuestran por sí solas la ausencia de vulnerabilidades.
+Las medidas globales del proyecto son distintas de las condiciones sobre código nuevo:
+
+| Medida global | Resultado obtenido |
+| --- | --- |
+| Cobertura | 81.3 % |
+| Densidad de líneas duplicadas | 1.3 % |
+| Confiabilidad, seguridad y mantenibilidad | A en cada categoría |
+| Problemas de confiabilidad reportados (`bugs`) | 0 |
+| Vulnerabilidades reportadas | 0 |
+| Avisos de mantenibilidad (`code_smells`) | 0 |
+| Puntos sensibles de seguridad revisados | 100 % |
+
+Fuente: [panel del proyecto en SonarQube Cloud](https://sonarcloud.io/summary/overall?id=P3P0ZeroDawn_ReversiGameSystem&branch=master), [historial de análisis](https://sonarcloud.io/api/project_analyses/search?project=P3P0ZeroDawn_ReversiGameSystem&branch=master&ps=1) y [Quality Gate del análisis identificado](https://sonarcloud.io/api/qualitygates/project_status?analysisId=0b8fb202-89de-4bb9-95ee-189320834c48). Los porcentajes se presentan redondeados a una cifra decimal.
 
 ### Interpretación y seguimiento
 
-El resultado permite orientar la incorporación de pruebas a los comportamientos importantes que todavía no están cubiertos. La cobertura debe mejorarse con casos que comprueben reglas y rutas de fallo reales, sin excluir código escrito por el equipo únicamente para aumentar el porcentaje. Los problemas identificados por el analizador deben contrastarse con el contexto antes de corregirlos o justificarlos como falsos positivos.
+Se supera el umbral de cobertura del código nuevo en 2.7 puntos porcentuales. El periodo de código nuevo utiliza la comparación con la versión anterior configurada en SonarQube; sus medidas no deben confundirse con las globales.
 
-El análisis citado precede a los cambios actuales del repositorio, por lo que no certifica el estado completo de esta entrega. Al obtener un análisis posterior, deben actualizarse conjuntamente la revisión y las métricas de esta sección. El análisis estático complementa las pruebas automatizadas y los escenarios manuales de mal uso; no sustituye las comprobaciones ante pérdida de red, indisponibilidad de la base de datos o permisos insuficientes.
+La aprobación y las calificaciones describen la revisión identificada, no cambios posteriores sin analizar. La cobertura no demuestra por sí sola que todos los flujos sean correctos, y la ausencia de avisos no garantiza ausencia de defectos. El análisis complementa las pruebas y las comprobaciones ante fallos de red, base de datos o permisos.
 
 ---
 
 # Manejo seguro de la información
 
+Esta sección describe los mecanismos presentes en el código revisado. Los permisos del equipo y de SQL Server dependen de la instalación; no se consideran comprobados por existir una recomendación en este documento.
+
 ## 5.1 Protección de secretos y configuración
 
-- **Control de versiones:** El archivo `.gitignore` excluye explícitamente `.env` para evitar la exposición de secretos en Git, manteniendo `.env.example` únicamente con marcadores de posición.
-- **Lectura obligatoria en servidor:** `EnvironmentSettings.ReadRequired` (`src/ReversiGameSystem.Server.Persistence/Configuration/EnvironmentSettings.cs`) lee variables de entorno críticas (como `REVERSI_DB_CONNECTION_STRING` y `REVERSI_VERIFICATION_SECRET`) y lanza `InvalidOperationException` si están ausentes, sin usar valores predeterminados inseguros.
-- **Configuración en cliente:** `ClientEnvironmentSettings.ReadOptional` (`src/ReversiGameSystem.Client.Communication/Configuration/ClientEnvironmentSettings.cs`) lee `REVERSI_SERVER_HOST` con valor por defecto `"localhost"`.
+La configuración privada se obtiene de variables de entorno o de un archivo local `.env`. `EnvironmentSettings.ReadRequired` da prioridad al entorno y rechaza la ausencia de valores obligatorios, como la conexión de base de datos y el secreto de verificación. El cliente permite configurar la dirección del servidor mediante `ClientEnvironmentSettings`.
+
+El archivo `.gitignore` excluye `.env`; `.env.example` sirve como plantilla de configuración. La exclusión evita incorporarlo por defecto, pero no cifra su contenido ni elimina secretos que ya hubieran sido publicados. El acceso al archivo local debe restringirse a la identidad que ejecuta el proceso. Los secretos no deben incluirse en capturas, mensajes al usuario ni bitácoras.
 
 ## 5.2 Protección de contraseñas y códigos de verificación
 
-- **Contraseñas (`PasswordHasher`):** Se almacenan mediante `PBKDF2-SHA256` (`Rfc2898DeriveBytes`) con **100,000 iteraciones**, *salt* aleatorio de **16 bytes**, *hash* de **32 bytes**, normalización Unicode NFC y comparación en tiempo constante (`FixedTimeEquals`) para mitigar ataques de temporización.
-- **Códigos de verificación (`VerificationCodeProtector`):** Protegidos mediante `HMACSHA256` utilizando una clave secreta de al menos **32 bytes** (`MinimumKeyLengthBytes = 32`), validada en constructor mediante guarda con `ArgumentException` asociada a la constante.
+`PasswordHasher` almacena contraseñas mediante PBKDF2-SHA256 con 100,000 iteraciones, una sal aleatoria de 16 bytes y un resultado de 32 bytes. Normaliza la contraseña a Unicode NFC y compara los bytes del hash sin terminar la comparación al encontrar la primera diferencia. Al verificar un valor almacenado, comprueba su formato y acota las iteraciones aceptadas antes de derivar el hash. No se guarda la contraseña en texto claro.
+
+`VerificationCodeProtector` calcula un HMAC-SHA256 que incluye la identidad del proceso de verificación y el código. Su clave, configurada en el servidor, debe contener al menos 32 bytes. Esta protección permite verificar el código mediante su digest; no equivale a cifrar todos los datos de la base.
+
+`VerificationCodeService` genera códigos de seis dígitos con un generador criptográfico, vigentes durante cinco minutos. Un código consumido no vuelve a autorizar la operación; cinco comprobaciones incorrectas agotan sus intentos. El inicio de sesión también dispone de límites temporales en `LoginAttemptLimiter`: la limitación por minuto y el máximo de errores de un código son comprobaciones independientes.
+
+La recuperación de contraseña confirma la recepción de la solicitud sin revelar si el correo corresponde a una cuenta activa. Las operaciones protegidas validan la sesión y la autorización en el servidor; disponer de un identificador de cuenta o de partida no concede acceso por sí solo. Desactivar una cuenta revoca sus sesiones.
 
 ## 5.3 Permisos a nivel de base de datos
 
-- `DatabaseConnectionFactory` obtiene la cadena de conexión desde `REVERSI_DB_CONNECTION_STRING`.
-- **Principio de mínimo privilegio y brecha identificada:** Al 3 de diciembre de 2026, los scripts en `database/migrations/` y `database/test-data/` no incluyen sentencias explícitas `CREATE LOGIN`, `CREATE USER`, `GRANT` o `DENY`. Para el despliegue en revisión, el usuario SQL utilizado en la cadena de conexión debe declararse explícitamente con permisos restringidos únicamente a lectura/escritura (`SELECT`, `INSERT`, `UPDATE`, `DELETE`) sobre las tablas de la base de datos del proyecto, sin privilegios administrativos (`db_owner`/`sysadmin`).
+`DatabaseConnectionFactory` construye la conexión de Entity Framework a partir de `REVERSI_DB_CONNECTION_STRING`. Los repositorios utilizan consultas y operaciones de Entity Framework; las restricciones de integridad y las transacciones de SQL Server complementan las validaciones de aplicación.
+
+En los scripts revisados de `database/migrations/` y `database/test-data/` no se encontró una configuración explícita de usuarios y permisos mediante `CREATE LOGIN`, `CREATE USER`, `GRANT` o `DENY`. Por tanto, este documento no acredita que la identidad utilizada en una instalación tenga privilegios mínimos.
+
+La identidad de ejecución debe limitarse a las operaciones de lectura y escritura necesarias sobre los objetos utilizados por la aplicación, sin privilegios administrativos ni permisos para modificar el esquema. Las migraciones deben ejecutarse con una identidad autorizada por separado. La comprobación de esos permisos efectivos corresponde al despliegue. Tampoco se acredita aquí el cifrado de la base completa, sus copias de respaldo o la conexión a SQL Server; esas propiedades requieren revisar la configuración de la instalación.
 
 ## 5.4 Permisos y seguridad a nivel de sistema de archivos
 
-- **Almacenamiento de imágenes (`PlayerImageRepository`):** Previene ataques de *path traversal* exigiendo el prefijo controlado `_referencePrefix` (`profile-images/`), nombres de archivo estrictos compuestos por un GUID hexadecimal de 32 caracteres y extensión `.png` o `.jpg`, combinación segura con `Path.Combine(_directory, fileName)` y escritura atómica mediante archivo temporal `.tmp` seguido de `File.Move`.
-- **Directorio de ejecución:** Los datos locales del servidor (`board-backgrounds/`, `profile-images/`, `logs/`) residen en `%LocalAppData%\ReversiGameSystem.Server`. No existen llamadas programáticas de ACL en C#; en despliegue se debe verificar que la carpeta tenga permisos NTFS restringidos al usuario del sistema que ejecuta el proceso servidor.
+`PlayerImageRepository` guarda las fotos de perfil y los fondos en el servidor. Resuelve únicamente referencias con el prefijo de la instancia (`profile-images/` o `board-backgrounds/`), un identificador hexadecimal de 32 caracteres y extensión `.png` o `.jpg`. Rechaza nombres que incluyan una ruta distinta del nombre de archivo, evitando utilizar una ruta arbitraria recibida del cliente o almacenada en la base.
+
+La entrada admite PNG o JPEG de hasta 5 MiB y dimensiones de hasta 4096 píxeles por lado. El servidor comprueba la firma y el formato decodificado. Recorta al centro y recodifica a JPEG con fondo blanco, calidad 85 y sin ampliar imágenes pequeñas: hasta 256 × 256 píxeles para perfiles y 1024 × 1024 para fondos. Los archivos nuevos reciben un nombre generado por el servidor; no se conserva el nombre original como referencia de almacenamiento.
+
+La escritura utiliza un archivo temporal y después `File.Move` al nombre definitivo. Si falla, intenta eliminar el temporal; si también falla la limpieza, conserva ambos errores mediante `AggregateException`. Las operaciones que vinculan archivos con la base gestionan su asociación y limpieza; el sistema de archivos y SQL Server no constituyen una única transacción. En fondos personalizados se elimina el anterior después de confirmar su sustitución.
+
+Los directorios de imágenes y bitácoras del servidor se ubican bajo `%LocalAppData%\ReversiGameSystem.Server`. La identidad del servidor necesita lectura, creación y eliminación de archivos en sus directorios de datos; el cliente no necesita acceso directo a ellos. Los permisos NTFS efectivos deben verificarse en el despliegue, restringiendo el acceso de otras identidades.
 
 ## 5.5 Bitácora, sanitización y manejo de excepciones
 
-- **Bitácora del servidor (`Program.cs`):** Configurada con `Serilog` en archivos rotativos diarios (`server-.log`, máximo 10 MiB por archivo, retención de 7 archivos) y consola mediante `SafeFileFormatter` y `SafeConsoleFormatter` (los cuales rechazan el token crudo `{Exception` y formatean vía `FailureDiagnostics.Describe`).
-- **Sanitización de datos confidenciales (`LogSanitizer`):** Elimina caracteres de control (prevención de *log injection*), acota longitud y enmascara direcciones de correo electrónico (`a***@domain`) para evitar revelar datos confidenciales en la bitácora.
-- **Bitácora del cliente (`ClientFileLoggerProvider` y `EmergencyFailureLog`):** Escribe registros sanitizados mediante `FailureDiagnostics.ForLogging`, con respaldo hacia `%LocalAppData%\ReversiGameSystem\emergency-logs` o `%TEMP%`.
+Cliente y servidor escriben una cabecera con fecha y hora UTC en formato ISO 8601, nivel y categoría. El servidor utiliza Serilog con consola y archivos `server-.log`, rotación diaria y por tamaño de 10 MiB, con retención de siete archivos. El cliente crea un archivo `client-<identificador>.log` por ejecución bajo `%LocalAppData%\ReversiGameSystem\logs`.
+
+`FailureDiagnostics` conserva el tipo de excepción, su código y las ubicaciones de la traza, sin copiar los mensajes originales del proveedor. Añade descripciones controladas para fallos de base de datos o red. En el servidor puede incluir contexto aprobado, como el identificador de cuenta afectada, el motivo del fallo de imagen o la etapa SMTP. `LogSanitizer` permite acotar valores y sustituir caracteres de control; cuando se requiere registrar un correo, ofrece su representación enmascarada. Estas utilidades no sustituyen la selección cuidadosa de los datos incluidos en cada llamada al logger.
+
+Las operaciones se correlacionan mediante identificadores que permiten relacionar el fallo del cliente con el registro del servidor. Los mensajes al usuario describen la operación y no incluyen la traza técnica, la cadena de conexión, contraseñas, códigos de verificación ni tokens de sesión.
+
+`ServiceErrorBehavior` convierte errores inesperados durante operaciones WCF en un `ServiceFault` controlado y registra el diagnóstico del servidor, conservando los faults declarados de negocio. Las tareas periódicas y los envíos por callback se tratan en sus responsables de ejecución, porque sus errores no pasan necesariamente por el despachador de una solicitud WCF. En el cliente, `ClientErrorHandler` distingue los fallos de operación que permiten continuar de los fallos fatales; un error recuperable no debe cerrar la aplicación.
+
+Si falla la escritura del log principal del cliente, `EmergencyFailureLog` intenta conservar el registro y el fallo de diagnóstico bajo `%LocalAppData%\ReversiGameSystem\emergency-logs` y después en el directorio temporal. Si tampoco puede escribir allí, no se considera que el registro quedó persistido. Los fallos de logging del servidor disponen de una salida de respaldo en `FailureDiagnostics`; ninguna ruta garantiza persistencia si el entorno impide todos los destinos.
 
 ## 5.6 Comunicación remota (WCF)
 
-- Los archivos `App.config` de `Server.Host` y `Client.Presentation`, así como `ServerConnectionFactory.cs`, utilizan `netTcpBinding` con `includeExceptionDetailInFaults="false"` (evitando filtrar trazas internas al cliente) y `<security mode="None" />` para el entorno de red local/académico controlado.
+Los bindings utilizados por el cliente y el servidor configuran `security mode="None"`. Es una decisión aceptada para el alcance académico: WCF no aporta en estos canales cifrado, autenticación de transporte ni protección de integridad del mensaje. Las validaciones de sesión y negocio no sustituyen esas protecciones frente a captura, alteración de tráfico o suplantación del servidor. No se presenta esta configuración como segura para una red no confiable.
+
+El servidor configura `includeExceptionDetailInFaults="false"` y utiliza faults controlados para evitar enviar trazas internas al cliente. El envío de correo se realiza por separado mediante SMTP con TLS, configurado como `SslOnConnect` o `StartTls`; esa protección no se extiende al canal WCF.
 
 ---
 
@@ -4547,3 +4666,529 @@ Las figuras conservan la numeración utilizada en las secciones de diseño.
 ![Captura de pantalla 2026-09-19 204713.png](SEGUNDA%20ENTREGA%20PROYECTO/Captura_de_pantalla_2026-09-19_204713.png)
 
 *Figura 3.129. Configuración y opciones (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+
+### C.5 Diagramas de clases de implementación
+
+Las figuras 3.130 a 3.209 corresponden a las vistas de implementación descritas en la [[#3.8 Diagramas de clases de implementación|sección 3.8]]. Los números iniciales de los archivos identifican las vistas exportadas de Enterprise Architect; los pies de figura mantienen la numeración del documento. Las imágenes conservan su resolución original para permitir su ampliación.
+
+#### C.5.1 Cuentas
+
+##### Figura 3.130
+
+![Diagrama de clases: Cuentas - colaboración de clases](Documentación/01%20Cuentas%20-%20colaboraci%C3%B3n%20de%20clases.png)
+
+*Figura 3.130. Diagrama de clases: Cuentas - colaboración de clases. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.131
+
+![Diagrama de clases: Cuentas - modelos de datos](Documentación/02%20Cuentas%20-%20modelos%20de%20datos.png)
+
+*Figura 3.131. Diagrama de clases: Cuentas - modelos de datos. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+#### C.5.2 Sesiones y autenticación
+
+##### Figura 3.132
+
+![Diagrama de clases: Sesiones - colaboración de clases](Documentación/03%20Sesiones%20-%20colaboraci%C3%B3n%20de%20clases.png)
+
+*Figura 3.132. Diagrama de clases: Sesiones - colaboración de clases. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.133
+
+![Diagrama de clases: Sesiones - modelos de datos](Documentación/04%20Sesiones%20-%20modelos%20de%20datos.png)
+
+*Figura 3.133. Diagrama de clases: Sesiones - modelos de datos. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.134
+
+![Diagrama de clases: Sesiones - estado y límites en memoria](Documentación/05%20Sesiones%20-%20estado%20y%20l%C3%ADmites%20en%20memoria.png)
+
+*Figura 3.134. Diagrama de clases: Sesiones - estado y límites en memoria. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+#### C.5.3 Verificación y correo
+
+##### Figura 3.135
+
+![Diagrama de clases: Verificación - colaboración de clases](Documentación/06%20Verificaci%C3%B3n%20-%20colaboraci%C3%B3n%20de%20clases.png)
+
+*Figura 3.135. Diagrama de clases: Verificación - colaboración de clases. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.136
+
+![Diagrama de clases: Correo - cola y entrega](Documentación/07%20Correo%20-%20cola%20y%20entrega.png)
+
+*Figura 3.136. Diagrama de clases: Correo - cola y entrega. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.137
+
+![Diagrama de clases: Correo - plantillas y configuración](Documentación/08%20Correo%20-%20plantillas%20y%20configuraci%C3%B3n.png)
+
+*Figura 3.137. Diagrama de clases: Correo - plantillas y configuración. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.138
+
+![Diagrama de clases: Verificación - modelos de códigos](Documentación/09%20Verificaci%C3%B3n%20-%20modelos%20de%20c%C3%B3digos.png)
+
+*Figura 3.138. Diagrama de clases: Verificación - modelos de códigos. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+#### C.5.4 Perfil y estadísticas
+
+##### Figura 3.139
+
+![Diagrama de clases: Perfil - colaboración de clases](Documentación/10%20Perfil%20-%20colaboraci%C3%B3n%20de%20clases.png)
+
+*Figura 3.139. Diagrama de clases: Perfil - colaboración de clases. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.140
+
+![Diagrama de clases: Perfil - modelos y estadísticas](Documentación/11%20Perfil%20-%20modelos%20y%20estad%C3%ADsticas.png)
+
+*Figura 3.140. Diagrama de clases: Perfil - modelos y estadísticas. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.141
+
+![Diagrama de clases: Perfil - consultas de persistencia](Documentación/12%20Perfil%20-%20consultas%20de%20persistencia.png)
+
+*Figura 3.141. Diagrama de clases: Perfil - consultas de persistencia. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+#### C.5.5 Preferencias e imágenes
+
+##### Figura 3.142
+
+![Diagrama de clases: Preferencias - colaboración de clases](Documentación/13%20Preferencias%20-%20colaboraci%C3%B3n%20de%20clases.png)
+
+*Figura 3.142. Diagrama de clases: Preferencias - colaboración de clases. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.143
+
+![Diagrama de clases: Preferencias - modelos y estado local](Documentación/14%20Preferencias%20-%20modelos%20y%20estado%20local.png)
+
+*Figura 3.143. Diagrama de clases: Preferencias - modelos y estado local. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.144
+
+![Diagrama de clases: Imágenes - preparación en cliente](Documentación/15%20Im%C3%A1genes%20-%20preparaci%C3%B3n%20en%20cliente.png)
+
+*Figura 3.144. Diagrama de clases: Imágenes - preparación en cliente. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.145
+
+![Diagrama de clases: Imágenes - almacenamiento en servidor](Documentación/16%20Im%C3%A1genes%20-%20almacenamiento%20en%20servidor.png)
+
+*Figura 3.145. Diagrama de clases: Imágenes - almacenamiento en servidor. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+#### C.5.6 Leaderboard
+
+##### Figura 3.146
+
+![Diagrama de clases: Leaderboard - colaboración de clases](Documentación/17%20Leaderboard%20-%20colaboraci%C3%B3n%20de%20clases.png)
+
+*Figura 3.146. Diagrama de clases: Leaderboard - colaboración de clases. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.147
+
+![Diagrama de clases: Leaderboard - modelos y contrato](Documentación/18%20Leaderboard%20-%20modelos%20y%20contrato.png)
+
+*Figura 3.147. Diagrama de clases: Leaderboard - modelos y contrato. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.148
+
+![Diagrama de clases: Leaderboard - consultas de persistencia](Documentación/19%20Leaderboard%20-%20consultas%20de%20persistencia.png)
+
+*Figura 3.148. Diagrama de clases: Leaderboard - consultas de persistencia. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+#### C.5.7 Amistades y presencia
+
+##### Figura 3.149
+
+![Diagrama de clases: Amistades - presentación y comunicación](Documentación/20%20Amistades%20-%20presentaci%C3%B3n%20y%20comunicaci%C3%B3n.png)
+
+*Figura 3.149. Diagrama de clases: Amistades - presentación y comunicación. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.150
+
+![Diagrama de clases: Amistades - aplicación y persistencia](Documentación/21%20Amistades%20-%20aplicaci%C3%B3n%20y%20persistencia.png)
+
+*Figura 3.150. Diagrama de clases: Amistades - aplicación y persistencia. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.151
+
+![Diagrama de clases: Amistades - modelos del cliente](Documentación/22%20Amistades%20-%20modelos%20del%20cliente.png)
+
+*Figura 3.151. Diagrama de clases: Amistades - modelos del cliente. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.152
+
+![Diagrama de clases: Amistades - modelos del servidor y contrato](Documentación/23%20Amistades%20-%20modelos%20del%20servidor%20y%20contrato.png)
+
+*Figura 3.152. Diagrama de clases: Amistades - modelos del servidor y contrato. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.153
+
+![Diagrama de clases: Presencia - registro y callbacks](Documentación/24%20Presencia%20-%20registro%20y%20callbacks.png)
+
+*Figura 3.153. Diagrama de clases: Presencia - registro y callbacks. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+#### C.5.8 Lobby e invitaciones
+
+##### Figura 3.154
+
+![Diagrama de clases: Lobby - creación y espera en cliente](Documentación/25%20Lobby%20-%20creaci%C3%B3n%20y%20espera%20en%20cliente.png)
+
+*Figura 3.154. Diagrama de clases: Lobby - creación y espera en cliente. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.155
+
+![Diagrama de clases: Lobby - aplicación y persistencia](Documentación/26%20Lobby%20-%20aplicaci%C3%B3n%20y%20persistencia.png)
+
+*Figura 3.155. Diagrama de clases: Lobby - aplicación y persistencia. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.156
+
+![Diagrama de clases: Lobby - modelos internos del servidor](Documentación/27%20Lobby%20-%20modelos%20internos%20del%20servidor.png)
+
+*Figura 3.156. Diagrama de clases: Lobby - modelos internos del servidor. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.157
+
+![Diagrama de clases: Lobby - contrato y estados](Documentación/28%20Lobby%20-%20contrato%20y%20estados.png)
+
+*Figura 3.157. Diagrama de clases: Lobby - contrato y estados. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.158
+
+![Diagrama de clases: Lobby - callbacks e invitaciones](Documentación/29%20Lobby%20-%20callbacks%20e%20invitaciones.png)
+
+*Figura 3.158. Diagrama de clases: Lobby - callbacks e invitaciones. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+#### C.5.9 Catálogo, unión y observación
+
+##### Figura 3.159
+
+![Diagrama de clases: Catálogo - búsqueda y unión en cliente](Documentación/30%20Cat%C3%A1logo%20-%20b%C3%BAsqueda%20y%20uni%C3%B3n%20en%20cliente.png)
+
+*Figura 3.159. Diagrama de clases: Catálogo - búsqueda y unión en cliente. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.160
+
+![Diagrama de clases: Catálogo - servicios y notificaciones](Documentación/31%20Cat%C3%A1logo%20-%20servicios%20y%20notificaciones.png)
+
+*Figura 3.160. Diagrama de clases: Catálogo - servicios y notificaciones. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.161
+
+![Diagrama de clases: Observación - presentación y recuperación](Documentación/32%20Observaci%C3%B3n%20-%20presentaci%C3%B3n%20y%20recuperaci%C3%B3n.png)
+
+*Figura 3.161. Diagrama de clases: Observación - presentación y recuperación. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.162
+
+![Diagrama de clases: Catálogo - modelos y contratos](Documentación/33%20Cat%C3%A1logo%20-%20modelos%20y%20contratos.png)
+
+*Figura 3.162. Diagrama de clases: Catálogo - modelos y contratos. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.163
+
+![Diagrama de clases: Observación - estado confirmado](Documentación/34%20Observaci%C3%B3n%20-%20estado%20confirmado.png)
+
+*Figura 3.163. Diagrama de clases: Observación - estado confirmado. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+#### C.5.10 Gameplay y reglas
+
+##### Figura 3.164
+
+![Diagrama de clases: Gameplay - presentación y tablero](Documentación/35%20Gameplay%20-%20presentaci%C3%B3n%20y%20tablero.png)
+
+*Figura 3.164. Diagrama de clases: Gameplay - presentación y tablero. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.165
+
+![Diagrama de clases: Gameplay - servicios y persistencia](Documentación/36%20Gameplay%20-%20servicios%20y%20persistencia.png)
+
+*Figura 3.165. Diagrama de clases: Gameplay - servicios y persistencia. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.166
+
+![Diagrama de clases: Gameplay - reglas del juego](Documentación/37%20Gameplay%20-%20reglas%20del%20juego.png)
+
+*Figura 3.166. Diagrama de clases: Gameplay - reglas del juego. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.167
+
+![Diagrama de clases: Gameplay - presencia y reconexión](Documentación/38%20Gameplay%20-%20presencia%20y%20reconexi%C3%B3n.png)
+
+*Figura 3.167. Diagrama de clases: Gameplay - presencia y reconexión. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.168
+
+![Diagrama de clases: Gameplay - contrato de estado y jugadas](Documentación/39%20Gameplay%20-%20contrato%20de%20estado%20y%20jugadas.png)
+
+*Figura 3.168. Diagrama de clases: Gameplay - contrato de estado y jugadas. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+#### C.5.11 Chat y moderación
+
+##### Figura 3.169
+
+![Diagrama de clases: Chat - presentación y comunicación](Documentación/40%20Chat%20-%20presentaci%C3%B3n%20y%20comunicaci%C3%B3n.png)
+
+*Figura 3.169. Diagrama de clases: Chat - presentación y comunicación. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.170
+
+![Diagrama de clases: Chat - servicios y moderación](Documentación/41%20Chat%20-%20servicios%20y%20moderaci%C3%B3n.png)
+
+*Figura 3.170. Diagrama de clases: Chat - servicios y moderación. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.171
+
+![Diagrama de clases: Chat - modelos internos y estados](Documentación/42%20Chat%20-%20modelos%20internos%20y%20estados.png)
+
+*Figura 3.171. Diagrama de clases: Chat - modelos internos y estados. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.172
+
+![Diagrama de clases: Chat - contrato y callbacks](Documentación/43%20Chat%20-%20contrato%20y%20callbacks.png)
+
+*Figura 3.172. Diagrama de clases: Chat - contrato y callbacks. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+#### C.5.12 Historial y repeticiones
+
+##### Figura 3.173
+
+![Diagrama de clases: Historial - consulta y navegación](Documentación/44%20Historial%20-%20consulta%20y%20navegaci%C3%B3n.png)
+
+*Figura 3.173. Diagrama de clases: Historial - consulta y navegación. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.174
+
+![Diagrama de clases: Repetición - reproducción y presentación](Documentación/45%20Repetici%C3%B3n%20-%20reproducci%C3%B3n%20y%20presentaci%C3%B3n.png)
+
+*Figura 3.174. Diagrama de clases: Repetición - reproducción y presentación. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.175
+
+![Diagrama de clases: Historial - modelos y contratos](Documentación/46%20Historial%20-%20modelos%20y%20contratos.png)
+
+*Figura 3.175. Diagrama de clases: Historial - modelos y contratos. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+#### C.5.13 Infraestructura de presentación
+
+##### Figura 3.176
+
+![Diagrama de clases: Cliente - inicio y servicios compartidos](Documentación/47%20Cliente%20-%20inicio%20y%20servicios%20compartidos.png)
+
+*Figura 3.176. Diagrama de clases: Cliente - inicio y servicios compartidos. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.177
+
+![Diagrama de clases: Cliente - diálogos y opciones](Documentación/48%20Cliente%20-%20di%C3%A1logos%20y%20opciones.png)
+
+*Figura 3.177. Diagrama de clases: Cliente - diálogos y opciones. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.178
+
+![Diagrama de clases: Cliente - contraseñas y códigos](Documentación/49%20Cliente%20-%20contrase%C3%B1as%20y%20c%C3%B3digos.png)
+
+*Figura 3.178. Diagrama de clases: Cliente - contraseñas y códigos. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.179
+
+![Diagrama de clases: Cliente - idioma e instrucciones](Documentación/50%20Cliente%20-%20idioma%20e%20instrucciones.png)
+
+*Figura 3.179. Diagrama de clases: Cliente - idioma e instrucciones. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.180
+
+![Diagrama de clases: Cliente - composición de servicios de sesión](Documentación/51%20Cliente%20-%20composici%C3%B3n%20de%20servicios%20de%20sesi%C3%B3n.png)
+
+*Figura 3.180. Diagrama de clases: Cliente - composición de servicios de sesión. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+#### C.5.14 Comunicación y errores del cliente
+
+##### Figura 3.181
+
+![Diagrama de clases: Comunicación - canales y recuperación](Documentación/52%20Comunicaci%C3%B3n%20-%20canales%20y%20recuperaci%C3%B3n.png)
+
+*Figura 3.181. Diagrama de clases: Comunicación - canales y recuperación. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.182
+
+![Diagrama de clases: Comunicación - configuración y llamadas WCF](Documentación/53%20Comunicaci%C3%B3n%20-%20configuraci%C3%B3n%20y%20llamadas%20WCF.png)
+
+*Figura 3.182. Diagrama de clases: Comunicación - configuración y llamadas WCF. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.183
+
+![Diagrama de clases: Cliente - errores y registros](Documentación/54%20Cliente%20-%20errores%20y%20registros.png)
+
+*Figura 3.183. Diagrama de clases: Cliente - errores y registros. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+#### C.5.15 Infraestructura del servidor
+
+##### Figura 3.184
+
+![Diagrama de clases: Servidor - inicio y composición de servicios](Documentación/55%20Servidor%20-%20inicio%20y%20composici%C3%B3n%20de%20servicios.png)
+
+*Figura 3.184. Diagrama de clases: Servidor - inicio y composición de servicios. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.185
+
+![Diagrama de clases: Servidor - trabajo periódico y ciclo de vida](Documentación/56%20Servidor%20-%20trabajo%20peri%C3%B3dico%20y%20ciclo%20de%20vida.png)
+
+*Figura 3.185. Diagrama de clases: Servidor - trabajo periódico y ciclo de vida. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.186
+
+![Diagrama de clases: Servidor - errores WCF y correlación](Documentación/57%20Servidor%20-%20errores%20WCF%20y%20correlaci%C3%B3n.png)
+
+*Figura 3.186. Diagrama de clases: Servidor - errores WCF y correlación. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.187
+
+![Diagrama de clases: Servidor - registros y diagnósticos](Documentación/58%20Servidor%20-%20registros%20y%20diagn%C3%B3sticos.png)
+
+*Figura 3.187. Diagrama de clases: Servidor - registros y diagnósticos. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+#### C.5.16 Validaciones y auxiliares
+
+##### Figura 3.188
+
+![Diagrama de clases: Validación - cuentas en cliente](Documentación/59%20Validaci%C3%B3n%20-%20cuentas%20en%20cliente.png)
+
+*Figura 3.188. Diagrama de clases: Validación - cuentas en cliente. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.189
+
+![Diagrama de clases: Validación - reglas del servidor](Documentación/60%20Validaci%C3%B3n%20-%20reglas%20del%20servidor.png)
+
+*Figura 3.189. Diagrama de clases: Validación - reglas del servidor. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.190
+
+![Diagrama de clases: Validación - códigos, partidas e imágenes](Documentación/61%20Validaci%C3%B3n%20-%20c%C3%B3digos%2C%20partidas%20e%20im%C3%A1genes.png)
+
+*Figura 3.190. Diagrama de clases: Validación - códigos, partidas e imágenes. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.191
+
+![Diagrama de clases: Auxiliares - contraseñas y configuración](Documentación/62%20Auxiliares%20-%20contrase%C3%B1as%20y%20configuraci%C3%B3n.png)
+
+*Figura 3.191. Diagrama de clases: Auxiliares - contraseñas y configuración. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+#### C.5.17 Proxies WCF: servicios
+
+##### Figura 3.192
+
+![Diagrama de clases: Proxy - cuentas, sesión y perfil](Documentación/63%20Proxy%20-%20cuentas%2C%20sesi%C3%B3n%20y%20perfil.png)
+
+*Figura 3.192. Diagrama de clases: Proxy - cuentas, sesión y perfil. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.193
+
+![Diagrama de clases: Proxy - preferencias y clasificación](Documentación/64%20Proxy%20-%20preferencias%20y%20clasificaci%C3%B3n.png)
+
+*Figura 3.193. Diagrama de clases: Proxy - preferencias y clasificación. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.194
+
+![Diagrama de clases: Proxy - Friendship](Documentación/65%20Proxy%20-%20Friendship.png)
+
+*Figura 3.194. Diagrama de clases: Proxy - Friendship. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.195
+
+![Diagrama de clases: Proxy - MatchLobby](Documentación/66%20Proxy%20-%20MatchLobby.png)
+
+*Figura 3.195. Diagrama de clases: Proxy - MatchLobby. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.196
+
+![Diagrama de clases: Proxy - MatchCatalog](Documentación/67%20Proxy%20-%20MatchCatalog.png)
+
+*Figura 3.196. Diagrama de clases: Proxy - MatchCatalog. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.197
+
+![Diagrama de clases: Proxy - GameplayMatch](Documentación/68%20Proxy%20-%20GameplayMatch.png)
+
+*Figura 3.197. Diagrama de clases: Proxy - GameplayMatch. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.198
+
+![Diagrama de clases: Proxy - MatchChat](Documentación/69%20Proxy%20-%20MatchChat.png)
+
+*Figura 3.198. Diagrama de clases: Proxy - MatchChat. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+#### C.5.18 Proxies WCF: modelos de datos
+
+##### Figura 3.199
+
+![Diagrama de clases: Proxy - datos de cuentas y sesión](Documentación/70%20Proxy%20-%20datos%20de%20cuentas%20y%20sesi%C3%B3n.png)
+
+*Figura 3.199. Diagrama de clases: Proxy - datos de cuentas y sesión. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.200
+
+![Diagrama de clases: Proxy - datos de perfil, preferencias y clasificación](Documentación/71%20Proxy%20-%20datos%20de%20perfil%2C%20preferencias%20y%20clasificaci%C3%B3n.png)
+
+*Figura 3.200. Diagrama de clases: Proxy - datos de perfil, preferencias y clasificación. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.201
+
+![Diagrama de clases: Proxy - datos de amistades y chat](Documentación/72%20Proxy%20-%20datos%20de%20amistades%20y%20chat.png)
+
+*Figura 3.201. Diagrama de clases: Proxy - datos de amistades y chat. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.202
+
+![Diagrama de clases: Proxy - datos de lobby y catálogo](Documentación/73%20Proxy%20-%20datos%20de%20lobby%20y%20cat%C3%A1logo.png)
+
+*Figura 3.202. Diagrama de clases: Proxy - datos de lobby y catálogo. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.203
+
+![Diagrama de clases: Proxy - estado, jugadas e historial](Documentación/74%20Proxy%20-%20estado%2C%20jugadas%20e%20historial.png)
+
+*Figura 3.203. Diagrama de clases: Proxy - estado, jugadas e historial. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+#### C.5.19 Entidades y contexto de Entity Framework
+
+##### Figura 3.204
+
+![Diagrama de clases: EF - cuentas, preferencias y verificación](Documentación/75%20EF%20-%20cuentas%2C%20preferencias%20y%20verificaci%C3%B3n.png)
+
+*Figura 3.204. Diagrama de clases: EF - cuentas, preferencias y verificación. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.205
+
+![Diagrama de clases: EF - partidas y participantes](Documentación/76%20EF%20-%20partidas%20y%20participantes.png)
+
+*Figura 3.205. Diagrama de clases: EF - partidas y participantes. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.206
+
+![Diagrama de clases: EF - chat y moderación](Documentación/77%20EF%20-%20chat%20y%20moderaci%C3%B3n.png)
+
+*Figura 3.206. Diagrama de clases: EF - chat y moderación. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+#### C.5.20 Recursos generados del cliente
+
+##### Figura 3.207
+
+![Diagrama de clases: Recursos generados del cliente](Documentación/78%20Recursos%20generados%20del%20cliente.png)
+
+*Figura 3.207. Diagrama de clases: Recursos generados del cliente. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+#### C.5.21 Contratos complementarios
+
+##### Figura 3.208
+
+![Diagrama de clases: Contratos - fallos de cuentas, perfil y preferencias](Documentación/79%20Contratos%20-%20fallos%20de%20cuentas%2C%20perfil%20y%20preferencias.png)
+
+*Figura 3.208. Diagrama de clases: Contratos - fallos de cuentas, perfil y preferencias. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+
+##### Figura 3.209
+
+![Diagrama de clases: Contratos - tipos residuales de registro](Documentación/80%20Contratos%20-%20tipos%20residuales%20de%20registro.png)
+
+*Figura 3.209. Diagrama de clases: Contratos - tipos residuales de registro. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
