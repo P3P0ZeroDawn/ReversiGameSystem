@@ -17,6 +17,8 @@ public sealed class PlayerProfileRepository : IPlayerProfileRepository
     private const string WinResultCode = "WIN";
     private const string LossResultCode = "LOSS";
     private const string DrawResultCode = "DRAW";
+    private const int SqlUniqueIndexViolationNumber = 2601;
+    private const int SqlUniqueConstraintViolationNumber = 2627;
 
     public ProfileResult<PlayerProfile> GetProfile(long accountId)
     {
@@ -213,7 +215,8 @@ public sealed class PlayerProfileRepository : IPlayerProfileRepository
         while (current != null)
         {
             if (current is SqlException sqlException
-                && (sqlException.Number == 2601 || sqlException.Number == 2627))
+                && (sqlException.Number == SqlUniqueIndexViolationNumber
+                    || sqlException.Number == SqlUniqueConstraintViolationNumber))
             {
                 return true;
             }

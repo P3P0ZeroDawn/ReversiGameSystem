@@ -29,7 +29,7 @@ internal static class RemoteCall
         }
     }
 
-    internal static async Task EnsureChannelOpenAsync<TContract>(
+    internal static async Task EnsureChannelOpen<TContract>(
         ClientBase<TContract> client,
         CancellationToken cancellation = default)
         where TContract : class
@@ -48,12 +48,10 @@ internal static class RemoteCall
             timeoutSource.CancelAfter(openTimeout);
         }
 
-        Task openTask = Task.Run(
-            () => Task.Factory.FromAsync(
-                client.InnerChannel.BeginOpen,
-                client.InnerChannel.EndOpen,
-                null),
-            timeoutSource.Token);
+        Task openTask = Task.Factory.FromAsync(
+            client.InnerChannel.BeginOpen,
+            client.InnerChannel.EndOpen,
+            null);
         Task timeoutTask = Task.Delay(Timeout.InfiniteTimeSpan, timeoutSource.Token);
         Task completedTask = await Task.WhenAny(timeoutTask, openTask).ConfigureAwait(false);
         if (ReferenceEquals(completedTask, timeoutTask) || timeoutSource.IsCancellationRequested)

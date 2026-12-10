@@ -178,8 +178,9 @@ public class ChatRepository : IChatRepository
         }
         else
         {
-            GameMatch? match = context.GameMatch.SingleOrDefault(candidate =>
-                candidate.matchId == matchId);
+            GameMatch? match = context.GameMatch
+                .AsNoTracking()
+                .SingleOrDefault(candidate => candidate.matchId == matchId);
             if (match is null)
             {
                 status = ChatStatus.MatchNotFound;
@@ -211,6 +212,7 @@ public class ChatRepository : IChatRepository
         DateTime nowUtc)
     {
         PersistentChatMute? mute = context.ChatMute
+            .AsNoTracking()
             .Where(sanction =>
                 sanction.ChatViolation.MatchParticipant.accountId == accountId
                 && sanction.endsAtUtc > nowUtc)

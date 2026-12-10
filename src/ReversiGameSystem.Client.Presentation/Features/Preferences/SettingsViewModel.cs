@@ -89,19 +89,19 @@ internal sealed class SettingsViewModel : INotifyPropertyChanged
         NotifyState();
         try
         {
-            if (!IsAuthenticated())
+            if (!IsAuthenticated() || _sessionToken is null)
             {
                 IsLoaded = true;
                 return PreferencesStatus.Success;
             }
-            PreferencesStatus status = await _client.LoadPreferences(_sessionToken!);
+            PreferencesStatus status = await _client.LoadPreferences(_sessionToken);
             if (status != PreferencesStatus.Success || !IsCurrentSession())
             {
                 return CurrentStatus(status);
             }
             ApplyConfirmedPreferences();
             IsLoaded = true;
-            status = await _client.LoadBoardBackground(_sessionToken!);
+            status = await _client.LoadBoardBackground(_sessionToken);
             if (status != PreferencesStatus.Success || !IsCurrentSession())
             {
                 return CurrentStatus(status);
@@ -156,7 +156,7 @@ internal sealed class SettingsViewModel : INotifyPropertyChanged
         NotifyState();
         try
         {
-            if (!IsAuthenticated())
+            if (!IsAuthenticated() || _sessionToken is null)
             {
                 BitmapSource? preview = PlayerImageService.CreatePreview(
                     image, PlayerImagePolicy.MaximumBackgroundOutputDimension);
@@ -174,7 +174,7 @@ internal sealed class SettingsViewModel : INotifyPropertyChanged
                 UserPreferencesState.ApplyPreferences(_preferences);
                 return PreferencesStatus.Success;
             }
-            PreferencesStatus status = await _client.ChangeBoardBackground(_sessionToken!, image);
+            PreferencesStatus status = await _client.ChangeBoardBackground(_sessionToken, image);
             if (status != PreferencesStatus.Success || !IsCurrentSession())
             {
                 return CurrentStatus(status);
@@ -215,16 +215,16 @@ internal sealed class SettingsViewModel : INotifyPropertyChanged
         NotifyState();
         try
         {
-            if (IsAuthenticated())
+            if (IsAuthenticated() && _sessionToken is not null)
             {
                 PreferencesStatus status;
                 if (languageChange)
                 {
-                    status = await _client.ChangeLanguage(_sessionToken!, next.PreferredLocaleCode);
+                    status = await _client.ChangeLanguage(_sessionToken, next.PreferredLocaleCode);
                 }
                 else
                 {
-                    status = await _client.UpdatePreferences(_sessionToken!, next);
+                    status = await _client.UpdatePreferences(_sessionToken, next);
                 }
                 if (status != PreferencesStatus.Success || !IsCurrentSession())
                 {

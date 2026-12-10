@@ -304,11 +304,11 @@ public sealed class SessionStore
             }
         }
 
-        if (expired)
+        if (expired && active is not null)
         {
             _logger.LogInformation(
                 "Authenticated session expired for account {AccountId}.",
-                active!.AccountId);
+                active.AccountId);
             SessionRevoked?.Invoke(sessionToken);
         }
 

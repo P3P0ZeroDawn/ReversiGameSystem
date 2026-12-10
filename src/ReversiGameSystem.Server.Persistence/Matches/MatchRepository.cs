@@ -30,6 +30,7 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
     private const int CreatorSeatNumber = 1;
     private const int WaitingParticipantCount = 1;
     private const byte OpponentSeatNumber = 2;
+    private const int MatchCodeLength = 6;
 
     private const string SynchronizationFailureMessage =
         "Match {MatchId} could not be persisted. Its state remains pending for retry.";
@@ -293,7 +294,9 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
             return new MatchResult<Match[]>(Array.Empty<Match>());
         }
 
-        Match[] matches = context.GameMatch.Include(match => match.MatchParticipant1)
+        Match[] matches = context.GameMatch
+            .AsNoTracking()
+            .Include(match => match.MatchParticipant1)
             .Where(match => publicMatchIds.Contains(match.matchId)
                 && match.statusCode == MatchDatabase.WaitingStatusCode
                     && match.MatchParticipant1.Count == 1
@@ -399,6 +402,7 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
         }
 
         GameMatch? match = context.GameMatch
+            .AsNoTracking()
             .Include(candidate => candidate.MatchParticipant1)
             .Include(candidate => candidate.GameMove)
             .SingleOrDefault(candidate => candidate.matchId == matchId);
@@ -741,6 +745,7 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
         }
 
         GameMatch[] matches = context.GameMatch
+            .AsNoTracking()
             .Include(candidate => candidate.MatchParticipant1)
             .Include(candidate => candidate.GameMove)
             .Where(candidate => candidate.statusCode == MatchDatabase.InProgressStatusCode)
@@ -759,6 +764,7 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
         }
 
         GameMatch[] matches = context.GameMatch
+            .AsNoTracking()
             .Include(candidate => candidate.MatchParticipant1)
             .Include(candidate => candidate.GameMove)
             .Where(candidate => candidate.MatchParticipant1.Any(player =>
@@ -787,6 +793,7 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
         }
 
         GameMatch? match = context.GameMatch
+            .AsNoTracking()
             .Include(candidate => candidate.MatchParticipant1)
             .Include(candidate => candidate.GameMove)
             .SingleOrDefault(candidate => candidate.matchId == matchId);
@@ -858,15 +865,17 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
             participantTypeCode =
                 player.IsGuest ? MatchDatabase.GuestParticipantTypeCode : RegisteredParticipantType,
             displayNameSnapshot = player.DisplayName,
-            pieceColorCode = seat == 1 ? BlackPieceColorCode : WhitePieceColorCode,
+            pieceColorCode = seat == CreatorSeatNumber
+                ? BlackPieceColorCode
+                : WhitePieceColorCode,
             joinedAtUtc = now,
-            isCreator = seat == 1
+            isCreator = seat == CreatorSeatNumber
         };
     }
 
     private static string GenerateMatchCode()
     {
-        byte[] random = new byte[6];
+        byte[] random = new byte[MatchCodeLength];
         using (RandomNumberGenerator generator = RandomNumberGenerator.Create())
         {
             generator.GetBytes(random);

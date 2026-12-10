@@ -10,6 +10,7 @@ namespace ReversiGameSystem.Server.Application.Common;
 public static class LogSanitizer
 {
     private const int DefaultMaxLength = 64;
+    private const int MaximumEmailLength = 254;
     private const string EmptyPlaceholder = "[empty]";
     private const string InvalidEmailPlaceholder = "[invalid-email]";
     private const string UnknownActorPlaceholder = "[unknown-actor]";
@@ -32,12 +33,12 @@ public static class LogSanitizer
                 "Maximum log value length must be positive.");
         }
 
-        if (string.IsNullOrWhiteSpace(value))
+        if (value is null || string.IsNullOrWhiteSpace(value))
         {
             return EmptyPlaceholder;
         }
 
-        string trimmed = value!.Trim();
+        string trimmed = value.Trim();
         StringBuilder builder = new StringBuilder(Math.Min(trimmed.Length, maxLength));
         for (int index = 0; index < trimmed.Length && builder.Length < maxLength; index++)
         {
@@ -61,7 +62,7 @@ public static class LogSanitizer
             return EmptyPlaceholder;
         }
 
-        string sanitized = SanitizeText(emailAddress, 254);
+        string sanitized = SanitizeText(emailAddress, MaximumEmailLength);
         int atIndex = sanitized.IndexOf('@');
         if (atIndex <= 0 || atIndex == sanitized.Length - 1)
         {
@@ -79,12 +80,12 @@ public static class LogSanitizer
     /// <returns>A safe representation suitable for audit logs.</returns>
     public static string MaskIdentifier(string? loginIdentifier)
     {
-        if (string.IsNullOrWhiteSpace(loginIdentifier))
+        if (loginIdentifier is null || string.IsNullOrWhiteSpace(loginIdentifier))
         {
             return EmptyPlaceholder;
         }
 
-        return loginIdentifier!.IndexOf('@') >= 0
+        return loginIdentifier.IndexOf('@') >= 0
             ? MaskEmail(loginIdentifier)
             : SanitizeText(loginIdentifier);
     }

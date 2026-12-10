@@ -26,14 +26,6 @@ public partial class MatchInformationPage : Page
         new DialogService(LocalizationManager.Instance);
     private readonly DispatcherTimer _replayTimer;
     private readonly MatchObservationViewModel? _spectator;
-    private MatchReplayViewModel Replay
-    {
-        get
-        {
-            return _replay ?? throw new InvalidOperationException(
-                "Replay information is unavailable in spectator mode.");
-        }
-    }
 
     internal MatchInformationPage(MatchRecording recording)
     {
@@ -61,6 +53,15 @@ public partial class MatchInformationPage : Page
         _spectator.PropertyChanged += OnSpectatorChanged;
         Loaded += OnSpectatorLoaded;
         Unloaded += OnPageUnloaded;
+    }
+
+    private MatchReplayViewModel Replay
+    {
+        get
+        {
+            return _replay ?? throw new InvalidOperationException(
+                "Replay information is unavailable in spectator mode.");
+        }
     }
 
     private async void OnReplayLoaded(object sender, RoutedEventArgs e)

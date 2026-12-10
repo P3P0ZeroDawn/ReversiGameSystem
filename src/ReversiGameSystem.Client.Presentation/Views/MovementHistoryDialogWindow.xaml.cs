@@ -40,5 +40,4 @@ internal partial class MovementHistoryDialogWindow : Window
     {
         Close();
     }
-
 }

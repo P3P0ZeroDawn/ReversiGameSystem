@@ -17,10 +17,12 @@ public static class ReversiEngine
     public static int[] CreateInitialBoard()
     {
         int[] board = new int[CellCount];
-        board[(3 * BoardSize) + 3] = White;
-        board[(3 * BoardSize) + 4] = Black;
-        board[(4 * BoardSize) + 3] = Black;
-        board[(4 * BoardSize) + 4] = White;
+        int centerLow = (BoardSize / 2) - 1;
+        int centerHigh = BoardSize / 2;
+        board[(centerLow * BoardSize) + centerLow] = White;
+        board[(centerLow * BoardSize) + centerHigh] = Black;
+        board[(centerHigh * BoardSize) + centerLow] = Black;
+        board[(centerHigh * BoardSize) + centerHigh] = White;
         return board;
     }
 
@@ -94,7 +96,7 @@ public static class ReversiEngine
         int opponent = disc == Black ? White : Black;
         List<int> lineBuffer = new List<int>(BoardSize);
 
-        for (int direction = 0; direction < 8; direction++)
+        for (int direction = 0; direction < RowOffsets.Length; direction++)
         {
             lineBuffer.Clear();
             int currentRow = row + RowOffsets[direction];

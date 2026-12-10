@@ -143,19 +143,6 @@ internal sealed class GameViewModel : INotifyPropertyChanged
         }
     }
 
-    internal async Task<ProfileStatus> LoadPlayerPictures(
-        PlayerProfileClient profiles, ClientSession session)
-    {
-        if (!_active || !IsReady)
-        {
-            return ProfileStatus.InvalidSession;
-        }
-        _playerPictures = new MatchPlayerPictures(Information.Participants);
-        ProfileStatus status = await _playerPictures.LoadPlayerPictures(profiles, session);
-        NotifyPropertyChanged();
-        return status;
-    }
-
     public bool IsParticipant
     {
         get
@@ -283,6 +270,19 @@ internal sealed class GameViewModel : INotifyPropertyChanged
         {
             return _chat.ReadMessages(_matchId);
         }
+    }
+
+    internal async Task<ProfileStatus> LoadPlayerPictures(
+        PlayerProfileClient profiles, ClientSession session)
+    {
+        if (!_active || !IsReady)
+        {
+            return ProfileStatus.InvalidSession;
+        }
+        _playerPictures = new MatchPlayerPictures(Information.Participants);
+        ProfileStatus status = await _playerPictures.LoadPlayerPictures(profiles, session);
+        NotifyPropertyChanged();
+        return status;
     }
 
     internal async Task ActivateMatch()

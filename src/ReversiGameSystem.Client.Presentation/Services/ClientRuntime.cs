@@ -139,6 +139,11 @@ internal static class ClientRuntime
         }
     }
 
+    internal static ClientSession CurrentSession { get; } = new ClientSession();
+
+    internal static ClientErrorHandler Errors { get; } = new ClientErrorHandler(
+        Logging.Value.CreateLogger<ClientErrorHandler>(), ShowErrorMessage);
+
     internal static void WarmUpSessionChannel()
     {
         if (Interlocked.Exchange(ref s_sessionChannelWarmedUp, 1) != 0)
@@ -165,11 +170,6 @@ internal static class ClientRuntime
             }
         });
     }
-
-    internal static ClientSession CurrentSession { get; } = new ClientSession();
-
-    internal static ClientErrorHandler Errors { get; } = new ClientErrorHandler(
-        Logging.Value.CreateLogger<ClientErrorHandler>(), ShowErrorMessage);
 
     internal static MatchLobbyClient GetMatchLobbyClient(bool guest)
     {

@@ -10,6 +10,13 @@ namespace ReversiGameSystem.Server.Persistence.Verification;
 
 public sealed class VerificationCodeRepository : IVerificationCodeRepository
 {
+    private const string LoginPurposeCode = "LOGIN";
+    private const string RegistrationPurposeCode = "ACCOUNT_CREATION";
+    private const string PasswordResetPurposeCode = "PASSWORD_RESET";
+    private const int MaximumIdentityLength = 450;
+    private const int DigestBase64Length = 44;
+    private const int DigestByteLength = 32;
+
     private const string SavePendingCodeCommand = @"
 UPDATE dbo.VerificationCode WITH (UPDLOCK, HOLDLOCK)
 SET codeHash = @digest, expiresAtUtc = @expires, failedAttempts = 0,
@@ -183,21 +190,22 @@ WHERE identityKey = @identity;";
     {
         return purpose switch
         {
-            VerificationPurpose.Login => "LOGIN",
-            VerificationPurpose.Registration => "ACCOUNT_CREATION",
-            VerificationPurpose.PasswordReset => "PASSWORD_RESET",
+            VerificationPurpose.Login => LoginPurposeCode,
+            VerificationPurpose.Registration => RegistrationPurposeCode,
+            VerificationPurpose.PasswordReset => PasswordResetPurposeCode,
             _ => throw new ArgumentOutOfRangeException(nameof(purpose))
         };
     }
 
     private static SqlParameter IdentityParameter(string key)
     {
-        if (string.IsNullOrWhiteSpace(key) || key.Length > 450)
+        if (string.IsNullOrWhiteSpace(key) || key.Length > MaximumIdentityLength)
         {
             throw new ArgumentException("A valid verification identity is required.", nameof(key));
         }
 
-        SqlParameter parameter = new SqlParameter("@identity", SqlDbType.NVarChar, 450)
+        SqlParameter parameter = new SqlParameter(
+            "@identity", SqlDbType.NVarChar, MaximumIdentityLength)
         {
             Value = key
         };
@@ -206,7 +214,7 @@ WHERE identityKey = @identity;";
 
     private static SqlParameter DigestParameter(byte[] digest)
     {
-        SqlParameter parameter = new SqlParameter("@digest", SqlDbType.VarChar, 44)
+        SqlParameter parameter = new SqlParameter("@digest", SqlDbType.VarChar, DigestBase64Length)
         {
             Value = Convert.ToBase64String(digest)
         };
@@ -215,7 +223,7 @@ WHERE identityKey = @identity;";
 
     private static void EnsureValidDigest(byte[] digest)
     {
-        if (digest == null || digest.Length != 32)
+        if (digest == null || digest.Length != DigestByteLength)
         {
             throw new ArgumentException(
                 "A protected verification digest is required.", nameof(digest));

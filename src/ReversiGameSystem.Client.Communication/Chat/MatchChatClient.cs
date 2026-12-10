@@ -66,6 +66,17 @@ internal sealed class MatchChatClient : IDisposable, Proxy.IMatchChatServiceCall
         }
     }
 
+    internal DateTime? MuteEndsAtUtc
+    {
+        get
+        {
+            lock (_chatDataLock)
+            {
+                return _muteEndsAtUtc;
+            }
+        }
+    }
+
     internal Task<ChatStatus> StartMatchChat(
         long matchId,
         CancellationToken cancellation = default)
@@ -102,17 +113,6 @@ internal sealed class MatchChatClient : IDisposable, Proxy.IMatchChatServiceCall
     internal void NotifyNetworkRecovered()
     {
         _channel.NotifyNetworkRecovered();
-    }
-
-    internal DateTime? MuteEndsAtUtc
-    {
-        get
-        {
-            lock (_chatDataLock)
-            {
-                return _muteEndsAtUtc;
-            }
-        }
     }
 
     internal Task<ChatStatus> OpenChatChannel(

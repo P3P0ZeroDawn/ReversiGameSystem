@@ -629,5 +629,4 @@ public partial class MainMenuPage : Page
         guestNameTextBlock.Text = displayName;
         guestNameTextBlock.ToolTip = displayName;
     }
-
 }

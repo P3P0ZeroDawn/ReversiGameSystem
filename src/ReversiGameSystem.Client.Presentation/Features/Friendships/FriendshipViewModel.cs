@@ -1,17 +1,17 @@
 using System;
-using System.ComponentModel;
 using System.Collections.Generic;
-using System.IO;
-using System.Windows.Media.Imaging;
-using Microsoft.Extensions.Logging;
-using ReversiGameSystem.Profiles;
-using ReversiGameSystem.Infrastructure;
+using System.ComponentModel;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows.Media.Imaging;
+using Microsoft.Extensions.Logging;
 using ReversiGameSystem.Friendships;
+using ReversiGameSystem.Infrastructure;
 using ReversiGameSystem.Localization;
+using ReversiGameSystem.Profiles;
 using ReversiGameSystem.Services;
 
 namespace ReversiGameSystem.Features.Friendships;

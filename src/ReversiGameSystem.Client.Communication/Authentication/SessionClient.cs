@@ -126,7 +126,7 @@ internal sealed class SessionClient : ISessionClient
             _createHeartbeatClient,
             async client =>
             {
-                await RemoteCall.EnsureChannelOpenAsync(client).ConfigureAwait(false);
+                await RemoteCall.EnsureChannelOpen(client).ConfigureAwait(false);
                 await client.ReportSessionHeartbeatAsync(sessionToken).ConfigureAwait(false);
             });
     }

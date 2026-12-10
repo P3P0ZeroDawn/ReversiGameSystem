@@ -7,7 +7,12 @@ namespace ReversiGameSystem.Server.Persistence.Mail;
 
 public sealed class MailSettings
 {
-    private MailSettings() { }
+    private const int MinimumPort = 1;
+    private const int MaximumPort = 65535;
+
+    private MailSettings()
+    {
+    }
 
     public string Host { get; private set; } = string.Empty;
 
@@ -49,7 +54,7 @@ public sealed class MailSettings
     {
         string value = EnvironmentSettings.ReadRequired("REVERSI_MAIL_PORT");
         if (!int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out int port)
-            || port < 1 || port > 65535)
+            || port < MinimumPort || port > MaximumPort)
         {
             throw new InvalidOperationException("The REVERSI_MAIL_PORT variable is invalid.");
         }

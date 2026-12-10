@@ -161,7 +161,8 @@ public sealed class MatchApplicationService
         if (invitationResult.Status == MatchStatus.Success && invitationResult.Value != null)
         {
             _logger.LogInformation(
-                "Private match {MatchId} created by account {AccountId} for friend {FriendAccountId}.",
+                "Private match {MatchId} created by account {AccountId} "
+                + "for friend {FriendAccountId}.",
                 invitationResult.Value.Id,
                 player.AccountId,
                 friendAccountId);
@@ -178,8 +179,9 @@ public sealed class MatchApplicationService
             return playerResult.Status;
         }
 
-        return playerResult.Value.IsGuest ? MatchStatus.Success
-            : _matches.EvaluateLobbyAccess(playerResult.Value.AccountId!.Value);
+        return playerResult.Value.IsGuest || !playerResult.Value.AccountId.HasValue
+            ? MatchStatus.Success
+            : _matches.EvaluateLobbyAccess(playerResult.Value.AccountId.Value);
     }
 
     public bool IsSessionActive(string token)
@@ -710,6 +712,29 @@ public sealed class MatchApplicationService
         }
     }
 
+    private void SendInvitationEmail(
+        string recipientEmail,
+        string creatorDisplayName,
+        string matchCode)
+    {
+        if (_emailSender is null)
+        {
+            return;
+        }
+
+        Dictionary<string, string> templateValues = new Dictionary<string, string>(
+            StringComparer.Ordinal)
+        {
+            { "CreatorDisplayName", creatorDisplayName },
+            { "MatchCode", matchCode }
+        };
+
+        _emailSender.SendTemplatedEmail(
+            recipientEmail,
+            EmailTemplateNames.MatchInvitation,
+            templateValues);
+    }
+
     private readonly struct PendingLobbyCancellation
     {
         public PendingLobbyCancellation(string token, long matchId, MatchPlayer player)
@@ -724,23 +749,5 @@ public sealed class MatchApplicationService
         public long MatchId { get; }
 
         public MatchPlayer Player { get; }
-    }
-
-    private void SendInvitationEmail(
-        string recipientEmail,
-        string creatorDisplayName,
-        string matchCode)
-    {
-        Dictionary<string, string> templateValues = new Dictionary<string, string>(
-            StringComparer.Ordinal)
-        {
-            { "CreatorDisplayName", creatorDisplayName },
-            { "MatchCode", matchCode }
-        };
-
-        _emailSender!.SendTemplatedEmail(
-            recipientEmail,
-            EmailTemplateNames.MatchInvitation,
-            templateValues);
     }
 }

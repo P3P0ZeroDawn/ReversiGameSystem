@@ -48,6 +48,7 @@ public partial class SettingsPage : Page
     private void OnUnloaded(object sender, RoutedEventArgs e)
     {
         ClientRuntime.NetworkRecovered -= OnNetworkRecovered;
+        _viewModel.PropertyChanged -= OnViewModelChanged;
     }
 
     private void OnNetworkRecovered()

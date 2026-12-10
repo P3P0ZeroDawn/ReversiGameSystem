@@ -1,6 +1,6 @@
 using System;
-using System.ServiceModel;
 using System.Collections.Generic;
+using System.ServiceModel;
 using ReversiGameSystem.Server.Application.Accounts;
 using ReversiGameSystem.Server.Application.Friendships;
 using ReversiGameSystem.Server.Contracts.Callbacks;

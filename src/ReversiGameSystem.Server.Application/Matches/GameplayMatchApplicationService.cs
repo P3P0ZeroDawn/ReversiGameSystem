@@ -94,7 +94,8 @@ public sealed class GameplayMatchApplicationService
                     StringComparison.Ordinal))
             {
                 _logger.LogInformation(
-                    "Match {MatchId} finished with reason {EndReason} and winner seat {WinnerSeatNumber}.",
+                    "Match {MatchId} finished with reason {EndReason} "
+                    + "and winner seat {WinnerSeatNumber}.",
                     transitionResult.Value.Id,
                     transitionResult.Value.EndReason,
                     transitionResult.Value.WinnerSeatNumber);
@@ -258,7 +259,8 @@ public sealed class GameplayMatchApplicationService
             if (isManualForfeit)
             {
                 _logger.LogInformation(
-                    "Match {MatchId} forfeited by seat {SeatNumber}; winner seat {WinnerSeatNumber}.",
+                    "Match {MatchId} forfeited by seat {SeatNumber}; "
+                    + "winner seat {WinnerSeatNumber}.",
                     snapshot.Id,
                     seatNumber,
                     snapshot.WinnerSeatNumber);
@@ -266,7 +268,8 @@ public sealed class GameplayMatchApplicationService
             else
             {
                 _logger.LogWarning(
-                    "Match {MatchId} concluded as inconclusive after 30s disconnection timeout for seat {SeatNumber}.",
+                    "Match {MatchId} concluded as inconclusive after 30s "
+                    + "disconnection timeout for seat {SeatNumber}.",
                     snapshot.Id,
                     seatNumber);
             }
@@ -316,7 +319,7 @@ public sealed class GameplayMatchApplicationService
             return new MatchResult<Match>(resolved.Status);
         }
 
-        if (resolved.Value.Player.IsGuest)
+        if (resolved.Value.Player.IsGuest || !resolved.Value.Player.AccountId.HasValue)
         {
             _logger.LogWarning(
                 "Match observation rejected for guest {Actor} on match {MatchId}.",
@@ -324,7 +327,9 @@ public sealed class GameplayMatchApplicationService
                 matchId);
             return new MatchResult<Match>(MatchStatus.Unauthorized);
         }
-        MatchStatus access = _matches.EvaluateLobbyAccess(resolved.Value.Player.AccountId!.Value);
+
+        MatchStatus access = _matches.EvaluateLobbyAccess(
+            resolved.Value.Player.AccountId.Value);
         if (access != MatchStatus.Success)
         {
             return new MatchResult<Match>(access);
@@ -583,7 +588,8 @@ public sealed class GameplayMatchApplicationService
         if (string.Equals(snapshot.State, MatchStates.Finished, StringComparison.Ordinal))
         {
             _logger.LogInformation(
-                "Match {MatchId} finished on timeout with reason {EndReason} and winner seat {WinnerSeatNumber}.",
+                "Match {MatchId} finished on timeout with reason {EndReason} "
+                + "and winner seat {WinnerSeatNumber}.",
                 snapshot.Id,
                 snapshot.EndReason,
                 snapshot.WinnerSeatNumber);

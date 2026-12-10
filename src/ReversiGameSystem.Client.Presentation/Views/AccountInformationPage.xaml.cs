@@ -115,7 +115,6 @@ public partial class AccountInformationPage : Page
                 Stretch = Stretch.UniformToFill
             };
         }
-
     }
 
     private PlayerProfileViewModel ProfileViewModel

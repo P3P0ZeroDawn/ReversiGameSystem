@@ -28,5 +28,4 @@ public interface IMatchRepository
         DateTime now);
 
     public MatchResult<Match> MarkInvitationDelivered(long accountId, long matchId, DateTime now);
-
 }

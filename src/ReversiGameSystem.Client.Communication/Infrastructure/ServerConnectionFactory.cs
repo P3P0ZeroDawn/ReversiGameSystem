@@ -223,5 +223,4 @@ internal static class ServerConnectionFactory
             "MatchCatalogEndpoint",
             CreateEndpointAddress("MatchCatalogEndpoint"));
     }
-
 }

@@ -28,11 +28,11 @@ public sealed class SmtpEmailSender : IEmailSender
         using (CancellationTokenSource deadline = new CancellationTokenSource(
             DeliveryTimeoutMilliseconds))
         {
-            DeliverAsync(mimeMessage, deadline.Token).GetAwaiter().GetResult();
+            Deliver(mimeMessage, deadline.Token).GetAwaiter().GetResult();
         }
     }
 
-    private async Task DeliverAsync(MimeMessage message, CancellationToken cancellation)
+    private async Task Deliver(MimeMessage message, CancellationToken cancellation)
     {
         using (MailKit.Net.Smtp.SmtpClient client = new MailKit.Net.Smtp.SmtpClient())
         {
@@ -40,20 +40,20 @@ public sealed class SmtpEmailSender : IEmailSender
             SecureSocketOptions security = _settings.EncryptOnConnect
                 ? SecureSocketOptions.SslOnConnect
                 : SecureSocketOptions.StartTls;
-            await ExecuteStageAsync(
+            await ExecuteStage(
                 () => client.ConnectAsync(_settings.Host, _settings.Port, security, cancellation),
                 SmtpFailureStage.Connect).ConfigureAwait(false);
-            await ExecuteStageAsync(
+            await ExecuteStage(
                 () => client.AuthenticateAsync(
                     _settings.Username, _settings.Password, cancellation),
                 SmtpFailureStage.Authenticate).ConfigureAwait(false);
-            await ExecuteStageAsync(
+            await ExecuteStage(
                 () => client.SendAsync(message, cancellation),
                 SmtpFailureStage.Send).ConfigureAwait(false);
         }
     }
 
-    private static async Task ExecuteStageAsync(Func<Task> operation, SmtpFailureStage stage)
+    private static async Task ExecuteStage(Func<Task> operation, SmtpFailureStage stage)
     {
         try
         {
