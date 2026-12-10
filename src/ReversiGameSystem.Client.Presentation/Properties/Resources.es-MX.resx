@@ -1478,4 +1478,6 @@
   <data name="UsernameModification_UnchangedMessage" xml:space="preserve"><value>Escribe un nombre distinto al actual.</value></data>
   <data name="UsernameModification_UnconfirmedMessage" xml:space="preserve"><value>No pudimos confirmar el cambio de nombre. En pantalla se conserva el último nombre confirmado. Vuelve a consultar el perfil antes de reintentarlo.</value></data>
   <data name="AbandonMatch_SuccessMessage" xml:space="preserve"><value>Abandonaste la partida.</value></data>
+  <data name="Client_ConnectionLostTitle" xml:space="preserve"><value>Conexión perdida</value></data>
+  <data name="Client_ConnectionLostMessage" xml:space="preserve"><value>Se perdió la conexión con el servidor. Verifica tu conexión e inténtalo de nuevo.</value></data>
 </root>

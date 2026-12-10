@@ -12,6 +12,7 @@ public partial class MainWindow : NavigationWindow
     {
         InitializeComponent();
         ClientRuntime.SessionInvalidated += OnSessionInvalidated;
+        ClientRuntime.NetworkLost += OnNetworkLost;
         Closed += OnClosed;
     }
 
@@ -23,9 +24,29 @@ public partial class MainWindow : NavigationWindow
             localization["Session_InvalidatedMessage"]);
     }
 
+    private void OnNetworkLost()
+    {
+        Dispatcher.BeginInvoke(new Action(ShowConnectionLostNotice));
+    }
+
+    private void ShowConnectionLostNotice()
+    {
+        if (!IsLoaded)
+        {
+            return;
+        }
+
+        LocalizationManager localization = LocalizationManager.Instance;
+        DialogService.ShowMessage(
+            this,
+            localization["Client_ConnectionLostTitle"],
+            localization["Client_ConnectionLostMessage"]);
+    }
+
     private void OnClosed(object? sender, EventArgs e)
     {
         ClientRuntime.SessionInvalidated -= OnSessionInvalidated;
+        ClientRuntime.NetworkLost -= OnNetworkLost;
     }
 
     private void OnNavigating(object sender, NavigatingCancelEventArgs e)

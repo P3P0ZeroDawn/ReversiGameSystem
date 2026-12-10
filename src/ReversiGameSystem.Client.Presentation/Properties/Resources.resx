@@ -1478,4 +1478,6 @@
   <data name="UsernameModification_UnchangedMessage" xml:space="preserve"><value>Enter a username different from your current one.</value></data>
   <data name="UsernameModification_UnconfirmedMessage" xml:space="preserve"><value>We couldn't confirm the username change. The last confirmed username remains on screen. Reload your profile before trying again.</value></data>
   <data name="AbandonMatch_SuccessMessage" xml:space="preserve"><value>You abandoned the match.</value></data>
+  <data name="Client_ConnectionLostTitle" xml:space="preserve"><value>Connection lost</value></data>
+  <data name="Client_ConnectionLostMessage" xml:space="preserve"><value>Lost connection to the server. Check your connection and try again.</value></data>
 </root>
