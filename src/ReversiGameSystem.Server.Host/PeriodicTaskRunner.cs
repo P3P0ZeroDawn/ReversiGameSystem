@@ -81,7 +81,8 @@ internal sealed class PeriodicTaskRunner : IDisposable
         {
             _action();
         }
-        catch (Exception exception)
+        catch (Exception exception) when (
+            !ServiceErrorBehavior.IsFatalException(exception))
         {
             string correlationId = Guid.NewGuid().ToString("D");
             LogLevel level = ServiceErrorBehavior.IsCriticalFailure(exception)
