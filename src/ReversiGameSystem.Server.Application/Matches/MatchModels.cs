@@ -178,6 +178,8 @@ public sealed class Match
 
     public DateTime? EndedAtUtc { get; set; }
 
+    public bool IsPersistencePending { get; set; }
+
     public object SyncRoot { get; } = new object();
 
     public Match CreateSnapshot()
@@ -210,7 +212,8 @@ public sealed class Match
             EndReason = EndReason,
             WinnerSeatNumber = WinnerSeatNumber,
             AbandoningSeatNumber = AbandoningSeatNumber,
-            EndedAtUtc = EndedAtUtc
+            EndedAtUtc = EndedAtUtc,
+            IsPersistencePending = IsPersistencePending
         };
 
         return snapshot;

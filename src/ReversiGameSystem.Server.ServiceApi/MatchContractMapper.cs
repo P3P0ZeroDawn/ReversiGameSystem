@@ -121,7 +121,8 @@ public static class MatchContractMapper
             AbandoningSeatNumber = match.AbandoningSeatNumber,
             BlackPieceCount = board.Count(cell => cell == ReversiEngine.Black),
             WhitePieceCount = board.Count(cell => cell == ReversiEngine.White),
-            EndedAtUtc = match.EndedAtUtc ?? DateTime.UtcNow
+            EndedAtUtc = match.EndedAtUtc ?? DateTime.UtcNow,
+            IsPersistencePending = match.IsPersistencePending
         };
         return conclusion;
     }

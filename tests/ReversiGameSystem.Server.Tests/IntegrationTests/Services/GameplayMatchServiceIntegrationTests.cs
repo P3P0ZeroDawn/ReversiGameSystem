@@ -332,6 +332,17 @@ public sealed class GameplayMatchServiceIntegrationTests
     }
 
     [TestMethod]
+    public void ForfeitMatch_ThroughWcf_ReportsPendingPersistence()
+    {
+        _matches.SynchronizeMatchResult = false;
+        _applicationService.TrackStartedMatch(CreateTwoPlayerMatch(100L));
+
+        MatchConclusion conclusion = _channel.ForfeitMatch(_playerOneToken, 100L);
+
+        Assert.IsTrue(conclusion.IsPersistencePending);
+    }
+
+    [TestMethod]
     public void GetMatchState_RepositoryFailureThroughWcf_ProvidesCorrelation()
     {
         _matches.ThrowOnLoadMatch = true;

@@ -37,11 +37,14 @@ internal static class MatchContractMapper
         };
         return boardCell;
     }
-    private static RemoteMatchConclusion MapConclusion(Proxy.MatchConclusion conclusion)
+    internal static RemoteMatchConclusion MapConclusion(Proxy.MatchConclusion conclusion)
     {
         return new RemoteMatchConclusion(
             (RemoteMatchEndReason)conclusion.Reason,
-            conclusion.WinnerSeatNumber);
+            conclusion.WinnerSeatNumber)
+        {
+            IsPersistencePending = conclusion.IsPersistencePending
+        };
     }
     internal static MatchParticipant MapParticipant(Proxy.MatchParticipantSummary participant)
     {

@@ -88,7 +88,9 @@ public sealed class GameplayMatchApplicationService
             placement);
         if (transitionResult.Status == MatchStatus.Success)
         {
-            RecordMatchTransition(match);
+            Match snapshot = transitionResult.Value
+                ?? throw new InvalidOperationException("The accepted move has no match snapshot.");
+            RecordMatchTransition(match, snapshot);
             if (transitionResult.Value != null
                 && string.Equals(transitionResult.Value.State, MatchStates.Finished,
                     StringComparison.Ordinal))
@@ -244,6 +246,10 @@ public sealed class GameplayMatchApplicationService
                 || (isManualForfeit && forfeitStatus == MatchStatus.MatchFinished);
             if (hasConcludedSnapshot)
             {
+                if (forfeitStatus == MatchStatus.Success)
+                {
+                    match.IsPersistencePending = true;
+                }
                 snapshot = match.CreateSnapshot();
             }
         }
@@ -255,7 +261,7 @@ public sealed class GameplayMatchApplicationService
 
         if (forfeitStatus == MatchStatus.Success)
         {
-            RecordMatchTransition(match);
+            RecordMatchTransition(match, snapshot);
             if (isManualForfeit)
             {
                 _logger.LogInformation(
@@ -495,6 +501,7 @@ public sealed class GameplayMatchApplicationService
             moveStatus = ValidateAndApplyPlayerMove(match, player, placement);
             if (moveStatus == MatchStatus.Success)
             {
+                match.IsPersistencePending = true;
                 snapshot = match.CreateSnapshot();
             }
         }
@@ -575,6 +582,7 @@ public sealed class GameplayMatchApplicationService
             if (GameplayMatchRules.ApplySystemMoveIfReady(match, now)
                 || GameplayMatchRules.ApplyTimeoutIfExpired(match, now))
             {
+                match.IsPersistencePending = true;
                 snapshot = match.CreateSnapshot();
             }
         }
@@ -584,7 +592,7 @@ public sealed class GameplayMatchApplicationService
             return null;
         }
 
-        RecordMatchTransition(match);
+        RecordMatchTransition(match, snapshot);
         if (string.Equals(snapshot.State, MatchStates.Finished, StringComparison.Ordinal))
         {
             _logger.LogInformation(
@@ -630,7 +638,7 @@ public sealed class GameplayMatchApplicationService
         return result;
     }
 
-    private void RecordMatchTransition(Match match)
+    private void RecordMatchTransition(Match match, Match snapshot)
     {
         lock (match.SyncRoot)
         {
@@ -643,6 +651,11 @@ public sealed class GameplayMatchApplicationService
         lock (_activeMatchesSync)
         {
             _matchesPendingPersistence.Add(match.Id);
+        }
+
+        if (IsConcludedState(snapshot.State))
+        {
+            snapshot.IsPersistencePending = !SynchronizeMatch(snapshot, _clock.UtcNow);
         }
     }
 
@@ -671,6 +684,10 @@ public sealed class GameplayMatchApplicationService
         {
             sameState = RepresentsSameState(currentMatch, snapshot);
             isConcluded = IsConcludedState(currentMatch.State);
+            if (sameState)
+            {
+                currentMatch.IsPersistencePending = false;
+            }
         }
 
         if (!sameState)

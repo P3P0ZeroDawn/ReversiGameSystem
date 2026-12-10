@@ -71,6 +71,12 @@ internal sealed class GameplayRepositoryStub : IGameplayRepository
     {
         SynchronizeMatchCalls++;
         LastSynchronizedMatch = match;
+        if (SynchronizeMatchResult)
+        {
+            Match persisted = match.CreateSnapshot();
+            persisted.IsPersistencePending = false;
+            LoadMatchResult = new MatchResult<Match>(persisted);
+        }
         return SynchronizeMatchResult;
     }
 

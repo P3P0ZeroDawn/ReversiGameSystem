@@ -160,6 +160,7 @@ internal sealed class RemoteMatchConclusion
 
     internal RemoteMatchEndReason Reason { get; }
     internal int? WinnerSeatNumber { get; }
+    internal bool IsPersistencePending { get; set; }
 }
 
 internal sealed class MatchPlacement

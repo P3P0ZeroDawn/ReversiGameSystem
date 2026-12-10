@@ -384,7 +384,26 @@ internal sealed class GameplayClient : IDisposable, Proxy.IGameplayMatchServiceC
         async Task ForfeitParticipant(Proxy.GameplayMatchServiceClient client)
         {
             await OpenGameplayChannel(client, matchId).ConfigureAwait(false);
-            await client.ForfeitMatchAsync(_sessionToken, matchId).ConfigureAwait(false);
+            Proxy.MatchConclusion conclusion = await client.ForfeitMatchAsync(
+                _sessionToken, matchId).ConfigureAwait(false);
+            lock (_matchDataLock)
+            {
+                if (_states.TryGetValue(matchId, out MatchStateSnapshot? current)
+                    && current.Version <= conclusion.MatchStateVersion)
+                {
+                    _states[matchId] = new MatchStateSnapshot(
+                        matchId,
+                        conclusion.MatchStateVersion,
+                        ConfirmedMatchState.Finished,
+                        current.Board,
+                        conclusion.BlackPieceCount,
+                        conclusion.WhitePieceCount,
+                        null)
+                    {
+                        Conclusion = MatchContractMapper.MapConclusion(conclusion)
+                    };
+                }
+            }
         }
         return SendMatchOperation(ForfeitParticipant, cancellation);
     }

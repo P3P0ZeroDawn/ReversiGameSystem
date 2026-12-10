@@ -22,6 +22,21 @@ public sealed class GameplayClientTransportTests
     public TestContext TestContext { get; set; } = null!;
 
     [TestMethod]
+    [DataRow(true)]
+    [DataRow(false)]
+    public void ForfeitMatch_ConfirmedConclusion_PreservesPersistenceNotice(bool pending)
+    {
+        using GameplayHost host = new GameplayHost();
+        host.Service.IsPersistencePending = pending;
+        using GameplayClient client = host.CreateClient();
+        client.LoadMatchState(MatchId, TestContext.CancellationToken).GetAwaiter().GetResult();
+
+        client.ForfeitMatch(MatchId, TestContext.CancellationToken).GetAwaiter().GetResult();
+
+        Assert.AreEqual(pending, client.ReadMatchState(MatchId).Conclusion?.IsPersistencePending);
+    }
+
+    [TestMethod]
     public void RestoreMatchConnection_FinishedMatch_LoadsFinalState()
     {
         using GameplayHost host = new GameplayHost();
@@ -214,6 +229,9 @@ public sealed class GameplayClientTransportTests
         [OperationContract]
         public Proxy.MatchStateSnapshot PlacePiece(string sessionToken,
             Proxy.PiecePlacement placement);
+
+        [OperationContract]
+        public Proxy.MatchConclusion ForfeitMatch(string sessionToken, long matchId);
     }
 
     [ServiceBehavior(InstanceContextMode = InstanceContextMode.Single,
@@ -230,6 +248,7 @@ public sealed class GameplayClientTransportTests
         internal long MatchStateVersion { get; } = StateVersion;
         internal Proxy.BoardCellState[] Board { get; set; } = Array.Empty<Proxy.BoardCellState>();
         internal bool IsFinished { get; set; }
+        internal bool IsPersistencePending { get; set; }
         internal bool PublishInvalidCallback { get; set; }
         internal volatile bool _delayStateRead;
         internal Proxy.PiecePlacement? Placement { get; private set; }
@@ -326,6 +345,17 @@ public sealed class GameplayClientTransportTests
             PlacementCalls++;
             Placement = placement;
             return GetMatchState(sessionToken, placement.MatchId);
+        }
+
+        public Proxy.MatchConclusion ForfeitMatch(string sessionToken, long matchId)
+        {
+            return new Proxy.MatchConclusion
+            {
+                MatchId = matchId,
+                MatchStateVersion = MatchStateVersion + 1,
+                Reason = Proxy.MatchEndReason.Abandonment,
+                IsPersistencePending = IsPersistencePending
+            };
         }
 
         public void Dispose()

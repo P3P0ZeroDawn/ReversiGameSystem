@@ -1480,4 +1480,5 @@
   <data name="AbandonMatch_SuccessMessage" xml:space="preserve"><value>You abandoned the match.</value></data>
   <data name="Client_ConnectionLostTitle" xml:space="preserve"><value>Connection lost</value></data>
   <data name="Client_ConnectionLostMessage" xml:space="preserve"><value>Lost connection to the server. Check your connection and try again.</value></data>
+  <data name="Game_PersistencePendingMessage" xml:space="preserve"><value>The match has ended, but saving its data has not yet been confirmed. The server will keep trying to save it. The record of this match may be lost and not count towards your statistics.</value></data>
 </root>

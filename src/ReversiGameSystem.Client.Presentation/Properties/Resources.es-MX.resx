@@ -1480,4 +1480,5 @@
   <data name="AbandonMatch_SuccessMessage" xml:space="preserve"><value>Abandonaste la partida.</value></data>
   <data name="Client_ConnectionLostTitle" xml:space="preserve"><value>Conexión perdida</value></data>
   <data name="Client_ConnectionLostMessage" xml:space="preserve"><value>Se perdió la conexión con el servidor. Verifica tu conexión e inténtalo de nuevo.</value></data>
+  <data name="Game_PersistencePendingMessage" xml:space="preserve"><value>La partida terminó, pero todavía no se ha confirmado el guardado de sus datos. El servidor seguirá intentando guardarlos. El registro de esta partida podría perderse y no contar para tus estadísticas.</value></data>
 </root>

@@ -53,6 +53,7 @@ public partial class GamePage : Page
     private const string GameLightPiecesNameKey = "Game_LightPiecesName";
     private const string GameMatchFinishedStatusKey = "Game_MatchFinishedStatus";
     private const string GameMatchResultTitleKey = "Game_MatchResultTitle";
+    private const string GamePersistencePendingMessageKey = "Game_PersistencePendingMessage";
     private const string GamePresenceConnectedKey = "Game_PresenceConnected";
     private const string GamePresenceDisconnectedKey = "Game_PresenceDisconnected";
     private const string GamePresenceUnknownKey = "Game_PresenceUnknown";
@@ -436,8 +437,22 @@ public partial class GamePage : Page
                     _viewModel.GetPlayerDisplayName(conclusion.WinnerSeatNumber.Value)
                 };
         }
-        _dialogs.ShowInformation(this, title, message, arguments);
+        ShowConclusionMessage(title, message, arguments);
         NavigateToMenu();
+    }
+
+    private void ShowConclusionMessage(string titleKey, string messageKey,
+        params object[] arguments)
+    {
+        LocalizationManager localization = LocalizationManager.Instance;
+        string message = string.Format(CultureInfo.CurrentCulture,
+            localization[messageKey], arguments);
+        if (_viewModel.State.Conclusion?.IsPersistencePending == true)
+        {
+            message += Environment.NewLine + Environment.NewLine
+                + localization[GamePersistencePendingMessageKey];
+        }
+        DialogService.ShowMessage(this, localization[titleKey], message);
     }
 
     private async void OnLeaveMatchClick(object sender, RoutedEventArgs arguments)
@@ -499,7 +514,7 @@ public partial class GamePage : Page
         if (IsLoaded && status == MatchStatus.Success)
         {
             _conclusionShown = true;
-            _dialogs.ShowInformation(this, GameMatchResultTitleKey,
+            ShowConclusionMessage(GameMatchResultTitleKey,
                 AbandonMatchSuccessMessageKey);
             NavigateToMenu();
         }

@@ -56,4 +56,10 @@ public sealed class MatchConclusion
     /// </summary>
     [DataMember(Order = 8, IsRequired = true)]
     public DateTime EndedAtUtc { get; set; }
+
+    /// <summary>
+    /// Gets or sets whether the server has not yet confirmed persistence of this conclusion.
+    /// </summary>
+    [DataMember(Order = 9, EmitDefaultValue = false)]
+    public bool IsPersistencePending { get; set; }
 }

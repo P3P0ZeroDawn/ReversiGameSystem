@@ -1240,6 +1240,8 @@ namespace ReversiGameSystem.ServerProxy
         
         private System.DateTime EndedAtUtcField;
         
+        private bool IsPersistencePendingField;
+
         public System.Runtime.Serialization.ExtensionDataObject ExtensionData
         {
             get
@@ -1353,6 +1355,19 @@ namespace ReversiGameSystem.ServerProxy
             set
             {
                 this.EndedAtUtcField = value;
+            }
+        }
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=8)]
+        public bool IsPersistencePending
+        {
+            get
+            {
+                return this.IsPersistencePendingField;
+            }
+            set
+            {
+                this.IsPersistencePendingField = value;
             }
         }
     }
