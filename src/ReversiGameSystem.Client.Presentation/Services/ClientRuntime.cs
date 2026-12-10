@@ -372,10 +372,24 @@ internal static class ClientRuntime
                 typeof(ClientRuntime).FullName ?? nameof(ClientRuntime))
             .LogWarning(exception, "Session heartbeat did not complete.");
         }
+        catch (Exception exception) when (!IsFatalException(exception))
+        {
+            Logging.Value.CreateLogger(
+                typeof(ClientRuntime).FullName ?? nameof(ClientRuntime))
+            .LogError(exception, "Session heartbeat failed unexpectedly.");
+            UpdateSessionAfterHeartbeat(SessionStatus.ServiceUnavailable, sessionToken);
+        }
         finally
         {
             Interlocked.Exchange(ref s_heartbeatInFlight, 0);
         }
+    }
+
+    private static bool IsFatalException(Exception exception)
+    {
+        return exception is OutOfMemoryException
+            or StackOverflowException
+            or AccessViolationException;
     }
 
     private static void UpdateSessionAfterHeartbeat(SessionStatus status, string sessionToken)

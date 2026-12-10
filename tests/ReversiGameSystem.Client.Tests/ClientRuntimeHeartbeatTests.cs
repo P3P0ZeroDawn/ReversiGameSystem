@@ -204,6 +204,31 @@ public sealed class ClientRuntimeHeartbeatTests
         }
     }
 
+    [TestMethod]
+    public void SendSessionHeartbeat_UnexpectedNonFatalException_CountsTowardNetworkLost()
+    {
+        StubSessionClient sessionClient = new StubSessionClient
+        {
+            HeartbeatFailure = new NotSupportedException("Unexpected heartbeat failure.")
+        };
+        int expectedLostCount = 1;
+        int actualLostCount = 0;
+        Action handler = () => actualLostCount++;
+        ClientRuntime.NetworkLost += handler;
+
+        try
+        {
+            ClientRuntime.SendSessionHeartbeat(sessionClient, "token-1").GetAwaiter().GetResult();
+            ClientRuntime.SendSessionHeartbeat(sessionClient, "token-1").GetAwaiter().GetResult();
+
+            Assert.AreEqual(expectedLostCount, actualLostCount);
+        }
+        finally
+        {
+            ClientRuntime.NetworkLost -= handler;
+        }
+    }
+
     internal sealed class StubSessionClient : ISessionClient
     {
         private readonly Queue<SessionStatus> _statuses;
@@ -215,10 +240,15 @@ public sealed class ClientRuntimeHeartbeatTests
 
         internal int HeartbeatCalls { get; private set; }
         internal Task<SessionStatus>? PendingHeartbeat { get; set; }
+        internal Exception? HeartbeatFailure { get; set; }
 
         public Task<SessionStatus> ReportSessionHeartbeat(string sessionToken)
         {
             HeartbeatCalls++;
+            if (HeartbeatFailure != null)
+            {
+                throw HeartbeatFailure;
+            }
             if (PendingHeartbeat != null)
             {
                 return PendingHeartbeat;
