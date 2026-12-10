@@ -42,7 +42,7 @@ public sealed class EmailDeliveryTests
     }
 
     [TestMethod]
-    public void Delivery_Success_DoesNotSendAgain()
+    public void Delivery_ProviderAcceptsMessage_DoesNotSendAgain()
     {
         EmailSenderStub sender = new EmailSenderStub();
 

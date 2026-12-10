@@ -41,7 +41,7 @@ public sealed class PlayerProfileApplicationServiceChangeUsernameTests
     }
 
     [TestMethod]
-    public void ChangeUsername_Success_NewMatchParticipantUsesUpdatedName()
+    public void ChangeUsername_ValidUsername_NewMatchParticipantUsesUpdatedName()
     {
         string token = AddAuthenticatedSession(AccountId, OriginalUsername);
 
@@ -53,7 +53,7 @@ public sealed class PlayerProfileApplicationServiceChangeUsernameTests
     }
 
     [TestMethod]
-    public void ChangeUsername_Success_UpdatesAllSessionsOfAccount()
+    public void ChangeUsername_ValidUsername_UpdatesAllSessionsOfAccount()
     {
         string firstToken = AddAuthenticatedSession(AccountId, OriginalUsername);
         string secondToken = AddAuthenticatedSession(AccountId, OriginalUsername);
@@ -70,7 +70,7 @@ public sealed class PlayerProfileApplicationServiceChangeUsernameTests
     }
 
     [TestMethod]
-    public void ChangeUsername_Success_PreservesExpirationsOfExistingTokens()
+    public void ChangeUsername_ValidUsername_PreservesExpirationsOfExistingTokens()
     {
         string firstToken = AddAuthenticatedSession(AccountId, OriginalUsername);
         Clock.UtcNow = Clock.UtcNow.AddSeconds(1);
@@ -93,7 +93,7 @@ public sealed class PlayerProfileApplicationServiceChangeUsernameTests
     }
 
     [TestMethod]
-    public void ChangeUsername_Success_DoesNotChangeAnotherAccount()
+    public void ChangeUsername_ValidUsername_DoesNotChangeAnotherAccount()
     {
         const long otherAccountId = 20;
         const string otherUsername = "AnotherPlayer";
@@ -130,7 +130,7 @@ public sealed class PlayerProfileApplicationServiceChangeUsernameTests
     }
 
     [TestMethod]
-    public void ChangeUsername_Success_PreservesPreviouslyCreatedParticipant()
+    public void ChangeUsername_ValidUsername_PreservesPreviouslyCreatedParticipant()
     {
         string token = AddAuthenticatedSession(AccountId, OriginalUsername);
         MatchPlayer participant = new MatchPlayer(Sessions.FindAuthenticated(token).Value!);

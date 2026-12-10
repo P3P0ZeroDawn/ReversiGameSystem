@@ -154,5 +154,4 @@ public sealed class GetBoardBackgroundTests : PreferencesApplicationServiceTestB
 
         Assert.AreEqual(0, actualReads);
     }
-
 }

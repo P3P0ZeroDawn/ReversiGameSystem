@@ -117,7 +117,7 @@ public sealed class DiagnosticExitCodeTests
     private static void WriteFailedFallback()
     {
         bool outputDisposed = (bool)AppDomain.CurrentDomain.GetData(OutputDisposedKey);
-        using FailingDiagnosticWriter output = new FailingDiagnosticWriter(outputDisposed);
+        using DiagnosticWriterStub output = new DiagnosticWriterStub(outputDisposed);
         WriteFallback(output);
     }
 
@@ -152,11 +152,11 @@ public sealed class DiagnosticExitCodeTests
             DiagnosticFailureKey, FailureDiagnostics.HasDiagnosticFailures);
     }
 
-    private sealed class FailingDiagnosticWriter : TextWriter
+    private sealed class DiagnosticWriterStub : TextWriter
     {
         private readonly bool _outputDisposed;
 
-        internal FailingDiagnosticWriter(bool outputDisposed)
+        internal DiagnosticWriterStub(bool outputDisposed)
         {
             _outputDisposed = outputDisposed;
         }
@@ -173,10 +173,9 @@ public sealed class DiagnosticExitCodeTests
         {
             if (_outputDisposed)
             {
-                throw new ObjectDisposedException(nameof(FailingDiagnosticWriter));
+                throw new ObjectDisposedException(nameof(DiagnosticWriterStub));
             }
             throw new IOException("The diagnostic output is unavailable.");
         }
     }
-
 }

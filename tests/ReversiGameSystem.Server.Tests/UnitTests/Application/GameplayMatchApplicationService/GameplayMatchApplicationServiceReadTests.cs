@@ -176,7 +176,7 @@ public sealed class GameplayMatchApplicationServiceReadTests
     }
 
     [TestMethod]
-    public void GetObservableMatches_CombinesPersistedAndTrackedInProgressMatchesOrderedById()
+    public void GetObservableMatches_PersistedAndTrackedMatches_ReturnsCombinedOrderedById()
     {
         string token = AddAuthenticatedSession(30L, "Spectator");
         Match persistedFinished = CreateTwoPlayerMatch(50L);

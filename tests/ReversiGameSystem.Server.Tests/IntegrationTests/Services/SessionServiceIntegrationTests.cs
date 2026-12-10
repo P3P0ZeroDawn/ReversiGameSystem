@@ -289,5 +289,4 @@ public sealed class SessionServiceIntegrationTests
             _context.UtcNow = _context.UtcNow.AddSeconds(secondsBetweenAttempts);
         }
     }
-
 }

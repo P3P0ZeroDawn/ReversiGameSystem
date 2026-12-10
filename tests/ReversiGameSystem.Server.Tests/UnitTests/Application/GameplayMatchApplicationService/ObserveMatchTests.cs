@@ -19,5 +19,4 @@ public sealed class ObserveMatchTests
 
         Assert.AreEqual(MatchStatus.InactiveAccount, result.Status);
     }
-
 }

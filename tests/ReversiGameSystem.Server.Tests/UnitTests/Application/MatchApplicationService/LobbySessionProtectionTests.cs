@@ -160,7 +160,7 @@ public sealed class LobbySessionProtectionTests : MatchApplicationServiceTestBas
     }
 
     [TestMethod]
-    public void CancelWaitingForSession_RemovesLobbyProtection()
+    public void CancelWaitingForSession_ActiveLobby_RemovesLobbyProtection()
     {
         string token = CreateProtectedLobby(false);
         Service.CancelWaitingForSession(token);

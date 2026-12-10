@@ -118,7 +118,7 @@ public sealed class AccountCreationViewModelTests
     }
 
     [TestMethod]
-    public async Task CompleteRegistration_Success_ClearsSensitiveFormState()
+    public async Task CompleteRegistration_ValidCode_ClearsSensitiveFormState()
     {
         AccountClientStub accounts = new AccountClientStub();
         AccountCreationViewModel viewModel = CreateValidViewModel(accounts);
@@ -209,5 +209,4 @@ public sealed class AccountCreationViewModelTests
             LocaleCode = "es-MX"
         };
     }
-
 }

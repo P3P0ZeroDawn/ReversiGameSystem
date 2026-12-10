@@ -189,5 +189,4 @@ public sealed class FailureDiagnosticsTests
 
         Assert.Contains(expectedDescription, actualDiagnostic);
     }
-
 }

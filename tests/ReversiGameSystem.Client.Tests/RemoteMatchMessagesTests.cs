@@ -31,20 +31,20 @@ public sealed class RemoteMatchMessagesTests
     }
 
     [TestMethod]
-    public void MatchNotFound_ResolvesSpecificMessage()
+    public void GetMessageResourceKey_MatchNotFound_ResolvesSpecificMessage()
     {
         Assert.AreEqual("RemoteMatch_NotFound",
             RemoteMatchMessages.GetMessageResourceKey(MatchStatus.MatchNotFound));
     }
 
     [TestMethod]
-    public void UnknownMatchStatus_ThrowsInsteadOfInventingRejection()
+    public void GetMessageResourceKey_UnknownMatchStatus_ThrowsInsteadOfInventingRejection()
     {
         Assert.Throws<ArgumentOutOfRangeException>(GetUnknownMatchMessage);
     }
 
     [TestMethod]
-    public void UnknownChatStatus_ThrowsInsteadOfInventingRejection()
+    public void GetMessageResourceKey_UnknownChatStatus_ThrowsInsteadOfInventingRejection()
     {
         Assert.Throws<ArgumentOutOfRangeException>(GetUnknownChatMessage);
     }

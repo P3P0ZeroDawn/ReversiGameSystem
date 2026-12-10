@@ -1,13 +1,13 @@
+using System;
 using System.Linq;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
-using System.Windows;
-using System;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Localization;
 using ReversiGameSystem.Services;
-using ReversiGameSystem.Views.Controls;
 using ReversiGameSystem.Views;
+using ReversiGameSystem.Views.Controls;
 
 namespace ReversiGameSystem.Client.Tests;
 
@@ -23,7 +23,8 @@ public sealed class PasswordRecoveryDialogTests
         "If an active account uses that email address, you will receive a recovery code.")]
     [DataRow("es-MX",
         "Si existe una cuenta activa con ese correo, recibirás un código de recuperación.")]
-    public void RecoveryForm_DisplaysNonRevealingMessage(string cultureName, string expectedMessage)
+    public void RecoveryForm_Submitted_DisplaysNonRevealingMessage(
+        string cultureName, string expectedMessage)
     {
         void VerifyDialog()
         {

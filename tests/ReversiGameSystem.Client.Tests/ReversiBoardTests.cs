@@ -9,7 +9,7 @@ namespace ReversiGameSystem.Client.Tests;
 public sealed class ReversiBoardTests
 {
     [TestMethod]
-    public void CreateInitial_HasStandardFourCenterDiscs()
+    public void CreateInitial_StandardBoard_HasStandardFourCenterDiscs()
     {
         ReversiBoard board = ReversiBoard.CreateInitial();
 
@@ -20,7 +20,7 @@ public sealed class ReversiBoardTests
     }
 
     [TestMethod]
-    public void CreateInitial_HasTwoDiscsOfEachColor()
+    public void CreateInitial_StandardBoard_HasTwoDiscsOfEachColor()
     {
         ReversiBoard board = ReversiBoard.CreateInitial();
 

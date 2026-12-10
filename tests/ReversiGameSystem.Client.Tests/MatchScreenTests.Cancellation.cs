@@ -213,5 +213,4 @@ public sealed partial class MatchScreenTests
 
         WpfTestApplication.Current.VerifyScreen(VerifyCancellation);
     }
-
 }

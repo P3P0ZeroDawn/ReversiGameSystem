@@ -7,9 +7,9 @@ using ReversiGameSystem.Accounts;
 using ReversiGameSystem.Client.Tests.TestDoubles;
 using ReversiGameSystem.Features.AccountCreation;
 using ReversiGameSystem.Localization;
+using ReversiGameSystem.Validation;
 using ReversiGameSystem.Views;
 using ReversiGameSystem.Views.Controls;
-using ReversiGameSystem.Validation;
 
 namespace ReversiGameSystem.Client.Tests;
 

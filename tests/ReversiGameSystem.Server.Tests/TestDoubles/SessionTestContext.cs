@@ -76,7 +76,11 @@ internal sealed class SessionTestContext :
 
     public void Send(EmailMessage email)
     {
-        if (FailDelivery) { throw new TimeoutException("Private provider diagnostic."); }
+        if (FailDelivery)
+        {
+            throw new TimeoutException("Private provider diagnostic.");
+        }
+
         Email = email;
     }
 

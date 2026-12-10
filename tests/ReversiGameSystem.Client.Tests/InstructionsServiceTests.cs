@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Resources;
-using ReversiGameSystem.Services;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using ReversiGameSystem.Services;
 
 namespace ReversiGameSystem.Client.Tests;
 

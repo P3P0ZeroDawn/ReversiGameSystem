@@ -196,7 +196,7 @@ public sealed class ServiceErrorBehaviorTests
         ServiceErrorBehavior behavior = new ServiceErrorBehavior(logger);
         InvalidOperationException error = new InvalidOperationException(
             "Wrapper failure",
-            new StubDbException("private-db-error"));
+            new DbExceptionStub("private-db-error"));
 
         bool actualHandled = behavior.HandleError(error);
 
@@ -233,9 +233,9 @@ public sealed class ServiceErrorBehaviorTests
         Assert.AreEqual(0, logger.CriticalCount);
     }
 
-    private sealed class StubDbException : DbException
+    private sealed class DbExceptionStub : DbException
     {
-        internal StubDbException(string message) : base(message)
+        internal DbExceptionStub(string message) : base(message)
         {
         }
     }

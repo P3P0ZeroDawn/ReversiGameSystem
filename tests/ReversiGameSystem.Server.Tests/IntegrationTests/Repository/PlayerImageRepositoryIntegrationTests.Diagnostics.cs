@@ -235,5 +235,4 @@ public sealed partial class PlayerImageRepositoryIntegrationTests
         return invocationFailure.InnerException
             ?? throw new InvalidOperationException("The image writer did not report its cause.");
     }
-
 }

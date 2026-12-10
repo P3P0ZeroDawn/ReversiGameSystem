@@ -94,7 +94,6 @@ internal sealed class MatchRepositoryStub : IMatchRepository
         return CancelMatchStatus;
     }
 
-
     public MatchResult<Match> CreateMatch(
         MatchPlayer player,
         MatchSettings settings,

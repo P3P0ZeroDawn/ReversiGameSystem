@@ -177,6 +177,5 @@ public sealed class MatchInvitationClientTests
             client.Dispose();
         }
     }
-
 }
 

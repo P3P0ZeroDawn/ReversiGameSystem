@@ -1,6 +1,6 @@
 using System;
-using Microsoft.Extensions.Logging.Abstractions;
 using System.ServiceModel;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Server.Application.Accounts;
 using ReversiGameSystem.Server.Application.Preferences;

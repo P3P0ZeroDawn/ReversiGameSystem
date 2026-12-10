@@ -1,6 +1,6 @@
 using System;
-using ReversiGameSystem.Server.Application.Accounts;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using ReversiGameSystem.Server.Application.Accounts;
 using ReversiGameSystem.Server.Application.Matches;
 
 namespace ReversiGameSystem.Server.Tests.UnitTests.Application.GameplayMatchApplicationService;

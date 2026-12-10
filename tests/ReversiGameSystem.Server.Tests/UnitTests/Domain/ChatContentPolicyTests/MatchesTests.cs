@@ -10,10 +10,10 @@ public sealed class MatchesTests
     [TestMethod]
     public void Matches_AccentsCaseAndPunctuation_MatchesCompletePhrase()
     {
-        const string content = "A message: PÁLÁBRA, PROHIBIDA!";
+        const string content = "A message: FÓRBIDDEN, WÓRD!";
         bool expectedMatch = true;
 
-        bool actualMatch = ChatContentPolicy.Matches(content, "palabra prohibida");
+        bool actualMatch = ChatContentPolicy.Matches(content, "forbidden word");
 
         Assert.AreEqual(expectedMatch, actualMatch);
     }
@@ -46,7 +46,7 @@ public sealed class MatchesTests
         const string content = "";
         bool expectedMatch = false;
 
-        bool actualMatch = ChatContentPolicy.Matches(content, "prohibida");
+        bool actualMatch = ChatContentPolicy.Matches(content, "forbidden");
 
         Assert.AreEqual(expectedMatch, actualMatch);
     }
@@ -54,10 +54,10 @@ public sealed class MatchesTests
     [TestMethod]
     public void Matches_MultipleSpacesAndSymbols_MatchesNormalizedPhrase()
     {
-        const string content = "hola   ---   MÚNDO!!!";
+        const string content = "hello   ---   WÓRLD!!!";
         bool expectedMatch = true;
 
-        bool actualMatch = ChatContentPolicy.Matches(content, "hola mundo");
+        bool actualMatch = ChatContentPolicy.Matches(content, "hello world");
 
         Assert.AreEqual(expectedMatch, actualMatch);
     }
