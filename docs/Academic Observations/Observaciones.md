@@ -281,3 +281,30 @@ El plan de migración del Cliente
 ## Pruebas pendientes por hacer
 - Buscar una operación que necesite *login*, bajar la base de datos y volver a levantarla para validar la recuperación.
 
+
+## Para entrega final
+- Documentación completa en versión final
+    - * Introducción  
+        * Definición del problema  
+        * Objetivo del proyecto  
+        * Definición de alcance y reglas del juego  
+        * Descripciones de CU  
+        * Diagrama de CU  
+        * Prototipos  
+        * Modelo de dominio  
+        * Diagrama de clases  
+        * Modelo de BD  
+        * Diagrama de despliegue  
+        * Estándar de desarrollo  
+        * Justificación de la selección de frameworks  
+        * Reporte de Pruebas  
+        * Reporte de análisis de código  
+        * Lecciones aprendidas por integrante de equipo  
+        * Conclusiones   
+        * Declaración del uso de I.A  
+        * Referencias  
+          
+        
+- Proyecto completamente funcional
+- Cliente y servidor conectados en máquinas distintas en una misma red
+- Proyecto incluye pruebas que evidencien el funcionamiento del mismo
