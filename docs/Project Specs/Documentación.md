@@ -3577,13 +3577,13 @@ Las restricciones académicas fijan WPF para el cliente (`RES-TEC-03`), Entity F
 
 La plataforma permite ejecutar el cliente WPF y alojar los servicios WCF con comunicación dúplex en el mismo entorno de Windows. Compartir lenguaje y herramientas entre cliente y servidor reduce el cambio de contexto del equipo y facilita depurar el recorrido completo de una operación. La versión de C# corresponde al compilador configurado en los proyectos; no implica que se utilice un entorno de ejecución .NET 10.
 
-La documentación de Microsoft y la integración con Visual Studio facilitan el aprendizaje y el diagnóstico. El costo de adopción incluye comprender la configuración del entorno y las diferencias entre compilador y plataforma. Como límite, la solución queda ligada a Windows y a la evolución de .NET Framework; su soporte depende del ciclo de vida del sistema operativo. Una futura migración a .NET moderno requeriría evaluar el alojamiento de WCF y la compatibilidad de las dependencias. No se presupone una migración transparente ni un calendario de nuevas funcionalidades.
+La documentación de Microsoft y la integración con Visual Studio facilitan el aprendizaje y el diagnóstico. El costo de adopción incluye comprender la configuración del entorno y las diferencias entre compilador y plataforma. Como límite, la solución queda ligada a Windows y a la evolución de .NET Framework; su soporte depende del ciclo de vida del sistema operativo. Una futura migración a .NET moderno requeriría evaluar el alojamiento de WCF y la compatibilidad de las dependencias.
 
 ### Windows Presentation Foundation (WPF)
 
 WPF satisface la restricción de construir una aplicación de escritorio y permite representar el tablero, las listas de jugadores y los formularios mediante controles y estilos reutilizables. El enlace de datos favorece la separación entre la vista y el estado del ViewModel. Los recursos de texto y los diccionarios dinámicos permiten cambiar el idioma sin reconstruir cada pantalla. Estas capacidades facilitan ampliar las vistas y mantener una presentación consistente.
 
-Microsoft proporciona documentación de XAML y ejemplos de controles, junto con herramientas de diseño y depuración en Visual Studio. El aprendizaje exige comprender el enlace de datos, el hilo de interfaz y el ciclo de vida de las vistas; la existencia del framework no demuestra que el equipo domine esos aspectos. Su costo de mantenimiento se concentra en los recursos y la composición visual. Frente a construir controles y mecanismos de presentación propios, reutilizar WPF permite dedicar más esfuerzo a la interacción del juego. La dependencia de Windows es una limitación aceptada para el alcance actual.
+Microsoft proporciona documentación de XAML y ejemplos de controles, junto con herramientas de diseño y depuración en Visual Studio. El aprendizaje exige comprender el enlace de datos, el hilo de interfaz y el ciclo de vida de las vistas. Su costo de mantenimiento se concentra en los recursos y la composición visual. Frente a construir controles y mecanismos de presentación propios, reutilizar WPF permite dedicar más esfuerzo a la interacción del juego. La dependencia de Windows es una limitación aceptada para el alcance actual.
 
 ### Windows Communication Foundation (WCF)
 
@@ -3595,17 +3595,17 @@ La documentación oficial cubre contratos, canales y tratamiento de errores. La 
 
 EF6 cumple la restricción de persistencia y se integra con SQL Server y .NET Framework. El modelo generado permite consultar y modificar cuentas, partidas y relaciones de amistad usando entidades y consultas LINQ. Los repositorios concentran ese acceso para evitar que las entidades generadas se conviertan en contratos remotos o dependencias de la presentación. Ante nuevas operaciones, esta separación permite ampliar consultas sin trasladar detalles de almacenamiento a las vistas.
 
-La documentación de Microsoft y las herramientas de modelado facilitan su adopción. El equipo debe aprender el seguimiento de entidades y las transacciones, además de comprobar qué consultas se ejecutan realmente. EF6 es una línea madura; el desarrollo de nuevas capacidades de Entity Framework se concentra en EF Core, por lo que no se basa esta elección en futuras mejoras de EF6. El mantenimiento incluye actualizar el modelo y revisar consultas y migraciones. Implementar todo el acceso con ADO.NET aumentaría el código de materialización y seguimiento; EF6 reduce ese esfuerzo, aunque no sustituye la revisión del rendimiento ni evita los fallos de base de datos.
+La documentación de Microsoft y las herramientas de modelado facilitan su adopción. Su uso requiere controlar el seguimiento de entidades, las transacciones y las consultas generadas. EF6 es una línea madura cuyo desarrollo principal se trasladó a EF Core. El mantenimiento incluye actualizar el modelo y revisar consultas y migraciones. Implementar todo el acceso con ADO.NET aumentaría el código de materialización y seguimiento; EF6 reduce ese esfuerzo, aunque no sustituye la revisión del rendimiento ni evita los fallos de base de datos.
 
 ### Microsoft SQL Server
 
 SQL Server satisface la restricción de almacenamiento relacional y permite conservar cuentas, resultados e historial mediante transacciones y restricciones de integridad. Las claves y relaciones permiten rechazar referencias inexistentes y mantener consistencia entre partidas y participantes. Su integración con EF6 facilita mantener un único modelo relacional para las funcionalidades actuales y extenderlo mediante cambios controlados del esquema.
 
-La documentación de Microsoft y las herramientas de administración apoyan el diagnóstico y la gestión de permisos. El equipo necesita aprender a preparar el esquema, aplicar migraciones y utilizar usuarios con permisos limitados. Los costos incluyen administrar la instancia, mantener respaldos y revisar el crecimiento de los datos. El costo de licencia y los límites de capacidad dependen de la edición instalada; no se supone que cualquier edición sea gratuita. Un almacenamiento propio en archivos obligaría a resolver concurrencia y recuperación transaccional fuera del alcance del juego, además de incumplir la restricción tecnológica.
+La documentación de Microsoft y las herramientas de administración apoyan el diagnóstico y la gestión de permisos. Su administración implica preparar el esquema, aplicar migraciones y configurar usuarios con permisos limitados. Los costos incluyen administrar la instancia, mantener respaldos y revisar el crecimiento de los datos; el licenciamiento y los límites de capacidad dependen de la edición instalada. Un almacenamiento propio en archivos obligaría a resolver concurrencia y recuperación transaccional fuera del alcance del juego, además de incumplir la restricción tecnológica.
 
 ### MSTest
 
-MSTest permite expresar pruebas automatizadas y ejecutar casos individuales desde el Explorador de pruebas de Visual Studio, lo que facilita demostrar una operación durante la revisión académica. Los proyectos utilizan `MSTest.TestFramework` y `MSTest.TestAdapter` 4.5.3, junto con `Microsoft.NET.Test.Sdk` 18.12.0. La misma organización permite ejecutar pruebas del cliente y del servidor y detectar regresiones cuando se amplían las funcionalidades.
+MSTest permite expresar pruebas automatizadas y ejecutar casos individuales desde el Explorador de pruebas de Visual Studio, lo que facilita verificar operaciones de forma aislada. Los proyectos utilizan `MSTest.TestFramework` y `MSTest.TestAdapter` 4.5.3, junto con `Microsoft.NET.Test.Sdk` 18.12.0. La misma organización permite ejecutar pruebas del cliente y del servidor y detectar regresiones cuando se amplían las funcionalidades.
 
 Es un framework de código abierto respaldado por Microsoft y dispone de documentación de aserciones y ejecución de pruebas. Su integración con las herramientas ya utilizadas evita mantener un ejecutor propio. El esfuerzo de aprendizaje incluye diseñar pruebas aisladas y controlar sus dependencias; adoptar MSTest no garantiza que las pruebas sean atómicas o suficientes. El mantenimiento exige actualizar paquetes compatibles y revisar los casos cuando cambia el comportamiento. Frente a un programa que invoque manualmente métodos de prueba, aporta descubrimiento y resultados estructurados sin desarrollar esa infraestructura.
 
@@ -3619,13 +3619,13 @@ La documentación de Microsoft y la del proyecto Serilog describen su configurac
 
 MailKit es la biblioteca utilizada para enviar por SMTP los códigos de verificación y las invitaciones. Permite integrar el proveedor de correo sin implementar el protocolo SMTP. Al mantener el envío separado de las reglas de cuentas y partidas, un cambio de proveedor puede resolverse mediante configuración y adaptación del componente de envío, conservando los casos de uso.
 
-Su repositorio público proporciona documentación y ejemplos de autenticación y transporte seguro. El equipo debe aprender a distinguir fallos de conexión, autenticación y aceptación del mensaje por el proveedor. El mantenimiento incluye actualizar la dependencia y conservar la compatibilidad con el servicio SMTP. Los costos del proveedor son independientes de la biblioteca. La cola y la política de reintentos pertenecen al servidor; MailKit no garantiza que un correo aceptado llegue al buzón ni evita por sí solo envíos duplicados. Implementar SMTP desde cero añadiría complejidad sin aportar una capacidad específica del juego.
+Su repositorio público proporciona documentación y ejemplos de autenticación y transporte seguro. Su operación requiere distinguir fallos de conexión, autenticación y aceptación del mensaje por el proveedor. El mantenimiento incluye actualizar la dependencia y conservar la compatibilidad con el servicio SMTP. Los costos del proveedor son independientes de la biblioteca. La cola y la política de reintentos pertenecen al servidor; MailKit no garantiza que un correo aceptado llegue al buzón ni evita por sí solo envíos duplicados. Implementar SMTP desde cero añadiría complejidad sin aportar una capacidad específica del juego.
 
 ### Validación de la adopción y mantenimiento
 
 Los flujos implementados y sus pruebas permiten comprobar la integración de las tecnologías seleccionadas. Estas evidencias no constituyen una comparación experimental de rendimiento entre frameworks. No se presentan tiempos de desarrollo ahorrados ni mejoras de rendimiento que no hayan sido medidos.
 
-Para una futura sustitución o ampliación, una prueba piloto debe reproducir un flujo representativo con las mismas condiciones: una notificación de jugada para comunicación, una consulta de historial para persistencia o un cambio de idioma para presentación. La comparación debe registrar tiempos de respuesta y consumo de recursos, junto con el esfuerzo de implementación y la claridad del código resultante. El equipo debe revisar también compatibilidad y avisos de seguridad antes de actualizar dependencias. La reutilización se considera conveniente cuando reduce trabajo de infraestructura sin introducir un costo de aprendizaje o mantenimiento desproporcionado para el alcance.
+Para una futura sustitución o ampliación, una prueba piloto debe reproducir un flujo representativo con las mismas condiciones: una notificación de jugada para comunicación, una consulta de historial para persistencia o un cambio de idioma para presentación. La comparación debe registrar tiempos de respuesta y consumo de recursos, junto con el esfuerzo de implementación y la claridad del código resultante, además de revisar compatibilidad y avisos de seguridad antes de actualizar dependencias. La reutilización se considera conveniente cuando reduce trabajo de infraestructura sin introducir un costo de aprendizaje o mantenimiento desproporcionado para el alcance.
 
 Las fuentes técnicas de esta evaluación son la documentación oficial de Microsoft para .NET Framework, WPF, WCF, Entity Framework y MSTest, junto con la documentación pública de Serilog y MailKit. Las políticas de soporte deben revisarse al actualizar o desplegar la solución; no se asumen compromisos de actualización que los proveedores no hayan anunciado.
 
@@ -3677,7 +3677,7 @@ Las pruebas comprueban que las reglas del sistema se respeten y que los componen
 
 ### Tipos de pruebas y propósito
 
-| Tipo de prueba | Qué probamos | Por qué lo probamos |
+| Tipo de prueba | Qué se prueba | Propósito |
 | --- | --- | --- |
 | **Unitarias** | Reglas de Reversi, validaciones de entrada, decisiones de los servicios de aplicación y estados de los ViewModels. También se comprueban límites de tiempo y transiciones de presencia mediante dependencias controladas. | Permiten localizar errores en una responsabilidad concreta sin depender de una conexión real ni de servicios externos. Facilitan comprobar límites y rechazos de forma repetible. |
 | **Integración** | Colaboración entre componentes: consultas y cambios de los repositorios con SQL Server LocalDB, operaciones de imágenes con archivos temporales y comunicación WCF mediante servicios de prueba. Se incluyen callbacks y recuperación del estado del cliente. | Un componente puede funcionar de forma aislada y fallar al integrarse. Estas pruebas detectan problemas de persistencia y comunicación que los dobles de prueba no reproducen por sí solos. |
@@ -3689,7 +3689,7 @@ Las pruebas comprueban que las reglas del sistema se respeten y que los componen
 
 En las operaciones de cuenta se comprueban las validaciones y los estados de sesión. En las partidas se revisan las jugadas legales, el control de turnos y los resultados, junto con la presencia y la recuperación tras una desconexión. Las funcionalidades sociales incluyen solicitudes de amistad y acceso al chat, además de sus restricciones de envío. Los repositorios y las operaciones de imágenes se prueban para comprobar tanto los cambios aceptados como la conservación del estado ante fallos.
 
-El manejo de errores forma parte de las pruebas: se verifica que un rechazo esperado no se confunda con una desconexión, que los fallos técnicos lleguen al responsable de tratarlos y que los registros conserven información útil sin revelar secretos. Los escenarios de mal uso y de indisponibilidad deben indicar qué dependencia se alteró y cuál fue el resultado observado. No se considera comprobado un escenario únicamente por estar descrito en el plan.
+El manejo de errores forma parte de las pruebas: se verifica que un rechazo esperado no se confunda con una desconexión, que los fallos técnicos lleguen al responsable de tratarlos y que los registros conserven información útil sin revelar secretos. Los escenarios de mal uso y de indisponibilidad indican qué dependencia se alteró y cuál fue el resultado observado.
 
 ### Organización y alcance
 
@@ -3718,7 +3718,7 @@ El análisis está integrado en GitHub Actions para los cambios enviados a la ra
 
 Las pruebas del servidor se ejecutan por separado según requieran o no una base de datos. Para las de persistencia se inicia SQL Server LocalDB. En el cliente, las pruebas de pantallas de partida se ejecutan en un proceso separado del resto de la suite. Los cuatro resultados de cobertura se combinan en un archivo XML que se entrega al analizador.
 
-Se excluyen del análisis los proxies WCF generados y los archivos `*.Designer.cs`, además de las entidades generadas de Entity Framework indicadas en la configuración. Las implementaciones escritas por el equipo, incluidos los repositorios, permanecen dentro del alcance. Los archivos SQL se configuran como T-SQL. La documentación narrativa y las capturas no se consideran pruebas ejecutables ni aportan cobertura de C#.
+Se excluyen del análisis los proxies WCF generados y los archivos `*.Designer.cs`, además de las entidades generadas de Entity Framework indicadas en la configuración. Las implementaciones propias del proyecto, incluidos los repositorios, permanecen dentro del alcance. Los archivos SQL se configuran como T-SQL. La documentación narrativa y las capturas no se consideran pruebas ejecutables ni aportan cobertura de C#.
 
 ### Resultado consultado
 
@@ -3753,65 +3753,57 @@ Fuente: [panel del proyecto en SonarQube Cloud](https://sonarcloud.io/summary/ov
 
 Se supera el umbral de cobertura del código nuevo en 2.7 puntos porcentuales. El periodo de código nuevo utiliza la comparación con la versión anterior configurada en SonarQube; sus medidas no deben confundirse con las globales.
 
-La aprobación y las calificaciones describen la revisión identificada, no cambios posteriores sin analizar. La cobertura no demuestra por sí sola que todos los flujos sean correctos, y la ausencia de avisos no garantiza ausencia de defectos. El análisis complementa las pruebas y las comprobaciones ante fallos de red, base de datos o permisos.
+La cobertura y las calificaciones de SonarQube corresponden a la revisión analizada y complementan las pruebas funcionales y de integración ante fallos de red, base de datos o permisos.
 
 ---
 
 # Manejo seguro de la información
 
-Esta sección describe los mecanismos presentes en el código revisado. Los permisos del equipo y de SQL Server dependen de la instalación; no se consideran comprobados por existir una recomendación en este documento.
+Esta sección documenta los mecanismos de seguridad y resguardo de la información implementados en el cliente, el servidor y la persistencia de ReversiGameSystem.
 
 ## 5.1 Protección de secretos y configuración
 
-La configuración privada se obtiene de variables de entorno o de un archivo local `.env`. `EnvironmentSettings.ReadRequired` da prioridad al entorno y rechaza la ausencia de valores obligatorios, como la conexión de base de datos y el secreto de verificación. El cliente permite configurar la dirección del servidor mediante `ClientEnvironmentSettings`.
+La configuración privada del servidor se obtiene en tiempo de ejecución mediante `EnvironmentSettings.ReadRequired`, que prioriza las variables de entorno del sistema y utiliza como respaldo un archivo local `.env` buscado hacia arriba desde el directorio de ejecución o el directorio actual. Entre las variables obligatorias se encuentran `REVERSI_DB_CONNECTION_STRING` (cadena de conexión a SQL Server) y `REVERSI_VERIFICATION_SECRET` (clave HMAC en Base64 de al menos 32 bytes para códigos de verificación), además de los parámetros de envío de correo (`REVERSI_MAIL_SECURITY`, credenciales y servidor SMTP). Al inicializar `VerificationCodeProtector` en `Program.CreateVerificationCodeService`, el arreglo temporal de la clave decodificada se limpia en memoria mediante `Array.Clear`.
 
-El archivo `.gitignore` excluye `.env`; `.env.example` sirve como plantilla de configuración. La exclusión evita incorporarlo por defecto, pero no cifra su contenido ni elimina secretos que ya hubieran sido publicados. El acceso al archivo local debe restringirse a la identidad que ejecuta el proceso. Los secretos no deben incluirse en capturas, mensajes al usuario ni bitácoras.
+En el cliente, `ClientEnvironmentSettings` resuelve `REVERSI_SERVER_HOST` (con valor predeterminado `localhost`, validado mediante `Uri.CheckHostName`). El archivo `.gitignore` excluye `.env` del control de versiones y `.env.example` documenta la estructura de variables requeridas sin incluir credenciales reales.
 
 ## 5.2 Protección de contraseñas y códigos de verificación
 
-`PasswordHasher` almacena contraseñas mediante PBKDF2-SHA256 con 100,000 iteraciones, una sal aleatoria de 16 bytes y un resultado de 32 bytes. Normaliza la contraseña a Unicode NFC y compara los bytes del hash sin terminar la comparación al encontrar la primera diferencia. Al verificar un valor almacenado, comprueba su formato y acota las iteraciones aceptadas antes de derivar el hash. No se guarda la contraseña en texto claro.
+`PasswordHasher` deriva y almacena contraseñas con `PBKDF2-SHA256` (`Rfc2898DeriveBytes`) utilizando `100,000` iteraciones (aceptando entre `1` y `1,000,000` al verificar), una sal aleatoria de `16` bytes generada con `RandomNumberGenerator` y un hash de `32` bytes. Antes de derivar o verificar, normaliza la contraseña a Unicode NFC (`NormalizationForm.FormC`) y compara los bytes mediante `FixedTimeEquals` en tiempo constante. El valor se persiste en `dbo.Account.passwordHash` con el formato `PBKDF2-SHA256$100000$<sal_base64>$<hash_base64>`. Adicionalmente, `PasswordPolicy` (en el dominio del servidor y la validación del cliente) exige entre 8 y 128 puntos de código Unicode, con al menos una letra mayúscula, una minúscula, un dígito y un símbolo o puntuación, rechazando caracteres de control, formato o separadores.
 
-`VerificationCodeProtector` calcula un HMAC-SHA256 que incluye la identidad del proceso de verificación y el código. Su clave, configurada en el servidor, debe contener al menos 32 bytes. Esta protección permite verificar el código mediante su digest; no equivale a cifrar todos los datos de la base.
+`VerificationCodeService` genera códigos numéricos de 6 dígitos mediante `RandomNumberGenerator` con muestreo por rechazo sin sesgo de módulo y una vigencia de 5 minutos (`CodeLifetime`). Los códigos no se almacenan en texto plano: `VerificationCodeProtector` calcula un digest `HMACSHA256` sobre `identityKey + ":" + codigo` usando `REVERSI_VERIFICATION_SECRET` (mínimo 32 bytes), y `VerificationIdentity` acota cada clave al propósito (`login`, `registration` o `password-reset`). `VerificationCodeRepository` persiste y verifica los digests bajo transacciones `IsolationLevel.Serializable` con bloqueo `WITH (UPDLOCK, HOLDLOCK)`. Cada código admite un máximo de 5 intentos fallidos (`MaximumFailedAttempts = 5`, reforzado por la restricción `CK_VerificationCode_FailedAttempts` en SQL Server); al quinto error queda invalidado (`AttemptsExhausted`). En el inicio de sesión, si existe un código vigente sin consumir, se reutiliza su expiración sin emitir un correo duplicado.
 
-`VerificationCodeService` genera códigos de seis dígitos con un generador criptográfico, vigentes durante cinco minutos. Un código consumido no vuelve a autorizar la operación; cinco comprobaciones incorrectas agotan sus intentos. El inicio de sesión también dispone de límites temporales en `LoginAttemptLimiter`: la limitación por minuto y el máximo de errores de un código son comprobaciones independientes.
+`LoginAttemptLimiter` aplica límites en memoria con ventanas de 1 minuto (hasta 1,024 identidades rastreadas): un máximo de 5 comprobaciones de contraseña por minuto, 1 emisión de código de inicio de sesión por minuto y 5 verificaciones de código por minuto. En la recuperación de contraseña (`AccountApplicationService.RequestPasswordResetCode`), el servidor responde con una expiración plausible aun cuando el correo no corresponda a una cuenta activa, evitando la enumeración de cuentas.
 
-La recuperación de contraseña confirma la recepción de la solicitud sin revelar si el correo corresponde a una cuenta activa. Las operaciones protegidas validan la sesión y la autorización en el servidor; disponer de un identificador de cuenta o de partida no concede acceso por sí solo. Desactivar una cuenta revoca sus sesiones.
+Las sesiones se gestionan en memoria mediante `SessionStore`. Al completar la autenticación en dos pasos, `SessionApplicationService` genera un token de `32` bytes aleatorios codificado en Base64 URL-safe sin relleno, con vigencia base de 1 hora. El cliente envía latidos cada 5 segundos (`ClientRuntime.HeartbeatIntervalSeconds`); el servidor marca la sesión como desconectada tras 15 segundos sin respuesta y la revoca tras 3 minutos de inactividad, manteniendo protegidas las sesiones mientras participan en una partida o sala activa. Las operaciones autenticadas validan el token y que el estado de la cuenta sea `ACTIVE`; las sesiones de invitado (`Guest-`) tienen acceso restringido (no pueden consultar o modificar perfil, preferencias, amistades ni chat de partida, ni enviar invitaciones) y las acciones de partida verifican la propiedad del asiento o cuenta. Al desactivar una cuenta o restablecer su contraseña, se revocan sus sesiones activas y se cierran sus canales callback.
 
 ## 5.3 Permisos a nivel de base de datos
 
-`DatabaseConnectionFactory` construye la conexión de Entity Framework a partir de `REVERSI_DB_CONNECTION_STRING`. Los repositorios utilizan consultas y operaciones de Entity Framework; las restricciones de integridad y las transacciones de SQL Server complementan las validaciones de aplicación.
+`DatabaseConnectionFactory` lee `REVERSI_DB_CONNECTION_STRING`, valida la presencia de `DataSource` e `InitialCatalog` mediante `SqlConnectionStringBuilder` y construye la cadena de Entity Framework 6 (`ReversiGameSystemEntities`). Los repositorios utilizan consultas LINQ de Entity Framework 6, que se parametrizan automáticamente, y en las sentencias SQL directas (`VerificationCodeRepository`, `PreferencesRepository`, `FriendRepository`, `MatchDatabase` y `MatchRepository`) emplean parámetros `SqlParameter` sin concatenación de entradas del usuario. Las operaciones críticas de escritura se ejecutan bajo transacciones `IsolationLevel.Serializable` y bloqueos de aplicación (`sys.sp_getapplock`).
 
-En los scripts revisados de `database/migrations/` y `database/test-data/` no se encontró una configuración explícita de usuarios y permisos mediante `CREATE LOGIN`, `CREATE USER`, `GRANT` o `DENY`. Por tanto, este documento no acredita que la identidad utilizada en una instalación tenga privilegios mínimos.
-
-La identidad de ejecución debe limitarse a las operaciones de lectura y escritura necesarias sobre los objetos utilizados por la aplicación, sin privilegios administrativos ni permisos para modificar el esquema. Las migraciones deben ejecutarse con una identidad autorizada por separado. La comprobación de esos permisos efectivos corresponde al despliegue. Tampoco se acredita aquí el cifrado de la base completa, sus copias de respaldo o la conexión a SQL Server; esas propiedades requieren revisar la configuración de la instalación.
+Los scripts de creación del esquema y las migraciones incrementales de `database/migrations/` definen la estructura relacional y sus reglas de integridad mediante claves primarias y foráneas, índices únicos (`UQ_Account_Username`, `UQ_Account_EmailAddress`, `UX_VerificationCode_IdentityKey`), restricciones `CHECK` (como `CK_VerificationCode_Expiration`, `CK_VerificationCode_FailedAttempts` y las validaciones de estado, turnos y relaciones) y valores `DEFAULT`, sin incluir sentencias de creación de inicios de sesión ni asignación de permisos (`CREATE LOGIN`, `CREATE USER`, `GRANT` o `DENY`). En consecuencia, el control de acceso efectivo depende de la cuenta configurada en `REVERSI_DB_CONNECTION_STRING`, la cual debe operar únicamente con permisos de lectura y escritura sobre los objetos de la aplicación, reservando la creación del esquema y las migraciones para una cuenta administrativa independiente en el entorno de instalación.
 
 ## 5.4 Permisos y seguridad a nivel de sistema de archivos
 
-`PlayerImageRepository` guarda las fotos de perfil y los fondos en el servidor. Resuelve únicamente referencias con el prefijo de la instancia (`profile-images/` o `board-backgrounds/`), un identificador hexadecimal de 32 caracteres y extensión `.png` o `.jpg`. Rechaza nombres que incluyan una ruta distinta del nombre de archivo, evitando utilizar una ruta arbitraria recibida del cliente o almacenada en la base.
+`PlayerImageRepository` almacena las fotos de perfil y los fondos de tablero en `%LocalApplicationData%\ReversiGameSystem.Server` (`profile-images/` y `board-backgrounds/`). `ResolveImageFilePath` valida que la referencia comience con el prefijo correspondiente de la instancia, tenga un identificador hexadecimal de exactamente 32 caracteres y extensión `.png` o `.jpg`, comprobando que `fileName == Path.GetFileName(fileName)` para impedir el recorrido de directorios (path traversal).
 
-La entrada admite PNG o JPEG de hasta 5 MiB y dimensiones de hasta 4096 píxeles por lado. El servidor comprueba la firma y el formato decodificado. Recorta al centro y recodifica a JPEG con fondo blanco, calidad 85 y sin ampliar imágenes pequeñas: hasta 256 × 256 píxeles para perfiles y 1024 × 1024 para fondos. Los archivos nuevos reciben un nombre generado por el servidor; no se conserva el nombre original como referencia de almacenamiento.
+`PlayerImagePolicy` y `PlayerImageRepository` restringen la entrada a archivos PNG o JPEG de entre 1 byte y 5 MiB (`5,242,880` bytes), validando la firma binaria (cabecera PNG de 8 bytes o marcadores JPEG `FF D8` y `FF D9`), la decodificación GDI+ y dimensiones máximas de `4096 × 4096` píxeles. El servidor recorta la imagen al centro, la redimensiona sin ampliar imágenes pequeñas (hasta `256 × 256` píxeles en perfiles y `1024 × 1024` en fondos) y la recodifica a JPEG de 24 bpp con calidad 85 bajo un identificador GUID generado por el servidor, eliminando el nombre y los metadatos originales.
 
-La escritura utiliza un archivo temporal y después `File.Move` al nombre definitivo. Si falla, intenta eliminar el temporal; si también falla la limpieza, conserva ambos errores mediante `AggregateException`. Las operaciones que vinculan archivos con la base gestionan su asociación y limpieza; el sistema de archivos y SQL Server no constituyen una única transacción. En fondos personalizados se elimina el anterior después de confirmar su sustitución.
-
-Los directorios de imágenes y bitácoras del servidor se ubican bajo `%LocalAppData%\ReversiGameSystem.Server`. La identidad del servidor necesita lectura, creación y eliminación de archivos en sus directorios de datos; el cliente no necesita acceso directo a ellos. Los permisos NTFS efectivos deben verificarse en el despliegue, restringiendo el acceso de otras identidades.
+La escritura se realiza sobre un archivo temporal (`.tmp`) seguido de `File.Move` hacia la ruta definitiva; si ocurre un error, intenta eliminar el temporal y conserva ambos fallos en `AggregateException` si la limpieza también falla. Al actualizar un fondo personalizado, el archivo anterior se elimina después de confirmar el cambio en la base de datos. Los directorios de imágenes y bitácoras se crean con `Directory.CreateDirectory` bajo `%LocalApplicationData%\ReversiGameSystem.Server`, heredando los permisos NTFS predeterminados de la cuenta que ejecuta el servidor; las excepciones `UnauthorizedAccessException` y `SecurityException` se capturan y clasifican como `ImageFailureReason.AccessDenied`.
 
 ## 5.5 Bitácora, sanitización y manejo de excepciones
 
-Cliente y servidor escriben una cabecera con fecha y hora UTC en formato ISO 8601, nivel y categoría. El servidor utiliza Serilog con consola y archivos `server-.log`, rotación diaria y por tamaño de 10 MiB, con retención de siete archivos. El cliente crea un archivo `client-<identificador>.log` por ejecución bajo `%LocalAppData%\ReversiGameSystem\logs`.
+Cliente y servidor registran eventos mediante `Microsoft.Extensions.Logging` con marcas de tiempo UTC ISO 8601 (`O`), nivel y categoría. El servidor utiliza Serilog (`SafeConsoleFormatter` y `SafeFileFormatter`) hacia consola y archivos en `%LocalApplicationData%\ReversiGameSystem.Server\logs\server-YYYYMMDD.log`, con rotación diaria, límite de 10 MiB por archivo y retención de 7 archivos; `SafeFileFormatter` prohíbe plantillas con `{Exception` para evitar el volcado crudo de excepciones. El cliente escribe mediante `ClientFileLoggerProvider` en `%LocalApplicationData%\ReversiGameSystem\logs\client-<guid>.log`, con respaldo en `EmergencyFailureLog` (`%LocalApplicationData%\ReversiGameSystem\emergency-logs` y, como segunda opción, `%TEMP%\ReversiGameSystem\emergency-logs`).
 
-`FailureDiagnostics` conserva el tipo de excepción, su código y las ubicaciones de la traza, sin copiar los mensajes originales del proveedor. Añade descripciones controladas para fallos de base de datos o red. En el servidor puede incluir contexto aprobado, como el identificador de cuenta afectada, el motivo del fallo de imagen o la etapa SMTP. `LogSanitizer` permite acotar valores y sustituir caracteres de control; cuando se requiere registrar un correo, ofrece su representación enmascarada. Estas utilidades no sustituyen la selección cuidadosa de los datos incluidos en cada llamada al logger.
+`LogSanitizer` recorta cadenas (64 caracteres por defecto), reemplaza caracteres de control por espacios para prevenir inyección en bitácoras y enmascara direcciones de correo (`MaskEmail`, `MaskIdentifier`) y actores de partida (`FormatMatchActor`). Por su parte, `FailureDiagnostics` (en servidor y cliente) genera diagnósticos con tipo de excepción, `HResult`, traza de pila y descripciones controladas para códigos SQL, errores de socket, etapas SMTP, motivos de fallo de imagen e identificador de cuenta afectada, omitiendo `Exception.Message` para no filtrar cadenas de conexión, secretos ni datos personales.
 
-Las operaciones se correlacionan mediante identificadores que permiten relacionar el fallo del cliente con el registro del servidor. Los mensajes al usuario describen la operación y no incluyen la traza técnica, la cadena de conexión, contraseñas, códigos de verificación ni tokens de sesión.
-
-`ServiceErrorBehavior` convierte errores inesperados durante operaciones WCF en un `ServiceFault` controlado y registra el diagnóstico del servidor, conservando los faults declarados de negocio. Las tareas periódicas y los envíos por callback se tratan en sus responsables de ejecución, porque sus errores no pasan necesariamente por el despachador de una solicitud WCF. En el cliente, `ClientErrorHandler` distingue los fallos de operación que permiten continuar de los fallos fatales; un error recuperable no debe cerrar la aplicación.
-
-Si falla la escritura del log principal del cliente, `EmergencyFailureLog` intenta conservar el registro y el fallo de diagnóstico bajo `%LocalAppData%\ReversiGameSystem\emergency-logs` y después en el directorio temporal. Si tampoco puede escribir allí, no se considera que el registro quedó persistido. Los fallos de logging del servidor disponen de una salida de respaldo en `FailureDiagnostics`; ninguna ruta garantiza persistencia si el entorno impide todos los destinos.
+Las operaciones WCF propagan un identificador de correlación (`CorrelationId` en el encabezado SOAP `urn:reversi:diagnostics:v1`) gestionado por `CorrelationContext`. `ServiceErrorBehavior` intercepta los errores en los `ServiceHost` del servidor: conserva los `FaultException<T>` declarados en los contratos de negocio (`AccountFault`, `SessionFault`, `ProfileFault`, `PreferencesFault`, `LeaderboardFault`, `FriendshipFault`, `MatchFault`, `ChatFault`) y convierte cualquier excepción inesperada en `FaultException<ServiceFault>` con el `CorrelationId` y un mensaje genérico (`ServiceFaultFactory`). Además, `ProcessErrorHooks` captura excepciones no controladas del dominio de aplicación y tareas no observadas, mientras que en el cliente `ClientErrorHandler` separa los fallos recuperables de operación de los fallos fatales.
 
 ## 5.6 Comunicación remota (WCF)
 
-Los bindings utilizados por el cliente y el servidor configuran `security mode="None"`. Es una decisión aceptada para el alcance académico: WCF no aporta en estos canales cifrado, autenticación de transporte ni protección de integridad del mensaje. Las validaciones de sesión y negocio no sustituyen esas protecciones frente a captura, alteración de tráfico o suplantación del servidor. No se presenta esta configuración como segura para una red no confiable.
+Todos los servicios WCF (puertos `8090`–`8099`) utilizan `netTcpBinding` (y `mexTcpBinding` para metadatos) con `security mode="None"`, tanto en `App.config` (servidor y cliente) como en los enlaces programáticos de `ServerConnectionFactory` (`CreateSessionHeartbeatClient` y `CreatePreferencesClient`). En consecuencia, el tráfico WCF, incluidas credenciales, códigos de verificación y tokens de sesión, se transmite sin cifrado de transporte ni de mensaje sobre TCP; esta configuración responde al alcance académico y de red local del proyecto y no es adecuada para redes públicas no confiables.
 
-El servidor configura `includeExceptionDetailInFaults="false"` y utiliza faults controlados para evitar enviar trazas internas al cliente. El envío de correo se realiza por separado mediante SMTP con TLS, configurado como `SslOnConnect` o `StartTls`; esa protección no se extiende al canal WCF.
+Los enlaces configuran cuotas de hasta `6,291,456` bytes (6 MiB) para transferencia de imágenes y tiempos de espera diferenciados para operaciones estándar, canales dúplex y partidas. El servidor establece `<serviceDebug includeExceptionDetailInFaults="false" />` para impedir el envío de trazas internas al cliente. Por otro lado, el envío de correos electrónicos mediante MailKit (`SmtpEmailSender`) utiliza TLS (`StartTls` o `SslOnConnect` según `REVERSI_MAIL_SECURITY`) con tiempo de espera de `5,000` ms y codificación HTML (`WebUtility.HtmlEncode`) en `HtmlEmailTemplateRenderer`.
 
 ---
 
@@ -3861,7 +3853,7 @@ En el proyecto se utilizaron herramientas de Inteligencia Artificial (Antigravit
 - **Desarrollo y refactorización:** Apoyo en la identificación de código duplicado, cumplimiento de reglas del estándar (guardas, eliminación de comentarios redundantes, separación de capas) y diseño de casos de prueba unitarios.
 - **Revisión y brechas:** Apoyo en auditorías de seguridad estática, revisión de sanitización en bitácoras y verificación de trazabilidad entre requisitos, arquitectura y código.
 
-Toda decisión arquitectónica, validación en ejecución, prueba manual y defensa técnica del sistema es responsabilidad exclusiva de los integrantes del equipo, quienes deben dominar la solución sin asistencia de IA durante la revisión.
+Toda decisión arquitectónica, validación en ejecución y prueba manual del sistema es responsabilidad exclusiva de los integrantes del equipo.
 
 ---
 
@@ -3871,7 +3863,7 @@ Toda decisión arquitectónica, validación en ejecución, prueba manual y defen
 
 El despliegue físico y lógico del sistema (cliente WPF, servidor WCF y servidor SQL Server) se muestra en la **Figura A.1**.
 
-![Diagrama de despliegue del Sistema de Juego Reversi](../Design%20Project/Documento-Entrega/Reversi%20despliegue.png)  
+![[../Design Project/Documento-Entrega/Reversi despliegue.png]]
 *Figura A.1. Diagrama de despliegue del Sistema de Juego Reversi en dos nodos principales con separación lógica en tres niveles (Fuente: Documento de Arquitectura de Software, Vista V-03).*
 
 ---
@@ -3889,7 +3881,7 @@ Las figuras conservan la numeración utilizada en las secciones de diseño.
 
 #### Figura 3.1
 
-![Casos de uso - Sistema de Juego Reversi](Documentación/Casos%20de%20uso%20-%20Sistema%20de%20Juego%20Reversi.png)
+![[Documentación/Casos de uso - Sistema de Juego Reversi.png]]
 
 *Figura 3.1. Diagrama de casos de uso del Sistema de Juego Reversi. Fuente: elaboración propia.*
 
@@ -3897,13 +3889,13 @@ Las figuras conservan la numeración utilizada en las secciones de diseño.
 
 #### Figura 3.2
 
-![Dominio](Documentación/Dominio.png)
+![[Documentación/Dominio.png]]
 
 *Figura 3.2. Modelo de dominio del Sistema de Juego Reversi. Fuente: elaboración propia en Enterprise Architect.*
 
 #### Figura 3.3
 
-![EntityDesignerDiagram](Documentación/EntityDesignerDiagram.bmp)
+![[Documentación/EntityDesignerDiagram.bmp]]
 
 *Figura 3.3. Modelo de entidades y relaciones de la base de datos del Sistema de Juego Reversi. Fuente: elaboración propia mediante Entity Framework Designer.*
 
@@ -3911,193 +3903,193 @@ Las figuras conservan la numeración utilizada en las secciones de diseño.
 
 #### Figura 3.4
 
-![Crear_cuenta.png](PRIMERA%20ENTREGA%20PROYECTO/ca1b9f9a-34fe-4162-8155-b3c38ed911e4.png)
+![[PRIMERA ENTREGA PROYECTO/ca1b9f9a-34fe-4162-8155-b3c38ed911e4.png]]
 
 *Figura 3.4. Prototipo: crear cuenta. Fuente: elaboración propia, primera entrega del proyecto.*
 
 #### Figura 3.5
 
-![mostrarinformacioncuenta.png](PRIMERA%20ENTREGA%20PROYECTO/e092abab-57c9-41e4-970b-40fe77f9648b.png)
+![[PRIMERA ENTREGA PROYECTO/e092abab-57c9-41e4-970b-40fe77f9648b.png]]
 
 *Figura 3.5. Prototipo: mostrar información de cuenta. Fuente: elaboración propia, primera entrega del proyecto.*
 
 #### Figura 3.6
 
-![modificarnombreusuario.png](PRIMERA%20ENTREGA%20PROYECTO/6adde08a-f6ec-41a7-8fd1-0868c564c3cc.png)
+![[PRIMERA ENTREGA PROYECTO/6adde08a-f6ec-41a7-8fd1-0868c564c3cc.png]]
 
 *Figura 3.6. Prototipo: modificar nombre de usuario. Fuente: elaboración propia, primera entrega del proyecto.*
 
 #### Figura 3.7
 
-![modificarcontrasena.png](PRIMERA%20ENTREGA%20PROYECTO/da7bac55-28c9-4ea6-af0e-4213cd8bf8d1.png)
+![[PRIMERA ENTREGA PROYECTO/da7bac55-28c9-4ea6-af0e-4213cd8bf8d1.png]]
 
 *Figura 3.7. Prototipo: modificar contraseña. Fuente: elaboración propia, primera entrega del proyecto.*
 
 #### Figura 3.8
 
-![reiniciarcontrasea.png](PRIMERA%20ENTREGA%20PROYECTO/f30881f8-f7f0-4b3b-9bae-fd525f0ecd76.png)
+![[PRIMERA ENTREGA PROYECTO/f30881f8-f7f0-4b3b-9bae-fd525f0ecd76.png]]
 
 *Figura 3.8. Prototipo: reiniciar contraseña. Fuente: elaboración propia, primera entrega del proyecto.*
 
 #### Figura 3.9
 
-![desactivarcuenta.png](PRIMERA%20ENTREGA%20PROYECTO/9be4785b-9626-42d5-8051-9c71dd448499.png)
+![[PRIMERA ENTREGA PROYECTO/9be4785b-9626-42d5-8051-9c71dd448499.png]]
 
 *Figura 3.9. Prototipo: desactivar cuenta. Fuente: elaboración propia, primera entrega del proyecto.*
 
 #### Figura 3.10
 
-![guardarfotoperfil.png](PRIMERA%20ENTREGA%20PROYECTO/a3444424-da4b-4811-b90a-79241f4a7e3a.png)
+![[PRIMERA ENTREGA PROYECTO/a3444424-da4b-4811-b90a-79241f4a7e3a.png]]
 
 *Figura 3.10. Prototipo: guardar foto de perfil. Fuente: elaboración propia, primera entrega del proyecto.*
 
 #### Figura 3.11
 
-![mostrarestadisticasjugador.png](PRIMERA%20ENTREGA%20PROYECTO/ffb57498-13bf-4db2-894c-d3d656797d2c.png)
+![[PRIMERA ENTREGA PROYECTO/ffb57498-13bf-4db2-894c-d3d656797d2c.png]]
 
 *Figura 3.11. Prototipo: mostrar estadísticas del jugador. Fuente: elaboración propia, primera entrega del proyecto.*
 
 #### Figura 3.12
 
-![guardarfondotablero.png](PRIMERA%20ENTREGA%20PROYECTO/367d90a8-36f1-4aa2-8f2f-7424adeed179.png)
+![[PRIMERA ENTREGA PROYECTO/367d90a8-36f1-4aa2-8f2f-7424adeed179.png]]
 
 *Figura 3.12. Prototipo: guardar fondo del tablero. Fuente: elaboración propia, primera entrega del proyecto.*
 
 #### Figura 3.13
 
-![crearpartida.png](PRIMERA%20ENTREGA%20PROYECTO/e80dc3cd-25d9-4928-b917-529073c5836e.png)
+![[PRIMERA ENTREGA PROYECTO/e80dc3cd-25d9-4928-b917-529073c5836e.png]]
 
 *Figura 3.13. Prototipo: crear partida. Fuente: elaboración propia, primera entrega del proyecto.*
 
 #### Figura 3.14
 
-![mostrarinformacionpartida.png](PRIMERA%20ENTREGA%20PROYECTO/13c27cc4-a130-46a7-a848-b1979783bd02.png)
+![[PRIMERA ENTREGA PROYECTO/13c27cc4-a130-46a7-a848-b1979783bd02.png]]
 
 *Figura 3.14. Prototipo: mostrar información de partida. Fuente: elaboración propia, primera entrega del proyecto.*
 
 #### Figura 3.15
 
-![mostrarpartidasdisponibles.png](PRIMERA%20ENTREGA%20PROYECTO/3a18b01b-92ee-407c-9eef-37563ec56781.png)
+![[PRIMERA ENTREGA PROYECTO/3a18b01b-92ee-407c-9eef-37563ec56781.png]]
 
 *Figura 3.15. Prototipo: mostrar partidas disponibles. Fuente: elaboración propia, primera entrega del proyecto.*
 
 #### Figura 3.16
 
-![modificarpartida.png](PRIMERA%20ENTREGA%20PROYECTO/1059084b-18f6-425f-82c5-67da408cab08.png)
+![[PRIMERA ENTREGA PROYECTO/1059084b-18f6-425f-82c5-67da408cab08.png]]
 
 *Figura 3.16. Prototipo: modificar partida. Fuente: elaboración propia, primera entrega del proyecto.*
 
 #### Figura 3.17
 
-![unirseapartida.png](PRIMERA%20ENTREGA%20PROYECTO/9dd5d8a8-9555-4c6c-8d70-9bbbbb04f727.png)
+![[PRIMERA ENTREGA PROYECTO/9dd5d8a8-9555-4c6c-8d70-9bbbbb04f727.png]]
 
 *Figura 3.17. Prototipo: unirse a partida. Fuente: elaboración propia, primera entrega del proyecto.*
 
 #### Figura 3.18
 
-![abandonarpartida.png](PRIMERA%20ENTREGA%20PROYECTO/672b4b4e-b1bf-472a-a84c-d3b7e6f0619a.png)
+![[PRIMERA ENTREGA PROYECTO/672b4b4e-b1bf-472a-a84c-d3b7e6f0619a.png]]
 
 *Figura 3.18. Prototipo: abandonar partida. Fuente: elaboración propia, primera entrega del proyecto.*
 
 #### Figura 3.19
 
-![Crear movimiento(actualizado).png](PRIMERA%20ENTREGA%20PROYECTO/Crear_movimiento(actualizado).png)
+![[PRIMERA ENTREGA PROYECTO/Crear_movimiento(actualizado).png]]
 
 *Figura 3.19. Prototipo: crear movimiento. Fuente: elaboración propia, primera entrega del proyecto.*
 
 #### Figura 3.20
 
-![Mostrar información de movimiento.png](PRIMERA%20ENTREGA%20PROYECTO/Mostrar_informacin_de_movimiento.png)
+![[PRIMERA ENTREGA PROYECTO/Mostrar_informacin_de_movimiento.png]]
 
 *Figura 3.20. Prototipo: mostrar información de movimiento. Fuente: elaboración propia, primera entrega del proyecto.*
 
 #### Figura 3.21
 
-![Enviar solicitud de amistad.png](PRIMERA%20ENTREGA%20PROYECTO/Enviar_solicitud_de_amistad.png)
+![[PRIMERA ENTREGA PROYECTO/Enviar_solicitud_de_amistad.png]]
 
 *Figura 3.21. Prototipo: enviar solicitud de amistad. Fuente: elaboración propia, primera entrega del proyecto.*
 
 #### Figura 3.22
 
-![Mostrar amigos.png](PRIMERA%20ENTREGA%20PROYECTO/Mostrar_amigos.png)
+![[PRIMERA ENTREGA PROYECTO/Mostrar_amigos.png]]
 
 *Figura 3.22. Prototipo: mostrar amigos. Fuente: elaboración propia, primera entrega del proyecto.*
 
 #### Figura 3.23
 
-![Responder solicitud de amistad.png](PRIMERA%20ENTREGA%20PROYECTO/Responder_solicitud_de_amistad.png)
+![[PRIMERA ENTREGA PROYECTO/Responder_solicitud_de_amistad.png]]
 
 *Figura 3.23. Prototipo: responder solicitud de amistad. Fuente: elaboración propia, primera entrega del proyecto.*
 
 #### Figura 3.24
 
-![Eliminar amigo.png](PRIMERA%20ENTREGA%20PROYECTO/Eliminar_amigo.png)
+![[PRIMERA ENTREGA PROYECTO/Eliminar_amigo.png]]
 
 *Figura 3.24. Prototipo: eliminar amigo. Fuente: elaboración propia, primera entrega del proyecto.*
 
 #### Figura 3.25
 
-![Crear mensaje.png](PRIMERA%20ENTREGA%20PROYECTO/Crear_mensaje.png)
+![[PRIMERA ENTREGA PROYECTO/Crear_mensaje.png]]
 
 *Figura 3.25. Prototipo: crear mensaje. Fuente: elaboración propia, primera entrega del proyecto.*
 
 #### Figura 3.26
 
-![Registrar infracción de chat.png](PRIMERA%20ENTREGA%20PROYECTO/Registrar_infraccin_de_chat.png)
+![[PRIMERA ENTREGA PROYECTO/Registrar_infraccin_de_chat.png]]
 
 *Figura 3.26. Prototipo: registrar infracción de chat. Fuente: elaboración propia, primera entrega del proyecto.*
 
 #### Figura 3.27
 
-![Leer mensaje.png](PRIMERA%20ENTREGA%20PROYECTO/Leer_mensaje.png)
+![[PRIMERA ENTREGA PROYECTO/Leer_mensaje.png]]
 
 *Figura 3.27. Prototipo: leer mensaje. Fuente: elaboración propia, primera entrega del proyecto.*
 
 #### Figura 3.28
 
-![Mostrar solicitudes de amistad.png](PRIMERA%20ENTREGA%20PROYECTO/Mostrar_solicitudes_de_amistad.png)
+![[PRIMERA ENTREGA PROYECTO/Mostrar_solicitudes_de_amistad.png]]
 
 *Figura 3.28. Prototipo: mostrar solicitudes de amistad. Fuente: elaboración propia, primera entrega del proyecto.*
 
 #### Figura 3.29
 
-![Mostrar historial de partidas.png](PRIMERA%20ENTREGA%20PROYECTO/Mostrar_historial_de_partidas.png)
+![[PRIMERA ENTREGA PROYECTO/Mostrar_historial_de_partidas.png]]
 
 *Figura 3.29. Prototipo: mostrar historial de partidas. Fuente: elaboración propia, primera entrega del proyecto.*
 
 #### Figura 3.30
 
-![Abandonar partida.png](PRIMERA%20ENTREGA%20PROYECTO/Abandonar_partida.png)
+![[PRIMERA ENTREGA PROYECTO/Abandonar_partida.png]]
 
 *Figura 3.30. Prototipo: finalizar partida / Registrar resultado. Fuente: elaboración propia, primera entrega del proyecto.*
 
 #### Figura 3.31
 
-![Aplicar muteo a jugador.png](PRIMERA%20ENTREGA%20PROYECTO/Aplicar_muteo_a_jugador.png)
+![[PRIMERA ENTREGA PROYECTO/Aplicar_muteo_a_jugador.png]]
 
 *Figura 3.31. Prototipo: aplicar muteo a jugador. Fuente: elaboración propia, primera entrega del proyecto.*
 
 #### Figura 3.32
 
-![Consultar estado de muteo.png](PRIMERA%20ENTREGA%20PROYECTO/Consultar_estado_de_muteo.png)
+![[PRIMERA ENTREGA PROYECTO/Consultar_estado_de_muteo.png]]
 
 *Figura 3.32. Prototipo: consultar estado de muteo. Fuente: elaboración propia, primera entrega del proyecto.*
 
 #### Figura 3.33
 
-![Generar código de verificación.png](PRIMERA%20ENTREGA%20PROYECTO/Generar_cdigo_de_verificacin.png)
+![[PRIMERA ENTREGA PROYECTO/Generar_cdigo_de_verificacin.png]]
 
 *Figura 3.33. Prototipo: generar código de verificación. Fuente: elaboración propia, primera entrega del proyecto.*
 
 #### Figura 3.34
 
-![Validar código de verificación.png](PRIMERA%20ENTREGA%20PROYECTO/Validar_cdigo_de_verificacin.png)
+![[PRIMERA ENTREGA PROYECTO/Validar_cdigo_de_verificacin.png]]
 
 *Figura 3.34. Prototipo: validar código de verificación. Fuente: elaboración propia, primera entrega del proyecto.*
 
 #### Figura 3.35
 
-![Modificar idioma de interfaz.png](PRIMERA%20ENTREGA%20PROYECTO/Modificar_idioma_de_interfaz.png)
+![[PRIMERA ENTREGA PROYECTO/Modificar_idioma_de_interfaz.png]]
 
 *Figura 3.35. Prototipo: modificar idioma de interfaz. Fuente: elaboración propia, primera entrega del proyecto.*
 
@@ -4105,565 +4097,565 @@ Las figuras conservan la numeración utilizada en las secciones de diseño.
 
 #### Figura 3.36
 
-![Captura de pantalla 2026-09-19 164503.png](SEGUNDA%20ENTREGA%20PROYECTO/Captura_de_pantalla_2026-09-19_164503.png)
+![[SEGUNDA ENTREGA PROYECTO/Captura_de_pantalla_2026-09-19_164503.png]]
 
 *Figura 3.36. Pantalla de Inicio de Sesión (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.37
 
-![Captura de pantalla 2026-09-19 164546.png](SEGUNDA%20ENTREGA%20PROYECTO/Captura_de_pantalla_2026-09-19_164546.png)
+![[SEGUNDA ENTREGA PROYECTO/Captura_de_pantalla_2026-09-19_164546.png]]
 
 *Figura 3.37. Pantalla de Inicio de Sesión (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.38
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image.png)
+![[SEGUNDA ENTREGA PROYECTO/image.png]]
 
 *Figura 3.38. Pantalla de datos faltantes (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.39
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%201.png)
+![[SEGUNDA ENTREGA PROYECTO/image 1.png]]
 
 *Figura 3.39. Pantalla de datos faltantes (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.40
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%202.png)
+![[SEGUNDA ENTREGA PROYECTO/image 2.png]]
 
 *Figura 3.40. Pantalla de correo electrónico no valido (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.41
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%203.png)
+![[SEGUNDA ENTREGA PROYECTO/image 3.png]]
 
 *Figura 3.41. Pantalla de correo electrónico no valido (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.42
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%204.png)
+![[SEGUNDA ENTREGA PROYECTO/image 4.png]]
 
 *Figura 3.42. Pantalla de Verificación de inicio de sesión (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.43
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%205.png)
+![[SEGUNDA ENTREGA PROYECTO/image 5.png]]
 
 *Figura 3.43. Pantalla de Verificación de inicio de sesión (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.44
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%206.png)
+![[SEGUNDA ENTREGA PROYECTO/image 6.png]]
 
 *Figura 3.44. Pantalla de Registro de Cuenta (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.45
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%207.png)
+![[SEGUNDA ENTREGA PROYECTO/image 7.png]]
 
 *Figura 3.45. Pantalla de Registro de Cuenta (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.46
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%208.png)
+![[SEGUNDA ENTREGA PROYECTO/image 8.png]]
 
 *Figura 3.46. Pantalla de Datos Faltantes (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.47
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%209.png)
+![[SEGUNDA ENTREGA PROYECTO/image 9.png]]
 
 *Figura 3.47. Pantalla de Datos Faltantes (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.48
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2010.png)
+![[SEGUNDA ENTREGA PROYECTO/image 10.png]]
 
 *Figura 3.48. Ventana de Correo Electrónico no Válido (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.49
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2011.png)
+![[SEGUNDA ENTREGA PROYECTO/image 11.png]]
 
 *Figura 3.49. Ventana de Correo Electrónico no Válido (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.50
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2012.png)
+![[SEGUNDA ENTREGA PROYECTO/image 12.png]]
 
 *Figura 3.50. Ventana de Contraseñas Diferentes (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.51
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2013.png)
+![[SEGUNDA ENTREGA PROYECTO/image 13.png]]
 
 *Figura 3.51. Ventana de Contraseñas Diferentes (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.52
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2014.png)
+![[SEGUNDA ENTREGA PROYECTO/image 14.png]]
 
 *Figura 3.52. Ventana de Contraseña Menor de 8 Caracteres (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.53
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2015.png)
+![[SEGUNDA ENTREGA PROYECTO/image 15.png]]
 
 *Figura 3.53. Ventana de Contraseña Menor de 8 Caracteres (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.54
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2016.png)
+![[SEGUNDA ENTREGA PROYECTO/image 16.png]]
 
 *Figura 3.54. Ventana de Contraseña Sin Letra Mayúscula (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.55
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2017.png)
+![[SEGUNDA ENTREGA PROYECTO/image 17.png]]
 
 *Figura 3.55. Ventana de Contraseña Sin Letra Mayúscula (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.56
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2018.png)
+![[SEGUNDA ENTREGA PROYECTO/image 18.png]]
 
 *Figura 3.56. Ventana de Contraseña Sin Números (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.57
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2019.png)
+![[SEGUNDA ENTREGA PROYECTO/image 19.png]]
 
 *Figura 3.57. Ventana de Contraseña Sin Números (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.58
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2020.png)
+![[SEGUNDA ENTREGA PROYECTO/image 20.png]]
 
 *Figura 3.58. Ventana de Contraseña Sin Simbolo (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.59
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2021.png)
+![[SEGUNDA ENTREGA PROYECTO/image 21.png]]
 
 *Figura 3.59. Ventana de Contraseña Sin Simbolo (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.60
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2022.png)
+![[SEGUNDA ENTREGA PROYECTO/image 22.png]]
 
 *Figura 3.60. Ventana de Contraseña Sin Letra Minúscula (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.61
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2023.png)
+![[SEGUNDA ENTREGA PROYECTO/image 23.png]]
 
 *Figura 3.61. Ventana de Contraseña Sin Letra Minúscula (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.62
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2024.png)
+![[SEGUNDA ENTREGA PROYECTO/image 24.png]]
 
 *Figura 3.62. Ventana de Verificación de Email (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.63
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2025.png)
+![[SEGUNDA ENTREGA PROYECTO/image 25.png]]
 
 *Figura 3.63. Ventana de Verificación de Email (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.64
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2026.png)
+![[SEGUNDA ENTREGA PROYECTO/image 26.png]]
 
 *Figura 3.64. Ventana de Reinicio de Contraseña (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.65
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2027.png)
+![[SEGUNDA ENTREGA PROYECTO/image 27.png]]
 
 *Figura 3.65. Ventana de Reinicio de Contraseña (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.66
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2028.png)
+![[SEGUNDA ENTREGA PROYECTO/image 28.png]]
 
 *Figura 3.66. Ventana de Revisa tu Correo (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.67
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2029.png)
+![[SEGUNDA ENTREGA PROYECTO/image 29.png]]
 
 *Figura 3.67. Ventana de Revisa tu Correo (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.68
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2030.png)
+![[SEGUNDA ENTREGA PROYECTO/image 30.png]]
 
 *Figura 3.68. Ventana de Entrar como Invitado (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.69
 
-![Captura de pantalla 2026-09-19 164716.png](SEGUNDA%20ENTREGA%20PROYECTO/Captura_de_pantalla_2026-09-19_164716.png)
+![[SEGUNDA ENTREGA PROYECTO/Captura_de_pantalla_2026-09-19_164716.png]]
 
 *Figura 3.69. Ventana de Entrar como Invitado (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.70
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2031.png)
+![[SEGUNDA ENTREGA PROYECTO/image 31.png]]
 
 *Figura 3.70. Pantalla de Menú Principal (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.71
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2032.png)
+![[SEGUNDA ENTREGA PROYECTO/image 32.png]]
 
 *Figura 3.71. Pantalla de Menú Principal (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.72
 
-![Captura de pantalla 2026-09-19 175459.png](SEGUNDA%20ENTREGA%20PROYECTO/Captura_de_pantalla_2026-09-19_175459.png)
+![[SEGUNDA ENTREGA PROYECTO/Captura_de_pantalla_2026-09-19_175459.png]]
 
 *Figura 3.72. Pantalla de Menú Principal (Invitado) (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.73
 
-![Captura de pantalla 2026-09-19 175422.png](SEGUNDA%20ENTREGA%20PROYECTO/Captura_de_pantalla_2026-09-19_175422.png)
+![[SEGUNDA ENTREGA PROYECTO/Captura_de_pantalla_2026-09-19_175422.png]]
 
 *Figura 3.73. Pantalla de Menú Principal (Invitado) (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.74
 
-![Captura de pantalla 2026-09-19 175730.png](SEGUNDA%20ENTREGA%20PROYECTO/Captura_de_pantalla_2026-09-19_175730.png)
+![[SEGUNDA ENTREGA PROYECTO/Captura_de_pantalla_2026-09-19_175730.png]]
 
 *Figura 3.74. Pantalla de Creación de Partida (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.75
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2033.png)
+![[SEGUNDA ENTREGA PROYECTO/image 33.png]]
 
 *Figura 3.75. Pantalla de Creación de Partida (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.76
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2034.png)
+![[SEGUNDA ENTREGA PROYECTO/image 34.png]]
 
 *Figura 3.76. Pantalla de Sala de Espera de Oponente (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.77
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2035.png)
+![[SEGUNDA ENTREGA PROYECTO/image 35.png]]
 
 *Figura 3.77. Pantalla de Sala de Espera de Oponente (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.78
 
-![Captura de pantalla 2026-09-19 231659.png](SEGUNDA%20ENTREGA%20PROYECTO/Captura_de_pantalla_2026-09-19_231659.png)
+![[SEGUNDA ENTREGA PROYECTO/Captura_de_pantalla_2026-09-19_231659.png]]
 
 *Figura 3.78. Pantalla de Tablero de Juego (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.79
 
-![Captura de pantalla 2026-09-19 231821.png](SEGUNDA%20ENTREGA%20PROYECTO/Captura_de_pantalla_2026-09-19_231821.png)
+![[SEGUNDA ENTREGA PROYECTO/Captura_de_pantalla_2026-09-19_231821.png]]
 
 *Figura 3.79. Pantalla de Tablero de Juego (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.80
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2036.png)
+![[SEGUNDA ENTREGA PROYECTO/image 36.png]]
 
 *Figura 3.80. Pantalla de Tablero de Juego (Invitado) (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.81
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2037.png)
+![[SEGUNDA ENTREGA PROYECTO/image 37.png]]
 
 *Figura 3.81. Pantalla de Tablero de Juego (Invitado) (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.82
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2038.png)
+![[SEGUNDA ENTREGA PROYECTO/image 38.png]]
 
 *Figura 3.82. Ventana de Confirmación de Abandono de Partida (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.83
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2039.png)
+![[SEGUNDA ENTREGA PROYECTO/image 39.png]]
 
 *Figura 3.83. Ventana de Confirmación de Abandono de Partida (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.84
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2040.png)
+![[SEGUNDA ENTREGA PROYECTO/image 40.png]]
 
 *Figura 3.84. Pantalla de Partidas Disponibles (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.85
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2041.png)
+![[SEGUNDA ENTREGA PROYECTO/image 41.png]]
 
 *Figura 3.85. Pantalla de Partidas Disponibles (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.86
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2042.png)
+![[SEGUNDA ENTREGA PROYECTO/image 42.png]]
 
 *Figura 3.86. Pantalla de Ingresar a Partida con Código (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.87
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2043.png)
+![[SEGUNDA ENTREGA PROYECTO/image 43.png]]
 
 *Figura 3.87. Pantalla de Ingresar a Partida con Código (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.88
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2044.png)
+![[SEGUNDA ENTREGA PROYECTO/image 44.png]]
 
 *Figura 3.88. Pantalla de Ingresar a Partida (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.89
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2045.png)
+![[SEGUNDA ENTREGA PROYECTO/image 45.png]]
 
 *Figura 3.89. Pantalla de Ingresar a Partida (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.90
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2046.png)
+![[SEGUNDA ENTREGA PROYECTO/image 46.png]]
 
 *Figura 3.90. Pantalla de Espectar Partida (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.91
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2047.png)
+![[SEGUNDA ENTREGA PROYECTO/image 47.png]]
 
 *Figura 3.91. Pantalla de Espectar Partida (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.92
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2048.png)
+![[SEGUNDA ENTREGA PROYECTO/image 48.png]]
 
 *Figura 3.92. Pantalla de Detalles de Movimientos (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.93
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2049.png)
+![[SEGUNDA ENTREGA PROYECTO/image 49.png]]
 
 *Figura 3.93. Pantalla de Detalles de Movimientos (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.94
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2050.png)
+![[SEGUNDA ENTREGA PROYECTO/image 50.png]]
 
 *Figura 3.94. Pantalla de Partidas Anteriores (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.95
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2051.png)
+![[SEGUNDA ENTREGA PROYECTO/image 51.png]]
 
 *Figura 3.95. Pantalla de Partidas Anteriores (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.96
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2052.png)
+![[SEGUNDA ENTREGA PROYECTO/image 52.png]]
 
 *Figura 3.96. Pantalla de Partida Anterior (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.97
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2053.png)
+![[SEGUNDA ENTREGA PROYECTO/image 53.png]]
 
 *Figura 3.97. Pantalla de Partida Anterior (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.98
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2054.png)
+![[SEGUNDA ENTREGA PROYECTO/image 54.png]]
 
 *Figura 3.98. Pantalla de Perfil de jugador (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.99
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2055.png)
+![[SEGUNDA ENTREGA PROYECTO/image 55.png]]
 
 *Figura 3.99. Pantalla de Perfil de jugador (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.100
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2056.png)
+![[SEGUNDA ENTREGA PROYECTO/image 56.png]]
 
 *Figura 3.100. Pantalla de Perfil de Otro Jugador (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.101
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2057.png)
+![[SEGUNDA ENTREGA PROYECTO/image 57.png]]
 
 *Figura 3.101. Pantalla de Perfil de Otro Jugador (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.102
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2058.png)
+![[SEGUNDA ENTREGA PROYECTO/image 58.png]]
 
 *Figura 3.102. Pantalla de Cambiar Nombre de Usuario (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.103
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2059.png)
+![[SEGUNDA ENTREGA PROYECTO/image 59.png]]
 
 *Figura 3.103. Pantalla de Cambiar Nombre de Usuario (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.104
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2060.png)
+![[SEGUNDA ENTREGA PROYECTO/image 60.png]]
 
 *Figura 3.104. Pantalla de Cambio de Contraseña (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.105
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2061.png)
+![[SEGUNDA ENTREGA PROYECTO/image 61.png]]
 
 *Figura 3.105. Pantalla de Cambio de Contraseña (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.106
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2062.png)
+![[SEGUNDA ENTREGA PROYECTO/image 62.png]]
 
 *Figura 3.106. Pantalla de Opciones (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.107
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2063.png)
+![[SEGUNDA ENTREGA PROYECTO/image 63.png]]
 
 *Figura 3.107. Pantalla de Opciones (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.108
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2064.png)
+![[SEGUNDA ENTREGA PROYECTO/image 64.png]]
 
 *Figura 3.108. Pantalla de Reglas del juego (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.109
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2065.png)
+![[SEGUNDA ENTREGA PROYECTO/image 65.png]]
 
 *Figura 3.109. Pantalla de Reglas del juego (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.110
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2066.png)
+![[SEGUNDA ENTREGA PROYECTO/image 66.png]]
 
 *Figura 3.110. Pantalla de Agregar Amigos (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.111
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2067.png)
+![[SEGUNDA ENTREGA PROYECTO/image 67.png]]
 
 *Figura 3.111. Pantalla de Agregar Amigos (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.112
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2068.png)
+![[SEGUNDA ENTREGA PROYECTO/image 68.png]]
 
 *Figura 3.112. Pantalla de Solicitudes de Amistad (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.113
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2069.png)
+![[SEGUNDA ENTREGA PROYECTO/image 69.png]]
 
 *Figura 3.113. Pantalla de Solicitudes de Amistad (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.114
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2070.png)
+![[SEGUNDA ENTREGA PROYECTO/image 70.png]]
 
 *Figura 3.114. Pantalla de Responder Solicitud de Amistad (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.115
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2071.png)
+![[SEGUNDA ENTREGA PROYECTO/image 71.png]]
 
 *Figura 3.115. Pantalla de Responder Solicitud de Amistad (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.116
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2072.png)
+![[SEGUNDA ENTREGA PROYECTO/image 72.png]]
 
 *Figura 3.116. Pantalla de Solicitud de Amistad Aceptada (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.117
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2073.png)
+![[SEGUNDA ENTREGA PROYECTO/image 73.png]]
 
 *Figura 3.117. Pantalla de Solicitud de Amistad Aceptada (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.118
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2074.png)
+![[SEGUNDA ENTREGA PROYECTO/image 74.png]]
 
 *Figura 3.118. Pantalla de Eliminar Amigo (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.119
 
-![image.png](SEGUNDA%20ENTREGA%20PROYECTO/image%2075.png)
+![[SEGUNDA ENTREGA PROYECTO/image 75.png]]
 
 *Figura 3.119. Pantalla de Eliminar Amigo (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.120
 
-![Captura de pantalla 2026-09-19 092958.png](SEGUNDA%20ENTREGA%20PROYECTO/Captura_de_pantalla_2026-09-19_092958.png)
+![[SEGUNDA ENTREGA PROYECTO/Captura_de_pantalla_2026-09-19_092958.png]]
 
 *Figura 3.120. Tablero antes de corregir su distribución. Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.121
 
-![Captura de pantalla 2026-09-19 204450.png](SEGUNDA%20ENTREGA%20PROYECTO/Captura_de_pantalla_2026-09-19_204450.png)
+![[SEGUNDA ENTREGA PROYECTO/Captura_de_pantalla_2026-09-19_204450.png]]
 
 *Figura 3.121. Tablero después de corregir su distribución. Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.122
 
-![Captura de pantalla 2026-09-19 093116.png](SEGUNDA%20ENTREGA%20PROYECTO/Captura_de_pantalla_2026-09-19_093116.png)
+![[SEGUNDA ENTREGA PROYECTO/Captura_de_pantalla_2026-09-19_093116.png]]
 
 *Figura 3.122. Diálogo de invitado antes de corregir su distribución. Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.123
 
-![Captura de pantalla 2026-09-19 204338.png](SEGUNDA%20ENTREGA%20PROYECTO/Captura_de_pantalla_2026-09-19_204338.png)
+![[SEGUNDA ENTREGA PROYECTO/Captura_de_pantalla_2026-09-19_204338.png]]
 
 *Figura 3.123. Diálogo de invitado después de corregir su distribución. Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.124
 
-![Captura de pantalla 2026-09-19 204515.png](SEGUNDA%20ENTREGA%20PROYECTO/Captura_de_pantalla_2026-09-19_204515.png)
+![[SEGUNDA ENTREGA PROYECTO/Captura_de_pantalla_2026-09-19_204515.png]]
 
 *Figura 3.124. Creación de cuenta (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.125
 
-![Captura de pantalla 2026-09-19 204537.png](SEGUNDA%20ENTREGA%20PROYECTO/Captura_de_pantalla_2026-09-19_204537.png)
+![[SEGUNDA ENTREGA PROYECTO/Captura_de_pantalla_2026-09-19_204537.png]]
 
 *Figura 3.125. Creación de cuenta (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.126
 
-![Captura de pantalla 2026-09-19 204622.png](SEGUNDA%20ENTREGA%20PROYECTO/Captura_de_pantalla_2026-09-19_204622.png)
+![[SEGUNDA ENTREGA PROYECTO/Captura_de_pantalla_2026-09-19_204622.png]]
 
 *Figura 3.126. Perfil de usuario (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.127
 
-![Captura de pantalla 2026-09-19 204637.png](SEGUNDA%20ENTREGA%20PROYECTO/Captura_de_pantalla_2026-09-19_204637.png)
+![[SEGUNDA ENTREGA PROYECTO/Captura_de_pantalla_2026-09-19_204637.png]]
 
 *Figura 3.127. Perfil de usuario (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.128
 
-![Captura de pantalla 2026-09-19 204702.png](SEGUNDA%20ENTREGA%20PROYECTO/Captura_de_pantalla_2026-09-19_204702.png)
+![[SEGUNDA ENTREGA PROYECTO/Captura_de_pantalla_2026-09-19_204702.png]]
 
 *Figura 3.128. Configuración y opciones (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
 
 #### Figura 3.129
 
-![Captura de pantalla 2026-09-19 204713.png](SEGUNDA%20ENTREGA%20PROYECTO/Captura_de_pantalla_2026-09-19_204713.png)
+![[SEGUNDA ENTREGA PROYECTO/Captura_de_pantalla_2026-09-19_204713.png]]
 
 *Figura 3.129. Configuración y opciones (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
 
@@ -4675,13 +4667,13 @@ Las figuras 3.130 a 3.209 corresponden a las vistas de implementación descritas
 
 ##### Figura 3.130
 
-![Diagrama de clases: Cuentas - colaboración de clases](Documentación/01%20Cuentas%20-%20colaboraci%C3%B3n%20de%20clases.png)
+![[Documentación/01 Cuentas - colaboración de clases.png]]
 
 *Figura 3.130. Diagrama de clases: Cuentas - colaboración de clases. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.131
 
-![Diagrama de clases: Cuentas - modelos de datos](Documentación/02%20Cuentas%20-%20modelos%20de%20datos.png)
+![[Documentación/02 Cuentas - modelos de datos.png]]
 
 *Figura 3.131. Diagrama de clases: Cuentas - modelos de datos. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
@@ -4689,19 +4681,19 @@ Las figuras 3.130 a 3.209 corresponden a las vistas de implementación descritas
 
 ##### Figura 3.132
 
-![Diagrama de clases: Sesiones - colaboración de clases](Documentación/03%20Sesiones%20-%20colaboraci%C3%B3n%20de%20clases.png)
+![[Documentación/03 Sesiones - colaboración de clases.png]]
 
 *Figura 3.132. Diagrama de clases: Sesiones - colaboración de clases. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.133
 
-![Diagrama de clases: Sesiones - modelos de datos](Documentación/04%20Sesiones%20-%20modelos%20de%20datos.png)
+![[Documentación/04 Sesiones - modelos de datos.png]]
 
 *Figura 3.133. Diagrama de clases: Sesiones - modelos de datos. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.134
 
-![Diagrama de clases: Sesiones - estado y límites en memoria](Documentación/05%20Sesiones%20-%20estado%20y%20l%C3%ADmites%20en%20memoria.png)
+![[Documentación/05 Sesiones - estado y límites en memoria.png]]
 
 *Figura 3.134. Diagrama de clases: Sesiones - estado y límites en memoria. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
@@ -4709,25 +4701,25 @@ Las figuras 3.130 a 3.209 corresponden a las vistas de implementación descritas
 
 ##### Figura 3.135
 
-![Diagrama de clases: Verificación - colaboración de clases](Documentación/06%20Verificaci%C3%B3n%20-%20colaboraci%C3%B3n%20de%20clases.png)
+![[Documentación/06 Verificación - colaboración de clases.png]]
 
 *Figura 3.135. Diagrama de clases: Verificación - colaboración de clases. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.136
 
-![Diagrama de clases: Correo - cola y entrega](Documentación/07%20Correo%20-%20cola%20y%20entrega.png)
+![[Documentación/07 Correo - cola y entrega.png]]
 
 *Figura 3.136. Diagrama de clases: Correo - cola y entrega. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.137
 
-![Diagrama de clases: Correo - plantillas y configuración](Documentación/08%20Correo%20-%20plantillas%20y%20configuraci%C3%B3n.png)
+![[Documentación/08 Correo - plantillas y configuración.png]]
 
 *Figura 3.137. Diagrama de clases: Correo - plantillas y configuración. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.138
 
-![Diagrama de clases: Verificación - modelos de códigos](Documentación/09%20Verificaci%C3%B3n%20-%20modelos%20de%20c%C3%B3digos.png)
+![[Documentación/09 Verificación - modelos de códigos.png]]
 
 *Figura 3.138. Diagrama de clases: Verificación - modelos de códigos. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
@@ -4735,19 +4727,19 @@ Las figuras 3.130 a 3.209 corresponden a las vistas de implementación descritas
 
 ##### Figura 3.139
 
-![Diagrama de clases: Perfil - colaboración de clases](Documentación/10%20Perfil%20-%20colaboraci%C3%B3n%20de%20clases.png)
+![[Documentación/10 Perfil - colaboración de clases.png]]
 
 *Figura 3.139. Diagrama de clases: Perfil - colaboración de clases. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.140
 
-![Diagrama de clases: Perfil - modelos y estadísticas](Documentación/11%20Perfil%20-%20modelos%20y%20estad%C3%ADsticas.png)
+![[Documentación/11 Perfil - modelos y estadísticas.png]]
 
 *Figura 3.140. Diagrama de clases: Perfil - modelos y estadísticas. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.141
 
-![Diagrama de clases: Perfil - consultas de persistencia](Documentación/12%20Perfil%20-%20consultas%20de%20persistencia.png)
+![[Documentación/12 Perfil - consultas de persistencia.png]]
 
 *Figura 3.141. Diagrama de clases: Perfil - consultas de persistencia. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
@@ -4755,25 +4747,25 @@ Las figuras 3.130 a 3.209 corresponden a las vistas de implementación descritas
 
 ##### Figura 3.142
 
-![Diagrama de clases: Preferencias - colaboración de clases](Documentación/13%20Preferencias%20-%20colaboraci%C3%B3n%20de%20clases.png)
+![[Documentación/13 Preferencias - colaboración de clases.png]]
 
 *Figura 3.142. Diagrama de clases: Preferencias - colaboración de clases. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.143
 
-![Diagrama de clases: Preferencias - modelos y estado local](Documentación/14%20Preferencias%20-%20modelos%20y%20estado%20local.png)
+![[Documentación/14 Preferencias - modelos y estado local.png]]
 
 *Figura 3.143. Diagrama de clases: Preferencias - modelos y estado local. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.144
 
-![Diagrama de clases: Imágenes - preparación en cliente](Documentación/15%20Im%C3%A1genes%20-%20preparaci%C3%B3n%20en%20cliente.png)
+![[Documentación/15 Imágenes - preparación en cliente.png]]
 
 *Figura 3.144. Diagrama de clases: Imágenes - preparación en cliente. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.145
 
-![Diagrama de clases: Imágenes - almacenamiento en servidor](Documentación/16%20Im%C3%A1genes%20-%20almacenamiento%20en%20servidor.png)
+![[Documentación/16 Imágenes - almacenamiento en servidor.png]]
 
 *Figura 3.145. Diagrama de clases: Imágenes - almacenamiento en servidor. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
@@ -4781,19 +4773,19 @@ Las figuras 3.130 a 3.209 corresponden a las vistas de implementación descritas
 
 ##### Figura 3.146
 
-![Diagrama de clases: Leaderboard - colaboración de clases](Documentación/17%20Leaderboard%20-%20colaboraci%C3%B3n%20de%20clases.png)
+![[Documentación/17 Leaderboard - colaboración de clases.png]]
 
 *Figura 3.146. Diagrama de clases: Leaderboard - colaboración de clases. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.147
 
-![Diagrama de clases: Leaderboard - modelos y contrato](Documentación/18%20Leaderboard%20-%20modelos%20y%20contrato.png)
+![[Documentación/18 Leaderboard - modelos y contrato.png]]
 
 *Figura 3.147. Diagrama de clases: Leaderboard - modelos y contrato. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.148
 
-![Diagrama de clases: Leaderboard - consultas de persistencia](Documentación/19%20Leaderboard%20-%20consultas%20de%20persistencia.png)
+![[Documentación/19 Leaderboard - consultas de persistencia.png]]
 
 *Figura 3.148. Diagrama de clases: Leaderboard - consultas de persistencia. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
@@ -4801,31 +4793,31 @@ Las figuras 3.130 a 3.209 corresponden a las vistas de implementación descritas
 
 ##### Figura 3.149
 
-![Diagrama de clases: Amistades - presentación y comunicación](Documentación/20%20Amistades%20-%20presentaci%C3%B3n%20y%20comunicaci%C3%B3n.png)
+![[Documentación/20 Amistades - presentación y comunicación.png]]
 
 *Figura 3.149. Diagrama de clases: Amistades - presentación y comunicación. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.150
 
-![Diagrama de clases: Amistades - aplicación y persistencia](Documentación/21%20Amistades%20-%20aplicaci%C3%B3n%20y%20persistencia.png)
+![[Documentación/21 Amistades - aplicación y persistencia.png]]
 
 *Figura 3.150. Diagrama de clases: Amistades - aplicación y persistencia. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.151
 
-![Diagrama de clases: Amistades - modelos del cliente](Documentación/22%20Amistades%20-%20modelos%20del%20cliente.png)
+![[Documentación/22 Amistades - modelos del cliente.png]]
 
 *Figura 3.151. Diagrama de clases: Amistades - modelos del cliente. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.152
 
-![Diagrama de clases: Amistades - modelos del servidor y contrato](Documentación/23%20Amistades%20-%20modelos%20del%20servidor%20y%20contrato.png)
+![[Documentación/23 Amistades - modelos del servidor y contrato.png]]
 
 *Figura 3.152. Diagrama de clases: Amistades - modelos del servidor y contrato. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.153
 
-![Diagrama de clases: Presencia - registro y callbacks](Documentación/24%20Presencia%20-%20registro%20y%20callbacks.png)
+![[Documentación/24 Presencia - registro y callbacks.png]]
 
 *Figura 3.153. Diagrama de clases: Presencia - registro y callbacks. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
@@ -4833,31 +4825,31 @@ Las figuras 3.130 a 3.209 corresponden a las vistas de implementación descritas
 
 ##### Figura 3.154
 
-![Diagrama de clases: Lobby - creación y espera en cliente](Documentación/25%20Lobby%20-%20creaci%C3%B3n%20y%20espera%20en%20cliente.png)
+![[Documentación/25 Lobby - creación y espera en cliente.png]]
 
 *Figura 3.154. Diagrama de clases: Lobby - creación y espera en cliente. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.155
 
-![Diagrama de clases: Lobby - aplicación y persistencia](Documentación/26%20Lobby%20-%20aplicaci%C3%B3n%20y%20persistencia.png)
+![[Documentación/26 Lobby - aplicación y persistencia.png]]
 
 *Figura 3.155. Diagrama de clases: Lobby - aplicación y persistencia. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.156
 
-![Diagrama de clases: Lobby - modelos internos del servidor](Documentación/27%20Lobby%20-%20modelos%20internos%20del%20servidor.png)
+![[Documentación/27 Lobby - modelos internos del servidor.png]]
 
 *Figura 3.156. Diagrama de clases: Lobby - modelos internos del servidor. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.157
 
-![Diagrama de clases: Lobby - contrato y estados](Documentación/28%20Lobby%20-%20contrato%20y%20estados.png)
+![[Documentación/28 Lobby - contrato y estados.png]]
 
 *Figura 3.157. Diagrama de clases: Lobby - contrato y estados. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.158
 
-![Diagrama de clases: Lobby - callbacks e invitaciones](Documentación/29%20Lobby%20-%20callbacks%20e%20invitaciones.png)
+![[Documentación/29 Lobby - callbacks e invitaciones.png]]
 
 *Figura 3.158. Diagrama de clases: Lobby - callbacks e invitaciones. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
@@ -4865,31 +4857,31 @@ Las figuras 3.130 a 3.209 corresponden a las vistas de implementación descritas
 
 ##### Figura 3.159
 
-![Diagrama de clases: Catálogo - búsqueda y unión en cliente](Documentación/30%20Cat%C3%A1logo%20-%20b%C3%BAsqueda%20y%20uni%C3%B3n%20en%20cliente.png)
+![[Documentación/30 Catálogo - búsqueda y unión en cliente.png]]
 
 *Figura 3.159. Diagrama de clases: Catálogo - búsqueda y unión en cliente. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.160
 
-![Diagrama de clases: Catálogo - servicios y notificaciones](Documentación/31%20Cat%C3%A1logo%20-%20servicios%20y%20notificaciones.png)
+![[Documentación/31 Catálogo - servicios y notificaciones.png]]
 
 *Figura 3.160. Diagrama de clases: Catálogo - servicios y notificaciones. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.161
 
-![Diagrama de clases: Observación - presentación y recuperación](Documentación/32%20Observaci%C3%B3n%20-%20presentaci%C3%B3n%20y%20recuperaci%C3%B3n.png)
+![[Documentación/32 Observación - presentación y recuperación.png]]
 
 *Figura 3.161. Diagrama de clases: Observación - presentación y recuperación. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.162
 
-![Diagrama de clases: Catálogo - modelos y contratos](Documentación/33%20Cat%C3%A1logo%20-%20modelos%20y%20contratos.png)
+![[Documentación/33 Catálogo - modelos y contratos.png]]
 
 *Figura 3.162. Diagrama de clases: Catálogo - modelos y contratos. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.163
 
-![Diagrama de clases: Observación - estado confirmado](Documentación/34%20Observaci%C3%B3n%20-%20estado%20confirmado.png)
+![[Documentación/34 Observación - estado confirmado.png]]
 
 *Figura 3.163. Diagrama de clases: Observación - estado confirmado. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
@@ -4897,31 +4889,31 @@ Las figuras 3.130 a 3.209 corresponden a las vistas de implementación descritas
 
 ##### Figura 3.164
 
-![Diagrama de clases: Gameplay - presentación y tablero](Documentación/35%20Gameplay%20-%20presentaci%C3%B3n%20y%20tablero.png)
+![[Documentación/35 Gameplay - presentación y tablero.png]]
 
 *Figura 3.164. Diagrama de clases: Gameplay - presentación y tablero. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.165
 
-![Diagrama de clases: Gameplay - servicios y persistencia](Documentación/36%20Gameplay%20-%20servicios%20y%20persistencia.png)
+![[Documentación/36 Gameplay - servicios y persistencia.png]]
 
 *Figura 3.165. Diagrama de clases: Gameplay - servicios y persistencia. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.166
 
-![Diagrama de clases: Gameplay - reglas del juego](Documentación/37%20Gameplay%20-%20reglas%20del%20juego.png)
+![[Documentación/37 Gameplay - reglas del juego.png]]
 
 *Figura 3.166. Diagrama de clases: Gameplay - reglas del juego. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.167
 
-![Diagrama de clases: Gameplay - presencia y reconexión](Documentación/38%20Gameplay%20-%20presencia%20y%20reconexi%C3%B3n.png)
+![[Documentación/38 Gameplay - presencia y reconexión.png]]
 
 *Figura 3.167. Diagrama de clases: Gameplay - presencia y reconexión. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.168
 
-![Diagrama de clases: Gameplay - contrato de estado y jugadas](Documentación/39%20Gameplay%20-%20contrato%20de%20estado%20y%20jugadas.png)
+![[Documentación/39 Gameplay - contrato de estado y jugadas.png]]
 
 *Figura 3.168. Diagrama de clases: Gameplay - contrato de estado y jugadas. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
@@ -4929,25 +4921,25 @@ Las figuras 3.130 a 3.209 corresponden a las vistas de implementación descritas
 
 ##### Figura 3.169
 
-![Diagrama de clases: Chat - presentación y comunicación](Documentación/40%20Chat%20-%20presentaci%C3%B3n%20y%20comunicaci%C3%B3n.png)
+![[Documentación/40 Chat - presentación y comunicación.png]]
 
 *Figura 3.169. Diagrama de clases: Chat - presentación y comunicación. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.170
 
-![Diagrama de clases: Chat - servicios y moderación](Documentación/41%20Chat%20-%20servicios%20y%20moderaci%C3%B3n.png)
+![[Documentación/41 Chat - servicios y moderación.png]]
 
 *Figura 3.170. Diagrama de clases: Chat - servicios y moderación. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.171
 
-![Diagrama de clases: Chat - modelos internos y estados](Documentación/42%20Chat%20-%20modelos%20internos%20y%20estados.png)
+![[Documentación/42 Chat - modelos internos y estados.png]]
 
 *Figura 3.171. Diagrama de clases: Chat - modelos internos y estados. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.172
 
-![Diagrama de clases: Chat - contrato y callbacks](Documentación/43%20Chat%20-%20contrato%20y%20callbacks.png)
+![[Documentación/43 Chat - contrato y callbacks.png]]
 
 *Figura 3.172. Diagrama de clases: Chat - contrato y callbacks. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
@@ -4955,19 +4947,19 @@ Las figuras 3.130 a 3.209 corresponden a las vistas de implementación descritas
 
 ##### Figura 3.173
 
-![Diagrama de clases: Historial - consulta y navegación](Documentación/44%20Historial%20-%20consulta%20y%20navegaci%C3%B3n.png)
+![[Documentación/44 Historial - consulta y navegación.png]]
 
 *Figura 3.173. Diagrama de clases: Historial - consulta y navegación. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.174
 
-![Diagrama de clases: Repetición - reproducción y presentación](Documentación/45%20Repetici%C3%B3n%20-%20reproducci%C3%B3n%20y%20presentaci%C3%B3n.png)
+![[Documentación/45 Repetición - reproducción y presentación.png]]
 
 *Figura 3.174. Diagrama de clases: Repetición - reproducción y presentación. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.175
 
-![Diagrama de clases: Historial - modelos y contratos](Documentación/46%20Historial%20-%20modelos%20y%20contratos.png)
+![[Documentación/46 Historial - modelos y contratos.png]]
 
 *Figura 3.175. Diagrama de clases: Historial - modelos y contratos. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
@@ -4975,31 +4967,31 @@ Las figuras 3.130 a 3.209 corresponden a las vistas de implementación descritas
 
 ##### Figura 3.176
 
-![Diagrama de clases: Cliente - inicio y servicios compartidos](Documentación/47%20Cliente%20-%20inicio%20y%20servicios%20compartidos.png)
+![[Documentación/47 Cliente - inicio y servicios compartidos.png]]
 
 *Figura 3.176. Diagrama de clases: Cliente - inicio y servicios compartidos. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.177
 
-![Diagrama de clases: Cliente - diálogos y opciones](Documentación/48%20Cliente%20-%20di%C3%A1logos%20y%20opciones.png)
+![[Documentación/48 Cliente - diálogos y opciones.png]]
 
 *Figura 3.177. Diagrama de clases: Cliente - diálogos y opciones. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.178
 
-![Diagrama de clases: Cliente - contraseñas y códigos](Documentación/49%20Cliente%20-%20contrase%C3%B1as%20y%20c%C3%B3digos.png)
+![[Documentación/49 Cliente - contraseñas y códigos.png]]
 
 *Figura 3.178. Diagrama de clases: Cliente - contraseñas y códigos. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.179
 
-![Diagrama de clases: Cliente - idioma e instrucciones](Documentación/50%20Cliente%20-%20idioma%20e%20instrucciones.png)
+![[Documentación/50 Cliente - idioma e instrucciones.png]]
 
 *Figura 3.179. Diagrama de clases: Cliente - idioma e instrucciones. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.180
 
-![Diagrama de clases: Cliente - composición de servicios de sesión](Documentación/51%20Cliente%20-%20composici%C3%B3n%20de%20servicios%20de%20sesi%C3%B3n.png)
+![[Documentación/51 Cliente - composición de servicios de sesión.png]]
 
 *Figura 3.180. Diagrama de clases: Cliente - composición de servicios de sesión. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
@@ -5007,19 +4999,19 @@ Las figuras 3.130 a 3.209 corresponden a las vistas de implementación descritas
 
 ##### Figura 3.181
 
-![Diagrama de clases: Comunicación - canales y recuperación](Documentación/52%20Comunicaci%C3%B3n%20-%20canales%20y%20recuperaci%C3%B3n.png)
+![[Documentación/52 Comunicación - canales y recuperación.png]]
 
 *Figura 3.181. Diagrama de clases: Comunicación - canales y recuperación. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.182
 
-![Diagrama de clases: Comunicación - configuración y llamadas WCF](Documentación/53%20Comunicaci%C3%B3n%20-%20configuraci%C3%B3n%20y%20llamadas%20WCF.png)
+![[Documentación/53 Comunicación - configuración y llamadas WCF.png]]
 
 *Figura 3.182. Diagrama de clases: Comunicación - configuración y llamadas WCF. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.183
 
-![Diagrama de clases: Cliente - errores y registros](Documentación/54%20Cliente%20-%20errores%20y%20registros.png)
+![[Documentación/54 Cliente - errores y registros.png]]
 
 *Figura 3.183. Diagrama de clases: Cliente - errores y registros. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
@@ -5027,25 +5019,25 @@ Las figuras 3.130 a 3.209 corresponden a las vistas de implementación descritas
 
 ##### Figura 3.184
 
-![Diagrama de clases: Servidor - inicio y composición de servicios](Documentación/55%20Servidor%20-%20inicio%20y%20composici%C3%B3n%20de%20servicios.png)
+![[Documentación/55 Servidor - inicio y composición de servicios.png]]
 
 *Figura 3.184. Diagrama de clases: Servidor - inicio y composición de servicios. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.185
 
-![Diagrama de clases: Servidor - trabajo periódico y ciclo de vida](Documentación/56%20Servidor%20-%20trabajo%20peri%C3%B3dico%20y%20ciclo%20de%20vida.png)
+![[Documentación/56 Servidor - trabajo periódico y ciclo de vida.png]]
 
 *Figura 3.185. Diagrama de clases: Servidor - trabajo periódico y ciclo de vida. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.186
 
-![Diagrama de clases: Servidor - errores WCF y correlación](Documentación/57%20Servidor%20-%20errores%20WCF%20y%20correlaci%C3%B3n.png)
+![[Documentación/57 Servidor - errores WCF y correlación.png]]
 
 *Figura 3.186. Diagrama de clases: Servidor - errores WCF y correlación. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.187
 
-![Diagrama de clases: Servidor - registros y diagnósticos](Documentación/58%20Servidor%20-%20registros%20y%20diagn%C3%B3sticos.png)
+![[Documentación/58 Servidor - registros y diagnósticos.png]]
 
 *Figura 3.187. Diagrama de clases: Servidor - registros y diagnósticos. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
@@ -5053,25 +5045,25 @@ Las figuras 3.130 a 3.209 corresponden a las vistas de implementación descritas
 
 ##### Figura 3.188
 
-![Diagrama de clases: Validación - cuentas en cliente](Documentación/59%20Validaci%C3%B3n%20-%20cuentas%20en%20cliente.png)
+![[Documentación/59 Validación - cuentas en cliente.png]]
 
 *Figura 3.188. Diagrama de clases: Validación - cuentas en cliente. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.189
 
-![Diagrama de clases: Validación - reglas del servidor](Documentación/60%20Validaci%C3%B3n%20-%20reglas%20del%20servidor.png)
+![[Documentación/60 Validación - reglas del servidor.png]]
 
 *Figura 3.189. Diagrama de clases: Validación - reglas del servidor. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.190
 
-![Diagrama de clases: Validación - códigos, partidas e imágenes](Documentación/61%20Validaci%C3%B3n%20-%20c%C3%B3digos%2C%20partidas%20e%20im%C3%A1genes.png)
+![[Documentación/61 Validación - códigos, partidas e imágenes.png]]
 
 *Figura 3.190. Diagrama de clases: Validación - códigos, partidas e imágenes. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.191
 
-![Diagrama de clases: Auxiliares - contraseñas y configuración](Documentación/62%20Auxiliares%20-%20contrase%C3%B1as%20y%20configuraci%C3%B3n.png)
+![[Documentación/62 Auxiliares - contraseñas y configuración.png]]
 
 *Figura 3.191. Diagrama de clases: Auxiliares - contraseñas y configuración. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
@@ -5079,43 +5071,43 @@ Las figuras 3.130 a 3.209 corresponden a las vistas de implementación descritas
 
 ##### Figura 3.192
 
-![Diagrama de clases: Proxy - cuentas, sesión y perfil](Documentación/63%20Proxy%20-%20cuentas%2C%20sesi%C3%B3n%20y%20perfil.png)
+![[Documentación/63 Proxy - cuentas, sesión y perfil.png]]
 
 *Figura 3.192. Diagrama de clases: Proxy - cuentas, sesión y perfil. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.193
 
-![Diagrama de clases: Proxy - preferencias y clasificación](Documentación/64%20Proxy%20-%20preferencias%20y%20clasificaci%C3%B3n.png)
+![[Documentación/64 Proxy - preferencias y clasificación.png]]
 
 *Figura 3.193. Diagrama de clases: Proxy - preferencias y clasificación. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.194
 
-![Diagrama de clases: Proxy - Friendship](Documentación/65%20Proxy%20-%20Friendship.png)
+![[Documentación/65 Proxy - Friendship.png]]
 
 *Figura 3.194. Diagrama de clases: Proxy - Friendship. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.195
 
-![Diagrama de clases: Proxy - MatchLobby](Documentación/66%20Proxy%20-%20MatchLobby.png)
+![[Documentación/66 Proxy - MatchLobby.png]]
 
 *Figura 3.195. Diagrama de clases: Proxy - MatchLobby. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.196
 
-![Diagrama de clases: Proxy - MatchCatalog](Documentación/67%20Proxy%20-%20MatchCatalog.png)
+![[Documentación/67 Proxy - MatchCatalog.png]]
 
 *Figura 3.196. Diagrama de clases: Proxy - MatchCatalog. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.197
 
-![Diagrama de clases: Proxy - GameplayMatch](Documentación/68%20Proxy%20-%20GameplayMatch.png)
+![[Documentación/68 Proxy - GameplayMatch.png]]
 
 *Figura 3.197. Diagrama de clases: Proxy - GameplayMatch. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.198
 
-![Diagrama de clases: Proxy - MatchChat](Documentación/69%20Proxy%20-%20MatchChat.png)
+![[Documentación/69 Proxy - MatchChat.png]]
 
 *Figura 3.198. Diagrama de clases: Proxy - MatchChat. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
@@ -5123,31 +5115,31 @@ Las figuras 3.130 a 3.209 corresponden a las vistas de implementación descritas
 
 ##### Figura 3.199
 
-![Diagrama de clases: Proxy - datos de cuentas y sesión](Documentación/70%20Proxy%20-%20datos%20de%20cuentas%20y%20sesi%C3%B3n.png)
+![[Documentación/70 Proxy - datos de cuentas y sesión.png]]
 
 *Figura 3.199. Diagrama de clases: Proxy - datos de cuentas y sesión. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.200
 
-![Diagrama de clases: Proxy - datos de perfil, preferencias y clasificación](Documentación/71%20Proxy%20-%20datos%20de%20perfil%2C%20preferencias%20y%20clasificaci%C3%B3n.png)
+![[Documentación/71 Proxy - datos de perfil, preferencias y clasificación.png]]
 
 *Figura 3.200. Diagrama de clases: Proxy - datos de perfil, preferencias y clasificación. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.201
 
-![Diagrama de clases: Proxy - datos de amistades y chat](Documentación/72%20Proxy%20-%20datos%20de%20amistades%20y%20chat.png)
+![[Documentación/72 Proxy - datos de amistades y chat.png]]
 
 *Figura 3.201. Diagrama de clases: Proxy - datos de amistades y chat. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.202
 
-![Diagrama de clases: Proxy - datos de lobby y catálogo](Documentación/73%20Proxy%20-%20datos%20de%20lobby%20y%20cat%C3%A1logo.png)
+![[Documentación/73 Proxy - datos de lobby y catálogo.png]]
 
 *Figura 3.202. Diagrama de clases: Proxy - datos de lobby y catálogo. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.203
 
-![Diagrama de clases: Proxy - estado, jugadas e historial](Documentación/74%20Proxy%20-%20estado%2C%20jugadas%20e%20historial.png)
+![[Documentación/74 Proxy - estado, jugadas e historial.png]]
 
 *Figura 3.203. Diagrama de clases: Proxy - estado, jugadas e historial. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
@@ -5155,19 +5147,19 @@ Las figuras 3.130 a 3.209 corresponden a las vistas de implementación descritas
 
 ##### Figura 3.204
 
-![Diagrama de clases: EF - cuentas, preferencias y verificación](Documentación/75%20EF%20-%20cuentas%2C%20preferencias%20y%20verificaci%C3%B3n.png)
+![[Documentación/75 EF - cuentas, preferencias y verificación.png]]
 
 *Figura 3.204. Diagrama de clases: EF - cuentas, preferencias y verificación. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.205
 
-![Diagrama de clases: EF - partidas y participantes](Documentación/76%20EF%20-%20partidas%20y%20participantes.png)
+![[Documentación/76 EF - partidas y participantes.png]]
 
 *Figura 3.205. Diagrama de clases: EF - partidas y participantes. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.206
 
-![Diagrama de clases: EF - chat y moderación](Documentación/77%20EF%20-%20chat%20y%20moderaci%C3%B3n.png)
+![[Documentación/77 EF - chat y moderación.png]]
 
 *Figura 3.206. Diagrama de clases: EF - chat y moderación. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
@@ -5175,7 +5167,7 @@ Las figuras 3.130 a 3.209 corresponden a las vistas de implementación descritas
 
 ##### Figura 3.207
 
-![Diagrama de clases: Recursos generados del cliente](Documentación/78%20Recursos%20generados%20del%20cliente.png)
+![[Documentación/78 Recursos generados del cliente.png]]
 
 *Figura 3.207. Diagrama de clases: Recursos generados del cliente. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
@@ -5183,12 +5175,12 @@ Las figuras 3.130 a 3.209 corresponden a las vistas de implementación descritas
 
 ##### Figura 3.208
 
-![Diagrama de clases: Contratos - fallos de cuentas, perfil y preferencias](Documentación/79%20Contratos%20-%20fallos%20de%20cuentas%2C%20perfil%20y%20preferencias.png)
+![[Documentación/79 Contratos - fallos de cuentas, perfil y preferencias.png]]
 
 *Figura 3.208. Diagrama de clases: Contratos - fallos de cuentas, perfil y preferencias. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
 
 ##### Figura 3.209
 
-![Diagrama de clases: Contratos - tipos residuales de registro](Documentación/80%20Contratos%20-%20tipos%20residuales%20de%20registro.png)
+![[Documentación/80 Contratos - tipos residuales de registro.png]]
 
 *Figura 3.209. Diagrama de clases: Contratos - tipos residuales de registro. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*

@@ -308,3 +308,67 @@ El plan de migración del Cliente
 - Proyecto completamente funcional
 - Cliente y servidor conectados en máquinas distintas en una misma red
 - Proyecto incluye pruebas que evidencien el funcionamiento del mismo
+
+# Revisión ordinario
+
+## Pruebas, trazabilidad y cobertura de flujos
+- **Documentación trazable de pruebas:** Contar con documentación de pruebas explícita que permita su trazabilidad completa, enfocándonos únicamente en los casos de prueba (unitarios?) que partan de los casos de uso documentados, sus flujos principales, alternos y de excepcion (idealmente flujo principal, 3 alternos y todos los de excepcion), con pasos detallados y enumerados (a nivel de interacciones, clics, selecciones, etc), resultados comprobables (ejemplo en el cliente: se muestra el mensaje "mensaje textual"; ejemplo en el servidor: se logea "texto textual"), las pruebas deben reflejar en el reporte un alto rigor de manera que se pudieran reconstruir de manera inversa a partir del reporte únicamente, resultado obtenido no es "pasó o falló" sino algo trazable y verificable contra el código. Reporte de prueba debe tener entradas, salida, resultado esperado. Se debe poner en el resultado esperado el logger del server y el mensaje que se muestra en el cliente para corroborar. Se debe poder entregar el reporte a un LLM y que haga la prueba automatizada.
+- **Prueba de *gameplay* al guardar partida:** Actualizar la prueba sobre *gameplay* tanto en el cliente como en el servidor para el escenario en que se intenta guardar la partida.
+- **Coincidencia de `CorrelationID`:** Implementar/verificar una prueba en el cliente donde se valide la coincidencia del `CorrelationID` entre cliente y servidor.
+- **Cobertura de flujos alternos:** Revisar que las pruebas ejecuten varios flujos (escenarios de error, alternos y de excepción) y no únicamente los flujos normales.
+- **Trazabilidad y no repudio:** Revisar qué operaciones del sistema requieren trazabilidad y no repudio.
+- **Arreglar pruebas**: correspondientes a la modificación realizada en la revisión (diferencias de estado y mensajes al terminar la partida para garantizar el no repudio)
+
+## Usabilidad, mensajes de error y manejo de sesiones
+- **Heurística de visibilidad del estado del sistema:** Aplicar y revisar la heurística de visibilidad y estado del sistema en la interfaz para que el usuario siempre conozca qué está ocurriendo.
+- Especificar el mensaje actual genérico de error que tienen todas las operaciones en dependencia del contexto.
+- **Mensajes de error en el menú cuando la base de datos está caída (Cliente):**
+  - Revisar la claridad y consistencia de los mensajes mostrados al usuario en el menú ante la caída de la BD (por ejemplo: *"No se pudo cargar los amigos"*).
+- **Escenario en partida cuando el servidor se cae / disponibilidad de sesión:**
+  - Mostrar un mensaje claro para el usuario que explique por qué su sesión ya no está disponible (*"¿Por qué mi sesión ya no es disponible?"*).
+  - Analizar y diferenciar explícitamente dos escenarios:
+    1. **El servidor se va y regresa.**
+    2. **La sesión es inválida.**
+  - Identificar y comunicar las razones por las cuales la sesión de un usuario puede volverse inválida.
+  - Revisar si el manejo de ambos escenarios corresponde a una **generalización analizada** y no a una **generalización forzada**.
+  - El usuario al leer un mensaje no debe considerar en ningún momento que una circunstancia que ocurrió fue su culpa, la manera de redactar debe usar este enfoque.
+
+## Estándar de codificación
+- **Eliminación del prefijo `s_` en atributos `static`:**
+  - No se utilizará el prefijo `s_` para atributos estáticos, ya que es una convención heredada de C (lenguaje en el que no existe propiamente la palabra reservada `static` con el mismo enfoque); al ser C# un lenguaje más moderno y orientado a objetos que cuenta con la palabra reservada `static`, el prefijo `s_` resulta redundante.
+  - Se corregirá esta regla en el documento del estándar, pero **antes de aplicar el cambio se debe notificar al profesor** sobre la modificación que se realizará en dicho documento.
+
+## **Corrección de documentación de entrega**
+- Justificar la elección de los frameworks con todo y documentos validados mediante papers o artículos.
+
+Puntos para justificar la elección de frameworks:
+- Para decidir si es conveniente utilizar un framework, debemos considerar el dominio del problema, los requerimientos actuales y futuros del proyecto, las necesidades de flexibilidad y extensibilidad, la experiencia del equipo de desarrollo y el esfuerzo necesario para aprender a utilizarlo. También debemos evaluar la calidad de su documentación, su madurez, el soporte disponible, las actualizaciones previstas, la facilidad de integración con otras tecnologías y los costos de adopción y mantenimiento. A partir de estos criterios, podemos realizar pruebas piloto y comparar aspectos como el rendimiento, la mantenibilidad y el esfuerzo de desarrollo para determinar si los beneficios de la reutilización justifican su incorporación al proyecto o si resulta más conveniente desarrollar una solución propia.
+## **Casos probados durante la revisión**
+
+### Caso 1
+
+Entrar a partida en flujo feliz con dos jugadores registrados
+Apagar base de datos
+Se debe avisar al cliente un error en db (conexión) y hacer trazabilidad a la prueba el stacktrace
+
+## Caso 2
+
+Entrar a partida en flujo feliz con un invitado y un jugador registrado
+Apagar red del servidor
+Se debe avisar un error de conexión con el servidor y trazar a la prueba el stacktrace
+
+## Caso 3
+
+Entrar a partida en flujo feliz con un invitado y un jugador registrado
+Apagar el servidor abruptamente y levantarlo lo más rápido posible
+Se debe avisar al cliente que hubo un error de desconexión y al invitado que debe volver a iniciar su cuenta
+
+### Caso 4
+
+Entrar a la partida y jugar, alguien gana y termina la partida completa. Al terminar cuando sale el mensaje "Partida terminada" y está el botón "Continuar", bajar el servidor, el mensaje debe ser que el servidor se desconectó, pero el resultado de la partida ya está guardado entonces no debe decir un mensaje referente a esto, al volver a entrar en la cuenta, el puntaje de la partida ya se guardó.
+
+Cambiar a que el mensaje no diga que se guardó si no se guardó.
+
+## Caso 5
+
+Registrar cuenta pero sin acceso al smtp, ver como reacciona el cliente (la cuenta sí se registra)
