@@ -62,6 +62,7 @@
     - [5.24 You Aren't Gonna Need It (YAGNI)](#5.24%20You%20Aren%27t%20Gonna%20Need%20It%20%28YAGNI%29)
     - [5.25 Local Functions](#5.25%20Local%20Functions)
     - [5.26 Asynchronous Operations](#5.26%20Asynchronous%20Operations)
+    - [5.27 Named Tuples](#5.27%20Named%20Tuples)
 - [6. Error Handling, Logging, and Diagnostics](#6.%20Error%20Handling%2C%20Logging%2C%20and%20Diagnostics)
     - [6.1 Exception Handling](#6.1%20Exception%20Handling)
     - [6.2 Custom Exceptions](#6.2%20Custom%20Exceptions)
@@ -75,7 +76,6 @@
     - [7.2 Implementation Comments](#7.2%20Implementation%20Comments)
     - [7.3 XML Documentation Comments](#7.3%20XML%20Documentation%20Comments)
     - [7.4 Public API Documentation](#7.4%20Public%20API%20Documentation)
-    - [7.5 TODO Comments](#7.5%20TODO%20Comments)
 - [8. Input Validation and Security](#8.%20Input%20Validation%20and%20Security)
     - [8.1 Trust Boundaries](#8.1%20Trust%20Boundaries)
     - [8.2 Input Validation](#8.2%20Input%20Validation)
@@ -167,7 +167,7 @@ The literal cannot follow the selected user interface culture.
 
 ### 3.1 General Identifier Rules
 
-Identifiers must use descriptive domain names that communicate intent without inspecting the implementation. Unclear abbreviations and consecutive underscores (`__`, reserved for compiler-generated names) are prohibited. Single-letter names are permitted only for trivial local loop counters (Microsoft, 2026b).
+Identifiers must use descriptive names that communicate intent without inspecting the implementation. Unclear abbreviations and consecutive underscores are prohibited. Single-letter names are permitted for trivial local loop counters and for the generic type parameter T under Section 3.16. The discard _ denotes an intentionally unused value and is not a descriptive variable name (Microsoft, 2026b).
 
 #### Correct
 
@@ -313,27 +313,31 @@ Each member repeats information already supplied by the enumeration type.
 
 ### 3.7 Fields
 
-Use *_camelCase* for private or internal instance fields, PascalCase for static readonly fields, and s_camelCase for mutable private static fields; do not expose mutable fields (Microsoft, 2026b). As a layout convention, place constants first, followed by fields, constructors, properties, and methods.
+Use _camelCase for private or internal instance fields and mutable static fields. Use PascalCase for static readonly fields; do not expose mutable fields. Do not use the s_ prefix. Place constants first, followed by fields, constructors, properties, and methods. These field naming and layout choices are adopted conventions.
 
 #### Correct
 
 ```csharp
 private const int MaximumLives = 3;
+private static readonly object RegistrationLock = new object();
+private static int _connectedPlayerCount;
 private readonly IPlayerRepository _players;
 private int _remainingLives;
 ```
 
-Constants and fields use their required names and precede behavioral members.
+The constant comes first, and each private field follows its naming convention.
 
 #### Incorrect
 
 ```csharp
-private const int maximumLives = 3;
-private readonly IPlayerRepository players;
 public int RemainingLives;
+private static int s_connectedPlayerCount;
+private static readonly object _registrationLock = new object();
+private readonly IPlayerRepository players;
+private const int MaximumLives = 3;
 ```
 
-The fields use inconsistent names and expose mutable state directly.
+The declarations expose mutable state, misname fields, and put the constant after the fields.
 
 ### 3.8 Properties
 
@@ -471,7 +475,7 @@ The `After` prefix replaces the required event tense convention.
 
 ### 3.14 Test Classes
 
-Name unit tests TypeUnderTestTests and integration tests FeatureIntegrationTests; use descriptive Stub or Fake suffixes for controlled test doubles (Microsoft, 2026o; Reese, 2025). These suffixes are naming conventions that make verification scope visible.
+Name unit test classes TypeUnderTestTests, integration test classes FeatureIntegrationTests, system test classes FeatureSystemTests, and end-to-end test classes FeatureEndToEndTests. Select the suffix according to the verification scope. Use descriptive Stub or Fake suffixes for controlled test doubles. These suffixes are adopted naming conventions (Microsoft, 2026o; Reese, 2025).
 
 #### Correct
 
@@ -521,27 +525,27 @@ The name does not state the flow or expected behavior.
 
 ### 3.16 Prefixes and Suffixes
 
-Use meaningful established affixes, including I for interfaces and Exception for custom exception types (Microsoft, 2025k, 2026c). Do not add redundant type markers. For asynchronous abstractions, omit Async consistently when no synchronous alternative exists; retain required framework or generated names, and distinguish synchronous and asynchronous alternatives when both exist (Microsoft, 2025a).
+Use meaningful established affixes, including I for interfaces and Exception for custom exception types (Microsoft, 2025k, 2026c). Name generic type parameters with T followed by a descriptive PascalCase name; use T alone when a single type parameter is self-explanatory. Do not add redundant type markers. For asynchronous abstractions, omit Async consistently when no synchronous alternative exists; retain required framework or generated names, and distinguish synchronous and asynchronous alternatives when both exist (Microsoft, 2025a).
 
 #### Correct
 
 ```csharp
-public interface IInventory
+public interface IInventory<TItem>
 {
 }
 ```
 
-The interface uses the established I prefix without a redundant type suffix.
+The interface and generic parameter use their established prefixes.
 
 #### Incorrect
 
 ```csharp
-public interface InventoryInterface
+public interface InventoryInterface<Item>
 {
 }
 ```
 
-The name replaces the established I prefix with the redundant Interface suffix.
+The interface uses a redundant suffix, and the generic parameter lacks the T prefix.
 
 ### 3.17 WPF Controls, Resource Keys, and Client Asset Files
 
@@ -791,31 +795,31 @@ The example contains excessive blank lines and no separation between methods.
 
 ### 4.8 Using Directives
 
-Place using directives outside the namespace, ordered alphabetically with System namespaces first, and remove unused imports (Microsoft, 2022a, 2023i). Put type aliases last and use them only to resolve name collisions, not as arbitrary abbreviations.
+Place using directives outside the namespace, ordered alphabetically with System namespaces first, and remove unused imports (Microsoft, 2022a, 2023i). Put type and namespace aliases after ordinary imports. Use descriptive aliases to resolve name collisions or distinguish transport types from internal models, not as arbitrary abbreviations.
 
 #### Correct
 
 ```csharp
-using System;
 using System.Collections.Generic;
 using GameProject.Inventory;
+using Transport = GameProject.Communication.Contracts;
 
 namespace GameProject.Client;
 ```
 
-The imports precede the namespace and place System namespaces first.
+The imports precede the namespace, with System first and the descriptive alias last.
 
 #### Incorrect
 
 ```csharp
 namespace GameProject.Client;
 
+using X = GameProject.Communication.Contracts;
 using GameProject.Inventory;
 using System.Collections.Generic;
-using System;
 ```
 
-The imports appear after the namespace and are not ordered consistently.
+The imports follow the namespace, and the unclear alias appears before ordinary imports.
 
 ### 4.9 Namespace Declarations
 
@@ -1589,6 +1593,8 @@ The local function only hides an already clear property access.
 
 Use Task and await for real asynchronous work, keeping UI threads responsive; keep simple calculations synchronous (Microsoft, 2025a). Do not wrap asynchronous I/O in Task.Run, add async without needed awaiting, or block the UI with Result or Wait. Keep async void only for framework event handlers that require it.
 
+Pass the caller’s CancellationToken to operations that support cancellation. Handle OperationCanceledException as expected cancellation only when the corresponding token was cancelled; otherwise, let it propagate. Cancellation does not guarantee that a remote operation was undone (Microsoft, n.d.-j). In the examples, the caller supplies a token that the operation must respect.
+
 #### Correct
 
 ```csharp
@@ -1610,6 +1616,48 @@ public Task<int> CountPlayers(Player[] players)
 ```
 
 The task schedules background work for an immediate collection count.
+
+#### Awaiting cancellable I/O
+
+##### Correct
+
+```csharp
+int bytesRead = await stream.ReadAsync(buffer, 0, buffer.Length, cancellationToken);
+bool hasData = bytesRead > 0;
+```
+
+The read awaits I/O and observes cancellation, while the comparison stays synchronous.
+
+##### Incorrect
+
+```csharp
+int bytesRead = stream.ReadAsync(buffer, 0, buffer.Length, CancellationToken.None).Result;
+bool hasData = bytesRead > 0;
+```
+
+Reading Result can block the calling thread, and the read ignores the supplied cancellation token.
+
+### 5.27 Named Tuples
+
+Use named tuples for simple internal groupings, such as composite keys. Give their elements descriptive PascalCase names and access them by those names. Prefer an existing domain type when it already represents the same concept. Element naming is an adopted readability convention; C# permits unnamed elements (Microsoft, n.d.-k).
+
+#### Correct
+
+```csharp
+(long MatchId, int SeatNumber) participantKey = (matchId, seatNumber);
+int participantSeat = participantKey.SeatNumber;
+```
+
+The element names explain the key and identify the value being read.
+
+#### Incorrect
+
+```csharp
+(long, int) participantKey = (matchId, seatNumber);
+int participantSeat = participantKey.Item2;
+```
+
+Access by position obscures which part of the key supplies the seat.
 
 ## 6. Error Handling, Logging, and Diagnostics
 
@@ -1866,26 +1914,6 @@ Provides room cancellation methods.
 ```
 
 The documentation repeats the API name without describing its contract.
-
-### 7.5 TODO Comments
-
-Use TODO followed by a specific deferred action, and remove it when the work is complete; avoid vague reminders (Microsoft, 2025m). The examples show the note content without embedding a comment in code.
-
-#### Correct
-
-```text
-TODO: Replace the local image path with the stored profile-image reference.
-```
-
-The note identifies a concrete change that a contributor can implement.
-
-#### Incorrect
-
-```text
-TODO: Finish later.
-```
-
-The note does not identify the missing work.
 
 ## 8. Input Validation and Security
 
@@ -2216,6 +2244,10 @@ Microsoft. (n.d.-h). *Thread-safe collections*. Microsoft Learn. Retrieved Novem
 
 Microsoft. (n.d.-i). *WPF globalization and localization overview*. Microsoft Learn. Retrieved November 18, 2026, from [https://learn.microsoft.com/en-us/dotnet/desktop/wpf/advanced/wpf-globalization-and-localization-overview](https://learn.microsoft.com/en-us/dotnet/desktop/wpf/advanced/wpf-globalization-and-localization-overview)
 
+Microsoft. (n.d.-j). *Cancellation in managed threads*. Microsoft Learn. Retrieved December 15, 2026, from [https://learn.microsoft.com/en-us/dotnet/standard/threading/cancellation-in-managed-threads](https://learn.microsoft.com/en-us/dotnet/standard/threading/cancellation-in-managed-threads)
+
+Microsoft. (n.d.-k). *Tuple types*. Microsoft Learn. Retrieved December 15, 2026, from [https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/value-tuples](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/value-tuples)
+
 Microsoft. (2020a, October 14). *No-tracking queries*. Microsoft Learn. [https://learn.microsoft.com/en-us/ef/ef6/querying/no-tracking](https://learn.microsoft.com/en-us/ef/ef6/querying/no-tracking)
 
 Microsoft. (2020b, October 14). *Querying and finding entities*. Microsoft Learn. [https://learn.microsoft.com/en-us/ef/ef6/querying/](https://learn.microsoft.com/en-us/ef/ef6/querying/)
@@ -2279,8 +2311,6 @@ Microsoft. (2025j, March 24). *Introduction to LINQ queries in C#*. Microsoft Le
 Microsoft. (2025k, May 29). *Names of classes, structs, and interfaces*. Microsoft Learn. [https://learn.microsoft.com/en-us/dotnet/standard/design-guidelines/names-of-classes-structs-and-interfaces](https://learn.microsoft.com/en-us/dotnet/standard/design-guidelines/names-of-classes-structs-and-interfaces)
 
 Microsoft. (2025l, November 19). *Properties (C# Programming Guide)*. Microsoft Learn. [https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/properties](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/properties)
-
-Microsoft. (2025m, November 17). *Use Task List with code comments and shortcuts*. Microsoft Learn. [https://learn.microsoft.com/en-us/visualstudio/ide/using-the-task-list](https://learn.microsoft.com/en-us/visualstudio/ide/using-the-task-list)
 
 Microsoft. (2026a, January 26). *`readonly` (C# reference)*. Microsoft Learn. [https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/readonly](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/readonly)
 
