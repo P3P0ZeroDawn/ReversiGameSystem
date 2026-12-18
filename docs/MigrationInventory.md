@@ -1,6 +1,6 @@
 # Plan de cierre
 
-Actualizado el 9 de diciembre de 2026. Este inventario resume el estado confirmado y
+Actualizado el 17 de diciembre de 2026. Este inventario resume el estado confirmado y
 el trabajo restante. Git conserva el historial. No sustituye al diseño, al catálogo
 WCF ni a las observaciones académicas.
 
@@ -22,23 +22,166 @@ un defecto concreto o una discrepancia comprobada; no se reabren mejoras ya acep
 | Pruebas de CU | 07dae2e añade 18 métodos, con 20 casos, para las brechas funcionales acordadas. Se comprueban rechazos y conservación de estado. El catálogo contiene únicamente pruebas automatizadas y sus resultados ejecutados; no equivale a probar todas las combinaciones posibles de fallos. |
 | Mantenibilidad y ejecutor | 1110fa7 corrige aserciones, cancelación mediante TestContext y comprobaciones de excepciones. MSTest es el único ejecutor; se retiraron Program y ClientTestSuite del proyecto de pruebas cliente. No cambió código productivo. |
 | Verificación local | Pasaron 1.433 pruebas del servidor sin BD y 130 con LocalDB. Cliente: 748 fuera del bloque MatchScreenTests; una ejecución separada aprobó 68 de pantallas e historial, con solapamiento del historial respecto al primer grupo. Compilaciones con advertencias como errores y diagnósticos locales limpios. |
-| SonarCloud | Análisis de 1110fa7 confirmado: Quality Gate OK, cero avisos abiertos, bugs y vulnerabilidades; cobertura 80,8 % global y 82,3 % nueva; duplicación 1,3 % global y 0,4 % nueva. Punto cerrado. |
+| SonarCloud | Análisis de 1110fa7 confirmado: Quality Gate OK, cero avisos abiertos, bugs y vulnerabilidades; cobertura 80,8 % global y 82,3 % nueva; duplicación 1,3 % global y 0,4 % nueva. Evidencia histórica para ese commit. |
 
-## Siguiente trabajo: documentación de entrega
+## Orden de trabajo para el ordinario
 
-1. Contrastar el documento final con la implementación vigente y registrar decisiones
-   aprobadas todavía ausentes del diseño. No modificar el estándar congelado.
-2. Resolver discrepancias documentales concretas: recuperación con respuesta no reveladora
-   y formulario conjunto; correo aceptado en cola frente a entrega SMTP; cambio de nombre
-   con confirmación incierta; sesión protegida en lobby y partidas inconclusas.
-   La descripción histórica de CU-02 todavía separa código y contraseñas. Estas diferencias
-   documentales no autorizan cambiar el comportamiento ya aprobado ni reabrir las pruebas.
-3. Comprobar requisitos, modelo de dominio, clases, BD y despliegue frente al código y las
-   migraciones entregadas. Verificar prototipos, anexos, pies de figura y referencias.
-4. Completar justificación de frameworks y seguridad, conclusiones del equipo e individuales,
-   declaración de IA y referencias. Contrastar contribuciones con evidencia real.
-5. Emitir el reporte de SonarCloud del commit de código entregado e identificarlo expresamente.
-   Mantener el catálogo automatizado existente como anexo, sin pruebas manuales ni pendientes.
+El estándar aprobado está publicado en `c665201`. El reparto siguiente es una
+propuesta para acordar entre Pedro y César. Las observaciones son la fuente de los
+escenarios. Este plan registra su ejecución y los criterios para cerrarlos.
+
+| ID | Trabajo pendiente | Responsable propuesto | Criterio de cierre |
+| --- | --- | --- | --- |
+| ORD-01 | Definir la matriz de escenarios y operaciones que requieren trazabilidad o no repudio. | Ambos | Cada escenario tiene CU y flujo, estado esperado, mensaje del cliente y evidencia verificable. Acordar qué cambios requieren contrato antes de implementarlos. |
+| ORD-02 | Revisar fallo de persistencia al terminar una partida y desconexión después de guardarla. | César en servidor y Pedro en cliente | Cumplir los casos de persistencia de la matriz. Retomar el bloque pausado solo tras acordarlo. |
+| ORD-03 | Revisar mensajes y visibilidad del estado en cliente. | Pedro | Distinguir operación afectada, conexión interrumpida, sesión vencida o inválida y resultado de guardado según la señal disponible. Mensajes localizados, sin culpar al usuario ni prometer un resultado incierto. |
+| ORD-04 | Revisar diagnóstico del servidor y correlación cliente-servidor. | César en servidor y Pedro en cliente | Una comprobación representativa demuestra que el identificador que devuelve el servidor coincide con el que registra el cliente. Distinguir el identificador del cliente del identificador del servidor cuando ambos existan. Revisar eventos y trazas sanitizadas. |
+| ORD-05 | Contrastar y completar evidencia automatizada de los CU. | Pedro en cliente y César en servidor | Cubrir el principal, todos los de excepción y de preferencia todos los alternos, con un mínimo exigido de tres. Actualizar las dos hojas por CU del Sheets actual con resultados ejecutados que cada integrante pueda explicar manualmente. |
+| ORD-06 | Sincronizar `.editorconfig` con el estándar publicado. | Pedro, con revisión de César | El IDE acepta `_camelCase` para estáticos mutables y conserva PascalCase para constantes y `static readonly`. Validar precedencia con casos pequeños y registrar las reglas que requieren revisión manual. |
+| ORD-07 | Alinear código propio de cliente, servidor y pruebas. | Pedro en cliente y César en servidor | Resolver discrepancias con las reglas aprobadas y comprobar referencias, compilación y pruebas afectadas. Integrar junto con ORD-06 para evitar una etapa con avisos contradictorios. |
+| ORD-08 | Completar la justificación de tecnologías en la documentación de entrega. | Ambos, por tecnología que mantengan | Revisar la sección 3.6. Relacionar cada elección con necesidades del proyecto, experiencia del equipo, integración, madurez, soporte y costo. Respaldar las afirmaciones con fuentes verificables y citar solo evidencia o comparaciones que realmente se hayan realizado. |
+| ORD-09 | Ejecutar escenarios de revisión en equipos distintos y preparar defensa. | Ambos | Registrar resultado observado por escenario y conservar la evidencia del commit que se entregará. Cerrar o anotar los límites que queden tras la revisión. |
+
+Empezar por ORD-01 y acordar qué causas puede distinguir el cliente con las respuestas
+actuales. ORD-06 y ORD-08 pueden avanzar en paralelo. Después ejecutar ORD-02 a ORD-04,
+volver a comprobar los casos afectados en ORD-05 y cerrar la evidencia en ORD-09.
+
+### Caso, resultado esperado y evidencia
+
+| Caso de la revisión | Qué comprobar |
+| --- | --- |
+| 1. SQL Server cae durante una partida con dos cuentas registradas | Identificar qué sigue en memoria y qué operación de persistencia falla. El cliente indica la operación afectada y el servidor registra la causa exacta. Registrar el aviso, el diagnóstico y la recuperación al restablecer SQL. |
+| 2. Se interrumpe la red del servidor con un invitado y una cuenta registrada | Comprobar aviso y recuperación si la sesión sigue válida. Anotar el resultado fuera de la ventana y el diagnóstico disponible en cada extremo. |
+| 3. El servidor se detiene abruptamente y reinicia con un invitado y una cuenta registrada | Distinguir la desconexión del rechazo posterior de la sesión. Verificar el mensaje al invitado y el retorno al flujo de acceso si el servidor ya no reconoce la sesión. |
+| 4. Se detiene el servidor con la pantalla de resultado abierta | Separar una partida con resultado ya guardado de un intento de guardado fallido o pendiente. En el primer caso comprobar aviso de conexión y verificar el puntaje al volver a entrar. En el segundo, comprobar que el cliente advierte la incertidumbre sin afirmar que se guardó y revisar qué ocurre al reintentar. |
+| 5. Se intenta registrar una cuenta con SMTP inaccesible | Verificar que el usuario no puede completar el registro mientras SMTP esté caído y que puede finalizarlo al restablecerlo. Comprobar los mensajes y logs de ambas fases. Distinguir solicitud aceptada, entrega del código y registro completado. |
+
+Para cada prueba de CU registrar identificador, flujo, precondiciones, entradas, pasos
+numerados, salida esperada, salida obtenida y postcondiciones. En UI, identificar las
+acciones y el texto observable. Incluir el evento esperado, la correlación y la traza
+sanitizada cuando correspondan. El resultado obtenido debe permitir comprobar qué
+sucedió. Usar pruebas unitarias, de integración o de sistema según el comportamiento.
+El catálogo de pruebas automatizadas conserva ese alcance. La ejecución manual queda
+como evidencia de revisión fuera del catálogo.
+
+### ORD-05. Elaborar el reporte reproducible de pruebas de CU
+
+1. Inventariar los identificadores y nombres de los CU de la especificación vigente.
+   Para cada CU, identificar el flujo principal, cada alterno y cada excepción con
+   su identificador original o, si carece de él, con sección y paso de origen.
+2. Cruzar cada flujo con el catálogo actual y con el método y las aserciones de la
+   prueba. Registrar por separado la evidencia directa, la cobertura parcial y
+   la falta de evidencia. Una prueba que toca un método sin comprobar la salida
+   del flujo no lo cubre. Incluir el flujo principal y todos los flujos de
+   excepción. Para los alternos el mínimo exigido es tres y se prefiere incluir
+   todos los documentados. Si el CU tiene menos de tres, registrar la discrepancia
+   y revisarla con el equipo sin inventar flujos.
+3. Completar una ficha por caso usando el formato de abajo. Probar que una segunda
+   persona pueda reconstruir la prueba a partir de la ficha y los artefactos
+   referenciados, sin consultar a quien la escribió. El detalle debe ser suficiente
+   también para convertir la ficha en una prueba automatizada.
+4. Actualizar las pruebas existentes cuando su expectativa haya cambiado y añadir
+   únicamente las comprobaciones faltantes. Usar el nivel que observa el resultado:
+   unidad para reglas aisladas, integración para persistencia o frontera WCF y
+   cliente para interacción y mensajes. Se acepta cualquier nivel adecuado al
+   flujo. Cada integrante debe poder explicar manualmente los pasos, las
+   aserciones y cómo comprobó el resultado obtenido.
+5. Ejecutar los casos y capturar resultados y enlaces reales antes de publicar
+   cambios en el catálogo. Publicar las fichas en el Sheets actual, que quedará
+   con dos hojas: **Cliente por casos de uso** y **Servidor por casos de uso**.
+   Conservar los escenarios manuales en la evidencia de revisión fuera del
+   catálogo automatizado.
+
+| Campo obligatorio | Qué registrar |
+| --- | --- |
+| Identificación y trazabilidad | ID de prueba, CU, flujo y paso que la originan. En la evidencia automatizada, proyecto, clase, método y caso parametrizado si aplica. Indicar commit y versión de migraciones o esquema cuando intervenga SQL. |
+| Precondiciones y entradas | Tipo de usuario, sesión y rol, idioma, estado de partida y datos iniciales. Especificar valores de prueba, configuración, equipos y dependencia defectuosa cuando corresponda. Evitar datos personales y secretos. |
+| Procedimiento numerado | Pantalla o punto de entrada, clics y selecciones, texto ingresado y orden exacto. Indicar en qué paso se corta o restaura la dependencia, qué operación se dispara, qué se espera antes de continuar y cómo dejar el entorno limpio. Para una prueba sin interfaz, describir el equivalente en preparación, acción y observación. |
+| Resultado esperado en cliente | Pantalla, estado de controles, aviso y texto literal en el idioma probado. Identificar el recurso cuando exista. Si el caso no tiene mensaje, registrar qué estado sustituye esa evidencia. |
+| Resultado esperado en servidor | Operación, categoría del logger, nivel, plantilla y campos que deben coincidir. Indicar la traza esperada si existe excepción, dónde se captura el identificador y cómo se coteja. Si no corresponde un log, justificarlo. |
+| Salidas y postcondiciones | Respuesta o estado observable, datos guardados o conservados, efectos que deben quedar intactos y condición de recuperación o reintento. |
+| Resultado obtenido | Valores reales observados, texto o evento registrado, evidencia de estado final y vínculo a la ejecución. «Pasó» o «falló» puede quedar como veredicto complementario. Si no se ejecutó, registrarlo sin completar valores por inferencia. |
+
+### ORD-01 a ORD-04. Desglosar decisiones antes de corregir
+
+- **Trazabilidad y no repudio.** Por operación candidata, registrar qué acción y
+  resultado deben poder verificarse, con qué evidencia y para qué consumidor.
+  La finalización de partida es la única operación que señaló el profesor. Revisar
+  con el equipo si otras operaciones lo requieren y justificar su inclusión.
+  Distinguir qué demuestra un log, una respuesta confirmada y un cambio persistido.
+  Un log por sí solo no demuestra que se guardó el resultado.
+- **Conclusión de partida.** Distinguir el resultado determinado por el juego
+  de la confirmación de guardado. Si SQL cae al finalizar, el cliente muestra el
+  resultado que conoce y advierte que podría no haberse guardado. Se conserva
+  el reintento del servidor. Si el guardado se confirmó, se muestra la conclusión
+  normal. Probar en servidor qué estado sale hacia cliente en cada caso.
+  En cliente, comprobar texto y estado visible de ambas conclusiones. Añadir el
+  recorrido separado de desconexión al pulsar «Continuar» tras una conclusión
+  confirmada y verificar el puntaje al volver a iniciar sesión. La pausa de ORD-02
+  sigue vigente.
+- **Mensajes y visibilidad.** Inventariar los mensajes genéricos por operación,
+  pantalla y señal recibida. Diseñar el texto esperado antes de cambiar recursos.
+  Empezar por menú con SQL caído, partida con red caída, reinicio e invalidez de
+  sesión, conclusión y registro sin SMTP. Reutilizar un mensaje cuando las causas
+  tengan el mismo significado y acción para el usuario. Mantener mensajes distintos
+  cuando cambien las consecuencias o el siguiente paso. Evitar atribuir culpa y
+  detalles internos. Para el caso 1, indicar la operación afectada en el cliente
+  y reservar el diagnóstico de SQL para el log del servidor.
+- **Correlación.** Elegir una operación reproducible que alcance el servidor y
+  genere una respuesta de error. Ejecutarla desde el cliente, recuperar el evento
+  del servidor y comprobar con una aserción el valor correspondiente del cliente.
+  Verificar el mismo identificador y no solo que los dos lados tengan algún valor.
+  Para un corte previo a la recepción por el servidor, registrar la traza local y
+  dejar constancia de que ese intento puede carecer de evento remoto.
+- **SMTP.** Intentar un registro de prueba con el proveedor inaccesible. Verificar
+  que el usuario no puede completarlo, aunque se haya aceptado la solicitud.
+  Registrar qué persiste, qué mensaje muestra el cliente y qué registra el worker
+  al fallar o reintentar. Restablecer SMTP, completar el registro y comprobar el
+  estado final de la cuenta y la evidencia de ambas fases.
+
+### ORD-08. Justificar cada framework
+
+Usar una ficha por tecnología en la sección 3.6. Indicar dónde interviene y qué
+restricción o necesidad del dominio resuelve. Evaluar requisitos actuales y futuros,
+flexibilidad, extensibilidad, experiencia del equipo y curva de aprendizaje. Revisar
+documentación, madurez, soporte, actualizaciones previstas, integración y costo de
+adopción y mantenimiento. Comparar con una alternativa viable o una solución propia.
+Vincular la elección con rendimiento, mantenibilidad y esfuerzo de desarrollo. Citar
+papers o artículos verificables que respalden la evaluación y documentación primaria
+para las características del framework. Sustentar la comparación en fuentes
+verificables y evidencia ya disponible del proyecto.
+
+### Alcance de conformidad del código
+
+Volver a contar los campos `s_` antes de renombrarlos. Se habían identificado 35 en
+código propio. Excluir archivos generados. Revisar también descartes y parámetros
+genéricos (3.1 y 3.16), nombres de pruebas y dobles (3.14), alias (4.8), cancelación
+(5.26) y acceso por nombre a elementos de tuplas (5.27). En particular, comprobar la
+desestructuración de direcciones en `ReversiBoard`. Mantener la convención aprobada
+`_camelCase` para estáticos mutables y retirar `s_`.
+
+Siguen pendientes las discrepancias anteriores con reglas vigentes: constantes locales
+camelCase (3.11), lambdas de una letra (3.1), sintaxis de consulta LINQ en
+`FriendRepository` (5.13), nombres de dobles sin Stub/Fake y la revisión de sincronización
+redundante. El inventario anterior no certifica cumplimiento global.
+
+## Bloque pausado: aviso ante fallo de persistencia final
+
+- Implementación en `1dbf7f5`: intentar guardar la conclusión antes de notificarla;
+  advertir solo si falla y conservar los reintentos. Incluye contrato y proxy.
+- Las comprobaciones automatizadas dirigidas pasaron, pero Pedro indicó que el alcance
+  no está terminado. No cerrarlo ni continuar su implementación durante la pausa.
+- Al retomar ORD-02, partir de `MatchPersistenceNoticeTests`,
+  `MatchConclusionPersistenceTests` y `MatchScreenTests.Persistence`. Revisar qué cubren
+  sobre estado y qué falta comprobar en mensajes o en la frontera entre capas.
+
+## Documentación de entrega
+
+Pedro confirmó que la documentación ya fue entregada. Se revisaron reglas y CU, frontera,
+requisitos, seguridad y reporte de SonarCloud; se incorporaron los diagramas de clases.
+Mantener cerrada la entrega anterior. La observación nueva de frameworks corresponde a ORD-08.
+Conservar los cambios locales existentes
+y mantener el catálogo automatizado como anexo, sin añadir comprobaciones manuales.
 
 Los documentos de entrega y el catálogo WCF se editan solo dentro de un alcance autorizado.
 César mantiene el servidor; coordinar modificaciones compartidas antes de realizarlas.
@@ -75,6 +218,11 @@ de trabajo para simular fallos.
   no presentar SonarCloud como garantía frente a esos escenarios.
 
 ## Limpieza y comprobación final
+
+- Si surge la necesidad de retirar las variantes síncronas sin llamadas en el cliente,
+  comprobar si el generador WCF permite producir un proxy solo asíncrono. En ese caso,
+  regenerarlo con esa opción y verificar los flujos afectados sin cambiar el contrato
+  del servidor. Cualquier ajuste debe quedar en la configuración del generador.
 
 - Revisar residuos y columnas o datos sin efecto funcional antes de eliminarlos. Incluye
   .trash y AccountSettings.timeZoneId: su retirada requiere comprobar uso y compatibilidad.
