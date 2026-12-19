@@ -26,13 +26,13 @@ un defecto concreto o una discrepancia comprobada; no se reabren mejoras ya acep
 
 ## Orden de trabajo para el ordinario
 
-El estándar aprobado está publicado en `c665201`. El reparto siguiente es una
-propuesta para acordar entre Pedro y César. Las observaciones son la fuente de los
-escenarios. Este plan registra su ejecución y los criterios para cerrarlos.
+El estándar aprobado está publicado en `c665201` (revisado y actualizado con el profesor).
+Las observaciones son la fuente de los escenarios. Este plan registra la ejecución
+acordada entre Pedro y César y los criterios para cerrar cada bloque.
 
-| ID | Trabajo pendiente | Responsable propuesto | Criterio de cierre |
+| ID | Trabajo pendiente | Responsable | Criterio de cierre |
 | --- | --- | --- | --- |
-| ORD-01 | Definir la matriz de escenarios y operaciones que requieren trazabilidad o no repudio. | Ambos | Cada escenario tiene CU y flujo, estado esperado, mensaje del cliente y evidencia verificable. Acordar qué cambios requieren contrato antes de implementarlos. |
+| ORD-01 | Definir la matriz de escenarios y operaciones que requieren trazabilidad o no repudio. | Ambos | **Acuerdos cerrados** en [OrdinaryWorkMatrices.md](OrdinaryWorkMatrices.md) (alcance de no repudio, C1–C5 y textos base de mensajes). |
 | ORD-02 | Revisar fallo de persistencia al terminar una partida y desconexión después de guardarla. | César en servidor y Pedro en cliente | Cumplir los casos de persistencia de la matriz. Retomar el bloque pausado solo tras acordarlo. |
 | ORD-03 | Revisar mensajes y visibilidad del estado en cliente. | Pedro | Distinguir operación afectada, conexión interrumpida, sesión vencida o inválida y resultado de guardado según la señal disponible. Mensajes localizados, sin culpar al usuario ni prometer un resultado incierto. |
 | ORD-04 | Revisar diagnóstico del servidor y correlación cliente-servidor. | César en servidor y Pedro en cliente | Una comprobación representativa demuestra que el identificador que devuelve el servidor coincide con el que registra el cliente. Distinguir el identificador del cliente del identificador del servidor cuando ambos existan. Revisar eventos y trazas sanitizadas. |
@@ -42,13 +42,29 @@ escenarios. Este plan registra su ejecución y los criterios para cerrarlos.
 | ORD-08 | Completar la justificación de tecnologías en la documentación de entrega. | Ambos, por tecnología que mantengan | Revisar la sección 3.6. Relacionar cada elección con necesidades del proyecto, experiencia del equipo, integración, madurez, soporte y costo. Respaldar las afirmaciones con fuentes verificables y citar solo evidencia o comparaciones que realmente se hayan realizado. |
 | ORD-09 | Ejecutar escenarios de revisión en equipos distintos y preparar defensa. | Ambos | Registrar resultado observado por escenario y conservar la evidencia del commit que se entregará. Cerrar o anotar los límites que queden tras la revisión. |
 
-Empezar por ORD-01 y acordar qué causas puede distinguir el cliente con las respuestas
-actuales. ORD-06 y ORD-08 pueden avanzar en paralelo. Después ejecutar ORD-02 a ORD-04,
-volver a comprobar los casos afectados en ORD-05 y cerrar la evidencia en ORD-09.
+### Plan único de ejecución (por fases)
+
+| Fase | Ref. | Tarea concreta | Responsable | Estado |
+| --- | --- | --- | --- | --- |
+| **Fase 1** | `ORD-01` | Definir matriz de trazabilidad, alcance de no repudio, escenarios `C1`–`C5` y textos base en [OrdinaryWorkMatrices.md](OrdinaryWorkMatrices.md). | Pedro y César | **Cerrada** |
+| **Fase 2** | `ORD-06` | Sincronizar `.editorconfig` con el estándar aprobado y validar precedencia. | Pedro (revisión César) | Pendiente |
+| **Fase 2** | `ORD-08` | Completar justificación de tecnologías en sección 3.6 con fuentes/papers verificables. | Pedro y César *(por tecnología)* | Pendiente |
+| **Fase 2** | `ORD-04` / `C2` | Confirmar estado del heartbeat ligero de gameplay y justificar intervalos (heartbeat 5 s, umbral 15 s, ventana 30 s), timeouts efectivos de WCF y márgenes de despacho. | César | Pendiente |
+| **Fase 2** | `ORD-04` | Precisar datos mínimos de arranque con esquema (tablas vacías, datos malformados, sin esquema, BD homónima), permisos mínimos, secretos, limitaciones WCF sin transporte seguro y evidencia de permisos/entorno/fallos de log. | César *(apoyo Pedro en entorno)* | Pendiente |
+| **Fase 2** | Limpieza / BD | Revisar la Base de datos (tablas, columnas y datos como `AccountSettings.timeZoneId`) para verificar que todo esté siendo útil antes de limpiar en Fase 3. | Pedro y César | Pendiente |
+| **Fase 3** | `ORD-02` / `C4` | Retomar `1dbf7f5` y auditar rutas de finalización de partida en servidor (`ConnectionLost`, `ForfeitMatch`, `PlacePiece`, timeouts) para confirmar guardado previo y `IsPersistencePending`. | César | Pendiente |
+| **Fase 3** | `ORD-02` / `C4` | Revisar flujo al pulsar «Continuar» tras conclusión con servidor caído (sin insinuar fallo de guardado si `IsPersistencePending = false`) y ajustar pruebas de frontera (`MatchPersistenceNoticeTests`, `MatchConclusionPersistenceTests`, `MatchScreenTests.Persistence`). | Pedro | Pendiente |
+| **Fase 3** | `ORD-03` / `C5` | Definir cómo exponer al cliente el fallo definitivo de la cola SMTP tras agotar reintentos máximos y mostrarlo en UI. | César (servidor) y Pedro (cliente) | Pendiente |
+| **Fase 3** | `ORD-03` | Actualizar recursos (`es-MX` / `en-US`) con mensajes aprobados para menú con BD caída, `C2`, `C3` (`InvalidSession` invitado vs. registrada), `C4` y `C5`. | Pedro | Pendiente |
+| **Fase 3** | `ORD-04` | Elegir operación reproducible con error remoto, comprobar coincidencia exacta de `CorrelationID` cliente-servidor y revisar causa real, severidad y sanitización de logs. | César (servidor) y Pedro (cliente) | Pendiente |
+| **Fase 3** | `ORD-07` | Recontar y renombrar campos `s_` propios (`_camelCase`), resolver discrepancias del estándar (`3.1`, `3.11`, `3.14`, `3.16`, `4.8`, `5.13` en `FriendRepository`, `5.26`, `5.27` en `ReversiBoard`, dobles sin Stub/Fake, sincronización redundante, duplicación entre capas), proxy asíncrono (si aplica) y retirar residuos (`.trash`, `AccountSettings.timeZoneId`). | Pedro (cliente) y César (servidor) | Pendiente |
+| **Fase 3** | Visual / Logo | Realizar comprobación visual final (escala/legibilidad en distintas resoluciones, idioma inicial, correos e identidad visible de invitados) y añadir el logo dentro de la entrega. | Pedro | Pendiente |
+| **Fase 4** | `ORD-05` | Inventariar flujos de CU (principal, todas las excepciones, ≥3 alternos), completar fichas reproducibles y publicar resultados reales en las dos hojas del Sheets (*Cliente* y *Servidor*). | Pedro (cliente) y César (servidor) | Pendiente |
+| **Fase 4** | `ORD-09` | Ejecutar `C1`–`C5` (participantes y espectadores), cortes de red y escenarios pendientes en equipos distintos con el commit final (conservando evidencia Hamachi), cerrar correspondencia doc-código y ensayar defensa individual sin IA. | Pedro y César | Pendiente |
 
 ### Caso, resultado esperado y evidencia
 
-| Caso de la revisión | Qué comprobar |
+| Co la revisión | Qué comprobar |
 | --- | --- |
 | 1. SQL Server cae durante una partida con dos cuentas registradas | Identificar qué sigue en memoria y qué operación de persistencia falla. El cliente indica la operación afectada y el servidor registra la causa exacta. Registrar el aviso, el diagnóstico y la recuperación al restablecer SQL. |
 | 2. Se interrumpe la red del servidor con un invitado y una cuenta registrada | Comprobar aviso y recuperación si la sesión sigue válida. Anotar el resultado fuera de la ventana y el diagnóstico disponible en cada extremo. |
@@ -163,7 +179,7 @@ desestructuración de direcciones en `ReversiBoard`. Mantener la convención apr
 Siguen pendientes las discrepancias anteriores con reglas vigentes: constantes locales
 camelCase (3.11), lambdas de una letra (3.1), sintaxis de consulta LINQ en
 `FriendRepository` (5.13), nombres de dobles sin Stub/Fake y la revisión de sincronización
-redundante. El inventario anterior no certifica cumplimiento global.
+redundante. El inventario anterior no certificauimiento global.
 
 ## Bloque pausado: aviso ante fallo de persistencia final
 
@@ -229,12 +245,10 @@ de trabajo para simular fallos.
 - Cerrar el contraste del estándar congelado en las zonas todavía no verificadas, incluida
   duplicación de reglas o constantes entre capas. Cero avisos de Sonar no certifica por sí
   solo todas las convenciones. No añadir abstracciones únicamente para reunir literales.
-- Confirmar con el equipo si resta evidencia de cambios de nombre concurrentes. No queda
-  registrado como defecto ni autoriza ampliar el comportamiento sin un escenario concreto.
+- Cambios de nombre concurrentes: cerrado sin evidencia adicional ni cambios (confirmado por el equipo).
 - Una comprobación visual final puede revisar escala y legibilidad en distintas resoluciones,
   idioma inicial, correos e identidad visible de invitados. No hay un nuevo defecto de recorte
-  o leaderboard confirmado. Logo: pendiente solo si Pedro aporta y mantiene ese recurso
-  dentro de la entrega; no bloquea por sí mismo el cierre funcional acordado.
+  o leaderboard confirmado. Logo: confirmado para añadir dentro de la entrega (responsable: Pedro).
 
 ## Entrega y defensa individual
 

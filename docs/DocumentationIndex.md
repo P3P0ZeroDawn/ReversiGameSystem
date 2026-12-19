@@ -14,6 +14,7 @@ pruebas deben consultarse para confirmar el estado implementado.
 | [Estructura del servidor](ServerStructure.md) | Recorrido, responsabilidades, archivos y fronteras de una funcionalidad. |
 | [Catálogo WCF](WcfIntegrationContracts.md) | Firmas, callbacks, datos serializados, faults y enumeraciones. |
 | [Inventario de migración](MigrationInventory.md) | Estado actual y siguiente trabajo de cada servicio. |
+| [Matrices de trabajo del ordinario](OrdinaryWorkMatrices.md) | Matrices de decisión, trazabilidad y no repudio para el cierre (`ORD-01` en adelante). |
 | [Reglas de validación](../ValidationRules.md) | Políticas funcionales de entrada y comportamiento. |
 
 ## Entregables y diseño histórico
