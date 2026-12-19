@@ -78,7 +78,7 @@ csharp_space_before_dot = false
 csharp_space_after_dot = false
 dotnet_diagnostic.IDE0055.severity = warning
 
-# Constants are excluded from the instance-field convention and use PascalCase.
+# Constants and static readonly fields take precedence over the general field rule.
 dotnet_naming_rule.constants_use_pascal_case.severity = warning
 dotnet_naming_rule.constants_use_pascal_case.symbols = constants
 dotnet_naming_rule.constants_use_pascal_case.style = pascal_case
@@ -87,26 +87,13 @@ dotnet_naming_symbols.constants.applicable_kinds = field
 dotnet_naming_symbols.constants.applicable_accessibilities = *
 dotnet_naming_symbols.constants.required_modifiers = const
 
-# The naming analyzer cannot exclude static modifiers from a general field rule.
-# More-specific entries apply the standard to each kind of static field.
 dotnet_naming_rule.static_readonly_fields_use_pascal_case.severity = warning
 dotnet_naming_rule.static_readonly_fields_use_pascal_case.symbols = static_readonly_fields
 dotnet_naming_rule.static_readonly_fields_use_pascal_case.style = pascal_case
 
 dotnet_naming_symbols.static_readonly_fields.applicable_kinds = field
-dotnet_naming_symbols.static_readonly_fields.applicable_accessibilities = private, internal
+dotnet_naming_symbols.static_readonly_fields.applicable_accessibilities = *
 dotnet_naming_symbols.static_readonly_fields.required_modifiers = static, readonly
-
-dotnet_naming_rule.private_static_fields_use_s_prefix.severity = warning
-dotnet_naming_rule.private_static_fields_use_s_prefix.symbols = private_static_fields
-dotnet_naming_rule.private_static_fields_use_s_prefix.style = static_camel_case
-
-dotnet_naming_symbols.private_static_fields.applicable_kinds = field
-dotnet_naming_symbols.private_static_fields.applicable_accessibilities = private
-dotnet_naming_symbols.private_static_fields.required_modifiers = static
-
-dotnet_naming_style.static_camel_case.required_prefix = s_
-dotnet_naming_style.static_camel_case.capitalization = camel_case
 
 dotnet_naming_rule.private_internal_fields_use_underscore.severity = warning
 dotnet_naming_rule.private_internal_fields_use_underscore.symbols = private_internal_fields
