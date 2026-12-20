@@ -242,7 +242,7 @@ public sealed partial class PlayerProfileViewModelTests
     [DataRow("LOCAL")]
     public async Task ChangeUsername_UnchangedName_DoesNotSendRequest(string username)
     {
-        const int expectedWrites = 0;
+        const int ExpectedWrites = 0;
         using ProfileHost host = new ProfileHost();
         PlayerProfileViewModel model = new PlayerProfileViewModel(host.Profiles, CreateSession());
         try
@@ -251,7 +251,7 @@ public sealed partial class PlayerProfileViewModelTests
 
             await model.ChangeUsername(username);
 
-            Assert.AreEqual(expectedWrites, host.UsernameWrites);
+            Assert.AreEqual(ExpectedWrites, host.UsernameWrites);
         }
         finally
         {

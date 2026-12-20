@@ -153,7 +153,7 @@ public sealed partial class LoginScreenTests
     [TestMethod]
     public void PasswordRecovery_InvalidEmail_PreservesTextForCorrection()
     {
-        const string invalidEmail = "not-an-email";
+        const string InvalidEmail = "not-an-email";
         SessionClientStub sessions = new SessionClientStub(Task.FromResult(SessionStatus.Success));
         void VerifyEmailRetry(LoginScreenPage page)
         {
@@ -164,7 +164,7 @@ public sealed partial class LoginScreenTests
 
             dialogs.Submit(recovery, () => recovery.IsEnabled);
 
-            Assert.AreEqual(invalidEmail, actualEmail);
+            Assert.AreEqual(InvalidEmail, actualEmail);
 
             void AnswerEmail(TextInputDialogWindow dialog)
             {
@@ -172,7 +172,7 @@ public sealed partial class LoginScreenTests
                 TextBox email = (TextBox)dialog.FindName("inputTextBox");
                 if (emailDialogs == 1)
                 {
-                    email.Text = invalidEmail;
+                    email.Text = InvalidEmail;
                     ((Button)dialog.FindName("confirmButton"))
                         .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 }
