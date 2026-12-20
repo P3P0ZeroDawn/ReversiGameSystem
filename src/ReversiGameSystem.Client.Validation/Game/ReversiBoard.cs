@@ -149,16 +149,16 @@ internal sealed class ReversiBoard
     {
         List<BoardPosition> flippedPositions = new List<BoardPosition>();
         DiscColor opponent = GetOpponent(color);
-        foreach ((int rowDirection, int columnDirection) in Directions)
+        foreach ((int Row, int Column) direction in Directions)
         {
             List<BoardPosition> line = new List<BoardPosition>();
-            int row = position.Row + rowDirection;
-            int column = position.Column + columnDirection;
+            int row = position.Row + direction.Row;
+            int column = position.Column + direction.Column;
             while (IsInside(row, column) && _cells[row, column] == opponent)
             {
                 line.Add(new BoardPosition(row, column));
-                row += rowDirection;
-                column += columnDirection;
+                row += direction.Row;
+                column += direction.Column;
             }
 
             if (line.Count > 0

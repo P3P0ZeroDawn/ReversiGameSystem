@@ -27,27 +27,27 @@ internal static class ClientRuntime
 
     private static readonly object HeartbeatLock = new object();
 
-    private static MatchLobbyClient? s_lobby;
+    private static MatchLobbyClient? _lobby;
 
-    private static MatchCatalogClient? s_catalog;
+    private static MatchCatalogClient? _catalog;
 
-    private static GameplayClient? s_gameplay;
+    private static GameplayClient? _gameplay;
 
-    private static MatchChatClient? s_chat;
+    private static MatchChatClient? _chat;
 
-    private static string? s_matchToken;
+    private static string? _matchToken;
 
-    private static int s_sessionChannelWarmedUp;
+    private static int _sessionChannelWarmedUp;
 
-    private static Timer? s_heartbeatTimer;
+    private static Timer? _heartbeatTimer;
 
-    private static bool s_wasHeartbeatUnavailable;
+    private static bool _wasHeartbeatUnavailable;
 
-    private static int s_consecutiveHeartbeatFailures;
+    private static int _consecutiveHeartbeatFailures;
 
-    private static bool s_networkLostRaised;
+    private static bool _networkLostRaised;
 
-    private static int s_heartbeatInFlight;
+    private static int _heartbeatInFlight;
 
     private static readonly Lazy<ILoggerFactory> Logging =
         new Lazy<ILoggerFactory>(CreateLoggerFactory);
@@ -61,11 +61,11 @@ internal static class ClientRuntime
     private static readonly Lazy<AccountClient> Account =
         new Lazy<AccountClient>(CreateAccountService);
 
-    private static PlayerProfileClient? s_profile;
+    private static PlayerProfileClient? _profile;
 
-    private static LeaderboardClient? s_leaderboard;
+    private static LeaderboardClient? _leaderboard;
 
-    private static PlayerPreferencesClient? s_preferences;
+    private static PlayerPreferencesClient? _preferences;
 
     static ClientRuntime()
     {
@@ -83,11 +83,11 @@ internal static class ClientRuntime
     {
         get
         {
-            if (s_preferences == null)
+            if (_preferences == null)
             {
-                s_preferences = CreatePreferencesService();
+                _preferences = CreatePreferencesService();
             }
-            return s_preferences;
+            return _preferences;
         }
     }
 
@@ -111,11 +111,11 @@ internal static class ClientRuntime
     {
         get
         {
-            if (s_profile == null)
+            if (_profile == null)
             {
-                s_profile = CreateProfileService();
+                _profile = CreateProfileService();
             }
-            return s_profile;
+            return _profile;
         }
     }
 
@@ -123,11 +123,11 @@ internal static class ClientRuntime
     {
         get
         {
-            if (s_leaderboard == null)
+            if (_leaderboard == null)
             {
-                s_leaderboard = CreateLeaderboardService();
+                _leaderboard = CreateLeaderboardService();
             }
-            return s_leaderboard;
+            return _leaderboard;
         }
     }
 
@@ -146,7 +146,7 @@ internal static class ClientRuntime
 
     internal static void WarmUpSessionChannel()
     {
-        if (Interlocked.Exchange(ref s_sessionChannelWarmedUp, 1) != 0)
+        if (Interlocked.Exchange(ref _sessionChannelWarmedUp, 1) != 0)
         {
             return;
         }
@@ -174,44 +174,44 @@ internal static class ClientRuntime
     internal static MatchLobbyClient GetMatchLobbyClient(bool guest)
     {
         string token = ValidateMatchSession(guest);
-        if (s_lobby == null)
+        if (_lobby == null)
         {
-            s_lobby = new MatchLobbyClient(token, Logging.Value.CreateLogger<MatchLobbyClient>());
+            _lobby = new MatchLobbyClient(token, Logging.Value.CreateLogger<MatchLobbyClient>());
         }
-        return s_lobby;
+        return _lobby;
     }
 
     internal static MatchCatalogClient GetMatchCatalogClient(bool guest)
     {
         string token = ValidateMatchSession(guest);
-        if (s_catalog == null)
+        if (_catalog == null)
         {
-            s_catalog = new MatchCatalogClient(
+            _catalog = new MatchCatalogClient(
                 token,
                 Logging.Value.CreateLogger<MatchCatalogClient>());
         }
 
-        return s_catalog;
+        return _catalog;
     }
 
     internal static GameplayClient GetGameplayClient(bool guest)
     {
         string token = ValidateMatchSession(guest);
-        if (s_gameplay == null)
+        if (_gameplay == null)
         {
-            s_gameplay = new GameplayClient(token, Logging.Value.CreateLogger<GameplayClient>());
+            _gameplay = new GameplayClient(token, Logging.Value.CreateLogger<GameplayClient>());
         }
-        return s_gameplay;
+        return _gameplay;
     }
 
     internal static MatchChatClient GetMatchChatClient(bool guest)
     {
         string token = ValidateMatchSession(guest);
-        if (s_chat == null)
+        if (_chat == null)
         {
-            s_chat = new MatchChatClient(token, Logging.Value.CreateLogger<MatchChatClient>());
+            _chat = new MatchChatClient(token, Logging.Value.CreateLogger<MatchChatClient>());
         }
-        return s_chat;
+        return _chat;
     }
 
     private static string ValidateMatchSession(bool guest)
@@ -222,20 +222,20 @@ internal static class ClientRuntime
         {
             throw new InvalidOperationException("The requested player session is invalid.");
         }
-        if (s_matchToken != token)
+        if (_matchToken != token)
         {
             DiscardMatchClients();
-            s_matchToken = token;
+            _matchToken = token;
         }
         return token;
     }
 
     private static void OnNetworkLost()
     {
-        s_lobby?.NotifyNetworkLost();
-        s_catalog?.NotifyNetworkLost();
-        s_gameplay?.NotifyNetworkLost();
-        s_chat?.NotifyNetworkLost();
+        _lobby?.NotifyNetworkLost();
+        _catalog?.NotifyNetworkLost();
+        _gameplay?.NotifyNetworkLost();
+        _chat?.NotifyNetworkLost();
         if (Friendship.IsValueCreated)
         {
             Friendship.Value.NotifyNetworkLost();
@@ -244,10 +244,10 @@ internal static class ClientRuntime
 
     private static void OnNetworkRecovered()
     {
-        s_lobby?.NotifyNetworkRecovered();
-        s_catalog?.NotifyNetworkRecovered();
-        s_gameplay?.NotifyNetworkRecovered();
-        s_chat?.NotifyNetworkRecovered();
+        _lobby?.NotifyNetworkRecovered();
+        _catalog?.NotifyNetworkRecovered();
+        _gameplay?.NotifyNetworkRecovered();
+        _chat?.NotifyNetworkRecovered();
         if (Friendship.IsValueCreated)
         {
             Friendship.Value.NotifyNetworkRecovered();
@@ -257,7 +257,7 @@ internal static class ClientRuntime
     private static void OnSessionChanged()
     {
         DiscardMatchClients();
-        s_leaderboard = null;
+        _leaderboard = null;
         if (string.IsNullOrWhiteSpace(CurrentSession.SessionToken))
         {
             StopHeartbeatTimer();
@@ -274,23 +274,23 @@ internal static class ClientRuntime
         {
             Friendship.Value.Close();
         }
-        s_profile?.DiscardSession();
-        s_profile = null;
-        s_preferences?.DiscardSession();
-        s_preferences = null;
+        _profile?.DiscardSession();
+        _profile = null;
+        _preferences?.DiscardSession();
+        _preferences = null;
     }
 
     private static void DiscardMatchClients()
     {
-        s_lobby?.Dispose();
-        s_catalog?.Dispose();
-        s_gameplay?.Dispose();
-        s_chat?.Dispose();
-        s_lobby = null;
-        s_catalog = null;
-        s_gameplay = null;
-        s_chat = null;
-        s_matchToken = null;
+        _lobby?.Dispose();
+        _catalog?.Dispose();
+        _gameplay?.Dispose();
+        _chat?.Dispose();
+        _lobby = null;
+        _catalog = null;
+        _gameplay = null;
+        _chat = null;
+        _matchToken = null;
     }
 
     private static void OnSessionRejected(string sessionToken)
@@ -352,7 +352,7 @@ internal static class ClientRuntime
     {
         if (sessionToken == null
             || string.IsNullOrWhiteSpace(sessionToken)
-            || Interlocked.Exchange(ref s_heartbeatInFlight, 1) != 0)
+            || Interlocked.Exchange(ref _heartbeatInFlight, 1) != 0)
         {
             return;
         }
@@ -381,7 +381,7 @@ internal static class ClientRuntime
         }
         finally
         {
-            Interlocked.Exchange(ref s_heartbeatInFlight, 0);
+            Interlocked.Exchange(ref _heartbeatInFlight, 0);
         }
     }
 
@@ -399,12 +399,12 @@ internal static class ClientRuntime
             bool raiseNetworkLost = false;
             lock (HeartbeatLock)
             {
-                s_wasHeartbeatUnavailable = true;
-                s_consecutiveHeartbeatFailures++;
-                if (s_consecutiveHeartbeatFailures >= HeartbeatFailureThreshold
-                    && !s_networkLostRaised)
+                _wasHeartbeatUnavailable = true;
+                _consecutiveHeartbeatFailures++;
+                if (_consecutiveHeartbeatFailures >= HeartbeatFailureThreshold
+                    && !_networkLostRaised)
                 {
-                    s_networkLostRaised = true;
+                    _networkLostRaised = true;
                     raiseNetworkLost = true;
                 }
             }
@@ -419,11 +419,11 @@ internal static class ClientRuntime
             bool recovered = false;
             lock (HeartbeatLock)
             {
-                s_consecutiveHeartbeatFailures = 0;
-                s_networkLostRaised = false;
-                if (s_wasHeartbeatUnavailable)
+                _consecutiveHeartbeatFailures = 0;
+                _networkLostRaised = false;
+                if (_wasHeartbeatUnavailable)
                 {
-                    s_wasHeartbeatUnavailable = false;
+                    _wasHeartbeatUnavailable = false;
                     recovered = true;
                 }
             }
@@ -443,16 +443,16 @@ internal static class ClientRuntime
     {
         lock (HeartbeatLock)
         {
-            s_wasHeartbeatUnavailable = false;
-            s_consecutiveHeartbeatFailures = 0;
-            s_networkLostRaised = false;
-            if (s_heartbeatTimer != null)
+            _wasHeartbeatUnavailable = false;
+            _consecutiveHeartbeatFailures = 0;
+            _networkLostRaised = false;
+            if (_heartbeatTimer != null)
             {
                 return;
             }
 
             TimeSpan interval = TimeSpan.FromSeconds(HeartbeatIntervalSeconds);
-            s_heartbeatTimer = new Timer(
+            _heartbeatTimer = new Timer(
                 _ => SendSessionHeartbeat(
                     SessionService,
                     CurrentSession.SessionToken).GetAwaiter().GetResult(),
@@ -466,11 +466,11 @@ internal static class ClientRuntime
     {
         lock (HeartbeatLock)
         {
-            s_wasHeartbeatUnavailable = false;
-            s_consecutiveHeartbeatFailures = 0;
-            s_networkLostRaised = false;
-            s_heartbeatTimer?.Dispose();
-            s_heartbeatTimer = null;
+            _wasHeartbeatUnavailable = false;
+            _consecutiveHeartbeatFailures = 0;
+            _networkLostRaised = false;
+            _heartbeatTimer?.Dispose();
+            _heartbeatTimer = null;
         }
     }
 
