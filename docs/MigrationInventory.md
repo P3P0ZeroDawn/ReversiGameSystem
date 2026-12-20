@@ -47,7 +47,7 @@ acordada entre Pedro y César y los criterios para cerrar cada bloque.
 | Fase | Ref. | Tarea concreta | Responsable | Estado |
 | --- | --- | --- | --- | --- |
 | **Fase 1** | `ORD-01` | Definir matriz de trazabilidad, alcance de no repudio, escenarios `C1`–`C5` y textos base en [OrdinaryWorkMatrices.md](OrdinaryWorkMatrices.md). | Pedro y César | **Cerrada** |
-| **Fase 2** | `ORD-06` | Sincronizar `.editorconfig` con el estándar aprobado y validar precedencia. | Pedro (revisión César) | Pendiente |
+| **Fase 2** | `ORD-06` | Sincronizar `.editorconfig` con el estándar aprobado y validar precedencia. | Pedro (revisión César) | **Cerrada** |
 | **Fase 2** | `ORD-08` | Completar justificación de tecnologías en sección 3.6 con fuentes/papers verificables. | Pedro y César *(por tecnología)* | Pendiente |
 | **Fase 2** | `ORD-04` / `C2` | Confirmar estado del heartbeat ligero de gameplay y justificar intervalos (heartbeat 5 s, umbral 15 s, ventana 30 s), timeouts efectivos de WCF y márgenes de despacho. | César | Pendiente |
 | **Fase 2** | `ORD-04` | Precisar datos mínimos de arranque con esquema (tablas vacías, datos malformados, sin esquema, BD homónima), permisos mínimos, secretos, limitaciones WCF sin transporte seguro y evidencia de permisos/entorno/fallos de log. | César *(apoyo Pedro en entorno)* | Pendiente |
