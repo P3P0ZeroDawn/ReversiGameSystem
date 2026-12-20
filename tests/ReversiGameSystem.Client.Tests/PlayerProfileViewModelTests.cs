@@ -69,12 +69,12 @@ public sealed partial class PlayerProfileViewModelTests
         using ProfileHost host = new ProfileHost();
         ClientSession session = CreateSession();
         PlayerProfileViewModel model = new PlayerProfileViewModel(host.Profiles, session);
-        const string expectedUsername = "UpdatedPlayer";
+        const string ExpectedUsername = "UpdatedPlayer";
 
-        await model.ChangeUsername(expectedUsername);
+        await model.ChangeUsername(ExpectedUsername);
         model.CloseProfile();
 
-        Assert.AreEqual(expectedUsername, session.Username);
+        Assert.AreEqual(ExpectedUsername, session.Username);
     }
 
     [TestMethod]
