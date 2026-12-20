@@ -165,7 +165,7 @@ public sealed partial class MatchScreenTests
             ClientRuntime.CurrentSession.Clear();
             ClientRuntime.CurrentSession.StartGuest(new GuestAccountSession(
                 "stub-session", "Guest", DateTime.UtcNow.AddHours(1)));
-            using GameplayRecoveryStubHost stub = new GameplayRecoveryStubHost();
+            using GameplayRecoveryServiceStub stub = new GameplayRecoveryServiceStub();
             using MatchChatClient chat = new MatchChatClient("stub-session",
                 NullLogger<MatchChatClient>.Instance);
             GamePage page = new GamePage(stub.Client, chat, 99, "Guest");
@@ -233,11 +233,11 @@ public sealed partial class MatchScreenTests
 
     [ServiceBehavior(InstanceContextMode = InstanceContextMode.Single,
         ConcurrencyMode = ConcurrencyMode.Multiple, UseSynchronizationContext = false)]
-    private sealed class GameplayRecoveryStubHost : IGameplayRecoveryStubService, IDisposable
+    private sealed class GameplayRecoveryServiceStub : IGameplayRecoveryStubService, IDisposable
     {
         private readonly ServiceHost _host;
 
-        internal GameplayRecoveryStubHost()
+        internal GameplayRecoveryServiceStub()
         {
             TcpListener listener = new TcpListener(IPAddress.Loopback, 0);
             listener.Start();
