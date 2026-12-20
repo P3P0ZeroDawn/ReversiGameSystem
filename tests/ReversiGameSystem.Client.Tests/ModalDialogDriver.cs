@@ -66,8 +66,8 @@ internal sealed class ModalDialogDriver : IDisposable
 
     internal static void ConfirmVerificationCode(TextInputDialogWindow dialog)
     {
-        const string verificationCode = "123456";
-        ((CodeInput)dialog.FindName("codeInput")).ReplaceCode(verificationCode);
+        const string VerificationCode = "123456";
+        ((CodeInput)dialog.FindName("codeInput")).ReplaceCode(VerificationCode);
         ((Button)dialog.FindName("confirmButton"))
             .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
     }
