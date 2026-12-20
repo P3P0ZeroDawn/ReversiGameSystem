@@ -341,7 +341,7 @@ public partial class AccountInformationPage : Page
 
     private void ShowUsernameChangeError(ProfileStatus status)
     {
-        (string title, string message) = status switch
+        (string Title, string Message) errorKeys = status switch
         {
             ProfileStatus.ServiceUnavailable => ("UsernameModification_ServerConnectionFailedTitle",
                 "UsernameModification_ServerConnectionFailedMessage"),
@@ -351,7 +351,7 @@ public partial class AccountInformationPage : Page
             _ => ("UsernameModification_PersistenceErrorTitle",
                 "UsernameModification_UnconfirmedMessage")
         };
-        _dialogService.ShowError(this, title, message);
+        _dialogService.ShowError(this, errorKeys.Title, errorKeys.Message);
     }
 
     private void OnChangePasswordClick(object sender, RoutedEventArgs e)
