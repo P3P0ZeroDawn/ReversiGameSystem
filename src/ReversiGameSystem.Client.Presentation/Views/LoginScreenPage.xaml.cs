@@ -242,7 +242,7 @@ public partial class LoginScreenPage : Page
 
     private void ShowSessionRejection(SessionStatus reason)
     {
-        (string title, string message) = reason switch
+        (string Title, string Message) errorKeys = reason switch
         {
             SessionStatus.InvalidCredentials =>
                 ("LoginScreen_InvalidCredentialsTitle", "LoginScreen_InvalidCredentialsMessage"),
@@ -260,7 +260,7 @@ public partial class LoginScreenPage : Page
                 ("GuestAccess_NameAlreadyInUseTitle", "GuestAccess_NameAlreadyInUseMessage"),
             _ => ("LoginScreen_ServiceUnavailableTitle", "LoginScreen_ServiceUnavailableMessage")
         };
-        ShowLoginError(title, message);
+        ShowLoginError(errorKeys.Title, errorKeys.Message);
     }
     private async void OnForgotPasswordClick(object sender, RoutedEventArgs e)
     {
