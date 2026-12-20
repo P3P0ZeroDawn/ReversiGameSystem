@@ -50,8 +50,8 @@ public sealed class SessionInvalidationTests
         void VerifySession()
         {
             StartSession(CurrentToken);
-            ClientRuntimeHeartbeatTests.StubSessionClient heartbeat =
-                new ClientRuntimeHeartbeatTests.StubSessionClient(available
+            ClientRuntimeHeartbeatTests.SessionClientStub heartbeat =
+                new ClientRuntimeHeartbeatTests.SessionClientStub(available
                     ? SessionStatus.Success : SessionStatus.ServiceUnavailable);
             try
             {
@@ -75,8 +75,8 @@ public sealed class SessionInvalidationTests
         void VerifyRejection()
         {
             StartSession(CurrentToken);
-            ClientRuntimeHeartbeatTests.StubSessionClient heartbeat =
-                new ClientRuntimeHeartbeatTests.StubSessionClient(SessionStatus.InvalidSession);
+            ClientRuntimeHeartbeatTests.SessionClientStub heartbeat =
+                new ClientRuntimeHeartbeatTests.SessionClientStub(SessionStatus.InvalidSession);
             try
             {
                 ClientRuntime.SendSessionHeartbeat(heartbeat, CurrentToken)
@@ -152,8 +152,8 @@ public sealed class SessionInvalidationTests
             StartSession(CurrentToken);
             TaskCompletionSource<SessionStatus> reply = new TaskCompletionSource<SessionStatus>(
                 TaskCreationOptions.RunContinuationsAsynchronously);
-            ClientRuntimeHeartbeatTests.StubSessionClient heartbeat =
-                new ClientRuntimeHeartbeatTests.StubSessionClient
+            ClientRuntimeHeartbeatTests.SessionClientStub heartbeat =
+                new ClientRuntimeHeartbeatTests.SessionClientStub
                 {
                     PendingHeartbeat = reply.Task
                 };

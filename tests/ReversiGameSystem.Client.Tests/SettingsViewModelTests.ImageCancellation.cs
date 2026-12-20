@@ -45,8 +45,8 @@ public sealed partial class SettingsViewModelTests
                 DrainPreferencesDispatcher(page);
             }
             int previousCalls = client.Calls;
-            ClientRuntimeHeartbeatTests.StubSessionClient heartbeat =
-                new ClientRuntimeHeartbeatTests.StubSessionClient(
+            ClientRuntimeHeartbeatTests.SessionClientStub heartbeat =
+                new ClientRuntimeHeartbeatTests.SessionClientStub(
                     SessionStatus.ServiceUnavailable, SessionStatus.Success);
 
             ClientRuntime.SendSessionHeartbeat(heartbeat, "preferences-recovery-test")

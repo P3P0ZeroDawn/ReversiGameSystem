@@ -16,11 +16,9 @@ namespace ReversiGameSystem.Client.Tests;
 public sealed partial class PlayerProfileViewModelTests
 {
     private const string EditedUsername = "ReplacementPlayer";
-    private const int DialogInspectionMilliseconds = 10;
-    private const int MaximumDialogInspections = 1500;
 
     [TestMethod]
-    public async Task UsernameChange_Unavailable_RestoresEnteredText()
+    public async Task ChangeUsername_Unavailable_RestoresEnteredText()
     {
         using ProfileHost host = new ProfileHost { RejectUsername = true };
         ClientSession session = CreateSession();
@@ -28,7 +26,7 @@ public sealed partial class PlayerProfileViewModelTests
         await profile.LoadProfile();
 
         (string RetriedUsername, string Message) observed =
-            ObserveUsernameChange(profile, session, "en-US");
+            ObserveUsernameChange(profile, session, "en-US", shouldReopenDialog: true);
 
         Assert.AreEqual(EditedUsername, observed.RetriedUsername);
     }
@@ -36,7 +34,7 @@ public sealed partial class PlayerProfileViewModelTests
     [TestMethod]
     [DataRow("en-US", "We couldn't confirm the username change.")]
     [DataRow("es-MX", "No pudimos confirmar el cambio de nombre.")]
-    public async Task UsernameChange_TechnicalFailure_ShowsOperationMessage(
+    public async Task ChangeUsername_TechnicalFailure_ShowsOperationMessage(
         string cultureName, string expectedPrefix)
     {
         using ProfileHost host = new ProfileHost { FailUsername = true };
@@ -45,13 +43,13 @@ public sealed partial class PlayerProfileViewModelTests
         await profile.LoadProfile();
 
         (string RetriedUsername, string Message) observed =
-            ObserveUsernameChange(profile, session, cultureName);
+            ObserveUsernameChange(profile, session, cultureName, shouldReopenDialog: false);
 
         Assert.StartsWith(expectedPrefix, observed.Message);
     }
 
     [TestMethod]
-    public async Task UsernameChange_ReplyFailsAfterWrite_KeepsConfirmedSessionName()
+    public async Task ChangeUsername_ReplyFailsAfterWrite_KeepsConfirmedSessionName()
     {
         using ProfileHost host = new ProfileHost
         {
@@ -63,7 +61,7 @@ public sealed partial class PlayerProfileViewModelTests
         PlayerProfileViewModel profile = new PlayerProfileViewModel(host.Profiles, session);
         await profile.LoadProfile();
 
-        ObserveUsernameChange(profile, session, "en-US");
+        ObserveUsernameChange(profile, session, "en-US", shouldReopenDialog: false);
 
         Assert.AreEqual(expectedUsername, session.Username);
     }
@@ -72,7 +70,7 @@ public sealed partial class PlayerProfileViewModelTests
     [DataRow("en-US", "We couldn't reach the server to confirm the username change.")]
     [DataRow("es-MX",
         "No pudimos comunicarnos con el servidor para confirmar el cambio de nombre.")]
-    public async Task UsernameChange_ConnectionFails_ShowsOperationMessage(
+    public async Task ChangeUsername_ConnectionFails_ShowsOperationMessage(
         string cultureName, string expectedPrefix)
     {
         using ProfileHost host = new ProfileHost();
@@ -82,7 +80,7 @@ public sealed partial class PlayerProfileViewModelTests
         host.StopServer();
 
         (string RetriedUsername, string Message) observed =
-            ObserveUsernameChange(profile, session, cultureName);
+            ObserveUsernameChange(profile, session, cultureName, shouldReopenDialog: false);
 
         Assert.StartsWith(expectedPrefix, observed.Message);
     }
@@ -120,7 +118,7 @@ public sealed partial class PlayerProfileViewModelTests
     }
 
     [TestMethod]
-    public async Task UsernameChange_Cancelled_DoesNotWriteUsername()
+    public async Task ChangeUsername_Cancelled_DoesNotWriteUsername()
     {
         using ProfileHost host = new ProfileHost();
         ClientSession session = CreateSession();
@@ -140,7 +138,7 @@ public sealed partial class PlayerProfileViewModelTests
     }
 
     [TestMethod]
-    public async Task UsernameChange_Cancelled_PreservesConfirmedUsername()
+    public async Task ChangeUsername_Cancelled_PreservesConfirmedUsername()
     {
         using ProfileHost host = new ProfileHost();
         ClientSession session = CreateSession();
@@ -161,7 +159,8 @@ public sealed partial class PlayerProfileViewModelTests
     }
 
     private static (string RetriedUsername, string Message) ObserveUsernameChange(
-        PlayerProfileViewModel profile, ClientSession session, string cultureName)
+        PlayerProfileViewModel profile, ClientSession session, string cultureName,
+        bool shouldReopenDialog)
     {
         string retriedUsername = string.Empty;
         string message = string.Empty;
@@ -169,89 +168,50 @@ public sealed partial class PlayerProfileViewModelTests
         WpfTestApplication.Current.VerifyLoadedControl(
             () => new AccountInformationPage(profile,
                 new AccountViewModel(ClientRuntime.AccountService, session)),
-            (control, window) =>
+            VerifyUsernameDialog);
+
+        void VerifyUsernameDialog(FrameworkElement control, Window window)
+        {
+            bool submitted = false;
+            bool retryObserved = false;
+            using ModalDialogDriver dialogs = new ModalDialogDriver(AnswerUsername);
+
+            try
             {
                 LocalizationManager.Instance.CultureName = cultureName;
                 Button changeName = (Button)control.FindName("modifyUsernameButton");
-                DispatcherFrame pending = new DispatcherFrame();
-                DispatcherTimer inspector = new DispatcherTimer
+                dialogs.Submit(changeName, HasFinished);
+                message = dialogs.LastMessage;
+            }
+            finally
+            {
+                LocalizationManager.Instance.CultureName = previousCulture;
+            }
+
+            void AnswerUsername(TextInputDialogWindow dialog)
+            {
+                TextBox username = (TextBox)dialog.FindName("inputTextBox");
+                if (!submitted)
                 {
-                    Interval = TimeSpan.FromMilliseconds(DialogInspectionMilliseconds)
-                };
-                bool submitted = false;
-                int remainingInspections = MaximumDialogInspections;
-                inspector.Tick += InspectDialogs;
-                try
-                {
-                    inspector.Start();
-                    changeName.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-                    if (pending.Continue)
-                    {
-                        Dispatcher.PushFrame(pending);
-                    }
-                }
-                finally
-                {
-                    inspector.Stop();
-                    LocalizationManager.Instance.CultureName = previousCulture;
+                    username.Text = EditedUsername;
+                    submitted = true;
+                    ((Button)dialog.FindName("confirmButton"))
+                        .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    return;
                 }
 
-                void InspectDialogs(object? sender, EventArgs args)
-                {
-                    remainingInspections--;
-                    if (remainingInspections <= 0)
-                    {
-                        foreach (Window dialog in Application.Current.Windows
-                            .Cast<Window>().ToArray())
-                        {
-                            if (dialog is TextInputDialogWindow or MessageDialogWindow)
-                            {
-                                dialog.Close();
-                            }
-                        }
-                        pending.Continue = false;
-                        return;
-                    }
-                    TextInputDialogWindow? input = Application.Current.Windows
-                        .OfType<TextInputDialogWindow>().FirstOrDefault(dialog => dialog.IsVisible);
-                    if (input != null)
-                    {
-                        TextBox username = (TextBox)input.FindName("inputTextBox");
-                        if (!submitted)
-                        {
-                            username.Text = EditedUsername;
-                            submitted = true;
-                            ((Button)input.FindName("confirmButton"))
-                                .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-                        }
-                        else
-                        {
-                            retriedUsername = username.Text;
-                            input.Close();
-                            pending.Continue = false;
-                        }
-                    }
-                    MessageDialogWindow? alert = Application.Current.Windows
-                        .OfType<MessageDialogWindow>().FirstOrDefault(dialog => dialog.IsVisible);
-                    if (alert != null)
-                    {
-                        message = ((TextBlock)alert.FindName("dialogMessageTextBlock")).Text;
-                        alert.Close();
-                        control.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle,
-                            new Action(FinishWhenDialogsClosed));
-                    }
-                }
+                retriedUsername = username.Text;
+                retryObserved = true;
+                dialog.Close();
+            }
 
-                void FinishWhenDialogsClosed()
-                {
-                    bool hasInput = Application.Current.Windows.OfType<TextInputDialogWindow>()
-                        .Any(dialog => dialog.IsVisible);
-                    if (!hasInput)
-                    {
-                        pending.Continue = false;
-                    }
-                }
-            });
+            bool HasFinished()
+            {
+                return shouldReopenDialog
+                    ? retryObserved
+                    : !string.IsNullOrEmpty(dialogs.LastMessage);
+            }
+        }
         return (retriedUsername, message);
     }
 

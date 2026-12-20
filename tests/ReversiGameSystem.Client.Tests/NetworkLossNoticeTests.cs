@@ -60,8 +60,8 @@ public sealed class NetworkLossNoticeTests
                 }
             }
             dismissNotice.Tick += CloseNotices;
-            ClientRuntimeHeartbeatTests.StubSessionClient sessionClient =
-                new ClientRuntimeHeartbeatTests.StubSessionClient(
+            ClientRuntimeHeartbeatTests.SessionClientStub sessionClient =
+                new ClientRuntimeHeartbeatTests.SessionClientStub(
                     SessionStatus.ServiceUnavailable,
                     SessionStatus.ServiceUnavailable,
                     SessionStatus.Success);

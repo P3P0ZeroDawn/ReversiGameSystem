@@ -16,14 +16,18 @@ public sealed class ClientRuntimeHeartbeatTests
     [TestInitialize]
     public void ResetHeartbeatStateBeforeTest()
     {
-        StubSessionClient resetClient = new StubSessionClient(SessionStatus.Success);
-        ClientRuntime.SendSessionHeartbeat(resetClient, "reset-token").GetAwaiter().GetResult();
+        ResetHeartbeatState();
     }
 
     [TestCleanup]
     public void ResetHeartbeatStateAfterTest()
     {
-        StubSessionClient resetClient = new StubSessionClient(SessionStatus.Success);
+        ResetHeartbeatState();
+    }
+
+    private static void ResetHeartbeatState()
+    {
+        SessionClientStub resetClient = new SessionClientStub(SessionStatus.Success);
         ClientRuntime.SendSessionHeartbeat(resetClient, "reset-token").GetAwaiter().GetResult();
     }
 
@@ -50,7 +54,7 @@ public sealed class ClientRuntimeHeartbeatTests
     [TestMethod]
     public void SendSessionHeartbeat_UnavailableThenSuccess_RaisesNetworkRecoveredOnce()
     {
-        StubSessionClient sessionClient = new StubSessionClient(
+        SessionClientStub sessionClient = new SessionClientStub(
             SessionStatus.ServiceUnavailable,
             SessionStatus.Success,
             SessionStatus.Success);
@@ -75,7 +79,7 @@ public sealed class ClientRuntimeHeartbeatTests
     [TestMethod]
     public void SendSessionHeartbeat_AlwaysSuccess_DoesNotRaiseNetworkRecovered()
     {
-        StubSessionClient sessionClient = new StubSessionClient(
+        SessionClientStub sessionClient = new SessionClientStub(
             SessionStatus.Success,
             SessionStatus.Success);
         int recoveredCount = 0;
@@ -98,7 +102,7 @@ public sealed class ClientRuntimeHeartbeatTests
     [TestMethod]
     public void SendSessionHeartbeat_MissingToken_DoesNotCallService()
     {
-        StubSessionClient sessionClient = new StubSessionClient(SessionStatus.Success);
+        SessionClientStub sessionClient = new SessionClientStub(SessionStatus.Success);
 
         ClientRuntime.SendSessionHeartbeat(sessionClient, string.Empty).GetAwaiter().GetResult();
 
@@ -108,7 +112,7 @@ public sealed class ClientRuntimeHeartbeatTests
     [TestMethod]
     public void SendSessionHeartbeat_SingleUnavailable_DoesNotRaiseNetworkLost()
     {
-        StubSessionClient sessionClient = new StubSessionClient(SessionStatus.ServiceUnavailable);
+        SessionClientStub sessionClient = new SessionClientStub(SessionStatus.ServiceUnavailable);
         int expectedLostCount = 0;
         int actualLostCount = 0;
         Action handler = () => actualLostCount++;
@@ -129,7 +133,7 @@ public sealed class ClientRuntimeHeartbeatTests
     [TestMethod]
     public void SendSessionHeartbeat_TwoConsecutiveUnavailable_RaisesNetworkLostOnce()
     {
-        StubSessionClient sessionClient = new StubSessionClient(
+        SessionClientStub sessionClient = new SessionClientStub(
             SessionStatus.ServiceUnavailable,
             SessionStatus.ServiceUnavailable);
         int expectedLostCount = 1;
@@ -153,7 +157,7 @@ public sealed class ClientRuntimeHeartbeatTests
     [TestMethod]
     public void SendSessionHeartbeat_RepeatedUnavailableAfterThreshold_RaisesNetworkLostOnce()
     {
-        StubSessionClient sessionClient = new StubSessionClient(
+        SessionClientStub sessionClient = new SessionClientStub(
             SessionStatus.ServiceUnavailable,
             SessionStatus.ServiceUnavailable,
             SessionStatus.ServiceUnavailable);
@@ -179,7 +183,7 @@ public sealed class ClientRuntimeHeartbeatTests
     [TestMethod]
     public void SendSessionHeartbeat_UnavailableResetBySuccess_RaisesNetworkLostOnNextPair()
     {
-        StubSessionClient sessionClient = new StubSessionClient(
+        SessionClientStub sessionClient = new SessionClientStub(
             SessionStatus.ServiceUnavailable,
             SessionStatus.Success,
             SessionStatus.ServiceUnavailable,
@@ -207,7 +211,7 @@ public sealed class ClientRuntimeHeartbeatTests
     [TestMethod]
     public void SendSessionHeartbeat_UnexpectedNonFatalException_CountsTowardNetworkLost()
     {
-        StubSessionClient sessionClient = new StubSessionClient
+        SessionClientStub sessionClient = new SessionClientStub
         {
             HeartbeatFailure = new NotSupportedException("Unexpected heartbeat failure.")
         };
@@ -229,11 +233,11 @@ public sealed class ClientRuntimeHeartbeatTests
         }
     }
 
-    internal sealed class StubSessionClient : ISessionClient
+    internal sealed class SessionClientStub : ISessionClient
     {
         private readonly Queue<SessionStatus> _statuses;
 
-        internal StubSessionClient(params SessionStatus[] statuses)
+        internal SessionClientStub(params SessionStatus[] statuses)
         {
             _statuses = new Queue<SessionStatus>(statuses);
         }
