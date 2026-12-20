@@ -40,7 +40,7 @@ public sealed class FriendshipConnectionTests
             + Guid.NewGuid().ToString("N");
         using ManualResetEventSlim requestStarted = new ManualResetEventSlim();
         using ManualResetEventSlim releaseRequest = new ManualResetEventSlim();
-        FriendshipStubService service = new FriendshipStubService
+        FriendshipServiceStub service = new FriendshipServiceStub
         {
             RequestStarted = requestStarted,
             ContinueRequest = releaseRequest
@@ -85,7 +85,7 @@ public sealed class FriendshipConnectionTests
     {
         string address = "net.pipe://localhost/ReversiFriendshipTests/"
             + Guid.NewGuid().ToString("N");
-        FriendshipStubService service = new FriendshipStubService();
+        FriendshipServiceStub service = new FriendshipServiceStub();
         ServiceHost host = new ServiceHost(service, new Uri(address));
         try
         {
@@ -137,7 +137,7 @@ public sealed class FriendshipConnectionTests
     {
         string address = "net.pipe://localhost/ReversiFriendshipTests/"
             + Guid.NewGuid().ToString("N");
-        FriendshipStubService service = new FriendshipStubService();
+        FriendshipServiceStub service = new FriendshipServiceStub();
         ServiceHost host = new ServiceHost(service, new Uri(address));
         try
         {
@@ -181,7 +181,7 @@ public sealed class FriendshipConnectionTests
     {
         string address = "net.pipe://localhost/ReversiFriendshipTests/"
             + Guid.NewGuid().ToString("N");
-        FriendshipStubService service = new FriendshipStubService();
+        FriendshipServiceStub service = new FriendshipServiceStub();
         ServiceHost host = new ServiceHost(service, new Uri(address));
         try
         {

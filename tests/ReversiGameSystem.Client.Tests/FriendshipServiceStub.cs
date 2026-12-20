@@ -9,7 +9,7 @@ namespace ReversiGameSystem.Client.Tests;
 
 [ServiceBehavior(InstanceContextMode = InstanceContextMode.Single,
     ConcurrencyMode = ConcurrencyMode.Multiple, UseSynchronizationContext = false)]
-internal sealed class FriendshipStubService : Proxy.IFriendshipService
+internal sealed class FriendshipServiceStub : Proxy.IFriendshipService
 {
     internal Proxy.IFriendshipServiceCallback? Callback { get; private set; }
     internal bool RejectSession { get; set; }

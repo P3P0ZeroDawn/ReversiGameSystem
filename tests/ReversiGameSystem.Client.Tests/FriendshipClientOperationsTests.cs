@@ -223,7 +223,7 @@ public sealed class FriendshipClientOperationsTests
         private const int OperationTimeoutSeconds = 5;
         private readonly ServiceHost _host;
 
-        internal FriendshipStubService Service { get; } = new FriendshipStubService();
+        internal FriendshipServiceStub Service { get; } = new FriendshipServiceStub();
         internal FriendshipClient Client { get; }
 
         internal FriendshipHost()
