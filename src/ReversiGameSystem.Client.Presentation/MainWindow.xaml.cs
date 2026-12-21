@@ -31,7 +31,7 @@ public partial class MainWindow : NavigationWindow
 
     private void ShowConnectionLostNotice()
     {
-        if (!IsLoaded)
+        if (!IsLoaded || Content is GamePage { IsShowingConclusion: true })
         {
             return;
         }
