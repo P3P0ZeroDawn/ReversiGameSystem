@@ -11,8 +11,14 @@ public sealed class EmailDeliveryBuffer : IEmailDeliveryReservationSource, IDisp
     private readonly object _queueLock = new object();
     private readonly BlockingCollection<EmailMessage> _pendingMessages =
         new BlockingCollection<EmailMessage>(MaximumPendingMessages);
+    private readonly EmailDeliveryStore? _emailDeliveryStore;
     private int _availableSlots = MaximumPendingMessages;
     private bool _disposed;
+
+    public EmailDeliveryBuffer(EmailDeliveryStore? emailDeliveryStore = null)
+    {
+        _emailDeliveryStore = emailDeliveryStore;
+    }
 
     public IEmailDelivery ReserveDelivery(EmailMessage message)
     {
@@ -85,6 +91,9 @@ public sealed class EmailDeliveryBuffer : IEmailDeliveryReservationSource, IDisp
                         "The email delivery was already confirmed.");
                 }
                 _queue._pendingMessages.Add(_message);
+                _queue._emailDeliveryStore?.MarkPending(
+                    _message.CorrelationId,
+                    _message.ExpiresAtUtc);
                 _confirmed = true;
             }
         }

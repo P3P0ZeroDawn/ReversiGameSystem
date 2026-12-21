@@ -142,6 +142,19 @@
 3. **Qué falta acordar o hacer**
    - **Decisión cerrada (`CU-01`):** Prevalece `CU-01` sobre la nota histórica de `Observaciones.md` (L374): **no se crea cuenta activa sin verificar el código** y se mantiene la cola de envío.
    - **Acuerdo técnico (`ORD-03` / revisión con César):** Después de agotar los intentos máximos de envío sin respuesta de SMTP, el cliente debe enterarse de que **no se logró enviar el correo**. Revisar cómo recibe el cliente ese resultado desde la cola asíncrona (p. ej. si el worker agota reintentos mientras el usuario espera el código, o si se requiere estado/consulta o tiempo de espera acotado).
+   - **Nota técnica de trabajo (Fase 3 — por implementar y validar, no definitiva):**
+     - *Enfoque elegido:* **polling genérico con `CorrelationId`** sobre un almacén en memoria (`EmailDeliveryStore`), reutilizando el `EmailMessage.CorrelationId` que ya generan `TemplatedEmailSender` / `CorrelationContext` y registran los logs de `EmailDeliveryWorker`. Cubre internamente las 4 operaciones SMTP (`VerificationRegistration`, `VerificationPasswordReset`, `VerificationLogin`, `MatchInvitation`) con una sola operación de consulta WCF (`GetEmailDeliveryStatus(string correlationId)`) y estados `Unknown` / `Pending` / `Sent` / `Failed`.
+     - *Parámetros propuestos y referencia:*
+
+       | Parámetro | Valor propuesto | Referencia |
+       | --- | --- | --- |
+       | Timeout por intento (`SmtpEmailSender`) | `4000 ms` (4 s) | NN/g (límite de 10 s en flujos interactivos) frente a RFC 5321 §4.5.3.2 (MTAs). |
+       | Reintentos en `5xx` / Auth | `0` *(ya implementado)* | RFC 5321 §4.2 y códigos SMTP `535`/`550` de Gmail. |
+       | Intentos en red / `4xx` (`EmailDeliveryWorker`) | `2` (1 inicial + 1 reintento) | Azure Retry Pattern y AWS Builders' Library (evitar *retry storms* y límites `421`/`454`). |
+       | Espera entre intentos (`RetryDelay`) | `1 s` | Peor caso total: `4 + 1 + 4 = 9 s` (< 10 s NN/g). |
+       | Retención en memoria (TTL) | `expiresAtUtc` del mensaje | Acota memoria sin tablas nuevas en BD (5 min en códigos). |
+       | Polling en cliente | Cada `1.5–2 s`, máx. `12 s` | Cubre peor caso del servidor (`9 s`) + `3 s` de margen WCF. |
+
    - **Mensajes aprobados (`ORD-03`):**
      - *Solicitud aceptada en cola:* *"Tu solicitud fue recibida. Estamos enviando el código de verificación a tu correo."*
      - *Fallo tras agotar reintentos:* *"No se pudo enviar el correo de verificación en este momento. Verifica tu dirección o inténtalo nuevamente más tarde."*

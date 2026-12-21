@@ -52,19 +52,19 @@ public sealed class EmailDeliveryTests
     }
 
     [TestMethod]
-    public void Delivery_TemporaryFailure_RetriesTwice()
+    public void Delivery_TemporaryFailure_RetriesOnce()
     {
-        EmailSenderStub sender = new EmailSenderStub { FailuresRemaining = 2 };
+        EmailSenderStub sender = new EmailSenderStub { FailuresRemaining = 1 };
 
         int actualAttempts = CompleteDelivery(sender);
 
-        Assert.AreEqual(3, actualAttempts);
+        Assert.AreEqual(2, actualAttempts);
     }
 
     [TestMethod]
     public void Delivery_TemporaryFailure_EventuallyReceivesProviderAcceptance()
     {
-        EmailSenderStub sender = new EmailSenderStub { FailuresRemaining = 2 };
+        EmailSenderStub sender = new EmailSenderStub { FailuresRemaining = 1 };
 
         CompleteDelivery(sender);
         bool actualWasAccepted = sender.WasAccepted;
@@ -75,7 +75,7 @@ public sealed class EmailDeliveryTests
     [TestMethod]
     public void Delivery_Retries_PreserveOriginalMessage()
     {
-        EmailSenderStub sender = new EmailSenderStub { FailuresRemaining = 2 };
+        EmailSenderStub sender = new EmailSenderStub { FailuresRemaining = 1 };
 
         CompleteDelivery(sender);
         bool actualPreservedMessage = sender.HasPreservedMessage;
@@ -84,13 +84,13 @@ public sealed class EmailDeliveryTests
     }
 
     [TestMethod]
-    public void Delivery_RepeatedTemporaryFailure_StopsAfterThreeAttempts()
+    public void Delivery_RepeatedTemporaryFailure_StopsAfterTwoAttempts()
     {
         EmailSenderStub sender = new EmailSenderStub { FailuresRemaining = int.MaxValue };
 
         int actualAttempts = CompleteDelivery(sender);
 
-        Assert.AreEqual(3, actualAttempts);
+        Assert.AreEqual(2, actualAttempts);
     }
 
     [TestMethod]
@@ -554,6 +554,68 @@ public sealed class EmailDeliveryTests
             CancellationTokenSource source = sourceField.GetValue(worker) as CancellationTokenSource
                 ?? throw new InvalidOperationException("The cancellation source is unavailable.");
             shutdownHandle = source.Token.WaitHandle;
+        }
+    }
+
+    [TestMethod]
+    public void Delivery_ProviderAcceptsMessage_MarksStatusAsSent()
+    {
+        UtcClockStub clock = new UtcClockStub();
+        EmailDeliveryStore store = new EmailDeliveryStore(clock);
+        EmailMessage message = CreateEmail(clock.UtcNow.AddMinutes(5));
+        EmailDeliveryStatus expectedStatus = EmailDeliveryStatus.Sent;
+
+        CompleteTrackedDelivery(new EmailSenderStub(), message, store, clock);
+        EmailDeliveryStatus actualStatus = store.GetStatus(message.CorrelationId);
+
+        Assert.AreEqual(expectedStatus, actualStatus);
+    }
+
+    [TestMethod]
+    public void Delivery_RepeatedTemporaryFailure_MarksStatusAsFailed()
+    {
+        UtcClockStub clock = new UtcClockStub();
+        EmailDeliveryStore store = new EmailDeliveryStore(clock);
+        EmailMessage message = CreateEmail(clock.UtcNow.AddMinutes(5));
+        EmailSenderStub sender = new EmailSenderStub { FailuresRemaining = int.MaxValue };
+        EmailDeliveryStatus expectedStatus = EmailDeliveryStatus.Failed;
+
+        CompleteTrackedDelivery(sender, message, store, clock);
+        EmailDeliveryStatus actualStatus = store.GetStatus(message.CorrelationId);
+
+        Assert.AreEqual(expectedStatus, actualStatus);
+    }
+
+    [TestMethod]
+    public void Delivery_ExpiredCode_MarksStatusAsFailed()
+    {
+        UtcClockStub clock = new UtcClockStub();
+        EmailDeliveryStore store = new EmailDeliveryStore(clock);
+        EmailMessage message = CreateEmail(clock.UtcNow);
+        EmailDeliveryStatus expectedStatus = EmailDeliveryStatus.Failed;
+
+        CompleteTrackedDelivery(new EmailSenderStub(), message, store, clock);
+        EmailDeliveryStatus actualStatus = store.GetStatus(message.CorrelationId);
+
+        Assert.AreEqual(expectedStatus, actualStatus);
+    }
+
+    private static void CompleteTrackedDelivery(
+        EmailSenderStub sender,
+        EmailMessage message,
+        EmailDeliveryStore store,
+        UtcClockStub clock)
+    {
+        using EmailDeliveryBuffer queue = new EmailDeliveryBuffer(store);
+        using EmailDeliveryLoggerStub logger = new EmailDeliveryLoggerStub();
+        using (EmailDeliveryWorker worker = new EmailDeliveryWorker(
+            queue, sender, clock, logger, store))
+        {
+            EnqueueEmail(queue, message);
+            if (!logger.Finished.Wait(CompletionTimeout))
+            {
+                throw new TimeoutException("The email worker did not finish delivery.");
+            }
         }
     }
 

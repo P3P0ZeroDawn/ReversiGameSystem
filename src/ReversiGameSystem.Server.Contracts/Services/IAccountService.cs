@@ -148,4 +148,21 @@ public interface IAccountService
     [FaultContract(typeof(SessionFault), Namespace = ContractNamespaces.Data)]
     [FaultContract(typeof(ServiceFault), Namespace = ContractNamespaces.Diagnostics)]
     public void DeactivateAccount(string sessionToken, string currentPassword);
+
+    /// <summary>
+    /// Returns the tracked delivery state of the email associated with the supplied correlation ID.
+    /// </summary>
+    /// <param name="correlationId">
+    /// The correlation identifier returned in the outgoing header of the email-triggering call.
+    /// </param>
+    /// <returns>
+    /// The current tracked delivery status, or <see cref="EmailDeliveryStatus.Unknown"/> if no
+    /// active record matches the identifier.
+    /// </returns>
+    /// <exception cref="FaultException{ServiceFault}">
+    /// A controlled technical failure prevented the server from completing the operation.
+    /// </exception>
+    [OperationContract]
+    [FaultContract(typeof(ServiceFault), Namespace = ContractNamespaces.Diagnostics)]
+    public EmailDeliveryStatus GetEmailDeliveryStatus(string correlationId);
 }

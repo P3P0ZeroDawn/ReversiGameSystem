@@ -5,6 +5,7 @@ using ReversiGameSystem.Server.Contracts.Accounts;
 using ReversiGameSystem.Server.Contracts.Common;
 using ReversiGameSystem.Server.Contracts.Faults;
 using ReversiGameSystem.Server.Contracts.Services;
+using ApplicationCommon = ReversiGameSystem.Server.Application.Common;
 
 namespace ReversiGameSystem.Server.ServiceApi;
 
@@ -18,18 +19,25 @@ namespace ReversiGameSystem.Server.ServiceApi;
 public sealed class AccountService : IAccountService
 {
     private readonly AccountApplicationService _applicationService;
+    private readonly ApplicationCommon.EmailDeliveryStore? _emailDeliveryStore;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="AccountService"/> class.
     /// </summary>
     /// <param name="applicationService">The account application service.</param>
+    /// <param name="emailDeliveryStore">
+    /// Optional in-memory store tracking queued email delivery outcomes.
+    /// </param>
     /// <exception cref="ArgumentNullException">
     /// <paramref name="applicationService"/> is null.
     /// </exception>
-    public AccountService(AccountApplicationService applicationService)
+    public AccountService(
+        AccountApplicationService applicationService,
+        ApplicationCommon.EmailDeliveryStore? emailDeliveryStore = null)
     {
         _applicationService = applicationService
             ?? throw new ArgumentNullException(nameof(applicationService));
+        _emailDeliveryStore = emailDeliveryStore;
     }
 
     /// <summary>
@@ -178,6 +186,49 @@ public sealed class AccountService : IAccountService
             sessionToken,
             currentPassword);
         ThrowFaultIfFailed(status);
+    }
+
+    /// <summary>
+    /// Returns the tracked delivery state of the email associated with the supplied correlation ID.
+    /// </summary>
+    /// <param name="correlationId">
+    /// The correlation identifier returned in the outgoing header of the email-triggering call.
+    /// </param>
+    /// <returns>
+    /// The current tracked delivery status, or <see cref="EmailDeliveryStatus.Unknown"/> if no
+    /// active record matches the identifier.
+    /// </returns>
+    /// <exception cref="FaultException{ServiceFault}">
+    /// A controlled technical failure prevented the server from completing the operation.
+    /// </exception>
+    public EmailDeliveryStatus GetEmailDeliveryStatus(string correlationId)
+    {
+        if (_emailDeliveryStore == null
+            || string.IsNullOrWhiteSpace(correlationId)
+            || !Guid.TryParse(correlationId, out Guid parsedCorrelationId))
+        {
+            return EmailDeliveryStatus.Unknown;
+        }
+
+        ApplicationCommon.EmailDeliveryStatus status =
+            _emailDeliveryStore.GetStatus(parsedCorrelationId.ToString("D"));
+        return MapEmailDeliveryStatus(status);
+    }
+
+    private static EmailDeliveryStatus MapEmailDeliveryStatus(
+        ApplicationCommon.EmailDeliveryStatus status)
+    {
+        EmailDeliveryStatus mappedStatus = status switch
+        {
+            ApplicationCommon.EmailDeliveryStatus.Unknown => EmailDeliveryStatus.Unknown,
+            ApplicationCommon.EmailDeliveryStatus.Pending => EmailDeliveryStatus.Pending,
+            ApplicationCommon.EmailDeliveryStatus.Sent => EmailDeliveryStatus.Sent,
+            ApplicationCommon.EmailDeliveryStatus.Failed => EmailDeliveryStatus.Failed,
+            _ => throw new ArgumentOutOfRangeException(
+                nameof(status),
+                "Unsupported email delivery status.")
+        };
+        return mappedStatus;
     }
 
     private static void ThrowFaultIfFailed(AccountStatus status)

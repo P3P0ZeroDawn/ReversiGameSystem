@@ -9,7 +9,7 @@ namespace ReversiGameSystem.Server.Persistence.Mail;
 
 public sealed class SmtpEmailSender : IEmailSender
 {
-    private const int DeliveryTimeoutMilliseconds = 5000;
+    private const int DeliveryTimeoutMilliseconds = 4000;
     private readonly MailSettings _settings;
 
     public SmtpEmailSender(MailSettings settings)

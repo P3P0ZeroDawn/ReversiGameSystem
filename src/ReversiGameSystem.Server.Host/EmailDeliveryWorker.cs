@@ -15,7 +15,7 @@ namespace ReversiGameSystem.Server.Host;
 internal sealed class EmailDeliveryWorker : IDisposable
 {
     private const int MaximumConcurrentDeliveries = 2;
-    private const int MaximumDeliveryAttempts = 3;
+    private const int MaximumDeliveryAttempts = 2;
     private const int FirstTemporaryStatusCode = 400;
     private const int FirstPermanentStatusCode = 500;
     private const int AuthenticationMechanismWeakStatusCode = 534;
@@ -26,6 +26,7 @@ internal sealed class EmailDeliveryWorker : IDisposable
     private readonly IEmailSender _sender;
     private readonly IUtcClock _clock;
     private readonly ILogger<EmailDeliveryWorker> _logger;
+    private readonly EmailDeliveryStore? _emailDeliveryStore;
     private readonly CancellationTokenSource _shutdown = new CancellationTokenSource();
     private readonly Task[] _workers = new Task[MaximumConcurrentDeliveries];
     private int _disposed;
@@ -34,12 +35,14 @@ internal sealed class EmailDeliveryWorker : IDisposable
         EmailDeliveryBuffer emailBuffer,
         IEmailSender sender,
         IUtcClock clock,
-        ILogger<EmailDeliveryWorker> logger)
+        ILogger<EmailDeliveryWorker> logger,
+        EmailDeliveryStore? emailDeliveryStore = null)
     {
         _emailBuffer = emailBuffer ?? throw new ArgumentNullException(nameof(emailBuffer));
         _sender = sender ?? throw new ArgumentNullException(nameof(sender));
         _clock = clock ?? throw new ArgumentNullException(nameof(clock));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        _emailDeliveryStore = emailDeliveryStore;
         for (int index = 0; index < _workers.Length; index++)
         {
             _workers[index] = Task.Factory.StartNew(
@@ -91,6 +94,10 @@ internal sealed class EmailDeliveryWorker : IDisposable
                     RecordDeliveryFailure(exception, correlationId, LogLevel.Critical);
                     throw;
                 }
+                if (hasPendingEmail)
+                {
+                    _emailDeliveryStore?.MarkFailed(correlationId);
+                }
                 LogLevel level = hasPendingEmail && !IsCriticalProviderFailure(exception)
                     ? LogLevel.Error
                     : LogLevel.Critical;
@@ -128,6 +135,7 @@ internal sealed class EmailDeliveryWorker : IDisposable
             _shutdown.Token.ThrowIfCancellationRequested();
             if (message.ExpiresAtUtc.HasValue && message.ExpiresAtUtc.Value <= _clock.UtcNow)
             {
+                _emailDeliveryStore?.MarkFailed(correlationId);
                 _logger.LogWarning("An expired email was discarded. CorrelationId: {CorrelationId}",
                     correlationId);
                 return;
@@ -144,6 +152,7 @@ internal sealed class EmailDeliveryWorker : IDisposable
             }
             if (retryFailure == null)
             {
+                _emailDeliveryStore?.MarkSent(correlationId);
                 _logger.LogInformation("Email accepted by provider. CorrelationId: {CorrelationId}",
                     correlationId);
                 return;

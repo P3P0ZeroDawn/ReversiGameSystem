@@ -124,10 +124,15 @@ internal static class Program
                         clock,
                         loggerFactory.CreateLogger<SessionStore>());
                     SmtpEmailSender emailSender = new SmtpEmailSender(MailSettings.Load());
-                    using EmailDeliveryBuffer emailBuffer = new EmailDeliveryBuffer();
+                    EmailDeliveryStore emailDeliveryStore = new EmailDeliveryStore(clock);
+                    using EmailDeliveryBuffer emailBuffer =
+                        new EmailDeliveryBuffer(emailDeliveryStore);
                     using EmailDeliveryWorker emailWorker = new EmailDeliveryWorker(
-                        emailBuffer, emailSender, clock,
-                        loggerFactory.CreateLogger<EmailDeliveryWorker>());
+                        emailBuffer,
+                        emailSender,
+                        clock,
+                        loggerFactory.CreateLogger<EmailDeliveryWorker>(),
+                        emailDeliveryStore);
                     HtmlEmailTemplateRenderer templateRenderer = new HtmlEmailTemplateRenderer();
                     TemplatedEmailSender templatedEmailSender = new TemplatedEmailSender(
                         templateRenderer,
@@ -261,7 +266,8 @@ internal static class Program
                                     accountRepository,
                                     verificationCodes,
                                     sessions,
-                                    loggerFactory.CreateLogger<AccountApplicationService>());
+                                    loggerFactory.CreateLogger<AccountApplicationService>(),
+                                    emailDeliveryStore);
                                 sessions.SessionOpened += (sessionToken, accountId) =>
                                 {
                                     if (accountId.HasValue)
@@ -395,7 +401,8 @@ internal static class Program
         AccountRepository accounts,
         VerificationCodeService verificationCodes,
         SessionStore sessions,
-        ILogger<AccountApplicationService> logger)
+        ILogger<AccountApplicationService> logger,
+        EmailDeliveryStore emailDeliveryStore)
     {
         PlayerImageRepository images = new PlayerImageRepository(GetProfileImageDirectory());
         AccountApplicationService applicationService = new AccountApplicationService(
@@ -404,7 +411,7 @@ internal static class Program
             verificationCodes,
             sessions,
             logger);
-        return new AccountService(applicationService);
+        return new AccountService(applicationService, emailDeliveryStore);
     }
 
     private static VerificationCodeService CreateVerificationCodeService(
