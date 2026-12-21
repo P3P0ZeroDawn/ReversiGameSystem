@@ -1021,15 +1021,17 @@ internal sealed class InMemoryClientWcfHost : IDisposable
                 }
             }
 
-            foreach ((Proxy.IGameplayMatchServiceCallback target, int seat) in notifications)
+            foreach ((Proxy.IGameplayMatchServiceCallback Callback, int SeatNumber) notification
+                in notifications)
             {
                 try
                 {
-                    target.OnParticipantConnectionChanged(matchId, seat, true);
+                    notification.Callback.OnParticipantConnectionChanged(
+                        matchId, notification.SeatNumber, true);
                 }
                 catch (CommunicationException)
                 {
-                    RemoveGameplayCallback(matchId, target);
+                    RemoveGameplayCallback(matchId, notification.Callback);
                 }
             }
         }
@@ -1258,16 +1260,17 @@ internal sealed class InMemoryClientWcfHost : IDisposable
                 }
             }
 
-            foreach ((long matchId, int seat, Proxy.IGameplayMatchServiceCallback callback)
-                in notifications)
+            foreach ((long MatchId, int SeatNumber, Proxy.IGameplayMatchServiceCallback Callback)
+                notification in notifications)
             {
                 try
                 {
-                    callback.OnParticipantConnectionChanged(matchId, seat, false);
+                    notification.Callback.OnParticipantConnectionChanged(
+                        notification.MatchId, notification.SeatNumber, false);
                 }
                 catch (CommunicationException)
                 {
-                    RemoveGameplayCallback(matchId, callback);
+                    RemoveGameplayCallback(notification.MatchId, notification.Callback);
                 }
             }
         }
