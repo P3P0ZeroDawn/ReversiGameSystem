@@ -2,7 +2,7 @@ using System;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Client.Tests.TestDoubles;
-using ReversiGameSystem.Features.Matches;
+using MatchFeatures = ReversiGameSystem.Features.Matches;
 
 namespace ReversiGameSystem.Client.Tests;
 
@@ -68,7 +68,7 @@ public sealed class MatchObservationRecoveryIntegrationTests
             bool observerCreated = false;
             try
             {
-                Observer = new MatchObservationViewModel(Service.Gameplay,
+                Observer = new MatchFeatures.MatchObservationViewModel(Service.Gameplay,
                     ObservableGameplayServiceStub.CreateSession(), MatchId);
                 observerCreated = true;
             }
@@ -83,7 +83,7 @@ public sealed class MatchObservationRecoveryIntegrationTests
 
         internal ObservableGameplayServiceStub Service { get; }
 
-        internal MatchObservationViewModel Observer { get; }
+        internal MatchFeatures.MatchObservationViewModel Observer { get; }
 
         internal async Task PrepareRecovery()
         {

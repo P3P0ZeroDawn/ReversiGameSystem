@@ -2,10 +2,10 @@ using System;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Authentication;
 using ReversiGameSystem.Client.Tests.TestDoubles;
-using ReversiGameSystem.Features.Matches;
 using ReversiGameSystem.Services;
+using MatchFeatures = ReversiGameSystem.Features.Matches;
 
-namespace ReversiGameSystem.Client.Tests.MatchObservationViewModelTests;
+namespace ReversiGameSystem.Client.Tests.MatchObservationViewModel;
 
 [TestClass]
 [TestCategory("Integration")]
@@ -18,7 +18,8 @@ public sealed class StartObservingMatchTests
         ClientSession session = new ClientSession();
         session.StartGuest(new GuestAccountSession("guest-test-session", "Guest",
             DateTime.UtcNow.AddHours(1)));
-        MatchObservationViewModel model = new MatchObservationViewModel(
+        MatchFeatures.MatchObservationViewModel model =
+            new MatchFeatures.MatchObservationViewModel(
             service.Gameplay, session, 19);
 
         model.StartObservingMatch().GetAwaiter().GetResult();
@@ -30,7 +31,8 @@ public sealed class StartObservingMatchTests
     public void StartObservingMatch_ParticipantChoosingObservation_UsesObserverOperation()
     {
         using ObservableGameplayServiceStub service = new ObservableGameplayServiceStub();
-        MatchObservationViewModel model = new MatchObservationViewModel(service.Gameplay,
+        MatchFeatures.MatchObservationViewModel model =
+            new MatchFeatures.MatchObservationViewModel(service.Gameplay,
             ObservableGameplayServiceStub.CreateSession(), 19);
         try
         {

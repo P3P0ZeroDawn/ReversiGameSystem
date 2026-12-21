@@ -5,12 +5,12 @@ using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Authentication;
 using ReversiGameSystem.Client.Tests.TestDoubles;
-using ReversiGameSystem.Features.Matches;
 using ReversiGameSystem.Matches;
 using ReversiGameSystem.Services;
+using MatchFeatures = ReversiGameSystem.Features.Matches;
 using Proxy = ReversiGameSystem.ServerProxy;
 
-namespace ReversiGameSystem.Client.Tests.ObservableMatchesViewModelTests;
+namespace ReversiGameSystem.Client.Tests.ObservableMatchesViewModel;
 
 [TestClass]
 [TestCategory("Integration")]
@@ -21,14 +21,16 @@ public sealed class LoadObservableMatchesTests
     {
         using ObservableGameplayServiceStub service = new ObservableGameplayServiceStub();
         ClientSession session = ObservableGameplayServiceStub.CreateSession();
-        ObservableMatchesViewModel previous = new ObservableMatchesViewModel(session,
+        MatchFeatures.ObservableMatchesViewModel previous =
+            new MatchFeatures.ObservableMatchesViewModel(session,
             service.Catalog);
         previous.LoadObservableMatches().GetAwaiter().GetResult();
         long[] confirmedMatches = previous.ObservableMatches
             .Select(match => match.MatchId).ToArray();
         previous.StopLoadingMatches();
 
-        ObservableMatchesViewModel reopened = new ObservableMatchesViewModel(session,
+        MatchFeatures.ObservableMatchesViewModel reopened =
+            new MatchFeatures.ObservableMatchesViewModel(session,
             service.Catalog);
         long[] restoredMatches = reopened.ObservableMatches
             .Select(match => match.MatchId).ToArray();
@@ -41,7 +43,8 @@ public sealed class LoadObservableMatchesTests
     public async Task LoadObservableMatches_TechnicalFailure_PreservesConfirmedMatches()
     {
         using ObservableGameplayServiceStub service = new ObservableGameplayServiceStub();
-        ObservableMatchesViewModel model = new ObservableMatchesViewModel(
+        MatchFeatures.ObservableMatchesViewModel model =
+            new MatchFeatures.ObservableMatchesViewModel(
             ObservableGameplayServiceStub.CreateSession(), service.Catalog);
         model.LoadObservableMatches().GetAwaiter().GetResult();
         long[] confirmedMatches = model.ObservableMatches.Select(match => match.MatchId).ToArray();
@@ -61,7 +64,8 @@ public sealed class LoadObservableMatchesTests
     public void LoadObservableMatches_ConfirmedEmptyResponse_RemovesPreviousMatches()
     {
         using ObservableGameplayServiceStub service = new ObservableGameplayServiceStub();
-        ObservableMatchesViewModel model = new ObservableMatchesViewModel(
+        MatchFeatures.ObservableMatchesViewModel model =
+            new MatchFeatures.ObservableMatchesViewModel(
             ObservableGameplayServiceStub.CreateSession(), service.Catalog);
         model.LoadObservableMatches().GetAwaiter().GetResult();
         service.Matches = Array.Empty<Proxy.MatchInformation>();
@@ -78,7 +82,8 @@ public sealed class LoadObservableMatchesTests
         ClientSession session = new ClientSession();
         session.StartGuest(new GuestAccountSession("guest-test-session", "Guest",
             DateTime.UtcNow.AddHours(1)));
-        ObservableMatchesViewModel model = new ObservableMatchesViewModel(session, service.Catalog);
+        MatchFeatures.ObservableMatchesViewModel model =
+            new MatchFeatures.ObservableMatchesViewModel(session, service.Catalog);
 
         model.LoadObservableMatches().GetAwaiter().GetResult();
 
@@ -89,7 +94,8 @@ public sealed class LoadObservableMatchesTests
     public void LoadObservableMatches_Authenticated_IncludesOwnSeatMatch()
     {
         using ObservableGameplayServiceStub service = new ObservableGameplayServiceStub();
-        ObservableMatchesViewModel model = new ObservableMatchesViewModel(
+        MatchFeatures.ObservableMatchesViewModel model =
+            new MatchFeatures.ObservableMatchesViewModel(
             ObservableGameplayServiceStub.CreateSession(), service.Catalog);
 
         model.LoadObservableMatches().GetAwaiter().GetResult();
@@ -104,7 +110,8 @@ public sealed class LoadObservableMatchesTests
         using ObservableGameplayServiceStub service = new ObservableGameplayServiceStub();
         ClientSession session = ObservableGameplayServiceStub.CreateSession();
         service.BeforeListResponse = session.Clear;
-        ObservableMatchesViewModel model = new ObservableMatchesViewModel(session, service.Catalog);
+        MatchFeatures.ObservableMatchesViewModel model =
+            new MatchFeatures.ObservableMatchesViewModel(session, service.Catalog);
 
         MatchStatus status = model.LoadObservableMatches().GetAwaiter().GetResult();
 

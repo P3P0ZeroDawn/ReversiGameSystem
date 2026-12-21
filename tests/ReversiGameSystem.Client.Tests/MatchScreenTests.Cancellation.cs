@@ -126,7 +126,23 @@ public sealed partial class MatchScreenTests
         bool canceled = false;
         DispatcherTimer timer = new DispatcherTimer { Interval = ScreenPollInterval };
         DateTime deadline = DateTime.UtcNow.Add(ScreenUpdateTimeout);
-        timer.Tick += (_, _) =>
+        timer.Tick += CancelVisibleDialog;
+        timer.Start();
+        try
+        {
+            Control<Button>(page, triggerName).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            if (!canceled)
+            {
+                throw new InvalidOperationException(
+                    "The owned cancellation dialog was not exercised.");
+            }
+        }
+        finally
+        {
+            timer.Stop();
+        }
+
+        void CancelVisibleDialog(object? sender, EventArgs arguments)
         {
             Window? dialog = owner.OwnedWindows.Cast<Window>()
                 .SingleOrDefault(candidate => candidate.IsVisible);
@@ -152,20 +168,6 @@ public sealed partial class MatchScreenTests
             {
                 timer.Stop();
             }
-        };
-        timer.Start();
-        try
-        {
-            Control<Button>(page, triggerName).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            if (!canceled)
-            {
-                throw new InvalidOperationException(
-                    "The owned cancellation dialog was not exercised.");
-            }
-        }
-        finally
-        {
-            timer.Stop();
         }
     }
 
