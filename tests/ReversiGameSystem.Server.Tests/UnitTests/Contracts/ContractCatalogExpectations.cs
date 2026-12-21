@@ -29,6 +29,7 @@ internal static class ContractCatalogExpectations
                 "void ResetPassword(string emailAddress, string verificationCode, "
                     + "string newPassword)",
                 "void DeactivateAccount(string sessionToken, string currentPassword)",
+                "EmailDeliveryStatus GetEmailDeliveryStatus(string correlationId)",
             },
             ["IPlayerProfileService"] = new[]
             {
@@ -288,6 +289,7 @@ internal static class ContractCatalogExpectations
                 "int BlackPieceCount",
                 "int WhitePieceCount",
                 "DateTime EndedAtUtc",
+                "bool IsPersistencePending",
             },
             ["MatchSummary"] = new[]
             {
