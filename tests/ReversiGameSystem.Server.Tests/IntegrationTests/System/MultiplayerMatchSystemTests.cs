@@ -142,7 +142,8 @@ public sealed class MultiplayerMatchSystemTests
         long expectedMinVersion = 1L;
         int expectedWinnerSeat = 1;
         int expectedPlayerCount = 2;
-        int expectedUncountedWins = 0;
+        int expectedWinnerWins = 1;
+        int expectedLoserWins = 0;
         LeaderboardEntry winnerEntry = ranking.Single(
             entry => entry.Account.AccountId == playerOne.Account.AccountId);
         LeaderboardEntry loserEntry = ranking.Single(
@@ -154,8 +155,8 @@ public sealed class MultiplayerMatchSystemTests
         Assert.IsGreaterThanOrEqualTo(expectedMinVersion, afterMove.MatchStateVersion);
         Assert.AreEqual(expectedWinnerSeat, conclusion.WinnerSeatNumber);
         Assert.HasCount(expectedPlayerCount, ranking);
-        Assert.AreEqual(expectedUncountedWins, winnerEntry.Wins);
-        Assert.AreEqual(expectedUncountedWins, loserEntry.Wins);
+        Assert.AreEqual(expectedWinnerWins, winnerEntry.Wins);
+        Assert.AreEqual(expectedLoserWins, loserEntry.Wins);
     }
 
     [CallbackBehavior(
