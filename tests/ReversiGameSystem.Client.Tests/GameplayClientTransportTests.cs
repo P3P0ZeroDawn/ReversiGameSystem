@@ -43,7 +43,7 @@ public sealed class GameplayClientTransportTests
         host.Service.IsFinished = true;
         using GameplayClient client = host.CreateClient();
 
-        MatchStatus status = client.RestoreMatchConnection(MatchId, CancellationToken.None)
+        MatchStatus status = client.RestoreMatchConnection(MatchId, TestContext.CancellationToken)
             .GetAwaiter().GetResult();
 
         Assert.AreEqual(MatchStatus.Success, status);
@@ -78,7 +78,7 @@ public sealed class GameplayClientTransportTests
 
         Assert.IsTrue(cancelled);
         Assert.AreEqual(MatchStatus.Success,
-            client.RestoreMatchConnection(MatchId, CancellationToken.None)
+            client.RestoreMatchConnection(MatchId, TestContext.CancellationToken)
                 .GetAwaiter().GetResult());
     }
 
@@ -173,7 +173,7 @@ public sealed class GameplayClientTransportTests
         host.Service.AbortObserverChannel();
         Assert.IsTrue(disconnected.Wait(TestTimeout, TestContext.CancellationToken));
 
-        MatchStatus status = client.RestoreMatchConnection(MatchId, CancellationToken.None)
+        MatchStatus status = client.RestoreMatchConnection(MatchId, TestContext.CancellationToken)
             .GetAwaiter().GetResult();
 
         Assert.AreEqual(MatchStatus.Success, status);
@@ -194,7 +194,7 @@ public sealed class GameplayClientTransportTests
         host.Service.AbortObserverChannel();
         Assert.IsTrue(disconnected.Wait(TestTimeout, TestContext.CancellationToken));
 
-        MatchStatus status = client.RestoreMatchConnection(MatchId, CancellationToken.None)
+        MatchStatus status = client.RestoreMatchConnection(MatchId, TestContext.CancellationToken)
             .GetAwaiter().GetResult();
 
         Assert.AreEqual(MatchStatus.Success, status);

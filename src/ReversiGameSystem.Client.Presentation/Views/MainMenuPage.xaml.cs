@@ -336,7 +336,9 @@ public partial class MainMenuPage : Page
             return;
         }
 
-        Dispatcher.BeginInvoke(new Action(() =>
+        Dispatcher.BeginInvoke(new Action(UpdateFriendshipConnectionView));
+
+        void UpdateFriendshipConnectionView()
         {
             if (!_friendsSubscribed)
             {
@@ -352,7 +354,7 @@ public partial class MainMenuPage : Page
             {
                 ShowFriendsUnavailable("Friends_PresenceUnavailable");
             }
-        }));
+        }
     }
 
     private void ShowFriendsUnavailable(string key)

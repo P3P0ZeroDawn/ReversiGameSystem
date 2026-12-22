@@ -95,44 +95,58 @@ public partial class GamePage : Page
         _clock.Tick += OnClockTick;
     }
 
+    internal bool IsShowingConclusion { get; private set; }
+
     private async void OnLoaded(object sender, RoutedEventArgs arguments)
     {
         _viewModel.PropertyChanged += OnViewModelChanged;
         gameBoardControl.SquareSelected += OnSquareSelected;
         await _viewModel.ActivateMatch();
-        if (IsLoaded)
+        if (!IsLoaded)
         {
-            RenderMatch();
-            RenderMessages();
-            _clock.Start();
-            try
+            return;
+        }
+
+        RenderMatch();
+        if (_conclusionShown || !IsLoaded)
+        {
+            return;
+        }
+
+        RenderMessages();
+        _clock.Start();
+        await LoadPlayerPictures();
+    }
+
+    private async Task LoadPlayerPictures()
+    {
+        try
+        {
+            ProfileStatus status = await _viewModel.LoadPlayerPictures(
+                ClientRuntime.ProfileService, ClientRuntime.CurrentSession);
+            if (IsLoaded && !_conclusionShown && status != ProfileStatus.Success)
             {
-                ProfileStatus status = await _viewModel.LoadPlayerPictures(
-                    ClientRuntime.ProfileService, ClientRuntime.CurrentSession);
-                if (IsLoaded && status != ProfileStatus.Success)
-                {
-                    _dialogs.ShowWarning(this,
-                        "Game_PlayerPicturesUnavailableTitle",
-                        "Game_PlayerPicturesUnavailableMessage");
-                }
-                if (IsLoaded)
-                {
-                    RenderMatch();
-                }
+                _dialogs.ShowWarning(this,
+                    "Game_PlayerPicturesUnavailableTitle",
+                    "Game_PlayerPicturesUnavailableMessage");
             }
-            catch (Exception exception) when (RemoteCall.IsDeclaredFault(exception)
-                || exception is IOException or NotSupportedException or FormatException)
+            if (IsLoaded)
             {
-                if (IsLoaded)
-                {
-                    ClientRuntime.Errors.ReportOperationFailure(
-                        exception, nameof(GameViewModel.LoadPlayerPictures));
-                }
-                else
-                {
-                    ClientRuntime.Errors.RecordFailure(exception,
-                        nameof(GameViewModel.LoadPlayerPictures), LogLevel.Error);
-                }
+                RenderMatch();
+            }
+        }
+        catch (Exception exception) when (RemoteCall.IsDeclaredFault(exception)
+            || exception is IOException or NotSupportedException or FormatException)
+        {
+            if (IsLoaded && !_conclusionShown)
+            {
+                ClientRuntime.Errors.ReportOperationFailure(
+                    exception, nameof(GameViewModel.LoadPlayerPictures));
+            }
+            else
+            {
+                ClientRuntime.Errors.RecordFailure(exception,
+                    nameof(GameViewModel.LoadPlayerPictures), LogLevel.Error);
             }
         }
     }
@@ -182,6 +196,10 @@ public partial class GamePage : Page
 
     private void RenderMatch()
     {
+        if (_conclusionShown)
+        {
+            return;
+        }
         chatPanel.Visibility = _viewModel.IsChatVisible ? Visibility.Visible : Visibility.Hidden;
         if (!_viewModel.IsReady)
         {
@@ -277,7 +295,7 @@ public partial class GamePage : Page
 
     private void RenderMessages()
     {
-        if (!_viewModel.IsChatVisible)
+        if (_conclusionShown || !_viewModel.IsChatVisible)
         {
             return;
         }
@@ -341,7 +359,8 @@ public partial class GamePage : Page
                 "Chat_SendUnconfirmedMessage");
             return;
         }
-        if (!IsLoaded || status == ChatStatus.Success || status == ChatStatus.ServiceUnavailable)
+        if (!IsLoaded || _conclusionShown || status == ChatStatus.Success
+            || status == ChatStatus.ServiceUnavailable)
         {
             return;
         }
@@ -366,7 +385,7 @@ public partial class GamePage : Page
 
     private void ReportChatFailure(Exception exception, string operation, string messageKey)
     {
-        if (IsLoaded)
+        if (IsLoaded && !_conclusionShown)
         {
             ClientRuntime.Errors.ReportOperationFailure(exception, operation, messageKey);
         }
@@ -452,7 +471,16 @@ public partial class GamePage : Page
             message += Environment.NewLine + Environment.NewLine
                 + localization[GamePersistencePendingMessageKey];
         }
-        DialogService.ShowMessage(this, localization[titleKey], message);
+        _clock.Stop();
+        IsShowingConclusion = true;
+        try
+        {
+            DialogService.ShowMessage(this, localization[titleKey], message);
+        }
+        finally
+        {
+            IsShowingConclusion = false;
+        }
     }
 
     private async void OnLeaveMatchClick(object sender, RoutedEventArgs arguments)

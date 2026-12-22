@@ -151,7 +151,9 @@ internal static class ClientRuntime
             return;
         }
 
-        _ = Task.Run(() =>
+        _ = Task.Run(InitializeSessionChannelFactory);
+
+        static void InitializeSessionChannelFactory()
         {
             Proxy.SessionServiceClient? client = null;
             try
@@ -159,7 +161,7 @@ internal static class ClientRuntime
                 client = ServerConnectionFactory.CreateSessionClient();
                 _ = client.ChannelFactory;
             }
-            catch (Exception exception)
+            catch (Exception exception) when (!IsFatalException(exception))
             {
                 Logging.Value.CreateLogger(typeof(ClientRuntime).FullName ?? nameof(ClientRuntime))
                     .LogDebug(exception, "Local session channel warm-up did not complete.");
@@ -168,7 +170,7 @@ internal static class ClientRuntime
             {
                 client?.Abort();
             }
-        });
+        }
     }
 
     internal static MatchLobbyClient GetMatchLobbyClient(bool guest)

@@ -29,6 +29,7 @@ internal static class ContractCatalogExpectations
                 "void ResetPassword(string emailAddress, string verificationCode, "
                     + "string newPassword)",
                 "void DeactivateAccount(string sessionToken, string currentPassword)",
+                "EmailDeliveryStatus GetEmailDeliveryStatus(string correlationId)",
             },
             ["IPlayerProfileService"] = new[]
             {

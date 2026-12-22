@@ -120,14 +120,7 @@ public sealed partial class LeaderboardViewModelTests
         using ManualResetEventSlim release = new ManualResetEventSlim();
         TaskCompletionSource<bool> entered = new TaskCompletionSource<bool>(
             TaskCreationOptions.RunContinuationsAsynchronously);
-        host.Service.BeforeResponse = () =>
-        {
-            entered.SetResult(true);
-            if (!release.Wait(TimeSpan.FromSeconds(10), TestContext.CancellationToken))
-            {
-                throw new TimeoutException("The leaderboard test response was not released.");
-            }
-        };
+        host.Service.BeforeResponse = WaitForResponseRelease;
         LeaderboardViewModel model = CreateLeaderboardViewModel(host.CreateClient());
         model.EnableLeaderboardLoading();
         Task<LeaderboardStatus> pending = model.LoadLeaderboard(10);
@@ -141,6 +134,15 @@ public sealed partial class LeaderboardViewModelTests
         {
             release.Set();
             await pending;
+        }
+
+        void WaitForResponseRelease()
+        {
+            entered.SetResult(true);
+            if (!release.Wait(TimeSpan.FromSeconds(10), TestContext.CancellationToken))
+            {
+                throw new TimeoutException("The leaderboard test response was not released.");
+            }
         }
     }
 

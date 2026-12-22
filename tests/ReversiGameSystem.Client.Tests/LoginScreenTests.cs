@@ -54,70 +54,72 @@ public sealed partial class LoginScreenTests
         LoginScreenPage? page = null;
         WpfTestApplication.Current.VerifyLoadedControl(
             () => page = new LoginScreenPage(new SessionViewModel(sessions, new ClientSession())),
-            (control, window) =>
-            {
-                string previousCulture = LocalizationManager.Instance.CultureName;
-                LocalizationManager.Instance.CultureName = cultureName;
-                Button submit = (Button)page!.FindName("loginButton");
-                ((TextBox)page.FindName("loginTextBox")).Text = LoginIdentifier;
-                ((PasswordInput)page.FindName("passwordInput")).Password = Password;
-                int codeDialogs = 0;
-                string? actualMessage = null;
-                DispatcherFrame frame = new DispatcherFrame();
-                DispatcherTimer timer = new DispatcherTimer
-                {
-                    Interval = TimeSpan.FromMilliseconds(DialogInspectionIntervalMilliseconds)
-                };
-                timer.Tick += InspectDialogs;
-                try
-                {
-                    timer.Start();
-                    submit.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-                    if (!submit.IsEnabled)
-                    {
-                        Dispatcher.PushFrame(frame);
-                    }
-                    Assert.AreEqual(isCodeRequest ? 0 : 1, codeDialogs);
-                    Assert.AreEqual(expectedMessage, actualMessage);
-                }
-                finally
-                {
-                    timer.Stop();
-                    LocalizationManager.Instance.CultureName = previousCulture;
-                }
+            VerifyTerminalRejection);
 
-                void InspectDialogs(object? sender, EventArgs args)
+        void VerifyTerminalRejection(FrameworkElement control, Window window)
+        {
+            string previousCulture = LocalizationManager.Instance.CultureName;
+            LocalizationManager.Instance.CultureName = cultureName;
+            Button submit = (Button)page!.FindName("loginButton");
+            ((TextBox)page.FindName("loginTextBox")).Text = LoginIdentifier;
+            ((PasswordInput)page.FindName("passwordInput")).Password = Password;
+            int codeDialogs = 0;
+            string? actualMessage = null;
+            DispatcherFrame frame = new DispatcherFrame();
+            DispatcherTimer timer = new DispatcherTimer
+            {
+                Interval = TimeSpan.FromMilliseconds(DialogInspectionIntervalMilliseconds)
+            };
+            timer.Tick += InspectDialogs;
+            try
+            {
+                timer.Start();
+                submit.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                if (!submit.IsEnabled)
                 {
-                    foreach (TextInputDialogWindow dialog in Application.Current.Windows
-                        .OfType<TextInputDialogWindow>()
-                        .Where(candidate => candidate.IsVisible).ToArray())
+                    Dispatcher.PushFrame(frame);
+                }
+                Assert.AreEqual(isCodeRequest ? 0 : 1, codeDialogs);
+                Assert.AreEqual(expectedMessage, actualMessage);
+            }
+            finally
+            {
+                timer.Stop();
+                LocalizationManager.Instance.CultureName = previousCulture;
+            }
+
+            void InspectDialogs(object? sender, EventArgs args)
+            {
+                foreach (TextInputDialogWindow dialog in Application.Current.Windows
+                    .OfType<TextInputDialogWindow>()
+                    .Where(candidate => candidate.IsVisible).ToArray())
+                {
+                    codeDialogs++;
+                    if (codeDialogs == 1 && !isCodeRequest)
                     {
-                        codeDialogs++;
-                        if (codeDialogs == 1 && !isCodeRequest)
-                        {
-                            ((CodeInput)dialog.FindName("codeInput")).ReplaceCode(VerificationCode);
-                            dialog.Dispatcher.BeginInvoke(new Action(() =>
-                                ((Button)dialog.FindName("confirmButton"))
-                                    .RaiseEvent(new RoutedEventArgs(Button.ClickEvent))));
-                        }
-                        else
-                        {
-                            dialog.Close();
-                        }
+                        ((CodeInput)dialog.FindName("codeInput")).ReplaceCode(VerificationCode);
+                        dialog.Dispatcher.BeginInvoke(new Action(() =>
+                            ((Button)dialog.FindName("confirmButton"))
+                                .RaiseEvent(new RoutedEventArgs(Button.ClickEvent))));
                     }
-                    foreach (MessageDialogWindow dialog in Application.Current.Windows
-                        .OfType<MessageDialogWindow>()
-                        .Where(candidate => candidate.IsVisible).ToArray())
+                    else
                     {
-                        actualMessage = ((TextBlock)dialog.FindName("dialogMessageTextBlock")).Text;
                         dialog.Close();
                     }
-                    if (submit.IsEnabled)
-                    {
-                        frame.Continue = false;
-                    }
                 }
-            });
+                foreach (MessageDialogWindow dialog in Application.Current.Windows
+                    .OfType<MessageDialogWindow>()
+                    .Where(candidate => candidate.IsVisible).ToArray())
+                {
+                    actualMessage = ((TextBlock)dialog.FindName("dialogMessageTextBlock")).Text;
+                    dialog.Close();
+                }
+                if (submit.IsEnabled)
+                {
+                    frame.Continue = false;
+                }
+            }
+        }
     }
 
     [TestMethod]
@@ -222,16 +224,18 @@ public sealed partial class LoginScreenTests
         LoginScreenPage? page = null;
         WpfTestApplication.Current.VerifyLoadedControl(
             () => page = new LoginScreenPage(new SessionViewModel(sessions, session)),
-            (control, window) =>
-            {
-                Button guestAccess = (Button)page!.FindName("loginAsGuestButton");
-                page.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle,
-                    new Action(CancelGuestAccess));
+            VerifyGuestCancellation);
 
-                guestAccess.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        void VerifyGuestCancellation(FrameworkElement control, Window window)
+        {
+            Button guestAccess = (Button)page!.FindName("loginAsGuestButton");
+            page.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle,
+                new Action(CancelGuestAccess));
 
-                verify(sessions, session);
-            });
+            guestAccess.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+            verify(sessions, session);
+        }
 
         void CancelGuestAccess()
         {

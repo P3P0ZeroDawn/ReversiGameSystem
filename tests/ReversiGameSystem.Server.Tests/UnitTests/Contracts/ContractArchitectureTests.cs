@@ -167,6 +167,8 @@ public sealed class ContractArchitectureTests
         {
             case "ISessionService":
                 return new[] { "SessionFault", "ServiceFault" };
+            case "IAccountService" when methodName == "GetEmailDeliveryStatus":
+                return new[] { "ServiceFault" };
             case "IAccountService":
                 return methodName == "ChangePassword" || methodName == "DeactivateAccount"
                     ? new[] { "AccountFault", "SessionFault", "ServiceFault" }
@@ -212,10 +214,11 @@ public sealed class ContractArchitectureTests
             PropertyInfo property = TestAssert.IsNotNull(type.GetProperty(parts[1]));
             DataMemberAttribute member = GetAttribute<DataMemberAttribute>(property);
             int expectedOrder = index + 1;
-            bool isOptionalPersistenceFlag = type.Name == "MatchConclusion"
-                && property.Name == "IsPersistencePending";
-            bool expectedIsRequired = !isOptionalPersistenceFlag
-                && !parts[0].EndsWith("?", StringComparison.Ordinal);
+            bool expectedIsRequired = !parts[0].EndsWith("?", StringComparison.Ordinal);
+            if (type.Name == "MatchConclusion" && property.Name == "IsPersistencePending")
+            {
+                expectedIsRequired = false;
+            }
             Assert.AreEqual(expectedOrder, member.Order);
             Assert.AreEqual(expectedIsRequired, member.IsRequired);
             Assert.IsTrue(

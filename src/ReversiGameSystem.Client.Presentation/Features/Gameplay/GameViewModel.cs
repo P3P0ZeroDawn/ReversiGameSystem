@@ -237,7 +237,20 @@ internal sealed class GameViewModel : INotifyPropertyChanged
         {
             string text = string.Empty;
             LocalizationManager localization = LocalizationManager.Instance;
-            if (IsRecovering || _recoveryFailed)
+            if (IsFinished)
+            {
+                string? conclusionKey = State.Conclusion?.Reason switch
+                {
+                    RemoteMatchEndReason.Abandonment => AbandonmentReasonKey,
+                    RemoteMatchEndReason.ConnectionLost => ConnectionLostReasonKey,
+                    _ => null
+                };
+                if (conclusionKey != null)
+                {
+                    text = localization[conclusionKey];
+                }
+            }
+            else if (IsRecovering || _recoveryFailed)
             {
                 string key = IsRecovering ? ReconnectingMessageKey : ReconnectionFailedMessageKey;
                 text = localization[key];
@@ -251,15 +264,6 @@ internal sealed class GameViewModel : INotifyPropertyChanged
             else if (_statusMessageResourceKey.Length > 0)
             {
                 text = localization[_statusMessageResourceKey];
-            }
-            else if (IsFinished && State.Conclusion?.Reason == RemoteMatchEndReason.Abandonment)
-            {
-                text = localization[AbandonmentReasonKey];
-            }
-            else if (IsFinished
-                && State.Conclusion?.Reason == RemoteMatchEndReason.ConnectionLost)
-            {
-                text = localization[ConnectionLostReasonKey];
             }
             return text;
         }
@@ -605,7 +609,7 @@ internal sealed class GameViewModel : INotifyPropertyChanged
 
     private void ApplyGameplayConnectionState(ChannelConnectionState state)
     {
-        if (!_active)
+        if (!_active || IsFinished)
         {
             return;
         }
@@ -640,7 +644,7 @@ internal sealed class GameViewModel : INotifyPropertyChanged
 
     private void HandleGameplayRecoveryFailure(Exception failure)
     {
-        if (!_active)
+        if (!_active || IsFinished)
         {
             return;
         }
