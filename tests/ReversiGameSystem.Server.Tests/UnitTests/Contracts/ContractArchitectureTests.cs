@@ -212,7 +212,10 @@ public sealed class ContractArchitectureTests
             PropertyInfo property = TestAssert.IsNotNull(type.GetProperty(parts[1]));
             DataMemberAttribute member = GetAttribute<DataMemberAttribute>(property);
             int expectedOrder = index + 1;
-            bool expectedIsRequired = !parts[0].EndsWith("?", StringComparison.Ordinal);
+            bool isOptionalPersistenceFlag = type.Name == "MatchConclusion"
+                && property.Name == "IsPersistencePending";
+            bool expectedIsRequired = !isOptionalPersistenceFlag
+                && !parts[0].EndsWith("?", StringComparison.Ordinal);
             Assert.AreEqual(expectedOrder, member.Order);
             Assert.AreEqual(expectedIsRequired, member.IsRequired);
             Assert.IsTrue(

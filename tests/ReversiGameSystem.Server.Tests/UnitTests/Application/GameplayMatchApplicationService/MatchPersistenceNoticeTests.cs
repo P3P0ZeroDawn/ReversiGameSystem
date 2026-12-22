@@ -117,4 +117,22 @@ public sealed class MatchPersistenceNoticeTests : GameplayMatchApplicationServic
 
         Assert.AreEqual(!storageAvailable, transitions[0].IsPersistencePending);
     }
+
+    [TestMethod]
+    [DataRow(true)]
+    [DataRow(false)]
+    public void ForfeitDisconnectedParticipant_ConnectionLost_ReportsActualPersistence(
+        bool storageAvailable)
+    {
+        Match match = CreateTwoPlayerMatch(MatchId);
+        Service.TrackStartedMatch(match);
+        int disconnectedSeat = match.Participants[0].SeatNumber;
+        Matches.SynchronizeMatchResult = storageAvailable;
+
+        MatchResult<Match> result = Service.ForfeitDisconnectedParticipant(
+            MatchId,
+            disconnectedSeat);
+
+        Assert.AreEqual(!storageAvailable, result.Value?.IsPersistencePending);
+    }
 }

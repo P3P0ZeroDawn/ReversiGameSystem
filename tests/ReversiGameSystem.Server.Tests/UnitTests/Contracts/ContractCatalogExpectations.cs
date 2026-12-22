@@ -288,6 +288,7 @@ internal static class ContractCatalogExpectations
                 "int BlackPieceCount",
                 "int WhitePieceCount",
                 "DateTime EndedAtUtc",
+                "bool IsPersistencePending",
             },
             ["MatchSummary"] = new[]
             {
