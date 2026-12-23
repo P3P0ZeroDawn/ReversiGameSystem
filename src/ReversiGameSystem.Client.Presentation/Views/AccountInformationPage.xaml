@@ -81,7 +81,11 @@
                                        Style="{StaticResource MainMenuSectionTitleStyle}"
                                        Margin="0,0,0,12" />
 
-                            <Separator Grid.Row="1" Margin="0,0,0,16" />
+                            <StackPanel Grid.Row="1">
+                                <Separator Margin="0,0,0,16" />
+                                <ContentControl x:Name="profileLoadingIndicator"
+                                   Style="{StaticResource QueryLoadingIndicatorStyle}" />
+                            </StackPanel>
 
                             <Grid Grid.Row="2" VerticalAlignment="Center">
                                 <Grid.ColumnDefinitions>
@@ -138,8 +142,16 @@
                         </Grid>
                     </Border>
 
-                    <views:PlayerStatisticsControl x:Name="playerStatisticsControl"
-                                                   Grid.Column="2" VerticalAlignment="Stretch" />
+                    <Grid Grid.Column="2">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <ContentControl x:Name="statisticsLoadingIndicator"
+                                   Style="{StaticResource QueryLoadingIndicatorStyle}" />
+                        <views:PlayerStatisticsControl x:Name="playerStatisticsControl"
+                                                       Grid.Row="1" VerticalAlignment="Stretch" />
+                    </Grid>
                 </Grid>
 
                 <Grid Grid.Row="1" Margin="0,20,0,0">

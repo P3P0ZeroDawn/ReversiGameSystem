@@ -1047,7 +1047,7 @@ El **Jugador** selecciona la opción para modificar el idioma en la **GUI-LoginS
 5. El **SJR** comprueba que el idioma continúe disponible entre los idiomas soportados. (**FA-01**)
 6. El **SJR** cierra la **GUI-LanguageChangeConfirmation.**
 7. El **SJR** cierra la **GUI-LanguageSettings.**
-8. Con una cuenta registrada, el SJR guarda el idioma en el servidor. Sin sesión o como invitado, el cambio es local. (**FE-01**)
+8. Con una cuenta registrada, el **SJR** intenta guardar el idioma en el servidor, salvo que ya coincida con la última preferencia guardada conocida. Sin sesión o como invitado, el cambio es local. (**FE-01**)
 9. El **SJR** carga los recursos correspondientes al idioma seleccionado. (**FE-02**)
 10. El **SJR** actualiza los textos de la interfaz.
 
@@ -1084,11 +1084,11 @@ El **Jugador** selecciona la opción para modificar el idioma en la **GUI-LoginS
 
 **FE-01. Error al almacenar la preferencia**
 
-1. El **SJR** conserva el idioma configurado anteriormente.
-2. El **SJR** muestra la **GUI-LanguageSettingsPersistenceError** indicando que ocurrió un error al guardar las preferencias del **Jugador** y la opción cerrar.
-3. El **Jugador** selecciona la opción **Cerrar.**
-4. El **SJR** cierra la **GUI-LanguageSettingsPersistenceError.**
-5. Termina el caso de uso.
+1. El **SJR** carga los recursos del idioma seleccionado y actualiza la interfaz localmente. Si los recursos no pueden cargarse, continúa en **FE-02**.
+2. El **SJR** muestra la **GUI-LanguageSettingsPersistenceError** indicando que el idioma cambió en este equipo, pero no se pudo guardar la preferencia o no se recibió la respuesta del guardado. El aviso distingue la falta de comunicación de un error informado por el servidor y advierte que al volver a entrar podría aparecer el idioma anterior.
+3. El **Jugador** selecciona la opción **Cerrar**.
+4. El **SJR** cierra la **GUI-LanguageSettingsPersistenceError** y mantiene el idioma seleccionado en la interfaz.
+5. Termina el caso de uso, sin registrar como guardada una preferencia cuyo guardado no se haya confirmado ni reintentar automáticamente el envío.
 
 **FE-02. Error al cargar los recursos del idioma**
 
@@ -1102,12 +1102,14 @@ El **Jugador** selecciona la opción para modificar el idioma en la **GUI-LoginS
 
 **En caso de éxito:**
 
-- Con cuenta registrada, el idioma confirmado se guarda y se carga al iniciar sesión. En los demás casos se aplica localmente.
+- Con cuenta registrada y guardado confirmado, el idioma queda asociado a la cuenta y se carga al iniciar sesión. Sin sesión o como invitado, el cambio se aplica localmente.
 - Los textos propios del sistema se muestran utilizando el idioma seleccionado.
 
 **En caso de fallo:**
 
-- El idioma anterior permanece activo en la interfaz. Si el guardado remoto ya terminó o su respuesta se perdió, debe consultarse la preferencia del servidor para conocer su estado.
+- Si falla el guardado y los recursos están disponibles, el idioma seleccionado permanece activo localmente y se advierte que podría no recordarse al volver a entrar. La última preferencia guardada conocida se conserva separada del idioma mostrado.
+- Si falla la carga de recursos, permanece el idioma anterior en la interfaz. El servidor puede haber guardado el nuevo idioma aunque no se haya recibido su respuesta.
+- Al volver a seleccionar el idioma que coincide con la última preferencia guardada conocida, no es necesario realizar otro guardado; esto no comprueba que el servidor esté disponible.
 
 ### CU-10 Desactivar cuenta
 

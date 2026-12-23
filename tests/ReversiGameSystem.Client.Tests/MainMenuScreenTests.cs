@@ -72,7 +72,7 @@ public sealed class MainMenuScreenTests
     }
 
     [TestMethod]
-    [DataRow((int)FriendshipStatus.ServiceUnavailable, "Friends_PresenceUnavailable")]
+    [DataRow((int)FriendshipStatus.ServiceUnavailable, "Friends_LoadFailureMessageConnection")]
     [DataRow((int)FriendshipStatus.InvalidSession, "Friends_SessionUnavailable")]
     [DataRow((int)FriendshipStatus.InactiveAccount, "Friends_SessionUnavailable")]
     public void MainMenu_FriendsUnavailable_ShowsSpecificStatus(int statusCode, string resourceKey)
@@ -84,7 +84,8 @@ public sealed class MainMenuScreenTests
         {
             TextBlock status = (TextBlock)page.FindName("friendsStatusTextBlock");
 
-            Assert.AreEqual(LocalizationManager.Instance[resourceKey], status.Text);
+            string expectedMessage = LocalizationManager.Instance[resourceKey];
+            Assert.AreEqual(expectedMessage, status.Text);
         }
         VerifyMenu(friends, VerifyUnavailable);
     }
@@ -240,21 +241,22 @@ public sealed class MainMenuScreenTests
     }
 
     [TestMethod]
-    public void MainMenu_RefreshTechnicalFault_ShowsFriendsDiagnostic()
+    public void MainMenu_RefreshTechnicalFault_ShowsFriendsStatus()
     {
         FriendshipStub friends = CreateFriends();
         void VerifyDiagnostic(MainMenuPage page)
         {
             friends.FriendsFailure = new FaultException<ServerProxy.ServiceFault>(
                 new ServerProxy.ServiceFault());
+            friends.RequestsStatus = FriendshipStatus.ServiceUnavailable;
             Button refresh = (Button)page.FindName("refreshFriendsButton");
             using ModalDialogDriver dialogs = new ModalDialogDriver(dialog => dialog.Close());
-            string expectedPrefix = LocalizationManager.Instance["Friends_LoadFailureMessage"]
-                .Split('{')[0];
+            string expectedMessage = LocalizationManager.Instance["Friends_LoadFailureMessage"];
 
             dialogs.Submit(refresh, () => refresh.IsEnabled);
 
-            Assert.IsTrue(dialogs.LastMessage.StartsWith(expectedPrefix, StringComparison.Ordinal));
+            Assert.AreEqual(expectedMessage,
+                ((TextBlock)page.FindName("friendsStatusTextBlock")).Text);
         }
         VerifyMenu(friends, VerifyDiagnostic);
     }

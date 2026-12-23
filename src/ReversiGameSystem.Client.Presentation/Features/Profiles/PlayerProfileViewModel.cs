@@ -34,6 +34,7 @@ internal sealed class PlayerProfileViewModel : INotifyPropertyChanged
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
+    public bool IsPictureUnavailable { get; private set; }
     public bool IsOwnProfile { get; }
     public bool IsBusy { get; private set; }
     public bool IsReady
@@ -97,6 +98,7 @@ internal sealed class PlayerProfileViewModel : INotifyPropertyChanged
         {
             return ProfileStatus.SubmissionInProgress;
         }
+        IsPictureUnavailable = false;
         IsBusy = true;
         NotifyChanged();
         try
@@ -236,6 +238,7 @@ internal sealed class PlayerProfileViewModel : INotifyPropertyChanged
 
     private async Task<ProfileStatus> LoadConfirmedImage()
     {
+        IsPictureUnavailable = true;
         ProfileStatus status = await _profiles.LoadProfileImage(_targetAccountId);
         if (!IsCurrentSession())
         {
@@ -245,6 +248,7 @@ internal sealed class PlayerProfileViewModel : INotifyPropertyChanged
         {
             PlayerImageContent confirmedImage = _profiles.ReadProfileImage(_targetAccountId);
             Picture = PlayerImageService.CreatePreview(confirmedImage);
+            IsPictureUnavailable = false;
             if (IsOwnProfile)
             {
                 _session.UpdateProfilePicture(Picture);

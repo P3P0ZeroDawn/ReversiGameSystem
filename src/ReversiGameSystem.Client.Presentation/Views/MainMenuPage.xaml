@@ -79,6 +79,11 @@
                                       HorizontalScrollBarVisibility="Disabled"
                                       CanContentScroll="False">
                             <StackPanel x:Name="topWinnersPanel">
+                                <ContentControl x:Name="leaderboardLoadingIndicator"
+                                    Style="{StaticResource QueryLoadingIndicatorStyle}" />
+                                <TextBlock x:Name="leaderboardStatusTextBlock"
+                                           Style="{StaticResource MainMenuEmptyTextStyle}"
+                                           TextWrapping="Wrap" Visibility="Collapsed" />
                                 <TextBlock x:Name="topWinnersEmptyTextBlock"
                                            Text="{Binding [MainMenu_TopWinnersEmptyMessage]}"
                                            Style="{StaticResource MainMenuEmptyTextStyle}" />
@@ -241,8 +246,12 @@
                         </StackPanel>
                         <Border Grid.Row="2" BorderBrush="#D8E5DC" BorderThickness="0,1,0,0"
                                 Margin="0,0,0,16" />
-                        <TextBlock x:Name="friendsStatusTextBlock" Grid.Row="3" TextWrapping="Wrap"
-                                   Style="{StaticResource MainMenuEmptyTextStyle}" />
+                        <StackPanel Grid.Row="3">
+                            <ContentControl x:Name="friendsLoadingIndicator"
+                                Style="{StaticResource QueryLoadingIndicatorStyle}" />
+                            <TextBlock x:Name="friendsStatusTextBlock" TextWrapping="Wrap"
+                                       Style="{StaticResource MainMenuEmptyTextStyle}" />
+                        </StackPanel>
                         <Grid x:Name="friendsListPanel" Grid.Row="4" Margin="0,4,0,0">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />

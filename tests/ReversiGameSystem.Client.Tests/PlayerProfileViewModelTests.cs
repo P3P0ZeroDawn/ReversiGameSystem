@@ -413,6 +413,37 @@ public sealed partial class PlayerProfileViewModelTests
         Assert.AreEqual(string.Empty, model.Email);
     }
 
+    [TestMethod]
+    public async Task LoadProfile_ImageUnavailable_IdentifiesPictureFailure()
+    {
+        await VerifyUnavailableProfilePicture(model => Assert.IsTrue(model.IsPictureUnavailable));
+    }
+
+    [TestMethod]
+    public async Task LoadProfile_ImageUnavailable_PreservesStatistics()
+    {
+        const int ExpectedMatchesPlayed = 4;
+        await VerifyUnavailableProfilePicture(model =>
+            Assert.AreEqual(ExpectedMatchesPlayed, model.Statistics.MatchesPlayed));
+    }
+
+    private static async Task VerifyUnavailableProfilePicture(Action<PlayerProfileViewModel> verify)
+    {
+        using ProfileHost host = new ProfileHost { FailImage = true };
+        host.UpdateProfileImage(Token, new Proxy.ImageContent());
+        PlayerProfileViewModel model = new PlayerProfileViewModel(host.Profiles, CreateSession());
+        try
+        {
+            await model.LoadProfile();
+
+            verify(model);
+        }
+        finally
+        {
+            model.CloseProfile();
+        }
+    }
+
     private static ClientSession CreateSession()
     {
         ClientSession session = new ClientSession();
@@ -440,6 +471,7 @@ public sealed partial class PlayerProfileViewModelTests
         [FaultContract(typeof(Proxy.SessionFault))]
         public Proxy.PlayerProfile GetPlayerProfile(string sessionToken, long? targetAccountId);
         [OperationContract]
+        [FaultContract(typeof(Proxy.ProfileFault))]
         public Proxy.ImageContent? GetProfileImage(string sessionToken, long? targetAccountId);
         [OperationContract]
         public void ChangeUsername(string sessionToken, string username);
@@ -460,6 +492,7 @@ public sealed partial class PlayerProfileViewModelTests
         internal int UsernameWrites { get; private set; }
         internal int ImageWrites { get; private set; }
         internal bool FailProfile { get; set; }
+        internal bool FailImage { get; set; }
         internal bool FailUsername { get; set; }
         internal bool RejectUsername { get; set; }
         internal bool PersistUsernameBeforeFailure { get; set; }
@@ -524,6 +557,13 @@ public sealed partial class PlayerProfileViewModelTests
 
         public Proxy.ImageContent? GetProfileImage(string sessionToken, long? targetAccountId)
         {
+            if (FailImage)
+            {
+                throw new FaultException<Proxy.ProfileFault>(new Proxy.ProfileFault
+                {
+                    Reason = Proxy.ProfileFailure.InvalidImage
+                });
+            }
             Proxy.ImageContent? image = null;
             if (_hasImage)
             {

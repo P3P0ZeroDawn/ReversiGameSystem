@@ -77,7 +77,7 @@ internal static class ClientRuntime
 
     internal static event Action? NetworkLost;
     internal static event Action? NetworkRecovered;
-    internal static event Action? SessionInvalidated;
+    internal static event Action<bool>? SessionInvalidated;
 
     internal static PlayerPreferencesClient PreferencesService
     {
@@ -310,11 +310,12 @@ internal static class ClientRuntime
                 return;
             }
             long? accountId = CurrentSession.AccountId;
+            bool isGuest = CurrentSession.IsGuest;
             CurrentSession.Clear();
             Logging.Value.CreateLogger(nameof(ClientRuntime)).LogWarning(
                 "The server rejected the active session. Local state was cleared. "
                     + "AccountId: {AccountId}", accountId);
-            SessionInvalidated?.Invoke();
+            SessionInvalidated?.Invoke(isGuest);
         }
         application.Dispatcher.BeginInvoke(new Action(InvalidateRejectedSession));
     }
@@ -423,11 +424,8 @@ internal static class ClientRuntime
             {
                 _consecutiveHeartbeatFailures = 0;
                 _networkLostRaised = false;
-                if (_wasHeartbeatUnavailable)
-                {
-                    _wasHeartbeatUnavailable = false;
-                    recovered = true;
-                }
+                recovered = _wasHeartbeatUnavailable;
+                _wasHeartbeatUnavailable = false;
             }
 
             if (recovered)

@@ -89,7 +89,10 @@ public sealed partial class FriendshipViewModelTests
     }
 
     [TestMethod]
-    public void RequestsWindow_InitialTechnicalFault_ShowsRequestDiagnostic()
+    [DataRow(false, "Friends_RequestsFailureMessage")]
+    [DataRow(true, "Friends_RequestsFailureMessageConnection")]
+    public void RequestsWindow_QueryFailure_DescribesKnownCause(
+        bool connectionFailed, string messageKey)
     {
         void VerifyFailure()
         {
@@ -97,19 +100,21 @@ public sealed partial class FriendshipViewModelTests
                 new FaultException<ServerProxy.ServiceFault>(new ServerProxy.ServiceFault());
             FriendshipClientStub client = new FriendshipClientStub
             {
-                RequestsDelay = Task.FromException<FriendshipStatus>(failure)
+                RequestsStatus = connectionFailed
+                    ? FriendshipStatus.ServiceUnavailable : FriendshipStatus.Success,
+                RequestsDelay = connectionFailed
+                    ? Task.FromResult(FriendshipStatus.ServiceUnavailable)
+                    : Task.FromException<FriendshipStatus>(failure)
             };
             FriendRequestsWindow window = new FriendRequestsWindow(
                 new FriendshipViewModel(client, CreateSession()));
             using ModalDialogDriver dialogs = new ModalDialogDriver(dialog => dialog.Close());
-            string expectedPrefix = LocalizationManager.Instance["Friends_RequestsFailureMessage"]
-                .Split('{')[0];
+            string expectedMessage = LocalizationManager.Instance[messageKey];
             try
             {
                 dialogs.Perform(window.Show, () => window.IsLoaded);
 
-                Assert.IsTrue(dialogs.LastMessage.StartsWith(expectedPrefix,
-                    StringComparison.Ordinal));
+                Assert.AreEqual(expectedMessage, dialogs.LastMessage);
             }
             finally
             {

@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using ReversiGameSystem.Authentication;
 using ReversiGameSystem.Features.Accounts;
 using ReversiGameSystem.Features.Profiles;
 using ReversiGameSystem.Localization;
@@ -16,6 +17,69 @@ namespace ReversiGameSystem.Client.Tests;
 public sealed partial class PlayerProfileViewModelTests
 {
     private const string EditedUsername = "ReplacementPlayer";
+
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void Profile_ExplicitQueryFailure_ShowsOneAlert(bool statisticsRequested)
+    {
+        VerifyFailedProfileQuery(statisticsRequested, (_, notices) => Assert.AreEqual(1, notices));
+    }
+
+    [TestMethod]
+    [DataRow(false, "profileStatusTextBlock")]
+    [DataRow(true, "statisticsStatusTextBlock")]
+    public void Profile_ExplicitQueryFailure_DoesNotRepeatAlertInPanel(
+        bool statisticsRequested, string controlName)
+    {
+        void VerifyState(AccountInformationPage page, int _)
+        {
+            Assert.IsNull(page.FindName(controlName));
+        }
+        VerifyFailedProfileQuery(statisticsRequested, VerifyState);
+    }
+
+    private static void VerifyFailedProfileQuery(bool statisticsRequested,
+        Action<AccountInformationPage, int> verify)
+    {
+        void VerifyAlert()
+        {
+            using ProfileHost host = new ProfileHost { FailProfile = !statisticsRequested };
+            ClientSession session = ClientRuntime.CurrentSession;
+            session.StartAuthenticated(new AuthenticatedAccountSession(
+                Token, OwnAccountId, "Local", "local@example.test", "en-US", DateTime.MaxValue));
+            PlayerProfileViewModel profile = new PlayerProfileViewModel(host.Profiles, session);
+            AccountViewModel account = new AccountViewModel(ClientRuntime.AccountService, session);
+            AccountInformationPage page = new AccountInformationPage(profile, account);
+            Window window = new Window { Content = page, ShowInTaskbar = false };
+            using ModalDialogDriver dialogs = new ModalDialogDriver(dialog => dialog.Close());
+            try
+            {
+                dialogs.Perform(window.Show, () => statisticsRequested
+                    ? profile.IsReady && !profile.IsBusy : dialogs.MessageCount > 0);
+                int notices = dialogs.MessageCount;
+                if (statisticsRequested)
+                {
+                    host.FailProfile = true;
+                    PlayerStatisticsControl statistics =
+                        (PlayerStatisticsControl)page.FindName("playerStatisticsControl");
+                    Button consult = (Button)statistics.FindName("showStatisticsButton");
+                    using ModalDialogDriver statisticsDialogs =
+                        new ModalDialogDriver(dialog => dialog.Close());
+                    statisticsDialogs.Submit(consult, () => statisticsDialogs.MessageCount > 0);
+                    notices += statisticsDialogs.MessageCount;
+                }
+
+                verify(page, notices);
+            }
+            finally
+            {
+                window.Close();
+                session.Clear();
+            }
+        }
+        WpfTestApplication.Current.VerifyScreen(VerifyAlert);
+    }
 
     [TestMethod]
     public async Task ChangeUsername_Unavailable_RestoresEnteredText()

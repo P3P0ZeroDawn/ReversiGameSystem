@@ -26,6 +26,7 @@ public partial class MatchHistoryPage : Page
 
     private async void OnPageLoaded(object sender, RoutedEventArgs e)
     {
+        emptyHistoryTextBlock.Visibility = Visibility.Collapsed;
         ClientSession session = ClientRuntime.CurrentSession;
         GameplayClient? gameplay = session.AccountId.HasValue && !session.IsGuest
             ? ClientRuntime.GetGameplayClient(false) : null;
@@ -34,6 +35,8 @@ public partial class MatchHistoryPage : Page
         viewModel.PropertyChanged += OnHistoryChanged;
         historyItemsControl.SetBinding(ItemsControl.ItemsSourceProperty,
             new Binding(nameof(MatchHistoryViewModel.Matches)) { Source = viewModel });
+        _dialogService.ShowQueryLoading(historyLoadingIndicator, "History",
+            viewModel.Matches.Length > 0);
         try
         {
             MatchStatus status = await viewModel.LoadHistory();
@@ -50,6 +53,10 @@ public partial class MatchHistoryPage : Page
         {
             OnHistoryFailure(exception, nameof(MatchHistoryViewModel.LoadHistory),
                 "MatchHistory_LoadFailureMessage");
+        }
+        finally
+        {
+            historyLoadingIndicator.Tag = false;
         }
     }
 
@@ -71,6 +78,7 @@ public partial class MatchHistoryPage : Page
         {
             return;
         }
+        _dialogService.ShowQueryLoading(historyLoadingIndicator, "Replay", false);
         try
         {
             MatchStatus status = await viewModel.LoadRecording(matchId);
@@ -97,25 +105,46 @@ public partial class MatchHistoryPage : Page
             OnHistoryFailure(exception, nameof(MatchHistoryViewModel.LoadRecording),
                 "MatchHistory_RecordingFailureMessage");
         }
+        finally
+        {
+            historyLoadingIndicator.Tag = false;
+        }
     }
 
     private void OnHistoryFailure(Exception exception, string operation, string messageKey)
     {
+        historyLoadingIndicator.Tag = false;
         if (IsLoaded && _viewModel?.IsCurrentSession() == true)
         {
-            ClientRuntime.Errors.ReportOperationFailure(exception, operation, messageKey);
+            if (operation == nameof(MatchHistoryViewModel.LoadHistory))
+            {
+                emptyHistoryTextBlock.Visibility = Visibility.Collapsed;
+                _dialogService.ShowError(this, "MatchHistory_RetrievalErrorTitle", messageKey);
+            }
+            else
+            {
+                _dialogService.ShowError(this, "MatchHistory_RecordingFailureTitle", messageKey);
+            }
         }
-        else
-        {
-            ClientRuntime.Errors.RecordFailure(exception, operation, LogLevel.Error);
-        }
+        ClientRuntime.Errors.RecordFailure(exception, operation, LogLevel.Error);
     }
 
     private void ShowFailure(MatchStatus status, string connectionMessageKey)
     {
+        historyLoadingIndicator.Tag = false;
+        if (status == MatchStatus.InvalidSession)
+        {
+            return;
+        }
         string messageKey = status == MatchStatus.ServiceUnavailable
             ? connectionMessageKey : RemoteMatchMessages.GetMessageResourceKey(status, false);
-        _dialogService.ShowError(this, "MatchHistory_RetrievalErrorTitle",
+        if (connectionMessageKey == "MatchHistory_ConnectionFailedMessage")
+        {
+            emptyHistoryTextBlock.Visibility = Visibility.Collapsed;
+            _dialogService.ShowError(this, "MatchHistory_RetrievalErrorTitle", messageKey);
+            return;
+        }
+        _dialogService.ShowError(this, "MatchHistory_RecordingFailureTitle",
             messageKey);
     }
 

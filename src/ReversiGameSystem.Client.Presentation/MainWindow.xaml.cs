@@ -16,12 +16,13 @@ public partial class MainWindow : NavigationWindow
         Closed += OnClosed;
     }
 
-    private void OnSessionInvalidated()
+    private void OnSessionInvalidated(bool isGuest)
     {
         Navigate(new LoginScreenPage());
         LocalizationManager localization = LocalizationManager.Instance;
+        string messageKey = isGuest ? "RemoteMatch_GuestUnavailable" : "Session_InvalidatedMessage";
         DialogService.ShowMessage(this, localization["Session_InvalidatedTitle"],
-            localization["Session_InvalidatedMessage"]);
+            localization[messageKey]);
     }
 
     private void OnNetworkLost()

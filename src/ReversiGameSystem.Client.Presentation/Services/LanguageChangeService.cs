@@ -13,7 +13,7 @@ internal static class LanguageChangeService
     private const string ConfirmationTitleKey = "Common_ChangeLanguageTitle";
     private const string ConfirmationMessageKey = "Common_ChangeLanguageMessage";
     private const string PersistenceErrorTitleKey = "LanguageSettings_PersistenceErrorTitle";
-    private const string PersistenceErrorMessageKey = "LanguageSettings_PersistenceErrorMessage";
+    private const string LocalOnlyMessageKey = "LanguageSettings_LocalOnlyMessage";
     private const string NotAvailablePrefix = "LanguageSettings_NotAvailable";
     private const string ResourcesErrorPrefix = "LanguageSettings_ResourcesError";
     private const string TitleSuffix = "Title";
@@ -59,48 +59,18 @@ internal static class LanguageChangeService
         languageComboBox.IsEnabled = false;
         try
         {
-            if (!session.IsGuest && sessionToken != null
-                && !string.IsNullOrWhiteSpace(sessionToken))
+            PreferencesStatus saveStatus =
+                await SaveLanguagePreference(changeLanguage, selectedCulture);
+            if (sessionToken != ClientRuntime.CurrentSession.SessionToken
+                || saveStatus is PreferencesStatus.OperationInProgress
+                    or PreferencesStatus.InvalidSession)
             {
-                PreferencesStatus status = await changeLanguage(selectedCulture);
-                if (sessionToken != ClientRuntime.CurrentSession.SessionToken)
-                {
-                    return;
-                }
-                if (status == PreferencesStatus.OperationInProgress)
-                {
-                    return;
-                }
-                if (status != PreferencesStatus.Success)
-                {
-                    dialogs.ShowError(languageComboBox,
-                        PersistenceErrorTitleKey, PersistenceErrorMessageKey);
-                    return;
-                }
+                return;
             }
-
-            LanguageChangeResult languageStatus = localization.TrySetCulture(selectedCulture);
-            applied = languageStatus == LanguageChangeResult.Success;
-            if (!applied)
+            applied = ApplyLanguageResources(languageComboBox, selectedCulture, localization);
+            if (applied)
             {
-                string prefix = languageStatus == LanguageChangeResult.NotAvailable
-                    ? NotAvailablePrefix : ResourcesErrorPrefix;
-                dialogs.ShowError(languageComboBox, prefix + TitleSuffix, prefix + MessageSuffix);
-            }
-        }
-        catch (Exception exception) when (RemoteCall.IsDeclaredFault(exception))
-        {
-            if (languageComboBox.IsLoaded
-                && sessionToken == ClientRuntime.CurrentSession.SessionToken)
-            {
-                ClientRuntime.Errors.ReportOperationFailure(exception,
-                    nameof(LanguageChangeService),
-                    "LanguageSettings_UnconfirmedChangeMessage");
-            }
-            else
-            {
-                ClientRuntime.Errors.RecordFailure(exception, nameof(LanguageChangeService),
-                    LogLevel.Error);
+                ShowLanguagePersistenceWarning(languageComboBox, saveStatus, localization);
             }
         }
         finally
@@ -111,5 +81,55 @@ internal static class LanguageChangeService
                 languageComboBox.SelectedValue = localization.CultureName;
             }
         }
+    }
+
+    private static void ShowLanguagePersistenceWarning(ComboBox languageComboBox,
+        PreferencesStatus status, LocalizationManager localization)
+    {
+        if (status == PreferencesStatus.Success)
+        {
+            return;
+        }
+        string messageKey = status == PreferencesStatus.ServiceUnavailable
+            ? "LanguageSettings_LocalOnlyConnectionMessage" : LocalOnlyMessageKey;
+        DialogService dialogs = new DialogService(localization);
+        dialogs.ShowWarning(languageComboBox, PersistenceErrorTitleKey, messageKey);
+    }
+
+    private static bool ApplyLanguageResources(ComboBox languageComboBox,
+        string selectedCulture, LocalizationManager localization)
+    {
+        LanguageChangeResult status = localization.TrySetCulture(selectedCulture);
+        bool applied = status == LanguageChangeResult.Success;
+        if (!applied)
+        {
+            string prefix = status == LanguageChangeResult.NotAvailable
+                ? NotAvailablePrefix : ResourcesErrorPrefix;
+            DialogService dialogs = new DialogService(localization);
+            dialogs.ShowError(languageComboBox, prefix + TitleSuffix, prefix + MessageSuffix);
+        }
+        return applied;
+    }
+
+    private static async Task<PreferencesStatus> SaveLanguagePreference(
+        Func<string, Task<PreferencesStatus>> changeLanguage, string selectedCulture)
+    {
+        ClientSession session = ClientRuntime.CurrentSession;
+        if (session.IsGuest || string.IsNullOrWhiteSpace(session.SessionToken))
+        {
+            return PreferencesStatus.Success;
+        }
+        PreferencesStatus status;
+        try
+        {
+            status = await changeLanguage(selectedCulture);
+        }
+        catch (Exception exception) when (RemoteCall.IsDeclaredFault(exception))
+        {
+            ClientRuntime.Errors.RecordFailure(exception,
+                nameof(LanguageChangeService), LogLevel.Error);
+            status = PreferencesStatus.MissingPreferences;
+        }
+        return status;
     }
 }

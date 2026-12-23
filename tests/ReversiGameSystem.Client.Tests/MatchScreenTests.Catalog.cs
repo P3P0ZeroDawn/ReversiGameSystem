@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.ServiceModel;
 using System.Windows;
 using System.Windows.Controls;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -16,6 +17,7 @@ public sealed partial class MatchScreenTests
 {
     private const string CatalogMatchCode = "ABC234";
     private const string CatalogGuestName = "Guest";
+    private const long CatalogAccountId = 1;
     private const int CatalogTurnDurationSeconds = 40;
 
     [TestMethod]
@@ -155,12 +157,13 @@ public sealed partial class MatchScreenTests
             PumpUntil(() => matches.Items.Count == 2);
             string actualLoadingMessage = string.Empty;
             string expectedLoadingMessage =
-                LocalizationManager.Instance["AvailableMatches_LoadingMessage"];
+                LocalizationManager.Instance["ObservableMatches_Updating"];
 
             void CaptureLoadingMessage()
             {
                 actualLoadingMessage =
-                    Control<TextBlock>(page, "emptyObservableMatchesTextBlock").Text;
+                    Control<ContentControl>(page, "observableLoadingIndicator").Content.ToString()
+                    ?? string.Empty;
             }
 
             service.BeforeListResponse = () => page.Dispatcher.Invoke(CaptureLoadingMessage);
@@ -171,6 +174,44 @@ public sealed partial class MatchScreenTests
         }
 
         VerifyCatalogScreen(VerifyLoadingMessage);
+    }
+
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void Catalog_PendingRefresh_ShowsSharedLoadingIndicator(bool observing)
+    {
+        void VerifyIndicator(AvailableMatchesPage page, ObservableGameplayServiceStub service)
+        {
+            string indicatorName = observing
+                ? "observableLoadingIndicator" : "joinableLoadingIndicator";
+            bool indicatorWasVisible = false;
+            PumpUntil(() => Control<ItemsControl>(page, "spectatableMatchesItemsControl")
+                .Items.Count == 2);
+            void CaptureIndicator()
+            {
+                indicatorWasVisible =
+                    Control<ContentControl>(page, indicatorName).Visibility == Visibility.Visible;
+            }
+            void InspectPendingQuery()
+            {
+                page.Dispatcher.Invoke(CaptureIndicator);
+            }
+            if (observing)
+            {
+                service.BeforeListResponse = InspectPendingQuery;
+            }
+            else
+            {
+                service.BeforeAvailableListResponse = InspectPendingQuery;
+            }
+
+            service.PublishCatalogChanges();
+            PumpUntil(() => indicatorWasVisible);
+
+            Assert.IsTrue(indicatorWasVisible);
+        }
+        VerifyCatalogScreen(VerifyIndicator);
     }
 
     [TestMethod]
@@ -225,6 +266,132 @@ public sealed partial class MatchScreenTests
         VerifyCatalogScreen(VerifyClosedChannel);
     }
 
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void Catalog_FailedRefresh_ShowsRetainedDataWarning(bool observing)
+    {
+        string expectedMessage =
+            LocalizationManager.Instance["AvailableMatches_PreviousMatchesFailureMessage"];
+        VerifyFailedCatalogRefresh(observing, (_, dialogs) =>
+            Assert.AreEqual(expectedMessage, dialogs.LastMessage));
+    }
+
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void Catalog_FailedRefresh_ShowsOneAlert(bool observing)
+    {
+        VerifyFailedCatalogRefresh(observing, (_, dialogs) =>
+            Assert.AreEqual(1, dialogs.MessageCount));
+    }
+
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void Catalog_FailedRefresh_RemovesLoadingIndicator(bool observing)
+    {
+        VerifyFailedCatalogRefresh(observing, (indicator, _) =>
+            Assert.IsFalse(Equals(true, indicator.Tag)));
+    }
+
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void Catalog_InitialQueryFailures_ShowOneAlert(bool failBothQueries)
+    {
+        VerifyFailedCatalogOpening(failBothQueries, (_, dialogs) =>
+            Assert.AreEqual(1, dialogs.MessageCount));
+    }
+
+    [TestMethod]
+    [DataRow(false, "AvailableMatches_JoinableLoadFailureMessage")]
+    [DataRow(true, "AvailableMatches_CatalogLoadFailureMessage")]
+    public void Catalog_InitialQueryFailures_DescribeAffectedLists(
+        bool failBothQueries, string messageKey)
+    {
+        VerifyFailedCatalogOpening(failBothQueries, (_, dialogs) =>
+            Assert.AreEqual(LocalizationManager.Instance[messageKey], dialogs.LastMessage));
+    }
+
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void Catalog_InitialQueryFailure_DoesNotRepeatAlertInPanel(bool failBothQueries)
+    {
+        void VerifyState(AvailableMatchesPage page, ModalDialogDriver _)
+        {
+            Assert.IsNull(page.FindName("joinableStatusTextBlock"));
+        }
+        VerifyFailedCatalogOpening(failBothQueries, VerifyState);
+    }
+
+    private static void VerifyFailedCatalogRefresh(bool observing,
+        Action<ContentControl, ModalDialogDriver> verify)
+    {
+        void VerifyRefresh(AvailableMatchesPage page, ObservableGameplayServiceStub service)
+        {
+            string indicatorName = observing
+                ? "observableLoadingIndicator" : "joinableLoadingIndicator";
+            ContentControl indicator = Control<ContentControl>(page, indicatorName);
+            PumpUntil(() => Control<ItemsControl>(page, "spectatableMatchesItemsControl")
+                .Items.Count == 2);
+            if (observing)
+            {
+                service.BeforeListResponse = RejectCatalogQuery;
+            }
+            else
+            {
+                service.BeforeAvailableListResponse = RejectCatalogQuery;
+            }
+            using ModalDialogDriver dialogs = new ModalDialogDriver(dialog => dialog.Close());
+
+            dialogs.Perform(service.PublishCatalogChanges,
+                () => dialogs.MessageCount > 0);
+
+            verify(indicator, dialogs);
+        }
+        VerifyCatalogScreen(VerifyRefresh);
+    }
+
+    private static void VerifyFailedCatalogOpening(bool failBothQueries,
+        Action<AvailableMatchesPage, ModalDialogDriver> verify)
+    {
+        void VerifyOpening()
+        {
+            ClientRuntime.CurrentSession.StartAuthenticated(new AuthenticatedAccountSession(
+                ObserverSessionToken, CatalogAccountId, "Observer", "observer@example.test",
+                "en-US",
+                DateTime.UtcNow.Add(ReplaySessionLifetime)));
+            using ObservableGameplayServiceStub service = new ObservableGameplayServiceStub();
+            service.BeforeAvailableListResponse = RejectCatalogQuery;
+            if (failBothQueries)
+            {
+                service.BeforeListResponse = RejectCatalogQuery;
+            }
+            AvailableMatchesPage page = new AvailableMatchesPage(service.Catalog, null);
+            Window window = CreateScreenWindow(page);
+            using ModalDialogDriver dialogs = new ModalDialogDriver(dialog => dialog.Close());
+            try
+            {
+                dialogs.Perform(window.Show, () => page.IsLoaded && page.IsEnabled);
+
+                verify(page, dialogs);
+            }
+            finally
+            {
+                CloseScreenWindow(window, page);
+                ClientRuntime.CurrentSession.Clear();
+            }
+        }
+        WpfTestApplication.Current.VerifyScreen(VerifyOpening);
+    }
+
+    private static void RejectCatalogQuery()
+    {
+        throw new FaultException<Proxy.ServiceFault>(new Proxy.ServiceFault());
+    }
+
     private static void VerifyCatalogScreen(
         Action<AvailableMatchesPage, ObservableGameplayServiceStub> verification,
         bool guest = false,
@@ -244,7 +411,8 @@ public sealed partial class MatchScreenTests
             else
             {
                 ClientRuntime.CurrentSession.StartAuthenticated(new AuthenticatedAccountSession(
-                    ObserverSessionToken, 1, "Observer", "observer@example.test", "en-US",
+                    ObserverSessionToken, CatalogAccountId, "Observer", "observer@example.test",
+                    "en-US",
                     DateTime.UtcNow.Add(ReplaySessionLifetime)));
             }
 
@@ -278,4 +446,6 @@ public sealed partial class MatchScreenTests
 
         WpfTestApplication.Current.VerifyScreen(VerifyCatalog);
     }
+
+
 }

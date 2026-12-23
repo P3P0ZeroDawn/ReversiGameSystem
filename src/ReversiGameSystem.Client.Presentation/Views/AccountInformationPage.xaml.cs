@@ -156,20 +156,54 @@ public partial class AccountInformationPage : Page
         await LoadProfile(viewModel);
     }
 
-    private async Task LoadProfile(PlayerProfileViewModel viewModel)
+    private async Task LoadProfile(
+        PlayerProfileViewModel viewModel, bool statisticsRequested = false)
     {
+        ContentControl indicator = statisticsRequested
+            ? statisticsLoadingIndicator : profileLoadingIndicator;
+        string operationKey = statisticsRequested ? "Statistics" : "Profile";
+        _dialogService.ShowQueryLoading(indicator, operationKey, viewModel.IsReady);
         try
         {
             ProfileStatus status = await viewModel.LoadProfile();
-            if (IsLoaded && viewModel.IsCurrentSession() && status != ProfileStatus.Success)
-            {
-                ShowProfileLoadError(status == ProfileStatus.ServiceUnavailable);
-            }
+            indicator.Tag = false;
+            RenderProfileQueryResult(viewModel, status, statisticsRequested);
         }
         catch (Exception exception) when (RemoteCall.IsDeclaredFault(exception)
             || exception is IOException or NotSupportedException or FormatException)
         {
-            ReportProfileFailure(exception, nameof(PlayerProfileViewModel.LoadProfile), viewModel);
+            indicator.Tag = false;
+            if (RemoteCall.IsDeclaredFault(exception))
+            {
+                ShowProfileLoadError(viewModel, statisticsRequested, false);
+            }
+            else if (IsLoaded && viewModel.IsCurrentSession())
+            {
+                _dialogService.ShowError(this, "AccountInformation_PictureLoadFailureTitle",
+                    "AccountInformation_PictureDisplayFailureMessage");
+            }
+            string operation = statisticsRequested
+                ? nameof(OnStatisticsRequested) : nameof(PlayerProfileViewModel.LoadProfile);
+            ClientRuntime.Errors.RecordFailure(exception, operation, LogLevel.Error);
+        }
+        finally
+        {
+            indicator.Tag = false;
+        }
+    }
+
+    private void RenderProfileQueryResult(PlayerProfileViewModel viewModel,
+        ProfileStatus status, bool statisticsRequested)
+    {
+        if (!IsLoaded || !viewModel.IsCurrentSession()
+            || status is ProfileStatus.SubmissionInProgress or ProfileStatus.InvalidSession)
+        {
+            return;
+        }
+        if (status != ProfileStatus.Success)
+        {
+            ShowProfileLoadError(viewModel, statisticsRequested,
+                status == ProfileStatus.ServiceUnavailable);
         }
     }
 
@@ -180,7 +214,7 @@ public partial class AccountInformationPage : Page
         {
             return;
         }
-        await LoadProfile(viewModel);
+        await LoadProfile(viewModel, statisticsRequested: true);
     }
 
     private void OnProfileChanged(object? sender, PropertyChangedEventArgs e)
@@ -221,11 +255,46 @@ public partial class AccountInformationPage : Page
         }
     }
 
-    private void ShowProfileLoadError(bool connectionFailed)
+    private void ShowProfileLoadError(
+        PlayerProfileViewModel viewModel, bool statisticsRequested, bool connectionFailed)
     {
-        string resourcePrefix = connectionFailed
-            ? "PlayerStatistics_ServerConnectionFailed" : "PlayerStatistics_RetrievalError";
-        _dialogService.ShowError(this, resourcePrefix + "Title", resourcePrefix + "Message");
+        if (!IsLoaded || !ReferenceEquals(viewModel, _profileViewModel)
+            || !viewModel.IsCurrentSession())
+        {
+            return;
+        }
+        if (viewModel.IsPictureUnavailable)
+        {
+            string pictureMessageKey = connectionFailed
+                ? "AccountInformation_PictureLoadFailureMessageConnection"
+                : "AccountInformation_PictureLoadFailureMessage";
+            _dialogService.ShowError(this, "AccountInformation_PictureLoadFailureTitle",
+                pictureMessageKey);
+            return;
+        }
+        if (statisticsRequested)
+        {
+            ShowStatisticsQueryFailure(viewModel.IsOwnProfile, connectionFailed);
+        }
+        else
+        {
+            string messageKey = connectionFailed
+                ? "AccountInformation_LoadFailureMessageConnection"
+                : "AccountInformation_LoadFailureMessage";
+            _dialogService.ShowError(this, "AccountInformation_LoadFailureTitle", messageKey);
+        }
+    }
+
+    private void ShowStatisticsQueryFailure(bool ownProfile, bool connectionFailed)
+    {
+        string messageKey = ownProfile
+            ? "PlayerStatistics_OwnRetrievalErrorMessage"
+            : "PlayerStatistics_RetrievalErrorMessage";
+        if (connectionFailed)
+        {
+            messageKey += "Connection";
+        }
+        _dialogService.ShowError(this, "PlayerStatistics_RetrievalErrorTitle", messageKey);
     }
 
     private void ConfigurePublicProfile()

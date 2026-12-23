@@ -27,6 +27,10 @@ public partial class AvailableMatchesPage : Page
     private readonly DialogService _dialogService = new DialogService(LocalizationManager.Instance);
 
     private bool _loading;
+    private bool _loadingInitialQueries;
+    private bool _joinableFailureShown;
+    private bool _observableFailureShown;
+    private string _initialQueryFailureMessageKey = string.Empty;
     private MatchCatalogClient? _catalogClient;
     private ObservableMatchesViewModel? _observation;
     private MatchJoiningViewModel? _joining;
@@ -73,21 +77,37 @@ public partial class AvailableMatchesPage : Page
             canObserve ? _catalogClient : null);
         ConfigureSpectatorSection(canObserve);
 
-        if (!await OpenCatalogChannel(catalogClient))
-        {
-            return;
-        }
+        await LoadInitialQueries(catalogClient, canObserve);
+    }
 
-        if (!IsLoaded)
+    private async Task LoadInitialQueries(MatchCatalogClient catalogClient, bool canObserve)
+    {
+        _loadingInitialQueries = true;
+        _initialQueryFailureMessageKey = string.Empty;
+        _joinableFailureShown = false;
+        _observableFailureShown = false;
+        IsEnabled = false;
+        try
         {
-            _ = catalogClient.StopCatalog();
-            return;
+            bool isCatalogOpen = await OpenCatalogChannel(catalogClient);
+            if (isCatalogOpen && IsLoaded)
+            {
+                await LoadMatches(false);
+                if (IsLoaded && canObserve && _observation != null)
+                {
+                    await LoadObservableMatches(_observation);
+                }
+            }
         }
-
-        await LoadMatches(true);
-        if (IsLoaded && canObserve && _observation != null)
+        finally
         {
-            await LoadObservableMatches(_observation);
+            _loadingInitialQueries = false;
+            IsEnabled = true;
+        }
+        if (IsLoaded && _initialQueryFailureMessageKey.Length > 0)
+        {
+            _dialogService.ShowError(this, "AvailableMatches_RetrievalErrorTitle",
+                _initialQueryFailureMessageKey);
         }
     }
 
@@ -109,10 +129,12 @@ public partial class AvailableMatchesPage : Page
 
     private async Task<bool> OpenCatalogChannel(MatchCatalogClient catalogClient)
     {
+        _dialogService.ShowQueryLoading(joinableLoadingIndicator, "Matches",
+            availableMatchesItemsControl.Items.Count > 0);
         try
         {
             MatchStatus status = await catalogClient.StartCatalog(CancellationToken.None);
-            if (!IsLoaded)
+            if (!IsLoaded || status == MatchStatus.InvalidSession)
             {
                 return false;
             }
@@ -121,11 +143,8 @@ public partial class AvailableMatchesPage : Page
                 string messageKey = status == MatchStatus.ServiceUnavailable
                     ? MatchListConnectionFailedMessageKey
                     : RemoteMatchMessages.GetMessageResourceKey(status, _guestName != null);
-                emptyMatchesTextBlock.SetBinding(TextBlock.TextProperty,
-                    new Binding("[" + messageKey + "]") { Source = LocalizationManager.Instance });
-                emptyObservableMatchesTextBlock.SetBinding(TextBlock.TextProperty,
-                    new Binding("[" + messageKey + "]") { Source = LocalizationManager.Instance });
-                _dialogService.ShowError(this, "AvailableMatches_RetrievalErrorTitle", messageKey);
+                ShowMatchQueryFailure(false, messageKey);
+                ShowMatchQueryFailure(true, messageKey);
                 return false;
             }
             return true;
@@ -134,16 +153,16 @@ public partial class AvailableMatchesPage : Page
         {
             if (IsLoaded)
             {
-                ClientRuntime.Errors.ReportOperationFailure(exception,
-                    nameof(MatchCatalogClient.StartCatalog),
-                    "AvailableMatches_CatalogLoadFailureMessage");
+                ShowMatchQueryFailure(false, "AvailableMatches_CatalogLoadFailureMessage");
+                ShowMatchQueryFailure(true, "AvailableMatches_CatalogLoadFailureMessage");
             }
-            else
-            {
-                ClientRuntime.Errors.RecordFailure(exception,
-                    nameof(MatchCatalogClient.StartCatalog), LogLevel.Error);
-            }
+            ClientRuntime.Errors.RecordFailure(exception,
+                nameof(MatchCatalogClient.StartCatalog), LogLevel.Error);
             return false;
+        }
+        finally
+        {
+            joinableLoadingIndicator.Tag = false;
         }
     }
 
@@ -218,6 +237,9 @@ public partial class AvailableMatchesPage : Page
             return;
         }
         _loading = true;
+        emptyMatchesTextBlock.Visibility = Visibility.Collapsed;
+        _dialogService.ShowQueryLoading(joinableLoadingIndicator, "Matches",
+            availableMatchesItemsControl.Items.Count > 0);
         if (disablePage)
         {
             IsEnabled = false;
@@ -237,6 +259,7 @@ public partial class AvailableMatchesPage : Page
         }
         finally
         {
+            joinableLoadingIndicator.Tag = false;
             if (ReferenceEquals(joining, _joining))
             {
                 _loading = false;
@@ -255,7 +278,7 @@ public partial class AvailableMatchesPage : Page
         {
             return MatchStatus.InvalidSession;
         }
-        if (status == MatchStatus.SubmissionInProgress)
+        if (status is MatchStatus.SubmissionInProgress or MatchStatus.InvalidSession)
         {
             return status;
         }
@@ -269,7 +292,13 @@ public partial class AvailableMatchesPage : Page
             new Binding("[" + messageKey + "]") { Source = LocalizationManager.Instance });
         if (status != MatchStatus.Success)
         {
-            _dialogService.ShowError(this, "AvailableMatches_RetrievalErrorTitle", messageKey);
+            ShowMatchQueryFailure(false, status == MatchStatus.ServiceUnavailable
+                ? "AvailableMatches_JoinableLoadFailureMessageConnection" : messageKey);
+        }
+        else
+        {
+            _joinableFailureShown = false;
+            emptyMatchesTextBlock.ClearValue(VisibilityProperty);
         }
         return status;
     }
@@ -280,34 +309,13 @@ public partial class AvailableMatchesPage : Page
         {
             return;
         }
+        _dialogService.ShowQueryLoading(observableLoadingIndicator, "ObservableMatches",
+            spectatableMatchesItemsControl.Items.Count > 0);
         try
         {
-            emptyObservableMatchesTextBlock.SetBinding(TextBlock.TextProperty,
-                new Binding("[AvailableMatches_LoadingMessage]")
-                {
-                    Source = LocalizationManager.Instance
-                });
+            emptyObservableMatchesTextBlock.Visibility = Visibility.Collapsed;
             MatchStatus status = await observation.LoadObservableMatches();
-            if (!IsLoaded
-                || !observation.IsCurrentSession()
-                || status == MatchStatus.SubmissionInProgress)
-            {
-                return;
-            }
-
-            string messageKey = status switch
-            {
-                MatchStatus.Success => "AvailableMatches_NoSpectatableMessage",
-                MatchStatus.ServiceUnavailable => MatchListConnectionFailedMessageKey,
-                _ => RemoteMatchMessages.GetMessageResourceKey(status, false)
-            };
-            emptyObservableMatchesTextBlock.SetBinding(TextBlock.TextProperty,
-                new Binding("[" + messageKey + "]") { Source = LocalizationManager.Instance });
-            if (status != MatchStatus.Success)
-            {
-                _dialogService.ShowError(this, "AvailableMatches_RetrievalErrorTitle",
-                    messageKey);
-            }
+            RenderObservableQueryResult(observation, status);
         }
         catch (OperationCanceledException) when (!observation.IsCurrentSession())
         {
@@ -317,23 +325,41 @@ public partial class AvailableMatchesPage : Page
         {
             if (IsLoaded && observation.IsCurrentSession())
             {
-                emptyObservableMatchesTextBlock.SetBinding(TextBlock.TextProperty,
-                    new Binding("[AvailableMatches_RetrievalErrorMessage]")
-                    {
-                        Source = LocalizationManager.Instance
-                    });
-                ClientRuntime.Errors.ReportOperationFailure(
-                    exception,
-                    nameof(ObservableMatchesViewModel.LoadObservableMatches),
-                    "AvailableMatches_LoadFailureMessage");
+                ShowMatchQueryFailure(true, "AvailableMatches_LoadFailureMessage");
             }
-            else
-            {
-                ClientRuntime.Errors.RecordFailure(
-                    exception,
-                    nameof(LoadObservableMatches),
-                    LogLevel.Error);
-            }
+            ClientRuntime.Errors.RecordFailure(exception,
+                nameof(ObservableMatchesViewModel.LoadObservableMatches), LogLevel.Error);
+        }
+        finally
+        {
+            observableLoadingIndicator.Tag = false;
+        }
+    }
+
+    private void RenderObservableQueryResult(
+        ObservableMatchesViewModel observation, MatchStatus status)
+    {
+        if (!IsLoaded || !observation.IsCurrentSession()
+            || status is MatchStatus.SubmissionInProgress or MatchStatus.InvalidSession)
+        {
+            return;
+        }
+        string messageKey = status switch
+        {
+            MatchStatus.Success => "AvailableMatches_NoSpectatableMessage",
+            MatchStatus.ServiceUnavailable => "AvailableMatches_LoadFailureMessageConnection",
+            _ => RemoteMatchMessages.GetMessageResourceKey(status, false)
+        };
+        emptyObservableMatchesTextBlock.SetBinding(TextBlock.TextProperty,
+            new Binding("[" + messageKey + "]") { Source = LocalizationManager.Instance });
+        if (status != MatchStatus.Success)
+        {
+            ShowMatchQueryFailure(true, messageKey);
+        }
+        else
+        {
+            _observableFailureShown = false;
+            emptyObservableMatchesTextBlock.ClearValue(VisibilityProperty);
         }
     }
 
@@ -442,16 +468,73 @@ public partial class AvailableMatchesPage : Page
     private void ReportMatchListFailure(Exception exception, string operation,
         MatchJoiningViewModel joining)
     {
+        if (operation == nameof(MatchJoiningViewModel.LoadAvailableMatches))
+        {
+            if (CanUpdateMatchLists(joining))
+            {
+                ShowMatchQueryFailure(false, "AvailableMatches_JoinableLoadFailureMessage");
+            }
+            ClientRuntime.Errors.RecordFailure(exception, operation, LogLevel.Error);
+            return;
+        }
         if (CanUpdateMatchLists(joining))
         {
-            string messageKey = operation == nameof(MatchJoiningViewModel.LoadAvailableMatches)
-                ? "AvailableMatches_JoinableLoadFailureMessage" : "Client_OperationFailedMessage";
-            ClientRuntime.Errors.ReportOperationFailure(exception, operation, messageKey);
+            ClientRuntime.Errors.ReportOperationFailure(exception, operation);
         }
         else
         {
             ClientRuntime.Errors.RecordFailure(exception, operation, LogLevel.Error);
         }
+    }
+
+    private void ShowMatchQueryFailure(bool observing, string messageKey)
+    {
+        ContentControl indicator = observing
+            ? observableLoadingIndicator : joinableLoadingIndicator;
+        indicator.Tag = false;
+        TextBlock empty = observing ? emptyObservableMatchesTextBlock : emptyMatchesTextBlock;
+        ItemsControl matches = observing
+            ? spectatableMatchesItemsControl : availableMatchesItemsControl;
+        empty.Visibility = Visibility.Collapsed;
+        bool noticeWasShown = observing ? _observableFailureShown : _joinableFailureShown;
+        if (observing)
+        {
+            _observableFailureShown = true;
+        }
+        else
+        {
+            _joinableFailureShown = true;
+        }
+        string alertKey = SelectMatchQueryFailureMessage(matches, messageKey);
+        if (_loadingInitialQueries)
+        {
+            RecordInitialQueryFailure(alertKey);
+        }
+        else if (!noticeWasShown)
+        {
+            _dialogService.ShowError(this, "AvailableMatches_RetrievalErrorTitle", alertKey);
+        }
+    }
+
+    private static string SelectMatchQueryFailureMessage(ItemsControl matches, string messageKey)
+    {
+        if (matches.Items.Count == 0)
+        {
+            return messageKey;
+        }
+        bool connectionFailed = messageKey.EndsWith("Connection", StringComparison.Ordinal)
+            || messageKey == MatchListConnectionFailedMessageKey;
+        string alertKey = connectionFailed
+            ? "AvailableMatches_PreviousMatchesFailureMessageConnection"
+            : "AvailableMatches_PreviousMatchesFailureMessage";
+        return alertKey;
+    }
+
+    private void RecordInitialQueryFailure(string messageKey)
+    {
+        _initialQueryFailureMessageKey = _initialQueryFailureMessageKey.Length == 0
+            || _initialQueryFailureMessageKey == messageKey
+            ? messageKey : "AvailableMatches_CatalogLoadFailureMessage";
     }
 
     private void ShowJoinWarning(string resourceName)

@@ -37,7 +37,13 @@
                          TextChanged="OnSearchTextChanged" Margin="0" />
             </StackPanel>
             <Grid Grid.Row="3" Margin="0,16,0,16">
-                <ScrollViewer VerticalScrollBarVisibility="Auto"
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <ContentControl x:Name="searchLoadingIndicator"
+                                   Style="{StaticResource QueryLoadingIndicatorStyle}" />
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled"
                               CanContentScroll="False">
                     <ItemsControl x:Name="resultsItemsControl">
@@ -75,7 +81,7 @@
                     </ItemsControl>
                 </ScrollViewer>
 
-                <TextBlock x:Name="noResultsTextBlock"
+                <TextBlock x:Name="noResultsTextBlock" Grid.Row="1"
                            Text="{Binding [AddFriends_SearchPromptMessage]}"
                            Style="{StaticResource MainMenuEmptyTextStyle}"
                            TextAlignment="Center" TextWrapping="Wrap"

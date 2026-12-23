@@ -49,6 +49,7 @@ internal sealed class FriendshipViewModel : INotifyPropertyChanged
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
+    public bool IsSearching { get; private set; }
     public PlayerAccount[] Players { get; private set; } = Array.Empty<PlayerAccount>();
     public FriendItem[] Friends { get; private set; } = Array.Empty<FriendItem>();
     public FriendRequestItem[] IncomingRequests { get; private set; }
@@ -94,6 +95,14 @@ internal sealed class FriendshipViewModel : INotifyPropertyChanged
         }
     }
 
+    internal bool IsLoadingRequests
+    {
+        get
+        {
+            return _loadingRequests;
+        }
+    }
+
     private void OnSessionChanged()
     {
         if (!IsCurrentSession())
@@ -130,6 +139,7 @@ internal sealed class FriendshipViewModel : INotifyPropertyChanged
         }
         StopPlayerSearch();
         _playerSearchCancellation = new CancellationTokenSource();
+        CancellationTokenSource searchCancellation = _playerSearchCancellation;
         CancellationToken cancellationToken = _playerSearchCancellation.Token;
         string submittedSearch = searchText.Trim();
         try
@@ -141,28 +151,44 @@ internal sealed class FriendshipViewModel : INotifyPropertyChanged
                 return FriendshipStatus.Success;
             }
             await Task.Delay(SearchTypingDelay, cancellationToken);
-            FriendshipStatus status =
-                await _friendships.FindPlayers(_sessionToken, submittedSearch);
-            if (!IsCurrentSession())
-            {
-                return FriendshipStatus.InvalidSession;
-            }
-            if (cancellationToken.IsCancellationRequested)
-            {
-                return FriendshipStatus.SubmissionInProgress;
-            }
-            if (status == FriendshipStatus.Success)
-            {
-                Players = _friendships.ReadPlayers();
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Players)));
-            }
-            return status;
+            IsSearching = true;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsSearching)));
+            return await ReadMatchingPlayers(submittedSearch, cancellationToken);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
             return IsCurrentSession()
                 ? FriendshipStatus.SubmissionInProgress : FriendshipStatus.InvalidSession;
         }
+        finally
+        {
+            if (ReferenceEquals(_playerSearchCancellation, searchCancellation))
+            {
+                IsSearching = false;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsSearching)));
+            }
+        }
+    }
+
+    private async Task<FriendshipStatus> ReadMatchingPlayers(
+        string searchText, CancellationToken cancellationToken)
+    {
+        FriendshipStatus status =
+            await _friendships.FindPlayers(_sessionToken, searchText);
+        if (!IsCurrentSession())
+        {
+            return FriendshipStatus.InvalidSession;
+        }
+        if (cancellationToken.IsCancellationRequested)
+        {
+            return FriendshipStatus.SubmissionInProgress;
+        }
+        if (status == FriendshipStatus.Success)
+        {
+            Players = _friendships.ReadPlayers();
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Players)));
+        }
+        return status;
     }
 
     private void StopPlayerSearch()
@@ -170,6 +196,8 @@ internal sealed class FriendshipViewModel : INotifyPropertyChanged
         _playerSearchCancellation?.Cancel();
         _playerSearchCancellation?.Dispose();
         _playerSearchCancellation = null;
+        IsSearching = false;
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsSearching)));
     }
 
     internal async Task<FriendshipStatus> LoadPendingRequests()
@@ -281,8 +309,10 @@ internal sealed class FriendshipViewModel : INotifyPropertyChanged
     internal async Task LoadFriendPictures(PlayerProfileClient profiles, ClientErrorHandler errors)
     {
         int generation = _friendPictureGeneration;
-        foreach (FriendItem friend in Friends.Where(item => item.HasProfileImage
-            && !_friendPictures.ContainsKey(item.AccountId)))
+        long[] accountIds = Friends.Where(friend => friend.HasProfileImage
+            && !_friendPictures.ContainsKey(friend.AccountId))
+            .Select(friend => friend.AccountId).ToArray();
+        foreach (long accountId in accountIds)
         {
             if (!IsCurrentSession())
             {
@@ -290,23 +320,14 @@ internal sealed class FriendshipViewModel : INotifyPropertyChanged
             }
             try
             {
-                ProfileStatus status = await profiles.LoadProfileImage(friend.AccountId);
-                if (!IsCurrentSession() || generation != _friendPictureGeneration
-                    || status is ProfileStatus.InvalidSession or ProfileStatus.ServiceUnavailable)
+                ProfileStatus status = await profiles.LoadProfileImage(accountId);
+                if (!CanApplyFriendPicture(generation, status))
                 {
                     return;
                 }
                 if (status == ProfileStatus.Success)
                 {
-                    PlayerImageContent image = profiles.ReadProfileImage(friend.AccountId);
-                    BitmapSource? picture = PlayerImageService.CreatePreview(
-                        image, FriendPictureSize);
-                    _friendPictures[friend.AccountId] = picture;
-                    foreach (FriendItem currentFriend in Friends.Where(
-                        item => item.AccountId == friend.AccountId && item.HasProfileImage))
-                    {
-                        currentFriend.Picture = picture;
-                    }
+                    ApplyFriendPicture(accountId, profiles.ReadProfileImage(accountId));
                 }
             }
             catch (Exception exception) when (RemoteCall.IsDeclaredFault(exception)
@@ -314,6 +335,23 @@ internal sealed class FriendshipViewModel : INotifyPropertyChanged
             {
                 errors.RecordFailure(exception, nameof(LoadFriendPictures), LogLevel.Warning);
             }
+        }
+    }
+
+    private bool CanApplyFriendPicture(int generation, ProfileStatus status)
+    {
+        return IsCurrentSession() && generation == _friendPictureGeneration
+            && status is not (ProfileStatus.InvalidSession or ProfileStatus.ServiceUnavailable);
+    }
+
+    private void ApplyFriendPicture(long accountId, PlayerImageContent image)
+    {
+        BitmapSource? picture = PlayerImageService.CreatePreview(image, FriendPictureSize);
+        _friendPictures[accountId] = picture;
+        foreach (FriendItem friend in Friends.Where(
+            item => item.AccountId == accountId && item.HasProfileImage))
+        {
+            friend.Picture = picture;
         }
     }
 

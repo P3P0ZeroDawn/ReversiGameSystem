@@ -1,5 +1,7 @@
 using System;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
 using ReversiGameSystem.Accounts;
 using ReversiGameSystem.Features.Accounts;
 using ReversiGameSystem.Friendships;
@@ -73,6 +75,21 @@ internal sealed class DialogService
         ConfigureDialogOwner(dialog, source);
 
         return dialog.ShowDialog() == true;
+    }
+
+    internal void ShowQueryFailure(TextBlock status, string messageKey)
+    {
+        status.SetBinding(TextBlock.TextProperty,
+            new Binding("[" + messageKey + "]") { Source = _localization });
+        status.Visibility = Visibility.Visible;
+    }
+
+    internal void ShowQueryLoading(ContentControl indicator, string operation, bool updating)
+    {
+        string messageKey = operation + (updating ? "_Updating" : "_Loading");
+        indicator.SetBinding(ContentControl.ContentProperty,
+            new Binding("[" + messageKey + "]") { Source = _localization });
+        indicator.Tag = true;
     }
 
     internal ActionChoiceDialogResult Choose(

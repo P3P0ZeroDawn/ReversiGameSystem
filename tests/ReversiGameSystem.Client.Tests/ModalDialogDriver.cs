@@ -35,6 +35,7 @@ internal sealed class ModalDialogDriver : IDisposable
     internal Action<Window> RespondToChoice { get; set; } = dialog => dialog.Close();
 
     internal string LastMessage { get; private set; } = string.Empty;
+    internal int MessageCount { get; private set; }
 
     internal void Submit(Button button, Func<bool> completed)
     {
@@ -94,6 +95,7 @@ internal sealed class ModalDialogDriver : IDisposable
             .OfType<MessageDialogWindow>().Where(window => window.IsVisible).ToArray())
         {
             LastMessage = ((TextBlock)dialog.FindName("dialogMessageTextBlock")).Text;
+            MessageCount++;
             dialog.Close();
         }
         if (_completed())

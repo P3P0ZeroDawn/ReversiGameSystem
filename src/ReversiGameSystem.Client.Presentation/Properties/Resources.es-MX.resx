@@ -832,7 +832,7 @@
     <value>Estadísticas no disponibles</value>
   </data>
   <data name="PlayerStatistics_RetrievalErrorMessage" xml:space="preserve">
-    <value>No pudimos actualizar el perfil y las estadísticas de este jugador. Se conservan los datos confirmados, si los hay. Selecciona Ver estadísticas para reintentar.</value>
+    <value>El servidor no pudo consultar los datos necesarios para actualizar las estadísticas de este jugador en este momento. Sus últimos resultados podrían no aparecer todavía. Por favor, vuelve a consultarlas más tarde.</value>
   </data>
   <data name="MainMenu_SettingsButton" xml:space="preserve">
     <value>Opciones</value>
@@ -1080,7 +1080,7 @@
   <data name="MatchHistory_ConnectionLostReason" xml:space="preserve"><value>Pérdida de conexión</value></data>
   <data name="MatchHistory_ServerConnectionFailedTitle" xml:space="preserve"><value>Historial de partidas no disponible</value></data>
   <data name="MatchHistory_ServerConnectionFailedMessage" xml:space="preserve"><value>No se pudo establecer comunicación con el servidor para recuperar tu historial de partidas.</value></data>
-  <data name="MatchHistory_RetrievalErrorTitle" xml:space="preserve"><value>No fue posible consultar el historial</value></data>
+  <data name="MatchHistory_RetrievalErrorTitle" xml:space="preserve"><value>Historial no disponible</value></data>
   <data name="MatchHistory_RetrievalErrorMessage" xml:space="preserve"><value>No pudimos actualizar tu historial de partidas. Se conservan las entradas cargadas anteriormente. Inténtalo de nuevo más tarde.</value></data>
   <data name="MatchInformation_Title" xml:space="preserve"><value>Información de la partida</value></data>
   <data name="MatchInformation_ReplayMode" xml:space="preserve"><value>Repetición de partida registrada</value></data>
@@ -1123,7 +1123,7 @@
   <data name="AvailableMatches_WaitingState" xml:space="preserve"><value>Esperando a un segundo jugador</value></data>
   <data name="AvailableMatches_ServerConnectionFailedTitle" xml:space="preserve"><value>Servicio de partidas no disponible</value></data>
   <data name="AvailableMatches_ServerConnectionFailedMessage" xml:space="preserve"><value>No se pudo contactar al servicio de partidas. No se mostró la lista de partidas disponibles.</value></data>
-  <data name="AvailableMatches_RetrievalErrorTitle" xml:space="preserve"><value>Partidas disponibles no accesibles</value></data>
+  <data name="AvailableMatches_RetrievalErrorTitle" xml:space="preserve"><value>Consulta de partidas</value></data>
   <data name="AvailableMatches_RetrievalErrorMessage" xml:space="preserve"><value>No pudimos actualizar la lista de partidas. Se conservan las entradas cargadas anteriormente, si las hay. Vuelve a abrir la lista más tarde para reintentar.</value></data>
   <data name="WaitingForOpponent_TurnTimeFormat" xml:space="preserve"><value>Tiempo por turno: {0} s</value></data>
   <data name="WaitingForOpponent_ModifySettingsButton" xml:space="preserve"><value>Modificar configuración</value></data>
@@ -1316,9 +1316,9 @@
   <data name="Friends_Loading" xml:space="preserve"><value>Cargando amigos…</value></data>
   <data name="Friends_Online" xml:space="preserve"><value>En línea</value></data>
   <data name="Friends_Offline" xml:space="preserve"><value>Desconectado</value></data>
-  <data name="Friends_PresenceUnavailable" xml:space="preserve"><value>La presencia no está disponible. Los amigos cargados anteriormente siguen visibles. Selecciona Actualizar amigos para reconectar.</value></data>
+  <data name="Friends_PresenceUnavailable" xml:space="preserve"><value>Sin conexión para actualizar quién está conectado. Por favor, selecciona Actualizar más tarde.</value></data>
   <data name="Friends_SessionUnavailable" xml:space="preserve"><value>Tu sesión no permite consultar amigos. Inicia sesión de nuevo.</value></data>
-  <data name="RemoteMatch_SessionExpired" xml:space="preserve"><value>Tu sesión ya no es válida. Inicia sesión nuevamente.</value></data>
+  <data name="RemoteMatch_SessionExpired" xml:space="preserve"><value>Tu sesión terminó porque venció su tiempo de validez o el servidor se reinició. Por favor, inicia sesión de nuevo para continuar.</value></data>
   <data name="RemoteMatch_AccessRejected" xml:space="preserve"><value>No puedes acceder a la partida en su estado actual.</value></data>
   <data name="RemoteMatch_ServerFailure" xml:space="preserve"><value>El servidor no pudo completar la operación. Inténtalo más tarde.</value></data>
   <data name="RemoteMatch_ConnectionFailed" xml:space="preserve"><value>No pudimos comunicarnos con el servidor para confirmar la operación. Comprueba su estado actual antes de reintentarlo.</value></data>
@@ -1327,7 +1327,7 @@
   <data name="RemoteMatch_StateFormat" xml:space="preserve"><value>Negras: {0}   Blancas: {1}   Tu asiento: {2}   Duración del turno: {3} s</value></data>
   <data name="RemoteMatch_Send" xml:space="preserve"><value>Enviar</value></data>
   <data name="RemoteMatch_CloseView" xml:space="preserve"><value>Volver al menú (la partida continúa activa)</value></data>
-  <data name="RemoteMatch_GuestUnavailable" xml:space="preserve"><value>Tu sesión de invitado ya no está activa. Vuelve a entrar como invitado.</value></data>
+  <data name="RemoteMatch_GuestUnavailable" xml:space="preserve"><value>Tu sesión de invitado terminó porque venció su tiempo de validez o el servidor se reinició. Por favor, vuelve a entrar como invitado o inicia sesión con una cuenta.</value></data>
   <data name="InviteMatch_Button" xml:space="preserve"><value>Invitar a partida</value></data>
   <data name="InviteMatch_DialogTitle" xml:space="preserve"><value>Invitar a partida</value></data>
   <data name="InviteMatch_DialogPrompt" xml:space="preserve"><value>Ingresa la duración del turno en segundos (10 a 120) para la partida con {0}:</value></data>
@@ -1390,7 +1390,7 @@
     <value>Sesión no disponible</value>
   </data>
   <data name="Account_SessionExpiredMessage" xml:space="preserve">
-    <value>Inicia sesión nuevamente para administrar tu cuenta.</value>
+    <value>Tu sesión terminó porque venció su tiempo de validez o el servidor se reinició. Por favor, inicia sesión de nuevo para continuar.</value>
   </data>
   <data name="Account_ServiceUnavailableTitle" xml:space="preserve">
     <value>Conexión no disponible</value>
@@ -1455,23 +1455,23 @@
   <data name="Chat_SendUnconfirmedMessage" xml:space="preserve"><value>No pudimos confirmar el envío del mensaje. Conservamos el texto. Referencia: {0}.</value></data>
   <data name="Chat_HistoryUnavailableMessage" xml:space="preserve"><value>No pudimos actualizar la conversación. Se conservan los mensajes recibidos y la partida continúa. El chat se intentará recuperar al reconectar o al volver a entrar a la partida. Referencia: {0}.</value></data>
   <data name="Chat_HistoryUnavailableStatus" xml:space="preserve"><value>La conversación no está disponible en este momento.</value></data>
-  <data name="MatchHistory_LoadFailureMessage" xml:space="preserve"><value>No pudimos actualizar tu historial de partidas. Se conservan las entradas cargadas anteriormente, si las hay. Vuelve a abrir el historial para reintentar. Referencia: {0}.</value></data>
-  <data name="MatchHistory_RecordingFailureMessage" xml:space="preserve"><value>No pudimos cargar la repetición de esta partida. Puedes reintentar seleccionando la partida de nuevo. Referencia: {0}.</value></data>
-  <data name="AvailableMatches_LoadFailureMessage" xml:space="preserve"><value>No pudimos actualizar las partidas para observar. Se conservan las entradas cargadas anteriormente, si las hay, y pueden haber cambiado. Vuelve a abrir esta pantalla para reintentar. Referencia: {0}.</value></data>
-  <data name="AvailableMatches_JoinableLoadFailureMessage" xml:space="preserve"><value>No pudimos actualizar las partidas para unirte. Se conservan las entradas cargadas anteriormente, si las hay, y pueden haber cambiado. Vuelve a abrir esta pantalla para reintentar. Referencia: {0}.</value></data>
+  <data name="MatchHistory_LoadFailureMessage" xml:space="preserve"><value>El servidor no pudo consultar los datos necesarios para actualizar tu historial de partidas en este momento. Tus partidas más recientes podrían no aparecer todavía. Por favor, vuelve a abrir el historial más tarde.</value></data>
+  <data name="MatchHistory_RecordingFailureMessage" xml:space="preserve"><value>El servidor no pudo consultar los datos necesarios para abrir la repetición de esta partida en este momento. Por favor, vuelve a seleccionar la partida más tarde.</value></data>
+  <data name="AvailableMatches_LoadFailureMessage" xml:space="preserve"><value>El servidor no pudo consultar los datos necesarios para mostrar las partidas en curso en este momento. Por favor, vuelve a abrir esta pantalla más tarde.</value></data>
+  <data name="AvailableMatches_JoinableLoadFailureMessage" xml:space="preserve"><value>El servidor no pudo consultar los datos necesarios para mostrar las partidas disponibles en este momento. Por favor, vuelve a abrir esta pantalla más tarde.</value></data>
   <data name="Friends_PresenceUnknown" xml:space="preserve"><value>Presencia no disponible</value></data>
-  <data name="Friends_RefreshUnavailable" xml:space="preserve"><value>No se pudo actualizar la lista de amigos. Se conservan las entradas cargadas anteriormente.</value></data>
-  <data name="Friends_LoadFailureMessage" xml:space="preserve"><value>No pudimos actualizar tus amigos. Se conservan las entradas cargadas anteriormente. Intenta actualizar de nuevo más tarde. Referencia: {0}.</value></data>
-  <data name="Leaderboard_LoadFailureMessage" xml:space="preserve"><value>No pudimos actualizar la clasificación. Se conservan las entradas cargadas anteriormente. Vuelve al menú más tarde para reintentar. Referencia: {0}.</value></data>
-  <data name="Friends_SearchFailureMessage" xml:space="preserve"><value>No pudimos actualizar la búsqueda de jugadores. Se conservan los resultados anteriores, que pueden corresponder a otra búsqueda. Intenta buscar de nuevo. Referencia: {0}.</value></data>
-  <data name="Friends_RequestsFailureMessage" xml:space="preserve"><value>No pudimos actualizar tus solicitudes de amistad. Se conservan las solicitudes cargadas anteriormente, si las hay. Vuelve a abrir las solicitudes para reintentar. Referencia: {0}.</value></data>
+  <data name="Friends_RefreshUnavailable" xml:space="preserve"><value>El servidor no pudo cargar tus amigos. Por favor, selecciona Actualizar más tarde.</value></data>
+  <data name="Friends_LoadFailureMessage" xml:space="preserve"><value>El servidor no pudo cargar tus amigos. Por favor, selecciona Actualizar más tarde.</value></data>
+  <data name="Leaderboard_LoadFailureMessage" xml:space="preserve"><value>El servidor no pudo consultar los datos necesarios para actualizar la clasificación en este momento. Por favor, vuelve al menú más tarde para intentarlo de nuevo.</value></data>
+  <data name="Friends_SearchFailureMessage" xml:space="preserve"><value>El servidor no pudo consultar los datos necesarios para buscar jugadores en este momento. Por favor, inténtalo más tarde.</value></data>
+  <data name="Friends_RequestsFailureMessage" xml:space="preserve"><value>El servidor no pudo consultar los datos necesarios para actualizar tus solicitudes de amistad en este momento. Podrías tener nuevas solicitudes o respuestas que aún no aparecen. Por favor, vuelve a abrir las solicitudes más tarde.</value></data>
   <data name="Settings_LoadRequiredMessage" xml:space="preserve"><value>Tus preferencias todavía no se han cargado. Los ajustes estarán disponibles cuando se complete la consulta.</value></data>
-  <data name="MatchHistory_ConnectionFailedMessage" xml:space="preserve"><value>No pudimos comunicarnos con el servidor para actualizar tu historial de partidas. Se conservan las entradas cargadas anteriormente, si las hay. Vuelve a abrir el historial para reintentar.</value></data>
-  <data name="MatchHistory_RecordingConnectionFailedMessage" xml:space="preserve"><value>No pudimos comunicarnos con el servidor para cargar la repetición. Puedes reintentar seleccionando la partida de nuevo.</value></data>
-  <data name="AvailableMatches_ConnectionFailedMessage" xml:space="preserve"><value>No pudimos comunicarnos con el servidor para actualizar las listas de partidas. Se conservan las entradas cargadas anteriormente, si las hay. Vuelve a abrir esta pantalla para reintentar.</value></data>
-  <data name="AvailableMatches_CatalogLoadFailureMessage" xml:space="preserve"><value>No pudimos consultar las listas de partidas. Se conservan las entradas cargadas anteriormente, si las hay. Vuelve a abrir esta pantalla para reintentar. Referencia: {0}.</value></data>
+  <data name="MatchHistory_ConnectionFailedMessage" xml:space="preserve"><value>No se pudo comunicar con el servidor para actualizar tu historial de partidas. Tus partidas más recientes podrían no aparecer todavía. Por favor, vuelve a abrir el historial más tarde.</value></data>
+  <data name="MatchHistory_RecordingConnectionFailedMessage" xml:space="preserve"><value>No se pudo comunicar con el servidor para abrir la repetición de esta partida. Por favor, vuelve a seleccionar la partida más tarde.</value></data>
+  <data name="AvailableMatches_ConnectionFailedMessage" xml:space="preserve"><value>No se pudo comunicar con el servidor para mostrar las partidas disponibles. Por favor, vuelve a abrir esta pantalla más tarde.</value></data>
+  <data name="AvailableMatches_CatalogLoadFailureMessage" xml:space="preserve"><value>El servidor no pudo consultar los datos necesarios para mostrar las partidas disponibles en este momento. Por favor, vuelve a abrir esta pantalla más tarde.</value></data>
   <data name="Session_InvalidatedTitle" xml:space="preserve"><value>Sesión finalizada</value></data>
-  <data name="Session_InvalidatedMessage" xml:space="preserve"><value>Tu sesión ha finalizado. Inicia sesión de nuevo para continuar.</value></data>
+  <data name="Session_InvalidatedMessage" xml:space="preserve"><value>Tu sesión terminó porque venció su tiempo de validez o el servidor se reinició. Por favor, inicia sesión de nuevo para continuar.</value></data>
   <data name="LoginScreen_RateLimitTitle" xml:space="preserve"><value>Demasiados intentos de acceso</value></data>
   <data name="LoginScreen_RateLimitMessage" xml:space="preserve"><value>Has realizado demasiados intentos de acceso. Espera hasta un minuto antes de volver a intentarlo.</value></data>
   <data name="UsernameModification_UnchangedTitle" xml:space="preserve"><value>Nombre de usuario sin cambios</value></data>
@@ -1481,4 +1481,54 @@
   <data name="Client_ConnectionLostTitle" xml:space="preserve"><value>Conexión perdida</value></data>
   <data name="Client_ConnectionLostMessage" xml:space="preserve"><value>Se perdió la conexión con el servidor. Verifica tu conexión e inténtalo de nuevo.</value></data>
   <data name="Game_PersistencePendingMessage" xml:space="preserve"><value>La partida terminó, pero todavía no se ha confirmado el guardado de sus datos. El servidor seguirá intentando guardarlos. El registro de esta partida podría perderse y no contar para tus estadísticas.</value></data>
+  <data name="Client_PreviousDataMessage" xml:space="preserve"><value>La información mostrada puede estar desactualizada.</value></data>
+  <data name="Friends_SearchPreviousFailureMessage" xml:space="preserve"><value>El servidor no pudo consultar los datos necesarios para buscar jugadores en este momento. Los jugadores que aparecen corresponden a una búsqueda anterior. Por favor, inténtalo más tarde.</value></data>
+  <data name="AccountInformation_LoadFailureMessage" xml:space="preserve"><value>El servidor no pudo consultar los datos necesarios para abrir el perfil de este jugador en este momento. Por favor, vuelve a abrirlo más tarde.</value></data>
+  <data name="AccountInformation_PictureLoadFailureMessage" xml:space="preserve"><value>El servidor no pudo mostrar la foto de este jugador en este momento. Los demás datos del perfil están disponibles. Por favor, vuelve a abrir el perfil más tarde.</value></data>
+  <data name="MatchHistory_RecordingFailureTitle" xml:space="preserve"><value>Repetición no disponible</value></data>
+  <data name="AccountInformation_LoadFailureTitle" xml:space="preserve"><value>Perfil no disponible</value></data>
+  <data name="AccountInformation_PictureLoadFailureTitle" xml:space="preserve"><value>Foto no disponible</value></data>
+  <data name="FriendRequests_LoadFailureTitle" xml:space="preserve"><value>Solicitudes no disponibles</value></data>
+  <data name="Friends_SearchFailureTitle" xml:space="preserve"><value>Búsqueda de jugadores</value></data>
+  <data name="AvailableMatches_PreviousMatchesFailureMessage" xml:space="preserve"><value>El servidor no pudo consultar los datos necesarios para actualizar las partidas disponibles en este momento. Algunas de las que aparecen podrían haber comenzado o estar completas. Por favor, vuelve a abrir esta pantalla más tarde.</value></data>
+  <data name="PlayerStatistics_OwnRetrievalErrorMessage" xml:space="preserve"><value>El servidor no pudo consultar los datos necesarios para actualizar tus estadísticas en este momento. Tus últimos resultados podrían no aparecer todavía. Por favor, vuelve a consultarlas más tarde.</value></data>
+  <data name="Friends_SearchFailureMessageConnection" xml:space="preserve"><value>No se pudo comunicar con el servidor para buscar jugadores. Por favor, inténtalo más tarde.</value></data>
+  <data name="Friends_SearchPreviousFailureMessageConnection" xml:space="preserve"><value>No se pudo comunicar con el servidor para buscar jugadores. Los jugadores que aparecen corresponden a una búsqueda anterior. Por favor, inténtalo más tarde.</value></data>
+  <data name="Friends_RequestsFailureMessageConnection" xml:space="preserve"><value>No se pudo comunicar con el servidor para actualizar tus solicitudes de amistad. Podrías tener nuevas solicitudes o respuestas que aún no aparecen. Por favor, vuelve a abrir las solicitudes más tarde.</value></data>
+  <data name="Friends_LoadFailureMessageConnection" xml:space="preserve"><value>No se pudo conectar para actualizar tus amigos. Por favor, selecciona Actualizar más tarde.</value></data>
+  <data name="Friends_RefreshUnavailableConnection" xml:space="preserve"><value>No se pudo comunicar con el servidor para actualizar tu lista de amigos. Por favor, selecciona Actualizar para intentarlo de nuevo.</value></data>
+  <data name="Leaderboard_LoadFailureMessageConnection" xml:space="preserve"><value>No se pudo comunicar con el servidor para actualizar la clasificación. Por favor, vuelve al menú más tarde para intentarlo de nuevo.</value></data>
+  <data name="AvailableMatches_CatalogLoadFailureMessageConnection" xml:space="preserve"><value>No se pudo comunicar con el servidor para mostrar las partidas disponibles. Por favor, vuelve a abrir esta pantalla más tarde.</value></data>
+  <data name="AvailableMatches_JoinableLoadFailureMessageConnection" xml:space="preserve"><value>No se pudo comunicar con el servidor para mostrar las partidas disponibles. Por favor, vuelve a abrir esta pantalla más tarde.</value></data>
+  <data name="AvailableMatches_LoadFailureMessageConnection" xml:space="preserve"><value>No se pudo comunicar con el servidor para mostrar las partidas en curso. Por favor, vuelve a abrir esta pantalla más tarde.</value></data>
+  <data name="AvailableMatches_PreviousMatchesFailureMessageConnection" xml:space="preserve"><value>No se pudo comunicar con el servidor para actualizar las partidas disponibles. Algunas de las que aparecen podrían haber comenzado o estar completas. Por favor, vuelve a abrir esta pantalla más tarde.</value></data>
+  <data name="AccountInformation_LoadFailureMessageConnection" xml:space="preserve"><value>No se pudo comunicar con el servidor para abrir el perfil de este jugador. Por favor, vuelve a abrirlo más tarde.</value></data>
+  <data name="AccountInformation_PictureLoadFailureMessageConnection" xml:space="preserve"><value>No se pudo comunicar con el servidor para mostrar la foto de este jugador. Los demás datos del perfil están disponibles. Por favor, vuelve a abrir el perfil más tarde.</value></data>
+  <data name="PlayerStatistics_RetrievalErrorMessageConnection" xml:space="preserve"><value>No se pudo comunicar con el servidor para actualizar las estadísticas de este jugador. Sus últimos resultados podrían no aparecer todavía. Por favor, vuelve a consultarlas más tarde.</value></data>
+  <data name="PlayerStatistics_OwnRetrievalErrorMessageConnection" xml:space="preserve"><value>No se pudo comunicar con el servidor para actualizar tus estadísticas. Tus últimos resultados podrían no aparecer todavía. Por favor, vuelve a consultarlas más tarde.</value></data>
+  <data name="MatchHistory_LoadFailureMessageConnection" xml:space="preserve"><value>No se pudo comunicar con el servidor para actualizar tu historial de partidas. Tus partidas más recientes podrían no aparecer todavía. Por favor, vuelve a abrir el historial más tarde.</value></data>
+  <data name="MatchHistory_RecordingFailureMessageConnection" xml:space="preserve"><value>No se pudo comunicar con el servidor para abrir la repetición de esta partida. Por favor, vuelve a seleccionar la partida más tarde.</value></data>
+  <data name="AccountInformation_PictureDisplayFailureMessage" xml:space="preserve"><value>No se pudo mostrar la foto de este jugador porque la imagen recibida no se pudo abrir. Los demás datos del perfil están disponibles. Por favor, vuelve a abrir el perfil más tarde.</value></data>
+  <data name="LanguageSettings_LocalOnlyMessage" xml:space="preserve"><value>El idioma se cambió en este equipo, pero el servidor no pudo guardar tu preferencia. Al volver a entrar podría aparecer el idioma anterior. Por favor, vuelve a elegirlo cuando el servicio esté disponible.</value></data>
+  <data name="LanguageSettings_LocalOnlyConnectionMessage" xml:space="preserve"><value>El idioma se cambió en este equipo, pero no se pudo comunicar con el servidor para guardarlo. Al volver a entrar podría aparecer el idioma anterior. Por favor, vuelve a elegirlo cuando recuperes la conexión.</value></data>
+  <data name="Friends_Updating" xml:space="preserve"><value>Actualizando amigos…</value></data>
+  <data name="Leaderboard_Loading" xml:space="preserve"><value>Cargando clasificación…</value></data>
+  <data name="Leaderboard_Updating" xml:space="preserve"><value>Actualizando clasificación…</value></data>
+  <data name="Matches_Loading" xml:space="preserve"><value>Cargando partidas disponibles…</value></data>
+  <data name="Matches_Updating" xml:space="preserve"><value>Actualizando partidas disponibles…</value></data>
+  <data name="ObservableMatches_Loading" xml:space="preserve"><value>Cargando partidas en curso…</value></data>
+  <data name="ObservableMatches_Updating" xml:space="preserve"><value>Actualizando partidas en curso…</value></data>
+  <data name="Profile_Loading" xml:space="preserve"><value>Cargando perfil…</value></data>
+  <data name="Profile_Updating" xml:space="preserve"><value>Actualizando perfil…</value></data>
+  <data name="Statistics_Loading" xml:space="preserve"><value>Cargando estadísticas…</value></data>
+  <data name="Statistics_Updating" xml:space="preserve"><value>Actualizando estadísticas…</value></data>
+  <data name="History_Loading" xml:space="preserve"><value>Cargando historial de partidas…</value></data>
+  <data name="History_Updating" xml:space="preserve"><value>Actualizando historial de partidas…</value></data>
+  <data name="Requests_Loading" xml:space="preserve"><value>Cargando solicitudes de amistad…</value></data>
+  <data name="Requests_Updating" xml:space="preserve"><value>Actualizando solicitudes de amistad…</value></data>
+  <data name="Players_Loading" xml:space="preserve"><value>Cargando jugadores…</value></data>
+  <data name="Players_Updating" xml:space="preserve"><value>Actualizando jugadores…</value></data>
+  <data name="Replay_Loading" xml:space="preserve"><value>Cargando repetición…</value></data>
+  <data name="Replay_Updating" xml:space="preserve"><value>Actualizando repetición…</value></data>
+  <data name="Friends_UpdatesUnavailable" xml:space="preserve"><value>No se pudieron actualizar las solicitudes de amistad. Por favor, inténtalo más tarde.</value></data>
 </root>

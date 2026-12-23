@@ -26,7 +26,13 @@
                        Style="{StaticResource AuthenticationSupportingTextStyle}"
                        TextWrapping="Wrap" Margin="0,0,0,16" />
             <Grid Grid.Row="2">
-                <ScrollViewer VerticalScrollBarVisibility="Auto"
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <ContentControl x:Name="requestsLoadingIndicator"
+                                   Style="{StaticResource QueryLoadingIndicatorStyle}" />
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled"
                               CanContentScroll="False">
                     <ItemsControl x:Name="requestsItemsControl">
@@ -70,7 +76,7 @@
                     </ItemsControl>
                 </ScrollViewer>
 
-                <TextBlock x:Name="emptyRequestsTextBlock"
+                <TextBlock x:Name="emptyRequestsTextBlock" Grid.Row="1"
                            Text="{Binding [FriendRequests_EmptyMessage]}"
                            Style="{StaticResource MainMenuEmptyTextStyle}"
                            TextAlignment="Center" TextWrapping="Wrap"

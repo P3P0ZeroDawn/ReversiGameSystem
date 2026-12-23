@@ -96,6 +96,10 @@ public partial class MainMenuPage : Page
 
     private async Task LoadLeaderboard()
     {
+        _dialogService.ShowQueryLoading(leaderboardLoadingIndicator, "Leaderboard",
+            _leaderboardViewModel.Rows.Length > 0);
+        leaderboardStatusTextBlock.Visibility = Visibility.Collapsed;
+        topWinnersEmptyTextBlock.Visibility = Visibility.Collapsed;
         try
         {
             LeaderboardStatus status = await _leaderboardViewModel.LoadLeaderboard(
@@ -110,7 +114,7 @@ public partial class MainMenuPage : Page
             }
             if (status != LeaderboardStatus.Success)
             {
-                ShowLeaderboardError();
+                ShowLeaderboardError(status == LeaderboardStatus.ServiceUnavailable);
                 return;
             }
             RenderLeaderboard();
@@ -118,11 +122,19 @@ public partial class MainMenuPage : Page
         }
         catch (CommunicationException exception)
         {
-            ReportMenuOperationFailure(exception, nameof(LeaderboardViewModel.LoadLeaderboard));
+            ShowLeaderboardError(exception is not FaultException);
+            ClientRuntime.Errors.RecordFailure(exception,
+                nameof(LeaderboardViewModel.LoadLeaderboard), LogLevel.Error);
         }
         catch (TimeoutException exception)
         {
-            ReportMenuOperationFailure(exception, nameof(LeaderboardViewModel.LoadLeaderboard));
+            ShowLeaderboardError(true);
+            ClientRuntime.Errors.RecordFailure(exception,
+                nameof(LeaderboardViewModel.LoadLeaderboard), LogLevel.Error);
+        }
+        finally
+        {
+            leaderboardLoadingIndicator.Tag = false;
         }
     }
 
@@ -151,20 +163,9 @@ public partial class MainMenuPage : Page
 
     private void ReportMenuOperationFailure(Exception exception, string operation)
     {
-        bool requiresFriendshipSession = operation is nameof(LoadFriends)
-            or nameof(FriendshipViewModel.LoadPendingRequests);
-        bool isCurrentOperation = !requiresFriendshipSession
-            || _friendsViewModel.IsCurrentSession();
-        if (IsLoaded && isCurrentOperation)
+        if (IsLoaded)
         {
-            string messageKey = operation switch
-            {
-                nameof(LeaderboardViewModel.LoadLeaderboard) => "Leaderboard_LoadFailureMessage",
-                nameof(LoadFriends) => "Friends_LoadFailureMessage",
-                nameof(FriendshipViewModel.LoadPendingRequests) => "Friends_RequestsFailureMessage",
-                _ => "Client_OperationFailedMessage"
-            };
-            ClientRuntime.Errors.ReportOperationFailure(exception, operation, messageKey);
+            ClientRuntime.Errors.ReportOperationFailure(exception, operation);
         }
         else
         {
@@ -175,18 +176,24 @@ public partial class MainMenuPage : Page
 
     private void RenderLeaderboard()
     {
+        leaderboardStatusTextBlock.Visibility = Visibility.Collapsed;
         topWinnersItemsControl.ItemsSource = _leaderboardViewModel.Rows;
         topWinnersEmptyTextBlock.Visibility = _leaderboardViewModel.IsLoaded
             && _leaderboardViewModel.Rows.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    private void ShowLeaderboardError()
+    private void ShowLeaderboardError(bool connectionFailed)
     {
+        if (!IsLoaded)
+        {
+            return;
+        }
+        leaderboardLoadingIndicator.Tag = false;
         topWinnersEmptyTextBlock.Visibility = Visibility.Collapsed;
-        _dialogService.ShowError(
-            this,
-            "MainMenu_TopWinnersUnavailableTitle",
-            "MainMenu_TopWinnersUnavailableMessage");
+        string messageKey = connectionFailed
+            ? "Leaderboard_LoadFailureMessageConnection" : "Leaderboard_LoadFailureMessage";
+        _dialogService.ShowQueryFailure(leaderboardStatusTextBlock,
+            messageKey);
     }
 
     private void SubscribeFriends()
@@ -222,46 +229,59 @@ public partial class MainMenuPage : Page
 
     private async Task LoadFriends()
     {
+        _dialogService.ShowQueryLoading(friendsLoadingIndicator, "Friends",
+            _friendsViewModel.Friends.Length > 0);
         refreshFriendsButton.IsEnabled = false;
-        friendsStatusTextBlock.Text = LocalizationManager.Instance["Friends_Loading"];
+        friendsStatusTextBlock.Text = string.Empty;
         try
         {
             FriendshipStatus status = await _friendsViewModel.LoadFriends();
+            friendsLoadingIndicator.Tag = _friendsViewModel.IsLoadingFriends;
             if (!IsLoaded)
             {
                 return;
             }
-            string unavailableKey = status switch
+            RenderFriendQueryResult(status);
+            if (status == FriendshipStatus.Success && IsLoaded)
             {
-                FriendshipStatus.Success => string.Empty,
-                FriendshipStatus.InvalidSession or FriendshipStatus.MissingSessionToken
-                    or FriendshipStatus.InactiveAccount => "Friends_SessionUnavailable",
-                FriendshipStatus.ServiceUnavailable => "Friends_PresenceUnavailable",
-                FriendshipStatus.SubmissionInProgress => "Friends_Loading",
-                _ => throw new InvalidOperationException(
-                    "The friends query returned an unsupported status.")
-            };
-            if (status == FriendshipStatus.Success)
-            {
-                RenderFriends();
                 await LoadFriendPictures();
-            }
-            else
-            {
-                ShowFriendsUnavailable(unavailableKey);
             }
         }
         catch (FaultException<ServerProxy.ServiceFault> exception)
         {
+            friendsLoadingIndicator.Tag = false;
             if (IsLoaded && _friendsViewModel.IsCurrentSession())
             {
                 ShowFriendsUnavailable("Friends_RefreshUnavailable");
             }
-            ReportMenuOperationFailure(exception, nameof(LoadFriends));
+            ClientRuntime.Errors.RecordFailure(exception, nameof(LoadFriends), LogLevel.Error);
         }
         finally
         {
+            friendsLoadingIndicator.Tag = _friendsViewModel.IsLoadingFriends;
             refreshFriendsButton.IsEnabled = !_friendsViewModel.IsLoadingFriends;
+        }
+    }
+
+    private void RenderFriendQueryResult(FriendshipStatus status)
+    {
+        string unavailableKey = status switch
+        {
+            FriendshipStatus.Success => string.Empty,
+            FriendshipStatus.InvalidSession or FriendshipStatus.MissingSessionToken
+                or FriendshipStatus.InactiveAccount => "Friends_SessionUnavailable",
+            FriendshipStatus.ServiceUnavailable => "Friends_LoadFailureMessageConnection",
+            FriendshipStatus.SubmissionInProgress => "Friends_Loading",
+            _ => throw new InvalidOperationException(
+                "The friends query returned an unsupported status.")
+        };
+        if (status == FriendshipStatus.Success)
+        {
+            RenderFriends();
+        }
+        else
+        {
+            ShowFriendsUnavailable(unavailableKey);
         }
     }
 
@@ -305,11 +325,26 @@ public partial class MainMenuPage : Page
         }
         try
         {
-            await _friendsViewModel.LoadPendingRequests();
+            FriendshipStatus status = await _friendsViewModel.LoadPendingRequests();
+            if (!IsLoaded || !_friendsViewModel.IsCurrentSession())
+            {
+                return;
+            }
+            if (status == FriendshipStatus.ServiceUnavailable
+                && string.IsNullOrWhiteSpace(friendsStatusTextBlock.Text))
+            {
+                ShowFriendsUnavailable("Friends_UpdatesUnavailable");
+            }
         }
         catch (FaultException<ServerProxy.ServiceFault> exception)
         {
-            ReportMenuOperationFailure(exception, nameof(FriendshipViewModel.LoadPendingRequests));
+            if (IsLoaded && _friendsViewModel.IsCurrentSession()
+                && string.IsNullOrWhiteSpace(friendsStatusTextBlock.Text))
+            {
+                ShowFriendsUnavailable("Friends_UpdatesUnavailable");
+            }
+            ClientRuntime.Errors.RecordFailure(exception,
+                nameof(FriendshipViewModel.LoadPendingRequests), LogLevel.Error);
         }
     }
 
@@ -359,10 +394,14 @@ public partial class MainMenuPage : Page
 
     private void ShowFriendsUnavailable(string key)
     {
+        if (Equals(friendsLoadingIndicator.Tag, true))
+        {
+            return;
+        }
         _friendsViewModel.RefreshConfirmedFriends();
         friendsListPanel.Visibility = Visibility.Visible;
         friendsEmptyTextBlock.Visibility = Visibility.Collapsed;
-        friendsStatusTextBlock.Text = LocalizationManager.Instance[key];
+        _dialogService.ShowQueryFailure(friendsStatusTextBlock, key);
     }
 
     private void RenderFriends()

@@ -85,7 +85,13 @@
                         Background="#F7FAF8" BorderBrush="#D8E5DC"
                         BorderThickness="1" CornerRadius="8">
                     <Grid>
-                        <ScrollViewer VerticalScrollBarVisibility="Auto"
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <ContentControl x:Name="joinableLoadingIndicator"
+                                   Style="{StaticResource QueryLoadingIndicatorStyle}" />
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
                                       HorizontalScrollBarVisibility="Disabled"
                                       CanContentScroll="False">
                             <ItemsControl x:Name="availableMatchesItemsControl">
@@ -133,8 +139,8 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                         </ScrollViewer>
-                        <TextBlock x:Name="emptyMatchesTextBlock"
-                                   Text="{Binding [AvailableMatches_LoadingMessage]}"
+                        <TextBlock x:Name="emptyMatchesTextBlock" Grid.Row="1"
+                                   Text="{Binding [AvailableMatches_EmptyMessage]}" Visibility="Collapsed"
                                    TextAlignment="Center" TextWrapping="Wrap"
                                    VerticalAlignment="Center" HorizontalAlignment="Center">
                             <TextBlock.Style>
@@ -161,7 +167,13 @@
                         Background="#F7FAF8" BorderBrush="#D8E5DC"
                         BorderThickness="1" CornerRadius="8">
                     <Grid>
-                        <ScrollViewer VerticalScrollBarVisibility="Auto"
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <ContentControl x:Name="observableLoadingIndicator"
+                                   Style="{StaticResource QueryLoadingIndicatorStyle}" />
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
                                       HorizontalScrollBarVisibility="Disabled"
                                       CanContentScroll="False">
                             <ItemsControl x:Name="spectatableMatchesItemsControl">
@@ -223,8 +235,8 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                         </ScrollViewer>
-                        <TextBlock x:Name="emptyObservableMatchesTextBlock"
-                                   Text="{Binding [AvailableMatches_LoadingMessage]}"
+                        <TextBlock x:Name="emptyObservableMatchesTextBlock" Grid.Row="1"
+                                   Text="{Binding [AvailableMatches_NoSpectatableMessage]}" Visibility="Collapsed"
                                    TextAlignment="Center" TextWrapping="Wrap"
                                    VerticalAlignment="Center" HorizontalAlignment="Center">
                             <TextBlock.Style>

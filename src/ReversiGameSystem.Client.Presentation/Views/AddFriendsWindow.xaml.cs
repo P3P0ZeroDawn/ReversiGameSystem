@@ -19,6 +19,7 @@ internal partial class AddFriendsWindow : Window
     private readonly DialogService _dialogService = new DialogService(LocalizationManager.Instance);
     private readonly FriendshipViewModel _viewModel;
     private bool _ready;
+    private bool _queryFailureShown;
 
     internal AddFriendsWindow() : this(new FriendshipViewModel(
         ClientRuntime.FriendshipService, ClientRuntime.CurrentSession))
@@ -40,6 +41,7 @@ internal partial class AddFriendsWindow : Window
 
     private async void OnLoaded(object sender, RoutedEventArgs e)
     {
+        _viewModel.PropertyChanged += OnSearchActivityChanged;
         searchTextBox.Focus();
         _viewModel.IsActive = true;
         _ready = true;
@@ -48,8 +50,27 @@ internal partial class AddFriendsWindow : Window
 
     private void OnClosed(object? sender, EventArgs e)
     {
+        _viewModel.PropertyChanged -= OnSearchActivityChanged;
         _viewModel.IsActive = false;
         _ready = false;
+    }
+
+    private void OnSearchActivityChanged(object? sender, PropertyChangedEventArgs arguments)
+    {
+        if (arguments.PropertyName != nameof(FriendshipViewModel.IsSearching))
+        {
+            return;
+        }
+        if (_viewModel.IsSearching)
+        {
+            noResultsTextBlock.Visibility = Visibility.Collapsed;
+            _dialogService.ShowQueryLoading(searchLoadingIndicator,
+                "Players", _viewModel.Players.Length > 0);
+        }
+        else
+        {
+            searchLoadingIndicator.Tag = false;
+        }
     }
 
     private async Task LoadCandidates()
@@ -58,35 +79,60 @@ internal partial class AddFriendsWindow : Window
         try
         {
             FriendshipStatus status = await _viewModel.FindPlayers(searchTextBox.Text);
-            if (!IsLoaded)
-            {
-                return;
-            }
-            if (status == FriendshipStatus.Success)
-            {
-                string messageKey = string.IsNullOrWhiteSpace(searchTextBox.Text)
-                    ? "AddFriends_SearchPromptMessage" : "AddFriends_NoResultsMessage";
-                noResultsTextBlock.Text = LocalizationManager.Instance[messageKey];
-                noResultsTextBlock.Visibility = _viewModel.Players.Length == 0
-                    ? Visibility.Visible : Visibility.Collapsed;
-            }
-            else if (status != FriendshipStatus.SubmissionInProgress)
-            {
-                _dialogService.ShowFriendshipFailure(this, status);
-            }
+            RenderSearchQueryResult(status);
         }
         catch (FaultException<ServerProxy.ServiceFault> exception)
         {
             if (IsLoaded && _viewModel.IsCurrentSession())
             {
-                ClientRuntime.Errors.ReportOperationFailure(exception,
-                    nameof(FriendshipViewModel.FindPlayers), "Friends_SearchFailureMessage");
+                ShowSearchFailure(false);
             }
-            else
-            {
-                ClientRuntime.Errors.RecordFailure(
-                    exception, nameof(FriendshipViewModel.FindPlayers), LogLevel.Error);
-            }
+            ClientRuntime.Errors.RecordFailure(
+                exception, nameof(FriendshipViewModel.FindPlayers), LogLevel.Error);
+        }
+    }
+
+    private void RenderSearchQueryResult(FriendshipStatus status)
+    {
+        if (!IsLoaded || !_viewModel.IsCurrentSession()
+            || status is FriendshipStatus.SubmissionInProgress
+                or FriendshipStatus.InvalidSession or FriendshipStatus.MissingSessionToken)
+        {
+            return;
+        }
+        if (status == FriendshipStatus.Success)
+        {
+            _queryFailureShown = false;
+            string messageKey = string.IsNullOrWhiteSpace(searchTextBox.Text)
+                ? "AddFriends_SearchPromptMessage" : "AddFriends_NoResultsMessage";
+            noResultsTextBlock.Text = LocalizationManager.Instance[messageKey];
+            noResultsTextBlock.Visibility = _viewModel.Players.Length == 0
+                ? Visibility.Visible : Visibility.Collapsed;
+        }
+        else if (status == FriendshipStatus.InactiveAccount)
+        {
+            _dialogService.ShowError(this, "LoginScreen_AccountInactiveTitle",
+                "LoginScreen_AccountInactiveMessage");
+        }
+        else
+        {
+            ShowSearchFailure(status == FriendshipStatus.ServiceUnavailable);
+        }
+    }
+
+    private void ShowSearchFailure(bool connectionFailed)
+    {
+        noResultsTextBlock.Visibility = Visibility.Collapsed;
+        string messageKey = _viewModel.Players.Length > 0
+            ? "Friends_SearchPreviousFailureMessage" : "Friends_SearchFailureMessage";
+        if (connectionFailed)
+        {
+            messageKey += "Connection";
+        }
+        if (!_queryFailureShown)
+        {
+            _queryFailureShown = true;
+            _dialogService.ShowError(this, "Friends_SearchFailureTitle", messageKey);
         }
     }
 

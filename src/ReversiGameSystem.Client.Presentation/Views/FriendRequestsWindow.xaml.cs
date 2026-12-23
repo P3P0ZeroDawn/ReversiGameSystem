@@ -19,6 +19,7 @@ internal partial class FriendRequestsWindow : Window
     private readonly DialogService _dialogService = new DialogService(LocalizationManager.Instance);
     private readonly FriendshipViewModel _viewModel;
     private bool _subscribed;
+    private bool _queryFailureShown;
 
     internal FriendRequestsWindow() : this(new FriendshipViewModel(
         ClientRuntime.FriendshipService, ClientRuntime.CurrentSession))
@@ -44,7 +45,7 @@ internal partial class FriendRequestsWindow : Window
             ClientRuntime.FriendshipService.RequestsChanged += OnRequestsChanged;
             _subscribed = true;
         }
-        await LoadRequests();
+        await LoadRequests(showAlert: true);
     }
 
     private void OnClosed(object? sender, EventArgs e)
@@ -67,39 +68,86 @@ internal partial class FriendRequestsWindow : Window
         }
     }
 
-    private async Task LoadRequests()
+    private async Task LoadRequests(bool showAlert = false)
     {
+        _dialogService.ShowQueryLoading(requestsLoadingIndicator, "Requests",
+            _viewModel.IncomingRequests.Length > 0);
         emptyRequestsTextBlock.Visibility = Visibility.Collapsed;
         try
         {
             FriendshipStatus status = await _viewModel.LoadPendingRequests();
-            if (!IsLoaded)
-            {
-                return;
-            }
-            if (status == FriendshipStatus.Success)
-            {
-                emptyRequestsTextBlock.Visibility = _viewModel.IncomingRequests.Length == 0
-                    ? Visibility.Visible : Visibility.Collapsed;
-            }
-            else if (status != FriendshipStatus.SubmissionInProgress)
-            {
-                _dialogService.ShowFriendshipFailure(this, status);
-            }
+            requestsLoadingIndicator.Tag = _viewModel.IsLoadingRequests;
+            RenderRequestQueryResult(status, showAlert);
         }
         catch (FaultException<ServerProxy.ServiceFault> exception)
         {
             if (IsLoaded && _viewModel.IsCurrentSession())
             {
-                ClientRuntime.Errors.ReportOperationFailure(exception,
-                    nameof(FriendshipViewModel.LoadPendingRequests),
-                    "Friends_RequestsFailureMessage");
+                ShowRequestQueryFailure(showAlert, false);
             }
-            else
-            {
-                ClientRuntime.Errors.RecordFailure(
-                    exception, nameof(FriendshipViewModel.LoadPendingRequests), LogLevel.Error);
-            }
+            ClientRuntime.Errors.RecordFailure(
+                exception, nameof(FriendshipViewModel.LoadPendingRequests), LogLevel.Error);
+        }
+        finally
+        {
+            requestsLoadingIndicator.Tag = _viewModel.IsLoadingRequests;
+        }
+    }
+
+    private void RenderRequestQueryResult(FriendshipStatus status, bool showAlert)
+    {
+        if (!IsLoaded || !_viewModel.IsCurrentSession()
+            || status is FriendshipStatus.SubmissionInProgress
+                or FriendshipStatus.InvalidSession or FriendshipStatus.MissingSessionToken)
+        {
+            return;
+        }
+        if (status == FriendshipStatus.Success)
+        {
+            _queryFailureShown = false;
+            emptyRequestsTextBlock.Visibility = _viewModel.IncomingRequests.Length == 0
+                ? Visibility.Visible : Visibility.Collapsed;
+        }
+        else if (status == FriendshipStatus.ServiceUnavailable)
+        {
+            ShowRequestQueryFailure(showAlert, true);
+        }
+        else if (showAlert)
+        {
+            _dialogService.ShowFriendshipFailure(this, status);
+        }
+        else
+        {
+            ShowRequestQueryFailure(false, false);
+        }
+    }
+
+    private void ShowRequestQueryFailure(bool showAlert, bool connectionFailed)
+    {
+        requestsLoadingIndicator.Tag = false;
+        if (_queryFailureShown && !showAlert)
+        {
+            return;
+        }
+        _queryFailureShown = true;
+        string messageKey = connectionFailed
+            ? "Friends_RequestsFailureMessageConnection" : "Friends_RequestsFailureMessage";
+        _dialogService.ShowError(this, "FriendRequests_LoadFailureTitle", messageKey);
+    }
+
+    private void ShowRequestResponse(FriendRequestItem item,
+        bool accepted, FriendshipStatus status)
+    {
+        if (status == FriendshipStatus.Success)
+        {
+            string prefix = accepted ? "FriendRequestResponse_Accepted"
+                : "FriendRequestResponse_Rejected";
+            _dialogService.ShowInformation(this, prefix + "Title", prefix + "Message",
+                item.Request.Sender.Username);
+        }
+        else if (status != FriendshipStatus.SubmissionInProgress)
+        {
+            _dialogService.ShowFriendshipFailure(this, status);
         }
     }
 
@@ -131,17 +179,7 @@ internal partial class FriendRequestsWindow : Window
             {
                 return;
             }
-            if (status == FriendshipStatus.Success)
-            {
-                string prefix = accept ? "FriendRequestResponse_Accepted"
-                    : "FriendRequestResponse_Rejected";
-                _dialogService.ShowInformation(this, prefix + "Title", prefix + "Message",
-                    item.Request.Sender.Username);
-            }
-            else if (status != FriendshipStatus.SubmissionInProgress)
-            {
-                _dialogService.ShowFriendshipFailure(this, status);
-            }
+            ShowRequestResponse(item, accept, status);
             if (status is FriendshipStatus.Success or FriendshipStatus.RequestUnavailable)
             {
                 await LoadRequests();

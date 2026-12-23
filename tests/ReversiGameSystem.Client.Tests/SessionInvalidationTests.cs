@@ -8,6 +8,7 @@ using System.Windows.Threading;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Authentication;
 using ReversiGameSystem.Infrastructure;
+using ReversiGameSystem.Localization;
 using ReversiGameSystem.Matches;
 using ReversiGameSystem.Preferences;
 using ReversiGameSystem.Services;
@@ -32,14 +33,24 @@ public sealed class SessionInvalidationTests
     [TestMethod]
     public void SessionRejection_MainWindow_ReturnsToLogin()
     {
-        VerifyWindowInvalidation((window, _) =>
+        VerifyWindowInvalidation((window, _, _) =>
             Assert.IsInstanceOfType<LoginScreenPage>(window.Content));
     }
 
     [TestMethod]
     public void SessionRejection_MainWindow_DisplaysOneNotice()
     {
-        VerifyWindowInvalidation((_, notices) => Assert.AreEqual(1, notices));
+        VerifyWindowInvalidation((_, notices, _) => Assert.AreEqual(1, notices));
+    }
+
+    [TestMethod]
+    [DataRow(false, "Session_InvalidatedMessage")]
+    [DataRow(true, "RemoteMatch_GuestUnavailable")]
+    public void SessionRejection_MainWindow_DisplaysMessageForSessionRole(
+        bool isGuest, string messageKey)
+    {
+        VerifyWindowInvalidation((_, _, message) =>
+            Assert.AreEqual(LocalizationManager.Instance[messageKey], message), isGuest);
     }
 
     [TestMethod]
@@ -100,7 +111,7 @@ public sealed class SessionInvalidationTests
         {
             StartSession(CurrentToken);
             int notifications = 0;
-            void CountInvalidation()
+            void CountInvalidation(bool _)
             {
                 notifications++;
             }
@@ -221,11 +232,17 @@ public sealed class SessionInvalidationTests
         WpfTestApplication.Current.VerifyScreen(VerifyDisposedChannel);
     }
 
-    private static void VerifyWindowInvalidation(Action<MainWindow, int> verify)
+    private static void VerifyWindowInvalidation(
+        Action<MainWindow, int, string> verify, bool isGuest = false)
     {
         void VerifyWindow()
         {
             StartSession(CurrentToken);
+            if (isGuest)
+            {
+                ClientRuntime.CurrentSession.StartGuest(new GuestAccountSession(
+                    CurrentToken, "Guest", DateTime.UtcNow.AddHours(SessionLifetimeHours)));
+            }
             MainWindow window = new MainWindow
             {
                 WindowState = WindowState.Normal,
@@ -235,6 +252,7 @@ public sealed class SessionInvalidationTests
             };
             window.Navigate(new Page());
             int notices = 0;
+            string message = string.Empty;
             DispatcherTimer dismissNotice = new DispatcherTimer
             {
                 Interval = TimeSpan.FromMilliseconds(DialogPollMilliseconds)
@@ -245,6 +263,7 @@ public sealed class SessionInvalidationTests
                     .OfType<MessageDialogWindow>().ToArray())
                 {
                     notices++;
+                    message = ((TextBlock)dialog.FindName("dialogMessageTextBlock")).Text;
                     dialog.Close();
                 }
             }
@@ -257,7 +276,7 @@ public sealed class SessionInvalidationTests
                 RemoteCall.ReportSessionRejection(CreateRejection(), CurrentToken);
                 DrainDispatcher();
 
-                verify(window, notices);
+                verify(window, notices, message);
             }
             finally
             {
