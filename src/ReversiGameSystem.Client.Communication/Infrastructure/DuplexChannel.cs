@@ -36,7 +36,7 @@ internal sealed class DuplexChannel<TClient, TContract> : IDisposable
         "The service channel failed. CorrelationId: ";
     private const string ChannelFailureMessage = ChannelFailureMessagePrefix + "{CorrelationId}";
     private const string RecoveryCancelledMessage =
-        "Service channel recovery cancelled. CorrelationId: {CorrelationId}. "
+        "Service channel recovery cancelled. RecoveryId: {RecoveryId}. "
         + "ElapsedMilliseconds: {ElapsedMilliseconds}. Attempts: {Attempts}";
     private readonly object _channelLock = new object();
     private readonly SemaphoreSlim _requests = new SemaphoreSlim(
@@ -485,7 +485,7 @@ internal sealed class DuplexChannel<TClient, TContract> : IDisposable
         Exception? lastFailure = null;
         int attempts = 0;
         _logger.LogInformation(
-            "Service channel recovery started. CorrelationId: {CorrelationId}", correlationId);
+            "Service channel recovery started. RecoveryId: {RecoveryId}", correlationId);
 
         try
         {
@@ -526,7 +526,7 @@ internal sealed class DuplexChannel<TClient, TContract> : IDisposable
                         .ConfigureAwait(false);
                     recoveryToken.ThrowIfCancellationRequested();
                     _logger.LogInformation(
-                        "Service channel recovered. CorrelationId: {CorrelationId}. "
+                        "Service channel recovered. RecoveryId: {RecoveryId}. "
                         + "ElapsedMilliseconds: {ElapsedMilliseconds}. Attempts: {Attempts}",
                         correlationId, duration.ElapsedMilliseconds, attempts);
                     UpdateConnectionState(ChannelConnectionState.Connected);
@@ -569,7 +569,7 @@ internal sealed class DuplexChannel<TClient, TContract> : IDisposable
         long elapsedMilliseconds, int attempts)
     {
         _logger.LogWarning(
-            "Service channel recovery expired. CorrelationId: {CorrelationId}. "
+            "Service channel recovery expired. RecoveryId: {RecoveryId}. "
             + "ElapsedMilliseconds: {ElapsedMilliseconds}. Attempts: {Attempts}",
             correlationId, elapsedMilliseconds, attempts);
         UpdateConnectionState(ChannelConnectionState.Failed);
@@ -585,9 +585,9 @@ internal sealed class DuplexChannel<TClient, TContract> : IDisposable
         LogLevel level = fault is FaultException<ServerProxy.ServiceFault>
             ? LogLevel.Error : LogLevel.Warning;
         _logger.Log(level,
-            "Service channel recovery rejected. CorrelationId: {CorrelationId}. "
+            "Service channel recovery rejected. RecoveryId: {RecoveryId}. "
             + "ElapsedMilliseconds: {ElapsedMilliseconds}. Attempts: {Attempts}. "
-            + "FailureType: {FailureType}. ServerCorrelationId: {ServerCorrelationId}",
+            + "FailureType: {FailureType}. CorrelationId: {CorrelationId}",
             correlationId, elapsedMilliseconds, attempts,
             fault.GetType().Name, RemoteCall.ReadServerCorrelation(fault));
         UpdateConnectionState(ChannelConnectionState.Failed);

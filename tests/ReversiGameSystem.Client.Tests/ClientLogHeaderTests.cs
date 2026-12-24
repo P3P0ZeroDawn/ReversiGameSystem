@@ -38,12 +38,12 @@ public sealed class ClientLogHeaderTests
     {
         string category = nameof(ClientLogHeaderTests);
         string path = Path.Combine(_directory, "client.log");
-        using ClientFileLoggerProvider provider = new ClientFileLoggerProvider(path);
+        using ILoggerProvider provider = ClientLogFile.CreateProvider(path);
         ILogger logger = provider.CreateLogger(category);
         string expectedEntry = " [" + level + "] " + category + " " + Message;
 
         logger.Log(level, Message);
-        string actualEntry = File.ReadAllLines(path)[0];
+        string actualEntry = ReadActiveEntry(path);
         actualEntry = actualEntry.Substring(actualEntry.IndexOf(' '));
 
         Assert.AreEqual(expectedEntry, actualEntry);
@@ -59,11 +59,11 @@ public sealed class ClientLogHeaderTests
         {
             CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(cultureName);
             string path = Path.Combine(_directory, "client.log");
-            using ClientFileLoggerProvider provider = new ClientFileLoggerProvider(path);
+            using ILoggerProvider provider = ClientLogFile.CreateProvider(path);
             ILogger logger = provider.CreateLogger(nameof(ClientLogHeaderTests));
 
             logger.LogInformation(Message);
-            string timestamp = File.ReadAllLines(path)[0].Split(' ')[0];
+            string timestamp = ReadActiveEntry(path).Split(' ')[0];
             DateTime actualTimestamp = DateTime.ParseExact(timestamp, "O",
                 CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind);
 
@@ -87,5 +87,13 @@ public sealed class ClientLogHeaderTests
         actualEntry = actualEntry.Substring(actualEntry.IndexOf(' '));
 
         Assert.AreEqual(expectedEntry, actualEntry);
+    }
+    private static string ReadActiveEntry(string path)
+    {
+        using FileStream logFile = new FileStream(path, FileMode.Open,
+            FileAccess.Read, FileShare.ReadWrite);
+        using StreamReader reader = new StreamReader(logFile);
+        return reader.ReadLine()
+            ?? throw new InvalidOperationException("The log entry is missing.");
     }
 }

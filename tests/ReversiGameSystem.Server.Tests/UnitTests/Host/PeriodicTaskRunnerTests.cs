@@ -114,7 +114,7 @@ public sealed class PeriodicTaskRunnerTests
     }
 
     [TestMethod]
-    public void Tick_DatabaseFailure_LogsCriticalSeverity()
+    public void Tick_DatabaseFailure_LogsErrorSeverity()
     {
         DbExceptionStub failure = new DbExceptionStub("Simulated database failure.");
         RecordingLogger<PeriodicTaskRunner> logger = new RecordingLogger<PeriodicTaskRunner>();
@@ -128,7 +128,7 @@ public sealed class PeriodicTaskRunnerTests
         }
         runner.Dispose();
 
-        Assert.AreEqual(LogLevel.Critical, logger.Entries.First().Level);
+        Assert.AreEqual(LogLevel.Error, logger.Entries.First().Level);
     }
 
     [TestMethod]

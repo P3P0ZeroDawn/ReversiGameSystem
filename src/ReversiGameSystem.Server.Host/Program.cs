@@ -501,7 +501,7 @@ internal static class Program
         return host;
     }
 
-    private static void PublishPresenceChange(
+    internal static void PublishPresenceChange(
         long accountId,
         bool isOnline,
         FriendshipApplicationService applicationService,
@@ -522,7 +522,7 @@ internal static class Program
                 targets,
                 callback => callback.OnFriendChanged(accountId, change));
         }
-        catch (Exception exception)
+        catch (Exception exception) when (!ServiceErrorBehavior.IsFatalException(exception))
         {
             LogLevel level = ServiceErrorBehavior.IsCriticalFailure(exception)
                 ? LogLevel.Critical
@@ -530,8 +530,10 @@ internal static class Program
             logger.Log(
                 level,
                 exception,
-                "Failed to publish presence change for account {AccountId}.",
-                accountId);
+                "The {Operation} operation failed while publishing presence. "
+                + "AccountId: {AccountId}. IsOnline: {IsOnline}. CorrelationId: {CorrelationId}",
+                nameof(PublishPresenceChange), accountId, isOnline,
+                CorrelationContext.GetOrCreate());
         }
     }
 

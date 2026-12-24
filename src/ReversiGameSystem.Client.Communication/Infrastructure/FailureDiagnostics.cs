@@ -33,7 +33,7 @@ internal static class FailureDiagnostics
             string correlationId = serviceFault.Detail?.CorrelationId ?? string.Empty;
             if (!string.IsNullOrWhiteSpace(correlationId))
             {
-                diagnostic.Append("ServerCorrelationId=").AppendLine(correlationId.Trim());
+                diagnostic.Append("CorrelationId=").AppendLine(correlationId.Trim());
             }
             diagnostic.AppendLine("The server reported an unexpected service failure.");
         }

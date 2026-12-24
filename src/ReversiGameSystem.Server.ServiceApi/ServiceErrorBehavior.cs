@@ -1,7 +1,5 @@
 using System;
 using System.Collections.ObjectModel;
-using System.Data;
-using System.Data.Common;
 using System.ServiceModel;
 using System.ServiceModel.Channels;
 using System.ServiceModel.Description;
@@ -199,7 +197,7 @@ public sealed class ServiceErrorBehavior : IServiceBehavior, IErrorHandler
     }
 
     /// <summary>
-    /// Identifies fatal process errors and database infrastructure failures.
+    /// Identifies critical process errors within bounded exception chains.
     /// </summary>
     /// <param name="error">The failure being classified.</param>
     /// <returns>Whether the exception chain contains a critical failure.</returns>
@@ -209,7 +207,7 @@ public sealed class ServiceErrorBehavior : IServiceBehavior, IErrorHandler
         Exception? current = error;
         for (int depth = 0; current != null && depth < MaximumDepth; depth++)
         {
-            if (IsCriticalLeaf(current))
+            if (IsFatalException(current))
             {
                 return true;
             }
@@ -221,7 +219,7 @@ public sealed class ServiceErrorBehavior : IServiceBehavior, IErrorHandler
                 int limit = Math.Min(innerExceptions.Count, MaximumDepth);
                 for (int index = 0; index < limit; index++)
                 {
-                    if (IsCriticalLeaf(innerExceptions[index]))
+                    if (IsFatalException(innerExceptions[index]))
                     {
                         return true;
                     }
@@ -236,10 +234,4 @@ public sealed class ServiceErrorBehavior : IServiceBehavior, IErrorHandler
         return false;
     }
 
-    private static bool IsCriticalLeaf(Exception error)
-    {
-        return IsFatalException(error)
-            || error is DbException
-            || error is DataException;
-    }
 }

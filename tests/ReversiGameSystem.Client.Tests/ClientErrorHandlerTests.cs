@@ -120,13 +120,16 @@ public sealed class ClientErrorHandlerTests
         string path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".log");
         try
         {
-            using ClientFileLoggerProvider provider = new ClientFileLoggerProvider(path);
+            using ILoggerProvider provider = ClientLogFile.CreateProvider(path);
             ILogger logger = provider.CreateLogger(nameof(ClientErrorHandlerTests));
             AggregateException failure = new AggregateException(
                 new InvalidOperationException("private-provider-value"),
                 new IOException("private-cleanup-value"));
             logger.LogError(failure, "A test operation failed.");
-            string output = File.ReadAllText(path);
+            using FileStream logFile = new FileStream(path, FileMode.Open,
+                FileAccess.Read, FileShare.ReadWrite);
+            using StreamReader reader = new StreamReader(logFile);
+            string output = reader.ReadToEnd();
             Assert.Contains(typeof(InvalidOperationException).FullName, output);
             Assert.Contains(typeof(IOException).FullName, output);
             Assert.DoesNotContain("private-", output);
@@ -181,8 +184,8 @@ public sealed class ClientErrorHandlerTests
         EmergencyFailureLog emergency = new EmergencyFailureLog(directory, directory);
         try
         {
-            using ClientFileLoggerProvider provider =
-                new ClientFileLoggerProvider(directory, emergency);
+            using ILoggerProvider provider =
+                ClientLogFile.CreateProvider(directory, emergency);
             ILogger logger = provider.CreateLogger("FallbackOperation");
 
             logger.LogError(new InvalidOperationException("private-original-value"),

@@ -70,16 +70,17 @@ public sealed class DuplexChannelLoggingTests
     }
 
     [TestMethod]
-    public void Recovery_TransientFailure_ReusesCorrelationAcrossAttempts()
+    public void Recovery_TransientFailure_ReusesRecoveryIdAcrossAttempts()
     {
         int recoveryAttempts = 0;
         BeginRecovery(_ => RestoreAfterFailure());
 
         WaitForRecoveryLog();
-        int correlationCount = _logger.Entries
-            .Select(entry => entry.Properties["CorrelationId"]).Distinct().Count();
+        int recoveryIdCount = _logger.Entries
+            .Where(entry => entry.Properties.ContainsKey("RecoveryId"))
+            .Select(entry => entry.Properties["RecoveryId"]).Distinct().Count();
 
-        Assert.AreEqual(1, correlationCount);
+        Assert.AreEqual(1, recoveryIdCount);
 
         Task RestoreAfterFailure()
         {
@@ -196,7 +197,7 @@ public sealed class DuplexChannelLoggingTests
         LogEntry rejection = _logger.Entries.Last();
 
         Assert.AreEqual((LogLevel.Error, serverCorrelation),
-            (rejection.Level, rejection.Properties["ServerCorrelationId"]));
+            (rejection.Level, rejection.Properties["CorrelationId"]));
     }
 
     [TestMethod]

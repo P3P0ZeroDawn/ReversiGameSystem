@@ -65,7 +65,7 @@ public sealed class FailureDiagnosticsTests
 
         Exception diagnostic = FailureDiagnostics.ForLogging(failure);
 
-        Assert.Contains("ServerCorrelationId=server-corr-42", diagnostic.Message);
+        Assert.Contains("CorrelationId=server-corr-42", diagnostic.Message);
         Assert.DoesNotContain("private-", diagnostic.Message);
     }
 }

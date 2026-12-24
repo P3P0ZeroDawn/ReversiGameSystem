@@ -13,8 +13,8 @@ internal sealed class ClientErrorHandler
     private const string FatalMessageKey = "Client_FatalErrorMessage";
     private const string DiagnosticsUnavailableMessageKey = "Client_DiagnosticsUnavailableMessage";
     private const string FailureTemplate =
-        "The {Operation} client operation failed. CorrelationId: {CorrelationId}. "
-        + "ServerCorrelationId: {ServerCorrelationId}";
+        "The {Operation} client operation failed. ClientIncidentId: {ClientIncidentId}. "
+        + "CorrelationId: {CorrelationId}";
     private readonly ILogger<ClientErrorHandler> _logger;
     private readonly Action<string, string> _showMessage;
     private readonly EmergencyFailureLog _emergencyLog;
@@ -43,12 +43,12 @@ internal sealed class ClientErrorHandler
         string message;
         lock (_failureLogLock)
         {
-            string correlationId = RecordFailure(exception, operation, LogLevel.Error);
-            message = string.Format(localization[messageKey], correlationId);
+            string incidentId = RecordFailure(exception, operation, LogLevel.Error);
+            message = string.Format(localization[messageKey], incidentId);
             if (DiagnosticsUnavailable)
             {
                 message += Environment.NewLine + string.Format(
-                    localization[DiagnosticsUnavailableMessageKey], correlationId);
+                    localization[DiagnosticsUnavailableMessageKey], incidentId);
             }
         }
         _showMessage(localization[OperationTitleKey], message);
@@ -60,12 +60,12 @@ internal sealed class ClientErrorHandler
         string message;
         lock (_failureLogLock)
         {
-            string correlationId = RecordFailure(exception, operation, LogLevel.Critical);
-            message = string.Format(localization[FatalMessageKey], correlationId);
+            string incidentId = RecordFailure(exception, operation, LogLevel.Critical);
+            message = string.Format(localization[FatalMessageKey], incidentId);
             if (DiagnosticsUnavailable)
             {
                 message += Environment.NewLine + string.Format(
-                    localization[DiagnosticsUnavailableMessageKey], correlationId);
+                    localization[DiagnosticsUnavailableMessageKey], incidentId);
             }
         }
         _showMessage(localization[FatalTitleKey], message);
@@ -75,19 +75,19 @@ internal sealed class ClientErrorHandler
     {
         lock (_failureLogLock)
         {
-            string correlationId = Guid.NewGuid().ToString("D");
+            string incidentId = Guid.NewGuid().ToString("D");
             DiagnosticsUnavailable = false;
             try
             {
-                _logger.Log(level, exception, FailureTemplate, operation, correlationId,
+                _logger.Log(level, exception, FailureTemplate, operation, incidentId,
                     RemoteCall.ReadServerCorrelation(exception));
             }
             catch (Exception loggingFailure)
             {
                 DiagnosticsUnavailable = !_emergencyLog.PersistFailure(
-                    exception, loggingFailure, operation, correlationId);
+                    exception, loggingFailure, operation, incidentId);
             }
-            return correlationId;
+            return incidentId;
         }
     }
 }

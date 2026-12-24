@@ -33,6 +33,8 @@ internal sealed class FriendshipRepositoryStub : IFriendshipRepository
 
     internal bool ThrowOnReadConfirmedFriendIds { get; set; }
 
+    internal Exception? ReadConfirmedFriendIdsFailure { get; set; }
+
     internal FriendAccount[] SearchPlayers { get; set; } = Array.Empty<FriendAccount>();
 
     internal PendingFriendRequest[] PendingRequests { get; set; }
@@ -135,6 +137,10 @@ internal sealed class FriendshipRepositoryStub : IFriendshipRepository
     {
         ReadConfirmedFriendIdsCalls++;
         LastAccountId = accountId;
+        if (ReadConfirmedFriendIdsFailure != null)
+        {
+            throw ReadConfirmedFriendIdsFailure;
+        }
         if (ThrowOnReadConfirmedFriendIds)
         {
             throw new InvalidOperationException("Simulated friendship repository failure.");

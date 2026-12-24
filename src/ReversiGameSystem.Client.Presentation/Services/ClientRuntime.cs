@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
@@ -24,6 +25,13 @@ internal static class ClientRuntime
     private const int HeartbeatFailureThreshold = 2;
 
     private const int ExitSessionCloseTimeoutMilliseconds = 1500;
+
+    private const string ClientDataDirectoryName = "ReversiGameSystem";
+    private const string LogDirectoryName = "logs";
+    private const string LogFileNamePrefix = "client-";
+    private const string LogFileDateFormat = "yyyyMMdd-HHmmss";
+    private const string LogFileExtension = ".log";
+    private const string LoggingStartedMessage = "Client logging started.";
 
     private static readonly object HeartbeatLock = new object();
 
@@ -503,10 +511,15 @@ internal static class ClientRuntime
     private static ILoggerFactory CreateLoggerFactory()
     {
         string path = Path.Combine(Environment.GetFolderPath(
-            Environment.SpecialFolder.LocalApplicationData), "ReversiGameSystem", "logs",
-            "client-" + Guid.NewGuid().ToString("N") + ".log");
-        return LoggerFactory.Create(builder => builder.SetMinimumLevel(LogLevel.Information)
-            .AddProvider(new ClientFileLoggerProvider(path)));
+            Environment.SpecialFolder.LocalApplicationData), ClientDataDirectoryName,
+            LogDirectoryName, LogFileNamePrefix + DateTime.UtcNow.ToString(LogFileDateFormat,
+                CultureInfo.InvariantCulture) + "-" + Guid.NewGuid().ToString("N")
+            + LogFileExtension);
+        ILoggerFactory factory = LoggerFactory.Create(builder =>
+            builder.SetMinimumLevel(LogLevel.Information));
+        factory.AddProvider(ClientLogFile.CreateProvider(path));
+        factory.CreateLogger(nameof(ClientRuntime)).LogInformation(LoggingStartedMessage);
+        return factory;
     }
 
     private static AccountClient CreateAccountService()

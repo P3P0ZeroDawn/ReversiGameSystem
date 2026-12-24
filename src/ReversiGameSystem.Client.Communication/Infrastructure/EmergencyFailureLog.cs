@@ -30,10 +30,10 @@ internal sealed class EmergencyFailureLog
     internal string LastWrittenPath { get; private set; } = string.Empty;
 
     internal bool PersistFailure(Exception originalFailure, Exception reportingFailure,
-        string operation, string correlationId)
+        string operation, string incidentId)
     {
-        string entry = "Operation: " + operation + ". CorrelationId: " + correlationId
-            + ". ServerCorrelationId: " + RemoteCall.ReadServerCorrelation(originalFailure)
+        string entry = "Operation: " + operation + ". ClientIncidentId: " + incidentId
+            + ". CorrelationId: " + RemoteCall.ReadServerCorrelation(originalFailure)
             + Environment.NewLine + FailureDiagnostics.ForLogging(originalFailure).Message;
         return PersistEntry(entry, reportingFailure);
     }

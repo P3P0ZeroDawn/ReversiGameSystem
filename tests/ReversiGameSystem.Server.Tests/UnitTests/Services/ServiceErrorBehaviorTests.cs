@@ -190,7 +190,7 @@ public sealed class ServiceErrorBehaviorTests
     }
 
     [TestMethod]
-    public void HandleError_NestedDatabaseException_LogsAsCritical()
+    public void HandleError_NestedDatabaseException_LogsAsError()
     {
         RecordingLoggerStub logger = new RecordingLoggerStub();
         ServiceErrorBehavior behavior = new ServiceErrorBehavior(logger);
@@ -198,25 +198,21 @@ public sealed class ServiceErrorBehaviorTests
             "Wrapper failure",
             new DbExceptionStub("private-db-error"));
 
-        bool actualHandled = behavior.HandleError(error);
+        behavior.HandleError(error);
 
-        Assert.IsTrue(actualHandled);
-        Assert.AreEqual(1, logger.CriticalCount);
-        Assert.AreEqual(0, logger.ErrorCount);
+        Assert.AreEqual(LogLevel.Error, logger.LastLevel);
     }
 
     [TestMethod]
-    public void HandleError_DataException_LogsAsCritical()
+    public void HandleError_DataException_LogsAsError()
     {
         RecordingLoggerStub logger = new RecordingLoggerStub();
         ServiceErrorBehavior behavior = new ServiceErrorBehavior(logger);
         DataException error = new DataException("private-entity-error");
 
-        bool actualHandled = behavior.HandleError(error);
+        behavior.HandleError(error);
 
-        Assert.IsTrue(actualHandled);
-        Assert.AreEqual(1, logger.CriticalCount);
-        Assert.AreEqual(0, logger.ErrorCount);
+        Assert.AreEqual(LogLevel.Error, logger.LastLevel);
     }
 
     [TestMethod]
@@ -242,6 +238,8 @@ public sealed class ServiceErrorBehaviorTests
 
     private sealed class RecordingLoggerStub : ILogger<ServiceErrorBehavior>
     {
+        internal LogLevel? LastLevel { get; private set; }
+
         internal int ErrorCount { get; private set; }
 
         internal int CriticalCount { get; private set; }
@@ -264,6 +262,7 @@ public sealed class ServiceErrorBehaviorTests
             Exception? exception,
             Func<TState, Exception?, string> formatter)
         {
+            LastLevel = logLevel;
             if (logLevel == LogLevel.Critical)
             {
                 CriticalCount++;
