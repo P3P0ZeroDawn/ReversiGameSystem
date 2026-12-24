@@ -43,7 +43,7 @@ public sealed class ClientLoggingIntegrationTests
         provider.CreateLogger(nameof(ClientLoggingIntegrationTests)).LogInformation(Message);
 
         string[] remaining = completedFiles.Where(File.Exists).ToArray();
-        CollectionAssert.AreEquivalent(
+        Assert.AreSequenceEqual(
             completedFiles.Skip(ExcessCompletedFiles - RetainedCompletedFiles).ToArray(),
             remaining);
     }
