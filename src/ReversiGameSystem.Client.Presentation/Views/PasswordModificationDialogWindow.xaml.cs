@@ -56,11 +56,13 @@ internal partial class PasswordModificationDialogWindow : Window
             return;
         }
         IsEnabled = false;
+        passwordProgressIndicator.Tag = true;
         try
         {
             AccountStatus status = await _viewModel.ChangePassword(
                 currentPasswordInput.Password, newPasswordInput.Password,
                 confirmationPasswordInput.Password);
+            passwordProgressIndicator.Tag = false;
             if (status == AccountStatus.Success)
             {
                 DialogResult = true;
@@ -73,11 +75,13 @@ internal partial class PasswordModificationDialogWindow : Window
         }
         catch (FaultException<ServerProxy.ServiceFault> exception)
         {
+            passwordProgressIndicator.Tag = false;
             ClientRuntime.Errors.ReportOperationFailure(
                 exception, nameof(PasswordModificationDialogWindow));
         }
         finally
         {
+            passwordProgressIndicator.Tag = false;
             currentPasswordInput.ClearPassword();
             newPasswordInput.ClearPassword();
             confirmationPasswordInput.ClearPassword();

@@ -1,4 +1,5 @@
 using System;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -77,6 +78,18 @@ internal sealed class DialogService
         return dialog.ShowDialog() == true;
     }
 
+    internal Task<T> ShowRequestProgress<T>(DependencyObject source, Task<T> request,
+        string titleKey)
+    {
+        if (request.IsCompleted)
+        {
+            return request;
+        }
+        MessageDialogWindow dialog = new MessageDialogWindow(_localization[titleKey], string.Empty);
+        ConfigureDialogOwner(dialog, source);
+        return dialog.ShowDuringRequest(request);
+    }
+
     internal void ShowQueryFailure(TextBlock status, string messageKey)
     {
         status.SetBinding(TextBlock.TextProperty,
@@ -84,9 +97,9 @@ internal sealed class DialogService
         status.Visibility = Visibility.Visible;
     }
 
-    internal void ShowQueryLoading(ContentControl indicator, string operation, bool updating)
+    internal void ShowQueryLoading(ContentControl indicator, bool updating)
     {
-        string messageKey = operation + (updating ? "_Updating" : "_Loading");
+        string messageKey = updating ? "Common_Updating" : "Common_Loading";
         indicator.SetBinding(ContentControl.ContentProperty,
             new Binding("[" + messageKey + "]") { Source = _localization });
         indicator.Tag = true;

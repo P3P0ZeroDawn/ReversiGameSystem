@@ -60,11 +60,20 @@
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
-                    <TextBlock x:Name="availableMatchesTitleTextBlock"
-                               Grid.Row="0"
-                               Text="{Binding [AvailableMatches_Title]}"
-                               Style="{StaticResource AuthenticationTitleStyle}"
-                               Margin="0,0,0,4" />
+                    <Grid Style="{StaticResource ProgressHeaderStyle}"
+                          Grid.Row="0" Margin="0,0,0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="availableMatchesTitleTextBlock"
+                                   Text="{Binding [AvailableMatches_Title]}"
+                                   Style="{StaticResource AuthenticationTitleStyle}"
+                                   VerticalAlignment="Center"
+                                   Margin="0" />
+                        <ContentControl x:Name="joinableLoadingIndicator" Grid.Column="1"
+                            Style="{StaticResource OperationProgressIndicatorStyle}" />
+                    </Grid>
 
                     <Grid Grid.Row="1" Margin="0,0,0,8">
                         <Grid.ColumnDefinitions>
@@ -90,8 +99,6 @@
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="*" />
                             </Grid.RowDefinitions>
-                            <ContentControl x:Name="joinableLoadingIndicator"
-                                       Style="{StaticResource QueryLoadingIndicatorStyle}" />
                             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
                                           HorizontalScrollBarVisibility="Disabled"
                                           CanContentScroll="False">
@@ -159,10 +166,22 @@
                         </Grid>
                     </Border>
 
-                    <TextBlock x:Name="spectatorTitle" Grid.Row="3" Visibility="Collapsed"
-                               Text="{Binding [AvailableMatches_SpectatableTitle]}"
-                               Style="{StaticResource MainMenuSectionTitleStyle}"
-                               Margin="0,8,0,4" />
+                    <Grid Style="{StaticResource ProgressHeaderStyle}"
+                          Grid.Row="3" Margin="0,8,0,4"
+                          Visibility="{Binding Visibility, ElementName=spectatorTitle}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="spectatorTitle"
+                                   Text="{Binding [AvailableMatches_SpectatableTitle]}"
+                                   Style="{StaticResource MainMenuSectionTitleStyle}"
+                                   Visibility="Collapsed"
+                                   VerticalAlignment="Center"
+                                   Margin="0" />
+                        <ContentControl x:Name="observableLoadingIndicator" Grid.Column="1"
+                            Style="{StaticResource OperationProgressIndicatorStyle}" />
+                    </Grid>
 
                     <Border x:Name="spectatorSection" Grid.Row="4" Visibility="Collapsed" Padding="8,6"
                             Background="#F7FAF8" BorderBrush="#D8E5DC"
@@ -172,8 +191,6 @@
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="*" />
                             </Grid.RowDefinitions>
-                            <ContentControl x:Name="observableLoadingIndicator"
-                                       Style="{StaticResource QueryLoadingIndicatorStyle}" />
                             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
                                           HorizontalScrollBarVisibility="Disabled"
                                           CanContentScroll="False">

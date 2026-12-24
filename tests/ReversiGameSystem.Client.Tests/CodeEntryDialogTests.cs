@@ -191,6 +191,45 @@ public sealed class CodeEntryDialogTests
         WpfTestApplication.Current.VerifyScreen(VerifyDialog);
     }
 
+    [TestMethod]
+    [DataRow(true, Visibility.Collapsed)]
+    [DataRow(false, Visibility.Visible)]
+    public void CodeRequest_InstructionsAppearOnlyAfterAcceptance(
+        bool observePending, Visibility expectedVisibility)
+    {
+        void VerifyInstructions()
+        {
+            TextInputDialogWindow dialog = CreateDialog();
+            TaskCompletionSource<bool> request = new TaskCompletionSource<bool>();
+            TextBlock instructions = (TextBlock)dialog.FindName("dialogMessageTextBlock");
+            Visibility visibility = Visibility.Collapsed;
+            dialog.Loaded += OnLoaded;
+            void OnLoaded(object sender, RoutedEventArgs arguments)
+            {
+                if (observePending)
+                {
+                    visibility = instructions.Visibility;
+                }
+                request.SetResult(true);
+                dialog.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle,
+                    new Action(CloseReadyDialog));
+            }
+            void CloseReadyDialog()
+            {
+                if (!observePending)
+                {
+                    visibility = instructions.Visibility;
+                }
+                dialog.Close();
+            }
+
+            dialog.ShowDuringRequest(request.Task, true).GetAwaiter().GetResult();
+
+            Assert.AreEqual(expectedVisibility, visibility);
+        }
+        WpfTestApplication.Current.VerifyScreen(VerifyInstructions);
+    }
+
     private static TextInputDialogWindow CreateDialog()
     {
         TextInputDialogOptions options = new TextInputDialogOptions(

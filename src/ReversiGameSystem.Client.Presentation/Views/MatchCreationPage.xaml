@@ -41,8 +41,18 @@
             <Border Grid.Row="1" Style="{StaticResource AuthenticationCardStyle}"
                     VerticalAlignment="Center">
                 <StackPanel>
-                    <TextBlock Text="{Binding [MatchCreation_Title]}"
-                               Style="{StaticResource AuthenticationTitleStyle}" />
+                    <Grid Style="{StaticResource ProgressHeaderStyle}" Margin="0,0,0,20">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding [MatchCreation_Title]}"
+                                   Style="{StaticResource AuthenticationTitleStyle}"
+                                   VerticalAlignment="Center" Margin="0" />
+                        <ContentControl x:Name="creationProgressIndicator" Grid.Column="1"
+                            Content="{Binding [Common_Creating]}"
+                            Style="{StaticResource OperationProgressIndicatorStyle}" />
+                    </Grid>
                     <TextBlock Text="{Binding [MatchCreation_Description]}"
                                Style="{StaticResource AuthenticationSupportingTextStyle}"
                                TextWrapping="Wrap" Margin="0,0,0,22" />

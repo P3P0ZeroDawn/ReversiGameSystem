@@ -35,8 +35,7 @@ public partial class MatchHistoryPage : Page
         viewModel.PropertyChanged += OnHistoryChanged;
         historyItemsControl.SetBinding(ItemsControl.ItemsSourceProperty,
             new Binding(nameof(MatchHistoryViewModel.Matches)) { Source = viewModel });
-        _dialogService.ShowQueryLoading(historyLoadingIndicator, "History",
-            viewModel.Matches.Length > 0);
+        _dialogService.ShowQueryLoading(historyLoadingIndicator, viewModel.Matches.Length > 0);
         try
         {
             MatchStatus status = await viewModel.LoadHistory();
@@ -78,7 +77,7 @@ public partial class MatchHistoryPage : Page
         {
             return;
         }
-        _dialogService.ShowQueryLoading(historyLoadingIndicator, "Replay", false);
+        _dialogService.ShowQueryLoading(historyLoadingIndicator, false);
         try
         {
             MatchStatus status = await viewModel.LoadRecording(matchId);

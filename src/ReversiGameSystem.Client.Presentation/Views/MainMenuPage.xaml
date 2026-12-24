@@ -71,16 +71,24 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
                         </Grid.RowDefinitions>
-                        <TextBlock x:Name="topWinnersTitleTextBlock"
-                                   Text="{Binding [MainMenu_TopWinnersTitle]}"
-                                   Style="{StaticResource MainMenuSectionTitleStyle}" />
+                        <Grid Style="{StaticResource ProgressHeaderStyle}" Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Name="topWinnersTitleTextBlock"
+                                       Text="{Binding [MainMenu_TopWinnersTitle]}"
+                                       Style="{StaticResource MainMenuSectionTitleStyle}"
+                                       VerticalAlignment="Center"
+                                       Margin="0" />
+                            <ContentControl x:Name="leaderboardLoadingIndicator" Grid.Column="1"
+                                Style="{StaticResource OperationProgressIndicatorStyle}" />
+                        </Grid>
                         <Separator Grid.Row="1" Margin="0,0,0,14" />
                         <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto"
                                       HorizontalScrollBarVisibility="Disabled"
                                       CanContentScroll="False">
                             <StackPanel x:Name="topWinnersPanel">
-                                <ContentControl x:Name="leaderboardLoadingIndicator"
-                                    Style="{StaticResource QueryLoadingIndicatorStyle}" />
                                 <TextBlock x:Name="leaderboardStatusTextBlock"
                                            Style="{StaticResource MainMenuEmptyTextStyle}"
                                            TextWrapping="Wrap" Visibility="Collapsed" />
@@ -199,7 +207,7 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
                         </Grid.RowDefinitions>
-                        <Grid Grid.Row="0">
+                        <Grid Grid.Row="0" Style="{StaticResource ProgressHeaderStyle}" Margin="0">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
@@ -207,16 +215,27 @@
                             <TextBlock x:Name="friendsTitleTextBlock"
                                        Text="{Binding [MainMenu_FriendsTitle]}"
                                        Style="{StaticResource MainMenuSectionTitleStyle}"
-                                       VerticalAlignment="Center" Margin="0,0,12,0" />
-                            <Button x:Name="refreshFriendsButton" Grid.Column="1"
-                                    Content="{Binding [Friends_Refresh]}"
-                                    Click="OnRefreshFriendsClick"
-                                    Style="{StaticResource AuthenticationLinkButtonStyle}" />
+                                       VerticalAlignment="Center"
+                                       Margin="0" />
+                            <ContentControl x:Name="friendsLoadingIndicator" Grid.Column="1"
+                                Style="{StaticResource OperationProgressIndicatorStyle}" />
                         </Grid>
                         <StackPanel Grid.Row="1" Margin="0,16,0,16">
-                            <Button Content="{Binding [AddFriends_Title]}" Click="OnAddFriendsClick"
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Button Content="{Binding [AddFriends_Title]}"
+                                        Click="OnAddFriendsClick"
                                     Style="{StaticResource AuthenticationPrimaryButtonStyle}"
-                                    Margin="0,0,0,10" />
+                                    Margin="0" />
+                                <Button x:Name="refreshFriendsButton" Grid.Column="1"
+                                    Content="{Binding [Friends_Refresh]}"
+                                    Click="OnRefreshFriendsClick"
+                                    Style="{StaticResource AuthenticationLinkButtonStyle}"
+                                    Margin="12,0,0,0" VerticalAlignment="Center" />
+                            </Grid>
                             <Button Click="OnFriendRequestsClick"
                                     Style="{StaticResource AuthenticationSecondaryButtonStyle}"
                                     Margin="0">
@@ -247,8 +266,6 @@
                         <Border Grid.Row="2" BorderBrush="#D8E5DC" BorderThickness="0,1,0,0"
                                 Margin="0,0,0,16" />
                         <StackPanel Grid.Row="3">
-                            <ContentControl x:Name="friendsLoadingIndicator"
-                                Style="{StaticResource QueryLoadingIndicatorStyle}" />
                             <TextBlock x:Name="friendsStatusTextBlock" TextWrapping="Wrap"
                                        Style="{StaticResource MainMenuEmptyTextStyle}" />
                         </StackPanel>

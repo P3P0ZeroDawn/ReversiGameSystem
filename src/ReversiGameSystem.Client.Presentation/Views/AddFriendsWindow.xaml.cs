@@ -64,12 +64,11 @@ internal partial class AddFriendsWindow : Window
         if (_viewModel.IsSearching)
         {
             noResultsTextBlock.Visibility = Visibility.Collapsed;
-            _dialogService.ShowQueryLoading(searchLoadingIndicator,
-                "Players", _viewModel.Players.Length > 0);
+            _dialogService.ShowQueryLoading(searchLoadingIndicator, _viewModel.Players.Length > 0);
         }
         else
         {
-            searchLoadingIndicator.Tag = false;
+            searchLoadingIndicator.Tag = _viewModel.IsSubmitting;
         }
     }
 
@@ -152,9 +151,13 @@ internal partial class AddFriendsWindow : Window
             return;
         }
         IsEnabled = false;
+        searchLoadingIndicator.SetBinding(ContentControl.ContentProperty,
+            new Binding("[Common_Saving]") { Source = LocalizationManager.Instance });
+        searchLoadingIndicator.Tag = true;
         try
         {
             FriendshipStatus status = await _viewModel.SendFriendRequest(recipient.AccountId);
+            searchLoadingIndicator.Tag = _viewModel.IsSearching;
             if (!IsLoaded)
             {
                 return;
@@ -171,6 +174,7 @@ internal partial class AddFriendsWindow : Window
         }
         catch (FaultException<ServerProxy.ServiceFault> exception)
         {
+            searchLoadingIndicator.Tag = _viewModel.IsSearching;
             if (IsLoaded)
             {
                 ClientRuntime.Errors.ReportOperationFailure(
@@ -184,6 +188,7 @@ internal partial class AddFriendsWindow : Window
         }
         finally
         {
+            searchLoadingIndicator.Tag = _viewModel.IsSearching;
             IsEnabled = true;
         }
     }

@@ -8,7 +8,7 @@ namespace ReversiGameSystem.Client.Tests;
 
 [TestClass]
 [DoNotParallelize]
-public sealed class DialogServiceTests
+public sealed partial class DialogServiceTests
 {
     private const string FailureMessageKey = "Leaderboard_LoadFailureMessage";
 
@@ -29,8 +29,8 @@ public sealed class DialogServiceTests
     }
 
     [TestMethod]
-    [DataRow(false, "Friends_Loading")]
-    [DataRow(true, "Friends_Updating")]
+    [DataRow(false, "Common_Loading")]
+    [DataRow(true, "Common_Updating")]
     public void ShowQueryLoading_UsesTextForInitialOrPreviousData(bool updating, string messageKey)
     {
         void VerifyMessage()
@@ -39,7 +39,7 @@ public sealed class DialogServiceTests
             DialogService dialogs = new DialogService(localization);
             ContentControl indicator = new ContentControl();
 
-            dialogs.ShowQueryLoading(indicator, "Friends", updating);
+            dialogs.ShowQueryLoading(indicator, updating);
 
             Assert.AreEqual(localization[messageKey], indicator.Content);
         }
@@ -55,7 +55,7 @@ public sealed class DialogServiceTests
         {
             ContentControl indicator = (ContentControl)control;
             DialogService dialogs = new DialogService(LocalizationManager.Instance);
-            dialogs.ShowQueryLoading(indicator, "Friends", false);
+            dialogs.ShowQueryLoading(indicator, false);
 
             indicator.Tag = active;
             MatchScreenTests.PumpUntil(() => indicator.Visibility == expected);
@@ -66,7 +66,7 @@ public sealed class DialogServiceTests
         {
             return new ContentControl
             {
-                Style = (Style)Application.Current.FindResource("QueryLoadingIndicatorStyle")
+                Style = (Style)Application.Current.FindResource("OperationProgressIndicatorStyle")
             };
         }
         WpfTestApplication.Current.VerifyLoadedControl(CreateIndicator, VerifyIndicator);
@@ -85,7 +85,7 @@ public sealed class DialogServiceTests
             indicator.UpdateLayout();
             double previousHeight = indicator.ActualHeight;
 
-            dialogs.ShowQueryLoading(indicator, "Friends", false);
+            dialogs.ShowQueryLoading(indicator, false);
             indicator.Tag = !initiallyActive;
             indicator.UpdateLayout();
 
@@ -95,7 +95,7 @@ public sealed class DialogServiceTests
         {
             return new ContentControl
             {
-                Style = (Style)Application.Current.FindResource("QueryLoadingIndicatorStyle")
+                Style = (Style)Application.Current.FindResource("OperationProgressIndicatorStyle")
             };
         }
         WpfTestApplication.Current.VerifyLoadedControl(CreateIndicator, VerifyHeight);

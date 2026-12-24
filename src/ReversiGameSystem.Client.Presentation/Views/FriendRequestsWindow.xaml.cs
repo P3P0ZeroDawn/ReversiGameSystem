@@ -70,13 +70,13 @@ internal partial class FriendRequestsWindow : Window
 
     private async Task LoadRequests(bool showAlert = false)
     {
-        _dialogService.ShowQueryLoading(requestsLoadingIndicator, "Requests",
+        _dialogService.ShowQueryLoading(requestsLoadingIndicator,
             _viewModel.IncomingRequests.Length > 0);
         emptyRequestsTextBlock.Visibility = Visibility.Collapsed;
         try
         {
             FriendshipStatus status = await _viewModel.LoadPendingRequests();
-            requestsLoadingIndicator.Tag = _viewModel.IsLoadingRequests;
+            requestsLoadingIndicator.Tag = _viewModel.IsLoadingRequests || _viewModel.IsSubmitting;
             RenderRequestQueryResult(status, showAlert);
         }
         catch (FaultException<ServerProxy.ServiceFault> exception)
@@ -90,7 +90,7 @@ internal partial class FriendRequestsWindow : Window
         }
         finally
         {
-            requestsLoadingIndicator.Tag = _viewModel.IsLoadingRequests;
+            requestsLoadingIndicator.Tag = _viewModel.IsLoadingRequests || _viewModel.IsSubmitting;
         }
     }
 
@@ -124,7 +124,7 @@ internal partial class FriendRequestsWindow : Window
 
     private void ShowRequestQueryFailure(bool showAlert, bool connectionFailed)
     {
-        requestsLoadingIndicator.Tag = false;
+        requestsLoadingIndicator.Tag = _viewModel.IsSubmitting;
         if (_queryFailureShown && !showAlert)
         {
             return;
@@ -172,9 +172,13 @@ internal partial class FriendRequestsWindow : Window
         }
         bool accept = choice == ActionChoiceDialogResult.Primary;
         IsEnabled = false;
+        requestsLoadingIndicator.SetBinding(ContentControl.ContentProperty,
+            new Binding("[Common_Saving]") { Source = LocalizationManager.Instance });
+        requestsLoadingIndicator.Tag = true;
         try
         {
             FriendshipStatus status = await _viewModel.RespondToFriendRequest(item.Request, accept);
+            requestsLoadingIndicator.Tag = _viewModel.IsLoadingRequests;
             if (!IsLoaded)
             {
                 return;
@@ -187,6 +191,7 @@ internal partial class FriendRequestsWindow : Window
         }
         catch (FaultException<ServerProxy.ServiceFault> exception)
         {
+            requestsLoadingIndicator.Tag = _viewModel.IsLoadingRequests;
             if (IsLoaded)
             {
                 ClientRuntime.Errors.ReportOperationFailure(
@@ -200,6 +205,7 @@ internal partial class FriendRequestsWindow : Window
         }
         finally
         {
+            requestsLoadingIndicator.Tag = _viewModel.IsLoadingRequests;
             IsEnabled = true;
         }
     }

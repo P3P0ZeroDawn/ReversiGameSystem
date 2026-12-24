@@ -20,6 +20,14 @@ public partial class PlayerStatisticsControl : UserControl
         Unloaded += OnUnloaded;
     }
 
+    internal ContentControl ProgressIndicator
+    {
+        get
+        {
+            return statisticsLoadingIndicator;
+        }
+    }
+
     internal event EventHandler? StatisticsRequested;
 
     private void OnLoaded(object sender, RoutedEventArgs e)

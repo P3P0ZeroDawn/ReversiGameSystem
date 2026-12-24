@@ -257,12 +257,11 @@ public partial class SettingsPage : Page
         if (_viewModel.IsSaving)
         {
             preferencesLoadingIndicator.SetBinding(ContentControl.ContentProperty,
-                new Binding("[Settings_Saving]") { Source = LocalizationManager.Instance });
+                new Binding("[Common_Saving]") { Source = LocalizationManager.Instance });
         }
         else if (_viewModel.IsLoading)
         {
-            _dialogService.ShowQueryLoading(preferencesLoadingIndicator,
-                "Settings", _viewModel.IsLoaded);
+            _dialogService.ShowQueryLoading(preferencesLoadingIndicator, _viewModel.IsLoaded);
         }
         preferencesLoadingIndicator.Tag = _viewModel.IsLoading || _viewModel.IsSaving;
         bool hasPreview = _viewModel.BackgroundPreview != null;

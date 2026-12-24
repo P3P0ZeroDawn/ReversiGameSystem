@@ -45,9 +45,20 @@
             <Border Grid.Row="1" Style="{StaticResource AuthenticationCardStyle}"
                     VerticalAlignment="Center">
                 <StackPanel>
-                    <TextBlock x:Name="loginScreenTitleTextBlock"
-                               Text="{Binding [LoginScreen_Title]}"
-                               Style="{StaticResource AuthenticationTitleStyle}" />
+                    <Grid Style="{StaticResource ProgressHeaderStyle}" Margin="0,0,0,20">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="loginScreenTitleTextBlock"
+                                   Text="{Binding [LoginScreen_Title]}"
+                                   Style="{StaticResource AuthenticationTitleStyle}"
+                                   VerticalAlignment="Center"
+                                   Margin="0" />
+                        <ContentControl x:Name="loginProgressIndicator" Grid.Column="1"
+                            Content="{Binding [Common_Checking], Source={x:Static localization:LocalizationManager.Instance}}"
+                            Style="{StaticResource OperationProgressIndicatorStyle}" />
+                    </Grid>
 
                     <Label x:Name="emailLabel" Content="{Binding [LoginScreen_LoginLabel]}"
                            Style="{StaticResource AuthenticationFieldLabelStyle}" />

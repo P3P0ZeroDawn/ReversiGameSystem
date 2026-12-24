@@ -53,9 +53,19 @@
                             <RowDefinition Height="*" />
                         </Grid.RowDefinitions>
 
-                        <TextBlock Grid.Row="0" Text="{Binding [MatchHistory_Title]}"
-                                   Style="{StaticResource AuthenticationTitleStyle}"
-                                   Margin="0,0,0,6" />
+                        <Grid Style="{StaticResource ProgressHeaderStyle}"
+                              Grid.Row="0" Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{Binding [MatchHistory_Title]}"
+                                       Style="{StaticResource AuthenticationTitleStyle}"
+                                       VerticalAlignment="Center"
+                                       Margin="0" />
+                            <ContentControl x:Name="historyLoadingIndicator" Grid.Column="1"
+                                Style="{StaticResource OperationProgressIndicatorStyle}" />
+                        </Grid>
                         <TextBlock Grid.Row="1" Text="{Binding [MatchHistory_Description]}"
                                    Style="{StaticResource AuthenticationSupportingTextStyle}"
                                    TextWrapping="Wrap" Margin="0,0,0,14" />
@@ -65,8 +75,6 @@
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="*" />
                             </Grid.RowDefinitions>
-                            <ContentControl x:Name="historyLoadingIndicator"
-                                       Style="{StaticResource QueryLoadingIndicatorStyle}" />
                             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
                                           HorizontalScrollBarVisibility="Disabled"
                                           CanContentScroll="False">

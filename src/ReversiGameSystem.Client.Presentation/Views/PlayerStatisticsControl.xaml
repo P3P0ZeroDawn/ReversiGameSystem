@@ -13,9 +13,18 @@
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
-            <TextBlock Text="{Binding [PlayerStatistics_Title]}"
-                       Style="{StaticResource MainMenuSectionTitleStyle}"
-                       Margin="0,0,0,12" />
+            <Grid Style="{StaticResource ProgressHeaderStyle}" Margin="0,0,0,12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding [PlayerStatistics_Title]}"
+                           Style="{StaticResource MainMenuSectionTitleStyle}"
+                           VerticalAlignment="Center"
+                           Margin="0" />
+                <ContentControl x:Name="statisticsLoadingIndicator" Grid.Column="1"
+                    Style="{StaticResource OperationProgressIndicatorStyle}" />
+            </Grid>
 
             <Separator Grid.Row="1" Margin="0,0,0,16" />
 

@@ -21,9 +21,19 @@
                 <RowDefinition Height="*" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
-            <TextBlock Text="{Binding [AddFriends_Title]}"
-                       Style="{StaticResource AuthenticationTitleStyle}" Margin="0,0,0,8"
-                       MouseLeftButtonDown="OnTitleMouseLeftButtonDown" />
+            <Grid Style="{StaticResource ProgressHeaderStyle}" Margin="0,0,0,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding [AddFriends_Title]}"
+                           Style="{StaticResource AuthenticationTitleStyle}"
+                           VerticalAlignment="Center"
+                           Margin="0"
+                           MouseLeftButtonDown="OnTitleMouseLeftButtonDown" />
+                <ContentControl x:Name="searchLoadingIndicator" Grid.Column="1"
+                    Style="{StaticResource OperationProgressIndicatorStyle}" />
+            </Grid>
             <TextBlock Grid.Row="1" Text="{Binding [AddFriends_Description]}"
                        Style="{StaticResource AuthenticationSupportingTextStyle}"
                        TextWrapping="Wrap" Margin="0,0,0,16" />
@@ -41,8 +51,6 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
-                <ContentControl x:Name="searchLoadingIndicator"
-                                   Style="{StaticResource QueryLoadingIndicatorStyle}" />
                 <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled"
                               CanContentScroll="False">

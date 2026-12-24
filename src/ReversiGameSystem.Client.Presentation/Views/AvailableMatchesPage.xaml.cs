@@ -129,7 +129,7 @@ public partial class AvailableMatchesPage : Page
 
     private async Task<bool> OpenCatalogChannel(MatchCatalogClient catalogClient)
     {
-        _dialogService.ShowQueryLoading(joinableLoadingIndicator, "Matches",
+        _dialogService.ShowQueryLoading(joinableLoadingIndicator,
             availableMatchesItemsControl.Items.Count > 0);
         try
         {
@@ -238,7 +238,7 @@ public partial class AvailableMatchesPage : Page
         }
         _loading = true;
         emptyMatchesTextBlock.Visibility = Visibility.Collapsed;
-        _dialogService.ShowQueryLoading(joinableLoadingIndicator, "Matches",
+        _dialogService.ShowQueryLoading(joinableLoadingIndicator,
             availableMatchesItemsControl.Items.Count > 0);
         if (disablePage)
         {
@@ -309,7 +309,7 @@ public partial class AvailableMatchesPage : Page
         {
             return;
         }
-        _dialogService.ShowQueryLoading(observableLoadingIndicator, "ObservableMatches",
+        _dialogService.ShowQueryLoading(observableLoadingIndicator,
             spectatableMatchesItemsControl.Items.Count > 0);
         try
         {

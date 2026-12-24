@@ -161,9 +161,11 @@ public partial class WaitingForOpponentPage : Page
         }
 
         IsEnabled = false;
+        lobbyProgressIndicator.Tag = true;
         try
         {
             MatchStatus status = await _viewModel.ChangeTurnDuration(selectedTurnDuration);
+            lobbyProgressIndicator.Tag = false;
 
             if (_navigated || !IsLoaded)
             {
@@ -189,10 +191,12 @@ public partial class WaitingForOpponentPage : Page
         }
         catch (FaultException<ReversiGameSystem.ServerProxy.ServiceFault> exception)
         {
+            lobbyProgressIndicator.Tag = false;
             ReportLobbyFailure(exception, nameof(OnModifySettingsClick));
         }
         finally
         {
+            lobbyProgressIndicator.Tag = false;
             IsEnabled = true;
         }
     }

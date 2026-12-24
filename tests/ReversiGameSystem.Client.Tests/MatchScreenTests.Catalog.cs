@@ -157,7 +157,7 @@ public sealed partial class MatchScreenTests
             PumpUntil(() => matches.Items.Count == 2);
             string actualLoadingMessage = string.Empty;
             string expectedLoadingMessage =
-                LocalizationManager.Instance["ObservableMatches_Updating"];
+                LocalizationManager.Instance["Common_Updating"];
 
             void CaptureLoadingMessage()
             {

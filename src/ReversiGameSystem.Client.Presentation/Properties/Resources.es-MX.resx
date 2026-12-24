@@ -1398,9 +1398,6 @@
   <data name="AddFriends_CloseButton" xml:space="preserve">
     <value>Cerrar</value>
   </data>
-  <data name="Common_RequestingCodeMessage" xml:space="preserve">
-    <value>Solicitando código…</value>
-  </data>
   <data name="RemoteMatch_SubmissionInProgress" xml:space="preserve">
     <value>Ya hay una operación en curso. Espera a que termine.</value>
   </data>
@@ -1475,25 +1472,6 @@
   <data name="LanguageSettings_LocalOnlyConnectionMessage" xml:space="preserve">
     <value>El idioma cambió en este equipo, pero no pudimos comunicarnos con el servidor para guardarlo. Al volver a entrar podría aparecer el idioma anterior. Por favor, vuelve a elegirlo cuando recuperes la conexión.</value>
   </data>
-  <data name="Friends_Updating" xml:space="preserve"><value>Actualizando amigos…</value></data>
-  <data name="Leaderboard_Loading" xml:space="preserve"><value>Cargando clasificación…</value></data>
-  <data name="Leaderboard_Updating" xml:space="preserve"><value>Actualizando clasificación…</value></data>
-  <data name="Matches_Loading" xml:space="preserve"><value>Cargando partidas disponibles…</value></data>
-  <data name="Matches_Updating" xml:space="preserve"><value>Actualizando partidas disponibles…</value></data>
-  <data name="ObservableMatches_Loading" xml:space="preserve"><value>Cargando partidas en curso…</value></data>
-  <data name="ObservableMatches_Updating" xml:space="preserve"><value>Actualizando partidas en curso…</value></data>
-  <data name="Profile_Loading" xml:space="preserve"><value>Cargando perfil…</value></data>
-  <data name="Profile_Updating" xml:space="preserve"><value>Actualizando perfil…</value></data>
-  <data name="Statistics_Loading" xml:space="preserve"><value>Cargando estadísticas…</value></data>
-  <data name="Statistics_Updating" xml:space="preserve"><value>Actualizando estadísticas…</value></data>
-  <data name="History_Loading" xml:space="preserve"><value>Cargando historial de partidas…</value></data>
-  <data name="History_Updating" xml:space="preserve"><value>Actualizando historial de partidas…</value></data>
-  <data name="Requests_Loading" xml:space="preserve"><value>Cargando solicitudes de amistad…</value></data>
-  <data name="Requests_Updating" xml:space="preserve"><value>Actualizando solicitudes de amistad…</value></data>
-  <data name="Players_Loading" xml:space="preserve"><value>Cargando jugadores…</value></data>
-  <data name="Players_Updating" xml:space="preserve"><value>Actualizando jugadores…</value></data>
-  <data name="Replay_Loading" xml:space="preserve"><value>Cargando repetición…</value></data>
-  <data name="Replay_Updating" xml:space="preserve"><value>Actualizando repetición…</value></data>
   <data name="Friends_UpdatesUnavailable" xml:space="preserve"><value>No se pudieron actualizar las solicitudes de amistad. Por favor, inténtalo más tarde.</value></data>
   <data name="AccountCreation_RequestCodeTitle" xml:space="preserve">
     <value>Código de registro no disponible</value>
@@ -1615,12 +1593,6 @@
   <data name="BoardBackground_ReadErrorMessage" xml:space="preserve">
     <value>No pudimos leer la imagen seleccionada en este equipo. El fondo del tablero no cambió. Por favor, comprueba que puedas abrir el archivo o elige otra imagen.</value>
   </data>
-  <data name="Settings_Loading" xml:space="preserve">
-    <value>Cargando tus opciones de juego…</value>
-  </data>
-  <data name="Settings_Updating" xml:space="preserve">
-    <value>Actualizando tus opciones de juego…</value>
-  </data>
   <data name="Settings_UnsupportedOptionsTitle" xml:space="preserve">
     <value>Opciones de juego no compatibles</value>
   </data>
@@ -1639,7 +1611,28 @@
   <data name="Settings_LoadPreferencesConnectionMessageWithPreviousSettings" xml:space="preserve">
     <value>No pudimos comunicarnos con el servidor para cargar tus opciones de juego y tu fondo. Se conservan los últimos ajustes cargados. Por favor, vuelve a abrir las opciones cuando recuperes la conexión.</value>
   </data>
-  <data name="Settings_Saving" xml:space="preserve">
-    <value>Guardando tus opciones de juego…</value>
+  <data name="Common_Loading" xml:space="preserve">
+    <value>Cargando…</value>
+  </data>
+  <data name="Common_Updating" xml:space="preserve">
+    <value>Actualizando…</value>
+  </data>
+  <data name="Common_Saving" xml:space="preserve">
+    <value>Guardando…</value>
+  </data>
+  <data name="Common_Checking" xml:space="preserve">
+    <value>Comprobando…</value>
+  </data>
+  <data name="Common_Requesting" xml:space="preserve">
+    <value>Solicitando…</value>
+  </data>
+  <data name="Common_Creating" xml:space="preserve">
+    <value>Creando…</value>
+  </data>
+  <data name="LoginScreen_CheckingAccessTitle" xml:space="preserve">
+    <value>Comprobando tus datos de acceso</value>
+  </data>
+  <data name="PasswordReset_RequestCodeProgressTitle" xml:space="preserve">
+    <value>Solicitando código de recuperación</value>
   </data>
 </root>

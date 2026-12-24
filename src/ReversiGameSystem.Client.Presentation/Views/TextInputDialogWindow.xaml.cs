@@ -70,9 +70,9 @@ internal partial class TextInputDialogWindow : Window
             return accepted ? ShowDialog() : false;
         }
         _requestPending = true;
+        requestProgressIndicator.Tag = true;
         UpdateConfirmButtonState();
-        string readyMessage = dialogMessageTextBlock.Text;
-        dialogMessageTextBlock.Text = LocalizationManager.Instance["Common_RequestingCodeMessage"];
+        dialogMessageTextBlock.Visibility = Visibility.Collapsed;
         Task preparation = PrepareConfirmation();
         bool? confirmed = ShowDialog();
         await preparation;
@@ -89,12 +89,13 @@ internal partial class TextInputDialogWindow : Window
                 if (accepted && IsVisible)
                 {
                     _requestPending = false;
-                    dialogMessageTextBlock.Text = readyMessage;
+                    dialogMessageTextBlock.Visibility = Visibility.Visible;
                     UpdateConfirmButtonState();
                 }
             }
             finally
             {
+                requestProgressIndicator.Tag = false;
                 if (!accepted && IsVisible)
                 {
                     DialogResult = false;

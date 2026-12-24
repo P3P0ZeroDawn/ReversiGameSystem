@@ -82,6 +82,7 @@ public partial class AccountCreationPage : Page
         }
         finally
         {
+            registrationProgressIndicator.Tag = false;
             _viewModel.ClearRegistration();
             IsEnabled = true;
         }
@@ -125,7 +126,9 @@ public partial class AccountCreationPage : Page
                 }
                 string verificationCode = dialog.EnteredText;
                 operationPrefix = "AccountCreation_CompleteRegistration";
+                registrationProgressIndicator.Tag = true;
                 AccountStatus status = await _viewModel.CompleteRegistration(verificationCode);
+                registrationProgressIndicator.Tag = false;
                 if (!IsLoaded || status == AccountStatus.OperationDiscarded)
                 {
                     return;
@@ -263,6 +266,7 @@ public partial class AccountCreationPage : Page
     private void ShowRegistrationFailure(
         FaultException<ServerProxy.ServiceFault> exception, string operationPrefix)
     {
+        registrationProgressIndicator.Tag = false;
         ClientRuntime.Errors.RecordFailure(exception, operationPrefix, LogLevel.Error);
         if (IsLoaded)
         {

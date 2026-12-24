@@ -1,9 +1,11 @@
 using System;
+using System.Globalization;
 using System.Linq;
 using System.ServiceModel;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Authentication;
@@ -24,6 +26,7 @@ namespace ReversiGameSystem.Client.Tests;
 [DoNotParallelize]
 public sealed class MainMenuScreenTests
 {
+    private const double TextMeasurementTolerance = 1;
     private const long AccountId = 1;
     private const long FriendAccountId = 2;
     private const string FriendName = "Bob";
@@ -304,6 +307,43 @@ public sealed class MainMenuScreenTests
         string caption = LocalizationManager.Instance[resourceKey];
         return FriendshipViewModelTests.SocialVisualChildren(rows).OfType<Button>()
             .Single(button => Equals(button.Content, caption));
+    }
+
+    [TestMethod]
+    [DataRow("friendsTitleTextBlock", "es-MX")]
+    [DataRow("friendsTitleTextBlock", "en-US")]
+    [DataRow("topWinnersTitleTextBlock", "es-MX")]
+    [DataRow("topWinnersTitleTextBlock", "en-US")]
+    public void MainMenu_ProgressHeader_DoesNotClipLocalizedTitle(
+        string controlName, string cultureName)
+    {
+        void VerifyTitle(MainMenuPage page)
+        {
+            LocalizationManager localization = LocalizationManager.Instance;
+            string previousCulture = localization.CultureName;
+            try
+            {
+                localization.CultureName = cultureName;
+                page.UpdateLayout();
+                TextBlock title = (TextBlock)page.FindName(controlName);
+                FormattedText text = new FormattedText(title.Text,
+                    CultureInfo.GetCultureInfo(cultureName), title.FlowDirection,
+                    new Typeface(title.FontFamily, title.FontStyle,
+                        title.FontWeight, title.FontStretch), title.FontSize, Brushes.Black,
+                    VisualTreeHelper.GetDpi(title).PixelsPerDip)
+                {
+                    MaxTextWidth = title.ActualWidth
+                };
+
+                Assert.IsGreaterThanOrEqualTo(text.Height,
+                    title.ActualHeight + TextMeasurementTolerance);
+            }
+            finally
+            {
+                localization.CultureName = previousCulture;
+            }
+        }
+        VerifyMenu(CreateFriends(), VerifyTitle);
     }
 
     private static FriendshipStub CreateFriends()

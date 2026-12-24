@@ -160,9 +160,8 @@ public partial class AccountInformationPage : Page
         PlayerProfileViewModel viewModel, bool statisticsRequested = false)
     {
         ContentControl indicator = statisticsRequested
-            ? statisticsLoadingIndicator : profileLoadingIndicator;
-        string operationKey = statisticsRequested ? "Statistics" : "Profile";
-        _dialogService.ShowQueryLoading(indicator, operationKey, viewModel.IsReady);
+            ? playerStatisticsControl.ProgressIndicator : profileLoadingIndicator;
+        _dialogService.ShowQueryLoading(indicator, viewModel.IsReady);
         try
         {
             ProfileStatus status = await viewModel.LoadProfile();
@@ -220,6 +219,18 @@ public partial class AccountInformationPage : Page
     private void OnProfileChanged(object? sender, PropertyChangedEventArgs e)
     {
         PlayerProfileViewModel viewModel = ProfileViewModel;
+        if (!viewModel.IsBusy)
+        {
+            profileLoadingIndicator.Tag = false;
+            playerStatisticsControl.ProgressIndicator.Tag = false;
+        }
+        else if (profileLoadingIndicator.Tag is not true
+            && playerStatisticsControl.ProgressIndicator.Tag is not true)
+        {
+            profileLoadingIndicator.SetBinding(ContentControl.ContentProperty,
+                new Binding("[Common_Saving]") { Source = LocalizationManager.Instance });
+            profileLoadingIndicator.Tag = true;
+        }
         modifyUsernameButton.IsEnabled = viewModel.CanEdit;
         profilePictureButton.IsEnabled = viewModel.CanEdit;
         playerStatisticsControl.IsEnabled = !viewModel.IsBusy;
@@ -491,10 +502,14 @@ public partial class AccountInformationPage : Page
             return;
         }
         IsEnabled = false;
+        profileLoadingIndicator.SetBinding(ContentControl.ContentProperty,
+            new Binding("[Common_Saving]") { Source = LocalizationManager.Instance });
+        profileLoadingIndicator.Tag = true;
         try
         {
             FriendshipStatus status = await _friendshipsViewModel.SendFriendRequest(
                 _profileAccountId.Value);
+            profileLoadingIndicator.Tag = false;
             if (!IsLoaded)
             {
                 return;
@@ -511,6 +526,7 @@ public partial class AccountInformationPage : Page
         }
         catch (FaultException<ServerProxy.ServiceFault> exception)
         {
+            profileLoadingIndicator.Tag = false;
             if (IsLoaded)
             {
                 ClientRuntime.Errors.ReportOperationFailure(
@@ -524,6 +540,7 @@ public partial class AccountInformationPage : Page
         }
         finally
         {
+            profileLoadingIndicator.Tag = false;
             IsEnabled = true;
         }
     }
@@ -547,10 +564,14 @@ public partial class AccountInformationPage : Page
             return;
         }
         IsEnabled = false;
+        profileLoadingIndicator.SetBinding(ContentControl.ContentProperty,
+            new Binding("[Common_Saving]") { Source = LocalizationManager.Instance });
+        profileLoadingIndicator.Tag = true;
         try
         {
             AccountStatus status = await _accountViewModel.DeactivateAccount(
                 passwordDialog.CurrentPassword);
+            profileLoadingIndicator.Tag = false;
             if (!IsLoaded)
             {
                 return;
@@ -568,6 +589,7 @@ public partial class AccountInformationPage : Page
         }
         catch (FaultException<ServerProxy.ServiceFault> exception)
         {
+            profileLoadingIndicator.Tag = false;
             if (IsLoaded)
             {
                 ClientRuntime.Errors.ReportOperationFailure(
@@ -581,6 +603,7 @@ public partial class AccountInformationPage : Page
         }
         finally
         {
+            profileLoadingIndicator.Tag = false;
             passwordDialog.ClearPassword();
             IsEnabled = true;
         }

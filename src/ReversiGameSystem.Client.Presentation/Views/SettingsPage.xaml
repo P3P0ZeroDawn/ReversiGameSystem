@@ -48,9 +48,18 @@
                         </Grid.RowDefinitions>
 
                         <StackPanel Grid.Row="0" Margin="0,0,0,22">
-                            <TextBlock Text="{Binding [Settings_Title], Source={x:Static localization:LocalizationManager.Instance}}"
-                                       Style="{StaticResource AuthenticationTitleStyle}"
-                                       Margin="0,0,0,6" />
+                            <Grid Style="{StaticResource ProgressHeaderStyle}" Margin="0,0,0,6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding [Settings_Title], Source={x:Static localization:LocalizationManager.Instance}}"
+                                           Style="{StaticResource AuthenticationTitleStyle}"
+                                           VerticalAlignment="Center"
+                                           Margin="0" />
+                                <ContentControl x:Name="preferencesLoadingIndicator" Grid.Column="1"
+                                    Style="{StaticResource OperationProgressIndicatorStyle}" />
+                            </Grid>
                             <TextBlock Text="{Binding [Settings_Description], Source={x:Static localization:LocalizationManager.Instance}}"
                                        Style="{StaticResource AuthenticationSupportingTextStyle}"
                                        TextWrapping="Wrap" />
@@ -111,8 +120,6 @@
                     </Grid>
                 </Border>
 
-                <ContentControl x:Name="preferencesLoadingIndicator"
-                                Style="{StaticResource QueryLoadingIndicatorStyle}" />
                 <Button x:Name="backToMenuButton"
                         Content="{Binding [Settings_BackButton], Source={x:Static localization:LocalizationManager.Instance}}"
                         Click="OnBackToMenuClick"

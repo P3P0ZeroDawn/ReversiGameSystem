@@ -76,15 +76,22 @@
                                 <RowDefinition Height="*" />
                             </Grid.RowDefinitions>
 
-                            <TextBlock x:Name="profileTitleTextBlock"
-                                       Text="{Binding [AccountInformation_Title]}"
-                                       Style="{StaticResource MainMenuSectionTitleStyle}"
-                                       Margin="0,0,0,12" />
+                            <Grid Style="{StaticResource ProgressHeaderStyle}" Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock x:Name="profileTitleTextBlock"
+                                           Text="{Binding [AccountInformation_Title]}"
+                                           Style="{StaticResource MainMenuSectionTitleStyle}"
+                                           VerticalAlignment="Center"
+                                           Margin="0" />
+                                <ContentControl x:Name="profileLoadingIndicator" Grid.Column="1"
+                                    Style="{StaticResource OperationProgressIndicatorStyle}" />
+                            </Grid>
 
                             <StackPanel Grid.Row="1">
                                 <Separator Margin="0,0,0,16" />
-                                <ContentControl x:Name="profileLoadingIndicator"
-                                   Style="{StaticResource QueryLoadingIndicatorStyle}" />
                             </StackPanel>
 
                             <Grid Grid.Row="2" VerticalAlignment="Center">
@@ -142,16 +149,8 @@
                         </Grid>
                     </Border>
 
-                    <Grid Grid.Column="2">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="*" />
-                        </Grid.RowDefinitions>
-                        <ContentControl x:Name="statisticsLoadingIndicator"
-                                   Style="{StaticResource QueryLoadingIndicatorStyle}" />
-                        <views:PlayerStatisticsControl x:Name="playerStatisticsControl"
-                                                       Grid.Row="1" VerticalAlignment="Stretch" />
-                    </Grid>
+                    <views:PlayerStatisticsControl x:Name="playerStatisticsControl"
+                                                   Grid.Column="2" VerticalAlignment="Stretch" />
                 </Grid>
 
                 <Grid Grid.Row="1" Margin="0,20,0,0">

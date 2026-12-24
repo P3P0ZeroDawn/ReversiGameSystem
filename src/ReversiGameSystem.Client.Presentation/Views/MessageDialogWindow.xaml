@@ -19,10 +19,19 @@
                 <RowDefinition Height="*" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
-            <TextBlock x:Name="dialogTitleTextBlock"
-                       Style="{StaticResource AuthenticationTitleStyle}"
-                       TextWrapping="Wrap" Margin="0,0,0,12"
-                       MouseLeftButtonDown="OnTitleMouseLeftButtonDown" />
+            <Grid Style="{StaticResource ProgressHeaderStyle}" Margin="0,0,0,12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="dialogTitleTextBlock"
+                           Style="{StaticResource AuthenticationTitleStyle}"
+                           TextWrapping="Wrap" Margin="0" VerticalAlignment="Center"
+                           MouseLeftButtonDown="OnTitleMouseLeftButtonDown" />
+                <ContentControl x:Name="requestProgressIndicator" Grid.Column="1"
+                    Visibility="Collapsed"
+                    Style="{StaticResource OperationProgressIndicatorStyle}" />
+            </Grid>
             <ScrollViewer x:Name="messageScrollViewer" Grid.Row="1"
                           VerticalScrollBarVisibility="Auto"
                           HorizontalScrollBarVisibility="Disabled" Margin="0,0,0,24">

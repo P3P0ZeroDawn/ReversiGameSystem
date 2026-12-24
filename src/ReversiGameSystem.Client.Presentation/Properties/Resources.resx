@@ -1398,9 +1398,6 @@
   <data name="AddFriends_CloseButton" xml:space="preserve">
     <value>Close</value>
   </data>
-  <data name="Common_RequestingCodeMessage" xml:space="preserve">
-    <value>Requesting code…</value>
-  </data>
   <data name="RemoteMatch_SubmissionInProgress" xml:space="preserve">
     <value>An operation is already in progress. Please wait.</value>
   </data>
@@ -1475,25 +1472,6 @@
   <data name="LanguageSettings_LocalOnlyConnectionMessage" xml:space="preserve">
     <value>The language changed on this computer, but we could not contact the server to save it. The previous language may appear next time you sign in. Please choose it again when your connection returns.</value>
   </data>
-  <data name="Friends_Updating" xml:space="preserve"><value>Updating friends…</value></data>
-  <data name="Leaderboard_Loading" xml:space="preserve"><value>Loading leaderboard…</value></data>
-  <data name="Leaderboard_Updating" xml:space="preserve"><value>Updating leaderboard…</value></data>
-  <data name="Matches_Loading" xml:space="preserve"><value>Loading available matches…</value></data>
-  <data name="Matches_Updating" xml:space="preserve"><value>Updating available matches…</value></data>
-  <data name="ObservableMatches_Loading" xml:space="preserve"><value>Loading matches in progress…</value></data>
-  <data name="ObservableMatches_Updating" xml:space="preserve"><value>Updating matches in progress…</value></data>
-  <data name="Profile_Loading" xml:space="preserve"><value>Loading profile…</value></data>
-  <data name="Profile_Updating" xml:space="preserve"><value>Updating profile…</value></data>
-  <data name="Statistics_Loading" xml:space="preserve"><value>Loading statistics…</value></data>
-  <data name="Statistics_Updating" xml:space="preserve"><value>Updating statistics…</value></data>
-  <data name="History_Loading" xml:space="preserve"><value>Loading match history…</value></data>
-  <data name="History_Updating" xml:space="preserve"><value>Updating match history…</value></data>
-  <data name="Requests_Loading" xml:space="preserve"><value>Loading friend requests…</value></data>
-  <data name="Requests_Updating" xml:space="preserve"><value>Updating friend requests…</value></data>
-  <data name="Players_Loading" xml:space="preserve"><value>Loading players…</value></data>
-  <data name="Players_Updating" xml:space="preserve"><value>Updating players…</value></data>
-  <data name="Replay_Loading" xml:space="preserve"><value>Loading replay…</value></data>
-  <data name="Replay_Updating" xml:space="preserve"><value>Updating replay…</value></data>
   <data name="Friends_UpdatesUnavailable" xml:space="preserve"><value>Friend requests could not be updated. Please try again later.</value></data>
   <data name="AccountCreation_RequestCodeTitle" xml:space="preserve">
     <value>Registration code unavailable</value>
@@ -1615,12 +1593,6 @@
   <data name="BoardBackground_ReadErrorMessage" xml:space="preserve">
     <value>We could not read the selected image on this computer. Your board background has not changed. Please check that you can open the file or choose another image.</value>
   </data>
-  <data name="Settings_Loading" xml:space="preserve">
-    <value>Loading your game options…</value>
-  </data>
-  <data name="Settings_Updating" xml:space="preserve">
-    <value>Updating your game options…</value>
-  </data>
   <data name="Settings_UnsupportedOptionsTitle" xml:space="preserve">
     <value>Unsupported game options</value>
   </data>
@@ -1639,7 +1611,28 @@
   <data name="Settings_LoadPreferencesConnectionMessageWithPreviousSettings" xml:space="preserve">
     <value>We could not contact the server to load your game options and background. Previously loaded settings are kept. Please reopen options when your connection returns.</value>
   </data>
-  <data name="Settings_Saving" xml:space="preserve">
-    <value>Saving your game options…</value>
+  <data name="Common_Loading" xml:space="preserve">
+    <value>Loading…</value>
+  </data>
+  <data name="Common_Updating" xml:space="preserve">
+    <value>Updating…</value>
+  </data>
+  <data name="Common_Saving" xml:space="preserve">
+    <value>Saving…</value>
+  </data>
+  <data name="Common_Checking" xml:space="preserve">
+    <value>Checking…</value>
+  </data>
+  <data name="Common_Requesting" xml:space="preserve">
+    <value>Requesting…</value>
+  </data>
+  <data name="Common_Creating" xml:space="preserve">
+    <value>Creating…</value>
+  </data>
+  <data name="LoginScreen_CheckingAccessTitle" xml:space="preserve">
+    <value>Checking your sign-in details</value>
+  </data>
+  <data name="PasswordReset_RequestCodeProgressTitle" xml:space="preserve">
+    <value>Requesting a recovery code</value>
   </data>
 </root>

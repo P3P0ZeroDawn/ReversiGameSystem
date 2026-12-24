@@ -43,9 +43,18 @@
                     Width="520" Padding="36,28" Margin="0"
                     VerticalAlignment="Center">
                 <StackPanel>
-                    <TextBlock Text="{Binding [WaitingForOpponent_Title]}"
-                               Style="{StaticResource AuthenticationTitleStyle}"
-                               TextAlignment="Center" Margin="0,0,0,8" />
+                    <Grid Style="{StaticResource ProgressHeaderStyle}" Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding [WaitingForOpponent_Title]}"
+                                   Style="{StaticResource AuthenticationTitleStyle}"
+                                   Margin="0" VerticalAlignment="Center" />
+                        <ContentControl x:Name="lobbyProgressIndicator" Grid.Column="1"
+                            Content="{Binding [Common_Saving]}"
+                            Style="{StaticResource OperationProgressIndicatorStyle}" />
+                    </Grid>
                     <TextBlock Text="{Binding [WaitingForOpponent_Description]}"
                                Style="{StaticResource AuthenticationSupportingTextStyle}"
                                TextWrapping="Wrap" TextAlignment="Center"

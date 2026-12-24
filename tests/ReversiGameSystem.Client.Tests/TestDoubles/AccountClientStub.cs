@@ -36,6 +36,8 @@ internal sealed class AccountClientStub : IAccountClient
 
     internal Exception? PasswordResetFailure { get; set; }
 
+    internal Task<AccountStatus>? PendingRecoveryRequest { get; set; }
+
     internal AccountStatus RecoveryRequestStatus { get; set; } = AccountStatus.Success;
 
     internal AccountStatus PasswordResetStatus { get; set; } = AccountStatus.Success;
@@ -86,7 +88,7 @@ internal sealed class AccountClientStub : IAccountClient
     public Task<AccountStatus> RequestPasswordResetCode(string emailAddress)
     {
         return RecoveryRequestFailure == null
-            ? Task.FromResult(RecoveryRequestStatus)
+            ? PendingRecoveryRequest ?? Task.FromResult(RecoveryRequestStatus)
             : Task.FromException<AccountStatus>(RecoveryRequestFailure);
     }
 

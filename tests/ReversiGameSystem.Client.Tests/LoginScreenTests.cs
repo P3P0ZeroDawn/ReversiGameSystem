@@ -152,6 +152,7 @@ public sealed partial class LoginScreenTests
                     .OfType<TextInputDialogWindow>().Where(dialog => dialog.IsVisible).ToArray();
                 actualDialogVisible = dialogs.Length > 0;
                 navigation.Content = null;
+                MatchScreenTests.PumpUntil(() => !page.IsLoaded);
                 foreach (TextInputDialogWindow dialog in dialogs)
                 {
                     dialog.Close();

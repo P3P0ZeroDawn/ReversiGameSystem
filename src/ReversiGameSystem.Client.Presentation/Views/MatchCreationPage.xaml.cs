@@ -49,9 +49,11 @@ public partial class MatchCreationPage : Page
         }
         MatchCreationViewModel creation = _viewModel;
         IsEnabled = false;
+        creationProgressIndicator.Tag = true;
         try
         {
             MatchStatus status = await creation.CreateMatch(turnTimeTextBox.Text);
+            creationProgressIndicator.Tag = false;
             if (!IsLoaded || !ReferenceEquals(creation, _viewModel))
             {
                 return;
@@ -76,6 +78,7 @@ public partial class MatchCreationPage : Page
         }
         catch (FaultException<ServerProxy.ServiceFault> exception)
         {
+            creationProgressIndicator.Tag = false;
             if (IsLoaded)
             {
                 ClientRuntime.Errors.ReportOperationFailure(exception, nameof(MatchCreationPage));
@@ -88,6 +91,7 @@ public partial class MatchCreationPage : Page
         }
         finally
         {
+            creationProgressIndicator.Tag = false;
             IsEnabled = true;
         }
     }

@@ -32,6 +32,8 @@ internal sealed class ModalDialogDriver : IDisposable
         _timer.Tick += InspectDialogs;
     }
 
+    internal Action<MessageDialogWindow>? RespondToProgress { get; set; }
+
     internal Action<Window> RespondToChoice { get; set; } = dialog => dialog.Close();
 
     internal string LastMessage { get; private set; } = string.Empty;
@@ -94,6 +96,14 @@ internal sealed class ModalDialogDriver : IDisposable
         foreach (MessageDialogWindow dialog in Application.Current.Windows
             .OfType<MessageDialogWindow>().Where(window => window.IsVisible).ToArray())
         {
+            if (dialog.IsRequestPending)
+            {
+                if (_visitedDialogs.Add(dialog))
+                {
+                    RespondToProgress?.Invoke(dialog);
+                }
+                continue;
+            }
             LastMessage = ((TextBlock)dialog.FindName("dialogMessageTextBlock")).Text;
             MessageCount++;
             dialog.Close();
@@ -109,7 +119,8 @@ internal sealed class ModalDialogDriver : IDisposable
         foreach (Window dialog in Application.Current.Windows.Cast<Window>()
             .Where(window => window.IsVisible
                 && (window is ActionChoiceDialogWindow or ConfirmationDialogWindow
-                    or MatchSettingsDialogWindow or NewPasswordDialogWindow)).ToArray())
+                    or MatchSettingsDialogWindow or NewPasswordDialogWindow
+                    or PasswordModificationDialogWindow)).ToArray())
         {
             if (_visitedDialogs.Add(dialog))
             {
@@ -124,7 +135,8 @@ internal sealed class ModalDialogDriver : IDisposable
             .Where(window => window.IsVisible
                 && (window is TextInputDialogWindow or MessageDialogWindow
                     or ActionChoiceDialogWindow or ConfirmationDialogWindow
-                    or MatchSettingsDialogWindow or NewPasswordDialogWindow)).ToArray())
+                    or MatchSettingsDialogWindow or NewPasswordDialogWindow
+                    or PasswordModificationDialogWindow)).ToArray())
         {
             dialog.Close();
         }

@@ -96,7 +96,7 @@ public partial class MainMenuPage : Page
 
     private async Task LoadLeaderboard()
     {
-        _dialogService.ShowQueryLoading(leaderboardLoadingIndicator, "Leaderboard",
+        _dialogService.ShowQueryLoading(leaderboardLoadingIndicator,
             _leaderboardViewModel.Rows.Length > 0);
         leaderboardStatusTextBlock.Visibility = Visibility.Collapsed;
         topWinnersEmptyTextBlock.Visibility = Visibility.Collapsed;
@@ -229,14 +229,15 @@ public partial class MainMenuPage : Page
 
     private async Task LoadFriends()
     {
-        _dialogService.ShowQueryLoading(friendsLoadingIndicator, "Friends",
+        _dialogService.ShowQueryLoading(friendsLoadingIndicator,
             _friendsViewModel.Friends.Length > 0);
         refreshFriendsButton.IsEnabled = false;
         friendsStatusTextBlock.Text = string.Empty;
         try
         {
             FriendshipStatus status = await _friendsViewModel.LoadFriends();
-            friendsLoadingIndicator.Tag = _friendsViewModel.IsLoadingFriends;
+            friendsLoadingIndicator.Tag = _friendsViewModel.IsLoadingFriends
+                || _friendsViewModel.IsSubmitting;
             if (!IsLoaded)
             {
                 return;
@@ -258,7 +259,8 @@ public partial class MainMenuPage : Page
         }
         finally
         {
-            friendsLoadingIndicator.Tag = _friendsViewModel.IsLoadingFriends;
+            friendsLoadingIndicator.Tag = _friendsViewModel.IsLoadingFriends
+                || _friendsViewModel.IsSubmitting;
             refreshFriendsButton.IsEnabled = !_friendsViewModel.IsLoadingFriends;
         }
     }
@@ -394,7 +396,7 @@ public partial class MainMenuPage : Page
 
     private void ShowFriendsUnavailable(string key)
     {
-        if (Equals(friendsLoadingIndicator.Tag, true))
+        if (_friendsViewModel.IsLoadingFriends)
         {
             return;
         }
@@ -528,9 +530,13 @@ public partial class MainMenuPage : Page
             return;
         }
         IsEnabled = false;
+        friendsLoadingIndicator.SetBinding(ContentControl.ContentProperty,
+            new Binding("[Common_Saving]") { Source = LocalizationManager.Instance });
+        friendsLoadingIndicator.Tag = true;
         try
         {
             FriendshipStatus status = await _friendsViewModel.RemoveFriend(friend.AccountId);
+            friendsLoadingIndicator.Tag = _friendsViewModel.IsLoadingFriends;
             if (!IsLoaded)
             {
                 return;
@@ -552,6 +558,7 @@ public partial class MainMenuPage : Page
         }
         catch (FaultException<ServerProxy.ServiceFault> exception)
         {
+            friendsLoadingIndicator.Tag = _friendsViewModel.IsLoadingFriends;
             if (IsLoaded)
             {
                 ClientRuntime.Errors.ReportOperationFailure(
@@ -565,6 +572,7 @@ public partial class MainMenuPage : Page
         }
         finally
         {
+            friendsLoadingIndicator.Tag = _friendsViewModel.IsLoadingFriends;
             IsEnabled = true;
         }
     }

@@ -84,7 +84,10 @@ public partial class LoginScreenPage : Page
         SetSessionActionsEnabled(false);
         try
         {
-            SessionStatus status = await _viewModel.RequestLoginCode(login, passwordInput.Password);
+            Task<SessionStatus> request = _viewModel.RequestLoginCode(
+                login, passwordInput.Password);
+            SessionStatus status = await _dialogService.ShowRequestProgress(
+                this, request, "LoginScreen_CheckingAccessTitle");
             if (!IsLoaded)
             {
                 return;
@@ -109,6 +112,7 @@ public partial class LoginScreenPage : Page
         }
         finally
         {
+            loginProgressIndicator.Tag = false;
             SetSessionActionsEnabled(true);
         }
     }
@@ -142,7 +146,9 @@ public partial class LoginScreenPage : Page
                     return;
                 }
                 string code = dialog.EnteredText;
+                loginProgressIndicator.Tag = true;
                 SessionStatus status = await _viewModel.CompleteLogin(login, code);
+                loginProgressIndicator.Tag = false;
                 if (!IsLoaded)
                 {
                     return;
@@ -168,6 +174,10 @@ public partial class LoginScreenPage : Page
         {
             ShowAuthenticationFailure(exception, "LoginScreen_CompleteLogin");
         }
+        finally
+        {
+            loginProgressIndicator.Tag = false;
+        }
     }
 
     private static SettingsViewModel CreateSettingsViewModel()
@@ -183,10 +193,13 @@ public partial class LoginScreenPage : Page
         PreferencesStatus status;
         try
         {
+            loginProgressIndicator.Tag = true;
             status = await preferences.LoadPreferences();
+            loginProgressIndicator.Tag = false;
         }
         catch (FaultException<ServerProxy.ServiceFault> exception)
         {
+            loginProgressIndicator.Tag = false;
             ShowAuthenticationFailure(exception, "LoginScreen_LoadPreferences");
             if (IsLoaded && ClientRuntime.CurrentSession.SessionToken == sessionToken)
             {
@@ -238,7 +251,9 @@ public partial class LoginScreenPage : Page
                     return;
                 }
                 string guestName = dialog.EnteredText;
+                loginProgressIndicator.Tag = true;
                 SessionStatus status = await _viewModel.OpenGuestSession(guestName);
+                loginProgressIndicator.Tag = false;
                 if (!IsLoaded)
                 {
                     return;
@@ -260,6 +275,7 @@ public partial class LoginScreenPage : Page
         }
         finally
         {
+            loginProgressIndicator.Tag = false;
             SetSessionActionsEnabled(true);
         }
     }
@@ -316,6 +332,7 @@ public partial class LoginScreenPage : Page
         finally
         {
             _accountViewModel.ClearPasswordRecovery();
+            loginProgressIndicator.Tag = false;
             SetSessionActionsEnabled(true);
         }
     }
@@ -364,8 +381,9 @@ public partial class LoginScreenPage : Page
         string operationPrefix = "PasswordReset_RequestCode";
         try
         {
-            AccountStatus requested = await _accountViewModel.RequestPasswordResetCode(
-                emailAddress);
+            Task<AccountStatus> request = _accountViewModel.RequestPasswordResetCode(emailAddress);
+            AccountStatus requested = await _dialogService.ShowRequestProgress(
+                this, request, "PasswordReset_RequestCodeProgressTitle");
             if (!CanContinuePasswordRecovery(requested))
             {
                 return;
@@ -387,8 +405,10 @@ public partial class LoginScreenPage : Page
                     return;
                 }
                 operationPrefix = "PasswordReset_ChangePassword";
+                loginProgressIndicator.Tag = true;
                 AccountStatus status = await _accountViewModel.ResetPassword(
                     passwordDialog.VerificationCode, passwordDialog.NewPassword);
+                loginProgressIndicator.Tag = false;
                 if (!CanContinuePasswordRecovery(status))
                 {
                     return;
@@ -412,11 +432,16 @@ public partial class LoginScreenPage : Page
         {
             ShowAuthenticationFailure(exception, operationPrefix);
         }
+        finally
+        {
+            loginProgressIndicator.Tag = false;
+        }
     }
 
     private void ShowAuthenticationFailure(
         FaultException<ServerProxy.ServiceFault> exception, string operationPrefix)
     {
+        loginProgressIndicator.Tag = false;
         ClientRuntime.Errors.RecordFailure(exception, operationPrefix, LogLevel.Error);
         if (IsLoaded)
         {
