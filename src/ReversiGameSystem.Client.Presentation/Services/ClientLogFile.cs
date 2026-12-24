@@ -26,7 +26,7 @@ internal sealed class ClientLogFile : ILogEventSink, IDisposable
     private readonly EmergencyFailureLog _emergencyLog;
     private readonly ClientLogFormatter _formatter = new ClientLogFormatter();
     private readonly object _logFileLock = new object();
-    private Logger? _fileLogger;
+    private Logger? _logger;
     private bool _disposed;
 
     private ClientLogFile(string filePath, EmergencyFailureLog emergencyLog)
@@ -62,15 +62,15 @@ internal sealed class ClientLogFile : ILogEventSink, IDisposable
             }
             try
             {
-                if (_fileLogger == null)
+                if (_logger == null)
                 {
-                    _fileLogger = new LoggerConfiguration()
+                    _logger = new LoggerConfiguration()
                         .MinimumLevel.Information()
                         .AuditTo.File(_formatter, _filePath)
                         .CreateLogger();
                     RemoveCompletedLogs();
                 }
-                _fileLogger.Write(logEvent);
+                _logger.Write(logEvent);
             }
             catch (Exception failure) when (failure is IOException
                 or UnauthorizedAccessException or SecurityException)
@@ -125,7 +125,7 @@ internal sealed class ClientLogFile : ILogEventSink, IDisposable
                 return;
             }
             _disposed = true;
-            if (_fileLogger == null)
+            if (_logger == null)
             {
                 return;
             }
@@ -134,11 +134,11 @@ internal sealed class ClientLogFile : ILogEventSink, IDisposable
             {
                 try
                 {
-                    _fileLogger.ForContext<ClientLogFile>().Information(ClosedMessage);
+                    _logger.ForContext<ClientLogFile>().Information(ClosedMessage);
                 }
                 finally
                 {
-                    _fileLogger.Dispose();
+                    _logger.Dispose();
                 }
                 failureContext = RetentionFailureMessage;
                 RemoveCompletedLogs();
