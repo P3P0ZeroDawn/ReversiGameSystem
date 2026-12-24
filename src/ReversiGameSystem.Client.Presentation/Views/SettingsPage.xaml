@@ -27,7 +27,7 @@
                 <StackPanel Grid.Column="2" Style="{StaticResource LanguagePanelStyle}">
                     <Label Content="{Binding [Common_LanguageLabel], Source={x:Static localization:LocalizationManager.Instance}}"
                            Style="{StaticResource LanguageLabelStyle}" />
-                    <ComboBox x:Name="languageComboBox" IsEnabled="{Binding CanEdit}"
+                    <ComboBox x:Name="languageComboBox" IsEnabled="{Binding CanChangeLanguage}"
                               Style="{StaticResource LanguageComboBoxStyle}"
                               SelectedValuePath="Tag"
                               SelectionChanged="OnLanguageSelectionChanged"
@@ -100,7 +100,7 @@
                                            Source="/Assets/Images/BoardMask.png"
                                            Stretch="Fill" Visibility="Collapsed"
                                            IsHitTestVisible="False" />
-                                    <TextBlock x:Name="noBackgroundTextBlock"
+                                    <TextBlock x:Name="noBackgroundTextBlock" Visibility="Collapsed"
                                                Text="{Binding [Settings_NoBackgroundMessage], Source={x:Static localization:LocalizationManager.Instance}}"
                                                Style="{StaticResource MainMenuEmptyTextStyle}"
                                                TextAlignment="Center" TextWrapping="Wrap"
@@ -111,20 +111,8 @@
                     </Grid>
                 </Border>
 
-                <TextBlock Text="{Binding [Settings_LoadRequiredMessage],
-                               Source={x:Static localization:LocalizationManager.Instance}}"
-                           TextWrapping="Wrap" Margin="0,12,0,0">
-                    <TextBlock.Style>
-                        <Style TargetType="TextBlock">
-                            <Setter Property="Visibility" Value="Visible" />
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding IsLoaded}" Value="True">
-                                    <Setter Property="Visibility" Value="Collapsed" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </TextBlock.Style>
-                </TextBlock>
+                <ContentControl x:Name="preferencesLoadingIndicator"
+                                Style="{StaticResource QueryLoadingIndicatorStyle}" />
                 <Button x:Name="backToMenuButton"
                         Content="{Binding [Settings_BackButton], Source={x:Static localization:LocalizationManager.Instance}}"
                         Click="OnBackToMenuClick"

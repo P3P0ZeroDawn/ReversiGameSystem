@@ -11,6 +11,9 @@ namespace ReversiGameSystem.Features.Preferences;
 
 internal sealed class SettingsViewModel : INotifyPropertyChanged
 {
+    private const string ConfirmedBackgroundUnavailableMessage =
+        "The confirmed background is unavailable.";
+
     private readonly IPlayerPreferencesClient _client;
     private readonly ClientSession _session;
     private readonly string? _sessionToken;
@@ -49,11 +52,21 @@ internal sealed class SettingsViewModel : INotifyPropertyChanged
 
     public bool IsLoaded { get; private set; }
 
+    public bool HasLoadedBackground { get; private set; }
+
     public bool CanEdit
     {
         get
         {
             return IsLoaded && !IsLoading && !IsSaving && IsCurrentSession();
+        }
+    }
+
+    public bool CanChangeLanguage
+    {
+        get
+        {
+            return !IsLoading && !IsSaving && IsCurrentSession();
         }
     }
 
@@ -92,6 +105,7 @@ internal sealed class SettingsViewModel : INotifyPropertyChanged
             if (!IsAuthenticated() || _sessionToken is null)
             {
                 IsLoaded = true;
+                HasLoadedBackground = true;
                 return PreferencesStatus.Success;
             }
             PreferencesStatus status = await _client.LoadPreferences(_sessionToken);
@@ -158,21 +172,7 @@ internal sealed class SettingsViewModel : INotifyPropertyChanged
         {
             if (!IsAuthenticated() || _sessionToken is null)
             {
-                BitmapSource? preview = PlayerImageService.CreatePreview(
-                    image, PlayerImagePolicy.MaximumBackgroundOutputDimension);
-                if (preview == null)
-                {
-                    return PreferencesStatus.InvalidImage;
-                }
-                if (!IsCurrentSession())
-                {
-                    return PreferencesStatus.InvalidSession;
-                }
-                UserPreferencesState.SetBoardBackground(preview);
-                BackgroundPreview = preview;
-                _preferences.UseCustomBoardBackground = true;
-                UserPreferencesState.ApplyPreferences(_preferences);
-                return PreferencesStatus.Success;
+                return ChangeLocalBackground(image);
             }
             PreferencesStatus status = await _client.ChangeBoardBackground(_sessionToken, image);
             if (status != PreferencesStatus.Success || !IsCurrentSession())
@@ -188,6 +188,26 @@ internal sealed class SettingsViewModel : INotifyPropertyChanged
             IsSaving = false;
             NotifyState();
         }
+    }
+
+    private PreferencesStatus ChangeLocalBackground(PlayerImageContent image)
+    {
+        BitmapSource? preview = PlayerImageService.CreatePreview(
+            image, PlayerImagePolicy.MaximumBackgroundOutputDimension);
+        if (preview == null)
+        {
+            return PreferencesStatus.InvalidImage;
+        }
+        if (!IsCurrentSession())
+        {
+            return PreferencesStatus.InvalidSession;
+        }
+        UserPreferencesState.SetBoardBackground(preview);
+        BackgroundPreview = preview;
+        HasLoadedBackground = true;
+        _preferences.UseCustomBoardBackground = true;
+        UserPreferencesState.ApplyPreferences(_preferences);
+        return PreferencesStatus.Success;
     }
 
     private async Task<PreferencesStatus> SavePreferences(PlayerPreferences next,
@@ -215,35 +235,41 @@ internal sealed class SettingsViewModel : INotifyPropertyChanged
         NotifyState();
         try
         {
-            if (IsAuthenticated() && _sessionToken is not null)
-            {
-                PreferencesStatus status;
-                if (languageChange)
-                {
-                    status = await _client.ChangeLanguage(_sessionToken, next.PreferredLocaleCode);
-                }
-                else
-                {
-                    status = await _client.UpdatePreferences(_sessionToken, next);
-                }
-                if (status != PreferencesStatus.Success || !IsCurrentSession())
-                {
-                    return CurrentStatus(status);
-                }
-                ApplyConfirmedPreferences();
-            }
-            else if (IsCurrentSession())
-            {
-                _preferences = next;
-                UserPreferencesState.ApplyPreferences(_preferences);
-            }
-            return CurrentStatus(PreferencesStatus.Success);
+            return await StorePreferences(next, languageChange);
         }
         finally
         {
             IsSaving = false;
             NotifyState();
         }
+    }
+
+    private async Task<PreferencesStatus> StorePreferences(PlayerPreferences next,
+        bool languageChange)
+    {
+        if (IsAuthenticated() && _sessionToken is not null)
+        {
+            PreferencesStatus status;
+            if (languageChange)
+            {
+                status = await _client.ChangeLanguage(_sessionToken, next.PreferredLocaleCode);
+            }
+            else
+            {
+                status = await _client.UpdatePreferences(_sessionToken, next);
+            }
+            if (status != PreferencesStatus.Success || !IsCurrentSession())
+            {
+                return CurrentStatus(status);
+            }
+            ApplyConfirmedPreferences();
+        }
+        else if (IsCurrentSession())
+        {
+            _preferences = next;
+            UserPreferencesState.ApplyPreferences(_preferences);
+        }
+        return CurrentStatus(PreferencesStatus.Success);
     }
 
     private void ApplyConfirmedPreferences()
@@ -268,7 +294,7 @@ internal sealed class SettingsViewModel : INotifyPropertyChanged
                 _client.ReadBoardBackground(), PlayerImagePolicy.MaximumBackgroundOutputDimension);
             if (preview == null)
             {
-                throw new InvalidOperationException("The confirmed background is unavailable.");
+                throw new InvalidOperationException(ConfirmedBackgroundUnavailableMessage);
             }
             UserPreferencesState.SetBoardBackground(preview);
             BackgroundPreview = preview;
@@ -278,6 +304,7 @@ internal sealed class SettingsViewModel : INotifyPropertyChanged
             UserPreferencesState.ClearBoardBackground();
             BackgroundPreview = null;
         }
+        HasLoadedBackground = true;
     }
 
     private PlayerPreferences CopyPreferences()

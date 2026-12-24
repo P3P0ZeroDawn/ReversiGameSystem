@@ -48,7 +48,7 @@ public sealed class DialogServiceTests
 
     [TestMethod]
     [DataRow(true, Visibility.Visible)]
-    [DataRow(false, Visibility.Collapsed)]
+    [DataRow(false, Visibility.Hidden)]
     public void QueryLoadingIndicator_ActivityControlsVisibility(bool active, Visibility expected)
     {
         void VerifyIndicator(FrameworkElement control, Window window)
@@ -71,4 +71,34 @@ public sealed class DialogServiceTests
         }
         WpfTestApplication.Current.VerifyLoadedControl(CreateIndicator, VerifyIndicator);
     }
+
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void QueryLoadingIndicator_ActivityChanges_KeepsReservedHeight(bool initiallyActive)
+    {
+        void VerifyHeight(FrameworkElement control, Window window)
+        {
+            ContentControl indicator = (ContentControl)control;
+            DialogService dialogs = new DialogService(LocalizationManager.Instance);
+            indicator.Tag = initiallyActive;
+            indicator.UpdateLayout();
+            double previousHeight = indicator.ActualHeight;
+
+            dialogs.ShowQueryLoading(indicator, "Friends", false);
+            indicator.Tag = !initiallyActive;
+            indicator.UpdateLayout();
+
+            Assert.AreEqual(previousHeight, indicator.ActualHeight);
+        }
+        FrameworkElement CreateIndicator()
+        {
+            return new ContentControl
+            {
+                Style = (Style)Application.Current.FindResource("QueryLoadingIndicatorStyle")
+            };
+        }
+        WpfTestApplication.Current.VerifyLoadedControl(CreateIndicator, VerifyHeight);
+    }
+
 }

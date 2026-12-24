@@ -19,6 +19,15 @@ namespace ReversiGameSystem.Views;
 
 public partial class SettingsPage : Page
 {
+    private const string LoadPreferencesPrefix = "Settings_LoadPreferences";
+    private const string PieceStylePrefix = "Settings_ChangePieceStyle";
+    private const string CustomBackgroundPrefix = "Settings_ChangeCustomBackground";
+    private const string BackgroundImagePrefix = "BoardBackground_Update";
+    private const string TitleSuffix = "Title";
+    private const string MessageSuffix = "Message";
+    private const string ConnectionMessageSuffix = "ConnectionMessage";
+    private const string PreviousSettingsSuffix = "WithPreviousSettings";
+
     private readonly DialogService _dialogService = new DialogService(LocalizationManager.Instance);
     private readonly SettingsViewModel _viewModel;
     private readonly Func<OpenFileDialog, Window?, bool?> _showFileDialog;
@@ -67,12 +76,12 @@ public partial class SettingsPage : Page
     {
         try
         {
-            ShowFailure(await _viewModel.LoadPreferences());
+            ShowFailure(await _viewModel.LoadPreferences(), LoadPreferencesPrefix);
         }
         catch (FaultException<Proxy.ServiceFault> exception)
         {
             ReportPreferencesFailure(exception, nameof(SettingsViewModel.LoadPreferences),
-                "Settings_LoadErrorMessage");
+                LoadPreferencesPrefix);
         }
     }
 
@@ -81,12 +90,12 @@ public partial class SettingsPage : Page
         try
         {
             ShowFailure(await _viewModel.ChangePieceStyle(
-                profilePicturesCheckBox.IsChecked == true));
+                profilePicturesCheckBox.IsChecked == true), PieceStylePrefix);
         }
         catch (FaultException<Proxy.ServiceFault> exception)
         {
             ReportPreferencesFailure(exception, nameof(SettingsViewModel.ChangePieceStyle),
-                "Settings_SaveErrorMessage");
+                PieceStylePrefix);
         }
         finally
         {
@@ -101,12 +110,12 @@ public partial class SettingsPage : Page
         try
         {
             ShowFailure(await _viewModel.ChangeCustomBackground(
-                customBackgroundCheckBox.IsChecked == true));
+                customBackgroundCheckBox.IsChecked == true), CustomBackgroundPrefix);
         }
         catch (FaultException<Proxy.ServiceFault> exception)
         {
             ReportPreferencesFailure(exception, nameof(SettingsViewModel.ChangeCustomBackground),
-                "Settings_SaveErrorMessage");
+                CustomBackgroundPrefix);
         }
         finally
         {
@@ -147,14 +156,14 @@ public partial class SettingsPage : Page
         {
             image = await PlayerImageService.ReadImageFile(picker.FileName);
         }
-        catch (IOException)
+        catch (IOException exception)
         {
-            ShowInvalidImage();
+            ShowImageReadFailure(exception);
             return;
         }
-        catch (UnauthorizedAccessException)
+        catch (UnauthorizedAccessException exception)
         {
-            ShowInvalidImage();
+            ShowImageReadFailure(exception);
             return;
         }
         try
@@ -164,7 +173,7 @@ public partial class SettingsPage : Page
             {
                 return;
             }
-            ShowFailure(status);
+            ShowFailure(status, BackgroundImagePrefix);
             if (status == PreferencesStatus.Success)
             {
                 _dialogService.ShowInformation(this,
@@ -174,20 +183,28 @@ public partial class SettingsPage : Page
         catch (FaultException<Proxy.ServiceFault> exception)
         {
             ReportPreferencesFailure(exception, nameof(SettingsViewModel.ChangeBoardBackground),
-                "BoardBackground_UpdateErrorMessage");
+                BackgroundImagePrefix);
         }
     }
 
     private void ReportPreferencesFailure(FaultException<Proxy.ServiceFault> exception,
-        string operation, string messageKey)
+        string operation, string resourcePrefix)
     {
+        ClientRuntime.Errors.RecordFailure(exception, operation, LogLevel.Error);
         if (IsLoaded && _viewModel.IsCurrentSession())
         {
-            ClientRuntime.Errors.ReportOperationFailure(exception, operation, messageKey);
+            ShowPreferencesError(resourcePrefix, false);
         }
-        else
+    }
+
+    private void ShowImageReadFailure(Exception exception)
+    {
+        ClientRuntime.Errors.RecordFailure(exception,
+            nameof(PlayerImageService.ReadImageFile), LogLevel.Warning);
+        if (IsLoaded && _viewModel.IsCurrentSession())
         {
-            ClientRuntime.Errors.RecordFailure(exception, operation, LogLevel.Error);
+            _dialogService.ShowError(this,
+                "BoardBackground_ReadErrorTitle", "BoardBackground_ReadErrorMessage");
         }
     }
 
@@ -202,27 +219,57 @@ public partial class SettingsPage : Page
             "BoardBackground_ImageNotSupportedTitle", "BoardBackground_ImageNotSupportedMessage");
     }
 
-    private void ShowFailure(PreferencesStatus status)
+    private void ShowFailure(PreferencesStatus status, string resourcePrefix)
     {
-        if (!IsLoaded || !_viewModel.IsCurrentSession())
+        if (!IsLoaded || !_viewModel.IsCurrentSession()
+            || status is PreferencesStatus.Success or PreferencesStatus.OperationInProgress
+                or PreferencesStatus.InvalidSession)
         {
             return;
         }
-        if (status != PreferencesStatus.Success && status != PreferencesStatus.OperationInProgress)
+        resourcePrefix = status switch
         {
-            string prefix = status == PreferencesStatus.ServiceUnavailable
-                ? "Settings_ServerConnectionFailed" : "Settings_PersistenceError";
-            _dialogService.ShowError(this, prefix + "Title", prefix + "Message");
+            PreferencesStatus.InvalidImage => "BoardBackground_ImageNotSupported",
+            PreferencesStatus.InactiveAccount => "LoginScreen_AccountInactive",
+            PreferencesStatus.InvalidLocale => "LanguageSettings_NotAvailable",
+            PreferencesStatus.InvalidPieceStyle or PreferencesStatus.InvalidTimeZone =>
+                "Settings_UnsupportedOptions",
+            PreferencesStatus.MissingPreferences => "Settings_MissingPreferences",
+            _ => resourcePrefix
+        };
+        ShowPreferencesError(resourcePrefix, status == PreferencesStatus.ServiceUnavailable);
+    }
+
+    private void ShowPreferencesError(string resourcePrefix, bool connectionFailed)
+    {
+        string messageKey = resourcePrefix
+            + (connectionFailed ? ConnectionMessageSuffix : MessageSuffix);
+        if (resourcePrefix == LoadPreferencesPrefix && _viewModel.IsLoaded)
+        {
+            messageKey += PreviousSettingsSuffix;
         }
+        _dialogService.ShowError(this, resourcePrefix + TitleSuffix, messageKey);
     }
 
     private void OnViewModelChanged(object? sender,
         System.ComponentModel.PropertyChangedEventArgs e)
     {
+        if (_viewModel.IsSaving)
+        {
+            preferencesLoadingIndicator.SetBinding(ContentControl.ContentProperty,
+                new Binding("[Settings_Saving]") { Source = LocalizationManager.Instance });
+        }
+        else if (_viewModel.IsLoading)
+        {
+            _dialogService.ShowQueryLoading(preferencesLoadingIndicator,
+                "Settings", _viewModel.IsLoaded);
+        }
+        preferencesLoadingIndicator.Tag = _viewModel.IsLoading || _viewModel.IsSaving;
         bool hasPreview = _viewModel.BackgroundPreview != null;
         backgroundPreviewImage.Visibility = hasPreview ? Visibility.Visible : Visibility.Collapsed;
         backgroundMaskImage.Visibility = hasPreview ? Visibility.Visible : Visibility.Collapsed;
-        noBackgroundTextBlock.Visibility = hasPreview ? Visibility.Collapsed : Visibility.Visible;
+        noBackgroundTextBlock.Visibility = _viewModel.HasLoadedBackground && !hasPreview
+            ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void OnBackToMenuClick(object sender, RoutedEventArgs e)
@@ -232,7 +279,7 @@ public partial class SettingsPage : Page
 
     private async void OnLanguageSelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (DataContext == _viewModel && _viewModel.CanEdit)
+        if (DataContext == _viewModel && _viewModel.CanChangeLanguage)
         {
             await LanguageChangeService.ConfirmSelection((ComboBox)sender,
                 _viewModel.ChangeLanguage);

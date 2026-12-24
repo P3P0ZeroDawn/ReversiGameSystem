@@ -7,7 +7,7 @@ namespace ReversiGameSystem.Client.Tests.TestDoubles;
 
 internal sealed class PreferencesClientFake : IPlayerPreferencesClient
 {
-    public bool HasPreferences { get; private set; }
+    public bool HasPreferences { get; internal set; }
     internal PlayerPreferences Preferences { get; set; } = new PlayerPreferences();
 
     internal PreferencesStatus WriteStatus { get; set; } = PreferencesStatus.Success;
@@ -20,6 +20,8 @@ internal sealed class PreferencesClientFake : IPlayerPreferencesClient
     internal PlayerImageContent? UploadReadback { get; set; }
 
     internal PlayerImageContent? Background { get; set; }
+
+    internal Exception? WriteFailure { get; set; }
 
     internal bool ThrowOnWrite { get; set; }
 
@@ -70,6 +72,10 @@ internal sealed class PreferencesClientFake : IPlayerPreferencesClient
         {
             throw new InvalidOperationException("Unexpected write failure.");
         }
+        if (WriteFailure != null)
+        {
+            return Task.FromException<PreferencesStatus>(WriteFailure);
+        }
         if (WriteStatus == PreferencesStatus.Success)
         {
             Preferences = preferences;
@@ -94,6 +100,10 @@ internal sealed class PreferencesClientFake : IPlayerPreferencesClient
     {
         Calls++;
         WriteCalls++;
+        if (WriteFailure != null)
+        {
+            return Task.FromException<PreferencesStatus>(WriteFailure);
+        }
         if (WriteStatus == PreferencesStatus.Success)
         {
             Background = UploadReadback ?? image;
@@ -106,6 +116,10 @@ internal sealed class PreferencesClientFake : IPlayerPreferencesClient
     {
         Calls++;
         WriteCalls++;
+        if (WriteFailure != null)
+        {
+            return Task.FromException<PreferencesStatus>(WriteFailure);
+        }
         if (WriteStatus == PreferencesStatus.Success)
         {
             Preferences.PreferredLocaleCode = localeCode;

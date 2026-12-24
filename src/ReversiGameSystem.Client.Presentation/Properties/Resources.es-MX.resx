@@ -888,35 +888,20 @@
   <data name="BoardBackground_SuccessMessage" xml:space="preserve">
     <value>El fondo de tu tablero se guardó en tu cuenta.</value>
   </data>
-  <data name="BoardBackground_ServerConnectionFailedTitle" xml:space="preserve">
-    <value>Servicio de cuentas no disponible</value>
-  </data>
-  <data name="BoardBackground_ServerConnectionFailedMessage" xml:space="preserve">
-    <value>No se pudo contactar al servicio de cuentas. El fondo anterior permanece sin cambios.</value>
-  </data>
-  <data name="BoardBackground_PersistenceErrorTitle" xml:space="preserve">
-    <value>No se guardó el fondo del tablero</value>
-  </data>
-  <data name="BoardBackground_PersistenceErrorMessage" xml:space="preserve">
-    <value>No pudimos guardar el nuevo fondo. La configuración anterior permanece sin cambios.</value>
-  </data>
   <data name="LanguageSettings_NotAvailableTitle" xml:space="preserve">
     <value>Idioma no disponible</value>
   </data>
   <data name="LanguageSettings_NotAvailableMessage" xml:space="preserve">
-    <value>El idioma seleccionado no está disponible. Se conserva el idioma anterior.</value>
+    <value>El idioma seleccionado no está disponible en el juego. Se conserva el idioma anterior. Por favor, elige uno de los idiomas de la lista.</value>
   </data>
   <data name="LanguageSettings_PersistenceErrorTitle" xml:space="preserve">
-    <value>No se guardó la preferencia de idioma</value>
-  </data>
-  <data name="LanguageSettings_PersistenceErrorMessage" xml:space="preserve">
-    <value>No pudimos confirmar que se guardara tu preferencia de idioma. Se conserva el idioma anterior.</value>
+    <value>Idioma cambiado en este equipo</value>
   </data>
   <data name="LanguageSettings_ResourcesErrorTitle" xml:space="preserve">
     <value>Recursos de idioma no disponibles</value>
   </data>
   <data name="LanguageSettings_ResourcesErrorMessage" xml:space="preserve">
-    <value>No pudimos cargar todos los textos del idioma seleccionado. Se conserva el idioma anterior.</value>
+    <value>No pudimos cargar los textos del idioma seleccionado en este equipo. La pantalla conserva el idioma anterior. Por favor, vuelve a intentarlo en unos momentos.</value>
   </data>
   <data name="AccountDeactivation_ConfirmationTitle" xml:space="preserve">
     <value>¿Desactivar cuenta?</value>
@@ -1365,18 +1350,6 @@
   <data name="RemoteMatch_Unauthorized" xml:space="preserve"><value>No tienes autorización para realizar esta operación de la partida.</value></data>
   <data name="RemoteMatch_InactiveAccount" xml:space="preserve"><value>Tu cuenta está inactiva.</value></data>
   <data name="Client_DiagnosticsUnavailableMessage" xml:space="preserve"><value>No se pudo guardar el diagnóstico. Referencia: {0}.</value></data>
-  <data name="Settings_ServerConnectionFailedTitle" xml:space="preserve">
-    <value>Preferencias no disponibles</value>
-  </data>
-  <data name="Settings_ServerConnectionFailedMessage" xml:space="preserve">
-    <value>No pudimos comunicarnos con el servidor para confirmar la operación de preferencias. Se muestran los últimos ajustes confirmados. Inténtalo de nuevo más tarde.</value>
-  </data>
-  <data name="Settings_PersistenceErrorTitle" xml:space="preserve">
-    <value>No se pudieron confirmar las preferencias</value>
-  </data>
-  <data name="Settings_PersistenceErrorMessage" xml:space="preserve">
-    <value>La operación no pudo confirmarse. Se conservaron las preferencias locales anteriores.</value>
-  </data>
   <data name="AccountCreation_InvalidPasswordMessage" xml:space="preserve">
     <value>Usa entre {0} y {1} caracteres, con letras mayúsculas y minúsculas, números y símbolos.</value>
   </data>
@@ -1440,18 +1413,6 @@
   <data name="Common_CodeCharacterLabel" xml:space="preserve">
     <value>Carácter {0} de {1}</value>
   </data>
-  <data name="Settings_LoadErrorMessage" xml:space="preserve">
-    <value>No pudimos actualizar tus preferencias. Se conservan los ajustes confirmados, si los hay. Vuelve a abrir la configuración para reintentar o espera a que se recupere la conexión. Referencia: {0}.</value>
-  </data>
-  <data name="Settings_SaveErrorMessage" xml:space="preserve">
-    <value>No pudimos confirmar que se guardaran tus preferencias. Se muestran los últimos ajustes confirmados. Inténtalo de nuevo más tarde. Referencia: {0}.</value>
-  </data>
-  <data name="BoardBackground_UpdateErrorMessage" xml:space="preserve">
-    <value>No pudimos confirmar el cambio de fondo. Se muestra el último fondo confirmado. Inténtalo de nuevo más tarde. Referencia: {0}.</value>
-  </data>
-  <data name="LanguageSettings_UnconfirmedChangeMessage" xml:space="preserve">
-    <value>No pudimos confirmar el cambio de idioma. El idioma anterior sigue activo. Inténtalo de nuevo más tarde. Referencia: {0}.</value>
-  </data>
   <data name="Chat_SendUnconfirmedMessage" xml:space="preserve"><value>No pudimos confirmar el envío del mensaje. Conservamos el texto. Referencia: {0}.</value></data>
   <data name="Chat_HistoryUnavailableMessage" xml:space="preserve"><value>No pudimos actualizar la conversación. Se conservan los mensajes recibidos y la partida continúa. El chat se intentará recuperar al reconectar o al volver a entrar a la partida. Referencia: {0}.</value></data>
   <data name="Chat_HistoryUnavailableStatus" xml:space="preserve"><value>La conversación no está disponible en este momento.</value></data>
@@ -1465,7 +1426,6 @@
   <data name="Leaderboard_LoadFailureMessage" xml:space="preserve"><value>El servidor no pudo consultar los datos necesarios para actualizar la clasificación en este momento. Por favor, vuelve al menú más tarde para intentarlo de nuevo.</value></data>
   <data name="Friends_SearchFailureMessage" xml:space="preserve"><value>El servidor no pudo consultar los datos necesarios para buscar jugadores en este momento. Por favor, inténtalo más tarde.</value></data>
   <data name="Friends_RequestsFailureMessage" xml:space="preserve"><value>El servidor no pudo consultar los datos necesarios para actualizar tus solicitudes de amistad en este momento. Podrías tener nuevas solicitudes o respuestas que aún no aparecen. Por favor, vuelve a abrir las solicitudes más tarde.</value></data>
-  <data name="Settings_LoadRequiredMessage" xml:space="preserve"><value>Tus preferencias todavía no se han cargado. Los ajustes estarán disponibles cuando se complete la consulta.</value></data>
   <data name="MatchHistory_ConnectionFailedMessage" xml:space="preserve"><value>No se pudo comunicar con el servidor para actualizar tu historial de partidas. Tus partidas más recientes podrían no aparecer todavía. Por favor, vuelve a abrir el historial más tarde.</value></data>
   <data name="MatchHistory_RecordingConnectionFailedMessage" xml:space="preserve"><value>No se pudo comunicar con el servidor para abrir la repetición de esta partida. Por favor, vuelve a seleccionar la partida más tarde.</value></data>
   <data name="AvailableMatches_ConnectionFailedMessage" xml:space="preserve"><value>No se pudo comunicar con el servidor para mostrar las partidas disponibles. Por favor, vuelve a abrir esta pantalla más tarde.</value></data>
@@ -1509,8 +1469,12 @@
   <data name="MatchHistory_LoadFailureMessageConnection" xml:space="preserve"><value>No se pudo comunicar con el servidor para actualizar tu historial de partidas. Tus partidas más recientes podrían no aparecer todavía. Por favor, vuelve a abrir el historial más tarde.</value></data>
   <data name="MatchHistory_RecordingFailureMessageConnection" xml:space="preserve"><value>No se pudo comunicar con el servidor para abrir la repetición de esta partida. Por favor, vuelve a seleccionar la partida más tarde.</value></data>
   <data name="AccountInformation_PictureDisplayFailureMessage" xml:space="preserve"><value>No se pudo mostrar la foto de este jugador porque la imagen recibida no se pudo abrir. Los demás datos del perfil están disponibles. Por favor, vuelve a abrir el perfil más tarde.</value></data>
-  <data name="LanguageSettings_LocalOnlyMessage" xml:space="preserve"><value>El idioma se cambió en este equipo, pero el servidor no pudo guardar tu preferencia. Al volver a entrar podría aparecer el idioma anterior. Por favor, vuelve a elegirlo cuando el servicio esté disponible.</value></data>
-  <data name="LanguageSettings_LocalOnlyConnectionMessage" xml:space="preserve"><value>El idioma se cambió en este equipo, pero no se pudo comunicar con el servidor para guardarlo. Al volver a entrar podría aparecer el idioma anterior. Por favor, vuelve a elegirlo cuando recuperes la conexión.</value></data>
+  <data name="LanguageSettings_LocalOnlyMessage" xml:space="preserve">
+    <value>El idioma cambió en este equipo, pero un problema al guardar tus datos en el servidor impidió saber si se guardó tu elección. Al volver a entrar podría aparecer el idioma anterior. Por favor, vuelve a elegir el idioma en unos momentos.</value>
+  </data>
+  <data name="LanguageSettings_LocalOnlyConnectionMessage" xml:space="preserve">
+    <value>El idioma cambió en este equipo, pero no pudimos comunicarnos con el servidor para guardarlo. Al volver a entrar podría aparecer el idioma anterior. Por favor, vuelve a elegirlo cuando recuperes la conexión.</value>
+  </data>
   <data name="Friends_Updating" xml:space="preserve"><value>Actualizando amigos…</value></data>
   <data name="Leaderboard_Loading" xml:space="preserve"><value>Cargando clasificación…</value></data>
   <data name="Leaderboard_Updating" xml:space="preserve"><value>Actualizando clasificación…</value></data>
@@ -1608,5 +1572,74 @@
   </data>
   <data name="PasswordReset_ExpiredCodeMessage" xml:space="preserve">
     <value>El código de recuperación venció o agotó sus intentos de comprobación. Por favor, vuelve a solicitar un código desde «¿Olvidaste tu contraseña?».</value>
+  </data>
+  <data name="Settings_LoadPreferencesTitle" xml:space="preserve">
+    <value>Opciones de juego no disponibles</value>
+  </data>
+  <data name="Settings_LoadPreferencesMessage" xml:space="preserve">
+    <value>Un problema del servidor al leer tus datos impidió cargar tus opciones de juego y tu fondo. Por favor, vuelve a abrir las opciones en unos momentos.</value>
+  </data>
+  <data name="Settings_LoadPreferencesConnectionMessage" xml:space="preserve">
+    <value>No pudimos comunicarnos con el servidor para cargar tus opciones de juego y tu fondo. Por favor, vuelve a abrir las opciones cuando recuperes la conexión.</value>
+  </data>
+  <data name="Settings_ChangePieceStyleTitle" xml:space="preserve">
+    <value>No se pudo completar el cambio de fichas</value>
+  </data>
+  <data name="Settings_ChangePieceStyleMessage" xml:space="preserve">
+    <value>Un problema al guardar tus datos en el servidor impidió saber si se cambió el aspecto de tus fichas. Se muestra la opción anterior. Por favor, vuelve a abrir las opciones en unos momentos para comprobar el cambio.</value>
+  </data>
+  <data name="Settings_ChangePieceStyleConnectionMessage" xml:space="preserve">
+    <value>No pudimos comunicarnos con el servidor al guardar el aspecto de tus fichas. Se muestra la opción anterior, aunque el cambio podría haberse guardado. Por favor, vuelve a abrir las opciones cuando recuperes la conexión.</value>
+  </data>
+  <data name="Settings_ChangeCustomBackgroundTitle" xml:space="preserve">
+    <value>No se pudo completar el cambio de tablero</value>
+  </data>
+  <data name="Settings_ChangeCustomBackgroundMessage" xml:space="preserve">
+    <value>Un problema al guardar tus datos en el servidor impidió saber si se cambió el uso del fondo personalizado. Se muestra la opción anterior. Por favor, vuelve a abrir las opciones en unos momentos para comprobar el cambio.</value>
+  </data>
+  <data name="Settings_ChangeCustomBackgroundConnectionMessage" xml:space="preserve">
+    <value>No pudimos comunicarnos con el servidor al guardar si deseas usar tu fondo personalizado. Se muestra la opción anterior, aunque el cambio podría haberse guardado. Por favor, vuelve a abrir las opciones cuando recuperes la conexión.</value>
+  </data>
+  <data name="BoardBackground_UpdateTitle" xml:space="preserve">
+    <value>No se pudo completar el cambio de fondo</value>
+  </data>
+  <data name="BoardBackground_UpdateMessage" xml:space="preserve">
+    <value>Un problema al guardar la imagen en el servidor impidió saber si se cambió tu fondo del tablero. Se muestra el fondo anterior. Por favor, vuelve a abrir las opciones en unos momentos para comprobar el cambio.</value>
+  </data>
+  <data name="BoardBackground_UpdateConnectionMessage" xml:space="preserve">
+    <value>No pudimos comunicarnos con el servidor al cambiar tu fondo del tablero. Se muestra el fondo anterior, aunque la imagen nueva podría haberse guardado. Por favor, vuelve a abrir las opciones cuando recuperes la conexión.</value>
+  </data>
+  <data name="BoardBackground_ReadErrorTitle" xml:space="preserve">
+    <value>No se pudo abrir la imagen</value>
+  </data>
+  <data name="BoardBackground_ReadErrorMessage" xml:space="preserve">
+    <value>No pudimos leer la imagen seleccionada en este equipo. El fondo del tablero no cambió. Por favor, comprueba que puedas abrir el archivo o elige otra imagen.</value>
+  </data>
+  <data name="Settings_Loading" xml:space="preserve">
+    <value>Cargando tus opciones de juego…</value>
+  </data>
+  <data name="Settings_Updating" xml:space="preserve">
+    <value>Actualizando tus opciones de juego…</value>
+  </data>
+  <data name="Settings_UnsupportedOptionsTitle" xml:space="preserve">
+    <value>Opciones de juego no compatibles</value>
+  </data>
+  <data name="Settings_UnsupportedOptionsMessage" xml:space="preserve">
+    <value>El servidor rechazó una opción de juego que no admite. Se muestran los últimos ajustes cargados. Por favor, vuelve a abrir las opciones antes de intentar el cambio.</value>
+  </data>
+  <data name="Settings_MissingPreferencesTitle" xml:space="preserve">
+    <value>Opciones de juego no disponibles</value>
+  </data>
+  <data name="Settings_MissingPreferencesMessage" xml:space="preserve">
+    <value>No hay una copia cargada de tus opciones para completar el cambio. Se conservan los ajustes que estabas viendo. Por favor, vuelve a abrir las opciones para cargarlas.</value>
+  </data>
+  <data name="Settings_LoadPreferencesMessageWithPreviousSettings" xml:space="preserve">
+    <value>Un problema del servidor al leer tus datos impidió cargar tus opciones de juego y tu fondo. Se conservan los últimos ajustes cargados. Por favor, vuelve a abrir las opciones en unos momentos.</value>
+  </data>
+  <data name="Settings_LoadPreferencesConnectionMessageWithPreviousSettings" xml:space="preserve">
+    <value>No pudimos comunicarnos con el servidor para cargar tus opciones de juego y tu fondo. Se conservan los últimos ajustes cargados. Por favor, vuelve a abrir las opciones cuando recuperes la conexión.</value>
+  </data>
+  <data name="Settings_Saving" xml:space="preserve">
+    <value>Guardando tus opciones de juego…</value>
   </data>
 </root>

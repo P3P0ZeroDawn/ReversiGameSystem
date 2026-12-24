@@ -1,8 +1,8 @@
 using System;
+using System.ServiceModel;
 using System.Threading.Tasks;
 using System.Windows.Controls;
 using Microsoft.Extensions.Logging;
-using ReversiGameSystem.Infrastructure;
 using ReversiGameSystem.Localization;
 using ReversiGameSystem.Preferences;
 
@@ -56,7 +56,7 @@ internal static class LanguageChangeService
         bool applied = false;
         ClientSession session = ClientRuntime.CurrentSession;
         string? sessionToken = session.SessionToken;
-        languageComboBox.IsEnabled = false;
+        languageComboBox.SetCurrentValue(Control.IsEnabledProperty, false);
         try
         {
             PreferencesStatus saveStatus =
@@ -75,7 +75,7 @@ internal static class LanguageChangeService
         }
         finally
         {
-            languageComboBox.IsEnabled = true;
+            languageComboBox.SetCurrentValue(Control.IsEnabledProperty, true);
             if (!applied)
             {
                 languageComboBox.SelectedValue = localization.CultureName;
@@ -124,10 +124,10 @@ internal static class LanguageChangeService
         {
             status = await changeLanguage(selectedCulture);
         }
-        catch (Exception exception) when (RemoteCall.IsDeclaredFault(exception))
+        catch (FaultException<ServerProxy.ServiceFault> exception)
         {
             ClientRuntime.Errors.RecordFailure(exception,
-                nameof(LanguageChangeService), LogLevel.Error);
+                nameof(Features.Preferences.SettingsViewModel.ChangeLanguage), LogLevel.Error);
             status = PreferencesStatus.MissingPreferences;
         }
         return status;
