@@ -220,8 +220,13 @@ public partial class MatchInformationPage : Page
         boardCaptionTextBlock.Text = localization["MatchInformation_CurrentBoardTitle"];
         framePositionTextBlock.Text = _spectator.ConnectionMessage;
         movesListBox.ItemsSource = _spectator.ReadMoveDescriptions();
+        ShowSpectatorBoard(_spectator);
+    }
+
+    private void ShowSpectatorBoard(MatchObservationViewModel spectator)
+    {
         matchBoardControl.SystemPlayerColor = DiscColor.Empty;
-        foreach (MatchParticipant participant in _spectator.Information.Participants)
+        foreach (MatchParticipant participant in spectator.Information.Participants)
         {
             if (participant.IsSystem)
             {
@@ -229,7 +234,7 @@ public partial class MatchInformationPage : Page
                     ? DiscColor.Black : DiscColor.White;
             }
         }
-        matchBoardControl.ShowBoard(_spectator.ReadBoard(), DiscColor.Empty);
+        matchBoardControl.ShowBoard(spectator.ReadBoard(), DiscColor.Empty);
     }
 
     private void ShowLocalizedInformation()
@@ -248,6 +253,9 @@ public partial class MatchInformationPage : Page
         turnTimeTextBlock.Text = string.Format(localization["MatchInformation_TurnTimeFormat"],
             Replay.TurnDurationSeconds);
         resultTextBlock.Text = Replay.FinalResult;
+        endReasonTextBlock.Text = Replay.EndReasonText;
+        endReasonTextBlock.Visibility = string.IsNullOrEmpty(Replay.EndReasonText)
+            ? Visibility.Collapsed : Visibility.Visible;
         boardCaptionTextBlock.Text = localization["MatchInformation_ReplayBoardTitle"];
         movesListBox.ItemsSource = Replay.ReadMoveDescriptions();
         UpdatePlayButton();

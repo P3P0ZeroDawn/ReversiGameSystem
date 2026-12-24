@@ -1531,4 +1531,82 @@
   <data name="Replay_Loading" xml:space="preserve"><value>Cargando repetición…</value></data>
   <data name="Replay_Updating" xml:space="preserve"><value>Actualizando repetición…</value></data>
   <data name="Friends_UpdatesUnavailable" xml:space="preserve"><value>No se pudieron actualizar las solicitudes de amistad. Por favor, inténtalo más tarde.</value></data>
+  <data name="AccountCreation_RequestCodeTitle" xml:space="preserve">
+    <value>Código de registro no disponible</value>
+  </data>
+  <data name="AccountCreation_RequestCodeMessage" xml:space="preserve">
+    <value>No se pudo solicitar tu código de registro porque el servidor encontró un problema. Por favor, inténtalo de nuevo en unos momentos.</value>
+  </data>
+  <data name="AccountCreation_RequestCodeConnectionMessage" xml:space="preserve">
+    <value>No se pudo solicitar tu código de registro por un problema de comunicación con el servidor. Por favor, comprueba tu conexión e inténtalo de nuevo.</value>
+  </data>
+  <data name="AccountCreation_CompleteRegistrationTitle" xml:space="preserve">
+    <value>Resultado del registro no disponible</value>
+  </data>
+  <data name="AccountCreation_CompleteRegistrationMessage" xml:space="preserve">
+    <value>Un problema del servidor impidió recibir el resultado de tu registro. Por favor, intenta iniciar sesión para comprobar si la cuenta llegó a crearse antes de repetir el registro.</value>
+  </data>
+  <data name="AccountCreation_CompleteRegistrationConnectionMessage" xml:space="preserve">
+    <value>Se perdió la comunicación con el servidor antes de recibir el resultado de tu registro. Por favor, intenta iniciar sesión para comprobar si la cuenta llegó a crearse antes de repetir el registro.</value>
+  </data>
+  <data name="LoginScreen_RequestCodeTitle" xml:space="preserve">
+    <value>Código de acceso no disponible</value>
+  </data>
+  <data name="LoginScreen_RequestCodeMessage" xml:space="preserve">
+    <value>No se pudo solicitar tu código de acceso porque el servidor encontró un problema. Por favor, intenta iniciar sesión de nuevo en unos momentos.</value>
+  </data>
+  <data name="LoginScreen_RequestCodeConnectionMessage" xml:space="preserve">
+    <value>No se pudo solicitar tu código de acceso por un problema de comunicación con el servidor. Por favor, comprueba tu conexión e intenta iniciar sesión de nuevo.</value>
+  </data>
+  <data name="LoginScreen_CompleteLoginTitle" xml:space="preserve">
+    <value>No se pudo iniciar sesión</value>
+  </data>
+  <data name="LoginScreen_CompleteLoginMessage" xml:space="preserve">
+    <value>El servidor encontró un problema y no se pudo completar tu acceso. Por favor, intenta iniciar sesión de nuevo.</value>
+  </data>
+  <data name="LoginScreen_CompleteLoginConnectionMessage" xml:space="preserve">
+    <value>Un problema de comunicación con el servidor impidió completar tu acceso. Por favor, comprueba tu conexión e intenta iniciar sesión de nuevo.</value>
+  </data>
+  <data name="GuestAccess_OpenSessionTitle" xml:space="preserve">
+    <value>No se pudo entrar como invitado</value>
+  </data>
+  <data name="GuestAccess_OpenSessionMessage" xml:space="preserve">
+    <value>No se pudo entrar como invitado porque el servidor encontró un problema. Por favor, inténtalo de nuevo en unos momentos.</value>
+  </data>
+  <data name="GuestAccess_OpenSessionConnectionMessage" xml:space="preserve">
+    <value>No se pudo entrar como invitado por un problema de comunicación con el servidor. Por favor, comprueba tu conexión e inténtalo de nuevo.</value>
+  </data>
+  <data name="PasswordReset_RequestCodeTitle" xml:space="preserve">
+    <value>Código de recuperación no disponible</value>
+  </data>
+  <data name="PasswordReset_RequestCodeMessage" xml:space="preserve">
+    <value>No se pudo solicitar el código de recuperación porque el servidor encontró un problema. Por favor, inténtalo de nuevo en unos momentos.</value>
+  </data>
+  <data name="PasswordReset_RequestCodeConnectionMessage" xml:space="preserve">
+    <value>No se pudo solicitar el código de recuperación por un problema de comunicación con el servidor. Por favor, comprueba tu conexión e inténtalo de nuevo.</value>
+  </data>
+  <data name="PasswordReset_ChangePasswordTitle" xml:space="preserve">
+    <value>Resultado del cambio de contraseña no disponible</value>
+  </data>
+  <data name="PasswordReset_ChangePasswordMessage" xml:space="preserve">
+    <value>Un problema del servidor impidió recibir el resultado del cambio de contraseña. Por favor, intenta iniciar sesión con la nueva contraseña antes de repetir la recuperación.</value>
+  </data>
+  <data name="PasswordReset_ChangePasswordConnectionMessage" xml:space="preserve">
+    <value>Se perdió la comunicación con el servidor antes de recibir el resultado del cambio de contraseña. Por favor, intenta iniciar sesión con la nueva contraseña antes de repetir la recuperación.</value>
+  </data>
+  <data name="LoginScreen_LoadPreferencesTitle" xml:space="preserve">
+    <value>No se pudieron cargar tus preferencias</value>
+  </data>
+  <data name="LoginScreen_LoadPreferencesMessage" xml:space="preserve">
+    <value>Iniciaste sesión, pero un problema del servidor impidió cargar tus preferencias de juego. Por favor, vuelve a abrir las opciones en unos momentos.</value>
+  </data>
+  <data name="LoginScreen_LoadPreferencesConnectionMessage" xml:space="preserve">
+    <value>Iniciaste sesión, pero un problema de comunicación con el servidor impidió cargar tus preferencias de juego. Por favor, vuelve a abrir las opciones cuando se restablezca la conexión.</value>
+  </data>
+  <data name="PasswordReset_ExpiredCodeTitle" xml:space="preserve">
+    <value>El código de recuperación ya no es válido</value>
+  </data>
+  <data name="PasswordReset_ExpiredCodeMessage" xml:space="preserve">
+    <value>El código de recuperación venció o agotó sus intentos de comprobación. Por favor, vuelve a solicitar un código desde «¿Olvidaste tu contraseña?».</value>
+  </data>
 </root>

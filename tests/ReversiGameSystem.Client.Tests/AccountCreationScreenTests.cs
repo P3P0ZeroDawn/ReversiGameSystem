@@ -15,7 +15,7 @@ namespace ReversiGameSystem.Client.Tests;
 
 [TestClass]
 [DoNotParallelize]
-public sealed class AccountCreationScreenTests
+public sealed partial class AccountCreationScreenTests
 {
     [TestMethod]
     [DataRow("", "player@example.test", "Aa12345!", "Aa12345!",
@@ -67,7 +67,7 @@ public sealed class AccountCreationScreenTests
     [DataRow((int)AccountStatus.UsernameUnavailable, "AccountCreation_UsernameAlreadyTakenMessage")]
     [DataRow((int)AccountStatus.EmailUnavailable, "AccountCreation_EmailAlreadyTakenMessage")]
     [DataRow((int)AccountStatus.ServiceUnavailable,
-        "AccountCreation_ServerConnectionFailedMessage")]
+        "AccountCreation_RequestCodeConnectionMessage")]
     public void RegistrationScreen_RequestRejected_ShowsSpecificWarning(
         int statusCode, string messageKey)
     {
@@ -96,7 +96,7 @@ public sealed class AccountCreationScreenTests
     [DataRow((int)AccountStatus.UsernameUnavailable, "AccountCreation_UsernameAlreadyTakenMessage")]
     [DataRow((int)AccountStatus.EmailUnavailable, "AccountCreation_EmailAlreadyTakenMessage")]
     [DataRow((int)AccountStatus.ServiceUnavailable,
-        "AccountCreation_ServerConnectionFailedMessage")]
+        "AccountCreation_CompleteRegistrationConnectionMessage")]
     [DataRow((int)AccountStatus.InvalidProfileImage, "AccountCreation_ImageNotSupportedMessage")]
     [DataRow((int)AccountStatus.InvalidLocale, "LanguageSettings_NotAvailableMessage")]
     [DataRow((int)AccountStatus.Success, "AccountCreation_SuccessMessage")]
@@ -190,7 +190,7 @@ public sealed class AccountCreationScreenTests
             }
             using ModalDialogDriver dialogs = new ModalDialogDriver(
                 dialog => dialog.Close());
-            Button cancel = (Button)page!.FindName("cancelButton");
+            Button cancel = (Button)page.FindName("cancelButton");
 
             dialogs.Submit(cancel, () => navigation!.Content is LoginScreenPage);
 

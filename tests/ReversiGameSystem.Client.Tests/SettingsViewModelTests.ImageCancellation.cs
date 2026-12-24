@@ -10,6 +10,7 @@ using System.Windows.Threading;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Microsoft.Win32;
 using ReversiGameSystem.Authentication;
+using ReversiGameSystem.Client.Tests.TestDoubles;
 using ReversiGameSystem.Features.Preferences;
 using ReversiGameSystem.Profiles;
 using ReversiGameSystem.Services;

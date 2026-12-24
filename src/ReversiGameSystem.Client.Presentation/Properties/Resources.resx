@@ -1531,4 +1531,82 @@
   <data name="Replay_Loading" xml:space="preserve"><value>Loading replay…</value></data>
   <data name="Replay_Updating" xml:space="preserve"><value>Updating replay…</value></data>
   <data name="Friends_UpdatesUnavailable" xml:space="preserve"><value>Friend requests could not be updated. Please try again later.</value></data>
+  <data name="AccountCreation_RequestCodeTitle" xml:space="preserve">
+    <value>Registration code unavailable</value>
+  </data>
+  <data name="AccountCreation_RequestCodeMessage" xml:space="preserve">
+    <value>Your registration code could not be requested because the server encountered a problem. Please try again in a moment.</value>
+  </data>
+  <data name="AccountCreation_RequestCodeConnectionMessage" xml:space="preserve">
+    <value>Your registration code could not be requested because of a communication problem with the server. Please check your connection and try again.</value>
+  </data>
+  <data name="AccountCreation_CompleteRegistrationTitle" xml:space="preserve">
+    <value>Registration result unavailable</value>
+  </data>
+  <data name="AccountCreation_CompleteRegistrationMessage" xml:space="preserve">
+    <value>A server problem prevented your registration result from being received. Please try signing in to check whether the account was created before registering again.</value>
+  </data>
+  <data name="AccountCreation_CompleteRegistrationConnectionMessage" xml:space="preserve">
+    <value>Communication with the server was lost before your registration result was received. Please try signing in to check whether the account was created before registering again.</value>
+  </data>
+  <data name="LoginScreen_RequestCodeTitle" xml:space="preserve">
+    <value>Sign-in code unavailable</value>
+  </data>
+  <data name="LoginScreen_RequestCodeMessage" xml:space="preserve">
+    <value>Your sign-in code could not be requested because the server encountered a problem. Please try signing in again in a moment.</value>
+  </data>
+  <data name="LoginScreen_RequestCodeConnectionMessage" xml:space="preserve">
+    <value>Your sign-in code could not be requested because of a communication problem with the server. Please check your connection and try signing in again.</value>
+  </data>
+  <data name="LoginScreen_CompleteLoginTitle" xml:space="preserve">
+    <value>Could not sign in</value>
+  </data>
+  <data name="LoginScreen_CompleteLoginMessage" xml:space="preserve">
+    <value>The server encountered a problem and you could not be signed in. Please try signing in again.</value>
+  </data>
+  <data name="LoginScreen_CompleteLoginConnectionMessage" xml:space="preserve">
+    <value>A communication problem with the server prevented you from signing in. Please check your connection and try signing in again.</value>
+  </data>
+  <data name="GuestAccess_OpenSessionTitle" xml:space="preserve">
+    <value>Could not enter as a guest</value>
+  </data>
+  <data name="GuestAccess_OpenSessionMessage" xml:space="preserve">
+    <value>You could not enter as a guest because the server encountered a problem. Please try again in a moment.</value>
+  </data>
+  <data name="GuestAccess_OpenSessionConnectionMessage" xml:space="preserve">
+    <value>You could not enter as a guest because of a communication problem with the server. Please check your connection and try again.</value>
+  </data>
+  <data name="PasswordReset_RequestCodeTitle" xml:space="preserve">
+    <value>Recovery code unavailable</value>
+  </data>
+  <data name="PasswordReset_RequestCodeMessage" xml:space="preserve">
+    <value>A recovery code could not be requested because the server encountered a problem. Please try again in a moment.</value>
+  </data>
+  <data name="PasswordReset_RequestCodeConnectionMessage" xml:space="preserve">
+    <value>A recovery code could not be requested because of a communication problem with the server. Please check your connection and try again.</value>
+  </data>
+  <data name="PasswordReset_ChangePasswordTitle" xml:space="preserve">
+    <value>Password change result unavailable</value>
+  </data>
+  <data name="PasswordReset_ChangePasswordMessage" xml:space="preserve">
+    <value>A server problem prevented the result of your password change from being received. Please try signing in with the new password before repeating recovery.</value>
+  </data>
+  <data name="PasswordReset_ChangePasswordConnectionMessage" xml:space="preserve">
+    <value>Communication with the server was lost before the result of your password change was received. Please try signing in with the new password before repeating recovery.</value>
+  </data>
+  <data name="LoginScreen_LoadPreferencesTitle" xml:space="preserve">
+    <value>Could not load your preferences</value>
+  </data>
+  <data name="LoginScreen_LoadPreferencesMessage" xml:space="preserve">
+    <value>You signed in, but a server problem prevented your game preferences from loading. Please open settings again in a moment.</value>
+  </data>
+  <data name="LoginScreen_LoadPreferencesConnectionMessage" xml:space="preserve">
+    <value>You signed in, but a communication problem with the server prevented your game preferences from loading. Please open settings again when the connection is restored.</value>
+  </data>
+  <data name="PasswordReset_ExpiredCodeTitle" xml:space="preserve">
+    <value>Recovery code no longer valid</value>
+  </data>
+  <data name="PasswordReset_ExpiredCodeMessage" xml:space="preserve">
+    <value>The recovery code expired or its verification attempts were exhausted. Please request a new code from “Forgot your password?”.</value>
+  </data>
 </root>

@@ -5,6 +5,8 @@ using System.Windows;
 using System.Windows.Controls;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Authentication;
+using ReversiGameSystem.Client.Tests.TestDoubles;
+using ReversiGameSystem.Features.Accounts;
 using ReversiGameSystem.Features.Authentication;
 using ReversiGameSystem.Localization;
 using ReversiGameSystem.Services;
@@ -18,7 +20,7 @@ public sealed partial class LoginScreenTests
     [TestMethod]
     [DataRow((int)SessionStatus.InvalidCredentials, "LoginScreen_InvalidCredentialsMessage")]
     [DataRow((int)SessionStatus.InactiveAccount, "LoginScreen_AccountInactiveMessage")]
-    [DataRow((int)SessionStatus.ServiceUnavailable, "LoginScreen_ServiceUnavailableMessage")]
+    [DataRow((int)SessionStatus.ServiceUnavailable, "LoginScreen_RequestCodeConnectionMessage")]
     [DataRow((int)SessionStatus.MissingCredentials, "LoginScreen_MissingCredentialsMessage")]
     public void Login_RequestRejected_ShowsSpecificMessage(int statusCode, string messageKey)
     {
@@ -39,7 +41,7 @@ public sealed partial class LoginScreenTests
 
     [TestMethod]
     [DataRow((int)SessionStatus.InvalidVerificationCode, "LoginScreen_InvalidCodeMessage")]
-    [DataRow((int)SessionStatus.ServiceUnavailable, "LoginScreen_ServiceUnavailableMessage")]
+    [DataRow((int)SessionStatus.ServiceUnavailable, "LoginScreen_CompleteLoginConnectionMessage")]
     [DataRow((int)SessionStatus.InactiveAccount, "LoginScreen_AccountInactiveMessage")]
     public void Login_CompletionRejected_ShowsSpecificMessage(int statusCode, string messageKey)
     {
@@ -115,7 +117,7 @@ public sealed partial class LoginScreenTests
     [TestMethod]
     [DataRow((int)SessionStatus.InvalidGuestName, "GuestAccess_InvalidNameMessage")]
     [DataRow((int)SessionStatus.GuestNameUnavailable, "GuestAccess_NameAlreadyInUseMessage")]
-    [DataRow((int)SessionStatus.ServiceUnavailable, "LoginScreen_ServiceUnavailableMessage")]
+    [DataRow((int)SessionStatus.ServiceUnavailable, "GuestAccess_OpenSessionConnectionMessage")]
     public void GuestAccess_RejectedName_ShowsSpecificMessage(int statusCode, string messageKey)
     {
         SessionClientStub sessions = new SessionClientStub(Task.FromResult(SessionStatus.Success))
@@ -204,7 +206,8 @@ public sealed partial class LoginScreenTests
     }
 
     private static void VerifyLoginResponse(
-        SessionClientStub sessions, Action<LoginScreenPage> verify)
+        SessionClientStub sessions, Action<LoginScreenPage> verify,
+        AccountClientStub? accounts = null)
     {
         void VerifyForm(FrameworkElement control, Window window)
         {
@@ -214,7 +217,8 @@ public sealed partial class LoginScreenTests
             verify(page);
         }
         WpfTestApplication.Current.VerifyLoadedControl(
-            () => new LoginScreenPage(new SessionViewModel(sessions, new ClientSession())),
+            () => new LoginScreenPage(new SessionViewModel(sessions, new ClientSession()),
+                new AccountViewModel(accounts ?? new AccountClientStub(), new ClientSession())),
             VerifyForm);
     }
 }

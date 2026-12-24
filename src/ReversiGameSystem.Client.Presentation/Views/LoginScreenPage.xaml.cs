@@ -19,19 +19,38 @@ namespace ReversiGameSystem.Views;
 
 public partial class LoginScreenPage : Page
 {
+    private const string AlertTitleSuffix = "Title";
+    private const string AlertMessageSuffix = "Message";
+    private const string ConnectionMessageSuffix = "ConnectionMessage";
+
     private readonly DialogService _dialogService = new DialogService(LocalizationManager.Instance);
     private readonly SessionViewModel _viewModel;
-    private readonly AccountViewModel _accountViewModel = new AccountViewModel(
-        ClientRuntime.AccountService, ClientRuntime.CurrentSession);
+    private readonly AccountViewModel _accountViewModel;
+    private readonly Func<SettingsViewModel> _preferencesFactory;
 
     public LoginScreenPage() : this(new SessionViewModel(
         ClientRuntime.SessionService, ClientRuntime.CurrentSession))
     {
     }
 
-    internal LoginScreenPage(SessionViewModel viewModel)
+    internal LoginScreenPage(SessionViewModel viewModel) : this(viewModel,
+        new AccountViewModel(ClientRuntime.AccountService, ClientRuntime.CurrentSession))
+    {
+    }
+
+    internal LoginScreenPage(SessionViewModel viewModel, AccountViewModel accountViewModel)
+        : this(viewModel, accountViewModel, CreateSettingsViewModel)
+    {
+    }
+
+    internal LoginScreenPage(SessionViewModel viewModel, AccountViewModel accountViewModel,
+        Func<SettingsViewModel> preferencesFactory)
     {
         _viewModel = viewModel ?? throw new ArgumentNullException(nameof(viewModel));
+        _accountViewModel = accountViewModel
+            ?? throw new ArgumentNullException(nameof(accountViewModel));
+        _preferencesFactory = preferencesFactory
+            ?? throw new ArgumentNullException(nameof(preferencesFactory));
         InitializeComponent();
         Loaded += OnSessionPageLoaded;
         Unloaded += OnSessionPageUnloaded;
@@ -78,7 +97,7 @@ public partial class LoginScreenPage : Page
             }
             if (status != SessionStatus.Success)
             {
-                ShowSessionRejection(status);
+                ShowSessionRejection(status, "LoginScreen_RequestCode");
                 return;
             }
             passwordInput.ClearPassword();
@@ -86,15 +105,7 @@ public partial class LoginScreenPage : Page
         }
         catch (FaultException<ServerProxy.ServiceFault> exception)
         {
-            if (IsLoaded)
-            {
-                ClientRuntime.Errors.ReportOperationFailure(exception, nameof(LoginScreenPage));
-            }
-            else
-            {
-                ClientRuntime.Errors.RecordFailure(
-                    exception, nameof(LoginScreenPage), LogLevel.Error);
-            }
+            ShowAuthenticationFailure(exception, "LoginScreen_RequestCode");
         }
         finally
         {
@@ -104,66 +115,95 @@ public partial class LoginScreenPage : Page
 
     private async Task ConfirmLogin(string login)
     {
-        TextInputDialogOptions options = new TextInputDialogOptions(
-            "LoginScreen_VerificationCodeDialogTitle",
-            "LoginScreen_VerificationCodeDialogMessage",
-            "LoginScreen_VerificationCodeDialogLabel")
+        try
         {
-            RequireText = true,
-            CodeKind = CodeKind.Verification
-        };
-        while (IsLoaded)
-        {
-            TextInputDialogWindow dialog = new TextInputDialogWindow(
-                options, LocalizationManager.Instance)
+            TextInputDialogOptions options = new TextInputDialogOptions(
+                "LoginScreen_VerificationCodeDialogTitle",
+                "LoginScreen_VerificationCodeDialogMessage",
+                "LoginScreen_VerificationCodeDialogLabel")
             {
-                Owner = Window.GetWindow(this)
+                RequireText = true,
+                CodeKind = CodeKind.Verification
             };
-            bool? confirmed = dialog.ShowDialog();
-            if (!IsLoaded)
+            while (IsLoaded)
             {
-                return;
-            }
-            if (confirmed != true)
-            {
-                return;
-            }
-            string code = dialog.EnteredText;
-            SessionStatus status = await _viewModel.CompleteLogin(login, code);
-            if (!IsLoaded)
-            {
-                return;
-            }
-            if (status == SessionStatus.Success)
-            {
-                await OpenAuthenticatedMenu();
-                return;
-            }
+                TextInputDialogWindow dialog = new TextInputDialogWindow(
+                    options, LocalizationManager.Instance)
+                {
+                    Owner = Window.GetWindow(this)
+                };
+                bool? confirmed = dialog.ShowDialog();
+                if (!IsLoaded)
+                {
+                    return;
+                }
+                if (confirmed != true)
+                {
+                    return;
+                }
+                string code = dialog.EnteredText;
+                SessionStatus status = await _viewModel.CompleteLogin(login, code);
+                if (!IsLoaded)
+                {
+                    return;
+                }
+                if (status == SessionStatus.Success)
+                {
+                    await OpenAuthenticatedMenu();
+                    return;
+                }
 
-            if (status == SessionStatus.InvalidVerificationCode)
-            {
-                ShowLoginError("LoginScreen_InvalidCodeTitle", "LoginScreen_InvalidCodeMessage");
-                continue;
-            }
+                if (status == SessionStatus.InvalidVerificationCode)
+                {
+                    ShowLoginError("LoginScreen_InvalidCodeTitle",
+                        "LoginScreen_InvalidCodeMessage");
+                    continue;
+                }
 
-            ShowSessionRejection(status);
-            return;
+                ShowSessionRejection(status, "LoginScreen_CompleteLogin");
+                return;
+            }
         }
+        catch (FaultException<ServerProxy.ServiceFault> exception)
+        {
+            ShowAuthenticationFailure(exception, "LoginScreen_CompleteLogin");
+        }
+    }
+
+    private static SettingsViewModel CreateSettingsViewModel()
+    {
+        return new SettingsViewModel(
+            ClientRuntime.PreferencesService, ClientRuntime.CurrentSession);
     }
 
     private async Task OpenAuthenticatedMenu()
     {
         string? sessionToken = ClientRuntime.CurrentSession.SessionToken;
-        SettingsViewModel preferences = new SettingsViewModel(
-            ClientRuntime.PreferencesService, ClientRuntime.CurrentSession);
-        PreferencesStatus status = await preferences.LoadPreferences();
+        SettingsViewModel preferences = _preferencesFactory();
+        PreferencesStatus status;
+        try
+        {
+            status = await preferences.LoadPreferences();
+        }
+        catch (FaultException<ServerProxy.ServiceFault> exception)
+        {
+            ShowAuthenticationFailure(exception, "LoginScreen_LoadPreferences");
+            if (IsLoaded && ClientRuntime.CurrentSession.SessionToken == sessionToken)
+            {
+                NavigationService?.Navigate(new MainMenuPage());
+            }
+            return;
+        }
         if (!IsLoaded || ClientRuntime.CurrentSession.SessionToken != sessionToken)
         {
             return;
         }
         if (status != PreferencesStatus.Success)
         {
-            ShowLoginError("Settings_PersistenceErrorTitle", "Settings_PersistenceErrorMessage");
+            string messageKey = status == PreferencesStatus.ServiceUnavailable
+                ? "LoginScreen_LoadPreferencesConnectionMessage"
+                : "LoginScreen_LoadPreferencesMessage";
+            ShowLoginError("LoginScreen_LoadPreferencesTitle", messageKey);
         }
         NavigationService?.Navigate(new MainMenuPage());
     }
@@ -210,21 +250,13 @@ public partial class LoginScreenPage : Page
                     NavigationService?.Navigate(new MainMenuPage(confirmedGuestName));
                     return;
                 }
-                ShowSessionRejection(status);
+                ShowSessionRejection(status, "GuestAccess_OpenSession");
                 options.InitialText = guestName;
             }
         }
         catch (FaultException<ServerProxy.ServiceFault> exception)
         {
-            if (IsLoaded)
-            {
-                ClientRuntime.Errors.ReportOperationFailure(exception, nameof(LoginScreenPage));
-            }
-            else
-            {
-                ClientRuntime.Errors.RecordFailure(
-                    exception, nameof(LoginScreenPage), LogLevel.Error);
-            }
+            ShowAuthenticationFailure(exception, "GuestAccess_OpenSession");
         }
         finally
         {
@@ -240,7 +272,7 @@ public partial class LoginScreenPage : Page
         forgotPasswordButton.IsEnabled = enabled;
     }
 
-    private void ShowSessionRejection(SessionStatus reason)
+    private void ShowSessionRejection(SessionStatus reason, string operationPrefix)
     {
         (string Title, string Message) errorKeys = reason switch
         {
@@ -258,10 +290,13 @@ public partial class LoginScreenPage : Page
                 ("GuestAccess_InvalidNameTitle", "GuestAccess_InvalidNameMessage"),
             SessionStatus.GuestNameUnavailable =>
                 ("GuestAccess_NameAlreadyInUseTitle", "GuestAccess_NameAlreadyInUseMessage"),
-            _ => ("LoginScreen_ServiceUnavailableTitle", "LoginScreen_ServiceUnavailableMessage")
+            SessionStatus.ServiceUnavailable =>
+                (operationPrefix + AlertTitleSuffix, operationPrefix + ConnectionMessageSuffix),
+            _ => (operationPrefix + AlertTitleSuffix, operationPrefix + AlertMessageSuffix)
         };
         ShowLoginError(errorKeys.Title, errorKeys.Message);
     }
+
     private async void OnForgotPasswordClick(object sender, RoutedEventArgs e)
     {
         if (_accountViewModel.IsSubmitting)
@@ -277,19 +312,6 @@ public partial class LoginScreenPage : Page
                 return;
             }
             await CompletePasswordRecovery(emailAddress);
-        }
-        catch (FaultException<ServerProxy.ServiceFault> exception)
-        {
-            if (IsLoaded)
-            {
-                ClientRuntime.Errors.ReportOperationFailure(
-                    exception, nameof(LoginScreenPage));
-            }
-            else
-            {
-                ClientRuntime.Errors.RecordFailure(
-                    exception, nameof(LoginScreenPage), LogLevel.Error);
-            }
         }
         finally
         {
@@ -339,47 +361,86 @@ public partial class LoginScreenPage : Page
 
     private async Task CompletePasswordRecovery(string emailAddress)
     {
-        AccountStatus requested = await _accountViewModel.RequestPasswordResetCode(emailAddress);
-        if (!CanContinuePasswordRecovery(requested))
+        string operationPrefix = "PasswordReset_RequestCode";
+        try
         {
-            return;
+            AccountStatus requested = await _accountViewModel.RequestPasswordResetCode(
+                emailAddress);
+            if (!CanContinuePasswordRecovery(requested))
+            {
+                return;
+            }
+            if (requested != AccountStatus.Success)
+            {
+                ShowRecoveryRejection(requested, "PasswordReset_RequestCode");
+                return;
+            }
+            while (IsLoaded)
+            {
+                NewPasswordDialogWindow passwordDialog = new NewPasswordDialogWindow(
+                    LocalizationManager.Instance, _dialogService)
+                {
+                    Owner = Window.GetWindow(this)
+                };
+                if (passwordDialog.ShowDialog() != true)
+                {
+                    return;
+                }
+                operationPrefix = "PasswordReset_ChangePassword";
+                AccountStatus status = await _accountViewModel.ResetPassword(
+                    passwordDialog.VerificationCode, passwordDialog.NewPassword);
+                if (!CanContinuePasswordRecovery(status))
+                {
+                    return;
+                }
+                if (status == AccountStatus.Success)
+                {
+                    _dialogService.ShowInformation(
+                        this, "PasswordReset_SuccessTitle", "PasswordReset_SuccessMessage");
+                    loginTextBox.Text = emailAddress;
+                    passwordInput.ClearPassword();
+                    return;
+                }
+                ShowRecoveryRejection(status, "PasswordReset_ChangePassword");
+                if (status != AccountStatus.InvalidVerificationCode)
+                {
+                    return;
+                }
+            }
         }
-        if (requested != AccountStatus.Success)
+        catch (FaultException<ServerProxy.ServiceFault> exception)
         {
-            _dialogService.ShowAccountFailure(this, requested);
-            return;
+            ShowAuthenticationFailure(exception, operationPrefix);
         }
-        while (IsLoaded)
+    }
+
+    private void ShowAuthenticationFailure(
+        FaultException<ServerProxy.ServiceFault> exception, string operationPrefix)
+    {
+        ClientRuntime.Errors.RecordFailure(exception, operationPrefix, LogLevel.Error);
+        if (IsLoaded)
         {
-            NewPasswordDialogWindow passwordDialog = new NewPasswordDialogWindow(
-                LocalizationManager.Instance, _dialogService)
-            {
-                Owner = Window.GetWindow(this)
-            };
-            if (passwordDialog.ShowDialog() != true)
-            {
-                return;
-            }
-            AccountStatus status = await _accountViewModel.ResetPassword(
-                passwordDialog.VerificationCode, passwordDialog.NewPassword);
-            if (!CanContinuePasswordRecovery(status))
-            {
-                return;
-            }
-            if (status == AccountStatus.Success)
-            {
-                _dialogService.ShowInformation(
-                    this, "PasswordReset_SuccessTitle", "PasswordReset_SuccessMessage");
-                loginTextBox.Text = emailAddress;
-                passwordInput.ClearPassword();
-                return;
-            }
+            _dialogService.ShowError(this, operationPrefix + AlertTitleSuffix,
+                operationPrefix + AlertMessageSuffix);
+        }
+    }
+
+    private void ShowRecoveryRejection(AccountStatus status, string operationPrefix)
+    {
+        string resourcePrefix = status switch
+        {
+            AccountStatus.ServiceUnavailable => operationPrefix,
+            AccountStatus.ExpiredVerificationCode => "PasswordReset_ExpiredCode",
+            _ => string.Empty
+        };
+        if (string.IsNullOrEmpty(resourcePrefix))
+        {
             _dialogService.ShowAccountFailure(this, status);
-            if (status != AccountStatus.InvalidVerificationCode)
-            {
-                return;
-            }
+            return;
         }
+        string messageKey = status == AccountStatus.ServiceUnavailable
+            ? resourcePrefix + ConnectionMessageSuffix : resourcePrefix + AlertMessageSuffix;
+        _dialogService.ShowError(this, resourcePrefix + AlertTitleSuffix, messageKey);
     }
 
     private bool CanContinuePasswordRecovery(AccountStatus status)

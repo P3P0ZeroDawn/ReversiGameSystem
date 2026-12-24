@@ -80,18 +80,6 @@ public partial class AccountCreationPage : Page
             Task<AccountStatus> request = _viewModel.RequestRegistrationCode();
             await ConfirmRegistration(request);
         }
-        catch (FaultException<ServerProxy.ServiceFault> exception)
-        {
-            if (IsLoaded)
-            {
-                ClientRuntime.Errors.ReportOperationFailure(exception, nameof(AccountCreationPage));
-            }
-            else
-            {
-                ClientRuntime.Errors.RecordFailure(
-                    exception, nameof(AccountCreationPage), LogLevel.Error);
-            }
-        }
         finally
         {
             _viewModel.ClearRegistration();
@@ -101,48 +89,57 @@ public partial class AccountCreationPage : Page
 
     private async Task ConfirmRegistration(Task<AccountStatus> request)
     {
-        TextInputDialogOptions options = new TextInputDialogOptions(
-            "AccountCreation_VerificationCodeDialogTitle",
-            "AccountCreation_VerificationCodeDialogMessage",
-            "AccountCreation_VerificationCodeDialogLabel")
+        string operationPrefix = "AccountCreation_RequestCode";
+        try
         {
-            RequireText = true,
-            CodeKind = CodeKind.Verification,
-            MessageArguments = new object[] { _viewModel.EmailAddress }
-        };
-        while (IsLoaded)
-        {
-            TextInputDialogWindow dialog = new TextInputDialogWindow(
-                options, LocalizationManager.Instance)
+            TextInputDialogOptions options = new TextInputDialogOptions(
+                "AccountCreation_VerificationCodeDialogTitle",
+                "AccountCreation_VerificationCodeDialogMessage",
+                "AccountCreation_VerificationCodeDialogLabel")
             {
-                Owner = Window.GetWindow(this)
+                RequireText = true,
+                CodeKind = CodeKind.Verification,
+                MessageArguments = new object[] { _viewModel.EmailAddress }
             };
-            bool? confirmed = await dialog.ShowDuringRequest(request, AccountStatus.Success);
-            AccountStatus requested = await request;
-            if (!IsLoaded || requested == AccountStatus.OperationDiscarded)
+            while (IsLoaded)
             {
-                return;
+                TextInputDialogWindow dialog = new TextInputDialogWindow(
+                    options, LocalizationManager.Instance)
+                {
+                    Owner = Window.GetWindow(this)
+                };
+                bool? confirmed = await dialog.ShowDuringRequest(request, AccountStatus.Success);
+                AccountStatus requested = await request;
+                if (!IsLoaded || requested == AccountStatus.OperationDiscarded)
+                {
+                    return;
+                }
+                if (requested != AccountStatus.Success)
+                {
+                    ShowRegistrationStatus(requested, _viewModel.EmailAddress, operationPrefix);
+                    return;
+                }
+                if (confirmed != true)
+                {
+                    return;
+                }
+                string verificationCode = dialog.EnteredText;
+                operationPrefix = "AccountCreation_CompleteRegistration";
+                AccountStatus status = await _viewModel.CompleteRegistration(verificationCode);
+                if (!IsLoaded || status == AccountStatus.OperationDiscarded)
+                {
+                    return;
+                }
+                ShowRegistrationStatus(status, _viewModel.EmailAddress, operationPrefix);
+                if (status != AccountStatus.InvalidVerificationCode)
+                {
+                    return;
+                }
             }
-            if (requested != AccountStatus.Success)
-            {
-                ShowRegistrationStatus(requested, _viewModel.EmailAddress);
-                return;
-            }
-            if (confirmed != true)
-            {
-                return;
-            }
-            string verificationCode = dialog.EnteredText;
-            AccountStatus status = await _viewModel.CompleteRegistration(verificationCode);
-            if (!IsLoaded || status == AccountStatus.OperationDiscarded)
-            {
-                return;
-            }
-            ShowRegistrationStatus(status, _viewModel.EmailAddress);
-            if (status != AccountStatus.InvalidVerificationCode)
-            {
-                return;
-            }
+        }
+        catch (FaultException<ServerProxy.ServiceFault> exception)
+        {
+            ShowRegistrationFailure(exception, operationPrefix);
         }
     }
 
@@ -162,7 +159,8 @@ public partial class AccountCreationPage : Page
         _viewModel.LocaleCode = LocalizationManager.Instance.CultureName;
     }
 
-    private void ShowRegistrationStatus(AccountStatus status, string email)
+    private void ShowRegistrationStatus(
+        AccountStatus status, string email, string operationPrefix)
     {
         switch (status)
         {
@@ -250,23 +248,26 @@ public partial class AccountCreationPage : Page
             case AccountStatus.SubmissionInProgress:
                 break;
             case AccountStatus.ServiceUnavailable:
-                ShowServiceUnavailable();
+                _dialogService.ShowError(this, operationPrefix + "Title",
+                    operationPrefix + "ConnectionMessage");
                 break;
             default:
                 _dialogService.ShowError(
                     this,
-                    "AccountCreation_PersistenceErrorTitle",
-                    "AccountCreation_PersistenceErrorMessage");
+                    operationPrefix + "Title",
+                    operationPrefix + "Message");
                 break;
         }
     }
 
-    private void ShowServiceUnavailable()
+    private void ShowRegistrationFailure(
+        FaultException<ServerProxy.ServiceFault> exception, string operationPrefix)
     {
-        _dialogService.ShowError(
-            this,
-            "AccountCreation_ServerConnectionFailedTitle",
-            "AccountCreation_ServerConnectionFailedMessage");
+        ClientRuntime.Errors.RecordFailure(exception, operationPrefix, LogLevel.Error);
+        if (IsLoaded)
+        {
+            _dialogService.ShowError(this, operationPrefix + "Title", operationPrefix + "Message");
+        }
     }
 
     private void ShowValidationWarning(string alertName)

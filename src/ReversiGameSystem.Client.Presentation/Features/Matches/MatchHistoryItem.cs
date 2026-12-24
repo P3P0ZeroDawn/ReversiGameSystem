@@ -18,43 +18,13 @@ internal sealed class MatchHistoryItem
         MatchId = match.MatchId;
         bool finished = match.State == ConfirmedMatchState.Finished;
         bool inconclusive = match.State == ConfirmedMatchState.Inconclusive;
-        int? winner = match.Conclusion?.WinnerSeatNumber;
-        string resultKey = "MatchHistory_InProgressResult";
-        ResultSymbol = "…";
-        ResultBackground = Brushes.SteelBlue;
-        if (inconclusive)
-        {
-            resultKey = "MatchHistory_InconclusiveResult";
-            ResultSymbol = "—";
-            ResultBackground = Brushes.SlateGray;
-        }
-        else if (finished)
-        {
-            resultKey = "MatchHistory_DrawResult";
-            ResultSymbol = "=";
-            ResultBackground = Brushes.SlateGray;
-            if (winner.HasValue)
-            {
-                bool victory = winner == match.AssignedSeatNumber;
-                resultKey = victory ? "MatchHistory_VictoryResult" : "MatchHistory_DefeatResult";
-                ResultSymbol = victory ? "✓" : "×";
-                ResultBackground = victory ? Brushes.SeaGreen : Brushes.Firebrick;
-            }
-        }
+        (string Key, string Symbol, Brush Background) appearance = SelectResultAppearance(match);
+        ResultSymbol = appearance.Symbol;
+        ResultBackground = appearance.Background;
         ResultForeground = ResultBackground;
-        ResultText = localization[resultKey];
-        MatchParticipant? opponent = match.Participants.FirstOrDefault(
-            participant => participant.SeatNumber != match.AssignedSeatNumber);
-        string opponentName = opponent?.DisplayName ?? string.Empty;
-        if (opponent?.IsSystem == true)
-        {
-            opponentName = localization["Game_SystemPlayerName"];
-        }
-        if (opponent?.IsGuest == true)
-        {
-            opponentName = GuestNameFormatter.Format(opponent.DisplayName);
-        }
-        OpponentText = string.Format(localization["MatchHistory_OpponentFormat"], opponentName);
+        ResultText = localization[appearance.Key];
+        OpponentText = string.Format(localization["MatchHistory_OpponentFormat"],
+            ReadOpponentName(match));
         DateText = string.Format(localization["MatchHistory_DateFormat"],
             match.RecordedAtUtc.ToLocalTime().ToString("g", culture));
         string stateKey = "MatchHistory_InProgressState";
@@ -78,16 +48,7 @@ internal sealed class MatchHistoryItem
         EndReasonText = string.Empty;
         if (match.Conclusion != null)
         {
-            string reasonKey = match.Conclusion.Reason switch
-            {
-                RemoteMatchEndReason.Abandonment => "MatchHistory_AbandonmentReason",
-                RemoteMatchEndReason.Inactivity => "MatchHistory_InactivityReason",
-                RemoteMatchEndReason.NoLegalMoves => "MatchHistory_BoardCompletedReason",
-                RemoteMatchEndReason.ConnectionLost => "MatchHistory_ConnectionLostReason",
-                _ => throw new ArgumentOutOfRangeException(nameof(match))
-            };
-            EndReasonText = string.Format(localization["MatchHistory_EndReasonFormat"],
-                localization[reasonKey]);
+            EndReasonText = FormatEndReason(match.Conclusion.Reason);
         }
     }
 
@@ -101,4 +62,66 @@ internal sealed class MatchHistoryItem
     public string StateText { get; }
     public string ScoreText { get; }
     public string EndReasonText { get; }
+
+    internal static string FormatEndReason(RemoteMatchEndReason reason)
+    {
+        string reasonKey = reason switch
+        {
+            RemoteMatchEndReason.Abandonment => "MatchHistory_AbandonmentReason",
+            RemoteMatchEndReason.Inactivity => "MatchHistory_InactivityReason",
+            RemoteMatchEndReason.NoLegalMoves => "MatchHistory_BoardCompletedReason",
+            RemoteMatchEndReason.ConnectionLost => "MatchHistory_ConnectionLostReason",
+            _ => throw new ArgumentOutOfRangeException(nameof(reason))
+        };
+        LocalizationManager localization = LocalizationManager.Instance;
+        return string.Format(localization["MatchHistory_EndReasonFormat"], localization[reasonKey]);
+    }
+
+    private static (string Key, string Symbol, Brush Background) SelectResultAppearance(
+        MatchRecord match)
+    {
+        bool finished = match.State == ConfirmedMatchState.Finished;
+        bool inconclusive = match.State == ConfirmedMatchState.Inconclusive;
+        int? winner = match.Conclusion?.WinnerSeatNumber;
+        string resultKey = "MatchHistory_InProgressResult";
+        string symbol = "…";
+        Brush background = Brushes.SteelBlue;
+        if (inconclusive)
+        {
+            resultKey = "MatchHistory_InconclusiveResult";
+            symbol = "—";
+            background = Brushes.SlateGray;
+        }
+        else if (finished)
+        {
+            resultKey = "MatchHistory_DrawResult";
+            symbol = "=";
+            background = Brushes.SlateGray;
+            if (winner.HasValue)
+            {
+                bool victory = winner == match.AssignedSeatNumber;
+                resultKey = victory ? "MatchHistory_VictoryResult" : "MatchHistory_DefeatResult";
+                symbol = victory ? "✓" : "×";
+                background = victory ? Brushes.SeaGreen : Brushes.Firebrick;
+            }
+        }
+        return (resultKey, symbol, background);
+    }
+
+    private static string ReadOpponentName(MatchRecord match)
+    {
+        LocalizationManager localization = LocalizationManager.Instance;
+        MatchParticipant? opponent = match.Participants.FirstOrDefault(
+            participant => participant.SeatNumber != match.AssignedSeatNumber);
+        string opponentName = opponent?.DisplayName ?? string.Empty;
+        if (opponent?.IsSystem == true)
+        {
+            opponentName = localization["Game_SystemPlayerName"];
+        }
+        if (opponent?.IsGuest == true)
+        {
+            opponentName = GuestNameFormatter.Format(opponent.DisplayName);
+        }
+        return opponentName;
+    }
 }

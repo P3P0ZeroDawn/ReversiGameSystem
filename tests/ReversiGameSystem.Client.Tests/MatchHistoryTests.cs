@@ -316,6 +316,26 @@ public sealed class MatchHistoryTests
     }
 
     [TestMethod]
+    [DataRow((int)Proxy.MatchEndReason.Abandonment, "MatchHistory_AbandonmentReason")]
+    [DataRow((int)Proxy.MatchEndReason.Inactivity, "MatchHistory_InactivityReason")]
+    [DataRow((int)Proxy.MatchEndReason.NoLegalMoves, "MatchHistory_BoardCompletedReason")]
+    [DataRow((int)Proxy.MatchEndReason.ConnectionLost, "MatchHistory_ConnectionLostReason")]
+    public async Task Replay_FinalConclusion_ShowsHistoryEndReason(int reason, string messageKey)
+    {
+        using ObservableGameplayServiceStub service = new ObservableGameplayServiceStub();
+        service.Recording.Conclusion!.Reason = (Proxy.MatchEndReason)reason;
+        await service.Gameplay.LoadMatchDetails(MatchId, TestContext.CancellationToken);
+        MatchReplayViewModel model = new MatchReplayViewModel(
+            service.Gameplay.ReadMatchDetails(MatchId));
+        LocalizationManager localization = LocalizationManager.Instance;
+
+        string description = model.EndReasonText;
+
+        Assert.AreEqual(string.Format(localization["MatchHistory_EndReasonFormat"],
+            localization[messageKey]), description);
+    }
+
+    [TestMethod]
     public async Task Replay_InconclusiveConnectionLost_MarksFinishedAndShowsInconclusiveResult()
     {
         using ObservableGameplayServiceStub service = new ObservableGameplayServiceStub();

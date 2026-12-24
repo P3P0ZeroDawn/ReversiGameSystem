@@ -109,7 +109,7 @@ internal sealed class ModalDialogDriver : IDisposable
         foreach (Window dialog in Application.Current.Windows.Cast<Window>()
             .Where(window => window.IsVisible
                 && (window is ActionChoiceDialogWindow or ConfirmationDialogWindow
-                    or MatchSettingsDialogWindow)).ToArray())
+                    or MatchSettingsDialogWindow or NewPasswordDialogWindow)).ToArray())
         {
             if (_visitedDialogs.Add(dialog))
             {
@@ -124,7 +124,7 @@ internal sealed class ModalDialogDriver : IDisposable
             .Where(window => window.IsVisible
                 && (window is TextInputDialogWindow or MessageDialogWindow
                     or ActionChoiceDialogWindow or ConfirmationDialogWindow
-                    or MatchSettingsDialogWindow)).ToArray())
+                    or MatchSettingsDialogWindow or NewPasswordDialogWindow)).ToArray())
         {
             dialog.Close();
         }

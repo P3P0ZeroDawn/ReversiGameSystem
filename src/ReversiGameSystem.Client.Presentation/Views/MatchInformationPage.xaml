@@ -72,6 +72,9 @@
                                    FontWeight="SemiBold" Margin="0,0,0,4" />
                         <TextBlock x:Name="resultTextBlock" TextWrapping="Wrap"
                                    Foreground="#52685B" />
+                        <TextBlock x:Name="endReasonTextBlock" TextWrapping="Wrap"
+                                   Foreground="#52685B" Margin="0,6,0,0"
+                                   Visibility="Collapsed" />
                     </StackPanel>
                 </Border>
 

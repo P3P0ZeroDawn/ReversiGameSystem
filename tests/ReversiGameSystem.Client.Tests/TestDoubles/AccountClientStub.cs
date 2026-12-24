@@ -9,6 +9,9 @@ internal sealed class AccountClientStub : IAccountClient
     private readonly TaskCompletionSource<AccountStatus> _request =
         new TaskCompletionSource<AccountStatus>();
 
+    private readonly TaskCompletionSource<AccountStatus> _registrationResponse =
+        new TaskCompletionSource<AccountStatus>();
+
     internal int RequestCalls { get; private set; }
 
     internal int RegistrationCalls { get; private set; }
@@ -21,12 +24,21 @@ internal sealed class AccountClientStub : IAccountClient
 
     internal string RegisteredEmail { get; private set; } = string.Empty;
 
-    private readonly TaskCompletionSource<AccountStatus> _registrationResponse =
-        new TaskCompletionSource<AccountStatus>();
-
     internal bool DelayRequest { get; set; }
 
     internal bool DelayRegistration { get; set; }
+
+    internal Exception? RequestFailure { get; set; }
+
+    internal Exception? RegistrationFailure { get; set; }
+
+    internal Exception? RecoveryRequestFailure { get; set; }
+
+    internal Exception? PasswordResetFailure { get; set; }
+
+    internal AccountStatus RecoveryRequestStatus { get; set; } = AccountStatus.Success;
+
+    internal AccountStatus PasswordResetStatus { get; set; } = AccountStatus.Success;
 
     internal bool ThrowOnRegistration { get; set; }
 
@@ -39,6 +51,10 @@ internal sealed class AccountClientStub : IAccountClient
         RequestCalls++;
         Username = username;
         EmailAddress = emailAddress;
+        if (RequestFailure != null)
+        {
+            return Task.FromException<AccountStatus>(RequestFailure);
+        }
         Task<AccountStatus> status = DelayRequest
             ? _request.Task : Task.FromResult(RequestStatus);
         return status;
@@ -50,6 +66,10 @@ internal sealed class AccountClientStub : IAccountClient
         if (ThrowOnRegistration)
         {
             throw new InvalidOperationException("Unexpected test failure.");
+        }
+        if (RegistrationFailure != null)
+        {
+            return Task.FromException<AccountStatus>(RegistrationFailure);
         }
         RegisteredUsername = account.Username;
         RegisteredEmail = account.EmailAddress;
@@ -65,13 +85,17 @@ internal sealed class AccountClientStub : IAccountClient
 
     public Task<AccountStatus> RequestPasswordResetCode(string emailAddress)
     {
-        throw new NotSupportedException();
+        return RecoveryRequestFailure == null
+            ? Task.FromResult(RecoveryRequestStatus)
+            : Task.FromException<AccountStatus>(RecoveryRequestFailure);
     }
 
     public Task<AccountStatus> ResetPassword(
         string emailAddress, string verificationCode, string newPassword)
     {
-        throw new NotSupportedException();
+        return PasswordResetFailure == null
+            ? Task.FromResult(PasswordResetStatus)
+            : Task.FromException<AccountStatus>(PasswordResetFailure);
     }
 
     public Task<AccountStatus> DeactivateAccount(string sessionToken, string currentPassword)

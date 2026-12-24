@@ -22,7 +22,6 @@ public sealed partial class LoginScreenTests
     private const string Password = "Password1!";
     private const string ExistingSessionToken = "existing-session";
     private const string VerificationCode = "123456";
-    private const int DialogInspectionIntervalMilliseconds = 10;
     private const double OffscreenPosition = -20000;
 
     [TestMethod]
@@ -51,75 +50,39 @@ public sealed partial class LoginScreenTests
         {
             CompletionStatus = rejection
         };
-        LoginScreenPage? page = null;
-        WpfTestApplication.Current.VerifyLoadedControl(
-            () => page = new LoginScreenPage(new SessionViewModel(sessions, new ClientSession())),
-            VerifyTerminalRejection);
-
-        void VerifyTerminalRejection(FrameworkElement control, Window window)
+        void VerifyTerminalRejection(LoginScreenPage page)
         {
             string previousCulture = LocalizationManager.Instance.CultureName;
             LocalizationManager.Instance.CultureName = cultureName;
-            Button submit = (Button)page!.FindName("loginButton");
-            ((TextBox)page.FindName("loginTextBox")).Text = LoginIdentifier;
-            ((PasswordInput)page.FindName("passwordInput")).Password = Password;
             int codeDialogs = 0;
-            string? actualMessage = null;
-            DispatcherFrame frame = new DispatcherFrame();
-            DispatcherTimer timer = new DispatcherTimer
-            {
-                Interval = TimeSpan.FromMilliseconds(DialogInspectionIntervalMilliseconds)
-            };
-            timer.Tick += InspectDialogs;
+            using ModalDialogDriver dialogs = new ModalDialogDriver(AnswerCode);
+            Button submit = (Button)page.FindName("loginButton");
             try
             {
-                timer.Start();
-                submit.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-                if (!submit.IsEnabled)
-                {
-                    Dispatcher.PushFrame(frame);
-                }
+                dialogs.Submit(submit, () => submit.IsEnabled);
+
                 Assert.AreEqual(isCodeRequest ? 0 : 1, codeDialogs);
-                Assert.AreEqual(expectedMessage, actualMessage);
+                Assert.AreEqual(expectedMessage, dialogs.LastMessage);
             }
             finally
             {
-                timer.Stop();
                 LocalizationManager.Instance.CultureName = previousCulture;
             }
 
-            void InspectDialogs(object? sender, EventArgs args)
+            void AnswerCode(TextInputDialogWindow dialog)
             {
-                foreach (TextInputDialogWindow dialog in Application.Current.Windows
-                    .OfType<TextInputDialogWindow>()
-                    .Where(candidate => candidate.IsVisible).ToArray())
+                codeDialogs++;
+                if (codeDialogs == 1 && !isCodeRequest)
                 {
-                    codeDialogs++;
-                    if (codeDialogs == 1 && !isCodeRequest)
-                    {
-                        ((CodeInput)dialog.FindName("codeInput")).ReplaceCode(VerificationCode);
-                        dialog.Dispatcher.BeginInvoke(new Action(() =>
-                            ((Button)dialog.FindName("confirmButton"))
-                                .RaiseEvent(new RoutedEventArgs(Button.ClickEvent))));
-                    }
-                    else
-                    {
-                        dialog.Close();
-                    }
+                    ModalDialogDriver.ConfirmVerificationCode(dialog);
                 }
-                foreach (MessageDialogWindow dialog in Application.Current.Windows
-                    .OfType<MessageDialogWindow>()
-                    .Where(candidate => candidate.IsVisible).ToArray())
+                else
                 {
-                    actualMessage = ((TextBlock)dialog.FindName("dialogMessageTextBlock")).Text;
                     dialog.Close();
-                }
-                if (submit.IsEnabled)
-                {
-                    frame.Continue = false;
                 }
             }
         }
+        VerifyLoginResponse(sessions, VerifyTerminalRejection);
     }
 
     [TestMethod]
@@ -255,6 +218,12 @@ public sealed partial class LoginScreenTests
             _validation = validation;
         }
 
+        internal AuthenticatedAccountSession? AuthenticatedSession { get; set; }
+
+        internal Exception? CompletionFailure { get; set; }
+
+        internal Exception? GuestFailure { get; set; }
+
         internal SessionStatus CompletionStatus { get; set; }
 
         internal SessionStatus GuestStatus { get; set; } = SessionStatus.GuestNameUnavailable;
@@ -270,13 +239,17 @@ public sealed partial class LoginScreenTests
 
         public Task<SessionStatus> CompleteLogin(string loginIdentifier, string verificationCode)
         {
-            return Task.FromResult(CompletionStatus);
+            return CompletionFailure == null
+                ? Task.FromResult(CompletionStatus)
+                : Task.FromException<SessionStatus>(CompletionFailure);
         }
 
         public Task<SessionStatus> OpenGuestSession(string displayName)
         {
             GuestSessionRequests++;
-            return Task.FromResult(GuestStatus);
+            return GuestFailure == null
+                ? Task.FromResult(GuestStatus)
+                : Task.FromException<SessionStatus>(GuestFailure);
         }
 
         public Task<SessionStatus> CloseSession(string sessionToken)
@@ -291,7 +264,7 @@ public sealed partial class LoginScreenTests
 
         public AuthenticatedAccountSession ReadAuthenticatedSession()
         {
-            throw new NotSupportedException();
+            return AuthenticatedSession ?? throw new NotSupportedException();
         }
 
         public GuestAccountSession ReadGuestSession()

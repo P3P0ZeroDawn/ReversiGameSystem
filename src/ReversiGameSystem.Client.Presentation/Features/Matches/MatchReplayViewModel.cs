@@ -53,6 +53,16 @@ internal sealed class MatchReplayViewModel
         }
     }
 
+    internal string EndReasonText
+    {
+        get
+        {
+            RemoteMatchConclusion? conclusion = _recording.Match.Conclusion;
+            return conclusion == null
+                ? string.Empty : MatchHistoryItem.FormatEndReason(conclusion.Reason);
+        }
+    }
+
     internal string GetPlayerName(int seatNumber)
     {
         MatchParticipant? participant = _recording.Match.Participants.FirstOrDefault(

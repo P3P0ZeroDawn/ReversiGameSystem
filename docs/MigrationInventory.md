@@ -62,6 +62,16 @@ acordada entre Pedro y César y los criterios para cerrar cada bloque.
 | **Fase 4** | `ORD-05` | Inventariar flujos de CU (principal, todas las excepciones, ≥3 alternos), completar fichas reproducibles y publicar resultados reales en las dos hojas del Sheets (*Cliente* y *Servidor*). | Pedro (cliente) y César (servidor) | Pendiente |
 | **Fase 4** | `ORD-09` | Ejecutar `C1`–`C5` (participantes y espectadores), cortes de red y escenarios pendientes en equipos distintos con el commit final (conservando evidencia Hamachi), cerrar correspondencia doc-código y ensayar defensa individual sin IA. | Pedro y César | Pendiente |
 
+Criterios de revisión para cada bloque de `ORD-03`:
+
+- Inventariar las operaciones y sus rutas indirectas de error, incluidos callbacks o tareas automáticas cuando correspondan.
+- Revisar mensajes en español e inglés: operación afectada, causa conocida y acción útil, con consecuencias importantes y sin afirmar resultados inciertos ni mostrar identificadores técnicos al jugador.
+- Comprobar la reacción de la interfaz: conservar datos y texto, restaurar botones, finalizar indicadores de carga y evitar alertas duplicadas. Mantener avisos en panel para actualizaciones automáticas del menú y alertas para consultas explícitas fuera de él, según lo acordado.
+- Revisar los logs de cliente y servidor de las operaciones del bloque: nombre semántico, causa sanitizada, nivel por impacto, contexto suficiente, correlación coincidente cuando exista petición remota y ausencia de registros duplicados del mismo fallo. Distinguir `ClientIncidentId`, `CorrelationId` y `RecoveryId`; no exigir correlación remota para fallos exclusivamente locales.
+- Contrastar el flujo con el CU vigente en `Documentación.md`, sin modificar documentos archivados ni ampliar contratos sin acuerdo.
+- Comprobar los escenarios aplicables con servidor disponible o detenido, BD disponible o inaccesible, fallo entre solicitud y respuesta, recuperación del servicio, cancelación y respuestas tardías.
+- Revisar estándar, nombrado, complejidad y avisos locales pertinentes; ejecutar las pruebas automatizadas afectadas y separar sus resultados de la comprobación manual.
+
 ### Caso, resultado esperado y evidencia
 
 | Co la revisión | Qué comprobar |
