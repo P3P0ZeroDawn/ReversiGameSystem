@@ -1,5 +1,6 @@
 using System;
 using System.ComponentModel;
+using System.IO;
 using System.Threading.Tasks;
 using System.Windows.Media.Imaging;
 using ReversiGameSystem.Friendships;
@@ -35,6 +36,7 @@ internal sealed class PlayerProfileViewModel : INotifyPropertyChanged
 
     public event PropertyChangedEventHandler? PropertyChanged;
     public bool IsPictureUnavailable { get; private set; }
+    public bool IsProfileImageSaved { get; private set; }
     public bool IsOwnProfile { get; }
     public bool IsBusy { get; private set; }
     public bool IsReady
@@ -204,6 +206,7 @@ internal sealed class PlayerProfileViewModel : INotifyPropertyChanged
         {
             return ProfileStatus.SubmissionInProgress;
         }
+        IsProfileImageSaved = false;
         IsBusy = true;
         NotifyChanged();
         try
@@ -220,12 +223,13 @@ internal sealed class PlayerProfileViewModel : INotifyPropertyChanged
             }
             if (status == ProfileStatus.Success)
             {
-                status = await LoadConfirmedImage();
-                if (status == ProfileStatus.Success && _profile != null)
+                IsProfileImageSaved = true;
+                if (_profile != null)
                 {
                     _profile = new PlayerProfile(new PlayerAccount(_profile.Account.AccountId,
-                        _profile.Account.Username, Picture != null), _profile.Statistics);
+                        _profile.Account.Username, true), _profile.Statistics);
                 }
+                status = await LoadConfirmedImage();
             }
             return status;
         }
@@ -247,6 +251,10 @@ internal sealed class PlayerProfileViewModel : INotifyPropertyChanged
         if (status == ProfileStatus.Success)
         {
             PlayerImageContent confirmedImage = _profiles.ReadProfileImage(_targetAccountId);
+            if (IsProfileImageSaved && confirmedImage.Content.Length == 0)
+            {
+                throw new InvalidDataException("The saved profile image was not returned.");
+            }
             Picture = PlayerImageService.CreatePreview(confirmedImage);
             IsPictureUnavailable = false;
             if (IsOwnProfile)
@@ -266,6 +274,7 @@ internal sealed class PlayerProfileViewModel : INotifyPropertyChanged
         _active = false;
         _session.SessionChanged -= CloseProfile;
         _profile = null;
+        IsProfileImageSaved = false;
         Picture = null;
         NotifyChanged();
     }

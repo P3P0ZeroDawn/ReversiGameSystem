@@ -63,7 +63,7 @@ internal sealed class PlayerProfileClient
                 }
             }
         }
-        return SendProfileOperation(LoadAccountProfile);
+        return SendProfileOperation(LoadAccountProfile, nameof(LoadProfile));
     }
 
     internal PlayerProfile ReadProfile(long? targetAccountId = null)
@@ -110,7 +110,7 @@ internal sealed class PlayerProfileClient
                 }
             }
         }
-        return SendProfileOperation(LoadAccountImage);
+        return SendProfileOperation(LoadAccountImage, nameof(LoadProfileImage));
     }
 
     internal PlayerImageContent ReadProfileImage(long? targetAccountId = null)
@@ -140,7 +140,7 @@ internal sealed class PlayerProfileClient
                 _profiles.Clear();
             }
         }
-        return SendProfileOperation(SaveUsername);
+        return SendProfileOperation(SaveUsername, nameof(ChangeUsername));
     }
 
     internal Task<ProfileStatus> UpdateProfileImage(PlayerImageContent image)
@@ -165,7 +165,7 @@ internal sealed class PlayerProfileClient
                 _images.Clear();
             }
         }
-        return SendProfileOperation(SaveProfileImage);
+        return SendProfileOperation(SaveProfileImage, nameof(UpdateProfileImage));
     }
 
     internal void DiscardSession()
@@ -181,7 +181,7 @@ internal sealed class PlayerProfileClient
     }
 
     private async Task<ProfileStatus> SendProfileOperation(
-        Func<Proxy.PlayerProfileServiceClient, Task> operation)
+        Func<Proxy.PlayerProfileServiceClient, Task> operation, string operationName)
     {
         lock (_profileDataLock)
         {
@@ -194,7 +194,8 @@ internal sealed class PlayerProfileClient
         Proxy.PlayerProfileServiceClient client = _createClient();
         try
         {
-            await RemoteCall.SendServiceCall(client, () => operation(client), _logger)
+            await RemoteCall.SendServiceCall(
+                client, () => operation(client), _logger, operationName)
                 .ConfigureAwait(false);
             lock (_profileDataLock)
             {

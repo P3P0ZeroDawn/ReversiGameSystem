@@ -72,6 +72,10 @@ Criterios de revisión para cada bloque de `ORD-03`:
 - Comprobar los escenarios aplicables con servidor disponible o detenido, BD disponible o inaccesible, fallo entre solicitud y respuesta, recuperación del servicio, cancelación y respuestas tardías.
 - Revisar estándar, nombrado, complejidad y avisos locales pertinentes; ejecutar las pruebas automatizadas afectadas y separar sus resultados de la comprobación manual.
 
+Revisión de perfil y cuenta de `ORD-03`: **Cerrada**. Pedro comprobó los flujos manuales,
+incluido el guardado de la foto con fallo de su carga posterior. El siguiente bloque es
+amistades (envío, respuesta y eliminación). Correo (`C5`) continúa **Pendiente**.
+
 ### Caso, resultado esperado y evidencia
 
 | Co la revisión | Qué comprobar |

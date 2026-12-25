@@ -163,6 +163,32 @@ internal sealed class DialogService
         ShowWarning(source, resourcePrefix + "Title", resourcePrefix + "Message");
     }
 
+    internal void ShowAccountChangeFailure(DependencyObject source, AccountStatus status,
+        string operationPrefix)
+    {
+        if (status is AccountStatus.InvalidSession or AccountStatus.MissingSessionToken
+            or AccountStatus.OperationDiscarded or AccountStatus.SubmissionInProgress)
+        {
+            return;
+        }
+        string messagePrefix = status switch
+        {
+            AccountStatus.MissingRequiredInformation =>
+                operationPrefix + "_MissingRequiredInformation",
+            AccountStatus.IncorrectCurrentPassword => operationPrefix + "_CurrentPasswordIncorrect",
+            AccountStatus.ServiceUnavailable => operationPrefix + "_ServerConnectionFailed",
+            AccountStatus.InactiveAccount => operationPrefix + "_AccountInactive",
+            AccountStatus.InvalidPassword => "PasswordModification_InvalidPassword",
+            _ => string.Empty
+        };
+        if (messagePrefix.Length == 0)
+        {
+            ShowAccountFailure(source, status);
+            return;
+        }
+        ShowWarning(source, messagePrefix + "Title", messagePrefix + "Message");
+    }
+
     internal bool TryChangePassword(DependencyObject source)
     {
         PasswordModificationDialogWindow dialog = new PasswordModificationDialogWindow(

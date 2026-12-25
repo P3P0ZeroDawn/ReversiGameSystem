@@ -472,10 +472,12 @@ public sealed partial class PlayerProfileViewModelTests
         public Proxy.PlayerProfile GetPlayerProfile(string sessionToken, long? targetAccountId);
         [OperationContract]
         [FaultContract(typeof(Proxy.ProfileFault))]
+        [FaultContract(typeof(Proxy.ServiceFault))]
         public Proxy.ImageContent? GetProfileImage(string sessionToken, long? targetAccountId);
         [OperationContract]
         public void ChangeUsername(string sessionToken, string username);
         [OperationContract]
+        [FaultContract(typeof(Proxy.ServiceFault))]
         public void UpdateProfileImage(string sessionToken, Proxy.ImageContent image);
     }
 
@@ -493,6 +495,8 @@ public sealed partial class PlayerProfileViewModelTests
         internal int ImageWrites { get; private set; }
         internal bool FailProfile { get; set; }
         internal bool FailImage { get; set; }
+        internal bool FailImageSave { get; set; }
+        internal bool CorruptImage { get; set; }
         internal bool FailUsername { get; set; }
         internal bool RejectUsername { get; set; }
         internal bool PersistUsernameBeforeFailure { get; set; }
@@ -569,7 +573,7 @@ public sealed partial class PlayerProfileViewModelTests
             {
                 image = new Proxy.ImageContent
                 {
-                    Content = _confirmedImage,
+                    Content = CorruptImage ? new byte[] { 1 } : _confirmedImage,
                     MediaType = "image/png"
                 };
             }
@@ -600,6 +604,10 @@ public sealed partial class PlayerProfileViewModelTests
 
         public void UpdateProfileImage(string sessionToken, Proxy.ImageContent image)
         {
+            if (FailImageSave)
+            {
+                throw new FaultException<Proxy.ServiceFault>(new Proxy.ServiceFault());
+            }
             ImageWrites++;
             _hasImage = true;
         }

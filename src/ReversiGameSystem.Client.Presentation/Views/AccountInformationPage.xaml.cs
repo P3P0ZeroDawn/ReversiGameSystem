@@ -1,6 +1,7 @@
 using System;
 using System.ComponentModel;
 using System.IO;
+using System.Security;
 using System.ServiceModel;
 using System.Threading.Tasks;
 using System.Windows;
@@ -249,20 +250,15 @@ public partial class AccountInformationPage : Page
         }
     }
 
-    private void ReportProfileFailure(Exception exception, string operation,
-        PlayerProfileViewModel viewModel)
+    private void ShowUsernameChangeFailure(Exception exception, PlayerProfileViewModel viewModel)
     {
+        ClientRuntime.Errors.RecordFailure(exception,
+            nameof(PlayerProfileViewModel.ChangeUsername), LogLevel.Error);
         if (IsLoaded && ReferenceEquals(viewModel, _profileViewModel)
             && viewModel.IsCurrentSession())
         {
-            string messageKey = operation == nameof(PlayerProfileViewModel.ChangeUsername)
-                ? "UsernameModification_PersistenceErrorMessage"
-                : "Client_OperationFailedMessage";
-            ClientRuntime.Errors.ReportOperationFailure(exception, operation, messageKey);
-        }
-        else
-        {
-            ClientRuntime.Errors.RecordFailure(exception, operation, LogLevel.Error);
+            _dialogService.ShowError(this, "UsernameModification_PersistenceErrorTitle",
+                "UsernameModification_PersistenceErrorMessage");
         }
     }
 
@@ -398,8 +394,7 @@ public partial class AccountInformationPage : Page
             }
             catch (CommunicationException exception) when (RemoteCall.IsDeclaredFault(exception))
             {
-                ReportProfileFailure(exception,
-                    nameof(PlayerProfileViewModel.ChangeUsername), viewModel);
+                ShowUsernameChangeFailure(exception, viewModel);
             }
             return;
         }
@@ -421,15 +416,19 @@ public partial class AccountInformationPage : Page
 
     private void ShowUsernameChangeError(ProfileStatus status)
     {
+        if (status is ProfileStatus.InvalidSession or ProfileStatus.SubmissionInProgress)
+        {
+            return;
+        }
         (string Title, string Message) errorKeys = status switch
         {
             ProfileStatus.ServiceUnavailable => ("UsernameModification_ServerConnectionFailedTitle",
                 "UsernameModification_ServerConnectionFailedMessage"),
             ProfileStatus.InactiveAccount or ProfileStatus.AccountNotFound =>
-                ("AccountInformation_AccountNotAvailableTitle",
-                    "AccountInformation_AccountNotAvailableMessage"),
+                ("UsernameModification_AccountNotAvailableTitle",
+                    "UsernameModification_AccountNotAvailableMessage"),
             _ => ("UsernameModification_PersistenceErrorTitle",
-                "UsernameModification_UnconfirmedMessage")
+                "UsernameModification_PersistenceErrorMessage")
         };
         _dialogService.ShowError(this, errorKeys.Title, errorKeys.Message);
     }
@@ -465,29 +464,79 @@ public partial class AccountInformationPage : Page
             {
                 return;
             }
-            ShowProfileImageUpdateStatus(status);
+            ShowProfileImageUpdateStatus(viewModel, status);
         }
         catch (Exception exception) when (RemoteCall.IsDeclaredFault(exception)
-            || exception is IOException or UnauthorizedAccessException
+            || exception is IOException or UnauthorizedAccessException or SecurityException
                 or NotSupportedException or FormatException)
         {
-            ReportProfileFailure(exception,
-                nameof(PlayerProfileViewModel.UpdateProfileImage), viewModel);
+            ShowProfileImageFailure(viewModel, exception);
         }
     }
 
-    private void ShowProfileImageUpdateStatus(ProfileStatus status)
+    private void ShowProfileImageFailure(PlayerProfileViewModel viewModel, Exception exception)
     {
-        if (status != ProfileStatus.Success)
+        bool remoteFailure = RemoteCall.IsDeclaredFault(exception);
+        string operation = nameof(PlayerImageService.ReadImageFile);
+        if (viewModel.IsProfileImageSaved)
         {
-            string prefix = status == ProfileStatus.ServiceUnavailable
-                ? "ProfileImageModification_ServerConnectionFailed"
-                : "ProfileImageModification_PersistenceError";
-            _dialogService.ShowError(this, prefix + "Title", prefix + "Message");
+            operation = nameof(PlayerProfileViewModel.UpdateProfileImage)
+                + "." + nameof(PlayerProfileClient.LoadProfileImage);
+        }
+        else if (remoteFailure)
+        {
+            operation = nameof(PlayerProfileViewModel.UpdateProfileImage);
+        }
+        ClientRuntime.Errors.RecordFailure(exception, operation, LogLevel.Error);
+        if (!IsLoaded || !viewModel.IsCurrentSession())
+        {
             return;
         }
-        _dialogService.ShowInformation(this, "ProfileImageModification_SuccessTitle",
-            "ProfileImageModification_SuccessMessage");
+        string prefix;
+        if (viewModel.IsProfileImageSaved)
+        {
+            prefix = remoteFailure ? "ProfileImageModification_SavedLoadFailure"
+                : "ProfileImageModification_SavedDisplayFailure";
+        }
+        else
+        {
+            prefix = remoteFailure ? "ProfileImageModification_PersistenceError"
+                : "ProfileImageModification_FileReadFailure";
+        }
+        _dialogService.ShowError(this, prefix + "Title", prefix + "Message");
+    }
+
+    private void ShowProfileImageUpdateStatus(
+        PlayerProfileViewModel viewModel, ProfileStatus status)
+    {
+        if (status is ProfileStatus.InvalidSession or ProfileStatus.SubmissionInProgress)
+        {
+            return;
+        }
+        if (status == ProfileStatus.Success)
+        {
+            _dialogService.ShowInformation(this, "ProfileImageModification_SuccessTitle",
+                "ProfileImageModification_SuccessMessage");
+            return;
+        }
+        string prefix;
+        if (viewModel.IsProfileImageSaved)
+        {
+            prefix = status == ProfileStatus.ServiceUnavailable
+                ? "ProfileImageModification_SavedConnectionFailed"
+                : "ProfileImageModification_SavedLoadFailure";
+        }
+        else
+        {
+            prefix = status switch
+            {
+                ProfileStatus.ServiceUnavailable =>
+                    "ProfileImageModification_ServerConnectionFailed",
+                ProfileStatus.InvalidImage => "ProfileImageModification_InvalidImage",
+                _ => "ProfileImageModification_PersistenceError"
+            };
+        }
+        _dialogService.ShowError(this, prefix + "Title", prefix + "Message");
     }
 
     private void OnBackToMenuClick(object sender, RoutedEventArgs e)
@@ -584,21 +633,18 @@ public partial class AccountInformationPage : Page
             }
             else
             {
-                _dialogService.ShowAccountFailure(this, status);
+                _dialogService.ShowAccountChangeFailure(this, status, "AccountDeactivation");
             }
         }
-        catch (FaultException<ServerProxy.ServiceFault> exception)
+        catch (CommunicationException exception) when (RemoteCall.IsDeclaredFault(exception))
         {
             profileLoadingIndicator.Tag = false;
+            ClientRuntime.Errors.RecordFailure(exception,
+                nameof(AccountViewModel.DeactivateAccount), LogLevel.Error);
             if (IsLoaded)
             {
-                ClientRuntime.Errors.ReportOperationFailure(
-                    exception, nameof(AccountInformationPage));
-            }
-            else
-            {
-                ClientRuntime.Errors.RecordFailure(
-                    exception, nameof(AccountInformationPage), LogLevel.Error);
+                _dialogService.ShowError(this, "AccountDeactivation_PersistenceErrorTitle",
+                    "AccountDeactivation_PersistenceErrorMessage");
             }
         }
         finally

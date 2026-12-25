@@ -103,7 +103,8 @@ internal static class RemoteCall
     }
 
     internal static async Task SendServiceCall<TContract, TCategory>(
-        ClientBase<TContract> client, Func<Task> operation, ILogger<TCategory> logger)
+        ClientBase<TContract> client, Func<Task> operation, ILogger<TCategory> logger,
+        string? operationName = null)
         where TContract : class
     {
         string correlationId = Guid.NewGuid().ToString("D");
@@ -121,8 +122,17 @@ internal static class RemoteCall
         }
         catch (Exception exception) when (IsConnectionFailure(exception))
         {
-            logger.LogWarning(exception,
-                ConnectionFailureMessage, correlationId);
+            if (operationName == null)
+            {
+                logger.LogWarning(exception, ConnectionFailureMessage, correlationId);
+            }
+            else
+            {
+                logger.LogWarning(exception,
+                    "The {Operation} request lost its connection or timed out. "
+                        + "Its result may be unknown. CorrelationId: {CorrelationId}",
+                    operationName, correlationId);
+            }
             string message = RequestFailureMessagePrefix + correlationId;
             if (exception is TimeoutException)
             {

@@ -120,7 +120,7 @@ internal sealed class ModalDialogDriver : IDisposable
             .Where(window => window.IsVisible
                 && (window is ActionChoiceDialogWindow or ConfirmationDialogWindow
                     or MatchSettingsDialogWindow or NewPasswordDialogWindow
-                    or PasswordModificationDialogWindow)).ToArray())
+                    or PasswordModificationDialogWindow or CurrentPasswordDialogWindow)).ToArray())
         {
             if (_visitedDialogs.Add(dialog))
             {
@@ -136,7 +136,7 @@ internal sealed class ModalDialogDriver : IDisposable
                 && (window is TextInputDialogWindow or MessageDialogWindow
                     or ActionChoiceDialogWindow or ConfirmationDialogWindow
                     or MatchSettingsDialogWindow or NewPasswordDialogWindow
-                    or PasswordModificationDialogWindow)).ToArray())
+                    or PasswordModificationDialogWindow or CurrentPasswordDialogWindow)).ToArray())
         {
             dialog.Close();
         }

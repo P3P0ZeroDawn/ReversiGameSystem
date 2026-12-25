@@ -96,8 +96,8 @@ public sealed partial class PlayerProfileViewModelTests
     }
 
     [TestMethod]
-    [DataRow("en-US", "We couldn't confirm the username change.")]
-    [DataRow("es-MX", "No pudimos confirmar el cambio de nombre.")]
+    [DataRow("en-US", "The server had a problem changing your username.")]
+    [DataRow("es-MX", "El servidor tuvo un problema al cambiar tu nombre.")]
     public async Task ChangeUsername_TechnicalFailure_ShowsOperationMessage(
         string cultureName, string expectedPrefix)
     {
@@ -131,9 +131,9 @@ public sealed partial class PlayerProfileViewModelTests
     }
 
     [TestMethod]
-    [DataRow("en-US", "We couldn't reach the server to confirm the username change.")]
+    [DataRow("en-US", "The server could not be reached while changing your username.")]
     [DataRow("es-MX",
-        "No pudimos comunicarnos con el servidor para confirmar el cambio de nombre.")]
+        "No se pudo contactar con el servidor al cambiar tu nombre.")]
     public async Task ChangeUsername_ConnectionFails_ShowsOperationMessage(
         string cultureName, string expectedPrefix)
     {

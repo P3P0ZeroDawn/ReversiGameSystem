@@ -2,8 +2,10 @@ using System;
 using System.ServiceModel;
 using System.Windows;
 using System.Windows.Input;
+using Microsoft.Extensions.Logging;
 using ReversiGameSystem.Accounts;
 using ReversiGameSystem.Features.Accounts;
+using ReversiGameSystem.Infrastructure;
 using ReversiGameSystem.Localization;
 using ReversiGameSystem.Services;
 
@@ -69,15 +71,20 @@ internal partial class PasswordModificationDialogWindow : Window
             }
             else
             {
-                _dialogService.ShowAccountFailure(this, status);
+                _dialogService.ShowAccountChangeFailure(this, status, "PasswordModification");
                 currentPasswordInput.ClearPassword();
             }
         }
-        catch (FaultException<ServerProxy.ServiceFault> exception)
+        catch (CommunicationException exception) when (RemoteCall.IsDeclaredFault(exception))
         {
             passwordProgressIndicator.Tag = false;
-            ClientRuntime.Errors.ReportOperationFailure(
-                exception, nameof(PasswordModificationDialogWindow));
+            ClientRuntime.Errors.RecordFailure(exception,
+                nameof(AccountViewModel.ChangePassword), LogLevel.Error);
+            if (IsVisible)
+            {
+                _dialogService.ShowError(this, "PasswordModification_PersistenceErrorTitle",
+                    "PasswordModification_PersistenceErrorMessage");
+            }
         }
         finally
         {

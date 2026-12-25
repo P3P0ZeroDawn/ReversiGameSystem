@@ -69,7 +69,7 @@ internal sealed class AccountClient : IAccountClient
             failure => failure is Proxy.AccountFailure.InvalidPassword
                 or Proxy.AccountFailure.IncorrectCurrentPassword
                 or Proxy.AccountFailure.InactiveAccount,
-            sessionToken);
+            sessionToken, nameof(ChangePassword));
     }
 
     public Task<AccountStatus> RequestPasswordResetCode(string emailAddress)
@@ -96,19 +96,20 @@ internal sealed class AccountClient : IAccountClient
             failure => failure is Proxy.AccountFailure.IncorrectCurrentPassword
                 or Proxy.AccountFailure.InactiveAccount
                 or Proxy.AccountFailure.ActiveMatchInProgress,
-            sessionToken);
+            sessionToken, nameof(DeactivateAccount));
     }
 
     private async Task<AccountStatus> SendAccountOperation(
         Func<Proxy.AccountServiceClient, Task> operation,
         Func<Proxy.AccountFailure, bool> canMapFailure,
-        string? sessionToken = null)
+        string? sessionToken = null, string? operationName = null)
     {
         AccountStatus status;
         try
         {
             Proxy.AccountServiceClient client = _createClient();
-            await RemoteCall.SendServiceCall(client, () => operation(client), _logger)
+            await RemoteCall.SendServiceCall(
+                client, () => operation(client), _logger, operationName)
                 .ConfigureAwait(false);
             status = AccountStatus.Success;
         }

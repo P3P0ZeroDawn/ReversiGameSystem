@@ -610,7 +610,7 @@
     <value>Unsupported profile picture</value>
   </data>
   <data name="AccountInformation_ImageNotSupportedMessage" xml:space="preserve">
-    <value>Choose a PNG or JPEG image up to 5 MiB and 4096 × 4096 pixels.</value>
+    <value>This image could not be opened as a profile picture. Please choose a PNG or JPEG file up to 5 MiB and 4096 × 4096 pixels.</value>
   </data>
   <data name="AccountInformation_PublicProfileTitle" xml:space="preserve">
     <value>Player profile</value>
@@ -658,19 +658,19 @@
     <value>Username required</value>
   </data>
   <data name="UsernameModification_MissingMessage" xml:space="preserve">
-    <value>Enter a new username to continue.</value>
+    <value>Please enter your new username.</value>
   </data>
   <data name="UsernameModification_InvalidFormatTitle" xml:space="preserve">
     <value>Invalid username</value>
   </data>
   <data name="UsernameModification_InvalidFormatMessage" xml:space="preserve">
-    <value>Use 3 to 32 characters. Start with a letter or number, then use only letters, numbers, or underscores. The new username must differ from your current one.</value>
+    <value>Use 3 to 32 characters. Start with a letter or number, then use only letters, numbers, or underscores.</value>
   </data>
   <data name="UsernameModification_AlreadyTakenTitle" xml:space="preserve">
     <value>Username already taken</value>
   </data>
   <data name="UsernameModification_AlreadyTakenMessage" xml:space="preserve">
-    <value>That username is already in use. Choose another one.</value>
+    <value>That username is already in use. Please choose another.</value>
   </data>
   <data name="UsernameModification_SuccessTitle" xml:space="preserve">
     <value>Username updated</value>
@@ -682,13 +682,13 @@
     <value>Connection unavailable</value>
   </data>
   <data name="UsernameModification_ServerConnectionFailedMessage" xml:space="preserve">
-    <value>We couldn't reach the server to confirm the username change. The last confirmed username remains on screen. Reload your profile before trying again.</value>
+    <value>The server could not be reached while changing your username. Your profile still shows the previous name, but the change may have been saved. Please reopen your profile before trying again.</value>
   </data>
   <data name="UsernameModification_PersistenceErrorTitle" xml:space="preserve">
-    <value>Username change not confirmed</value>
+    <value>Your username could not be updated</value>
   </data>
   <data name="UsernameModification_PersistenceErrorMessage" xml:space="preserve">
-    <value>We couldn't confirm the username change. The last confirmed username remains on screen. Reload your profile before trying again. Reference: {0}.</value>
+    <value>The server had a problem changing your username. Your profile still shows the previous name. Please reopen it before trying again.</value>
   </data>
   <data name="PasswordModification_DialogTitle" xml:space="preserve">
     <value>Change password</value>
@@ -715,19 +715,19 @@
     <value>Required information missing</value>
   </data>
   <data name="PasswordModification_MissingRequiredInformationMessage" xml:space="preserve">
-    <value>Enter your current password, new password, and confirmation.</value>
+    <value>Please enter your current password, your new password, and its confirmation.</value>
   </data>
   <data name="PasswordModification_CurrentPasswordIncorrectTitle" xml:space="preserve">
     <value>Incorrect current password</value>
   </data>
   <data name="PasswordModification_CurrentPasswordIncorrectMessage" xml:space="preserve">
-    <value>The current password is incorrect. Check it and try again.</value>
+    <value>Your current password is incorrect. Please enter it again.</value>
   </data>
   <data name="PasswordModification_PasswordMismatchTitle" xml:space="preserve">
     <value>Passwords do not match</value>
   </data>
   <data name="PasswordModification_PasswordMismatchMessage" xml:space="preserve">
-    <value>The new password and its confirmation must match.</value>
+    <value>The new password and its confirmation do not match. Please enter them again.</value>
   </data>
   <data name="PasswordModification_InvalidPasswordTitle" xml:space="preserve">
     <value>New password does not meet the requirements</value>
@@ -766,16 +766,16 @@
     <value>Your password was updated successfully.</value>
   </data>
   <data name="PasswordModification_ServerConnectionFailedTitle" xml:space="preserve">
-    <value>Account service unavailable</value>
+    <value>No response to password change</value>
   </data>
   <data name="PasswordModification_ServerConnectionFailedMessage" xml:space="preserve">
-    <value>We couldn't reach the account service. Your password remains unchanged.</value>
+    <value>The server could not be reached while changing your password. The change may have been saved. Please try the new password first if you sign in again.</value>
   </data>
   <data name="PasswordModification_PersistenceErrorTitle" xml:space="preserve">
-    <value>Password not updated</value>
+    <value>Your password could not be updated</value>
   </data>
   <data name="PasswordModification_PersistenceErrorMessage" xml:space="preserve">
-    <value>We couldn't save the new password. Your current password remains valid.</value>
+    <value>The server had a problem changing your password. Please try again later.</value>
   </data>
   <data name="ProfileImageModification_ConfirmationTitle" xml:space="preserve">
     <value>Use this profile picture?</value>
@@ -790,16 +790,16 @@
     <value>Your profile picture was updated successfully.</value>
   </data>
   <data name="ProfileImageModification_ServerConnectionFailedTitle" xml:space="preserve">
-    <value>Account service unavailable</value>
+    <value>No response to profile picture change</value>
   </data>
   <data name="ProfileImageModification_ServerConnectionFailedMessage" xml:space="preserve">
-    <value>We couldn't reach the account service. Your previous profile picture remains unchanged.</value>
+    <value>The server could not be reached while changing your picture. The previous picture is still shown, but the new one may have been saved. Please reopen your profile before uploading it again.</value>
   </data>
   <data name="ProfileImageModification_PersistenceErrorTitle" xml:space="preserve">
-    <value>Profile picture not saved</value>
+    <value>Your profile picture could not be updated</value>
   </data>
   <data name="ProfileImageModification_PersistenceErrorMessage" xml:space="preserve">
-    <value>We couldn't save the new profile picture. Your previous picture remains unchanged.</value>
+    <value>The server had a problem saving your profile picture. The previous picture is still shown. Please reopen your profile before trying again.</value>
   </data>
   <data name="PlayerStatistics_Title" xml:space="preserve">
     <value>Statistics</value>
@@ -913,7 +913,7 @@
     <value>Finish your current match first</value>
   </data>
   <data name="AccountDeactivation_ActiveMatchMessage" xml:space="preserve">
-    <value>Your account cannot be deactivated while you are in an active match.</value>
+    <value>You cannot deactivate your account while taking part in a match. Please finish or leave the match before continuing.</value>
   </data>
   <data name="AccountDeactivation_SuccessTitle" xml:space="preserve">
     <value>Account deactivated</value>
@@ -922,16 +922,16 @@
     <value>Your account was deactivated. You have been signed out.</value>
   </data>
   <data name="AccountDeactivation_ServerConnectionFailedTitle" xml:space="preserve">
-    <value>Account service unavailable</value>
+    <value>No response to account deactivation</value>
   </data>
   <data name="AccountDeactivation_ServerConnectionFailedMessage" xml:space="preserve">
-    <value>We couldn't reach the account service. Your account remains active.</value>
+    <value>The server could not be reached while deactivating your account. The request may have completed. Please sign in again to check whether the account is still active.</value>
   </data>
   <data name="AccountDeactivation_PersistenceErrorTitle" xml:space="preserve">
-    <value>Account not deactivated</value>
+    <value>Your account could not be deactivated</value>
   </data>
   <data name="AccountDeactivation_PersistenceErrorMessage" xml:space="preserve">
-    <value>We couldn't save the account change. Your account remains active.</value>
+    <value>The server had a problem deactivating your account. Please try again later.</value>
   </data>
   <data name="MatchCreation_Title" xml:space="preserve">
     <value>Create match</value>
@@ -1432,8 +1432,7 @@
   <data name="LoginScreen_RateLimitTitle" xml:space="preserve"><value>Too many sign-in attempts</value></data>
   <data name="LoginScreen_RateLimitMessage" xml:space="preserve"><value>Too many sign-in attempts. Wait up to one minute before trying again.</value></data>
   <data name="UsernameModification_UnchangedTitle" xml:space="preserve"><value>Username unchanged</value></data>
-  <data name="UsernameModification_UnchangedMessage" xml:space="preserve"><value>Enter a username different from your current one.</value></data>
-  <data name="UsernameModification_UnconfirmedMessage" xml:space="preserve"><value>We couldn't confirm the username change. The last confirmed username remains on screen. Reload your profile before trying again.</value></data>
+  <data name="UsernameModification_UnchangedMessage" xml:space="preserve"><value>Please enter a different username.</value></data>
   <data name="AbandonMatch_SuccessMessage" xml:space="preserve"><value>You abandoned the match.</value></data>
   <data name="Client_ConnectionLostTitle" xml:space="preserve"><value>Connection lost</value></data>
   <data name="Client_ConnectionLostMessage" xml:space="preserve"><value>Lost connection to the server. Check your connection and try again.</value></data>
@@ -1634,5 +1633,68 @@
   </data>
   <data name="PasswordReset_RequestCodeProgressTitle" xml:space="preserve">
     <value>Requesting a recovery code</value>
+  </data>
+  <data name="UsernameModification_AccountNotAvailableTitle" xml:space="preserve">
+    <value>Account unavailable</value>
+  </data>
+  <data name="UsernameModification_AccountNotAvailableMessage" xml:space="preserve">
+    <value>This account is no longer available for a username change. Please sign in again to continue.</value>
+  </data>
+  <data name="ProfileImageModification_FileReadFailureTitle" xml:space="preserve">
+    <value>The image could not be read</value>
+  </data>
+  <data name="ProfileImageModification_FileReadFailureMessage" xml:space="preserve">
+    <value>The selected image could not be read on this computer. No new picture was sent. Please select it again or choose another image.</value>
+  </data>
+  <data name="ProfileImageModification_InvalidImageTitle" xml:space="preserve">
+    <value>Profile picture not accepted</value>
+  </data>
+  <data name="ProfileImageModification_InvalidImageMessage" xml:space="preserve">
+    <value>The server did not accept this image as a profile picture. Please choose another PNG or JPEG image within the stated limits.</value>
+  </data>
+  <data name="ProfileImageModification_SavedConnectionFailedTitle" xml:space="preserve">
+    <value>Picture saved, not yet displayed</value>
+  </data>
+  <data name="ProfileImageModification_SavedConnectionFailedMessage" xml:space="preserve">
+    <value>Your profile picture was saved, but the connection to the server was lost while loading it. Please reopen your profile to see it.</value>
+  </data>
+  <data name="ProfileImageModification_SavedLoadFailureTitle" xml:space="preserve">
+    <value>Picture saved, not yet displayed</value>
+  </data>
+  <data name="ProfileImageModification_SavedLoadFailureMessage" xml:space="preserve">
+    <value>Your profile picture was saved, but the server could not load it for display. Please reopen your profile later.</value>
+  </data>
+  <data name="ProfileImageModification_SavedDisplayFailureTitle" xml:space="preserve">
+    <value>Picture saved, not yet displayed</value>
+  </data>
+  <data name="ProfileImageModification_SavedDisplayFailureMessage" xml:space="preserve">
+    <value>Your profile picture was saved, but the received image could not be opened. Please reopen your profile to try loading it again.</value>
+  </data>
+  <data name="PasswordModification_InvalidPasswordMessage" xml:space="preserve">
+    <value>The new password does not meet the stated requirements. Please adjust it before continuing.</value>
+  </data>
+  <data name="PasswordModification_AccountInactiveTitle" xml:space="preserve">
+    <value>Account unavailable</value>
+  </data>
+  <data name="PasswordModification_AccountInactiveMessage" xml:space="preserve">
+    <value>This account is no longer active. Its password cannot be changed.</value>
+  </data>
+  <data name="AccountDeactivation_MissingRequiredInformationTitle" xml:space="preserve">
+    <value>Password required</value>
+  </data>
+  <data name="AccountDeactivation_MissingRequiredInformationMessage" xml:space="preserve">
+    <value>Please enter your current password to deactivate the account.</value>
+  </data>
+  <data name="AccountDeactivation_CurrentPasswordIncorrectTitle" xml:space="preserve">
+    <value>Incorrect password</value>
+  </data>
+  <data name="AccountDeactivation_CurrentPasswordIncorrectMessage" xml:space="preserve">
+    <value>The password is incorrect. Please enter it again to deactivate the account.</value>
+  </data>
+  <data name="AccountDeactivation_AccountInactiveTitle" xml:space="preserve">
+    <value>Account deactivated</value>
+  </data>
+  <data name="AccountDeactivation_AccountInactiveMessage" xml:space="preserve">
+    <value>This account is already deactivated.</value>
   </data>
 </root>
