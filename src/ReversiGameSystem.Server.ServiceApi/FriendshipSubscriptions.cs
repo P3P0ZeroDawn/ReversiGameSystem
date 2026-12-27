@@ -21,6 +21,7 @@ public sealed class FriendshipSubscriptions : IDisposable
     private readonly ILogger<FriendshipSubscriptions> _logger;
     private int _sweepOffset;
     private bool _disposed;
+    private bool _dispatchStopped;
     private bool _dispatching;
 
     /// <summary>
@@ -188,6 +189,7 @@ public sealed class FriendshipSubscriptions : IDisposable
 
         lock (_dispatchSync)
         {
+            _dispatchStopped = true;
             _dispatchQueue.Clear();
         }
 
@@ -260,7 +262,7 @@ public sealed class FriendshipSubscriptions : IDisposable
         bool startDispatcher = false;
         lock (_dispatchSync)
         {
-            if (_disposed)
+            if (_dispatchStopped)
             {
                 return;
             }
