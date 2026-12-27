@@ -232,6 +232,7 @@ internal static class ContractCatalogExpectations
                 "string MatchCode",
                 "string CreatorDisplayName",
                 "int TurnDurationSeconds",
+                "long? CreatorAccountId",
             },
             ["LobbySnapshot"] = new[]
             {

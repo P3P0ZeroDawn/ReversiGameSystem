@@ -249,7 +249,17 @@ public partial class AvailableMatchesPage : Page
         }
         try
         {
-            await LoadJoinableMatches(joining);
+            MatchStatus status = await LoadJoinableMatches(joining);
+            if (status == MatchStatus.Success && CanUpdateMatchLists(joining)
+                && !ClientRuntime.CurrentSession.IsGuest)
+            {
+                if (_loadingInitialQueries)
+                {
+                    IsEnabled = true;
+                }
+                await joining.LoadCreatorPictures(
+                    ClientRuntime.ProfileService, ClientRuntime.Errors);
+            }
         }
         catch (OperationCanceledException) when (!joining.IsCurrentSession())
         {

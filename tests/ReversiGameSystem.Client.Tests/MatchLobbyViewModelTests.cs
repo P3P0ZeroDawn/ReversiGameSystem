@@ -432,6 +432,7 @@ public sealed partial class MatchLobbyViewModelTests
         internal bool RejectJoining { get; set; }
         internal bool FailListing { get; set; }
         internal bool EmptyListing { get; set; }
+        internal long? CreatorAccountId { get; set; }
         internal Proxy.MatchState LobbyState { get; set; } = Proxy.MatchState.Waiting;
 
         internal LobbyHost()
@@ -559,6 +560,7 @@ public sealed partial class MatchLobbyViewModelTests
                 new Proxy.AvailableMatch
                 {
                     MatchCode = "AN4B2C", CreatorDisplayName = "Host",
+                    CreatorAccountId = CreatorAccountId,
                     TurnDurationSeconds = InitialTurnSeconds
                 }
             };

@@ -20,6 +20,18 @@ public sealed class MatchSerializationTests
         new DateTime(2026, 10, 22, 12, 0, 0, DateTimeKind.Utc);
 
     [TestMethod]
+    [DataRow(7L)]
+    [DataRow(null)]
+    public void AvailableMatch_OptionalCreatorIdentity_PreservesAccountOrGuest(long? accountId)
+    {
+        AvailableMatch match = new AvailableMatch { CreatorAccountId = accountId };
+
+        AvailableMatch result = ContractSerializationTests.RoundTrip(match);
+
+        Assert.AreEqual(accountId, result.CreatorAccountId);
+    }
+
+    [TestMethod]
     public void MatchStateSnapshot_ActiveTurn_PreservesBoardAndVersion()
     {
         MatchStateSnapshot state = CreateActiveState();

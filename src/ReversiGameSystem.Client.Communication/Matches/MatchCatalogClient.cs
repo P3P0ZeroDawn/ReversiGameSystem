@@ -206,7 +206,8 @@ internal sealed class MatchCatalogClient : IDisposable, Proxy.IMatchCatalogServi
         AvailableMatch mapped = new AvailableMatch(
             match.MatchCode,
             match.CreatorDisplayName,
-            match.TurnDurationSeconds);
+            match.TurnDurationSeconds,
+            match.CreatorAccountId);
         return mapped;
     }
 

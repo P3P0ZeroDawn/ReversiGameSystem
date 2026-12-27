@@ -13,7 +13,7 @@ namespace ReversiGameSystem.Client.Tests;
 
 [TestClass]
 [DoNotParallelize]
-public sealed class MatchJoiningViewModelTests
+public sealed partial class MatchJoiningViewModelTests
 {
     private const string SessionToken = "lobby-tests";
     private const string MatchCode = "AN4B2C";

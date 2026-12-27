@@ -9,6 +9,10 @@
       Title="{Binding [AvailableMatches_Title]}"
       Style="{StaticResource AuthenticationPageStyle}"
       DataContext="{x:Static localization:LocalizationManager.Instance}">
+    <Page.Resources>
+        <BitmapImage x:Key="DefaultCreatorPicture"
+                     UriSource="/Assets/Images/DefaultProfilePicture.png" />
+    </Page.Resources>
     <Viewbox Stretch="Uniform" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
         <Grid Width="1280" Height="800" Margin="32,24">
             <Grid.RowDefinitions>
@@ -118,9 +122,16 @@
                                                     <Ellipse Grid.Column="0" Width="38" Height="38"
                                                              Stroke="#C8DACF" StrokeThickness="1">
                                                         <Ellipse.Fill>
-                                                            <ImageBrush
-                                                                ImageSource="/Assets/Images/DefaultProfilePicture.png"
-                                                                Stretch="UniformToFill" />
+                                                            <ImageBrush Stretch="UniformToFill">
+                                                                <ImageBrush.ImageSource>
+                                                                    <Binding Path="Picture">
+                                                                        <Binding.TargetNullValue>
+                                                                            <StaticResource
+                                                                                ResourceKey="DefaultCreatorPicture" />
+                                                                        </Binding.TargetNullValue>
+                                                                    </Binding>
+                                                                </ImageBrush.ImageSource>
+                                                            </ImageBrush>
                                                         </Ellipse.Fill>
                                                     </Ellipse>
                                                     <StackPanel Grid.Column="2" VerticalAlignment="Center">

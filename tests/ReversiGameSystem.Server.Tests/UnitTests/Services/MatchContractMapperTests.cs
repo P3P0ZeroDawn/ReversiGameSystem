@@ -12,6 +12,25 @@ namespace ReversiGameSystem.Server.Tests.UnitTests.Services;
 public sealed class MatchContractMapperTests
 {
     [TestMethod]
+    [DataRow(false, 7L)]
+    [DataRow(true, null)]
+    public void MapAvailableMatch_CreatorKind_MapsOptionalAccountId(bool guest, long? expected)
+    {
+        Match match = new Match
+        {
+            Code = "ABC234",
+            Participants = new[]
+            {
+                new MatchParticipant { AccountId = 7, IsGuest = guest, DisplayName = "Creator" }
+            }
+        };
+
+        AvailableMatch actual = MatchContractMapper.MapAvailableMatch(match);
+
+        Assert.AreEqual(expected, actual.CreatorAccountId);
+    }
+
+    [TestMethod]
     public void MapState_InProgressMatch_MapsStateVersionTurnAndNullConclusion()
     {
         DateTime startedAtUtc = new DateTime(2026, 11, 8, 12, 0, 0, DateTimeKind.Utc);

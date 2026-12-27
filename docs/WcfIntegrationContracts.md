@@ -205,7 +205,7 @@ Los miembros aparecen en su orden contractual.
 | `FriendRequest` | `string RequestId`, `AccountReference Sender`, `AccountReference Recipient`, `DateTime CreatedAtUtc` |
 | `FriendSummary` | `AccountReference Account`, `bool HasProfileImage`, `bool IsOnline` |
 | `MatchConfiguration` | `int TurnDurationSeconds`, `OpponentKind OpponentKind`, `bool CountsTowardStatistics` |
-| `AvailableMatch` | `string MatchCode`, `string CreatorDisplayName`, `int TurnDurationSeconds` |
+| `AvailableMatch` | `string MatchCode`, `string CreatorDisplayName`, `int TurnDurationSeconds`, `long? CreatorAccountId` (opcional; vacío para creadores invitados, permite consultar su foto mediante `GetProfileImage`) |
 | `LobbySnapshot` | `long MatchId`, `string? MatchCode`, `MatchParticipantSummary[] Participants`, `MatchConfiguration Configuration`, `MatchState State` |
 | `MatchParticipantSummary` | `int SeatNumber`, `ParticipantKind Kind`, `long? AccountId`, `string DisplayName` |
 | `PiecePlacement` | `long MatchId`, `int Row`, `int Column`, `long ExpectedMatchStateVersion` |

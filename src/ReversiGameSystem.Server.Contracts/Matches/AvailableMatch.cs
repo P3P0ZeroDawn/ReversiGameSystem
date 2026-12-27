@@ -25,4 +25,10 @@ public sealed class AvailableMatch
     /// </summary>
     [DataMember(Order = 3, IsRequired = true)]
     public int TurnDurationSeconds { get; set; }
+
+    /// <summary>
+    /// Gets or sets the creator's account identifier, or null for a guest creator.
+    /// </summary>
+    [DataMember(Order = 4, EmitDefaultValue = false)]
+    public long? CreatorAccountId { get; set; }
 }

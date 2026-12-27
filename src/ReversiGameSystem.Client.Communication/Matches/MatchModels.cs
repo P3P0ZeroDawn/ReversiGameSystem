@@ -46,15 +46,18 @@ internal sealed class LobbySnapshot
 
 internal sealed class AvailableMatch
 {
-    internal AvailableMatch(string matchCode, string creatorDisplayName, int turnDurationSeconds)
+    internal AvailableMatch(string matchCode, string creatorDisplayName, int turnDurationSeconds,
+        long? creatorAccountId = null)
     {
         MatchCode = matchCode;
         CreatorDisplayName = creatorDisplayName;
+        CreatorAccountId = creatorAccountId;
         TurnDurationSeconds = turnDurationSeconds;
     }
 
     public string MatchCode { get; }
     public string CreatorDisplayName { get; }
+    public long? CreatorAccountId { get; }
     public int TurnDurationSeconds { get; }
 }
 

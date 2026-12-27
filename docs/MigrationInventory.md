@@ -92,6 +92,12 @@ configuración recuperada. Indicadores por acción y prevención de avisos redun
 Pedro comprobó los flujos manuales con servidor y BD disponibles o inaccesibles. Los avisos
 del envío de correos continúan pendientes y no forman parte de este bloque.
 
+Fotos de creadores en partidas disponibles: **Cerrada**. `AvailableMatch.CreatorAccountId`
+opcional añadido con aprobación, catálogo actualizado y proxy regenerado. La lista consulta
+la foto por cuenta, conserva el avatar predeterminado ante fallos y descarta respuestas de
+sesiones o listas anteriores. Pedro comprobó el flujo con el servidor recompilado.
+El aviso de entrada como invitado informa también de la restricción de fotos de perfil.
+
 ### Caso, resultado esperado y evidencia
 
 | Co la revisión | Qué comprobar |

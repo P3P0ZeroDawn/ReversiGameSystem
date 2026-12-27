@@ -211,7 +211,7 @@
     <value>Entrar como invitado</value>
   </data>
   <data name="LoginScreen_GuestDialogMessage" xml:space="preserve">
-    <value>Las sesiones de invitado son temporales. Tus estadísticas no se guardarán y no podrás usar el chat ni consultar, enviar, responder o eliminar amistades. Escribe un nombre; se agregará automáticamente un prefijo de invitado al mostrarlo.</value>
+    <value>Las sesiones de invitado son temporales. Tus estadísticas no se guardarán y no podrás usar el chat, ver fotos de perfil ni consultar, enviar, responder o eliminar amistades. Escribe un nombre; se agregará automáticamente un prefijo de invitado al mostrarlo.</value>
   </data>
   <data name="LoginScreen_GuestDialogNameLabel" xml:space="preserve">
     <value>Nombre</value>

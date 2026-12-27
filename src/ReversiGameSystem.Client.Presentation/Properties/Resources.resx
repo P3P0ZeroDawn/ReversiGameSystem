@@ -211,7 +211,7 @@
     <value>Enter as guest</value>
   </data>
   <data name="LoginScreen_GuestDialogMessage" xml:space="preserve">
-    <value>Guest sessions are temporary. Your statistics will not be saved, and you cannot use chat or view, send, respond to, or remove friendships. Enter a name; a guest prefix will be added automatically when it is displayed.</value>
+    <value>Guest sessions are temporary. Your statistics will not be saved, and you cannot use chat, view profile photos, or view, send, respond to, or remove friendships. Enter a name; a guest prefix will be added automatically when it is displayed.</value>
   </data>
   <data name="LoginScreen_GuestDialogNameLabel" xml:space="preserve">
     <value>Name</value>

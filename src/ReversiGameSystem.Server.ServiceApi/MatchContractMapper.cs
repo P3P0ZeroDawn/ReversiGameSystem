@@ -62,6 +62,8 @@ public static class MatchContractMapper
                 ?? throw new InvalidOperationException(
                     "An available match must have a join code."),
             CreatorDisplayName = match.Participants[0].DisplayName,
+            CreatorAccountId = match.Participants[0].IsGuest
+                ? null : match.Participants[0].AccountId,
             TurnDurationSeconds = match.TurnDurationSeconds
         };
         return available;

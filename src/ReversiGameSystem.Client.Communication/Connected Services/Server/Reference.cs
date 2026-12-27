@@ -2082,6 +2082,8 @@ namespace ReversiGameSystem.ServerProxy
         
         private int TurnDurationSecondsField;
         
+        private System.Nullable<long> CreatorAccountIdField;
+        
         public System.Runtime.Serialization.ExtensionDataObject ExtensionData
         {
             get
@@ -2130,6 +2132,19 @@ namespace ReversiGameSystem.ServerProxy
             set
             {
                 this.TurnDurationSecondsField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=3)]
+        public System.Nullable<long> CreatorAccountId
+        {
+            get
+            {
+                return this.CreatorAccountIdField;
+            }
+            set
+            {
+                this.CreatorAccountIdField = value;
             }
         }
     }
