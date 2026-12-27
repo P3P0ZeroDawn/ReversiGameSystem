@@ -18,10 +18,12 @@ public sealed class TemplatedEmailSenderTests
     private static readonly DateTime ExpirationUtc =
         new DateTime(2026, 12, 3, 12, 5, 0, DateTimeKind.Utc).AddTicks(1);
 
+    public TestContext TestContext { get; set; } = null!;
+
     [TestMethod]
     public void ReserveTemplatedEmail_ConfirmedDelivery_PreservesOriginalCorrelation()
     {
-        EmailMessage actualMessage = ReserveAndConfirmEmail();
+        EmailMessage actualMessage = ReserveAndConfirmEmail(TestContext.CancellationToken);
 
         Assert.AreEqual(CorrelationId, actualMessage.CorrelationId);
     }
@@ -29,12 +31,12 @@ public sealed class TemplatedEmailSenderTests
     [TestMethod]
     public void ReserveTemplatedEmail_ConfirmedDelivery_PreservesExpirationPrecision()
     {
-        EmailMessage actualMessage = ReserveAndConfirmEmail();
+        EmailMessage actualMessage = ReserveAndConfirmEmail(TestContext.CancellationToken);
 
         Assert.AreEqual(ExpirationUtc, actualMessage.ExpiresAtUtc);
     }
 
-    private static EmailMessage ReserveAndConfirmEmail()
+    private static EmailMessage ReserveAndConfirmEmail(CancellationToken cancellationToken)
     {
         using EmailDeliveryBuffer queue = new EmailDeliveryBuffer();
         TemplatedEmailSender sender = new TemplatedEmailSender(
@@ -48,6 +50,6 @@ public sealed class TemplatedEmailSenderTests
         using IEmailDelivery reservation = sender.ReserveTemplatedEmail(
             RecipientAddress, EmailTemplateNames.VerificationLogin, values, ExpirationUtc);
         reservation.ConfirmDelivery();
-        return queue.TakeNextEmail(CancellationToken.None);
+        return queue.TakeNextEmail(cancellationToken);
     }
 }

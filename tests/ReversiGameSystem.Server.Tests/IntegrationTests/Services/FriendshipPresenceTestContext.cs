@@ -358,8 +358,8 @@ internal interface IFriendshipServiceChannel : IFriendshipService, IClientChanne
 internal sealed class FriendshipPresenceTestClient : IFriendshipServiceCallback, IDisposable
 {
     private readonly DuplexChannelFactory<IFriendshipServiceChannel> _factory;
-    private readonly ConcurrentQueue<Tuple<long, FriendChange>> _changes =
-        new ConcurrentQueue<Tuple<long, FriendChange>>();
+    private readonly ConcurrentQueue<(long AccountId, FriendChange Change)> _changes =
+        new ConcurrentQueue<(long AccountId, FriendChange Change)>();
     internal IFriendshipServiceChannel Channel { get; }
 
     internal CommunicationState ChannelState
@@ -379,7 +379,7 @@ internal sealed class FriendshipPresenceTestClient : IFriendshipServiceCallback,
 
     internal int Count(long accountId, FriendChange change)
     {
-        return _changes.Count(item => item.Item1 == accountId && item.Item2 == change);
+        return _changes.Count(item => item.AccountId == accountId && item.Change == change);
     }
 
     internal void Close()
@@ -397,7 +397,7 @@ internal sealed class FriendshipPresenceTestClient : IFriendshipServiceCallback,
 
     public void OnFriendChanged(long accountId, FriendChange change)
     {
-        _changes.Enqueue(Tuple.Create(accountId, change));
+        _changes.Enqueue((accountId, change));
     }
 
     public void Dispose()

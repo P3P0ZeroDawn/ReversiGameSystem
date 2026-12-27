@@ -15,6 +15,11 @@ public sealed class VerificationCodeService
     private const uint UnbiasedRandomLimit =
         uint.MaxValue - (uint.MaxValue % VerificationCodeRange);
     private static readonly TimeSpan CodeLifetime = TimeSpan.FromMinutes(5);
+    private readonly object _syncRoot = new object();
+    private readonly Dictionary<string, (string CorrelationId, DateTime ExpiresAtUtc)>
+        _activeEmailReferences =
+            new Dictionary<string, (string CorrelationId, DateTime ExpiresAtUtc)>(
+                StringComparer.Ordinal);
     private readonly VerificationCodeProtector _protector;
     private readonly IVerificationCodeRepository _repository;
     private readonly ITemplatedEmailSender _emailSender;
@@ -44,17 +49,24 @@ public sealed class VerificationCodeService
         {
             throw new ArgumentNullException(nameof(identity));
         }
+
         StoredVerificationCode code = _repository.ReadCode(identity.Key);
         if (code.Exists && (code.ExpiresAtUtc <= _clock.UtcNow
             || code.UsedAtUtc.HasValue || code.InvalidatedAtUtc.HasValue
             || code.FailedAttempts >= MaximumFailedAttempts))
         {
-            code = new StoredVerificationCode();
+            return new StoredVerificationCode();
         }
+
+        if (code.Exists && identity.Purpose != VerificationPurpose.PasswordReset)
+        {
+            code.EmailCorrelationId = FindActiveEmailCorrelationId(identity.Key);
+        }
+
         return code;
     }
 
-    public DateTime IssueVerificationCode(VerificationIdentity identity)
+    public IssuedVerificationCode IssueVerificationCode(VerificationIdentity identity)
     {
         if (identity == null)
         {
@@ -64,6 +76,7 @@ public sealed class VerificationCodeService
         string verificationCode = GenerateSixDigitCode();
         DateTime createdAtUtc = _clock.UtcNow;
         DateTime expiresAtUtc = createdAtUtc.Add(CodeLifetime);
+        bool isDeliveryStatusTracked = identity.Purpose != VerificationPurpose.PasswordReset;
         PendingVerificationCode pendingCode = new PendingVerificationCode
         {
             IdentityKey = identity.Key,
@@ -78,7 +91,14 @@ public sealed class VerificationCodeService
             identity, verificationCode, expiresAtUtc);
         _repository.SavePendingCode(pendingCode);
         delivery.ConfirmDelivery();
-        return expiresAtUtc;
+        string? emailCorrelationId = null;
+        if (isDeliveryStatusTracked)
+        {
+            emailCorrelationId = delivery.CorrelationId;
+            RecordActiveEmailReference(identity.Key, emailCorrelationId, expiresAtUtc);
+        }
+
+        return new IssuedVerificationCode(expiresAtUtc, isReused: false, emailCorrelationId);
     }
 
     public VerificationStatus VerifyCode(VerificationIdentity identity, string submittedCode)
@@ -108,6 +128,7 @@ public sealed class VerificationCodeService
         string verificationCode,
         DateTime expiresAtUtc)
     {
+        bool isDeliveryStatusTracked = identity.Purpose != VerificationPurpose.PasswordReset;
         string templateName = GetTemplateName(identity.Purpose);
         string formattedExpiration = expiresAtUtc
             .ToUniversalTime()
@@ -124,7 +145,57 @@ public sealed class VerificationCodeService
             identity.RecipientAddress,
             templateName,
             templateValues,
-            expiresAtUtc);
+            expiresAtUtc,
+            isDeliveryStatusTracked);
+    }
+
+    private void RecordActiveEmailReference(
+        string identityKey,
+        string correlationId,
+        DateTime expiresAtUtc)
+    {
+        DateTime utcNow = _clock.UtcNow;
+        lock (_syncRoot)
+        {
+            RemoveExpiredEmailReferences(utcNow);
+            _activeEmailReferences[identityKey] = (correlationId, expiresAtUtc);
+        }
+    }
+
+    private string? FindActiveEmailCorrelationId(string identityKey)
+    {
+        DateTime utcNow = _clock.UtcNow;
+        string? correlationId = null;
+        lock (_syncRoot)
+        {
+            RemoveExpiredEmailReferences(utcNow);
+            if (_activeEmailReferences.TryGetValue(
+                identityKey,
+                out (string CorrelationId, DateTime ExpiresAtUtc) entry))
+            {
+                correlationId = entry.CorrelationId;
+            }
+        }
+
+        return correlationId;
+    }
+
+    private void RemoveExpiredEmailReferences(DateTime utcNow)
+    {
+        List<string> expiredKeys = new List<string>();
+        foreach (KeyValuePair<string, (string CorrelationId, DateTime ExpiresAtUtc)> item
+            in _activeEmailReferences)
+        {
+            if (item.Value.ExpiresAtUtc <= utcNow)
+            {
+                expiredKeys.Add(item.Key);
+            }
+        }
+
+        for (int index = 0; index < expiredKeys.Count; index++)
+        {
+            _activeEmailReferences.Remove(expiredKeys[index]);
+        }
     }
 
     private static VerificationEvaluationResult EvaluateAttempt(

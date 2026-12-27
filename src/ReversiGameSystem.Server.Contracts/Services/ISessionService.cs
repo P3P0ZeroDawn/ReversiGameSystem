@@ -22,7 +22,7 @@ public interface ISessionService
     /// The account password to verify through the protected transport.
     /// </param>
     /// <returns>
-    /// The UTC expiration of the code accepted for delivery; the code itself is not returned.
+    /// The active verification code metadata; the code itself is not returned.
     /// </returns>
     /// <exception cref="FaultException{SessionFault}">
     /// A declared session rejection occurred.
@@ -33,7 +33,7 @@ public interface ISessionService
     [OperationContract]
     [FaultContract(typeof(SessionFault), Namespace = ContractNamespaces.Data)]
     [FaultContract(typeof(ServiceFault), Namespace = ContractNamespaces.Diagnostics)]
-    public DateTime RequestLoginCode(string loginIdentifier, string password);
+    public IssuedVerificationCode RequestLoginCode(string loginIdentifier, string password);
 
     /// <summary>
     /// Consumes a valid login code and creates an authenticated session.

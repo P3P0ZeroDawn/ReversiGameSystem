@@ -4,6 +4,8 @@ namespace ReversiGameSystem.Server.Application.Common;
 
 public interface IEmailDelivery : IDisposable
 {
+    public string CorrelationId { get; }
+
     public void ConfirmDelivery();
 }
 

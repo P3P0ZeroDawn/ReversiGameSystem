@@ -3,6 +3,7 @@ using System.Linq;
 using Microsoft.Extensions.Logging;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Server.Application.Accounts;
+using ReversiGameSystem.Server.Application.Verification;
 using ReversiGameSystem.Server.Domain.Accounts;
 using ReversiGameSystem.Server.Tests.TestDoubles;
 
@@ -41,7 +42,8 @@ public sealed class StoredAccountDataTests : SessionApplicationServiceTestBase
         ConfigureStoredAccount(emailAddress: email);
         SessionStatus expectedStatus = SessionStatus.InvalidCredentials;
 
-        SessionResult<DateTime> actualResult = _auditedService.RequestLoginCode(Username, Password);
+        SessionResult<IssuedVerificationCode> actualResult =
+            _auditedService.RequestLoginCode(Username, Password);
 
         Assert.AreEqual(expectedStatus, actualResult.Status);
     }
@@ -158,13 +160,13 @@ public sealed class StoredAccountDataTests : SessionApplicationServiceTestBase
     [TestMethod]
     public void RequestLoginCode_StoredEmailWithWhitespace_UsesNormalizedRecipient()
     {
-        const string expectedRecipient = "player@example.com";
+        const string ExpectedRecipient = "player@example.com";
         ConfigureStoredAccount(emailAddress: "  player@example.com  ");
 
         _auditedService.RequestLoginCode(Username, Password);
         string? actualRecipient = EmailSender.LastRecipientAddress;
 
-        Assert.AreEqual(expectedRecipient, actualRecipient);
+        Assert.AreEqual(ExpectedRecipient, actualRecipient);
     }
 
     [TestMethod]
@@ -175,7 +177,8 @@ public sealed class StoredAccountDataTests : SessionApplicationServiceTestBase
         ConfigureStoredAccount(accountId: accountId);
         SessionStatus expectedStatus = SessionStatus.InvalidCredentials;
 
-        SessionResult<DateTime> actualResult = _auditedService.RequestLoginCode(Username, Password);
+        SessionResult<IssuedVerificationCode> actualResult =
+            _auditedService.RequestLoginCode(Username, Password);
 
         Assert.AreEqual(expectedStatus, actualResult.Status);
     }
@@ -191,7 +194,7 @@ public sealed class StoredAccountDataTests : SessionApplicationServiceTestBase
         ConfigureStoredAccount(username: username);
         SessionStatus expectedStatus = SessionStatus.InvalidCredentials;
 
-        SessionResult<DateTime> actualResult =
+        SessionResult<IssuedVerificationCode> actualResult =
             _auditedService.RequestLoginCode(EmailAddress, Password);
 
         Assert.AreEqual(expectedStatus, actualResult.Status);
@@ -204,7 +207,7 @@ public sealed class StoredAccountDataTests : SessionApplicationServiceTestBase
         ConfigureStoredAccount(username: username);
         SessionStatus expectedStatus = SessionStatus.InvalidCredentials;
 
-        SessionResult<DateTime> actualResult =
+        SessionResult<IssuedVerificationCode> actualResult =
             _auditedService.RequestLoginCode(EmailAddress, Password);
 
         Assert.AreEqual(expectedStatus, actualResult.Status);
@@ -307,7 +310,7 @@ public sealed class StoredAccountDataTests : SessionApplicationServiceTestBase
         ConfigureStoredAccount(username: username);
         SessionStatus expectedStatus = SessionStatus.Success;
 
-        SessionResult<DateTime> actualResult =
+        SessionResult<IssuedVerificationCode> actualResult =
             _auditedService.RequestLoginCode(EmailAddress, Password);
 
         Assert.AreEqual(expectedStatus, actualResult.Status);

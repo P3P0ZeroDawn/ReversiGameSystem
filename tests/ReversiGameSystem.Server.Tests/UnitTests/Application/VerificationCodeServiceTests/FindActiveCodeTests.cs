@@ -62,9 +62,9 @@ public sealed class FindActiveCodeTests : VerificationCodeServiceTestBase
     [TestMethod]
     public void FindActiveCode_ExhaustedAttempts_ReturnsAbsentCode()
     {
-        const int maximumFailedAttempts = 5;
+        const int MaximumFailedAttempts = 5;
         VerificationIdentity identity = CreateLoginIdentity();
-        Repository.StoredCode = CreateStoredCode(identity, failedAttempts: maximumFailedAttempts);
+        Repository.StoredCode = CreateStoredCode(identity, failedAttempts: MaximumFailedAttempts);
 
         StoredVerificationCode code = Service.FindActiveCode(identity);
 

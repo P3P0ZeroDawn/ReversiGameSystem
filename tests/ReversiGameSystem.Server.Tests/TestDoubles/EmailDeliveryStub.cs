@@ -9,10 +9,13 @@ internal sealed class EmailDeliveryStub : IEmailDelivery
     private bool _confirmed;
     private bool _disposed;
 
-    internal EmailDeliveryStub(Action confirmDelivery)
+    internal EmailDeliveryStub(Action confirmDelivery, string? correlationId = null)
     {
         _confirmDelivery = confirmDelivery;
+        CorrelationId = correlationId ?? Guid.NewGuid().ToString("D");
     }
+
+    public string CorrelationId { get; }
 
     public void ConfirmDelivery()
     {

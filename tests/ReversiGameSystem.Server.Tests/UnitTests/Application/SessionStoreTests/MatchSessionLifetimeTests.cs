@@ -189,9 +189,9 @@ public sealed class MatchSessionLifetimeTests : SessionStoreTestBase
         Store.ProtectMatchSessions(MatchId, new[] { PlayerAccountId });
         DateTime expectedExpiration = session.ExpiresAtUtc;
         Clock.UtcNow = Clock.UtcNow.AddMinutes(10);
-        const long unrelatedMatchId = 200;
+        const long UnrelatedMatchId = 200;
 
-        Store.RenewMatchSessions(unrelatedMatchId, Clock.UtcNow);
+        Store.RenewMatchSessions(UnrelatedMatchId, Clock.UtcNow);
 
         Assert.AreEqual(expectedExpiration, session.ExpiresAtUtc);
     }
@@ -202,8 +202,8 @@ public sealed class MatchSessionLifetimeTests : SessionStoreTestBase
         AuthenticatedSession session = CreateAuthenticatedSession(accountId: PlayerAccountId);
         Store.TryAddAuthenticated(session);
         Store.ProtectMatchSessions(MatchId, new[] { PlayerAccountId });
-        const long otherMatchId = 200;
-        Store.ProtectMatchSessions(otherMatchId, new[] { PlayerAccountId });
+        const long OtherMatchId = 200;
+        Store.ProtectMatchSessions(OtherMatchId, new[] { PlayerAccountId });
         Store.RenewMatchSessions(MatchId, Clock.UtcNow);
         Clock.UtcNow = session.ExpiresAtUtc;
 

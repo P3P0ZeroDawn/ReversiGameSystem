@@ -26,24 +26,24 @@ public sealed partial class AccountRepositoryIntegrationTests : RepositoryIntegr
     private const string EnglishLocaleCode = "en-US";
     private const string StandardPieceStyleCode = "STANDARD";
 
-    private static LocalDbTestDatabase? s_database;
+    private static LocalDbTestDatabase? _database;
 
     [ClassInitialize]
     public static void ClassInitialize(TestContext context)
     {
-        s_database = InitializeDatabase();
+        _database = InitializeDatabase();
     }
 
     [ClassCleanup]
     public static void ClassCleanup()
     {
-        CleanupDatabase(s_database);
+        CleanupDatabase(_database);
     }
 
     [TestInitialize]
     public void TestInitialize()
     {
-        s_database?.ResetMutableTables();
+        _database?.ResetMutableTables();
     }
 
     [TestMethod]

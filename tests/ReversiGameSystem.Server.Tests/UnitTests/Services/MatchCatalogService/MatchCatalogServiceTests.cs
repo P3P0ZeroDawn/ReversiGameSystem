@@ -20,7 +20,7 @@ public sealed class MatchCatalogServiceTests
     private readonly UtcClockStub _clock;
     private readonly SessionStore _sessions;
     private readonly MatchRepositoryStub _matchRepository;
-    private readonly MockGameplayMatchRepository _gameplayRepository;
+    private readonly GameplayMatchRepositoryStub _gameplayRepository;
     private readonly MatchApplicationService _matchApplicationService;
     private readonly GameplayMatchApplicationService _gameplayApplicationService;
     private readonly MatchCallbackSubscriptions<IMatchCatalogServiceCallback> _subscriptions;
@@ -31,7 +31,7 @@ public sealed class MatchCatalogServiceTests
         _clock = new UtcClockStub();
         _sessions = new SessionStore(_clock, NullLogger<SessionStore>.Instance);
         _matchRepository = new MatchRepositoryStub();
-        _gameplayRepository = new MockGameplayMatchRepository();
+        _gameplayRepository = new GameplayMatchRepositoryStub();
         _matchApplicationService = new MatchApplicationService(
             _sessions,
             _matchRepository,

@@ -36,7 +36,7 @@ public sealed class SessionApplicationService
         _loginAttempts = loginAttempts ?? throw new ArgumentNullException(nameof(loginAttempts));
     }
 
-    public SessionResult<DateTime> RequestLoginCode(
+    public SessionResult<IssuedVerificationCode> RequestLoginCode(
         string loginIdentifier,
         string password)
     {
@@ -45,7 +45,7 @@ public sealed class SessionApplicationService
             password);
         if (accountResult.Status != SessionStatus.Success || accountResult.Value == null)
         {
-            return new SessionResult<DateTime>(accountResult.Status);
+            return new SessionResult<IssuedVerificationCode>(accountResult.Status);
         }
 
         LoginAccount account = accountResult.Value;
@@ -58,26 +58,34 @@ public sealed class SessionApplicationService
                 "Reusing active login verification code for account {AccountId}; "
                     + "no new email was queued.",
                 account.AccountId);
-            return new SessionResult<DateTime>(activeCode.ExpiresAtUtc);
+            IssuedVerificationCode reusedCode = new IssuedVerificationCode(
+                activeCode.ExpiresAtUtc,
+                isReused: true,
+                activeCode.EmailCorrelationId);
+            return new SessionResult<IssuedVerificationCode>(reusedCode);
         }
         if (!_loginAttempts.RecordCodeIssuance(account))
         {
             activeCode = _verificationCodes.FindActiveCode(identity);
             if (activeCode.Exists)
             {
-                return new SessionResult<DateTime>(activeCode.ExpiresAtUtc);
+                IssuedVerificationCode reusedCode = new IssuedVerificationCode(
+                    activeCode.ExpiresAtUtc,
+                    isReused: true,
+                    activeCode.EmailCorrelationId);
+                return new SessionResult<IssuedVerificationCode>(reusedCode);
             }
             _logger.LogWarning(
                 "Login code issuance rate limit exceeded for account {AccountId}. "
                     + "No verification code was replaced or email queued; wait up to one minute.",
                 account.AccountId);
-            return new SessionResult<DateTime>(SessionStatus.RateLimitExceeded);
+            return new SessionResult<IssuedVerificationCode>(SessionStatus.RateLimitExceeded);
         }
-        DateTime expiresAtUtc = _verificationCodes.IssueVerificationCode(identity);
+        IssuedVerificationCode issuedCode = _verificationCodes.IssueVerificationCode(identity);
         _logger.LogInformation(
             "Login verification code issued for account {AccountId}.",
             account.AccountId);
-        return new SessionResult<DateTime>(expiresAtUtc);
+        return new SessionResult<IssuedVerificationCode>(issuedCode);
     }
 
     public SessionResult<AuthenticatedSession> CompleteLogin(

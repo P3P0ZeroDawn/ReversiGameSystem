@@ -36,7 +36,8 @@ public sealed class TemplatedEmailSender : ITemplatedEmailSender
         string recipientAddress,
         string templateName,
         IReadOnlyDictionary<string, string> templateValues,
-        DateTime? expiresAtUtc = null)
+        DateTime? expiresAtUtc = null,
+        bool isDeliveryStatusTracked = true)
     {
         RenderedEmailTemplate rendered = _templateRenderer.Render(templateName, templateValues);
         EmailMessage emailMessage = new EmailMessage(
@@ -45,7 +46,8 @@ public sealed class TemplatedEmailSender : ITemplatedEmailSender
             rendered.HtmlBody,
             isHtml: true,
             expiresAtUtc: expiresAtUtc,
-            correlationId: _correlationIdProvider?.Invoke());
+            correlationId: _correlationIdProvider?.Invoke(),
+            isDeliveryStatusTracked: isDeliveryStatusTracked);
         return _deliveryReservations.ReserveDelivery(emailMessage);
     }
 }

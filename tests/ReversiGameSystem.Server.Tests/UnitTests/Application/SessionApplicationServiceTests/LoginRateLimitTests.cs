@@ -24,7 +24,8 @@ public sealed class LoginRateLimitTests : SessionApplicationServiceTestBase
             Service.RequestLoginCode(Username, Password);
         }
 
-        SessionResult<DateTime> result = Service.RequestLoginCode(Username, Password);
+        SessionResult<IssuedVerificationCode> result = Service.RequestLoginCode(
+            Username, Password);
 
         Assert.AreEqual(SessionStatus.RateLimitExceeded, result.Status);
     }
@@ -32,37 +33,41 @@ public sealed class LoginRateLimitTests : SessionApplicationServiceTestBase
     [TestMethod]
     public void RequestLoginCode_RepeatedRequests_QueuesOnlyOneEmail()
     {
-        const int expectedEmailCount = 1;
+        const int ExpectedEmailCount = 1;
         Accounts.FindByLoginResult = new AccountResult<LoginAccount>(CreateLoginAccount());
         for (int attempt = 0; attempt <= AllowedAttempts; attempt++)
         {
             Service.RequestLoginCode(Username, Password);
         }
 
-        Assert.AreEqual(expectedEmailCount, EmailSender.SendCallCount);
+        Assert.AreEqual(ExpectedEmailCount, EmailSender.SendCallCount);
     }
 
     [TestMethod]
     public void RequestLoginCode_SecondRequest_ResumesWithOriginalExpiration()
     {
         Accounts.FindByLoginResult = new AccountResult<LoginAccount>(CreateLoginAccount());
-        SessionResult<DateTime> original = Service.RequestLoginCode(Username, Password);
+        SessionResult<IssuedVerificationCode> original = Service.RequestLoginCode(
+            Username, Password);
 
-        SessionResult<DateTime> result = Service.RequestLoginCode(Username, Password);
+        SessionResult<IssuedVerificationCode> result = Service.RequestLoginCode(
+            Username, Password);
 
-        Assert.AreEqual(original.Value, result.Value);
+        Assert.AreEqual(original.Value!.ExpiresAtUtc, result.Value!.ExpiresAtUtc);
     }
 
     [TestMethod]
     public void RequestLoginCode_ActiveCodeNearExpiry_PreservesOriginalExpiration()
     {
         Accounts.FindByLoginResult = new AccountResult<LoginAccount>(CreateLoginAccount());
-        SessionResult<DateTime> original = Service.RequestLoginCode(Username, Password);
+        SessionResult<IssuedVerificationCode> original = Service.RequestLoginCode(
+            Username, Password);
         Clock.UtcNow = Clock.UtcNow.AddMinutes(4);
 
-        SessionResult<DateTime> resumed = Service.RequestLoginCode(Username, Password);
+        SessionResult<IssuedVerificationCode> resumed = Service.RequestLoginCode(
+            Username, Password);
 
-        Assert.AreEqual(original.Value, resumed.Value);
+        Assert.AreEqual(original.Value!.ExpiresAtUtc, resumed.Value!.ExpiresAtUtc);
     }
 
     [TestMethod]
@@ -84,7 +89,8 @@ public sealed class LoginRateLimitTests : SessionApplicationServiceTestBase
         Accounts.FindByLoginResult = new AccountResult<LoginAccount>(CreateLoginAccount());
         Service.RequestLoginCode(Username, Password);
 
-        SessionResult<DateTime> result = Service.RequestLoginCode(Username, "WrongPassword1!");
+        SessionResult<IssuedVerificationCode> result = Service.RequestLoginCode(
+            Username, "WrongPassword1!");
 
         Assert.AreEqual(SessionStatus.InvalidCredentials, result.Status);
     }
@@ -123,7 +129,8 @@ public sealed class LoginRateLimitTests : SessionApplicationServiceTestBase
         Assert.Throws<IOException>(requestCode);
         VerificationCodes.SaveFailure = null;
 
-        SessionResult<DateTime> result = Service.RequestLoginCode(Username, Password);
+        SessionResult<IssuedVerificationCode> result = Service.RequestLoginCode(
+            Username, Password);
 
         Assert.AreEqual(SessionStatus.RateLimitExceeded, result.Status);
     }
@@ -134,7 +141,8 @@ public sealed class LoginRateLimitTests : SessionApplicationServiceTestBase
         Accounts.FindByLoginResult = new AccountResult<LoginAccount>(CreateLoginAccount());
         Service.RequestLoginCode(Username, "WrongPassword1!");
 
-        SessionResult<DateTime> result = Service.RequestLoginCode(Username, Password);
+        SessionResult<IssuedVerificationCode> result = Service.RequestLoginCode(
+            Username, Password);
 
         Assert.AreEqual(SessionStatus.Success, result.Status);
     }
@@ -148,7 +156,8 @@ public sealed class LoginRateLimitTests : SessionApplicationServiceTestBase
             Service.RequestLoginCode(Username, "WrongPassword1!");
         }
 
-        SessionResult<DateTime> result = Service.RequestLoginCode(Username, Password);
+        SessionResult<IssuedVerificationCode> result = Service.RequestLoginCode(
+            Username, Password);
 
         Assert.AreEqual(SessionStatus.RateLimitExceeded, result.Status);
     }
@@ -163,7 +172,8 @@ public sealed class LoginRateLimitTests : SessionApplicationServiceTestBase
             Service.RequestLoginCode(Username, "WrongPassword1!");
         }
 
-        SessionResult<DateTime> result = Service.RequestLoginCode(account.EmailAddress, Password);
+        SessionResult<IssuedVerificationCode> result = Service.RequestLoginCode(
+            account.EmailAddress, Password);
 
         Assert.AreEqual(SessionStatus.RateLimitExceeded, result.Status);
     }
@@ -176,7 +186,8 @@ public sealed class LoginRateLimitTests : SessionApplicationServiceTestBase
             Service.RequestLoginCode(Username, Password);
         }
 
-        SessionResult<DateTime> result = Service.RequestLoginCode(Username, Password);
+        SessionResult<IssuedVerificationCode> result = Service.RequestLoginCode(
+            Username, Password);
 
         Assert.AreEqual(SessionStatus.RateLimitExceeded, result.Status);
     }
@@ -191,7 +202,8 @@ public sealed class LoginRateLimitTests : SessionApplicationServiceTestBase
         }
         Clock.UtcNow = Clock.UtcNow.AddMinutes(1);
 
-        SessionResult<DateTime> result = Service.RequestLoginCode(Username, Password);
+        SessionResult<IssuedVerificationCode> result = Service.RequestLoginCode(
+            Username, Password);
 
         Assert.AreEqual(SessionStatus.Success, result.Status);
     }
@@ -235,7 +247,8 @@ public sealed class LoginRateLimitTests : SessionApplicationServiceTestBase
             Service.CompleteLogin(Username, Code);
         }
 
-        SessionResult<DateTime> result = Service.RequestLoginCode(Username, Password);
+        SessionResult<IssuedVerificationCode> result = Service.RequestLoginCode(
+            Username, Password);
 
         Assert.AreEqual(SessionStatus.RateLimitExceeded, result.Status);
     }
@@ -243,7 +256,7 @@ public sealed class LoginRateLimitTests : SessionApplicationServiceTestBase
     [TestMethod]
     public void RequestLoginCode_VerificationLimitReached_DoesNotQueueAnotherEmail()
     {
-        const int expectedEmailCount = 1;
+        const int ExpectedEmailCount = 1;
         Accounts.FindByLoginResult = new AccountResult<LoginAccount>(CreateLoginAccount());
         Service.RequestLoginCode(Username, Password);
         VerificationCodes.VerificationResult = VerificationStatus.Invalid;
@@ -254,7 +267,21 @@ public sealed class LoginRateLimitTests : SessionApplicationServiceTestBase
 
         Service.RequestLoginCode(Username, Password);
 
-        Assert.AreEqual(expectedEmailCount, EmailSender.SendCallCount);
+        Assert.AreEqual(ExpectedEmailCount, EmailSender.SendCallCount);
+    }
+
+    [TestMethod]
+    public void RequestLoginCode_SecondRequest_ReusesOriginalEmailCorrelationId()
+    {
+        Accounts.FindByLoginResult = new AccountResult<LoginAccount>(CreateLoginAccount());
+        SessionResult<IssuedVerificationCode> original = Service.RequestLoginCode(
+            Username, Password);
+
+        SessionResult<IssuedVerificationCode> resumed = Service.RequestLoginCode(
+            Username, Password);
+
+        Assert.IsTrue(resumed.Value!.IsReused);
+        Assert.AreEqual(original.Value!.EmailCorrelationId, resumed.Value!.EmailCorrelationId);
     }
 
     [TestMethod]

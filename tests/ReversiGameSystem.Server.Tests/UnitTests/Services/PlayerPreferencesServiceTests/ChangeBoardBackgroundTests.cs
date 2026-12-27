@@ -14,13 +14,13 @@ public sealed class ChangeBoardBackgroundTests : PlayerPreferencesServiceTestBas
     public void ChangeBoardBackground_ValidImageContent_MapsAndSavesBackground()
     {
         ImageContent request = CreateValidPngImageContent();
-        const string expectedReference =
+        const string ExpectedReference =
             TestDoubles.PlayerImageRepositoryStub.DefaultImageReference;
 
         Service.ChangeBoardBackground(Session.SessionToken, request);
         string actualReference = Repository.StoredPreferences.BoardBackgroundReference;
 
-        Assert.AreEqual(expectedReference, actualReference);
+        Assert.AreEqual(ExpectedReference, actualReference);
     }
 
     [TestMethod]

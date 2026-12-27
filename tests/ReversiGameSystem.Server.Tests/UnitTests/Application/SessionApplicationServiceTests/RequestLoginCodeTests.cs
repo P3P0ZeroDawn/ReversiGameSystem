@@ -2,6 +2,7 @@ using System;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Server.Application.Accounts;
 using ReversiGameSystem.Server.Application.Common;
+using ReversiGameSystem.Server.Application.Verification;
 
 namespace ReversiGameSystem.Server.Tests.UnitTests.Application.SessionApplicationServiceTests;
 
@@ -19,7 +20,7 @@ public sealed class RequestLoginCodeTests : SessionApplicationServiceTestBase
         SessionStatus expectedStatus = SessionStatus.InvalidCredentials;
         int expectedCallCount = 0;
 
-        SessionResult<DateTime> actualResult = Service.RequestLoginCode(
+        SessionResult<IssuedVerificationCode> actualResult = Service.RequestLoginCode(
             loginIdentifier!,
             "Password1!");
 
@@ -34,7 +35,7 @@ public sealed class RequestLoginCodeTests : SessionApplicationServiceTestBase
         SessionStatus expectedStatus = SessionStatus.InvalidCredentials;
         int expectedCallCount = 0;
 
-        SessionResult<DateTime> actualResult = Service.RequestLoginCode(
+        SessionResult<IssuedVerificationCode> actualResult = Service.RequestLoginCode(
             tooLongIdentifier,
             "Password1!");
 
@@ -48,7 +49,7 @@ public sealed class RequestLoginCodeTests : SessionApplicationServiceTestBase
         Accounts.FindByLoginResult = new AccountResult<LoginAccount>(AccountStatus.AccountNotFound);
         SessionStatus expectedStatus = SessionStatus.InvalidCredentials;
 
-        SessionResult<DateTime> actualResult = Service.RequestLoginCode(
+        SessionResult<IssuedVerificationCode> actualResult = Service.RequestLoginCode(
             "UnknownPlayer",
             "Password1!");
 
@@ -62,7 +63,7 @@ public sealed class RequestLoginCodeTests : SessionApplicationServiceTestBase
             CreateLoginAccount(password: "Password1!"));
         SessionStatus expectedStatus = SessionStatus.InvalidCredentials;
 
-        SessionResult<DateTime> actualResult = Service.RequestLoginCode(
+        SessionResult<IssuedVerificationCode> actualResult = Service.RequestLoginCode(
             "PlayerOne",
             "WrongPassword1!");
 
@@ -76,7 +77,7 @@ public sealed class RequestLoginCodeTests : SessionApplicationServiceTestBase
             CreateLoginAccount(statusCode: "DISABLED"));
         SessionStatus expectedStatus = SessionStatus.InactiveAccount;
 
-        SessionResult<DateTime> actualResult = Service.RequestLoginCode(
+        SessionResult<IssuedVerificationCode> actualResult = Service.RequestLoginCode(
             "PlayerOne",
             "Password1!");
 
@@ -102,11 +103,11 @@ public sealed class RequestLoginCodeTests : SessionApplicationServiceTestBase
             CreateLoginAccount(password: "\u00C1b12345!"));
         DateTime expectedExpirationUtc = Clock.UtcNow.AddMinutes(5);
 
-        SessionResult<DateTime> actualResult = Service.RequestLoginCode(
+        SessionResult<IssuedVerificationCode> actualResult = Service.RequestLoginCode(
             "player@example.com",
             "A\u0301b12345!");
 
-        Assert.AreEqual(expectedExpirationUtc, actualResult.Value);
+        Assert.AreEqual(expectedExpirationUtc, actualResult.Value!.ExpiresAtUtc);
     }
 
     [TestMethod]

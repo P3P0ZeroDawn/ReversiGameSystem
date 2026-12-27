@@ -11,26 +11,26 @@ public sealed class IsLegalMoveTests
     [TestMethod]
     public void IsLegalMove_NullBoard_ThrowsArgumentNullException()
     {
-        const string expectedParamName = "board";
+        const string ExpectedParamName = "board";
         Action action = () => ReversiEngine.IsLegalMove(null!, 2, 3, ReversiEngine.Black);
 
         ArgumentNullException exception = Assert.Throws<ArgumentNullException>(action);
         string actualParamName = exception.ParamName;
 
-        Assert.AreEqual(expectedParamName, actualParamName);
+        Assert.AreEqual(ExpectedParamName, actualParamName);
     }
 
     [TestMethod]
     public void IsLegalMove_InvalidBoardLength_ThrowsArgumentException()
     {
         int[] board = new int[10];
-        const string expectedParamName = "board";
+        const string ExpectedParamName = "board";
         Action action = () => ReversiEngine.IsLegalMove(board, 2, 3, ReversiEngine.Black);
 
         ArgumentException exception = Assert.Throws<ArgumentException>(action);
         string actualParamName = exception.ParamName;
 
-        Assert.AreEqual(expectedParamName, actualParamName);
+        Assert.AreEqual(ExpectedParamName, actualParamName);
     }
 
     [TestMethod]

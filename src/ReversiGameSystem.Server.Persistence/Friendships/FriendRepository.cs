@@ -35,24 +35,35 @@ public sealed class FriendRepository : IFriendshipRepository
     public FriendAccount[] GetFriends(long accountId)
     {
         using ReversiGameSystemEntities context = new ReversiGameSystemEntities();
-        return (from relationship in context.Friendship.AsNoTracking()
-                join caller in context.Account on accountId equals caller.accountId
-                join friend in context.Account on
-                    (relationship.accountIdA == accountId
-                        ? relationship.accountIdB : relationship.accountIdA) equals friend.accountId
-                where (relationship.accountIdA == accountId
-                        || relationship.accountIdB == accountId)
-                    && relationship.statusCode == AcceptedStatus
-                    && relationship.endedAtUtc == null
-                    && friend.accountId != accountId
-                    && caller.statusCode == ActiveStatus && friend.statusCode == ActiveStatus
-                orderby friend.username, friend.accountId
-                select new
-                {
-                    friend.accountId,
-                    friend.username,
-                    HasProfileImage = friend.profileImageUri != null && friend.profileImageUri != ""
-                })
+        return context.Friendship.AsNoTracking()
+            .Join(
+                context.Account,
+                relationship => accountId,
+                caller => caller.accountId,
+                (relationship, caller) => new { Relationship = relationship, Caller = caller })
+            .Join(
+                context.Account,
+                pair => pair.Relationship.accountIdA == accountId
+                    ? pair.Relationship.accountIdB
+                    : pair.Relationship.accountIdA,
+                friend => friend.accountId,
+                (pair, friend) => new { pair.Relationship, pair.Caller, Friend = friend })
+            .Where(item => (item.Relationship.accountIdA == accountId
+                    || item.Relationship.accountIdB == accountId)
+                && item.Relationship.statusCode == AcceptedStatus
+                && item.Relationship.endedAtUtc == null
+                && item.Friend.accountId != accountId
+                && item.Caller.statusCode == ActiveStatus
+                && item.Friend.statusCode == ActiveStatus)
+            .OrderBy(item => item.Friend.username)
+            .ThenBy(item => item.Friend.accountId)
+            .Select(item => new
+            {
+                item.Friend.accountId,
+                item.Friend.username,
+                HasProfileImage = item.Friend.profileImageUri != null
+                    && item.Friend.profileImageUri != ""
+            })
             .ToArray()
             .Select(friend => new FriendAccount(
                 friend.accountId, friend.username, friend.HasProfileImage))
@@ -62,35 +73,52 @@ public sealed class FriendRepository : IFriendshipRepository
     public bool AreFriends(long accountId, long friendAccountId)
     {
         using ReversiGameSystemEntities context = new ReversiGameSystemEntities();
-        return (from relationship in context.Friendship.AsNoTracking()
-                join caller in context.Account on accountId equals caller.accountId
-                join friend in context.Account on friendAccountId equals friend.accountId
-                where ((relationship.accountIdA == accountId
-                            && relationship.accountIdB == friendAccountId)
-                        || (relationship.accountIdB == accountId
-                            && relationship.accountIdA == friendAccountId))
-                    && accountId != friendAccountId
-                    && relationship.statusCode == AcceptedStatus
-                    && relationship.endedAtUtc == null
-                    && caller.statusCode == ActiveStatus && friend.statusCode == ActiveStatus
-                select relationship).Any();
+        return context.Friendship.AsNoTracking()
+            .Join(
+                context.Account,
+                relationship => accountId,
+                caller => caller.accountId,
+                (relationship, caller) => new { Relationship = relationship, Caller = caller })
+            .Join(
+                context.Account,
+                pair => friendAccountId,
+                friend => friend.accountId,
+                (pair, friend) => new { pair.Relationship, pair.Caller, Friend = friend })
+            .Any(item => ((item.Relationship.accountIdA == accountId
+                        && item.Relationship.accountIdB == friendAccountId)
+                    || (item.Relationship.accountIdB == accountId
+                        && item.Relationship.accountIdA == friendAccountId))
+                && accountId != friendAccountId
+                && item.Relationship.statusCode == AcceptedStatus
+                && item.Relationship.endedAtUtc == null
+                && item.Caller.statusCode == ActiveStatus
+                && item.Friend.statusCode == ActiveStatus);
     }
 
     public long[] ReadConfirmedFriendIds(long accountId)
     {
         using ReversiGameSystemEntities context = new ReversiGameSystemEntities();
-        return (from relationship in context.Friendship.AsNoTracking()
-                join caller in context.Account on accountId equals caller.accountId
-                join friend in context.Account on
-                    (relationship.accountIdA == accountId
-                        ? relationship.accountIdB : relationship.accountIdA) equals friend.accountId
-                where (relationship.accountIdA == accountId
-                        || relationship.accountIdB == accountId)
-                    && relationship.statusCode == AcceptedStatus
-                    && relationship.endedAtUtc == null
-                    && friend.accountId != accountId
-                    && caller.statusCode == ActiveStatus && friend.statusCode == ActiveStatus
-                select friend.accountId)
+        return context.Friendship.AsNoTracking()
+            .Join(
+                context.Account,
+                relationship => accountId,
+                caller => caller.accountId,
+                (relationship, caller) => new { Relationship = relationship, Caller = caller })
+            .Join(
+                context.Account,
+                pair => pair.Relationship.accountIdA == accountId
+                    ? pair.Relationship.accountIdB
+                    : pair.Relationship.accountIdA,
+                friend => friend.accountId,
+                (pair, friend) => new { pair.Relationship, pair.Caller, Friend = friend })
+            .Where(item => (item.Relationship.accountIdA == accountId
+                    || item.Relationship.accountIdB == accountId)
+                && item.Relationship.statusCode == AcceptedStatus
+                && item.Relationship.endedAtUtc == null
+                && item.Friend.accountId != accountId
+                && item.Caller.statusCode == ActiveStatus
+                && item.Friend.statusCode == ActiveStatus)
+            .Select(item => item.Friend.accountId)
             .ToArray();
     }
     public FriendAccount[] FindPlayers(long accountId, string searchText)
@@ -156,32 +184,49 @@ public sealed class FriendRepository : IFriendshipRepository
     public PendingFriendRequest[] ReadPendingRequests(long accountId)
     {
         using ReversiGameSystemEntities context = new ReversiGameSystemEntities();
-        return (from relationship in context.Friendship.AsNoTracking()
-                join sender in context.Account on relationship.requestedByAccountId
-                    equals sender.accountId
-                join recipient in context.Account on
-                    (relationship.accountIdA == relationship.requestedByAccountId
-                        ? relationship.accountIdB : relationship.accountIdA)
-                    equals recipient.accountId
-                where (relationship.accountIdA == accountId || relationship.accountIdB == accountId)
-                    && relationship.requestedByAccountId != accountId
-                    && relationship.statusCode == PendingStatus && relationship.endedAtUtc == null
-                    && sender.statusCode == ActiveStatus && recipient.statusCode == ActiveStatus
-                orderby relationship.requestedAtUtc, relationship.accountIdA,
-                    relationship.accountIdB
-                select new
+        return context.Friendship.AsNoTracking()
+            .Join(
+                context.Account,
+                relationship => relationship.requestedByAccountId,
+                sender => sender.accountId,
+                (relationship, sender) => new { Relationship = relationship, Sender = sender })
+            .Join(
+                context.Account,
+                pair => pair.Relationship.accountIdA == pair.Relationship.requestedByAccountId
+                    ? pair.Relationship.accountIdB
+                    : pair.Relationship.accountIdA,
+                recipient => recipient.accountId,
+                (pair, recipient) => new
                 {
-                    Relationship = relationship,
-                    SenderId = sender.accountId,
-                    SenderName = sender.username,
-                    SenderHasImage = sender.profileImageUri != null && sender.profileImageUri != "",
-                    RecipientId = recipient.accountId,
-                    RecipientName = recipient.username,
-                    RecipientHasImage = recipient.profileImageUri != null
-                        && recipient.profileImageUri != ""
+                    pair.Relationship,
+                    pair.Sender,
+                    Recipient = recipient
                 })
+            .Where(item => (item.Relationship.accountIdA == accountId
+                    || item.Relationship.accountIdB == accountId)
+                && item.Relationship.requestedByAccountId != accountId
+                && item.Relationship.statusCode == PendingStatus
+                && item.Relationship.endedAtUtc == null
+                && item.Sender.statusCode == ActiveStatus
+                && item.Recipient.statusCode == ActiveStatus)
+            .OrderBy(item => item.Relationship.requestedAtUtc)
+            .ThenBy(item => item.Relationship.accountIdA)
+            .ThenBy(item => item.Relationship.accountIdB)
+            .Select(item => new
+            {
+                item.Relationship,
+                SenderId = item.Sender.accountId,
+                SenderName = item.Sender.username,
+                SenderHasImage = item.Sender.profileImageUri != null
+                    && item.Sender.profileImageUri != "",
+                RecipientId = item.Recipient.accountId,
+                RecipientName = item.Recipient.username,
+                RecipientHasImage = item.Recipient.profileImageUri != null
+                    && item.Recipient.profileImageUri != ""
+            })
             .ToArray()
-            .Select(item => MapRequest(item.Relationship,
+            .Select(item => MapRequest(
+                item.Relationship,
                 new FriendAccount(item.SenderId, item.SenderName, item.SenderHasImage),
                 new FriendAccount(item.RecipientId, item.RecipientName, item.RecipientHasImage)))
             .ToArray();

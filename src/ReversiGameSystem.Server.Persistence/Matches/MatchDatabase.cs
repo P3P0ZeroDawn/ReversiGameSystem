@@ -215,7 +215,7 @@ internal static class MatchDatabase
 
         int[] board = ReversiEngine.CreateInitialBoard();
         List<MatchMove> moves = new List<MatchMove>();
-        GameMove[] sortedMoves = match.GameMove.OrderBy(m => m.moveNumber).ToArray();
+        GameMove[] sortedMoves = match.GameMove.OrderBy(move => move.moveNumber).ToArray();
         for (int i = 0; i < sortedMoves.Length; i++)
         {
             GameMove entity = sortedMoves[i];

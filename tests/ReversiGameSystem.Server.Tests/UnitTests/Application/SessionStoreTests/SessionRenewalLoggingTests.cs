@@ -92,9 +92,9 @@ public sealed class SessionRenewalLoggingTests
     [TestMethod]
     public void RenewMatchSessions_UnrelatedMatch_LogsNothing()
     {
-        const long unrelatedMatchId = 200;
+        const long UnrelatedMatchId = 200;
 
-        _sessions.RenewMatchSessions(unrelatedMatchId, _clock.UtcNow);
+        _sessions.RenewMatchSessions(UnrelatedMatchId, _clock.UtcNow);
         int actualLogCount = _logger.Entries.Count;
 
         Assert.AreEqual(0, actualLogCount);

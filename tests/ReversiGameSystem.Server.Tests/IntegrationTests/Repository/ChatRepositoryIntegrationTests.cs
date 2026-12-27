@@ -74,24 +74,24 @@ public sealed class ChatRepositoryIntegrationTests : RepositoryIntegrationTestBa
     private const string BlockedWordMessage = "This contains blockedword inside";
     private const int DefaultRateLimit = 5;
 
-    private static LocalDbTestDatabase? s_database;
+    private static LocalDbTestDatabase? _database;
 
     [ClassInitialize]
     public static void ClassInitialize(TestContext context)
     {
-        s_database = InitializeDatabase();
+        _database = InitializeDatabase();
     }
 
     [ClassCleanup]
     public static void ClassCleanup()
     {
-        CleanupDatabase(s_database);
+        CleanupDatabase(_database);
     }
 
     [TestInitialize]
     public void TestInitialize()
     {
-        s_database?.ResetMutableTables();
+        _database?.ResetMutableTables();
     }
 
     [TestMethod]

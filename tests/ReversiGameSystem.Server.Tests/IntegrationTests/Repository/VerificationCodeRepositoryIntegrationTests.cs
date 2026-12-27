@@ -19,32 +19,32 @@ public sealed class VerificationCodeRepositoryIntegrationTests : RepositoryInteg
     private const string LoginPurposeCode = "LOGIN";
     private const int DigestLength = 32;
 
-    private static LocalDbTestDatabase? s_database;
+    private static LocalDbTestDatabase? _database;
 
     [ClassInitialize]
     public static void ClassInitialize(TestContext context)
     {
-        s_database = InitializeDatabase();
+        _database = InitializeDatabase();
     }
 
     [ClassCleanup]
     public static void ClassCleanup()
     {
-        CleanupDatabase(s_database);
+        CleanupDatabase(_database);
     }
 
     [TestInitialize]
     public void TestInitialize()
     {
-        s_database?.ResetMutableTables();
+        _database?.ResetMutableTables();
     }
 
     [TestMethod]
     public void VerifyCode_FiveFailuresAcrossMinutes_ExhaustsPersistedCode()
     {
-        const int previousFailures = 4;
-        const int secondsBetweenAttempts = 40;
-        const string incorrectCode = "";
+        const int PreviousFailures = 4;
+        const int SecondsBetweenAttempts = 40;
+        const string IncorrectCode = "";
         VerificationCodeRepository repository = new VerificationCodeRepository();
         UtcClockStub clock = new UtcClockStub();
         VerificationCodeService service = new VerificationCodeService(
@@ -52,13 +52,13 @@ public sealed class VerificationCodeRepositoryIntegrationTests : RepositoryInteg
             new TemplatedEmailSenderStub(), clock);
         VerificationIdentity identity = VerificationIdentity.ForLogin(42, SampleRecipient);
         service.IssueVerificationCode(identity);
-        for (int attempt = 0; attempt < previousFailures; attempt++)
+        for (int attempt = 0; attempt < PreviousFailures; attempt++)
         {
-            service.VerifyCode(identity, incorrectCode);
-            clock.UtcNow = clock.UtcNow.AddSeconds(secondsBetweenAttempts);
+            service.VerifyCode(identity, IncorrectCode);
+            clock.UtcNow = clock.UtcNow.AddSeconds(SecondsBetweenAttempts);
         }
 
-        VerificationStatus status = service.VerifyCode(identity, incorrectCode);
+        VerificationStatus status = service.VerifyCode(identity, IncorrectCode);
 
         Assert.AreEqual(VerificationStatus.AttemptsExhausted, status);
     }

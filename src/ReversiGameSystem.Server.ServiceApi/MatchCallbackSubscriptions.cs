@@ -23,6 +23,7 @@ public sealed class MatchCallbackSubscriptions<TCallback> : IDisposable
     private readonly Action<string, long>? _subscriptionRemoved;
     private readonly ILogger _logger;
     private bool _disposed;
+    private bool _dispatchStopped;
     private bool _dispatching;
 
     /// <summary>
@@ -200,6 +201,7 @@ public sealed class MatchCallbackSubscriptions<TCallback> : IDisposable
 
         lock (_dispatchSync)
         {
+            _dispatchStopped = true;
             _dispatchQueue.Clear();
         }
     }
@@ -337,7 +339,7 @@ public sealed class MatchCallbackSubscriptions<TCallback> : IDisposable
         bool startDispatcher = false;
         lock (_dispatchSync)
         {
-            if (_disposed)
+            if (_dispatchStopped)
             {
                 return;
             }

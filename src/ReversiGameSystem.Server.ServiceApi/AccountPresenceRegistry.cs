@@ -57,7 +57,8 @@ public sealed class AccountPresenceRegistry
                 return NoOpDisposable.Instance;
             }
 
-            registrationId = Interlocked.Increment(ref _nextRegistrationId);
+            _nextRegistrationId++;
+            registrationId = _nextRegistrationId;
             PresenceEntry entry = new PresenceEntry(registrationId, sessionToken, accountId);
             _registrations[registrationId] = entry;
 

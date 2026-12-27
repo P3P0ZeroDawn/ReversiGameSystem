@@ -80,10 +80,10 @@ public sealed class ParticipantSessionLifetimeTests : GameplayMatchApplicationSe
         string token = AddAuthenticatedSession(PlayerAccountId, "PlayerOne");
         Match match = CreateTwoPlayerMatch(MatchId);
         Service.TrackStartedMatch(match);
-        const int turnsUntilInactivityLoss = 5;
+        const int TurnsUntilInactivityLoss = 5;
         DateTime expectedExpiration = Clock.UtcNow;
 
-        for (int turn = 0; turn < turnsUntilInactivityLoss; turn++)
+        for (int turn = 0; turn < TurnsUntilInactivityLoss; turn++)
         {
             Clock.UtcNow = Clock.UtcNow.AddSeconds(match.TurnDurationSeconds);
             expectedExpiration = Clock.UtcNow.AddHours(1);
@@ -134,9 +134,9 @@ public sealed class ParticipantSessionLifetimeTests : GameplayMatchApplicationSe
     [TestMethod]
     public void TrackStartedMatch_GuestParticipant_ProtectsGuestSession()
     {
-        const string guestToken = "guest-player";
+        const string GuestToken = "guest-player";
         GuestSession guest = new GuestSession(
-            guestToken, "GuestPlayer", Sessions.CalculateExpirationUtc());
+            GuestToken, "GuestPlayer", Sessions.CalculateExpirationUtc());
         guest.RegisterParticipation(MatchId, ReversiEngine.Black);
         Sessions.TryReserveGuest(guest);
         Match match = CreateTwoPlayerMatch(MatchId);
@@ -146,7 +146,7 @@ public sealed class ParticipantSessionLifetimeTests : GameplayMatchApplicationSe
         Service.TrackStartedMatch(match);
         Clock.UtcNow = Clock.UtcNow.AddHours(1);
 
-        MatchStatus actualStatus = Service.GetMatchState(guestToken, MatchId).Status;
+        MatchStatus actualStatus = Service.GetMatchState(GuestToken, MatchId).Status;
 
         Assert.AreEqual(MatchStatus.Success, actualStatus);
     }

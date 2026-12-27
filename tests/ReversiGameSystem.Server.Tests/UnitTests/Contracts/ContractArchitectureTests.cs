@@ -215,7 +215,8 @@ public sealed class ContractArchitectureTests
             DataMemberAttribute member = GetAttribute<DataMemberAttribute>(property);
             int expectedOrder = index + 1;
             bool expectedIsRequired = !parts[0].EndsWith("?", StringComparison.Ordinal);
-            if (type.Name == "MatchConclusion" && property.Name == "IsPersistencePending")
+            if ((type.Name == "MatchConclusion" && property.Name == "IsPersistencePending")
+                || (type.Name == "IssuedVerificationCode" && property.Name == "IsReused"))
             {
                 expectedIsRequired = false;
             }

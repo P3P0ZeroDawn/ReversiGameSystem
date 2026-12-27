@@ -8,9 +8,13 @@ using ReversiGameSystem.Server.Contracts.Services;
 using ApplicationAuthenticatedSession =
     ReversiGameSystem.Server.Application.Accounts.AuthenticatedSession;
 using ApplicationGuestSession = ReversiGameSystem.Server.Application.Accounts.GuestSession;
+using ApplicationIssuedVerificationCode =
+    ReversiGameSystem.Server.Application.Verification.IssuedVerificationCode;
 using ContractAuthenticatedSession =
     ReversiGameSystem.Server.Contracts.Accounts.AuthenticatedSession;
 using ContractGuestSession = ReversiGameSystem.Server.Contracts.Accounts.GuestSession;
+using ContractIssuedVerificationCode =
+    ReversiGameSystem.Server.Contracts.Accounts.IssuedVerificationCode;
 
 namespace ReversiGameSystem.Server.ServiceApi;
 
@@ -43,21 +47,28 @@ public sealed class SessionService : ISessionService
     /// </summary>
     /// <param name="loginIdentifier">The account username or email address.</param>
     /// <param name="password">The account password.</param>
-    /// <returns>The UTC expiration instant of the verification code.</returns>
+    /// <returns>The active verification code metadata.</returns>
     /// <exception cref="FaultException{SessionFault}">
     /// A declared session rejection occurred.
     /// </exception>
     /// <exception cref="FaultException{ServiceFault}">
     /// A controlled technical failure prevented the server from completing the operation.
     /// </exception>
-    public DateTime RequestLoginCode(string loginIdentifier, string password)
+    public ContractIssuedVerificationCode RequestLoginCode(string loginIdentifier, string password)
     {
-        SessionResult<DateTime> result = _applicationService.RequestLoginCode(
-            loginIdentifier,
-            password);
+        SessionResult<ApplicationIssuedVerificationCode> result =
+            _applicationService.RequestLoginCode(loginIdentifier, password);
         ThrowFaultIfFailed(result.Status);
 
-        return result.Value;
+        ApplicationIssuedVerificationCode issuedCode = result.Value
+            ?? throw new InvalidOperationException(
+                "A successful login code request must contain code metadata.");
+        return new ContractIssuedVerificationCode
+        {
+            ExpiresAtUtc = issuedCode.ExpiresAtUtc,
+            IsReused = issuedCode.IsReused,
+            EmailCorrelationId = issuedCode.EmailCorrelationId
+        };
     }
 
     /// <summary>

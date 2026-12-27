@@ -34,20 +34,20 @@ public sealed class AccountApplicationService
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
 
-    public AccountResult<DateTime> RequestRegistrationCode(
+    public AccountResult<IssuedVerificationCode> RequestRegistrationCode(
         string username,
         string emailAddress)
     {
         string normalizedUsername = username?.Trim() ?? string.Empty;
         if (UsernamePolicy.Validate(normalizedUsername) != UsernameValidationStatus.Success)
         {
-            return new AccountResult<DateTime>(AccountStatus.InvalidUsername);
+            return new AccountResult<IssuedVerificationCode>(AccountStatus.InvalidUsername);
         }
 
         string normalizedEmail = emailAddress?.Trim() ?? string.Empty;
         if (EmailPolicy.Validate(normalizedEmail) != EmailValidationStatus.Success)
         {
-            return new AccountResult<DateTime>(AccountStatus.InvalidEmailAddress);
+            return new AccountResult<IssuedVerificationCode>(AccountStatus.InvalidEmailAddress);
         }
 
         AccountStatus availability = _accounts.CheckRegistrationAvailability(
@@ -60,14 +60,15 @@ public sealed class AccountApplicationService
                     + "No verification code was issued or email queued.",
                 LogSanitizer.MaskEmail(normalizedEmail),
                 availability);
-            return new AccountResult<DateTime>(availability);
+            return new AccountResult<IssuedVerificationCode>(availability);
         }
 
         VerificationIdentity identity = VerificationIdentity.ForRegistration(
             normalizedUsername,
             normalizedEmail);
-        DateTime expiresAtUtc = _verificationCodes.IssueVerificationCode(identity);
-        AccountResult<DateTime> result = new AccountResult<DateTime>(expiresAtUtc);
+        IssuedVerificationCode issuedCode = _verificationCodes.IssueVerificationCode(identity);
+        AccountResult<IssuedVerificationCode> result =
+            new AccountResult<IssuedVerificationCode>(issuedCode);
         return result;
     }
 
@@ -182,11 +183,11 @@ public sealed class AccountApplicationService
                 account.AccountId,
                 account.EmailAddress,
                 account.PreferredLocaleCode);
-            DateTime expiresAtUtc = _verificationCodes.IssueVerificationCode(identity);
+            IssuedVerificationCode issuedCode = _verificationCodes.IssueVerificationCode(identity);
             _logger.LogInformation(
                 "Password reset code issued for account {AccountId}.",
                 account.AccountId);
-            return new AccountResult<DateTime>(expiresAtUtc);
+            return new AccountResult<DateTime>(issuedCode.ExpiresAtUtc);
         }
 
         _logger.LogInformation(

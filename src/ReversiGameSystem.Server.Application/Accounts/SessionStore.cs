@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.Extensions.Logging;
@@ -12,8 +11,8 @@ public sealed class SessionStore
     private static readonly TimeSpan DefaultLifetime = TimeSpan.FromHours(1);
     private static readonly TimeSpan DefaultConnectivityTimeout = TimeSpan.FromSeconds(15);
     private static readonly TimeSpan DefaultInactivityLifetime = TimeSpan.FromMinutes(3);
-    private readonly ConcurrentDictionary<string, AuthenticatedSession> _authenticated =
-        new ConcurrentDictionary<string, AuthenticatedSession>(StringComparer.Ordinal);
+    private readonly Dictionary<string, AuthenticatedSession> _authenticated =
+        new Dictionary<string, AuthenticatedSession>(StringComparer.Ordinal);
     private readonly Dictionary<string, GuestSession> _guests =
         new Dictionary<string, GuestSession>(StringComparer.Ordinal);
     private readonly Dictionary<string, SessionActivity> _activity =
@@ -104,24 +103,29 @@ public sealed class SessionStore
 
         lock (_sessionSync)
         {
-            foreach (AuthenticatedSession session in _authenticated.Values)
-            {
-                if (Array.IndexOf(participantAccountIds, session.AccountId) >= 0
+            DateTime nowUtc = _clock.UtcNow;
+            List<string> authenticatedTokens = _authenticated.Values
+                .Where(candidate => Array.IndexOf(participantAccountIds, candidate.AccountId) >= 0
                     && !HasSessionExpired(
-                        session.SessionToken, session.ExpiresAtUtc, _clock.UtcNow))
-                {
-                    _activity[session.SessionToken].ActiveMatchIds.Add(matchId);
-                }
+                        candidate.SessionToken, candidate.ExpiresAtUtc, nowUtc))
+                .Select(candidate => candidate.SessionToken)
+                .ToList();
+
+            foreach (string sessionToken in authenticatedTokens)
+            {
+                _activity[sessionToken].ActiveMatchIds.Add(matchId);
             }
 
-            foreach (GuestSession session in _guests.Values)
-            {
-                if (session.ParticipatesInMatch(matchId)
+            List<string> guestTokens = _guests.Values
+                .Where(candidate => candidate.ParticipatesInMatch(matchId)
                     && !HasSessionExpired(
-                        session.SessionToken, session.ExpiresAtUtc, _clock.UtcNow))
-                {
-                    _activity[session.SessionToken].ActiveMatchIds.Add(matchId);
-                }
+                        candidate.SessionToken, candidate.ExpiresAtUtc, nowUtc))
+                .Select(candidate => candidate.SessionToken)
+                .ToList();
+
+            foreach (string sessionToken in guestTokens)
+            {
+                _activity[sessionToken].ActiveMatchIds.Add(matchId);
             }
         }
     }
@@ -213,13 +217,14 @@ public sealed class SessionStore
             throw new ArgumentNullException(nameof(session));
         }
 
-        bool added;
+        bool added = false;
         lock (_sessionSync)
         {
-            added = _authenticated.TryAdd(session.SessionToken, session);
-            if (added)
+            if (!_authenticated.ContainsKey(session.SessionToken))
             {
+                _authenticated.Add(session.SessionToken, session);
                 RegisterActivity(session.SessionToken, session.AccountId);
+                added = true;
             }
         }
 
@@ -243,12 +248,13 @@ public sealed class SessionStore
         }
         lock (_sessionSync)
         {
-            foreach (AuthenticatedSession session in _authenticated.Values)
+            List<AuthenticatedSession> matchingSessions = _authenticated.Values
+                .Where(candidate => candidate.AccountId == accountId)
+                .ToList();
+
+            foreach (AuthenticatedSession session in matchingSessions)
             {
-                if (session.AccountId == accountId)
-                {
-                    session.Username = username;
-                }
+                session.Username = username;
             }
         }
     }
@@ -299,7 +305,7 @@ public sealed class SessionStore
             if (_authenticated.TryGetValue(sessionToken, out active)
                 && HasSessionExpired(sessionToken, active.ExpiresAtUtc, _clock.UtcNow))
             {
-                expired = _authenticated.TryRemove(sessionToken, out _);
+                expired = _authenticated.Remove(sessionToken);
                 _activity.Remove(sessionToken);
             }
         }
@@ -411,12 +417,18 @@ public sealed class SessionStore
             return;
         }
 
-        bool removed;
-        AuthenticatedSession? removedAuthenticated;
+        bool removed = false;
+        AuthenticatedSession? removedAuthenticated = null;
         GuestSession? removedGuest = null;
         lock (_sessionSync)
         {
-            removed = _authenticated.TryRemove(sessionToken, out removedAuthenticated);
+            if (_authenticated.TryGetValue(sessionToken, out AuthenticatedSession? authenticated))
+            {
+                _authenticated.Remove(sessionToken);
+                removedAuthenticated = authenticated;
+                removed = true;
+            }
+
             if (_guests.TryGetValue(sessionToken, out GuestSession? guest))
             {
                 _guests.Remove(sessionToken);
@@ -457,17 +469,18 @@ public sealed class SessionStore
             return;
         }
 
-        List<string> revokedTokens = new List<string>();
+        List<string> revokedTokens;
         lock (_sessionSync)
         {
-            foreach (KeyValuePair<string, AuthenticatedSession> entry in _authenticated)
+            revokedTokens = _authenticated
+                .Where(entry => entry.Value.AccountId == accountId)
+                .Select(entry => entry.Key)
+                .ToList();
+
+            foreach (string token in revokedTokens)
             {
-                if (entry.Value.AccountId == accountId
-                    && _authenticated.TryRemove(entry.Key, out _))
-                {
-                    _activity.Remove(entry.Key);
-                    revokedTokens.Add(entry.Key);
-                }
+                _authenticated.Remove(token);
+                _activity.Remove(token);
             }
         }
 
@@ -485,20 +498,22 @@ public sealed class SessionStore
     public void RemoveExpiredSessions()
     {
         DateTime nowUtc = _clock.UtcNow;
-        List<string> expiredTokens = new List<string>();
-        List<long> expiredAccountIds = new List<long>();
-
+        List<AuthenticatedSession> expiredAuthenticated;
+        List<string> expiredTokens;
         lock (_sessionSync)
         {
-            foreach (KeyValuePair<string, AuthenticatedSession> entry in _authenticated)
+            expiredAuthenticated = _authenticated.Values
+                .Where(session => HasSessionExpired(
+                    session.SessionToken, session.ExpiresAtUtc, nowUtc))
+                .ToList();
+            expiredTokens = expiredAuthenticated
+                .Select(session => session.SessionToken)
+                .ToList();
+
+            foreach (string token in expiredTokens)
             {
-                if (HasSessionExpired(entry.Key, entry.Value.ExpiresAtUtc, nowUtc)
-                    && _authenticated.TryRemove(entry.Key, out _))
-                {
-                    expiredTokens.Add(entry.Key);
-                    expiredAccountIds.Add(entry.Value.AccountId);
-                    _activity.Remove(entry.Key);
-                }
+                _authenticated.Remove(token);
+                _activity.Remove(token);
             }
         }
 
@@ -512,11 +527,11 @@ public sealed class SessionStore
             }
         }
 
-        for (int index = 0; index < expiredAccountIds.Count; index++)
+        for (int index = 0; index < expiredAuthenticated.Count; index++)
         {
             _logger.LogInformation(
                 "Authenticated session expired for account {AccountId}.",
-                expiredAccountIds[index]);
+                expiredAuthenticated[index].AccountId);
         }
 
         RemoveActivityForTokens(expiredTokens);

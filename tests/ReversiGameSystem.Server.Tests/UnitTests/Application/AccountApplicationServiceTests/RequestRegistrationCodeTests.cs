@@ -2,6 +2,7 @@ using System;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Server.Application.Accounts;
 using ReversiGameSystem.Server.Application.Common;
+using ReversiGameSystem.Server.Application.Verification;
 
 namespace ReversiGameSystem.Server.Tests.UnitTests.Application.AccountApplicationServiceTests;
 
@@ -18,7 +19,7 @@ public sealed class RequestRegistrationCodeTests : AccountApplicationServiceTest
         AccountStatus expectedStatus = AccountStatus.InvalidUsername;
         int expectedCallCount = 0;
 
-        AccountResult<DateTime> actualResult = Service.RequestRegistrationCode(
+        AccountResult<IssuedVerificationCode> actualResult = Service.RequestRegistrationCode(
             username,
             "player@example.com");
 
@@ -35,7 +36,7 @@ public sealed class RequestRegistrationCodeTests : AccountApplicationServiceTest
         AccountStatus expectedStatus = AccountStatus.InvalidEmailAddress;
         int expectedCallCount = 0;
 
-        AccountResult<DateTime> actualResult = Service.RequestRegistrationCode(
+        AccountResult<IssuedVerificationCode> actualResult = Service.RequestRegistrationCode(
             "PlayerOne",
             emailAddress);
 
@@ -52,7 +53,7 @@ public sealed class RequestRegistrationCodeTests : AccountApplicationServiceTest
         Accounts.CheckRegistrationAvailabilityResult = expectedStatus;
         int expectedEmailCount = 0;
 
-        AccountResult<DateTime> actualResult = Service.RequestRegistrationCode(
+        AccountResult<IssuedVerificationCode> actualResult = Service.RequestRegistrationCode(
             "PlayerOne",
             "player@example.com");
 
@@ -85,11 +86,11 @@ public sealed class RequestRegistrationCodeTests : AccountApplicationServiceTest
     {
         DateTime expectedExpirationUtc = Clock.UtcNow.AddMinutes(5);
 
-        AccountResult<DateTime> actualResult = Service.RequestRegistrationCode(
+        AccountResult<IssuedVerificationCode> actualResult = Service.RequestRegistrationCode(
             "PlayerOne",
             "player@example.com");
 
-        Assert.AreEqual(expectedExpirationUtc, actualResult.Value);
+        Assert.AreEqual(expectedExpirationUtc, actualResult.Value!.ExpiresAtUtc);
     }
 
     [TestMethod]

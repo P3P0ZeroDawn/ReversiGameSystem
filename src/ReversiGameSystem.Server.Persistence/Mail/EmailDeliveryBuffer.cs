@@ -77,6 +77,14 @@ public sealed class EmailDeliveryBuffer : IEmailDeliveryReservationSource, IDisp
             _message = message;
         }
 
+        public string CorrelationId
+        {
+            get
+            {
+                return _message.CorrelationId;
+            }
+        }
+
         public void ConfirmDelivery()
         {
             lock (_queue._queueLock)
@@ -91,9 +99,12 @@ public sealed class EmailDeliveryBuffer : IEmailDeliveryReservationSource, IDisp
                         "The email delivery was already confirmed.");
                 }
                 _queue._pendingMessages.Add(_message);
-                _queue._emailDeliveryStore?.MarkPending(
-                    _message.CorrelationId,
-                    _message.ExpiresAtUtc);
+                if (_message.IsDeliveryStatusTracked)
+                {
+                    _queue._emailDeliveryStore?.MarkPending(
+                        _message.CorrelationId,
+                        _message.ExpiresAtUtc);
+                }
                 _confirmed = true;
             }
         }

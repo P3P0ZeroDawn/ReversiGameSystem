@@ -15,15 +15,15 @@ public sealed class SessionAuditLoggingTests : SessionApplicationServiceTestBase
     [TestMethod]
     public void RequestLoginCode_ValidCredentials_LogsInformationWithAccountId()
     {
-        const string password = "SecretPassword1!";
-        LoginAccount account = CreateLoginAccount(accountId: 77, password: password);
+        const string Password = "SecretPassword1!";
+        LoginAccount account = CreateLoginAccount(accountId: 77, password: Password);
         Accounts.FindByLoginResult = new AccountResult<LoginAccount>(account);
         RecordingLogger<SessionApplicationService> logger =
             new RecordingLogger<SessionApplicationService>();
         SessionApplicationService auditedService = CreateAuditedService(logger);
         bool expectedLogged = true;
 
-        auditedService.RequestLoginCode(account.EmailAddress, password);
+        auditedService.RequestLoginCode(account.EmailAddress, Password);
         bool actualLogged = logger.Entries.Any(entry =>
             entry.Level == LogLevel.Information
             && entry.Message.Contains("77")
@@ -35,17 +35,17 @@ public sealed class SessionAuditLoggingTests : SessionApplicationServiceTestBase
     [TestMethod]
     public void RequestLoginCode_ValidCredentials_OmitsPasswordAndRawEmailFromLogs()
     {
-        const string password = "SecretPassword1!";
-        LoginAccount account = CreateLoginAccount(accountId: 77, password: password);
+        const string Password = "SecretPassword1!";
+        LoginAccount account = CreateLoginAccount(accountId: 77, password: Password);
         Accounts.FindByLoginResult = new AccountResult<LoginAccount>(account);
         RecordingLogger<SessionApplicationService> logger =
             new RecordingLogger<SessionApplicationService>();
         SessionApplicationService auditedService = CreateAuditedService(logger);
         bool expectedContainsSecrets = false;
 
-        auditedService.RequestLoginCode(account.EmailAddress, password);
+        auditedService.RequestLoginCode(account.EmailAddress, Password);
         bool actualContainsSecrets = logger.Entries.Any(entry =>
-            entry.Message.Contains(password)
+            entry.Message.Contains(Password)
             || entry.Message.Contains(account.EmailAddress));
 
         Assert.AreEqual(expectedContainsSecrets, actualContainsSecrets);
@@ -71,18 +71,18 @@ public sealed class SessionAuditLoggingTests : SessionApplicationServiceTestBase
     [TestMethod]
     public void RequestLoginCode_InvalidCredentials_OmitsRawEmailAndPasswordFromLogs()
     {
-        const string rawEmail = "unknown.user@example.com";
-        const string password = "WrongPass1!";
+        const string RawEmail = "unknown.user@example.com";
+        const string Password = "WrongPass1!";
         Accounts.FindByLoginResult = new AccountResult<LoginAccount>(AccountStatus.AccountNotFound);
         RecordingLogger<SessionApplicationService> logger =
             new RecordingLogger<SessionApplicationService>();
         SessionApplicationService auditedService = CreateAuditedService(logger);
         bool expectedContainsSecrets = false;
 
-        auditedService.RequestLoginCode(rawEmail, password);
+        auditedService.RequestLoginCode(RawEmail, Password);
         bool actualContainsSecrets = logger.Entries.Any(entry =>
-            entry.Message.Contains(rawEmail)
-            || entry.Message.Contains(password));
+            entry.Message.Contains(RawEmail)
+            || entry.Message.Contains(Password));
 
         Assert.AreEqual(expectedContainsSecrets, actualContainsSecrets);
     }
@@ -111,7 +111,7 @@ public sealed class SessionAuditLoggingTests : SessionApplicationServiceTestBase
     [TestMethod]
     public void CompleteLogin_ValidCode_OmitsCodeTokenAndEmailFromLogs()
     {
-        const string verificationCode = "654321";
+        const string VerificationCode = "654321";
         LoginAccount account = CreateLoginAccount(accountId: 77);
         Accounts.FindByLoginResult = new AccountResult<LoginAccount>(account);
         VerificationCodes.VerificationResult = VerificationStatus.Accepted;
@@ -122,10 +122,10 @@ public sealed class SessionAuditLoggingTests : SessionApplicationServiceTestBase
 
         SessionResult<AuthenticatedSession> result = auditedService.CompleteLogin(
             account.EmailAddress,
-            verificationCode);
+            VerificationCode);
         string sessionToken = result.Value!.SessionToken;
         bool actualContainsSecrets = logger.Entries.Any(entry =>
-            entry.Message.Contains(verificationCode)
+            entry.Message.Contains(VerificationCode)
             || entry.Message.Contains(sessionToken)
             || entry.Message.Contains(account.EmailAddress));
 
@@ -135,11 +135,11 @@ public sealed class SessionAuditLoggingTests : SessionApplicationServiceTestBase
     [TestMethod]
     public void CloseSession_AuthenticatedSession_LogsInformationWithAccountId()
     {
-        const string sessionToken = "auth-token-77";
+        const string SessionToken = "auth-token-77";
         RecordingLogger<SessionStore> storeLogger = new RecordingLogger<SessionStore>();
         SessionStore auditedStore = new SessionStore(Clock, storeLogger);
         auditedStore.TryAddAuthenticated(new AuthenticatedSession(
-            sessionToken,
+            SessionToken,
             77,
             "PlayerOne",
             "player@example.com",
@@ -150,12 +150,12 @@ public sealed class SessionAuditLoggingTests : SessionApplicationServiceTestBase
             auditedStore);
         bool expectedLogged = true;
 
-        auditedService.CloseSession(sessionToken);
+        auditedService.CloseSession(SessionToken);
         bool actualLogged = storeLogger.Entries.Any(entry =>
             entry.Level == LogLevel.Information
             && entry.Message.Contains("77")
             && entry.Message.Contains("Authenticated session closed")
-            && !entry.Message.Contains(sessionToken));
+            && !entry.Message.Contains(SessionToken));
 
         Assert.AreEqual(expectedLogged, actualLogged);
     }
@@ -183,14 +183,14 @@ public sealed class SessionAuditLoggingTests : SessionApplicationServiceTestBase
     [TestMethod]
     public void RemoveExpiredSessions_AfterExpiration_LogsInformationWithGuestNameWithoutToken()
     {
-        const string guestToken = "guest-token-1";
+        const string GuestToken = "guest-token-1";
         RecordingLogger<SessionStore> storeLogger = new RecordingLogger<SessionStore>();
         SessionStore auditedStore = new SessionStore(
             Clock,
             TimeSpan.FromMinutes(10),
             storeLogger);
         auditedStore.TryReserveGuest(new GuestSession(
-            guestToken,
+            GuestToken,
             "Guest-GuestOne",
             Clock.UtcNow.AddMinutes(10)));
         Clock.UtcNow = Clock.UtcNow.AddMinutes(11);
@@ -200,7 +200,7 @@ public sealed class SessionAuditLoggingTests : SessionApplicationServiceTestBase
         bool actualLogged = storeLogger.Entries.Any(entry =>
             entry.Level == LogLevel.Information
             && entry.Message.Contains("Guest-GuestOne")
-            && !entry.Message.Contains(guestToken));
+            && !entry.Message.Contains(GuestToken));
 
         Assert.AreEqual(expectedLogged, actualLogged);
     }

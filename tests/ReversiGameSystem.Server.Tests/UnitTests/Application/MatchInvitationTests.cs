@@ -781,10 +781,15 @@ public sealed class MatchInvitationTests
             string recipientAddress,
             string templateName,
             IReadOnlyDictionary<string, string> templateValues,
-            DateTime? expiresAtUtc = null)
+            DateTime? expiresAtUtc = null,
+            bool isDeliveryStatusTracked = true)
         {
             return _templatedSender.ReserveTemplatedEmail(
-                recipientAddress, templateName, templateValues, expiresAtUtc);
+                recipientAddress,
+                templateName,
+                templateValues,
+                expiresAtUtc,
+                isDeliveryStatusTracked);
         }
 
         public void SendTemplatedEmail(
@@ -920,7 +925,8 @@ public sealed class MatchInvitationTests
         {
             lock (_sync)
             {
-                StoredInvitation? row = Rows.Values.FirstOrDefault(r => r.Match.Code == code);
+                StoredInvitation? row = Rows.Values
+                    .FirstOrDefault(entry => entry.Match.Code == code);
                 if (row == null || row.Match.State != WaitingState)
                 {
                     return new MatchResult<Match>(MatchStatus.MatchCodeUnavailable);

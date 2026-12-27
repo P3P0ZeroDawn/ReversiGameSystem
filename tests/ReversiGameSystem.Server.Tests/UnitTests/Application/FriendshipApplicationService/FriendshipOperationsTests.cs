@@ -40,15 +40,15 @@ public sealed class FriendshipOperationsTests : FriendshipApplicationServiceTest
     [DataRow("remove")]
     public void FriendshipOperation_InvalidSession_ReturnsInvalidSession(string operation)
     {
-        const string invalidToken = "invalid-session";
+        const string InvalidToken = "invalid-session";
 
         FriendshipStatus status = operation switch
         {
-            "search" => Service.FindPlayers(invalidToken, "Recipient").Status,
-            "send" => Service.SendFriendRequest(invalidToken, RecipientId).Status,
-            "pending" => Service.ReadPendingRequests(invalidToken).Status,
-            "respond" => Service.RespondToFriendRequest(invalidToken, "request", true).Status,
-            "remove" => Service.RemoveFriendship(invalidToken, RecipientId).Status,
+            "search" => Service.FindPlayers(InvalidToken, "Recipient").Status,
+            "send" => Service.SendFriendRequest(InvalidToken, RecipientId).Status,
+            "pending" => Service.ReadPendingRequests(InvalidToken).Status,
+            "respond" => Service.RespondToFriendRequest(InvalidToken, "request", true).Status,
+            "remove" => Service.RemoveFriendship(InvalidToken, RecipientId).Status,
             _ => throw new ArgumentOutOfRangeException(nameof(operation))
         };
 

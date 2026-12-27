@@ -650,7 +650,7 @@ internal sealed class GameplayTestContext
 
     internal SessionStore Sessions { get; }
 
-    internal MockGameplayMatchRepository Repository { get; }
+    internal GameplayMatchRepositoryStub Repository { get; }
 
     internal AppGameplayMatchService ApplicationService { get; }
 
@@ -664,7 +664,7 @@ internal sealed class GameplayTestContext
     {
         Clock = new MutableTestClock(new DateTime(2026, 11, 11, 20, 0, 0, DateTimeKind.Utc));
         Sessions = new SessionStore(Clock, NullLogger<SessionStore>.Instance);
-        Repository = new MockGameplayMatchRepository();
+        Repository = new GameplayMatchRepositoryStub();
         ApplicationService = new AppGameplayMatchService(Sessions, Repository, Clock,
             NullLogger<AppGameplayMatchService>.Instance);
 
@@ -724,7 +724,7 @@ internal sealed class MutableTestClock : IUtcClock
     }
 }
 
-internal sealed class MockGameplayMatchRepository : IGameplayRepository
+internal sealed class GameplayMatchRepositoryStub : IGameplayRepository
 {
     private readonly Dictionary<long, Match> _matches = new Dictionary<long, Match>();
 
