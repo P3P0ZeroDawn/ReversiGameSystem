@@ -16,7 +16,7 @@ namespace ReversiGameSystem.Server.ServiceApi;
 /// <summary>Formats bounded exception chains without provider messages or private data.</summary>
 public static class FailureDiagnostics
 {
-    private static bool s_hasDiagnosticFailures;
+    private static bool _hasDiagnosticFailures;
 
     /// <summary>
     /// Indicates whether fallback output has failed during this process lifetime.
@@ -25,7 +25,7 @@ public static class FailureDiagnostics
     {
         get
         {
-            return Volatile.Read(ref s_hasDiagnosticFailures);
+            return Volatile.Read(ref _hasDiagnosticFailures);
         }
     }
 
@@ -196,11 +196,11 @@ public static class FailureDiagnostics
         }
         catch (IOException)
         {
-            Volatile.Write(ref s_hasDiagnosticFailures, true);
+            Volatile.Write(ref _hasDiagnosticFailures, true);
         }
         catch (ObjectDisposedException)
         {
-            Volatile.Write(ref s_hasDiagnosticFailures, true);
+            Volatile.Write(ref _hasDiagnosticFailures, true);
         }
     }
 }

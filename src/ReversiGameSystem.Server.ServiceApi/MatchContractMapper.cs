@@ -181,7 +181,7 @@ public static class MatchContractMapper
     internal static MatchSummary MapSummary(Match match, long accountId)
     {
         MatchParticipant? participant = match.Participants
-            .FirstOrDefault(p => p.AccountId == accountId);
+            .FirstOrDefault(candidate => candidate.AccountId == accountId);
         int assignedSeat = participant != null ? participant.SeatNumber : DefaultSeatNumber;
         int[] board = match.Board ?? ReversiEngine.CreateInitialBoard();
 
