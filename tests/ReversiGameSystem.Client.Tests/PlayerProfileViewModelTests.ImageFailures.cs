@@ -27,6 +27,7 @@ public sealed partial class PlayerProfileViewModelTests
         using ProfileHost host = new ProfileHost { FailImageSave = failSave, FailImage = true };
         PlayerProfileViewModel profile = new PlayerProfileViewModel(host.Profiles, CreateSession());
         string path = CreateUploadImage();
+        bool saveFailed = false;
         try
         {
             try
@@ -36,11 +37,13 @@ public sealed partial class PlayerProfileViewModelTests
             catch (FaultException<ServerProxy.ServiceFault>)
                 when (failSave)
             {
-                Assert.IsFalse(profile.IsProfileImageSaved);
-                return;
+                saveFailed = true;
             }
 
-            Assert.AreEqual(expectedSaved, profile.IsProfileImageSaved);
+            (bool SaveFailed, bool ImageSaved) expected = (failSave, expectedSaved);
+            (bool SaveFailed, bool ImageSaved) actual = (saveFailed, profile.IsProfileImageSaved);
+
+            Assert.AreEqual(expected, actual);
         }
         finally
         {
