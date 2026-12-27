@@ -74,13 +74,14 @@ internal sealed class EmailDeliveryWorker : IDisposable
         while (!_shutdown.IsCancellationRequested)
         {
             string correlationId = Guid.NewGuid().ToString("D");
+            EmailMessage? currentMessage = null;
             bool hasPendingEmail = false;
             try
             {
-                EmailMessage message = _emailBuffer.TakeNextEmail(_shutdown.Token);
+                currentMessage = _emailBuffer.TakeNextEmail(_shutdown.Token);
                 hasPendingEmail = true;
-                correlationId = message.CorrelationId;
-                DeliverEmail(message, correlationId);
+                correlationId = currentMessage.CorrelationId;
+                DeliverEmail(currentMessage, correlationId);
             }
             catch (OperationCanceledException) when (_shutdown.IsCancellationRequested)
             {
@@ -94,10 +95,7 @@ internal sealed class EmailDeliveryWorker : IDisposable
                     RecordDeliveryFailure(exception, correlationId, LogLevel.Critical);
                     throw;
                 }
-                if (hasPendingEmail)
-                {
-                    _emailDeliveryStore?.MarkFailed(correlationId);
-                }
+                RecordTrackedOutcome(currentMessage, wasSent: false);
                 LogLevel level = hasPendingEmail && !IsCriticalProviderFailure(exception)
                     ? LogLevel.Error
                     : LogLevel.Critical;
@@ -135,7 +133,7 @@ internal sealed class EmailDeliveryWorker : IDisposable
             _shutdown.Token.ThrowIfCancellationRequested();
             if (message.ExpiresAtUtc.HasValue && message.ExpiresAtUtc.Value <= _clock.UtcNow)
             {
-                _emailDeliveryStore?.MarkFailed(correlationId);
+                RecordTrackedOutcome(message, wasSent: false);
                 _logger.LogWarning("An expired email was discarded. CorrelationId: {CorrelationId}",
                     correlationId);
                 return;
@@ -152,7 +150,7 @@ internal sealed class EmailDeliveryWorker : IDisposable
             }
             if (retryFailure == null)
             {
-                _emailDeliveryStore?.MarkSent(correlationId);
+                RecordTrackedOutcome(message, wasSent: true);
                 _logger.LogInformation("Email accepted by provider. CorrelationId: {CorrelationId}",
                     correlationId);
                 return;
@@ -230,6 +228,22 @@ internal sealed class EmailDeliveryWorker : IDisposable
     {
         return exception.Data[FailureContext.SmtpFailureStageKey] is SmtpFailureStage stage
             && stage == SmtpFailureStage.Authenticate;
+    }
+
+    private void RecordTrackedOutcome(EmailMessage? message, bool wasSent)
+    {
+        if (message == null || !message.IsDeliveryStatusTracked || _emailDeliveryStore == null)
+        {
+            return;
+        }
+
+        if (wasSent)
+        {
+            _emailDeliveryStore.MarkSent(message.CorrelationId);
+            return;
+        }
+
+        _emailDeliveryStore.MarkFailed(message.CorrelationId);
     }
 
     private void RecordDeliveryFailure(

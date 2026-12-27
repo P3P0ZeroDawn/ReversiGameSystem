@@ -23,7 +23,8 @@ public sealed class VerificationCodeWorkflowTests
     {
         SessionTestContext context = new SessionTestContext();
 
-        DateTime expiration = context.Codes.IssueVerificationCode(Identity);
+        IssuedVerificationCode issuedCode = context.Codes.IssueVerificationCode(Identity);
+        DateTime expiration = issuedCode.ExpiresAtUtc;
 
         EmailMessage email = TestAssert.IsNotNull(context.Email);
         Assert.AreEqual(context.UtcNow.AddMinutes(5), expiration);

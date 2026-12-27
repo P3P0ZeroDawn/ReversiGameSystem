@@ -48,10 +48,15 @@ internal sealed class SessionTestContext :
         string recipientAddress,
         string templateName,
         IReadOnlyDictionary<string, string> templateValues,
-        DateTime? expiresAtUtc = null)
+        DateTime? expiresAtUtc = null,
+        bool isDeliveryStatusTracked = true)
     {
         return _templatedSender.ReserveTemplatedEmail(
-            recipientAddress, templateName, templateValues, expiresAtUtc);
+            recipientAddress,
+            templateName,
+            templateValues,
+            expiresAtUtc,
+            isDeliveryStatusTracked);
     }
 
     public void SendTemplatedEmail(
@@ -71,7 +76,7 @@ internal sealed class SessionTestContext :
         {
             throw new TimeoutException("Private provider diagnostic.");
         }
-        return new EmailDeliveryStub(() => Send(message));
+        return new EmailDeliveryStub(() => Send(message), message.CorrelationId);
     }
 
     public void Send(EmailMessage email)

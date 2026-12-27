@@ -17,7 +17,8 @@ public interface ITemplatedEmailSender
         string recipientAddress,
         string templateName,
         IReadOnlyDictionary<string, string> templateValues,
-        DateTime? expiresAtUtc = null);
+        DateTime? expiresAtUtc = null,
+        bool isDeliveryStatusTracked = true);
 
     public void SendTemplatedEmail(
         string recipientAddress,

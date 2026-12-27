@@ -25,9 +25,9 @@ public sealed class IssueVerificationCodeTests : VerificationCodeServiceTestBase
         VerificationIdentity identity = CreateLoginIdentity();
         DateTime expectedExpirationUtc = Clock.UtcNow.AddMinutes(5);
 
-        DateTime actualExpirationUtc = Service.IssueVerificationCode(identity);
+        IssuedVerificationCode actualIssued = Service.IssueVerificationCode(identity);
 
-        Assert.AreEqual(expectedExpirationUtc, actualExpirationUtc);
+        Assert.AreEqual(expectedExpirationUtc, actualIssued.ExpiresAtUtc);
     }
 
     [TestMethod]
@@ -110,5 +110,37 @@ public sealed class IssueVerificationCodeTests : VerificationCodeServiceTestBase
         Action action = () => Service.IssueVerificationCode(identity);
 
         Assert.Throws<TimeoutException>(action);
+    }
+
+    [TestMethod]
+    public void IssueVerificationCode_PasswordResetPurpose_OmitsEmailCorrelationId()
+    {
+        VerificationIdentity identity = VerificationIdentity.ForPasswordReset(
+            42,
+            "player@example.com");
+        string? expectedCorrelationId = null;
+
+        IssuedVerificationCode actualIssued = Service.IssueVerificationCode(identity);
+        string? actualCorrelationId = actualIssued.EmailCorrelationId;
+
+        Assert.AreEqual(expectedCorrelationId, actualCorrelationId);
+    }
+
+    [TestMethod]
+    public void FindActiveCode_WithoutMemoryReference_ReturnsNullEmailCorrelationId()
+    {
+        VerificationIdentity identity = CreateLoginIdentity();
+        Service.IssueVerificationCode(identity);
+        VerificationCodeService restartedService = new VerificationCodeService(
+            Protector,
+            Repository,
+            EmailSender,
+            Clock);
+        string? expectedCorrelationId = null;
+
+        StoredVerificationCode activeCode = restartedService.FindActiveCode(identity);
+        string? actualCorrelationId = activeCode.EmailCorrelationId;
+
+        Assert.AreEqual(expectedCorrelationId, actualCorrelationId);
     }
 }

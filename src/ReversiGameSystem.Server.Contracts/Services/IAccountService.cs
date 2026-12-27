@@ -22,7 +22,7 @@ public interface IAccountService
     /// The account email address for registration or recovery.
     /// </param>
     /// <returns>
-    /// The UTC expiration of the code accepted for delivery.
+    /// The issued verification code metadata accepted for delivery.
     /// </returns>
     /// <exception cref="FaultException{AccountFault}">
     /// A declared account rejection occurred.
@@ -33,7 +33,7 @@ public interface IAccountService
     [OperationContract]
     [FaultContract(typeof(AccountFault), Namespace = ContractNamespaces.Data)]
     [FaultContract(typeof(ServiceFault), Namespace = ContractNamespaces.Diagnostics)]
-    public DateTime RequestRegistrationCode(string username, string emailAddress);
+    public IssuedVerificationCode RequestRegistrationCode(string username, string emailAddress);
 
     /// <summary>
     /// Consumes a valid registration code and saves the new account without opening a session.

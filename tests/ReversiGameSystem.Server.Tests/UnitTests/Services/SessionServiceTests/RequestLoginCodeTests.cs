@@ -2,6 +2,7 @@ using System;
 using System.ServiceModel;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Server.Application.Accounts;
+using ReversiGameSystem.Server.Contracts.Accounts;
 using ReversiGameSystem.Server.Contracts.Faults;
 
 namespace ReversiGameSystem.Server.Tests.UnitTests.Services.SessionServiceTests;
@@ -16,9 +17,11 @@ public sealed class RequestLoginCodeTests : SessionServiceTestBase
         Accounts.FindByLoginResult = new AccountResult<LoginAccount>(CreateLoginAccount());
         DateTime expectedExpirationUtc = Clock.UtcNow.AddMinutes(5);
 
-        DateTime actualExpirationUtc = Service.RequestLoginCode("PlayerOne", "Password1!");
+        IssuedVerificationCode actualIssued = Service.RequestLoginCode(
+            "PlayerOne",
+            "Password1!");
 
-        Assert.AreEqual(expectedExpirationUtc, actualExpirationUtc);
+        Assert.AreEqual(expectedExpirationUtc, actualIssued.ExpiresAtUtc);
     }
 
     [TestMethod]

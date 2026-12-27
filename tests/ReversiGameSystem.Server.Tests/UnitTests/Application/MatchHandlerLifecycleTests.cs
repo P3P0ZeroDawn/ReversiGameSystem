@@ -165,7 +165,8 @@ public sealed class MatchApplicationServiceLifecycleTests
             string recipientAddress,
             string templateName,
             IReadOnlyDictionary<string, string> templateValues,
-            DateTime? expiresAtUtc = null)
+            DateTime? expiresAtUtc = null,
+            bool isDeliveryStatusTracked = true)
         {
             throw new InvalidOperationException("Simulated provider outage.");
         }

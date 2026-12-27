@@ -6,6 +6,7 @@ using ReversiGameSystem.Server.Contracts.Common;
 using ReversiGameSystem.Server.Contracts.Faults;
 using ReversiGameSystem.Server.Contracts.Services;
 using ApplicationCommon = ReversiGameSystem.Server.Application.Common;
+using ApplicationVerification = ReversiGameSystem.Server.Application.Verification;
 
 namespace ReversiGameSystem.Server.ServiceApi;
 
@@ -45,21 +46,28 @@ public sealed class AccountService : IAccountService
     /// </summary>
     /// <param name="username">The proposed public account username.</param>
     /// <param name="emailAddress">The account email address for registration.</param>
-    /// <returns>The UTC expiration of the code accepted for delivery.</returns>
+    /// <returns>The issued verification code metadata accepted for delivery.</returns>
     /// <exception cref="FaultException{AccountFault}">
     /// A declared account rejection occurred.
     /// </exception>
     /// <exception cref="FaultException{ServiceFault}">
     /// A controlled technical failure prevented the server from completing the operation.
     /// </exception>
-    public DateTime RequestRegistrationCode(string username, string emailAddress)
+    public IssuedVerificationCode RequestRegistrationCode(string username, string emailAddress)
     {
-        AccountResult<DateTime> result = _applicationService.RequestRegistrationCode(
-            username,
-            emailAddress);
+        AccountResult<ApplicationVerification.IssuedVerificationCode> result =
+            _applicationService.RequestRegistrationCode(username, emailAddress);
         ThrowFaultIfFailed(result.Status);
 
-        return result.Value;
+        ApplicationVerification.IssuedVerificationCode issuedCode = result.Value
+            ?? throw new InvalidOperationException(
+                "A successful registration code request must contain code metadata.");
+        return new IssuedVerificationCode
+        {
+            ExpiresAtUtc = issuedCode.ExpiresAtUtc,
+            IsReused = issuedCode.IsReused,
+            EmailCorrelationId = issuedCode.EmailCorrelationId
+        };
     }
 
     /// <summary>

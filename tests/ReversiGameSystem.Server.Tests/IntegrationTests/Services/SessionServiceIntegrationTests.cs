@@ -15,6 +15,8 @@ using ReversiGameSystem.Server.ServiceApi;
 using ContractAuthenticatedSession =
     ReversiGameSystem.Server.Contracts.Accounts.AuthenticatedSession;
 using ContractGuestSession = ReversiGameSystem.Server.Contracts.Accounts.GuestSession;
+using ContractIssuedVerificationCode =
+    ReversiGameSystem.Server.Contracts.Accounts.IssuedVerificationCode;
 
 namespace ReversiGameSystem.Server.Tests.IntegrationTests.Services;
 
@@ -67,11 +69,15 @@ public sealed class SessionServiceIntegrationTests
     [TestMethod]
     public void RequestLoginCode_SecondRequest_ResumesOriginalCodeThroughWcf()
     {
-        DateTime originalExpiration = _channel.RequestLoginCode(DefaultUsername, DefaultPassword);
+        ContractIssuedVerificationCode original = _channel.RequestLoginCode(
+            DefaultUsername, DefaultPassword);
 
-        DateTime resumedExpiration = _channel.RequestLoginCode(DefaultUsername, DefaultPassword);
+        ContractIssuedVerificationCode resumed = _channel.RequestLoginCode(
+            DefaultUsername, DefaultPassword);
 
-        Assert.AreEqual(originalExpiration, resumedExpiration);
+        Assert.AreEqual(original.ExpiresAtUtc, resumed.ExpiresAtUtc);
+        Assert.IsTrue(resumed.IsReused);
+        Assert.AreEqual(original.EmailCorrelationId, resumed.EmailCorrelationId);
     }
 
     [TestMethod]
@@ -152,9 +158,10 @@ public sealed class SessionServiceIntegrationTests
     {
         DateTime expectedExpiry = _context.UtcNow.AddMinutes(5);
 
-        DateTime actualExpiry = _channel.RequestLoginCode(DefaultUsername, DefaultPassword);
+        ContractIssuedVerificationCode actualIssued = _channel.RequestLoginCode(
+            DefaultUsername, DefaultPassword);
 
-        Assert.AreEqual(expectedExpiry, actualExpiry);
+        Assert.AreEqual(expectedExpiry, actualIssued.ExpiresAtUtc);
         Assert.IsNotNull(_context.Email);
         Assert.IsNull(_context.Stored.UsedAtUtc);
     }

@@ -600,6 +600,25 @@ public sealed class EmailDeliveryTests
         Assert.AreEqual(expectedStatus, actualStatus);
     }
 
+    [TestMethod]
+    public void Delivery_UntrackedEmail_DoesNotRecordStatusInStore()
+    {
+        UtcClockStub clock = new UtcClockStub();
+        EmailDeliveryStore store = new EmailDeliveryStore(clock);
+        EmailMessage message = new EmailMessage(
+            RecipientAddress,
+            Subject,
+            Body,
+            expiresAtUtc: clock.UtcNow.AddMinutes(5),
+            isDeliveryStatusTracked: false);
+        EmailDeliveryStatus expectedStatus = EmailDeliveryStatus.Unknown;
+
+        CompleteTrackedDelivery(new EmailSenderStub(), message, store, clock);
+        EmailDeliveryStatus actualStatus = store.GetStatus(message.CorrelationId);
+
+        Assert.AreEqual(expectedStatus, actualStatus);
+    }
+
     private static void CompleteTrackedDelivery(
         EmailSenderStub sender,
         EmailMessage message,

@@ -136,7 +136,8 @@ public sealed class StoredVerificationCode
         DateTime expiresAtUtc,
         int failedAttempts,
         DateTime? usedAtUtc,
-        DateTime? invalidatedAtUtc)
+        DateTime? invalidatedAtUtc,
+        string? emailCorrelationId = null)
     {
         Exists = true;
         Digest = digest ?? throw new ArgumentNullException(nameof(digest));
@@ -144,6 +145,7 @@ public sealed class StoredVerificationCode
         FailedAttempts = failedAttempts;
         UsedAtUtc = usedAtUtc;
         InvalidatedAtUtc = invalidatedAtUtc;
+        EmailCorrelationId = emailCorrelationId;
     }
 
     public bool Exists { get; }
@@ -157,6 +159,8 @@ public sealed class StoredVerificationCode
     public DateTime? UsedAtUtc { get; set; }
 
     public DateTime? InvalidatedAtUtc { get; set; }
+
+    public string? EmailCorrelationId { get; set; }
 }
 
 public sealed class VerificationEvaluationResult
@@ -203,4 +207,23 @@ public enum VerificationStatus
     Invalid,
     Expired,
     AttemptsExhausted
+}
+
+public sealed class IssuedVerificationCode
+{
+    public IssuedVerificationCode(
+        DateTime expiresAtUtc,
+        bool isReused,
+        string? emailCorrelationId)
+    {
+        ExpiresAtUtc = expiresAtUtc;
+        IsReused = isReused;
+        EmailCorrelationId = emailCorrelationId;
+    }
+
+    public DateTime ExpiresAtUtc { get; }
+
+    public bool IsReused { get; }
+
+    public string? EmailCorrelationId { get; }
 }

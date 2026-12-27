@@ -458,7 +458,8 @@ internal sealed class SystemTestHost : IDisposable
             string recipientAddress,
             string templateName,
             IReadOnlyDictionary<string, string> templateValues,
-            DateTime? expiresAtUtc = null)
+            DateTime? expiresAtUtc = null,
+            bool isDeliveryStatusTracked = true)
         {
             return new EmailDeliveryStub(
                 () => SendTemplatedEmail(recipientAddress, templateName, templateValues));

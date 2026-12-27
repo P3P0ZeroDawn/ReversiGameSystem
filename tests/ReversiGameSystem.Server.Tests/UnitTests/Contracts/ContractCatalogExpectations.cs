@@ -12,7 +12,7 @@ internal static class ContractCatalogExpectations
         {
             ["ISessionService"] = new[]
             {
-                "DateTime RequestLoginCode(string loginIdentifier, string password)",
+                "IssuedVerificationCode RequestLoginCode(string loginIdentifier, string password)",
                 "AuthenticatedSession CompleteLogin(string loginIdentifier, "
                     + "string verificationCode)",
                 "GuestSession OpenGuestSession(string displayName)",
@@ -21,7 +21,8 @@ internal static class ContractCatalogExpectations
             },
             ["IAccountService"] = new[]
             {
-                "DateTime RequestRegistrationCode(string username, string emailAddress)",
+                "IssuedVerificationCode RequestRegistrationCode(string username, "
+                    + "string emailAddress)",
                 "AccountReference CompleteRegistration(NewAccount account)",
                 "void ChangePassword(string sessionToken, string currentPassword, "
                     + "string newPassword)",
@@ -145,6 +146,12 @@ internal static class ContractCatalogExpectations
                 "string EmailAddress",
                 "string PreferredLocaleCode",
                 "DateTime ExpiresAtUtc",
+            },
+            ["IssuedVerificationCode"] = new[]
+            {
+                "DateTime ExpiresAtUtc",
+                "bool IsReused",
+                "string? EmailCorrelationId",
             },
             ["GuestSession"] = new[]
             {

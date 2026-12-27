@@ -781,10 +781,15 @@ public sealed class MatchInvitationTests
             string recipientAddress,
             string templateName,
             IReadOnlyDictionary<string, string> templateValues,
-            DateTime? expiresAtUtc = null)
+            DateTime? expiresAtUtc = null,
+            bool isDeliveryStatusTracked = true)
         {
             return _templatedSender.ReserveTemplatedEmail(
-                recipientAddress, templateName, templateValues, expiresAtUtc);
+                recipientAddress,
+                templateName,
+                templateValues,
+                expiresAtUtc,
+                isDeliveryStatusTracked);
         }
 
         public void SendTemplatedEmail(

@@ -10,7 +10,8 @@ public sealed class EmailMessage
         string body,
         bool isHtml = false,
         DateTime? expiresAtUtc = null,
-        string? correlationId = null)
+        string? correlationId = null,
+        bool isDeliveryStatusTracked = true)
     {
         if (string.IsNullOrWhiteSpace(recipientAddress))
         {
@@ -44,6 +45,7 @@ public sealed class EmailMessage
         Subject = subject;
         Body = body;
         IsHtml = isHtml;
+        IsDeliveryStatusTracked = isDeliveryStatusTracked;
         ExpiresAtUtc = expiresAtUtc;
     }
 
@@ -54,6 +56,8 @@ public sealed class EmailMessage
     public string Body { get; }
 
     public bool IsHtml { get; }
+
+    public bool IsDeliveryStatusTracked { get; }
 
     public DateTime? ExpiresAtUtc { get; }
 
