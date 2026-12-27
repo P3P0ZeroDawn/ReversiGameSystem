@@ -80,6 +80,10 @@ para envío desde búsqueda o perfil, aceptación, rechazo y eliminación, inclu
 posterior fallida. Los logs y las pruebas automatizadas distinguen ambos resultados.
 Correo (`C5`) continúa **Pendiente**.
 
+Correcciones adicionales de amistades: **Cerrada**. Fotos en los resultados de búsqueda y
+cierre de diálogos de la sesión anterior al volver automáticamente al login, incluso con
+una petición pendiente.
+
 ### Caso, resultado esperado y evidencia
 
 | Co la revisión | Qué comprobar |

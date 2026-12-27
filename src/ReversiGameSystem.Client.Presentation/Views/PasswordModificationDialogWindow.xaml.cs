@@ -65,6 +65,10 @@ internal partial class PasswordModificationDialogWindow : Window
                 currentPasswordInput.Password, newPasswordInput.Password,
                 confirmationPasswordInput.Password);
             passwordProgressIndicator.Tag = false;
+            if (!IsVisible)
+            {
+                return;
+            }
             if (status == AccountStatus.Success)
             {
                 DialogResult = true;
@@ -98,7 +102,7 @@ internal partial class PasswordModificationDialogWindow : Window
 
     private void OnDialogClosing(object? sender, System.ComponentModel.CancelEventArgs e)
     {
-        e.Cancel = _viewModel.IsSubmitting;
+        e.Cancel = _viewModel.IsSubmitting && !DialogService.IsSessionEnding(this);
         if (!e.Cancel)
         {
             currentPasswordInput.ClearPassword();

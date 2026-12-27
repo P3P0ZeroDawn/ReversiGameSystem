@@ -8,6 +8,10 @@
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ResizeMode="NoResize" WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
         DataContext="{x:Static localization:LocalizationManager.Instance}">
+    <Window.Resources>
+        <BitmapImage x:Key="DefaultPlayerPicture"
+                     UriSource="/Assets/Images/DefaultProfilePicture.png" />
+    </Window.Resources>
     <Border Margin="16" Padding="28" Background="White"
             BorderBrush="#D8E5DC" BorderThickness="1" CornerRadius="14">
         <Border.Effect>
@@ -68,20 +72,32 @@
                                                 IsHitTestVisible="False" Focusable="False"
                                                 Style="{StaticResource ProfilePictureButtonStyle}">
                                             <Button.Background>
-                                                <ImageBrush ImageSource="/Assets/Images/DefaultProfilePicture.png"
-                                                            Stretch="UniformToFill" />
+                                                <ImageBrush Stretch="UniformToFill">
+                                                    <ImageBrush.ImageSource>
+                                                        <Binding Path="Picture">
+                                                            <Binding.TargetNullValue>
+                                                                <StaticResource
+                                                                    ResourceKey="DefaultPlayerPicture" />
+                                                            </Binding.TargetNullValue>
+                                                        </Binding>
+                                                    </ImageBrush.ImageSource>
+                                                </ImageBrush>
                                             </Button.Background>
                                         </Button>
-                                        <Button Grid.Column="1" Content="{Binding Username}"
+                                        <Button Grid.Column="1" Content="{Binding Account.Username}"
                                                 Click="OnProfileClick"
-                                                Style="{StaticResource AuthenticationLinkButtonStyle}"
+                                            Style="{StaticResource AuthenticationLinkButtonStyle}"
                                                 HorizontalContentAlignment="Stretch"
                                                 FontSize="15" Margin="12,0,20,0"
                                                 VerticalAlignment="Center" />
                                         <Button Grid.Column="2"
-                                                Content="{Binding [AddFriends_SendRequestButton], Source={x:Static localization:LocalizationManager.Instance}}"
                                                 Click="OnSendRequestClick"
-                                                Style="{StaticResource FriendshipRowActionStyle}" />
+                                                Style="{StaticResource FriendshipRowActionStyle}">
+                                            <Button.Content>
+                                                <Binding Path="[AddFriends_SendRequestButton]"
+                                                    Source="{x:Static localization:LocalizationManager.Instance}" />
+                                            </Button.Content>
+                                        </Button>
                                     </Grid>
                                 </Border>
                             </DataTemplate>

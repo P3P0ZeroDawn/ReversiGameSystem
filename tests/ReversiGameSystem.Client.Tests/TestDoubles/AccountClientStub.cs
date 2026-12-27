@@ -38,6 +38,9 @@ internal sealed class AccountClientStub : IAccountClient
 
     internal Task<AccountStatus>? PendingRecoveryRequest { get; set; }
 
+    internal Task<AccountStatus> PasswordChange { get; set; } =
+        Task.FromResult(AccountStatus.Success);
+
     internal AccountStatus RecoveryRequestStatus { get; set; } = AccountStatus.Success;
 
     internal AccountStatus PasswordResetStatus { get; set; } = AccountStatus.Success;
@@ -82,7 +85,7 @@ internal sealed class AccountClientStub : IAccountClient
     public Task<AccountStatus> ChangePassword(
         string sessionToken, string currentPassword, string newPassword)
     {
-        throw new NotSupportedException();
+        return PasswordChange;
     }
 
     public Task<AccountStatus> RequestPasswordResetCode(string emailAddress)

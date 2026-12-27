@@ -18,7 +18,7 @@ namespace ReversiGameSystem.Features.Friendships;
 
 internal sealed class FriendshipViewModel : INotifyPropertyChanged
 {
-    private const int FriendPictureSize = 96;
+    private const int PlayerPictureSize = 96;
 
     private readonly Dictionary<long, BitmapSource?> _friendPictures
         = new Dictionary<long, BitmapSource?>();
@@ -50,7 +50,7 @@ internal sealed class FriendshipViewModel : INotifyPropertyChanged
 
     public event PropertyChangedEventHandler? PropertyChanged;
     public bool IsSearching { get; private set; }
-    public PlayerAccount[] Players { get; private set; } = Array.Empty<PlayerAccount>();
+    public PlayerSearchItem[] Players { get; private set; } = Array.Empty<PlayerSearchItem>();
     public FriendItem[] Friends { get; private set; } = Array.Empty<FriendItem>();
     public FriendRequestItem[] IncomingRequests { get; private set; }
         = Array.Empty<FriendRequestItem>();
@@ -114,7 +114,7 @@ internal sealed class FriendshipViewModel : INotifyPropertyChanged
     private void ClearSessionData()
     {
         StopPlayerSearch();
-        Players = Array.Empty<PlayerAccount>();
+        Players = Array.Empty<PlayerSearchItem>();
         Friends = Array.Empty<FriendItem>();
         _friendPictures.Clear();
         _friendPictureGeneration++;
@@ -146,7 +146,7 @@ internal sealed class FriendshipViewModel : INotifyPropertyChanged
         {
             if (submittedSearch.Length == 0)
             {
-                Players = Array.Empty<PlayerAccount>();
+                Players = Array.Empty<PlayerSearchItem>();
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Players)));
                 return FriendshipStatus.Success;
             }
@@ -185,7 +185,8 @@ internal sealed class FriendshipViewModel : INotifyPropertyChanged
         }
         if (status == FriendshipStatus.Success)
         {
-            Players = _friendships.ReadPlayers();
+            Players = _friendships.ReadPlayers().Select(player => new PlayerSearchItem(player))
+                .ToArray();
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Players)));
         }
         return status;
@@ -306,6 +307,42 @@ internal sealed class FriendshipViewModel : INotifyPropertyChanged
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Friends)));
     }
 
+    internal async Task LoadSearchPictures(PlayerProfileClient profiles, ClientErrorHandler errors)
+    {
+        PlayerSearchItem[] results = Players;
+        foreach (PlayerSearchItem player in results.Where(item => item.Account.HasProfileImage))
+        {
+            if (!IsCurrentSession() || !ReferenceEquals(results, Players))
+            {
+                return;
+            }
+            try
+            {
+                ProfileStatus status = await profiles.LoadProfileImage(player.Account.AccountId);
+                if (!CanApplySearchPicture(results, status))
+                {
+                    return;
+                }
+                if (status == ProfileStatus.Success)
+                {
+                    player.Picture = PlayerImageService.CreatePreview(
+                        profiles.ReadProfileImage(player.Account.AccountId), PlayerPictureSize);
+                }
+            }
+            catch (Exception exception) when (RemoteCall.IsDeclaredFault(exception)
+                || exception is IOException or NotSupportedException or FormatException)
+            {
+                errors.RecordFailure(exception, nameof(LoadSearchPictures), LogLevel.Warning);
+            }
+        }
+    }
+
+    private bool CanApplySearchPicture(PlayerSearchItem[] results, ProfileStatus status)
+    {
+        return IsCurrentSession() && ReferenceEquals(results, Players)
+            && status is not (ProfileStatus.InvalidSession or ProfileStatus.ServiceUnavailable);
+    }
+
     internal async Task LoadFriendPictures(PlayerProfileClient profiles, ClientErrorHandler errors)
     {
         int generation = _friendPictureGeneration;
@@ -346,7 +383,7 @@ internal sealed class FriendshipViewModel : INotifyPropertyChanged
 
     private void ApplyFriendPicture(long accountId, PlayerImageContent image)
     {
-        BitmapSource? picture = PlayerImageService.CreatePreview(image, FriendPictureSize);
+        BitmapSource? picture = PlayerImageService.CreatePreview(image, PlayerPictureSize);
         _friendPictures[accountId] = picture;
         foreach (FriendItem friend in Friends.Where(
             item => item.AccountId == accountId && item.HasProfileImage))

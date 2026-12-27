@@ -10,6 +10,7 @@ using ReversiGameSystem.Features.Friendships;
 using ReversiGameSystem.Friendships;
 using ReversiGameSystem.Infrastructure;
 using ReversiGameSystem.Localization;
+using ReversiGameSystem.Profiles;
 using ReversiGameSystem.Services;
 
 namespace ReversiGameSystem.Views;
@@ -18,12 +19,14 @@ internal partial class AddFriendsWindow : Window
 {
     private readonly DialogService _dialogService = new DialogService(LocalizationManager.Instance);
     private readonly FriendshipViewModel _viewModel;
+    private readonly PlayerProfileClient? _profiles;
     private bool _ready;
     private bool _queryFailureShown;
 
     internal AddFriendsWindow() : this(new FriendshipViewModel(
         ClientRuntime.FriendshipService, ClientRuntime.CurrentSession))
     {
+        _profiles = ClientRuntime.ProfileService;
     }
 
     internal AddFriendsWindow(FriendshipViewModel viewModel)
@@ -35,6 +38,12 @@ internal partial class AddFriendsWindow : Window
         Loaded += OnLoaded;
         Closed += OnClosed;
         Closing += OnClosing;
+    }
+
+    internal AddFriendsWindow(FriendshipViewModel viewModel, PlayerProfileClient profiles)
+        : this(viewModel)
+    {
+        _profiles = profiles ?? throw new ArgumentNullException(nameof(profiles));
     }
 
     internal PlayerAccount? SelectedPlayer { get; private set; }
@@ -79,6 +88,10 @@ internal partial class AddFriendsWindow : Window
         {
             FriendshipStatus status = await _viewModel.FindPlayers(searchTextBox.Text);
             RenderSearchQueryResult(status);
+            if (status == FriendshipStatus.Success && IsLoaded && _profiles != null)
+            {
+                await _viewModel.LoadSearchPictures(_profiles, ClientRuntime.Errors);
+            }
         }
         catch (Exception exception) when (RemoteCall.IsServiceResponseFailure(exception))
         {
@@ -145,11 +158,12 @@ internal partial class AddFriendsWindow : Window
 
     private async void OnSendRequestClick(object sender, RoutedEventArgs e)
     {
-        if (sender is not Button button || button.DataContext is not PlayerAccount recipient
+        if (sender is not Button button || button.DataContext is not PlayerSearchItem player
             || _viewModel.IsSubmitting)
         {
             return;
         }
+        PlayerAccount recipient = player.Account;
         IsEnabled = false;
         searchLoadingIndicator.SetBinding(ContentControl.ContentProperty,
             new Binding("[Common_Saving]") { Source = LocalizationManager.Instance });
@@ -193,9 +207,9 @@ internal partial class AddFriendsWindow : Window
 
     private void OnProfileClick(object sender, RoutedEventArgs e)
     {
-        if (sender is Button button && button.DataContext is PlayerAccount account)
+        if (sender is Button button && button.DataContext is PlayerSearchItem player)
         {
-            SelectedPlayer = account;
+            SelectedPlayer = player.Account;
             DialogResult = true;
         }
     }
@@ -207,7 +221,7 @@ internal partial class AddFriendsWindow : Window
 
     private void OnClosing(object? sender, CancelEventArgs e)
     {
-        e.Cancel = _viewModel.IsSubmitting;
+        e.Cancel = _viewModel.IsSubmitting && !DialogService.IsSessionEnding(this);
     }
 
     private void OnTitleMouseLeftButtonDown(object sender, MouseButtonEventArgs e)

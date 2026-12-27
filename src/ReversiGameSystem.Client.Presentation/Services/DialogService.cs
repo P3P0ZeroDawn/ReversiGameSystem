@@ -198,6 +198,17 @@ internal sealed class DialogService
         {
             return;
         }
+        string messagePrefix = MapAccountChangePrefix(status, operationPrefix);
+        if (messagePrefix.Length == 0)
+        {
+            ShowAccountFailure(source, status);
+            return;
+        }
+        ShowWarning(source, messagePrefix + "Title", messagePrefix + "Message");
+    }
+
+    private static string MapAccountChangePrefix(AccountStatus status, string operationPrefix)
+    {
         string messagePrefix = status switch
         {
             AccountStatus.MissingRequiredInformation =>
@@ -208,12 +219,7 @@ internal sealed class DialogService
             AccountStatus.InvalidPassword => "PasswordModification_InvalidPassword",
             _ => string.Empty
         };
-        if (messagePrefix.Length == 0)
-        {
-            ShowAccountFailure(source, status);
-            return;
-        }
-        ShowWarning(source, messagePrefix + "Title", messagePrefix + "Message");
+        return messagePrefix;
     }
 
     internal bool TryChangePassword(DependencyObject source)
@@ -246,6 +252,20 @@ internal sealed class DialogService
     private void Show(DependencyObject source, LocalizedAlert alert)
     {
         ShowMessage(source, _localization[alert.TitleKey], alert.GetMessage(_localization));
+    }
+
+    internal static bool IsSessionEnding(Window dialog)
+    {
+        Window? owner = dialog;
+        while (owner != null)
+        {
+            if (owner is MainWindow mainWindow)
+            {
+                return mainWindow.IsEndingSession;
+            }
+            owner = owner.Owner;
+        }
+        return false;
     }
 
     private static void ConfigureDialogOwner(Window dialog, DependencyObject? source)

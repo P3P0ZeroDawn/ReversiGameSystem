@@ -1,4 +1,6 @@
 using System;
+using System.Linq;
+using System.Windows;
 using System.Windows.Navigation;
 using ReversiGameSystem.Localization;
 using ReversiGameSystem.Services;
@@ -16,13 +18,34 @@ public partial class MainWindow : NavigationWindow
         Closed += OnClosed;
     }
 
+    internal bool IsEndingSession { get; private set; }
+
     private void OnSessionInvalidated(bool isGuest)
     {
-        Navigate(new LoginScreenPage());
-        LocalizationManager localization = LocalizationManager.Instance;
-        string messageKey = isGuest ? "RemoteMatch_GuestUnavailable" : "Session_InvalidatedMessage";
-        DialogService.ShowMessage(this, localization["Session_InvalidatedTitle"],
-            localization[messageKey]);
+        IsEndingSession = true;
+        try
+        {
+            CloseSessionDialogs(this);
+            Navigate(new LoginScreenPage());
+            LocalizationManager localization = LocalizationManager.Instance;
+            string messageKey = isGuest
+                ? "RemoteMatch_GuestUnavailable" : "Session_InvalidatedMessage";
+            DialogService.ShowMessage(this, localization["Session_InvalidatedTitle"],
+                localization[messageKey]);
+        }
+        finally
+        {
+            IsEndingSession = false;
+        }
+    }
+
+    private static void CloseSessionDialogs(Window owner)
+    {
+        foreach (Window dialog in owner.OwnedWindows.Cast<Window>().ToArray())
+        {
+            CloseSessionDialogs(dialog);
+            dialog.Close();
+        }
     }
 
     private void OnNetworkLost()
@@ -32,7 +55,8 @@ public partial class MainWindow : NavigationWindow
 
     private void ShowConnectionLostNotice()
     {
-        if (!IsLoaded || Content is GamePage { IsShowingConclusion: true })
+        if (!IsLoaded || ClientRuntime.CurrentSession.SessionToken == null
+            || Content is GamePage { IsShowingConclusion: true })
         {
             return;
         }

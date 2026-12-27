@@ -19,7 +19,7 @@ namespace ReversiGameSystem.Client.Tests;
 
 [TestClass]
 [DoNotParallelize]
-public sealed class SessionInvalidationTests
+public sealed partial class SessionInvalidationTests
 {
     private const string CurrentToken = "current-session-test";
     private const string ReplacementToken = "replacement-session-test";

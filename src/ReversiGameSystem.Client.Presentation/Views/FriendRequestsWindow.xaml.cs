@@ -230,7 +230,7 @@ internal partial class FriendRequestsWindow : Window
 
     private void OnClosing(object? sender, CancelEventArgs e)
     {
-        e.Cancel = _viewModel.IsSubmitting;
+        e.Cancel = _viewModel.IsSubmitting && !DialogService.IsSessionEnding(this);
     }
 
     private void OnTitleMouseLeftButtonDown(object sender, MouseButtonEventArgs e)

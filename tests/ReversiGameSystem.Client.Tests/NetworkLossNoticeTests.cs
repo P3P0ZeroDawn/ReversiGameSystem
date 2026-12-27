@@ -11,11 +11,14 @@ using ReversiGameSystem.Views;
 namespace ReversiGameSystem.Client.Tests;
 
 [TestClass]
+[DoNotParallelize]
 public sealed class NetworkLossNoticeTests
 {
     private const int DialogPollMilliseconds = 20;
     private const int OffscreenPosition = -20000;
     private const string SessionToken = "network-loss-notice-token";
+    private const long AccountId = 1;
+    private const int SessionLifetimeHours = 1;
 
     [TestMethod]
     public void NetworkLost_MainWindow_DisplaysOneNotice()
@@ -33,11 +36,28 @@ public sealed class NetworkLossNoticeTests
         Assert.AreEqual(0, actualNotices);
     }
 
-    private static int RunMainWindowHeartbeatScenario(bool closeWindowBeforeFailure)
+    [TestMethod]
+    public void NetworkLost_NoSession_DoesNotDisplayNotice()
+    {
+        int actualNotices = RunMainWindowHeartbeatScenario(
+            closeWindowBeforeFailure: false, hasSession: false);
+
+        Assert.AreEqual(0, actualNotices);
+    }
+
+    private static int RunMainWindowHeartbeatScenario(bool closeWindowBeforeFailure,
+        bool hasSession = true)
     {
         int notices = 0;
         void VerifyWindow()
         {
+            ClientRuntime.CurrentSession.Clear();
+            if (hasSession)
+            {
+                ClientRuntime.CurrentSession.StartAuthenticated(new AuthenticatedAccountSession(
+                    SessionToken, AccountId, "NetworkPlayer", "network@example.test", "en-US",
+                    DateTime.UtcNow.AddHours(SessionLifetimeHours)));
+            }
             MainWindow window = new MainWindow
             {
                 WindowState = WindowState.Normal,
@@ -87,6 +107,7 @@ public sealed class NetworkLossNoticeTests
                 ClientRuntime.SendSessionHeartbeat(sessionClient, SessionToken)
                     .GetAwaiter().GetResult();
                 window.Close();
+                ClientRuntime.CurrentSession.Clear();
                 DrainDispatcher();
             }
         }

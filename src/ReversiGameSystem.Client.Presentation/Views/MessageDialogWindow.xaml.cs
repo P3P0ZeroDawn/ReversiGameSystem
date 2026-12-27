@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
 using ReversiGameSystem.Localization;
+using ReversiGameSystem.Services;
 
 namespace ReversiGameSystem.Views;
 
@@ -66,7 +67,7 @@ internal partial class MessageDialogWindow : Window
 
     private void OnClosing(object? sender, CancelEventArgs arguments)
     {
-        arguments.Cancel = IsRequestPending;
+        arguments.Cancel = IsRequestPending && !DialogService.IsSessionEnding(this);
     }
 
     private void OnLoaded(object sender, RoutedEventArgs e)

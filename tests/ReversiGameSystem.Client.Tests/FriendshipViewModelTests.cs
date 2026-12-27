@@ -95,7 +95,7 @@ public sealed partial class FriendshipViewModelTests
         completion.SetResult(FriendshipStatus.Success);
         await initialSearch;
 
-        Assert.AreEqual("Bob", viewModel.Players[0].Username);
+        Assert.AreEqual("Bob", viewModel.Players[0].Account.Username);
     }
 
     [TestMethod]
@@ -492,6 +492,7 @@ public sealed partial class FriendshipViewModelTests
     {
         public bool IsConnected { get; set; } = true;
         internal List<string> Searches { get; } = new List<string>();
+        internal bool SearchHasProfileImage { get; set; } = true;
         internal TaskCompletionSource<bool> SearchStarted { get; } =
             new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         internal PlayerAccount[] Players { get; private set; } = Array.Empty<PlayerAccount>();
@@ -521,7 +522,7 @@ public sealed partial class FriendshipViewModelTests
             {
                 await pending;
             }
-            Players = new[] { new PlayerAccount(OtherId, searchText, true) };
+            Players = new[] { new PlayerAccount(OtherId, searchText, SearchHasProfileImage) };
             return FriendshipStatus.Success;
         }
 
