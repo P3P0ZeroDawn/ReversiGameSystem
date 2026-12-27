@@ -10,10 +10,10 @@ public sealed class MatchesTests
     [TestMethod]
     public void Matches_AccentsCaseAndPunctuation_MatchesCompletePhrase()
     {
-        const string content = "A message: FÓRBIDDEN, WÓRD!";
+        const string Content = "A message: FÓRBIDDEN, WÓRD!";
         bool expectedMatch = true;
 
-        bool actualMatch = ChatContentPolicy.Matches(content, "forbidden word");
+        bool actualMatch = ChatContentPolicy.Matches(Content, "forbidden word");
 
         Assert.AreEqual(expectedMatch, actualMatch);
     }
@@ -21,10 +21,10 @@ public sealed class MatchesTests
     [TestMethod]
     public void Matches_WordInsideAnotherWord_DoesNotMatch()
     {
-        const string content = "An unblockedword fragment";
+        const string Content = "An unblockedword fragment";
         bool expectedMatch = false;
 
-        bool actualMatch = ChatContentPolicy.Matches(content, "blockedword");
+        bool actualMatch = ChatContentPolicy.Matches(Content, "blockedword");
 
         Assert.AreEqual(expectedMatch, actualMatch);
     }
@@ -32,10 +32,10 @@ public sealed class MatchesTests
     [TestMethod]
     public void Matches_EmptyPattern_DoesNotBlockEveryMessage()
     {
-        const string content = "ordinary message";
+        const string Content = "ordinary message";
         bool expectedMatch = false;
 
-        bool actualMatch = ChatContentPolicy.Matches(content, " , ! ");
+        bool actualMatch = ChatContentPolicy.Matches(Content, " , ! ");
 
         Assert.AreEqual(expectedMatch, actualMatch);
     }
@@ -43,10 +43,10 @@ public sealed class MatchesTests
     [TestMethod]
     public void Matches_EmptyContent_DoesNotMatch()
     {
-        const string content = "";
+        const string Content = "";
         bool expectedMatch = false;
 
-        bool actualMatch = ChatContentPolicy.Matches(content, "forbidden");
+        bool actualMatch = ChatContentPolicy.Matches(Content, "forbidden");
 
         Assert.AreEqual(expectedMatch, actualMatch);
     }
@@ -54,10 +54,10 @@ public sealed class MatchesTests
     [TestMethod]
     public void Matches_MultipleSpacesAndSymbols_MatchesNormalizedPhrase()
     {
-        const string content = "hello   ---   WÓRLD!!!";
+        const string Content = "hello   ---   WÓRLD!!!";
         bool expectedMatch = true;
 
-        bool actualMatch = ChatContentPolicy.Matches(content, "hello world");
+        bool actualMatch = ChatContentPolicy.Matches(Content, "hello world");
 
         Assert.AreEqual(expectedMatch, actualMatch);
     }

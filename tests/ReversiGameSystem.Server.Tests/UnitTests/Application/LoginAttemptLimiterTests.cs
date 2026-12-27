@@ -30,7 +30,7 @@ public sealed class LoginAttemptLimiterTests
     [TestMethod]
     public void RecordCodeIssuance_ConcurrentCalls_AllowsOnlyOne()
     {
-        const int expectedIssuances = 1;
+        const int ExpectedIssuances = 1;
         LoginAccount account = CreateAccount();
         LoginAttemptLimiter limiter = new LoginAttemptLimiter(_clock);
         int acceptedIssuances = 0;
@@ -43,7 +43,7 @@ public sealed class LoginAttemptLimiterTests
             }
         });
 
-        Assert.AreEqual(expectedIssuances, acceptedIssuances);
+        Assert.AreEqual(ExpectedIssuances, acceptedIssuances);
     }
 
     [TestMethod]
@@ -88,7 +88,7 @@ public sealed class LoginAttemptLimiterTests
             limiter.RecordCodeVerification(null, Identifier);
         }
         int acceptedRequests = 0;
-        const int expectedAcceptedRequests = 0;
+        const int ExpectedAcceptedRequests = 0;
 
         Parallel.For(0, ConcurrentAttempts, attempt =>
         {
@@ -98,7 +98,7 @@ public sealed class LoginAttemptLimiterTests
             }
         });
 
-        Assert.AreEqual(expectedAcceptedRequests, acceptedRequests);
+        Assert.AreEqual(ExpectedAcceptedRequests, acceptedRequests);
     }
 
     [TestMethod]

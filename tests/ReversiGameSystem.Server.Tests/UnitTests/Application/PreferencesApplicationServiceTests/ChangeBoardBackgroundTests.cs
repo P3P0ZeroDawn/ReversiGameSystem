@@ -17,32 +17,32 @@ public sealed class ChangeBoardBackgroundTests : PreferencesApplicationServiceTe
     {
         ProfileImageData image = CreateValidPngImage();
         PreferencesStatus expectedStatus = PreferencesStatus.MissingSessionToken;
-        const int expectedSaveCount = 0;
-        const int expectedWriteCount = 0;
+        const int ExpectedSaveCount = 0;
+        const int ExpectedWriteCount = 0;
 
         PreferencesStatus actualStatus = Service.ChangeBoardBackground(string.Empty, image);
         int actualSaveCount = Images.SaveCount;
         int actualWriteCount = Repository.WriteCount;
 
         Assert.AreEqual(expectedStatus, actualStatus);
-        Assert.AreEqual(expectedSaveCount, actualSaveCount);
-        Assert.AreEqual(expectedWriteCount, actualWriteCount);
+        Assert.AreEqual(ExpectedSaveCount, actualSaveCount);
+        Assert.AreEqual(ExpectedWriteCount, actualWriteCount);
     }
 
     [TestMethod]
     public void ChangeBoardBackground_NullImage_ReturnsInvalidImageWithoutSave()
     {
         PreferencesStatus expectedStatus = PreferencesStatus.InvalidImage;
-        const int expectedSaveCount = 0;
-        const int expectedWriteCount = 0;
+        const int ExpectedSaveCount = 0;
+        const int ExpectedWriteCount = 0;
 
         PreferencesStatus actualStatus = Service.ChangeBoardBackground(Session.SessionToken, null);
         int actualSaveCount = Images.SaveCount;
         int actualWriteCount = Repository.WriteCount;
 
         Assert.AreEqual(expectedStatus, actualStatus);
-        Assert.AreEqual(expectedSaveCount, actualSaveCount);
-        Assert.AreEqual(expectedWriteCount, actualWriteCount);
+        Assert.AreEqual(ExpectedSaveCount, actualSaveCount);
+        Assert.AreEqual(ExpectedWriteCount, actualWriteCount);
     }
 
     [TestMethod]
@@ -52,16 +52,16 @@ public sealed class ChangeBoardBackgroundTests : PreferencesApplicationServiceTe
             Array.Empty<byte>(),
             PlayerImagePolicy.PngMediaType);
         PreferencesStatus expectedStatus = PreferencesStatus.InvalidImage;
-        const int expectedSaveCount = 0;
-        const int expectedWriteCount = 0;
+        const int ExpectedSaveCount = 0;
+        const int ExpectedWriteCount = 0;
 
         PreferencesStatus actualStatus = Service.ChangeBoardBackground(Session.SessionToken, image);
         int actualSaveCount = Images.SaveCount;
         int actualWriteCount = Repository.WriteCount;
 
         Assert.AreEqual(expectedStatus, actualStatus);
-        Assert.AreEqual(expectedSaveCount, actualSaveCount);
-        Assert.AreEqual(expectedWriteCount, actualWriteCount);
+        Assert.AreEqual(ExpectedSaveCount, actualSaveCount);
+        Assert.AreEqual(ExpectedWriteCount, actualWriteCount);
     }
 
     [TestMethod]
@@ -70,13 +70,13 @@ public sealed class ChangeBoardBackgroundTests : PreferencesApplicationServiceTe
         Repository.IsActiveAccount = false;
         ProfileImageData image = CreateValidPngImage();
         PreferencesStatus expectedStatus = PreferencesStatus.InactiveAccount;
-        const int expectedSaveCount = 0;
+        const int ExpectedSaveCount = 0;
 
         PreferencesStatus actualStatus = Service.ChangeBoardBackground(Session.SessionToken, image);
         int actualSaveCount = Images.SaveCount;
 
         Assert.AreEqual(expectedStatus, actualStatus);
-        Assert.AreEqual(expectedSaveCount, actualSaveCount);
+        Assert.AreEqual(ExpectedSaveCount, actualSaveCount);
     }
 
     [TestMethod]
@@ -85,13 +85,13 @@ public sealed class ChangeBoardBackgroundTests : PreferencesApplicationServiceTe
         Images.SaveResult = new ProfileResult<string>(ProfileStatus.InvalidImage);
         ProfileImageData image = CreateValidPngImage();
         PreferencesStatus expectedStatus = PreferencesStatus.InvalidImage;
-        const int expectedWriteCount = 0;
+        const int ExpectedWriteCount = 0;
 
         PreferencesStatus actualStatus = Service.ChangeBoardBackground(Session.SessionToken, image);
         int actualWriteCount = Repository.WriteCount;
 
         Assert.AreEqual(expectedStatus, actualStatus);
-        Assert.AreEqual(expectedWriteCount, actualWriteCount);
+        Assert.AreEqual(ExpectedWriteCount, actualWriteCount);
     }
 
     [TestMethod]
@@ -100,14 +100,14 @@ public sealed class ChangeBoardBackgroundTests : PreferencesApplicationServiceTe
         Repository.SetBoardBackgroundStatus = PreferencesStatus.InactiveAccount;
         ProfileImageData image = CreateValidPngImage();
         PreferencesStatus expectedStatus = PreferencesStatus.InactiveAccount;
-        const string expectedDeletedReference =
+        const string ExpectedDeletedReference =
             TestDoubles.PlayerImageRepositoryStub.DefaultImageReference;
 
         PreferencesStatus actualStatus = Service.ChangeBoardBackground(Session.SessionToken, image);
         string actualDeletedReference = Images.DeletedReference;
 
         Assert.AreEqual(expectedStatus, actualStatus);
-        Assert.AreEqual(expectedDeletedReference, actualDeletedReference);
+        Assert.AreEqual(ExpectedDeletedReference, actualDeletedReference);
     }
 
     [TestMethod]
@@ -163,12 +163,12 @@ public sealed class ChangeBoardBackgroundTests : PreferencesApplicationServiceTe
     [TestMethod]
     public void ChangeBoardBackground_ValidReplacement_SavesDeletesPreviousAndReturnsSuccess()
     {
-        const string expectedPreviousReference = "board-backgrounds/previous.png";
-        Repository.StoredPreferences.BoardBackgroundReference = expectedPreviousReference;
+        const string ExpectedPreviousReference = "board-backgrounds/previous.png";
+        Repository.StoredPreferences.BoardBackgroundReference = ExpectedPreviousReference;
         ProfileImageData image = CreateValidPngImage();
         PreferencesStatus expectedStatus = PreferencesStatus.Success;
         PlayerImageKind expectedKind = PlayerImageKind.BoardBackground;
-        const string expectedStoredReference =
+        const string ExpectedStoredReference =
             TestDoubles.PlayerImageRepositoryStub.DefaultImageReference;
 
         PreferencesStatus actualStatus = Service.ChangeBoardBackground(Session.SessionToken, image);
@@ -178,8 +178,8 @@ public sealed class ChangeBoardBackgroundTests : PreferencesApplicationServiceTe
 
         Assert.AreEqual(expectedStatus, actualStatus);
         Assert.AreEqual(expectedKind, actualKind);
-        Assert.AreEqual(expectedPreviousReference, actualDeletedReference);
-        Assert.AreEqual(expectedStoredReference, actualStoredReference);
+        Assert.AreEqual(ExpectedPreviousReference, actualDeletedReference);
+        Assert.AreEqual(ExpectedStoredReference, actualStoredReference);
     }
 
     [TestMethod]

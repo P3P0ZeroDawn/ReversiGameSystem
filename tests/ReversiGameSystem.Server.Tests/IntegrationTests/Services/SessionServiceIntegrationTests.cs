@@ -53,8 +53,8 @@ public sealed class SessionServiceIntegrationTests
     [TestMethod]
     public void RequestLoginCode_LimitReached_ReturnsRateLimitFaultThroughWcf()
     {
-        const int allowedAttempts = 5;
-        for (int attempt = 0; attempt < allowedAttempts; attempt++)
+        const int AllowedAttempts = 5;
+        for (int attempt = 0; attempt < AllowedAttempts; attempt++)
         {
             _context.ApplicationService.RequestLoginCode(DefaultUsername, "WrongPassword1!");
         }
@@ -83,7 +83,7 @@ public sealed class SessionServiceIntegrationTests
     [TestMethod]
     public void CompleteLogin_AfterResumingLogin_AcceptsOriginalEmailedCode()
     {
-        const long expectedAccountId = 42;
+        const long ExpectedAccountId = 42;
         _channel.RequestLoginCode(DefaultUsername, DefaultPassword);
         EmailMessage email = TestAssert.IsNotNull(_context.Email);
         string code = Regex.Match(email.Body, @"(?<!#)\b(\d{6})\b").Groups[1].Value;
@@ -91,14 +91,14 @@ public sealed class SessionServiceIntegrationTests
 
         ContractAuthenticatedSession session = _channel.CompleteLogin(DefaultUsername, code);
 
-        Assert.AreEqual(expectedAccountId, session.Account.AccountId);
+        Assert.AreEqual(ExpectedAccountId, session.Account.AccountId);
     }
 
     [TestMethod]
     public void CompleteLogin_FifthFailureAcrossMinutes_ReturnsExpiredFault()
     {
-        const int previousFailures = 4;
-        PrepareSpacedCodeFailures(previousFailures);
+        const int PreviousFailures = 4;
+        PrepareSpacedCodeFailures(PreviousFailures);
 
         Action completeLogin = () => _channel.CompleteLogin(DefaultUsername, string.Empty);
         FaultException<SessionFault> failure =
@@ -110,8 +110,8 @@ public sealed class SessionServiceIntegrationTests
     [TestMethod]
     public void CompleteLogin_ExhaustedCodeAfterRateWindow_StillReturnsExpiredFault()
     {
-        const int failedAttempts = 5;
-        PrepareSpacedCodeFailures(failedAttempts);
+        const int FailedAttempts = 5;
+        PrepareSpacedCodeFailures(FailedAttempts);
         _context.UtcNow = _context.UtcNow.AddMinutes(1);
 
         Action completeLogin = () => _channel.CompleteLogin(DefaultUsername, string.Empty);
@@ -124,9 +124,9 @@ public sealed class SessionServiceIntegrationTests
     [TestMethod]
     public void CompleteLogin_LimitReached_ReturnsRateLimitFaultThroughWcf()
     {
-        const int allowedAttempts = 5;
+        const int AllowedAttempts = 5;
         _context.ConsumeStatus = VerificationStatus.Invalid;
-        for (int attempt = 0; attempt < allowedAttempts; attempt++)
+        for (int attempt = 0; attempt < AllowedAttempts; attempt++)
         {
             _context.ApplicationService.CompleteLogin(DefaultUsername, "000001");
         }
@@ -288,12 +288,12 @@ public sealed class SessionServiceIntegrationTests
     }
     private void PrepareSpacedCodeFailures(int failedAttempts)
     {
-        const int secondsBetweenAttempts = 40;
+        const int SecondsBetweenAttempts = 40;
         _channel.RequestLoginCode(DefaultUsername, DefaultPassword);
         for (int attempt = 0; attempt < failedAttempts; attempt++)
         {
             _context.ApplicationService.CompleteLogin(DefaultUsername, string.Empty);
-            _context.UtcNow = _context.UtcNow.AddSeconds(secondsBetweenAttempts);
+            _context.UtcNow = _context.UtcNow.AddSeconds(SecondsBetweenAttempts);
         }
     }
 }

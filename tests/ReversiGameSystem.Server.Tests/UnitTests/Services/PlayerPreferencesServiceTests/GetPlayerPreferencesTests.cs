@@ -13,14 +13,14 @@ public sealed class GetPlayerPreferencesTests : PlayerPreferencesServiceTestBase
     [TestMethod]
     public void GetPlayerPreferences_ValidSession_MapsAllPreferenceFields()
     {
-        const string expectedLocaleCode = "en-US";
-        const string expectedTimeZoneId = "UTC";
-        const string expectedPieceStyleCode = "PROFILE_PICTURES";
-        const bool expectedUseCustomBackground = true;
-        Repository.StoredPreferences.PreferredLocaleCode = expectedLocaleCode;
-        Repository.StoredPreferences.TimeZoneId = expectedTimeZoneId;
-        Repository.StoredPreferences.PieceStyleCode = expectedPieceStyleCode;
-        Repository.StoredPreferences.UseCustomBoardBackground = expectedUseCustomBackground;
+        const string ExpectedLocaleCode = "en-US";
+        const string ExpectedTimeZoneId = "UTC";
+        const string ExpectedPieceStyleCode = "PROFILE_PICTURES";
+        const bool ExpectedUseCustomBackground = true;
+        Repository.StoredPreferences.PreferredLocaleCode = ExpectedLocaleCode;
+        Repository.StoredPreferences.TimeZoneId = ExpectedTimeZoneId;
+        Repository.StoredPreferences.PieceStyleCode = ExpectedPieceStyleCode;
+        Repository.StoredPreferences.UseCustomBoardBackground = ExpectedUseCustomBackground;
 
         ContractPreferences result = Service.GetPlayerPreferences(Session.SessionToken);
         string actualLocaleCode = result.PreferredLocaleCode;
@@ -28,10 +28,10 @@ public sealed class GetPlayerPreferencesTests : PlayerPreferencesServiceTestBase
         string actualPieceStyleCode = result.PieceStyleCode;
         bool actualUseCustomBackground = result.UseCustomBoardBackground;
 
-        Assert.AreEqual(expectedLocaleCode, actualLocaleCode);
-        Assert.AreEqual(expectedTimeZoneId, actualTimeZoneId);
-        Assert.AreEqual(expectedPieceStyleCode, actualPieceStyleCode);
-        Assert.AreEqual(expectedUseCustomBackground, actualUseCustomBackground);
+        Assert.AreEqual(ExpectedLocaleCode, actualLocaleCode);
+        Assert.AreEqual(ExpectedTimeZoneId, actualTimeZoneId);
+        Assert.AreEqual(ExpectedPieceStyleCode, actualPieceStyleCode);
+        Assert.AreEqual(ExpectedUseCustomBackground, actualUseCustomBackground);
     }
 
     [TestMethod]

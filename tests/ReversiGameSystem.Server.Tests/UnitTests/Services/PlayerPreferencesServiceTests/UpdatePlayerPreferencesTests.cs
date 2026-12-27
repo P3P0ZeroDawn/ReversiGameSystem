@@ -13,15 +13,15 @@ public sealed class UpdatePlayerPreferencesTests : PlayerPreferencesServiceTestB
     [TestMethod]
     public void UpdatePlayerPreferences_ValidContract_MapsAndSavesPreferences()
     {
-        const string expectedLocaleCode = "en-US";
-        const string expectedPieceStyleCode = "PROFILE_PICTURES";
-        const string expectedTimeZoneId = "UTC";
-        const bool expectedUseCustomBackground = true;
+        const string ExpectedLocaleCode = "en-US";
+        const string ExpectedPieceStyleCode = "PROFILE_PICTURES";
+        const string ExpectedTimeZoneId = "UTC";
+        const bool ExpectedUseCustomBackground = true;
         ContractPreferences request = CreateContractPreferences(
-            expectedLocaleCode,
-            expectedPieceStyleCode,
-            expectedTimeZoneId,
-            expectedUseCustomBackground);
+            ExpectedLocaleCode,
+            ExpectedPieceStyleCode,
+            ExpectedTimeZoneId,
+            ExpectedUseCustomBackground);
 
         Service.UpdatePlayerPreferences(Session.SessionToken, request);
         string actualLocaleCode = Repository.StoredPreferences.PreferredLocaleCode;
@@ -29,10 +29,10 @@ public sealed class UpdatePlayerPreferencesTests : PlayerPreferencesServiceTestB
         string? actualTimeZoneId = Repository.StoredPreferences.TimeZoneId;
         bool actualUseCustomBackground = Repository.StoredPreferences.UseCustomBoardBackground;
 
-        Assert.AreEqual(expectedLocaleCode, actualLocaleCode);
-        Assert.AreEqual(expectedPieceStyleCode, actualPieceStyleCode);
-        Assert.AreEqual(expectedTimeZoneId, actualTimeZoneId);
-        Assert.AreEqual(expectedUseCustomBackground, actualUseCustomBackground);
+        Assert.AreEqual(ExpectedLocaleCode, actualLocaleCode);
+        Assert.AreEqual(ExpectedPieceStyleCode, actualPieceStyleCode);
+        Assert.AreEqual(ExpectedTimeZoneId, actualTimeZoneId);
+        Assert.AreEqual(ExpectedUseCustomBackground, actualUseCustomBackground);
     }
 
     [TestMethod]

@@ -58,10 +58,10 @@ public sealed class ValidateTests
     [TestMethod]
     public void Validate_WithoutUppercase_ReturnsMissingUppercaseLetter()
     {
-        const string password = "lower123!";
+        const string Password = "lower123!";
         PasswordValidationStatus expectedStatus = PasswordValidationStatus.MissingUppercaseLetter;
 
-        PasswordValidationStatus actualStatus = PasswordPolicy.Validate(password);
+        PasswordValidationStatus actualStatus = PasswordPolicy.Validate(Password);
 
         Assert.AreEqual(expectedStatus, actualStatus);
     }
@@ -69,10 +69,10 @@ public sealed class ValidateTests
     [TestMethod]
     public void Validate_WithoutLowercase_ReturnsMissingLowercaseLetter()
     {
-        const string password = "UPPER123!";
+        const string Password = "UPPER123!";
         PasswordValidationStatus expectedStatus = PasswordValidationStatus.MissingLowercaseLetter;
 
-        PasswordValidationStatus actualStatus = PasswordPolicy.Validate(password);
+        PasswordValidationStatus actualStatus = PasswordPolicy.Validate(Password);
 
         Assert.AreEqual(expectedStatus, actualStatus);
     }
@@ -80,10 +80,10 @@ public sealed class ValidateTests
     [TestMethod]
     public void Validate_WithoutDigit_ReturnsMissingDigit()
     {
-        const string password = "Uppercase!";
+        const string Password = "Uppercase!";
         PasswordValidationStatus expectedStatus = PasswordValidationStatus.MissingDigit;
 
-        PasswordValidationStatus actualStatus = PasswordPolicy.Validate(password);
+        PasswordValidationStatus actualStatus = PasswordPolicy.Validate(Password);
 
         Assert.AreEqual(expectedStatus, actualStatus);
     }

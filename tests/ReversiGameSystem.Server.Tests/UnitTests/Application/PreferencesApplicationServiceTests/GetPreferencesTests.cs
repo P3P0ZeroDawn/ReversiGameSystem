@@ -14,14 +14,14 @@ public sealed class GetPreferencesTests : PreferencesApplicationServiceTestBase
     public void GetPreferences_MissingToken_ReturnsMissingSessionTokenWithoutRead(string token)
     {
         PreferencesStatus expectedStatus = PreferencesStatus.MissingSessionToken;
-        const int expectedReadCount = 0;
+        const int ExpectedReadCount = 0;
 
         PreferencesAccess access = Service.GetPreferences(token);
         PreferencesStatus actualStatus = access.Status;
         int actualReadCount = Repository.ReadCount;
 
         Assert.AreEqual(expectedStatus, actualStatus);
-        Assert.AreEqual(expectedReadCount, actualReadCount);
+        Assert.AreEqual(ExpectedReadCount, actualReadCount);
     }
 
     [TestMethod]
@@ -29,14 +29,14 @@ public sealed class GetPreferencesTests : PreferencesApplicationServiceTestBase
     {
         Sessions.RevokeSession(Session.SessionToken);
         PreferencesStatus expectedStatus = PreferencesStatus.InvalidSession;
-        const int expectedReadCount = 0;
+        const int ExpectedReadCount = 0;
 
         PreferencesAccess access = Service.GetPreferences(Session.SessionToken);
         PreferencesStatus actualStatus = access.Status;
         int actualReadCount = Repository.ReadCount;
 
         Assert.AreEqual(expectedStatus, actualStatus);
-        Assert.AreEqual(expectedReadCount, actualReadCount);
+        Assert.AreEqual(ExpectedReadCount, actualReadCount);
     }
 
     [TestMethod]

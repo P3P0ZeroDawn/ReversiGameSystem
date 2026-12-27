@@ -160,13 +160,13 @@ public sealed class StoredAccountDataTests : SessionApplicationServiceTestBase
     [TestMethod]
     public void RequestLoginCode_StoredEmailWithWhitespace_UsesNormalizedRecipient()
     {
-        const string expectedRecipient = "player@example.com";
+        const string ExpectedRecipient = "player@example.com";
         ConfigureStoredAccount(emailAddress: "  player@example.com  ");
 
         _auditedService.RequestLoginCode(Username, Password);
         string? actualRecipient = EmailSender.LastRecipientAddress;
 
-        Assert.AreEqual(expectedRecipient, actualRecipient);
+        Assert.AreEqual(ExpectedRecipient, actualRecipient);
     }
 
     [TestMethod]

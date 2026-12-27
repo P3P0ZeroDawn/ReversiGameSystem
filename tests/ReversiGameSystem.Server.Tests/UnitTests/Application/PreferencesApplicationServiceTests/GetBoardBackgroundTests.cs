@@ -18,14 +18,14 @@ public sealed class GetBoardBackgroundTests : PreferencesApplicationServiceTestB
     {
         Sessions.RevokeSession(Session.SessionToken);
         PreferencesStatus expectedStatus = PreferencesStatus.InvalidSession;
-        const int expectedImageReadCount = 0;
+        const int ExpectedImageReadCount = 0;
 
         PreferencesAccess access = Service.GetBoardBackground(Session.SessionToken);
         PreferencesStatus actualStatus = access.Status;
         int actualImageReadCount = Images.ReadCount;
 
         Assert.AreEqual(expectedStatus, actualStatus);
-        Assert.AreEqual(expectedImageReadCount, actualImageReadCount);
+        Assert.AreEqual(ExpectedImageReadCount, actualImageReadCount);
     }
 
     [TestMethod]
@@ -33,7 +33,7 @@ public sealed class GetBoardBackgroundTests : PreferencesApplicationServiceTestB
     {
         Repository.StoredPreferences.BoardBackgroundReference = string.Empty;
         PreferencesStatus expectedStatus = PreferencesStatus.Success;
-        const int expectedImageReadCount = 0;
+        const int ExpectedImageReadCount = 0;
 
         PreferencesAccess access = Service.GetBoardBackground(Session.SessionToken);
         PreferencesStatus actualStatus = access.Status;
@@ -42,15 +42,15 @@ public sealed class GetBoardBackgroundTests : PreferencesApplicationServiceTestB
 
         Assert.AreEqual(expectedStatus, actualStatus);
         Assert.IsNull(actualImage);
-        Assert.AreEqual(expectedImageReadCount, actualImageReadCount);
+        Assert.AreEqual(ExpectedImageReadCount, actualImageReadCount);
     }
 
     [TestMethod]
     public void GetBoardBackground_DisabledBackgroundWithReference_ReturnsStoredImage()
     {
-        const string expectedReference = "board-backgrounds/custom.png";
+        const string ExpectedReference = "board-backgrounds/custom.png";
         Repository.StoredPreferences.UseCustomBoardBackground = false;
-        Repository.StoredPreferences.BoardBackgroundReference = expectedReference;
+        Repository.StoredPreferences.BoardBackgroundReference = ExpectedReference;
         PreferencesStatus expectedStatus = PreferencesStatus.Success;
         ProfileImageData expectedImage = Images.StoredImage;
 
@@ -61,7 +61,7 @@ public sealed class GetBoardBackgroundTests : PreferencesApplicationServiceTestB
 
         Assert.AreEqual(expectedStatus, actualStatus);
         Assert.AreSame(expectedImage, actualImage);
-        Assert.AreEqual(expectedReference, actualReference);
+        Assert.AreEqual(ExpectedReference, actualReference);
     }
     [TestMethod]
     public void GetBoardBackground_StorageFailure_AttachesAffectedAccount()

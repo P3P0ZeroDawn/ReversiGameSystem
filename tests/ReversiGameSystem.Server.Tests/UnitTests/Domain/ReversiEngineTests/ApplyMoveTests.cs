@@ -11,26 +11,26 @@ public sealed class ApplyMoveTests
     [TestMethod]
     public void ApplyMove_NullBoard_ThrowsArgumentNullException()
     {
-        const string expectedParamName = "board";
+        const string ExpectedParamName = "board";
         Action action = () => ReversiEngine.ApplyMove(null!, 2, 3, ReversiEngine.Black);
 
         ArgumentNullException exception = Assert.Throws<ArgumentNullException>(action);
         string actualParamName = exception.ParamName;
 
-        Assert.AreEqual(expectedParamName, actualParamName);
+        Assert.AreEqual(ExpectedParamName, actualParamName);
     }
 
     [TestMethod]
     public void ApplyMove_InvalidBoardLength_ThrowsArgumentException()
     {
         int[] board = new int[10];
-        const string expectedParamName = "board";
+        const string ExpectedParamName = "board";
         Action action = () => ReversiEngine.ApplyMove(board, 2, 3, ReversiEngine.Black);
 
         ArgumentException exception = Assert.Throws<ArgumentException>(action);
         string actualParamName = exception.ParamName;
 
-        Assert.AreEqual(expectedParamName, actualParamName);
+        Assert.AreEqual(ExpectedParamName, actualParamName);
     }
 
     [TestMethod]
@@ -44,7 +44,7 @@ public sealed class ApplyMoveTests
         int disc)
     {
         int[] board = ReversiEngine.CreateInitialBoard();
-        const int expectedFlippedCount = 0;
+        const int ExpectedFlippedCount = 0;
         int expectedEmptyCell = ReversiEngine.Empty;
         int expectedWhiteCell = ReversiEngine.White;
 
@@ -53,7 +53,7 @@ public sealed class ApplyMoveTests
         int actualEmptyCell = board[(2 * ReversiEngine.BoardSize) + 3];
         int actualWhiteCell = board[(3 * ReversiEngine.BoardSize) + 3];
 
-        Assert.AreEqual(expectedFlippedCount, actualFlippedCount);
+        Assert.AreEqual(ExpectedFlippedCount, actualFlippedCount);
         Assert.AreEqual(expectedEmptyCell, actualEmptyCell);
         Assert.AreEqual(expectedWhiteCell, actualWhiteCell);
     }
@@ -62,8 +62,8 @@ public sealed class ApplyMoveTests
     public void ApplyMove_ValidMove_PlacesDiscAndFlipsBracketedCells()
     {
         int[] board = ReversiEngine.CreateInitialBoard();
-        const int expectedFlippedCount = 1;
-        const int expectedFlippedIndex = (3 * ReversiEngine.BoardSize) + 3;
+        const int ExpectedFlippedCount = 1;
+        const int ExpectedFlippedIndex = (3 * ReversiEngine.BoardSize) + 3;
         int expectedBlack = ReversiEngine.Black;
 
         int[] flipped = ReversiEngine.ApplyMove(board, 2, 3, ReversiEngine.Black);
@@ -72,8 +72,8 @@ public sealed class ApplyMoveTests
         int actualPlacedCell = board[(2 * ReversiEngine.BoardSize) + 3];
         int actualFlippedCell = board[(3 * ReversiEngine.BoardSize) + 3];
 
-        Assert.AreEqual(expectedFlippedCount, actualFlippedCount);
-        Assert.AreEqual(expectedFlippedIndex, actualFlippedIndex);
+        Assert.AreEqual(ExpectedFlippedCount, actualFlippedCount);
+        Assert.AreEqual(ExpectedFlippedIndex, actualFlippedIndex);
         Assert.AreEqual(expectedBlack, actualPlacedCell);
         Assert.AreEqual(expectedBlack, actualFlippedCell);
     }
@@ -88,7 +88,7 @@ public sealed class ApplyMoveTests
         board[(5 * ReversiEngine.BoardSize) + 3] = ReversiEngine.Black;
         board[(4 * ReversiEngine.BoardSize) + 4] = ReversiEngine.White;
         board[(5 * ReversiEngine.BoardSize) + 5] = ReversiEngine.Black;
-        const int expectedFlippedCount = 3;
+        const int ExpectedFlippedCount = 3;
         int expectedBlack = ReversiEngine.Black;
 
         int[] flipped = ReversiEngine.ApplyMove(board, 3, 3, ReversiEngine.Black);
@@ -98,7 +98,7 @@ public sealed class ApplyMoveTests
         int actualVerticalCell = board[(4 * ReversiEngine.BoardSize) + 3];
         int actualDiagonalCell = board[(4 * ReversiEngine.BoardSize) + 4];
 
-        Assert.AreEqual(expectedFlippedCount, actualFlippedCount);
+        Assert.AreEqual(ExpectedFlippedCount, actualFlippedCount);
         Assert.AreEqual(expectedBlack, actualOriginCell);
         Assert.AreEqual(expectedBlack, actualHorizontalCell);
         Assert.AreEqual(expectedBlack, actualVerticalCell);

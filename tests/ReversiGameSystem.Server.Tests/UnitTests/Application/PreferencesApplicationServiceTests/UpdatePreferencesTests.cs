@@ -16,16 +16,16 @@ public sealed class UpdatePreferencesTests : PreferencesApplicationServiceTestBa
     {
         PlayerPreferences preferences = CreatePreferences();
         PreferencesStatus expectedStatus = PreferencesStatus.MissingSessionToken;
-        const int expectedReadCount = 0;
-        const int expectedWriteCount = 0;
+        const int ExpectedReadCount = 0;
+        const int ExpectedWriteCount = 0;
 
         PreferencesStatus actualStatus = Service.UpdatePreferences(token, preferences);
         int actualReadCount = Repository.ReadCount;
         int actualWriteCount = Repository.WriteCount;
 
         Assert.AreEqual(expectedStatus, actualStatus);
-        Assert.AreEqual(expectedReadCount, actualReadCount);
-        Assert.AreEqual(expectedWriteCount, actualWriteCount);
+        Assert.AreEqual(ExpectedReadCount, actualReadCount);
+        Assert.AreEqual(ExpectedWriteCount, actualWriteCount);
     }
 
     [TestMethod]
@@ -34,8 +34,8 @@ public sealed class UpdatePreferencesTests : PreferencesApplicationServiceTestBa
         Sessions.RevokeSession(Session.SessionToken);
         PlayerPreferences preferences = CreatePreferences();
         PreferencesStatus expectedStatus = PreferencesStatus.InvalidSession;
-        const int expectedReadCount = 0;
-        const int expectedWriteCount = 0;
+        const int ExpectedReadCount = 0;
+        const int ExpectedWriteCount = 0;
 
         PreferencesStatus actualStatus =
             Service.UpdatePreferences(Session.SessionToken, preferences);
@@ -43,8 +43,8 @@ public sealed class UpdatePreferencesTests : PreferencesApplicationServiceTestBa
         int actualWriteCount = Repository.WriteCount;
 
         Assert.AreEqual(expectedStatus, actualStatus);
-        Assert.AreEqual(expectedReadCount, actualReadCount);
-        Assert.AreEqual(expectedWriteCount, actualWriteCount);
+        Assert.AreEqual(ExpectedReadCount, actualReadCount);
+        Assert.AreEqual(ExpectedWriteCount, actualWriteCount);
     }
 
     [TestMethod]
@@ -53,27 +53,27 @@ public sealed class UpdatePreferencesTests : PreferencesApplicationServiceTestBa
         Repository.IsActiveAccount = false;
         PlayerPreferences preferences = CreatePreferences();
         PreferencesStatus expectedStatus = PreferencesStatus.InactiveAccount;
-        const int expectedWriteCount = 0;
+        const int ExpectedWriteCount = 0;
 
         PreferencesStatus actualStatus =
             Service.UpdatePreferences(Session.SessionToken, preferences);
         int actualWriteCount = Repository.WriteCount;
 
         Assert.AreEqual(expectedStatus, actualStatus);
-        Assert.AreEqual(expectedWriteCount, actualWriteCount);
+        Assert.AreEqual(ExpectedWriteCount, actualWriteCount);
     }
 
     [TestMethod]
     public void UpdatePreferences_NullPreferences_ReturnsMissingPreferencesWithoutWrite()
     {
         PreferencesStatus expectedStatus = PreferencesStatus.MissingPreferences;
-        const int expectedWriteCount = 0;
+        const int ExpectedWriteCount = 0;
 
         PreferencesStatus actualStatus = Service.UpdatePreferences(Session.SessionToken, null);
         int actualWriteCount = Repository.WriteCount;
 
         Assert.AreEqual(expectedStatus, actualStatus);
-        Assert.AreEqual(expectedWriteCount, actualWriteCount);
+        Assert.AreEqual(ExpectedWriteCount, actualWriteCount);
     }
 
     [TestMethod]
@@ -81,14 +81,14 @@ public sealed class UpdatePreferencesTests : PreferencesApplicationServiceTestBa
     {
         PlayerPreferences preferences = CreatePreferences(localeCode: "fr-FR");
         PreferencesStatus expectedStatus = PreferencesStatus.InvalidLocale;
-        const int expectedWriteCount = 0;
+        const int ExpectedWriteCount = 0;
 
         PreferencesStatus actualStatus =
             Service.UpdatePreferences(Session.SessionToken, preferences);
         int actualWriteCount = Repository.WriteCount;
 
         Assert.AreEqual(expectedStatus, actualStatus);
-        Assert.AreEqual(expectedWriteCount, actualWriteCount);
+        Assert.AreEqual(ExpectedWriteCount, actualWriteCount);
     }
 
     [TestMethod]
@@ -96,14 +96,14 @@ public sealed class UpdatePreferencesTests : PreferencesApplicationServiceTestBa
     {
         PlayerPreferences preferences = CreatePreferences(pieceStyleCode: "UNKNOWN");
         PreferencesStatus expectedStatus = PreferencesStatus.InvalidPieceStyle;
-        const int expectedWriteCount = 0;
+        const int ExpectedWriteCount = 0;
 
         PreferencesStatus actualStatus =
             Service.UpdatePreferences(Session.SessionToken, preferences);
         int actualWriteCount = Repository.WriteCount;
 
         Assert.AreEqual(expectedStatus, actualStatus);
-        Assert.AreEqual(expectedWriteCount, actualWriteCount);
+        Assert.AreEqual(ExpectedWriteCount, actualWriteCount);
     }
 
     [TestMethod]
@@ -115,14 +115,14 @@ public sealed class UpdatePreferencesTests : PreferencesApplicationServiceTestBa
     {
         PlayerPreferences preferences = CreatePreferences(timeZoneId: timeZoneId);
         PreferencesStatus expectedStatus = PreferencesStatus.InvalidTimeZone;
-        const int expectedWriteCount = 0;
+        const int ExpectedWriteCount = 0;
 
         PreferencesStatus actualStatus =
             Service.UpdatePreferences(Session.SessionToken, preferences);
         int actualWriteCount = Repository.WriteCount;
 
         Assert.AreEqual(expectedStatus, actualStatus);
-        Assert.AreEqual(expectedWriteCount, actualWriteCount);
+        Assert.AreEqual(ExpectedWriteCount, actualWriteCount);
     }
 
     [TestMethod]

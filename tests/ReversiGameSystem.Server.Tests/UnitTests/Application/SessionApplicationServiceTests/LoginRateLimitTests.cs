@@ -33,14 +33,14 @@ public sealed class LoginRateLimitTests : SessionApplicationServiceTestBase
     [TestMethod]
     public void RequestLoginCode_RepeatedRequests_QueuesOnlyOneEmail()
     {
-        const int expectedEmailCount = 1;
+        const int ExpectedEmailCount = 1;
         Accounts.FindByLoginResult = new AccountResult<LoginAccount>(CreateLoginAccount());
         for (int attempt = 0; attempt <= AllowedAttempts; attempt++)
         {
             Service.RequestLoginCode(Username, Password);
         }
 
-        Assert.AreEqual(expectedEmailCount, EmailSender.SendCallCount);
+        Assert.AreEqual(ExpectedEmailCount, EmailSender.SendCallCount);
     }
 
     [TestMethod]
@@ -256,7 +256,7 @@ public sealed class LoginRateLimitTests : SessionApplicationServiceTestBase
     [TestMethod]
     public void RequestLoginCode_VerificationLimitReached_DoesNotQueueAnotherEmail()
     {
-        const int expectedEmailCount = 1;
+        const int ExpectedEmailCount = 1;
         Accounts.FindByLoginResult = new AccountResult<LoginAccount>(CreateLoginAccount());
         Service.RequestLoginCode(Username, Password);
         VerificationCodes.VerificationResult = VerificationStatus.Invalid;
@@ -267,7 +267,7 @@ public sealed class LoginRateLimitTests : SessionApplicationServiceTestBase
 
         Service.RequestLoginCode(Username, Password);
 
-        Assert.AreEqual(expectedEmailCount, EmailSender.SendCallCount);
+        Assert.AreEqual(ExpectedEmailCount, EmailSender.SendCallCount);
     }
 
     [TestMethod]

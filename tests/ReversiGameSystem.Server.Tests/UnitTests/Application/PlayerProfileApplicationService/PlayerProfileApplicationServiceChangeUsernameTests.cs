@@ -32,12 +32,12 @@ public sealed class PlayerProfileApplicationServiceChangeUsernameTests
     [TestMethod]
     public void ChangeUsername_UnchangedName_DoesNotCallRepository()
     {
-        const int expectedCalls = 0;
+        const int ExpectedCalls = 0;
         string token = AddAuthenticatedSession(AccountId, OriginalUsername);
 
         Service.ChangeUsername(token, OriginalUsername);
 
-        Assert.AreEqual(expectedCalls, Profiles.ChangeUsernameCalls);
+        Assert.AreEqual(ExpectedCalls, Profiles.ChangeUsernameCalls);
     }
 
     [TestMethod]
@@ -95,14 +95,14 @@ public sealed class PlayerProfileApplicationServiceChangeUsernameTests
     [TestMethod]
     public void ChangeUsername_ValidUsername_DoesNotChangeAnotherAccount()
     {
-        const long otherAccountId = 20;
-        const string otherUsername = "AnotherPlayer";
+        const long OtherAccountId = 20;
+        const string OtherUsername = "AnotherPlayer";
         string token = AddAuthenticatedSession(AccountId, OriginalUsername);
-        string otherToken = AddAuthenticatedSession(otherAccountId, otherUsername);
+        string otherToken = AddAuthenticatedSession(OtherAccountId, OtherUsername);
 
         Service.ChangeUsername(token, UpdatedUsername);
 
-        Assert.AreEqual(otherUsername, Sessions.FindAuthenticated(otherToken).Value!.Username);
+        Assert.AreEqual(OtherUsername, Sessions.FindAuthenticated(otherToken).Value!.Username);
     }
 
     [TestMethod]

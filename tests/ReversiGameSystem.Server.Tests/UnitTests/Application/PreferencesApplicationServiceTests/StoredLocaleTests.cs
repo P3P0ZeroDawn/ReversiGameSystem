@@ -28,23 +28,23 @@ public sealed class StoredLocaleTests : PreferencesApplicationServiceTestBase
     [TestMethod]
     public void GetPreferences_UnsupportedLocale_DoesNotChangeStoredLocale()
     {
-        const string storedLocale = "fr-FR";
-        Repository.StoredPreferences.PreferredLocaleCode = storedLocale;
+        const string StoredLocale = "fr-FR";
+        Repository.StoredPreferences.PreferredLocaleCode = StoredLocale;
 
         Service.GetPreferences(Session.SessionToken);
 
-        Assert.AreEqual(storedLocale, Repository.StoredPreferences.PreferredLocaleCode);
+        Assert.AreEqual(StoredLocale, Repository.StoredPreferences.PreferredLocaleCode);
     }
 
     [TestMethod]
     public void GetPreferences_UnsupportedLocale_DoesNotSavePreferences()
     {
-        const int expectedWriteCount = 0;
+        const int ExpectedWriteCount = 0;
         Repository.StoredPreferences.PreferredLocaleCode = "fr-FR";
 
         Service.GetPreferences(Session.SessionToken);
 
-        Assert.AreEqual(expectedWriteCount, Repository.WriteCount);
+        Assert.AreEqual(ExpectedWriteCount, Repository.WriteCount);
     }
 
     [TestMethod]

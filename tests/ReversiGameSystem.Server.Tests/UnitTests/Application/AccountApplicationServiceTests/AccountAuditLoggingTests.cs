@@ -75,28 +75,28 @@ public sealed class AccountAuditLoggingTests : AccountApplicationServiceTestBase
     [TestMethod]
     public void CompleteRegistration_ValidCode_OmitsRawEmailPasswordAndCodeFromLogs()
     {
-        const string password = "StrongPassword1!";
-        const string code = "123456";
-        const string rawEmail = "new.player@example.com";
+        const string Password = "StrongPassword1!";
+        const string Code = "123456";
+        const string RawEmail = "new.player@example.com";
         Accounts.CreateAccountResult = new AccountResult<long>(88);
         VerificationCodes.VerificationResult = VerificationStatus.Accepted;
         RecordingLogger<AccountApplicationService> logger =
             new RecordingLogger<AccountApplicationService>();
         AccountApplicationService auditedService = CreateAuditedAccountService(logger);
         NewAccountRegistration registration = new NewAccountRegistration(
-            code,
+            Code,
             "NewPlayer",
-            rawEmail,
-            password,
+            RawEmail,
+            Password,
             "en-US",
             null);
         bool expectedContainsSecrets = false;
 
         auditedService.CompleteRegistration(registration);
         bool actualContainsSecrets = logger.Entries.Any(entry =>
-            entry.Message.Contains(rawEmail)
-            || entry.Message.Contains(password)
-            || entry.Message.Contains(code));
+            entry.Message.Contains(RawEmail)
+            || entry.Message.Contains(Password)
+            || entry.Message.Contains(Code));
 
         Assert.AreEqual(expectedContainsSecrets, actualContainsSecrets);
     }
@@ -104,16 +104,16 @@ public sealed class AccountAuditLoggingTests : AccountApplicationServiceTestBase
     [TestMethod]
     public void ChangePassword_IncorrectCurrentPassword_LogsWarningWithAccountIdAndReason()
     {
-        const string token = "auth-token-99";
+        const string Token = "auth-token-99";
         LoginAccount account = CreateLoginAccount(accountId: 99, password: "CurrentPassword1!");
         Accounts.FindByIdResult = new AccountResult<LoginAccount>(account);
-        AddAuthenticatedSession(token, 99, "player@example.com");
+        AddAuthenticatedSession(Token, 99, "player@example.com");
         RecordingLogger<AccountApplicationService> logger =
             new RecordingLogger<AccountApplicationService>();
         AccountApplicationService auditedService = CreateAuditedAccountService(logger);
         bool expectedLogged = true;
 
-        auditedService.ChangePassword(token, "WrongPassword1!", "NewPassword1!");
+        auditedService.ChangePassword(Token, "WrongPassword1!", "NewPassword1!");
         bool actualLogged = logger.Entries.Any(entry =>
             entry.Level == LogLevel.Warning
             && entry.Message.Contains("99")
@@ -125,22 +125,22 @@ public sealed class AccountAuditLoggingTests : AccountApplicationServiceTestBase
     [TestMethod]
     public void ChangePassword_IncorrectCurrentPassword_OmitsPasswordsAndTokenFromLogs()
     {
-        const string wrongPassword = "WrongPassword1!";
-        const string newPassword = "NewPassword1!";
-        const string token = "auth-token-99";
+        const string WrongPassword = "WrongPassword1!";
+        const string NewPassword = "NewPassword1!";
+        const string Token = "auth-token-99";
         LoginAccount account = CreateLoginAccount(accountId: 99, password: "CurrentPassword1!");
         Accounts.FindByIdResult = new AccountResult<LoginAccount>(account);
-        AddAuthenticatedSession(token, 99, "player@example.com");
+        AddAuthenticatedSession(Token, 99, "player@example.com");
         RecordingLogger<AccountApplicationService> logger =
             new RecordingLogger<AccountApplicationService>();
         AccountApplicationService auditedService = CreateAuditedAccountService(logger);
         bool expectedContainsSecrets = false;
 
-        auditedService.ChangePassword(token, wrongPassword, newPassword);
+        auditedService.ChangePassword(Token, WrongPassword, NewPassword);
         bool actualContainsSecrets = logger.Entries.Any(entry =>
-            entry.Message.Contains(wrongPassword)
-            || entry.Message.Contains(newPassword)
-            || entry.Message.Contains(token));
+            entry.Message.Contains(WrongPassword)
+            || entry.Message.Contains(NewPassword)
+            || entry.Message.Contains(Token));
 
         Assert.AreEqual(expectedContainsSecrets, actualContainsSecrets);
     }
@@ -167,8 +167,8 @@ public sealed class AccountAuditLoggingTests : AccountApplicationServiceTestBase
     [TestMethod]
     public void ResetPassword_ValidCode_LogsInformationWithoutSecrets()
     {
-        const string newPassword = "UpdatedPassword1!";
-        const string code = "654321";
+        const string NewPassword = "UpdatedPassword1!";
+        const string Code = "654321";
         LoginAccount account = CreateLoginAccount(accountId: 55);
         Accounts.FindByEmailResult = new AccountResult<LoginAccount>(account);
         VerificationCodes.VerificationResult = VerificationStatus.Accepted;
@@ -177,12 +177,12 @@ public sealed class AccountAuditLoggingTests : AccountApplicationServiceTestBase
         AccountApplicationService auditedService = CreateAuditedAccountService(logger);
         bool expectedLogged = true;
 
-        auditedService.ResetPassword(account.EmailAddress, code, newPassword);
+        auditedService.ResetPassword(account.EmailAddress, Code, NewPassword);
         bool actualLogged = logger.Entries.Any(entry =>
             entry.Level == LogLevel.Information
             && entry.Message.Contains("Password reset completed for account 55")
-            && !entry.Message.Contains(newPassword)
-            && !entry.Message.Contains(code)
+            && !entry.Message.Contains(NewPassword)
+            && !entry.Message.Contains(Code)
             && !entry.Message.Contains(account.EmailAddress));
 
         Assert.AreEqual(expectedLogged, actualLogged);
@@ -191,22 +191,22 @@ public sealed class AccountAuditLoggingTests : AccountApplicationServiceTestBase
     [TestMethod]
     public void DeactivateAccount_ValidPassword_LogsInformationWithoutPasswordOrToken()
     {
-        const string password = "CurrentPassword1!";
-        const string token = "auth-token-55";
-        LoginAccount account = CreateLoginAccount(accountId: 55, password: password);
+        const string Password = "CurrentPassword1!";
+        const string Token = "auth-token-55";
+        LoginAccount account = CreateLoginAccount(accountId: 55, password: Password);
         Accounts.FindByIdResult = new AccountResult<LoginAccount>(account);
-        AddAuthenticatedSession(token, 55, account.EmailAddress);
+        AddAuthenticatedSession(Token, 55, account.EmailAddress);
         RecordingLogger<AccountApplicationService> logger =
             new RecordingLogger<AccountApplicationService>();
         AccountApplicationService auditedService = CreateAuditedAccountService(logger);
         bool expectedLogged = true;
 
-        auditedService.DeactivateAccount(token, password);
+        auditedService.DeactivateAccount(Token, Password);
         bool actualLogged = logger.Entries.Any(entry =>
             entry.Level == LogLevel.Information
             && entry.Message.Contains("Account 55 deactivated")
-            && !entry.Message.Contains(password)
-            && !entry.Message.Contains(token));
+            && !entry.Message.Contains(Password)
+            && !entry.Message.Contains(Token));
 
         Assert.AreEqual(expectedLogged, actualLogged);
     }
@@ -214,8 +214,8 @@ public sealed class AccountAuditLoggingTests : AccountApplicationServiceTestBase
     [TestMethod]
     public void ChangeUsername_ValidName_LogsAccountWithoutUsernameOrToken()
     {
-        const string token = "profile-token-1";
-        AddAuthenticatedSession(token, 33, "old@example.com");
+        const string Token = "profile-token-1";
+        AddAuthenticatedSession(Token, 33, "old@example.com");
         PlayerProfileRepositoryStub profiles = new PlayerProfileRepositoryStub();
         RecordingLogger<AppPlayerProfileService> logger =
             new RecordingLogger<AppPlayerProfileService>();
@@ -226,12 +226,12 @@ public sealed class AccountAuditLoggingTests : AccountApplicationServiceTestBase
             logger);
         bool expectedLogged = true;
 
-        profileService.ChangeUsername(token, "NewName33");
+        profileService.ChangeUsername(Token, "NewName33");
         bool actualLogged = logger.Entries.Any(entry =>
             entry.Level == LogLevel.Information
             && entry.Message.Contains("33")
             && !entry.Message.Contains("NewName33")
-            && !entry.Message.Contains(token));
+            && !entry.Message.Contains(Token));
 
         Assert.AreEqual(expectedLogged, actualLogged);
     }
