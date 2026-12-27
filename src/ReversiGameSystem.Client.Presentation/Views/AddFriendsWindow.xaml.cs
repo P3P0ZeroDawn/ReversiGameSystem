@@ -1,6 +1,5 @@
 using System;
 using System.ComponentModel;
-using System.ServiceModel;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -9,6 +8,7 @@ using System.Windows.Input;
 using Microsoft.Extensions.Logging;
 using ReversiGameSystem.Features.Friendships;
 using ReversiGameSystem.Friendships;
+using ReversiGameSystem.Infrastructure;
 using ReversiGameSystem.Localization;
 using ReversiGameSystem.Services;
 
@@ -80,7 +80,7 @@ internal partial class AddFriendsWindow : Window
             FriendshipStatus status = await _viewModel.FindPlayers(searchTextBox.Text);
             RenderSearchQueryResult(status);
         }
-        catch (FaultException<ServerProxy.ServiceFault> exception)
+        catch (Exception exception) when (RemoteCall.IsServiceResponseFailure(exception))
         {
             if (IsLoaded && _viewModel.IsCurrentSession())
             {
@@ -158,7 +158,7 @@ internal partial class AddFriendsWindow : Window
         {
             FriendshipStatus status = await _viewModel.SendFriendRequest(recipient.AccountId);
             searchLoadingIndicator.Tag = _viewModel.IsSearching;
-            if (!IsLoaded)
+            if (!IsLoaded || !_viewModel.IsCurrentSession())
             {
                 return;
             }
@@ -169,21 +169,19 @@ internal partial class AddFriendsWindow : Window
             }
             else if (status != FriendshipStatus.SubmissionInProgress)
             {
-                _dialogService.ShowFriendshipFailure(this, status);
+                _dialogService.ShowFriendshipChangeFailure(
+                    this, status, "FriendRequest", recipient.Username);
             }
         }
-        catch (FaultException<ServerProxy.ServiceFault> exception)
+        catch (Exception exception) when (RemoteCall.IsServiceResponseFailure(exception))
         {
             searchLoadingIndicator.Tag = _viewModel.IsSearching;
-            if (IsLoaded)
+            ClientRuntime.Errors.RecordFailure(exception,
+                nameof(FriendshipViewModel.SendFriendRequest), LogLevel.Error);
+            if (IsLoaded && _viewModel.IsCurrentSession())
             {
-                ClientRuntime.Errors.ReportOperationFailure(
-                    exception, nameof(AddFriendsWindow));
-            }
-            else
-            {
-                ClientRuntime.Errors.RecordFailure(
-                    exception, nameof(AddFriendsWindow), LogLevel.Error);
+                _dialogService.ShowError(this, "FriendRequest_PersistenceErrorTitle",
+                    "FriendRequest_PersistenceErrorMessage", recipient.Username);
             }
         }
         finally

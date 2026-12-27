@@ -73,8 +73,12 @@ Criterios de revisión para cada bloque de `ORD-03`:
 - Revisar estándar, nombrado, complejidad y avisos locales pertinentes; ejecutar las pruebas automatizadas afectadas y separar sus resultados de la comprobación manual.
 
 Revisión de perfil y cuenta de `ORD-03`: **Cerrada**. Pedro comprobó los flujos manuales,
-incluido el guardado de la foto con fallo de su carga posterior. El siguiente bloque es
-amistades (envío, respuesta y eliminación). Correo (`C5`) continúa **Pendiente**.
+incluido el guardado de la foto con fallo de su carga posterior.
+
+Revisión de amistades de `ORD-03`: **Cerrada**. Pedro comprobó los mensajes y las reacciones
+para envío desde búsqueda o perfil, aceptación, rechazo y eliminación, incluida la consulta
+posterior fallida. Los logs y las pruebas automatizadas distinguen ambos resultados.
+Correo (`C5`) continúa **Pendiente**.
 
 ### Caso, resultado esperado y evidencia
 

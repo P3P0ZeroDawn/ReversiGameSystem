@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.ServiceModel;
 using System.ServiceModel.Channels;
 using System.Threading;
@@ -165,6 +166,11 @@ internal static class RemoteCall
     {
         return exception is TimeoutException
             || (exception is CommunicationException && exception is not FaultException);
+    }
+
+    internal static bool IsServiceResponseFailure(Exception exception)
+    {
+        return IsDeclaredFault(exception) || exception is InvalidDataException;
     }
 
     internal static bool IsDeclaredFault(Exception exception)

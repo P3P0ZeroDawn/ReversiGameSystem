@@ -31,6 +31,8 @@ internal sealed class FriendshipServiceStub : Proxy.IFriendshipService
     internal bool LastAcceptance { get; private set; }
     internal int SendCalls { get; private set; }
     internal bool FriendshipRemoved { get; private set; }
+    internal bool ReturnInvalidRequest { get; set; }
+    internal bool ReturnInvalidFriend { get; set; }
     internal Proxy.PlayerSummary[] Players { get; set; } = new[]
     {
         new Proxy.PlayerSummary
@@ -89,6 +91,10 @@ internal sealed class FriendshipServiceStub : Proxy.IFriendshipService
             },
             CreatedAtUtc = DateTime.UtcNow
         };
+        if (ReturnInvalidRequest)
+        {
+            request.Recipient = null;
+        }
         PendingRequests = new[] { request };
         return request;
     }
@@ -158,7 +164,8 @@ internal sealed class FriendshipServiceStub : Proxy.IFriendshipService
         {
             new Proxy.FriendSummary
             {
-                Account = new Proxy.AccountReference { AccountId = 2, Username = "Bob" },
+                Account = ReturnInvalidFriend ? null
+                    : new Proxy.AccountReference { AccountId = 2, Username = "Bob" },
                 IsOnline = false
             }
         };

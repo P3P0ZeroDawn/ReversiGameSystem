@@ -229,6 +229,10 @@ public partial class MainMenuPage : Page
 
     private async Task LoadFriends()
     {
+        if (!IsLoaded || !_friendsViewModel.IsCurrentSession())
+        {
+            return;
+        }
         _dialogService.ShowQueryLoading(friendsLoadingIndicator,
             _friendsViewModel.Friends.Length > 0);
         refreshFriendsButton.IsEnabled = false;
@@ -248,7 +252,7 @@ public partial class MainMenuPage : Page
                 await LoadFriendPictures();
             }
         }
-        catch (FaultException<ServerProxy.ServiceFault> exception)
+        catch (Exception exception) when (RemoteCall.IsServiceResponseFailure(exception))
         {
             friendsLoadingIndicator.Tag = false;
             if (IsLoaded && _friendsViewModel.IsCurrentSession())
@@ -335,10 +339,10 @@ public partial class MainMenuPage : Page
             if (status == FriendshipStatus.ServiceUnavailable
                 && string.IsNullOrWhiteSpace(friendsStatusTextBlock.Text))
             {
-                ShowFriendsUnavailable("Friends_UpdatesUnavailable");
+                ShowFriendsUnavailable("Friends_UpdatesUnavailableConnection");
             }
         }
-        catch (FaultException<ServerProxy.ServiceFault> exception)
+        catch (Exception exception) when (RemoteCall.IsServiceResponseFailure(exception))
         {
             if (IsLoaded && _friendsViewModel.IsCurrentSession()
                 && string.IsNullOrWhiteSpace(friendsStatusTextBlock.Text))
@@ -529,15 +533,21 @@ public partial class MainMenuPage : Page
         {
             return;
         }
+        await RemoveFriend(friend);
+    }
+
+    private async Task RemoveFriend(FriendItem friend)
+    {
         IsEnabled = false;
         friendsLoadingIndicator.SetBinding(ContentControl.ContentProperty,
             new Binding("[Common_Saving]") { Source = LocalizationManager.Instance });
         friendsLoadingIndicator.Tag = true;
+        bool reloadFriends = false;
         try
         {
             FriendshipStatus status = await _friendsViewModel.RemoveFriend(friend.AccountId);
             friendsLoadingIndicator.Tag = _friendsViewModel.IsLoadingFriends;
-            if (!IsLoaded)
+            if (!IsLoaded || !_friendsViewModel.IsCurrentSession())
             {
                 return;
             }
@@ -549,31 +559,30 @@ public partial class MainMenuPage : Page
             }
             else if (status != FriendshipStatus.SubmissionInProgress)
             {
-                _dialogService.ShowFriendshipFailure(this, status);
-                if (status == FriendshipStatus.FriendshipNotFound)
-                {
-                    await LoadFriends();
-                }
+                _dialogService.ShowFriendshipChangeFailure(
+                    this, status, "FriendRemoval", friend.Username);
+                reloadFriends = status == FriendshipStatus.FriendshipNotFound;
             }
         }
-        catch (FaultException<ServerProxy.ServiceFault> exception)
+        catch (Exception exception) when (RemoteCall.IsServiceResponseFailure(exception))
         {
             friendsLoadingIndicator.Tag = _friendsViewModel.IsLoadingFriends;
-            if (IsLoaded)
+            ClientRuntime.Errors.RecordFailure(exception,
+                nameof(FriendshipViewModel.RemoveFriend), LogLevel.Error);
+            if (IsLoaded && _friendsViewModel.IsCurrentSession())
             {
-                ClientRuntime.Errors.ReportOperationFailure(
-                    exception, nameof(MainMenuPage));
-            }
-            else
-            {
-                ClientRuntime.Errors.RecordFailure(
-                    exception, nameof(MainMenuPage), LogLevel.Error);
+                _dialogService.ShowError(this, "FriendRemoval_PersistenceErrorTitle",
+                    "FriendRemoval_PersistenceErrorMessage", friend.Username);
             }
         }
         finally
         {
             friendsLoadingIndicator.Tag = _friendsViewModel.IsLoadingFriends;
             IsEnabled = true;
+        }
+        if (reloadFriends)
+        {
+            await LoadFriends();
         }
     }
 

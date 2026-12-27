@@ -306,7 +306,8 @@ internal sealed class DuplexChannel<TClient, TContract> : IDisposable
 
     internal async Task SendServiceCall(
         Func<TClient, Task> operation,
-        CancellationToken cancellation)
+        CancellationToken cancellation,
+        string? operationName = null)
     {
         if (operation == null)
         {
@@ -315,7 +316,8 @@ internal sealed class DuplexChannel<TClient, TContract> : IDisposable
 
         try
         {
-            await ExecuteOnChannel((client, _) => operation(client), cancellation)
+            await ExecuteOnChannel((client, _) => operation(client), cancellation,
+                operationName: operationName)
                 .ConfigureAwait(false);
             bool updateToConnected;
             lock (_channelLock)
@@ -343,7 +345,7 @@ internal sealed class DuplexChannel<TClient, TContract> : IDisposable
     private async Task ExecuteOnChannel(
         Func<TClient, CancellationToken, Task> operation,
         CancellationToken cancellation,
-        string? recoveryCorrelationId = null)
+        string? recoveryCorrelationId = null, string? operationName = null)
     {
         lock (_channelLock)
         {
@@ -390,7 +392,7 @@ internal sealed class DuplexChannel<TClient, TContract> : IDisposable
         {
             AbortFailedChannel(client);
             cancellation.ThrowIfCancellationRequested();
-            _logger.LogWarning(exception, ChannelFailureMessage, correlationId);
+            LogChannelFailure(exception, correlationId, operationName);
             throw new CommunicationException(
                 ChannelFailureMessagePrefix + correlationId, exception);
         }
@@ -398,12 +400,26 @@ internal sealed class DuplexChannel<TClient, TContract> : IDisposable
         {
             AbortFailedChannel(client);
             cancellation.ThrowIfCancellationRequested();
-            _logger.LogWarning(exception, ChannelFailureMessage, correlationId);
+            LogChannelFailure(exception, correlationId, operationName);
             throw new TimeoutException(ChannelFailureMessagePrefix + correlationId, exception);
         }
         finally
         {
             CompletePendingCall(requestSlotAcquired);
+        }
+    }
+
+    private void LogChannelFailure(Exception exception, string correlationId, string? operationName)
+    {
+        if (operationName == null)
+        {
+            _logger.LogWarning(exception, ChannelFailureMessage, correlationId);
+        }
+        else
+        {
+            _logger.LogWarning(exception,
+                "The {Operation} service call lost its connection or timed out. "
+                    + "CorrelationId: {CorrelationId}", operationName, correlationId);
         }
     }
 

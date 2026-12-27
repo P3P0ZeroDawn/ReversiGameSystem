@@ -299,6 +299,31 @@ public sealed class DuplexChannelLoggingTests
         }
     }
 
+    [TestMethod]
+    [DataRow("SendFriendRequest")]
+    [DataRow("RespondToFriendRequest.Accept")]
+    [DataRow("RespondToFriendRequest.Reject")]
+    [DataRow("RemoveFriend")]
+    public async Task SendServiceCall_NamedOperationFails_LogsCauseOnce(string operationName)
+    {
+        CommunicationException originalFailure = new CommunicationException("Connection test.");
+        string[] recordedOperations = Array.Empty<string>();
+
+        try
+        {
+            await _channel.SendServiceCall(_ => Task.FromException(originalFailure),
+                CancellationToken.None, operationName);
+        }
+        catch (CommunicationException)
+        {
+            recordedOperations = _logger.Entries
+                .Where(entry => ReferenceEquals(entry.Exception, originalFailure))
+                .Select(entry => (string)entry.Properties["Operation"]).ToArray();
+        }
+
+        Assert.AreSequenceEqual(new[] { operationName }, recordedOperations);
+    }
+
     private Proxy.MatchCatalogServiceClient CreateCatalogClient()
     {
         _latestClient = new Proxy.MatchCatalogServiceClient(

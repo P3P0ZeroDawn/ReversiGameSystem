@@ -1213,13 +1213,13 @@
   <data name="FriendRequest_FriendshipAlreadyExistsTitle" xml:space="preserve"><value>Already friends</value></data>
   <data name="FriendRequest_FriendshipAlreadyExistsMessage" xml:space="preserve"><value>You and this player are already friends.</value></data>
   <data name="FriendRequest_AlreadyPendingTitle" xml:space="preserve"><value>Request already pending</value></data>
-  <data name="FriendRequest_AlreadyPendingMessage" xml:space="preserve"><value>A friendship request between these accounts is already pending.</value></data>
+  <data name="FriendRequest_AlreadyPendingMessage" xml:space="preserve"><value>There is already a pending friend request between you and this player.</value></data>
   <data name="FriendRequest_AccountNotAvailableTitle" xml:space="preserve"><value>Account not available</value></data>
-  <data name="FriendRequest_AccountNotAvailableMessage" xml:space="preserve"><value>The selected account is no longer active or available.</value></data>
-  <data name="FriendRequest_ServerConnectionFailedTitle" xml:space="preserve"><value>Friend service unavailable</value></data>
-  <data name="FriendRequest_ServerConnectionFailedMessage" xml:space="preserve"><value>We couldn't connect to the server. No friendship request was created.</value></data>
+  <data name="FriendRequest_AccountNotAvailableMessage" xml:space="preserve"><value>This player is no longer available to receive friend requests. Please choose another player.</value></data>
+  <data name="FriendRequest_ServerConnectionFailedTitle" xml:space="preserve"><value>No response to friend request</value></data>
+  <data name="FriendRequest_ServerConnectionFailedMessage" xml:space="preserve"><value>The server could not be reached while sending your friend request. The request may have been sent. Please try again when your connection returns.</value></data>
   <data name="FriendRequest_PersistenceErrorTitle" xml:space="preserve"><value>Could not send request</value></data>
-  <data name="FriendRequest_PersistenceErrorMessage" xml:space="preserve"><value>The friendship request could not be saved. No partial or duplicate request was created.</value></data>
+  <data name="FriendRequest_PersistenceErrorMessage" xml:space="preserve"><value>The server had a problem sending your friend request. Please try again later.</value></data>
   <data name="MainMenu_FriendRequestsSummary" xml:space="preserve"><value>Review the pending friendship requests you have received.</value></data>
   <data name="MainMenu_ViewFriendRequestsButton" xml:space="preserve"><value>View requests</value></data>
   <data name="FriendRequests_Title" xml:space="preserve"><value>Friend requests</value></data>
@@ -1239,14 +1239,10 @@
   <data name="FriendRequestResponse_AcceptedMessage" xml:space="preserve"><value>You and {0} are now friends.</value></data>
   <data name="FriendRequestResponse_RejectedTitle" xml:space="preserve"><value>Friendship request rejected</value></data>
   <data name="FriendRequestResponse_RejectedMessage" xml:space="preserve"><value>The friendship request from {0} was rejected.</value></data>
-  <data name="FriendRequestResponse_AlreadyProcessedTitle" xml:space="preserve"><value>Request already processed</value></data>
-  <data name="FriendRequestResponse_AlreadyProcessedMessage" xml:space="preserve"><value>This friendship request was already accepted or rejected. The pending list will be updated.</value></data>
+  <data name="FriendRequestResponse_AlreadyProcessedTitle" xml:space="preserve"><value>Request unavailable</value></data>
+  <data name="FriendRequestResponse_AlreadyProcessedMessage" xml:space="preserve"><value>This friend request is no longer available to respond to. Please reopen your requests.</value></data>
   <data name="FriendRequestResponse_UnauthorizedTitle" xml:space="preserve"><value>Request not associated with your account</value></data>
-  <data name="FriendRequestResponse_UnauthorizedMessage" xml:space="preserve"><value>You cannot modify a friendship request addressed to another player.</value></data>
-  <data name="FriendRequestResponse_ServerConnectionFailedTitle" xml:space="preserve"><value>Friend service unavailable</value></data>
-  <data name="FriendRequestResponse_ServerConnectionFailedMessage" xml:space="preserve"><value>We couldn't connect to the server. The friendship request was not changed.</value></data>
-  <data name="FriendRequestResponse_PersistenceErrorTitle" xml:space="preserve"><value>Could not update request</value></data>
-  <data name="FriendRequestResponse_PersistenceErrorMessage" xml:space="preserve"><value>The friendship request could not be updated and retains its previous state.</value></data>
+  <data name="FriendRequestResponse_UnauthorizedMessage" xml:space="preserve"><value>This friend request is not addressed to your account. Please reopen your requests.</value></data>
   <data name="MainMenu_ViewFriendProfileButton" xml:space="preserve"><value>View</value></data>
   <data name="Friends_ServerConnectionFailedTitle" xml:space="preserve"><value>Friends unavailable</value></data>
   <data name="Friends_ServerConnectionFailedMessage" xml:space="preserve"><value>We couldn't connect to the server to retrieve your friends.</value></data>
@@ -1259,11 +1255,11 @@
   <data name="FriendRemoval_SuccessTitle" xml:space="preserve"><value>Friend removed</value></data>
   <data name="FriendRemoval_SuccessMessage" xml:space="preserve"><value>You and {0} are no longer friends. Existing match and message history was preserved.</value></data>
   <data name="FriendRemoval_NotFoundTitle" xml:space="preserve"><value>Friendship not found</value></data>
-  <data name="FriendRemoval_NotFoundMessage" xml:space="preserve"><value>The friendship no longer exists. The friends list will be updated.</value></data>
-  <data name="FriendRemoval_ServerConnectionFailedTitle" xml:space="preserve"><value>Friend service unavailable</value></data>
-  <data name="FriendRemoval_ServerConnectionFailedMessage" xml:space="preserve"><value>We couldn't connect to the server. The friendship was not changed.</value></data>
+  <data name="FriendRemoval_NotFoundMessage" xml:space="preserve"><value>This player is no longer among your friends. Please select Refresh friends to update the list.</value></data>
+  <data name="FriendRemoval_ServerConnectionFailedTitle" xml:space="preserve"><value>No response to friend removal</value></data>
+  <data name="FriendRemoval_ServerConnectionFailedMessage" xml:space="preserve"><value>The server could not be reached while removing {0} from your friends. The change may have been saved. Please select Refresh friends when your connection returns.</value></data>
   <data name="FriendRemoval_PersistenceErrorTitle" xml:space="preserve"><value>Could not remove friend</value></data>
-  <data name="FriendRemoval_PersistenceErrorMessage" xml:space="preserve"><value>The friendship could not be removed and remains active.</value></data>
+  <data name="FriendRemoval_PersistenceErrorMessage" xml:space="preserve"><value>The server had a problem removing {0} from your friends. Please select Refresh friends before trying again.</value></data>
   <data name="Chat_MessageFormat" xml:space="preserve"><value>{0}: {1}</value></data>
   <data name="Chat_EmptyMessageTitle" xml:space="preserve"><value>Message required</value></data>
   <data name="Chat_EmptyMessageMessage" xml:space="preserve"><value>Write a message before sending it.</value></data>
@@ -1471,7 +1467,7 @@
   <data name="LanguageSettings_LocalOnlyConnectionMessage" xml:space="preserve">
     <value>The language changed on this computer, but we could not contact the server to save it. The previous language may appear next time you sign in. Please choose it again when your connection returns.</value>
   </data>
-  <data name="Friends_UpdatesUnavailable" xml:space="preserve"><value>Friend requests could not be updated. Please try again later.</value></data>
+  <data name="Friends_UpdatesUnavailable" xml:space="preserve"><value>The server could not update your requests. Please select Refresh friends later.</value></data>
   <data name="AccountCreation_RequestCodeTitle" xml:space="preserve">
     <value>Registration code unavailable</value>
   </data>
@@ -1696,5 +1692,56 @@
   </data>
   <data name="AccountDeactivation_AccountInactiveMessage" xml:space="preserve">
     <value>This account is already deactivated.</value>
+  </data>
+  <data name="FriendRequest_InvalidPlayerTitle" xml:space="preserve">
+    <value>Player unavailable</value>
+  </data>
+  <data name="FriendRequest_InvalidPlayerMessage" xml:space="preserve">
+    <value>The player you want to send a request to could not be identified. Please search for them again before trying again.</value>
+  </data>
+  <data name="FriendRequestResponse_AccountNotAvailableTitle" xml:space="preserve">
+    <value>Player unavailable</value>
+  </data>
+  <data name="FriendRequestResponse_AccountNotAvailableMessage" xml:space="preserve">
+    <value>The player associated with this request is no longer available. Please reopen your requests.</value>
+  </data>
+  <data name="FriendRequestAcceptance_ServerConnectionFailedTitle" xml:space="preserve">
+    <value>No response to request acceptance</value>
+  </data>
+  <data name="FriendRequestAcceptance_ServerConnectionFailedMessage" xml:space="preserve">
+    <value>The server could not be reached while accepting the request from {0}. Your response may have been saved. Please reopen your requests before trying again.</value>
+  </data>
+  <data name="FriendRequestAcceptance_PersistenceErrorTitle" xml:space="preserve">
+    <value>The request could not be accepted</value>
+  </data>
+  <data name="FriendRequestAcceptance_PersistenceErrorMessage" xml:space="preserve">
+    <value>The server had a problem accepting the request from {0}. Please reopen your requests before trying again.</value>
+  </data>
+  <data name="FriendRequestRejection_ServerConnectionFailedTitle" xml:space="preserve">
+    <value>No response to request rejection</value>
+  </data>
+  <data name="FriendRequestRejection_ServerConnectionFailedMessage" xml:space="preserve">
+    <value>The server could not be reached while rejecting the request from {0}. Your response may have been saved. Please reopen your requests before trying again.</value>
+  </data>
+  <data name="FriendRequestRejection_PersistenceErrorTitle" xml:space="preserve">
+    <value>The request could not be rejected</value>
+  </data>
+  <data name="FriendRequestRejection_PersistenceErrorMessage" xml:space="preserve">
+    <value>The server had a problem rejecting the request from {0}. Please reopen your requests before trying again.</value>
+  </data>
+  <data name="FriendRemoval_InvalidPlayerTitle" xml:space="preserve">
+    <value>Player unavailable</value>
+  </data>
+  <data name="FriendRemoval_InvalidPlayerMessage" xml:space="preserve">
+    <value>The player you want to remove from your friends could not be identified. Please refresh the list before trying again.</value>
+  </data>
+  <data name="Friendship_AccountInactiveTitle" xml:space="preserve">
+    <value>Account unavailable</value>
+  </data>
+  <data name="Friendship_AccountInactiveMessage" xml:space="preserve">
+    <value>This account is no longer active and cannot manage friendships. Please return to sign-in.</value>
+  </data>
+  <data name="Friends_UpdatesUnavailableConnection" xml:space="preserve">
+    <value>The server could not be reached to update your requests. Please select Refresh friends later.</value>
   </data>
 </root>

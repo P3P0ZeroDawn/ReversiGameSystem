@@ -17,7 +17,8 @@ public sealed partial class FriendshipViewModelTests
     [TestMethod]
     [DataRow((int)FriendshipStatus.Success, "FriendRequest_SentMessage")]
     [DataRow((int)FriendshipStatus.RequestAlreadyPending, "FriendRequest_AlreadyPendingMessage")]
-    [DataRow((int)FriendshipStatus.ServiceUnavailable, "Friendship_ServiceUnavailableMessage")]
+    [DataRow((int)FriendshipStatus.ServiceUnavailable,
+        "FriendRequest_ServerConnectionFailedMessage")]
     public void SearchWindow_SendRequest_ShowsSpecificOutcome(int statusCode, string messageKey)
     {
         FriendshipClientStub client = new FriendshipClientStub
@@ -154,7 +155,8 @@ public sealed partial class FriendshipViewModelTests
     [TestMethod]
     [DataRow((int)FriendshipStatus.RequestUnavailable,
         "FriendRequestResponse_AlreadyProcessedMessage")]
-    [DataRow((int)FriendshipStatus.ServiceUnavailable, "Friendship_ServiceUnavailableMessage")]
+    [DataRow((int)FriendshipStatus.ServiceUnavailable,
+        "FriendRequestAcceptance_ServerConnectionFailedMessage")]
     public void RequestsWindow_ResponseRejected_ShowsSpecificOutcome(int statusCode, string key)
     {
         void VerifyRejectedResponse()
@@ -182,7 +184,8 @@ public sealed partial class FriendshipViewModelTests
 
                 dialogs.Submit(review, () => window.IsEnabled);
 
-                Assert.AreEqual(LocalizationManager.Instance[key], dialogs.LastMessage);
+                Assert.AreEqual(string.Format(LocalizationManager.Instance[key], "Sender"),
+                    dialogs.LastMessage);
             }
             finally
             {

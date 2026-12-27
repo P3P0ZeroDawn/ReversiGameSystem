@@ -120,11 +120,14 @@ internal sealed class DialogService
 
     internal void ShowFriendshipFailure(DependencyObject source, FriendshipStatus status)
     {
+        if (status is FriendshipStatus.InvalidSession or FriendshipStatus.MissingSessionToken
+            or FriendshipStatus.SubmissionInProgress)
+        {
+            return;
+        }
         string resourcePrefix = status switch
         {
-            FriendshipStatus.MissingSessionToken or FriendshipStatus.InvalidSession =>
-                "Account_SessionExpired",
-            FriendshipStatus.InactiveAccount => "LoginScreen_AccountInactive",
+            FriendshipStatus.InactiveAccount => "Friendship_AccountInactive",
             FriendshipStatus.InvalidAccountId or FriendshipStatus.AccountUnavailable =>
                 "FriendRequest_AccountNotAvailable",
             FriendshipStatus.CannotSendRequestToSelf => "FriendRequest_CannotAddYourself",
@@ -138,6 +141,30 @@ internal sealed class DialogService
             _ => throw new ArgumentOutOfRangeException(nameof(status))
         };
         ShowWarning(source, resourcePrefix + "Title", resourcePrefix + "Message");
+    }
+
+    internal void ShowFriendshipChangeFailure(DependencyObject source, FriendshipStatus status,
+        string operationPrefix, params object[] messageArguments)
+    {
+        if (status is FriendshipStatus.InvalidSession or FriendshipStatus.MissingSessionToken
+            or FriendshipStatus.SubmissionInProgress)
+        {
+            return;
+        }
+        string prefix = status switch
+        {
+            FriendshipStatus.ServiceUnavailable => operationPrefix + "_ServerConnectionFailed",
+            FriendshipStatus.InvalidAccountId => operationPrefix + "_InvalidPlayer",
+            FriendshipStatus.AccountUnavailable => operationPrefix == "FriendRequest"
+                ? "FriendRequest_AccountNotAvailable" : "FriendRequestResponse_AccountNotAvailable",
+            _ => string.Empty
+        };
+        if (prefix.Length == 0)
+        {
+            ShowFriendshipFailure(source, status);
+            return;
+        }
+        ShowWarning(source, prefix + "Title", prefix + "Message", messageArguments);
     }
 
     internal void ShowAccountFailure(DependencyObject source, AccountStatus status)

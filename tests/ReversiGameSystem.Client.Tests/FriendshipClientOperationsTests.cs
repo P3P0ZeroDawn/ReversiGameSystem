@@ -11,7 +11,7 @@ namespace ReversiGameSystem.Client.Tests;
 
 [TestClass]
 [TestCategory("IntegrationWcf")]
-public sealed class FriendshipClientOperationsTests
+public sealed partial class FriendshipClientOperationsTests
 {
     private const string SessionToken = "friendship-operation-session";
     private const long RecipientId = 2;

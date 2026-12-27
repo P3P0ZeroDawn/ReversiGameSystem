@@ -75,7 +75,8 @@ public sealed class MainMenuScreenTests
     }
 
     [TestMethod]
-    [DataRow((int)FriendshipStatus.ServiceUnavailable, "Friends_LoadFailureMessageConnection")]
+    [DataRow((int)FriendshipStatus.ServiceUnavailable,
+        "Friends_LoadFailureMessageConnection")]
     [DataRow((int)FriendshipStatus.InvalidSession, "Friends_SessionUnavailable")]
     [DataRow((int)FriendshipStatus.InactiveAccount, "Friends_SessionUnavailable")]
     public void MainMenu_FriendsUnavailable_ShowsSpecificStatus(int statusCode, string resourceKey)
@@ -114,7 +115,8 @@ public sealed class MainMenuScreenTests
     [TestMethod]
     [DataRow((int)FriendshipStatus.Success, "FriendRemoval_SuccessMessage")]
     [DataRow((int)FriendshipStatus.FriendshipNotFound, "FriendRemoval_NotFoundMessage")]
-    [DataRow((int)FriendshipStatus.ServiceUnavailable, "Friendship_ServiceUnavailableMessage")]
+    [DataRow((int)FriendshipStatus.ServiceUnavailable,
+        "FriendRemoval_ServerConnectionFailedMessage")]
     public void MainMenu_RemoveFriend_ShowsConfirmedOutcome(int statusCode, string messageKey)
     {
         FriendshipStub friends = CreateFriends();
@@ -352,6 +354,33 @@ public sealed class MainMenuScreenTests
         {
             Friends = new[] { new FriendSummary(FriendAccountId, FriendName, false, true) }
         };
+    }
+
+    [TestMethod]
+    [DataRow(true, "Friends_UpdatesUnavailableConnection")]
+    [DataRow(false, "Friends_UpdatesUnavailable")]
+    public void MainMenu_RequestRefreshFails_ShowsCauseInSinglePanelMessage(
+        bool connectionFailed, string messageKey)
+    {
+        FriendshipStub friends = CreateFriends();
+        friends.RequestsStatus = connectionFailed
+            ? FriendshipStatus.ServiceUnavailable : FriendshipStatus.Success;
+        if (!connectionFailed)
+        {
+            friends.RequestsDelay = Task.FromException<FriendshipStatus>(
+                new FaultException<ServerProxy.ServiceFault>(new ServerProxy.ServiceFault()));
+        }
+        void VerifyFailure(MainMenuPage page)
+        {
+            Button refresh = (Button)page.FindName("refreshFriendsButton");
+            using ModalDialogDriver dialogs = new ModalDialogDriver(dialog => dialog.Close());
+
+            dialogs.Submit(refresh, () => friends.RequestReads > 0);
+
+            Assert.AreEqual(LocalizationManager.Instance[messageKey],
+                ((TextBlock)page.FindName("friendsStatusTextBlock")).Text);
+        }
+        VerifyMenu(friends, VerifyFailure);
     }
 
     private static void VerifyMenu(FriendshipStub friends, Action<MainMenuPage> verification,

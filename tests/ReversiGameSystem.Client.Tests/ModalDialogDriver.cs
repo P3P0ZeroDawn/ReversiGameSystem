@@ -34,6 +34,8 @@ internal sealed class ModalDialogDriver : IDisposable
 
     internal Action<MessageDialogWindow>? RespondToProgress { get; set; }
 
+    internal Action<MessageDialogWindow>? ObserveMessage { get; set; }
+
     internal Action<Window> RespondToChoice { get; set; } = dialog => dialog.Close();
 
     internal string LastMessage { get; private set; } = string.Empty;
@@ -104,6 +106,7 @@ internal sealed class ModalDialogDriver : IDisposable
                 }
                 continue;
             }
+            ObserveMessage?.Invoke(dialog);
             LastMessage = ((TextBlock)dialog.FindName("dialogMessageTextBlock")).Text;
             MessageCount++;
             dialog.Close();

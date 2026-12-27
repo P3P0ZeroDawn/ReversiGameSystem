@@ -72,6 +72,16 @@ public partial class AccountInformationPage : Page
     {
     }
 
+    internal AccountInformationPage(PlayerAccount account,
+        AccountInformationReturnTarget returnTarget, PlayerProfileViewModel profileViewModel,
+        FriendshipViewModel friendshipsViewModel) : this(account, returnTarget)
+    {
+        _profileViewModel = profileViewModel
+            ?? throw new ArgumentNullException(nameof(profileViewModel));
+        _friendshipsViewModel = friendshipsViewModel
+            ?? throw new ArgumentNullException(nameof(friendshipsViewModel));
+    }
+
     private AccountInformationPage(
         PlayerAccount? profileAccount,
         AccountInformationReturnTarget returnTarget,
@@ -559,7 +569,7 @@ public partial class AccountInformationPage : Page
             FriendshipStatus status = await _friendshipsViewModel.SendFriendRequest(
                 _profileAccountId.Value);
             profileLoadingIndicator.Tag = false;
-            if (!IsLoaded)
+            if (!IsLoaded || !_friendshipsViewModel.IsCurrentSession())
             {
                 return;
             }
@@ -570,21 +580,19 @@ public partial class AccountInformationPage : Page
             }
             else if (status != FriendshipStatus.SubmissionInProgress)
             {
-                _dialogService.ShowFriendshipFailure(this, status);
+                _dialogService.ShowFriendshipChangeFailure(
+                    this, status, "FriendRequest", _profileUsername);
             }
         }
-        catch (FaultException<ServerProxy.ServiceFault> exception)
+        catch (Exception exception) when (RemoteCall.IsServiceResponseFailure(exception))
         {
             profileLoadingIndicator.Tag = false;
-            if (IsLoaded)
+            ClientRuntime.Errors.RecordFailure(exception,
+                nameof(FriendshipViewModel.SendFriendRequest), LogLevel.Error);
+            if (IsLoaded && _friendshipsViewModel.IsCurrentSession())
             {
-                ClientRuntime.Errors.ReportOperationFailure(
-                    exception, nameof(AccountInformationPage));
-            }
-            else
-            {
-                ClientRuntime.Errors.RecordFailure(
-                    exception, nameof(AccountInformationPage), LogLevel.Error);
+                _dialogService.ShowError(this, "FriendRequest_PersistenceErrorTitle",
+                    "FriendRequest_PersistenceErrorMessage", _profileUsername);
             }
         }
         finally

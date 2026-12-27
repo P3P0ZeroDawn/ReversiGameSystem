@@ -1213,13 +1213,13 @@
   <data name="FriendRequest_FriendshipAlreadyExistsTitle" xml:space="preserve"><value>Ya son amigos</value></data>
   <data name="FriendRequest_FriendshipAlreadyExistsMessage" xml:space="preserve"><value>Este jugador y tú ya son amigos.</value></data>
   <data name="FriendRequest_AlreadyPendingTitle" xml:space="preserve"><value>Solicitud pendiente</value></data>
-  <data name="FriendRequest_AlreadyPendingMessage" xml:space="preserve"><value>Ya existe una solicitud de amistad pendiente entre estas cuentas.</value></data>
+  <data name="FriendRequest_AlreadyPendingMessage" xml:space="preserve"><value>Ya hay una solicitud de amistad pendiente entre este jugador y tú.</value></data>
   <data name="FriendRequest_AccountNotAvailableTitle" xml:space="preserve"><value>Cuenta no disponible</value></data>
-  <data name="FriendRequest_AccountNotAvailableMessage" xml:space="preserve"><value>La cuenta seleccionada ya no se encuentra activa o disponible.</value></data>
-  <data name="FriendRequest_ServerConnectionFailedTitle" xml:space="preserve"><value>Servicio de amigos no disponible</value></data>
-  <data name="FriendRequest_ServerConnectionFailedMessage" xml:space="preserve"><value>No se pudo establecer comunicación con el servidor. No se creó ninguna solicitud de amistad.</value></data>
+  <data name="FriendRequest_AccountNotAvailableMessage" xml:space="preserve"><value>Este jugador ya no está disponible para recibir solicitudes de amistad. Por favor, elige otro jugador.</value></data>
+  <data name="FriendRequest_ServerConnectionFailedTitle" xml:space="preserve"><value>Solicitud de amistad sin respuesta</value></data>
+  <data name="FriendRequest_ServerConnectionFailedMessage" xml:space="preserve"><value>No se pudo contactar con el servidor al enviar tu solicitud de amistad. La solicitud podría haberse enviado. Por favor, vuelve a intentarlo cuando recuperes la conexión.</value></data>
   <data name="FriendRequest_PersistenceErrorTitle" xml:space="preserve"><value>No fue posible enviar la solicitud</value></data>
-  <data name="FriendRequest_PersistenceErrorMessage" xml:space="preserve"><value>No se pudo guardar la solicitud de amistad. No se creó una solicitud parcial o duplicada.</value></data>
+  <data name="FriendRequest_PersistenceErrorMessage" xml:space="preserve"><value>El servidor tuvo un problema al enviar tu solicitud de amistad. Por favor, vuelve a intentarlo más tarde.</value></data>
   <data name="MainMenu_FriendRequestsSummary" xml:space="preserve"><value>Consulta las solicitudes de amistad pendientes que has recibido.</value></data>
   <data name="MainMenu_ViewFriendRequestsButton" xml:space="preserve"><value>Ver solicitudes</value></data>
   <data name="FriendRequests_Title" xml:space="preserve"><value>Solicitudes de amistad</value></data>
@@ -1239,14 +1239,10 @@
   <data name="FriendRequestResponse_AcceptedMessage" xml:space="preserve"><value>Ahora {0} y tú son amigos.</value></data>
   <data name="FriendRequestResponse_RejectedTitle" xml:space="preserve"><value>Solicitud de amistad rechazada</value></data>
   <data name="FriendRequestResponse_RejectedMessage" xml:space="preserve"><value>Se rechazó la solicitud de amistad de {0}.</value></data>
-  <data name="FriendRequestResponse_AlreadyProcessedTitle" xml:space="preserve"><value>Solicitud ya procesada</value></data>
-  <data name="FriendRequestResponse_AlreadyProcessedMessage" xml:space="preserve"><value>Esta solicitud de amistad ya fue aceptada o rechazada. Se actualizará la lista de solicitudes pendientes.</value></data>
+  <data name="FriendRequestResponse_AlreadyProcessedTitle" xml:space="preserve"><value>Solicitud no disponible</value></data>
+  <data name="FriendRequestResponse_AlreadyProcessedMessage" xml:space="preserve"><value>Esta solicitud de amistad ya no está disponible para responder. Por favor, vuelve a abrir tus solicitudes.</value></data>
   <data name="FriendRequestResponse_UnauthorizedTitle" xml:space="preserve"><value>Solicitud no asociada con tu cuenta</value></data>
-  <data name="FriendRequestResponse_UnauthorizedMessage" xml:space="preserve"><value>No puedes modificar una solicitud de amistad dirigida a otro jugador.</value></data>
-  <data name="FriendRequestResponse_ServerConnectionFailedTitle" xml:space="preserve"><value>Servicio de amigos no disponible</value></data>
-  <data name="FriendRequestResponse_ServerConnectionFailedMessage" xml:space="preserve"><value>No fue posible conectar con el servidor. La solicitud de amistad no fue modificada.</value></data>
-  <data name="FriendRequestResponse_PersistenceErrorTitle" xml:space="preserve"><value>No se pudo actualizar la solicitud</value></data>
-  <data name="FriendRequestResponse_PersistenceErrorMessage" xml:space="preserve"><value>No fue posible actualizar la solicitud de amistad y conserva su estado anterior.</value></data>
+  <data name="FriendRequestResponse_UnauthorizedMessage" xml:space="preserve"><value>Esta solicitud de amistad no está dirigida a tu cuenta. Por favor, vuelve a abrir tus solicitudes.</value></data>
   <data name="MainMenu_ViewFriendProfileButton" xml:space="preserve"><value>Ver</value></data>
   <data name="Friends_ServerConnectionFailedTitle" xml:space="preserve"><value>Amigos no disponibles</value></data>
   <data name="Friends_ServerConnectionFailedMessage" xml:space="preserve"><value>No fue posible conectar con el servidor para recuperar tus amigos.</value></data>
@@ -1259,11 +1255,11 @@
   <data name="FriendRemoval_SuccessTitle" xml:space="preserve"><value>Amigo eliminado</value></data>
   <data name="FriendRemoval_SuccessMessage" xml:space="preserve"><value>{0} y tú dejaron de ser amigos. Se conservaron los historiales de partidas y mensajes existentes.</value></data>
   <data name="FriendRemoval_NotFoundTitle" xml:space="preserve"><value>Amistad no encontrada</value></data>
-  <data name="FriendRemoval_NotFoundMessage" xml:space="preserve"><value>La relación de amistad ya no existe. Se actualizará la lista de amigos.</value></data>
-  <data name="FriendRemoval_ServerConnectionFailedTitle" xml:space="preserve"><value>Servicio de amigos no disponible</value></data>
-  <data name="FriendRemoval_ServerConnectionFailedMessage" xml:space="preserve"><value>No fue posible conectar con el servidor. La amistad no fue modificada.</value></data>
+  <data name="FriendRemoval_NotFoundMessage" xml:space="preserve"><value>Este jugador ya no figura entre tus amigos. Por favor, selecciona Actualizar amigos para actualizar la lista.</value></data>
+  <data name="FriendRemoval_ServerConnectionFailedTitle" xml:space="preserve"><value>Eliminación de amistad sin respuesta</value></data>
+  <data name="FriendRemoval_ServerConnectionFailedMessage" xml:space="preserve"><value>No se pudo contactar con el servidor al eliminar a {0} de tus amigos. El cambio podría haberse guardado. Por favor, selecciona Actualizar amigos cuando recuperes la conexión.</value></data>
   <data name="FriendRemoval_PersistenceErrorTitle" xml:space="preserve"><value>No se pudo eliminar al amigo</value></data>
-  <data name="FriendRemoval_PersistenceErrorMessage" xml:space="preserve"><value>No fue posible eliminar la relación de amistad y permanece activa.</value></data>
+  <data name="FriendRemoval_PersistenceErrorMessage" xml:space="preserve"><value>El servidor tuvo un problema al eliminar a {0} de tus amigos. Por favor, selecciona Actualizar amigos antes de intentarlo otra vez.</value></data>
   <data name="Chat_MessageFormat" xml:space="preserve"><value>{0}: {1}</value></data>
   <data name="Chat_EmptyMessageTitle" xml:space="preserve"><value>Mensaje requerido</value></data>
   <data name="Chat_EmptyMessageMessage" xml:space="preserve"><value>Escribe un mensaje antes de enviarlo.</value></data>
@@ -1471,7 +1467,7 @@
   <data name="LanguageSettings_LocalOnlyConnectionMessage" xml:space="preserve">
     <value>El idioma cambió en este equipo, pero no pudimos comunicarnos con el servidor para guardarlo. Al volver a entrar podría aparecer el idioma anterior. Por favor, vuelve a elegirlo cuando recuperes la conexión.</value>
   </data>
-  <data name="Friends_UpdatesUnavailable" xml:space="preserve"><value>No se pudieron actualizar las solicitudes de amistad. Por favor, inténtalo más tarde.</value></data>
+  <data name="Friends_UpdatesUnavailable" xml:space="preserve"><value>El servidor no pudo actualizar tus solicitudes. Por favor, selecciona Actualizar amigos más tarde.</value></data>
   <data name="AccountCreation_RequestCodeTitle" xml:space="preserve">
     <value>Código de registro no disponible</value>
   </data>
@@ -1696,5 +1692,56 @@
   </data>
   <data name="AccountDeactivation_AccountInactiveMessage" xml:space="preserve">
     <value>Esta cuenta ya está desactivada.</value>
+  </data>
+  <data name="FriendRequest_InvalidPlayerTitle" xml:space="preserve">
+    <value>Jugador no disponible</value>
+  </data>
+  <data name="FriendRequest_InvalidPlayerMessage" xml:space="preserve">
+    <value>No se pudo identificar al jugador al que quieres enviar la solicitud. Por favor, vuelve a buscarlo antes de intentarlo otra vez.</value>
+  </data>
+  <data name="FriendRequestResponse_AccountNotAvailableTitle" xml:space="preserve">
+    <value>Jugador no disponible</value>
+  </data>
+  <data name="FriendRequestResponse_AccountNotAvailableMessage" xml:space="preserve">
+    <value>El jugador de esta solicitud ya no está disponible. Por favor, vuelve a abrir tus solicitudes.</value>
+  </data>
+  <data name="FriendRequestAcceptance_ServerConnectionFailedTitle" xml:space="preserve">
+    <value>Aceptación sin respuesta</value>
+  </data>
+  <data name="FriendRequestAcceptance_ServerConnectionFailedMessage" xml:space="preserve">
+    <value>No se pudo contactar con el servidor al aceptar la solicitud de {0}. La respuesta podría haberse guardado. Por favor, vuelve a abrir tus solicitudes antes de intentarlo otra vez.</value>
+  </data>
+  <data name="FriendRequestAcceptance_PersistenceErrorTitle" xml:space="preserve">
+    <value>No se pudo aceptar la solicitud</value>
+  </data>
+  <data name="FriendRequestAcceptance_PersistenceErrorMessage" xml:space="preserve">
+    <value>El servidor tuvo un problema al aceptar la solicitud de {0}. Por favor, vuelve a abrir tus solicitudes antes de intentarlo otra vez.</value>
+  </data>
+  <data name="FriendRequestRejection_ServerConnectionFailedTitle" xml:space="preserve">
+    <value>Rechazo sin respuesta</value>
+  </data>
+  <data name="FriendRequestRejection_ServerConnectionFailedMessage" xml:space="preserve">
+    <value>No se pudo contactar con el servidor al rechazar la solicitud de {0}. La respuesta podría haberse guardado. Por favor, vuelve a abrir tus solicitudes antes de intentarlo otra vez.</value>
+  </data>
+  <data name="FriendRequestRejection_PersistenceErrorTitle" xml:space="preserve">
+    <value>No se pudo rechazar la solicitud</value>
+  </data>
+  <data name="FriendRequestRejection_PersistenceErrorMessage" xml:space="preserve">
+    <value>El servidor tuvo un problema al rechazar la solicitud de {0}. Por favor, vuelve a abrir tus solicitudes antes de intentarlo otra vez.</value>
+  </data>
+  <data name="FriendRemoval_InvalidPlayerTitle" xml:space="preserve">
+    <value>Jugador no disponible</value>
+  </data>
+  <data name="FriendRemoval_InvalidPlayerMessage" xml:space="preserve">
+    <value>No se pudo identificar al jugador que quieres eliminar de tus amigos. Por favor, actualiza la lista antes de intentarlo otra vez.</value>
+  </data>
+  <data name="Friendship_AccountInactiveTitle" xml:space="preserve">
+    <value>Cuenta no disponible</value>
+  </data>
+  <data name="Friendship_AccountInactiveMessage" xml:space="preserve">
+    <value>Esta cuenta ya no está activa y no puede gestionar amistades. Por favor, vuelve al inicio de sesión.</value>
+  </data>
+  <data name="Friends_UpdatesUnavailableConnection" xml:space="preserve">
+    <value>No se pudo conectar para actualizar tus solicitudes. Por favor, selecciona Actualizar amigos más tarde.</value>
   </data>
 </root>

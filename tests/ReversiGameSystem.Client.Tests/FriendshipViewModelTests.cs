@@ -507,6 +507,7 @@ public sealed partial class FriendshipViewModelTests
             = Task.FromResult(FriendshipStatus.Success);
         internal int SendCalls { get; private set; }
         internal int ResponseCalls { get; private set; }
+        internal Action? BeforeResponse { get; set; }
         internal int RemovalCalls { get; private set; }
         internal int RequestReads { get; private set; }
 
@@ -568,6 +569,7 @@ public sealed partial class FriendshipViewModelTests
             string sessionToken, string requestId, bool accept)
         {
             ResponseCalls++;
+            BeforeResponse?.Invoke();
             return Operation;
         }
 

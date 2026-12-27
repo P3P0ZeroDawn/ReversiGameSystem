@@ -1,6 +1,5 @@
 using System;
 using System.ComponentModel;
-using System.ServiceModel;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -9,6 +8,7 @@ using System.Windows.Input;
 using Microsoft.Extensions.Logging;
 using ReversiGameSystem.Features.Friendships;
 using ReversiGameSystem.Friendships;
+using ReversiGameSystem.Infrastructure;
 using ReversiGameSystem.Localization;
 using ReversiGameSystem.Services;
 
@@ -62,7 +62,7 @@ internal partial class FriendRequestsWindow : Window
 
     private async void OnRequestsInvalidated()
     {
-        if (IsLoaded && _subscribed)
+        if (IsLoaded && _subscribed && IsEnabled)
         {
             await LoadRequests();
         }
@@ -70,6 +70,10 @@ internal partial class FriendRequestsWindow : Window
 
     private async Task LoadRequests(bool showAlert = false)
     {
+        if (!IsLoaded || !_viewModel.IsCurrentSession())
+        {
+            return;
+        }
         _dialogService.ShowQueryLoading(requestsLoadingIndicator,
             _viewModel.IncomingRequests.Length > 0);
         emptyRequestsTextBlock.Visibility = Visibility.Collapsed;
@@ -79,7 +83,7 @@ internal partial class FriendRequestsWindow : Window
             requestsLoadingIndicator.Tag = _viewModel.IsLoadingRequests || _viewModel.IsSubmitting;
             RenderRequestQueryResult(status, showAlert);
         }
-        catch (FaultException<ServerProxy.ServiceFault> exception)
+        catch (Exception exception) when (RemoteCall.IsServiceResponseFailure(exception))
         {
             if (IsLoaded && _viewModel.IsCurrentSession())
             {
@@ -147,7 +151,9 @@ internal partial class FriendRequestsWindow : Window
         }
         else if (status != FriendshipStatus.SubmissionInProgress)
         {
-            _dialogService.ShowFriendshipFailure(this, status);
+            string prefix = accepted ? "FriendRequestAcceptance" : "FriendRequestRejection";
+            _dialogService.ShowFriendshipChangeFailure(
+                this, status, prefix, item.Request.Sender.Username);
         }
     }
 
@@ -170,7 +176,15 @@ internal partial class FriendRequestsWindow : Window
         {
             return;
         }
-        bool accept = choice == ActionChoiceDialogResult.Primary;
+        await RespondToFriendRequest(item, choice == ActionChoiceDialogResult.Primary);
+    }
+
+    private async Task RespondToFriendRequest(FriendRequestItem item, bool accept)
+    {
+        string operationPrefix = accept ? "FriendRequestAcceptance" : "FriendRequestRejection";
+        string operationName = nameof(FriendshipViewModel.RespondToFriendRequest)
+            + (accept ? ".Accept" : ".Reject");
+        bool reloadRequests = false;
         IsEnabled = false;
         requestsLoadingIndicator.SetBinding(ContentControl.ContentProperty,
             new Binding("[Common_Saving]") { Source = LocalizationManager.Instance });
@@ -179,34 +193,33 @@ internal partial class FriendRequestsWindow : Window
         {
             FriendshipStatus status = await _viewModel.RespondToFriendRequest(item.Request, accept);
             requestsLoadingIndicator.Tag = _viewModel.IsLoadingRequests;
-            if (!IsLoaded)
+            if (!IsLoaded || !_viewModel.IsCurrentSession())
             {
                 return;
             }
             ShowRequestResponse(item, accept, status);
-            if (status is FriendshipStatus.Success or FriendshipStatus.RequestUnavailable)
-            {
-                await LoadRequests();
-            }
+            reloadRequests = status is FriendshipStatus.Success
+                or FriendshipStatus.RequestUnavailable
+                or FriendshipStatus.MissingRequestId;
         }
-        catch (FaultException<ServerProxy.ServiceFault> exception)
+        catch (Exception exception) when (RemoteCall.IsServiceResponseFailure(exception))
         {
             requestsLoadingIndicator.Tag = _viewModel.IsLoadingRequests;
-            if (IsLoaded)
+            ClientRuntime.Errors.RecordFailure(exception, operationName, LogLevel.Error);
+            if (IsLoaded && _viewModel.IsCurrentSession())
             {
-                ClientRuntime.Errors.ReportOperationFailure(
-                    exception, nameof(FriendRequestsWindow));
-            }
-            else
-            {
-                ClientRuntime.Errors.RecordFailure(
-                    exception, nameof(FriendRequestsWindow), LogLevel.Error);
+                _dialogService.ShowError(this, operationPrefix + "_PersistenceErrorTitle",
+                    operationPrefix + "_PersistenceErrorMessage", item.Request.Sender.Username);
             }
         }
         finally
         {
             requestsLoadingIndicator.Tag = _viewModel.IsLoadingRequests;
             IsEnabled = true;
+        }
+        if (reloadRequests)
+        {
+            await LoadRequests();
         }
     }
 

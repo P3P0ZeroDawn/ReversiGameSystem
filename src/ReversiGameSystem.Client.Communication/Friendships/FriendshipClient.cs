@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Linq;
 using System.ServiceModel;
 using System.Threading;
@@ -97,7 +98,8 @@ internal sealed class FriendshipClient : IFriendshipClient, IDisposable
                     (client, token) => RefreshFriendsSubscription(client, sessionToken, token));
                 return _channel.SendServiceCall(
                     client => RefreshFriendsSubscription(
-                        client, sessionToken, CancellationToken.None), CancellationToken.None);
+                        client, sessionToken, CancellationToken.None), CancellationToken.None,
+                    nameof(LoadFriends));
             }
             return _channel.ActivateSubscription(
                 (client, token) => RefreshFriendsSubscription(client, sessionToken, token));
@@ -106,7 +108,7 @@ internal sealed class FriendshipClient : IFriendshipClient, IDisposable
         try
         {
             return await ExecuteFriendshipCall(
-                sessionToken, nameof(LoadFriends), RefreshFriendsChannel)
+                sessionToken, RefreshFriendsChannel)
                 .ConfigureAwait(false);
         }
         catch (OperationCanceledException exception)
@@ -138,9 +140,11 @@ internal sealed class FriendshipClient : IFriendshipClient, IDisposable
         {
             Proxy.PlayerSummary[] players = await client.FindPlayersAsync(sessionToken, searchText)
                 .ConfigureAwait(false);
-            PlayerAccount[] mapped = players.Select(player => MapPlayer(
-                player.Account,
-                player.HasProfileImage)).ToArray();
+            if (players == null)
+            {
+                throw new InvalidDataException("The service returned no player search collection.");
+            }
+            PlayerAccount[] mapped = players.Select(MapPlayerSummary).ToArray();
             lock (_friendshipDataLock)
             {
                 if (_sessionToken != sessionToken)
@@ -162,6 +166,11 @@ internal sealed class FriendshipClient : IFriendshipClient, IDisposable
         {
             Proxy.FriendRequest[] requests = await client.GetPendingFriendRequestsAsync(
                 sessionToken).ConfigureAwait(false);
+            if (requests == null)
+            {
+                throw new InvalidDataException(
+                    "The service returned no friend request collection.");
+            }
             PendingFriendRequest[] mapped = requests.Select(MapRequest).ToArray();
             lock (_friendshipDataLock)
             {
@@ -187,13 +196,11 @@ internal sealed class FriendshipClient : IFriendshipClient, IDisposable
             Proxy.FriendRequest request = await client.SendFriendRequestAsync(
                 sessionToken,
                 recipientAccountId).ConfigureAwait(false);
-            if (request == null
-                || string.IsNullOrWhiteSpace(request.RequestId)
-                || request.Recipient == null
-                || request.Recipient.AccountId != recipientAccountId)
+            PendingFriendRequest confirmed = MapRequest(request);
+            if (confirmed.Recipient.AccountId != recipientAccountId)
             {
-                throw new InvalidOperationException(
-                    "The server returned an invalid friend request.");
+                throw new InvalidDataException(
+                    "The service returned a friend request for another recipient.");
             }
         }
 
@@ -222,7 +229,7 @@ internal sealed class FriendshipClient : IFriendshipClient, IDisposable
     {
         FriendshipStatus status = await SendOperation(
             sessionToken,
-            nameof(RespondToFriendRequest),
+            nameof(RespondToFriendRequest) + (accept ? ".Accept" : ".Reject"),
             client => client.RespondToFriendRequestAsync(sessionToken, requestId, accept),
             failure => failure is Proxy.FriendshipFailure.MissingRequestId
                 or Proxy.FriendshipFailure.RequestUnavailable
@@ -313,6 +320,7 @@ internal sealed class FriendshipClient : IFriendshipClient, IDisposable
             await client.OpenFriendshipChannelAsync(sessionToken).ConfigureAwait(false);
             Proxy.FriendSummary[] friends = await client.GetFriendsAsync(sessionToken)
                 .ConfigureAwait(false);
+            ValidateFriends(friends);
             lock (_friendshipDataLock)
             {
                 if (_sessionToken != sessionToken)
@@ -359,14 +367,12 @@ internal sealed class FriendshipClient : IFriendshipClient, IDisposable
 
         return ExecuteFriendshipCall(
             sessionToken,
-            operationName,
-            () => _channel.SendServiceCall(RunWithChannel, CancellationToken.None),
+            () => _channel.SendServiceCall(RunWithChannel, CancellationToken.None, operationName),
             canMapFailure);
     }
 
     private async Task<FriendshipStatus> ExecuteFriendshipCall(
         string sessionToken,
-        string operationName,
         Func<Task> action,
         Func<Proxy.FriendshipFailure, bool>? canMapFailure = null)
     {
@@ -415,9 +421,6 @@ internal sealed class FriendshipClient : IFriendshipClient, IDisposable
         }
         catch (Exception exception) when (RemoteCall.IsConnectionFailure(exception))
         {
-            _logger.LogWarning(exception,
-                "The {Operation} friendship operation could not be confirmed "
-                    + "because communication with the server failed.", operationName);
             return FriendshipStatus.ServiceUnavailable;
         }
     }
@@ -472,15 +475,43 @@ internal sealed class FriendshipClient : IFriendshipClient, IDisposable
         }
     }
 
-    private static PlayerAccount MapPlayer(Proxy.AccountReference account, bool hasProfileImage)
+    private static void ValidateFriends(Proxy.FriendSummary[] friends)
     {
-        if (account == null
-            || account.AccountId <= 0
+        if (friends == null)
+        {
+            throw new InvalidDataException("The service returned no friend collection.");
+        }
+        foreach (Proxy.FriendSummary friend in friends)
+        {
+            if (friend == null)
+            {
+                throw new InvalidDataException("The service returned an empty friend entry.");
+            }
+            ValidateAccount(friend.Account);
+        }
+    }
+
+    private static void ValidateAccount(Proxy.AccountReference account)
+    {
+        if (account == null || account.AccountId <= 0
             || string.IsNullOrWhiteSpace(account.Username))
         {
-            throw new InvalidOperationException("The server returned an invalid player identity.");
+            throw new InvalidDataException("The service returned an invalid player identity.");
         }
+    }
 
+    private static PlayerAccount MapPlayerSummary(Proxy.PlayerSummary player)
+    {
+        if (player == null)
+        {
+            throw new InvalidDataException("The service returned an empty player entry.");
+        }
+        return MapPlayer(player.Account, player.HasProfileImage);
+    }
+
+    private static PlayerAccount MapPlayer(Proxy.AccountReference account, bool hasProfileImage)
+    {
+        ValidateAccount(account);
         return new PlayerAccount(account.AccountId, account.Username, hasProfileImage);
     }
 
@@ -488,7 +519,7 @@ internal sealed class FriendshipClient : IFriendshipClient, IDisposable
     {
         if (request == null || string.IsNullOrWhiteSpace(request.RequestId))
         {
-            throw new InvalidOperationException("The server returned an invalid pending request.");
+            throw new InvalidDataException("The service returned an invalid pending request.");
         }
 
         return new PendingFriendRequest(
