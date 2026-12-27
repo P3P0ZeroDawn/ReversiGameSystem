@@ -16,70 +16,70 @@ namespace ReversiGameSystem.Server.Tests.IntegrationTests.Services.GameplayMatch
 [TestCategory("Integration")]
 public sealed class GetObservableMatchesTests
 {
-    private static GameplayTestContext s_context = null!;
-    private static ServiceHost s_host = null!;
-    private static ServiceHost s_catalogHost = null!;
-    private static Uri s_address = null!;
-    private static Uri s_catalogAddress = null!;
-    private static MatchCallbackSubscriptions<IGameplayMatchServiceCallback> s_subscriptions =
+    private static GameplayTestContext _context = null!;
+    private static ServiceHost _host = null!;
+    private static ServiceHost _catalogHost = null!;
+    private static Uri _address = null!;
+    private static Uri _catalogAddress = null!;
+    private static MatchCallbackSubscriptions<IGameplayMatchServiceCallback> _subscriptions =
         null!;
     private static MatchCallbackSubscriptions<IMatchCatalogServiceCallback>
-        s_catalogSubscriptions = null!;
+        _catalogSubscriptions = null!;
 
     [ClassInitialize]
     public static void Initialize(TestContext testContext)
     {
-        s_context = new GameplayTestContext();
-        s_context.ApplicationService.TrackStartedMatch(s_context.CreateMatch(40));
-        s_subscriptions = new MatchCallbackSubscriptions<IGameplayMatchServiceCallback>(
+        _context = new GameplayTestContext();
+        _context.ApplicationService.TrackStartedMatch(_context.CreateMatch(40));
+        _subscriptions = new MatchCallbackSubscriptions<IGameplayMatchServiceCallback>(
             (_, _) => true, NullLogger.Instance);
-        s_catalogSubscriptions = new MatchCallbackSubscriptions<IMatchCatalogServiceCallback>(
+        _catalogSubscriptions = new MatchCallbackSubscriptions<IMatchCatalogServiceCallback>(
             (_, _) => true, NullLogger.Instance);
         ReversiGameSystem.Server.ServiceApi.GameplayMatchService service =
             new ReversiGameSystem.Server.ServiceApi.GameplayMatchService(
-                s_context.ApplicationService,
+                _context.ApplicationService,
                 new GameplayMatchPresence(
-                    s_context.Clock,
-                    s_context.ApplicationService,
+                    _context.Clock,
+                    _context.ApplicationService,
                     NullLogger<GameplayMatchPresence>.Instance),
-                s_subscriptions,
+                _subscriptions,
                 NullLogger<ReversiGameSystem.Server.ServiceApi.GameplayMatchService>.Instance);
         ReversiGameSystem.Server.Application.Matches.MatchApplicationService lobbyApp =
             new ReversiGameSystem.Server.Application.Matches.MatchApplicationService(
-                s_context.Sessions,
+                _context.Sessions,
                 new ReversiGameSystem.Server.Tests.TestDoubles.MatchRepositoryStub(),
-                s_context.Clock,
+                _context.Clock,
                 NullLogger<ReversiGameSystem.Server.Application.Matches.MatchApplicationService>
                     .Instance);
         MatchCatalogService catalogService = new MatchCatalogService(
             lobbyApp,
-            s_context.ApplicationService,
-            s_catalogSubscriptions);
+            _context.ApplicationService,
+            _catalogSubscriptions);
         string pipeRoot = "net.pipe://localhost/ReversiSpectatorTests/"
             + Guid.NewGuid().ToString("N");
-        s_address = new Uri(pipeRoot + "/Gameplay");
-        s_catalogAddress = new Uri(pipeRoot + "/Catalog");
-        s_host = new ServiceHost(service);
-        s_host.Description.Behaviors.Add(
+        _address = new Uri(pipeRoot + "/Gameplay");
+        _catalogAddress = new Uri(pipeRoot + "/Catalog");
+        _host = new ServiceHost(service);
+        _host.Description.Behaviors.Add(
             new ServiceErrorBehavior(NullLogger<ServiceErrorBehavior>.Instance));
-        s_host.AddServiceEndpoint(typeof(IGameplayMatchService),
-            new NetNamedPipeBinding(NetNamedPipeSecurityMode.None), s_address);
-        s_host.Open();
-        s_catalogHost = new ServiceHost(catalogService);
-        s_catalogHost.Description.Behaviors.Add(
+        _host.AddServiceEndpoint(typeof(IGameplayMatchService),
+            new NetNamedPipeBinding(NetNamedPipeSecurityMode.None), _address);
+        _host.Open();
+        _catalogHost = new ServiceHost(catalogService);
+        _catalogHost.Description.Behaviors.Add(
             new ServiceErrorBehavior(NullLogger<ServiceErrorBehavior>.Instance));
-        s_catalogHost.AddServiceEndpoint(typeof(IMatchCatalogService),
-            new NetNamedPipeBinding(NetNamedPipeSecurityMode.None), s_catalogAddress);
-        s_catalogHost.Open();
+        _catalogHost.AddServiceEndpoint(typeof(IMatchCatalogService),
+            new NetNamedPipeBinding(NetNamedPipeSecurityMode.None), _catalogAddress);
+        _catalogHost.Open();
     }
 
     [ClassCleanup]
     public static void Cleanup()
     {
-        s_subscriptions.Dispose();
-        s_catalogSubscriptions.Dispose();
-        CloseHost(s_host);
-        CloseHost(s_catalogHost);
+        _subscriptions.Dispose();
+        _catalogSubscriptions.Dispose();
+        CloseHost(_host);
+        CloseHost(_catalogHost);
     }
 
     private static void CloseHost(ServiceHost host)
@@ -100,7 +100,7 @@ public sealed class GetObservableMatchesTests
         VerifyCatalogChannel((channel, _) =>
         {
             MatchInformation[] matches =
-                channel.GetObservableMatches(s_context.Spectator.SessionToken);
+                channel.GetObservableMatches(_context.Spectator.SessionToken);
 
             Assert.IsNull(matches[0].AssignedSeatNumber);
         });
@@ -112,7 +112,7 @@ public sealed class GetObservableMatchesTests
         VerifyCatalogChannel((channel, _) =>
         {
             MatchInformation[] matches =
-                channel.GetObservableMatches(s_context.PlayerTwo.SessionToken);
+                channel.GetObservableMatches(_context.PlayerTwo.SessionToken);
 
             Assert.AreEqual<int?>(2, matches[0].AssignedSeatNumber);
         });
@@ -142,37 +142,37 @@ public sealed class GetObservableMatchesTests
     [TestMethod]
     public void GetObservableMatches_StorageFailure_ReturnsServiceFault()
     {
-        s_context.Repository.ListUnavailable = true;
+        _context.Repository.ListUnavailable = true;
         try
         {
             VerifyCatalogChannel((channel, _) =>
             {
                 Assert.ThrowsExactly<FaultException<ServiceFault>>(() =>
-                    channel.GetObservableMatches(s_context.Spectator.SessionToken));
+                    channel.GetObservableMatches(_context.Spectator.SessionToken));
             });
         }
         finally
         {
-            s_context.Repository.ListUnavailable = false;
+            _context.Repository.ListUnavailable = false;
         }
     }
 
     [TestMethod]
     public void GetObservableMatches_StorageFailure_KeepsChannelUsable()
     {
-        s_context.Repository.ListUnavailable = true;
+        _context.Repository.ListUnavailable = true;
         try
         {
             VerifyCatalogChannel((channel, communicationChannel) =>
             {
                 WcfTestHostHelper.CaptureDeclaredFault<ServiceFault>(() =>
-                    channel.GetObservableMatches(s_context.Spectator.SessionToken));
+                    channel.GetObservableMatches(_context.Spectator.SessionToken));
                 Assert.AreEqual(CommunicationState.Opened, communicationChannel.State);
             });
         }
         finally
         {
-            s_context.Repository.ListUnavailable = false;
+            _context.Repository.ListUnavailable = false;
         }
     }
 
@@ -181,10 +181,10 @@ public sealed class GetObservableMatchesTests
     {
         VerifyGameplayChannel((channel, _) =>
         {
-            channel.ObserveMatch(s_context.Spectator.SessionToken, 55);
+            channel.ObserveMatch(_context.Spectator.SessionToken, 55);
 
             MatchInformation match =
-                channel.GetMatchInformation(s_context.Spectator.SessionToken, 55);
+                channel.GetMatchInformation(_context.Spectator.SessionToken, 55);
 
             Assert.IsNull(match.AssignedSeatNumber);
         });
@@ -197,7 +197,7 @@ public sealed class GetObservableMatchesTests
         {
             FaultException<MatchFault> actualFault =
                 WcfTestHostHelper.CaptureDeclaredFault<MatchFault>(() =>
-                channel.OpenMatchChannel(s_context.Spectator.SessionToken, 55));
+                channel.OpenMatchChannel(_context.Spectator.SessionToken, 55));
             Assert.AreEqual(MatchFailure.Unauthorized, actualFault.Detail.Reason);
         });
     }
@@ -208,7 +208,7 @@ public sealed class GetObservableMatchesTests
         VerifyGameplayChannel((channel, communicationChannel) =>
         {
             WcfTestHostHelper.CaptureDeclaredFault<MatchFault>(() =>
-                channel.OpenMatchChannel(s_context.Spectator.SessionToken, 55));
+                channel.OpenMatchChannel(_context.Spectator.SessionToken, 55));
             Assert.AreEqual(CommunicationState.Opened, communicationChannel.State);
         });
     }
@@ -219,7 +219,7 @@ public sealed class GetObservableMatchesTests
         DuplexChannelFactory<IGameplayMatchService> factory =
             new DuplexChannelFactory<IGameplayMatchService>(new Callback(),
                 new NetNamedPipeBinding(NetNamedPipeSecurityMode.None),
-                new EndpointAddress(s_address));
+                new EndpointAddress(_address));
         IGameplayMatchService channel = factory.CreateChannel();
         if (channel is not ICommunicationObject communicationChannel)
         {
@@ -246,7 +246,7 @@ public sealed class GetObservableMatchesTests
         DuplexChannelFactory<IMatchCatalogService> factory =
             new DuplexChannelFactory<IMatchCatalogService>(new CatalogCallback(),
                 new NetNamedPipeBinding(NetNamedPipeSecurityMode.None),
-                new EndpointAddress(s_catalogAddress));
+                new EndpointAddress(_catalogAddress));
         IMatchCatalogService channel = factory.CreateChannel();
         if (channel is not ICommunicationObject communicationChannel)
         {

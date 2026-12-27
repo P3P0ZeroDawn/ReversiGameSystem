@@ -28,7 +28,7 @@ public sealed class GuestMatchIntegrationTests : RepositoryIntegrationTestBase
 {
     private const int CreatorSeat = 1;
     private const int OpponentSeat = 2;
-    private static LocalDbTestDatabase? s_database;
+    private static LocalDbTestDatabase? _database;
     private TestUtcClock _clock = null!;
     private SessionStore _sessions = null!;
     private MatchRepository _repository = null!;
@@ -38,19 +38,19 @@ public sealed class GuestMatchIntegrationTests : RepositoryIntegrationTestBase
     [ClassInitialize]
     public static void Initialize(TestContext context)
     {
-        s_database = InitializeDatabase();
+        _database = InitializeDatabase();
     }
 
     [ClassCleanup]
     public static void Cleanup()
     {
-        CleanupDatabase(s_database);
+        CleanupDatabase(_database);
     }
 
     [TestInitialize]
     public void InitializeTest()
     {
-        s_database!.ResetMutableTables();
+        _database!.ResetMutableTables();
         _clock = new TestUtcClock();
         _sessions = new SessionStore(_clock, NullLogger<SessionStore>.Instance);
         _repository = new MatchRepository(NullLogger<MatchRepository>.Instance);

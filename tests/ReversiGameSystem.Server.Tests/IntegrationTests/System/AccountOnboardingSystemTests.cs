@@ -27,30 +27,30 @@ public sealed class AccountOnboardingSystemTests
     private const string StandardPieceStyleCode = "STANDARD";
     private const string SampleTimeZone = "UTC";
 
-    private static SystemTestHost? s_host;
+    private static SystemTestHost? _host;
 
     [ClassInitialize]
     public static void ClassInitialize(TestContext context)
     {
-        s_host = new SystemTestHost();
+        _host = new SystemTestHost();
     }
 
     [ClassCleanup]
     public static void ClassCleanup()
     {
-        s_host?.Dispose();
+        _host?.Dispose();
     }
 
     [TestInitialize]
     public void TestInitialize()
     {
-        s_host?.ResetState();
+        _host?.ResetState();
     }
 
     [TestMethod]
     public void OnboardingJourney_RegisterLoginUpdateProfileAndRelogin_PersistsAcrossLayers()
     {
-        if (s_host == null)
+        if (_host == null)
         {
             Assert.Fail("SystemTestHost was not initialized.");
             return;
@@ -60,16 +60,16 @@ public sealed class AccountOnboardingSystemTests
         byte[] backgroundBytes = CreatePngBytes(Color.ForestGreen);
 
         using SystemTestHost.ClientChannelScope<IAccountService> accountScope =
-            s_host.OpenChannel<IAccountService>();
+            _host.OpenChannel<IAccountService>();
         using SystemTestHost.ClientChannelScope<ISessionService> sessionScope =
-            s_host.OpenChannel<ISessionService>();
+            _host.OpenChannel<ISessionService>();
         using SystemTestHost.ClientChannelScope<IPlayerProfileService> profileScope =
-            s_host.OpenChannel<IPlayerProfileService>();
+            _host.OpenChannel<IPlayerProfileService>();
         using SystemTestHost.ClientChannelScope<IPlayerPreferencesService> preferencesScope =
-            s_host.OpenChannel<IPlayerPreferencesService>();
+            _host.OpenChannel<IPlayerPreferencesService>();
 
         accountScope.Channel.RequestRegistrationCode(InitialUsername, PlayerEmail);
-        string registrationCode = s_host.GetLatestVerificationCode(PlayerEmail);
+        string registrationCode = _host.GetLatestVerificationCode(PlayerEmail);
         AccountReference registered = accountScope.Channel.CompleteRegistration(new NewAccount
         {
             Username = InitialUsername,
@@ -85,7 +85,7 @@ public sealed class AccountOnboardingSystemTests
         });
 
         sessionScope.Channel.RequestLoginCode(InitialUsername, PlayerPassword);
-        string firstLoginCode = s_host.GetLatestVerificationCode(PlayerEmail);
+        string firstLoginCode = _host.GetLatestVerificationCode(PlayerEmail);
         AuthenticatedSession firstSession = sessionScope.Channel.CompleteLogin(
             InitialUsername,
             firstLoginCode);
@@ -107,10 +107,10 @@ public sealed class AccountOnboardingSystemTests
                 Content = backgroundBytes
             });
         sessionScope.Channel.CloseSession(firstSession.SessionToken);
-        s_host.AdvanceClock(TimeSpan.FromMinutes(1));
+        _host.AdvanceClock(TimeSpan.FromMinutes(1));
 
         sessionScope.Channel.RequestLoginCode(UpdatedUsername, PlayerPassword);
-        string secondLoginCode = s_host.GetLatestVerificationCode(PlayerEmail);
+        string secondLoginCode = _host.GetLatestVerificationCode(PlayerEmail);
         AuthenticatedSession actualSecondSession = sessionScope.Channel.CompleteLogin(
             UpdatedUsername,
             secondLoginCode);

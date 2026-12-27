@@ -21,24 +21,24 @@ public sealed partial class FriendRepositoryIntegrationTests : RepositoryIntegra
     private const string PendingStatus = "PENDING";
     private const string RemovedStatus = "REMOVED";
 
-    private static LocalDbTestDatabase? s_database;
+    private static LocalDbTestDatabase? _database;
 
     [ClassInitialize]
     public static void ClassInitialize(TestContext context)
     {
-        s_database = InitializeDatabase();
+        _database = InitializeDatabase();
     }
 
     [ClassCleanup]
     public static void ClassCleanup()
     {
-        CleanupDatabase(s_database);
+        CleanupDatabase(_database);
     }
 
     [TestInitialize]
     public void TestInitialize()
     {
-        s_database?.ResetMutableTables();
+        _database?.ResetMutableTables();
     }
 
     [TestMethod]

@@ -30,26 +30,26 @@ public sealed class MatchRepositoryIntegrationTests : RepositoryIntegrationTestB
     private const string InProgressStatusCode = "IN_PROGRESS";
     private const int ChangedTurnDurationSeconds = 60;
 
-    private static LocalDbTestDatabase? s_database;
+    private static LocalDbTestDatabase? _database;
 
     public TestContext TestContext { get; set; } = null!;
 
     [ClassInitialize]
     public static void ClassInitialize(TestContext context)
     {
-        s_database = InitializeDatabase();
+        _database = InitializeDatabase();
     }
 
     [ClassCleanup]
     public static void ClassCleanup()
     {
-        CleanupDatabase(s_database);
+        CleanupDatabase(_database);
     }
 
     [TestInitialize]
     public void TestInitialize()
     {
-        s_database?.ResetMutableTables();
+        _database?.ResetMutableTables();
     }
 
     [TestMethod]

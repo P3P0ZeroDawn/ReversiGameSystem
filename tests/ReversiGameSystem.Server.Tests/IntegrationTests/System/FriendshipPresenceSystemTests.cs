@@ -24,40 +24,40 @@ public sealed class FriendshipPresenceSystemTests
     private const string SharedPassword = "StrongPassword1!";
     private const int CallbackWaitMilliseconds = 5000;
 
-    private static SystemTestHost? s_host;
+    private static SystemTestHost? _host;
 
     [ClassInitialize]
     public static void ClassInitialize(TestContext context)
     {
-        s_host = new SystemTestHost();
+        _host = new SystemTestHost();
     }
 
     [ClassCleanup]
     public static void ClassCleanup()
     {
-        s_host?.Dispose();
+        _host?.Dispose();
     }
 
     [TestInitialize]
     public void TestInitialize()
     {
-        s_host?.ResetState();
+        _host?.ResetState();
     }
 
     [TestMethod]
     public void FriendshipJourney_RequestAcceptPresenceAndRemove_CompletesEndToEnd()
     {
-        if (s_host == null)
+        if (_host == null)
         {
             Assert.Fail("SystemTestHost was not initialized.");
             return;
         }
 
-        AuthenticatedSession friendOne = s_host.RegisterAndLogin(
+        AuthenticatedSession friendOne = _host.RegisterAndLogin(
             FriendOneUsername,
             FriendOneEmail,
             SharedPassword);
-        AuthenticatedSession friendTwo = s_host.RegisterAndLogin(
+        AuthenticatedSession friendTwo = _host.RegisterAndLogin(
             FriendTwoUsername,
             FriendTwoEmail,
             SharedPassword);
@@ -66,11 +66,11 @@ public sealed class FriendshipPresenceSystemTests
         RecordingFriendshipCallback callbackTwo = new RecordingFriendshipCallback();
 
         using SystemTestHost.ClientChannelScope<IFriendshipService> channelOne =
-            s_host.OpenDuplexChannel<IFriendshipService, IFriendshipServiceCallback>(callbackOne);
+            _host.OpenDuplexChannel<IFriendshipService, IFriendshipServiceCallback>(callbackOne);
         using SystemTestHost.ClientChannelScope<IFriendshipService> channelTwo =
-            s_host.OpenDuplexChannel<IFriendshipService, IFriendshipServiceCallback>(callbackTwo);
+            _host.OpenDuplexChannel<IFriendshipService, IFriendshipServiceCallback>(callbackTwo);
         using SystemTestHost.ClientChannelScope<ISessionService> sessionChannel =
-            s_host.OpenChannel<ISessionService>();
+            _host.OpenChannel<ISessionService>();
 
         channelOne.Channel.OpenFriendshipChannel(friendOne.SessionToken);
         channelTwo.Channel.OpenFriendshipChannel(friendTwo.SessionToken);
