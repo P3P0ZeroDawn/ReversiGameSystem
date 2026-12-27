@@ -24,6 +24,15 @@ internal sealed class MatchCreationViewModel
 
     internal bool IsBusy { get; private set; }
 
+    internal bool IsCurrentSession
+    {
+        get
+        {
+            return _active && !string.IsNullOrEmpty(_sessionToken)
+                && _session.SessionToken == _sessionToken;
+        }
+    }
+
     internal Task<MatchStatus> CreateMatch(string turnDuration)
     {
         return PrepareLobby(turnDuration, null);
@@ -48,8 +57,7 @@ internal sealed class MatchCreationViewModel
 
     private MatchStatus ValidateLobbyAccess(long? friendAccountId)
     {
-        if (!_active || string.IsNullOrEmpty(_sessionToken)
-            || _session.SessionToken != _sessionToken)
+        if (!IsCurrentSession)
         {
             return MatchStatus.InvalidSession;
         }

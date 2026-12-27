@@ -30,6 +30,7 @@ public partial class AvailableMatchesPage : Page
     private bool _loadingInitialQueries;
     private bool _joinableFailureShown;
     private bool _observableFailureShown;
+    private string _enteredMatchCode = string.Empty;
     private string _initialQueryFailureMessageKey = string.Empty;
     private MatchCatalogClient? _catalogClient;
     private ObservableMatchesViewModel? _observation;
@@ -178,6 +179,7 @@ public partial class AvailableMatchesPage : Page
         _joining?.StopJoiningMatches();
         _observation?.StopLoadingMatches();
         _loading = false;
+        _enteredMatchCode = string.Empty;
     }
 
     private void OnBackToMenuClick(object sender, RoutedEventArgs e)
@@ -189,7 +191,7 @@ public partial class AvailableMatchesPage : Page
 
     private async void OnJoinWithCodeClick(object sender, RoutedEventArgs e)
     {
-        string initialText = string.Empty;
+        string initialText = _enteredMatchCode;
         while (true)
         {
             TextInputDialogOptions options = new TextInputDialogOptions(
@@ -213,6 +215,7 @@ public partial class AvailableMatchesPage : Page
                 return;
             }
             initialText = dialog.EnteredText;
+            _enteredMatchCode = initialText;
             string code = MatchCodePolicy.Normalize(initialText);
             if (!MatchCodePolicy.IsValid(code))
             {
@@ -423,6 +426,8 @@ public partial class AvailableMatchesPage : Page
         }
         MatchStatus status = MatchStatus.ServiceUnavailable;
         IsEnabled = false;
+        joinableLoadingIndicator.Content = LocalizationManager.Instance["Common_Joining"];
+        joinableLoadingIndicator.Tag = true;
         try
         {
             status = await joining.JoinMatch(code);
@@ -440,20 +445,20 @@ public partial class AvailableMatchesPage : Page
             }
             else
             {
-                _dialogService.ShowError(this, "JoinMatch_PersistenceErrorTitle",
-                    RemoteMatchMessages.GetMessageResourceKey(status, _guestName != null));
-                await LoadMatches(false);
+                joinableLoadingIndicator.Tag = false;
+                _dialogService.ShowLobbyFailure(this, status, "JoinMatch");
             }
         }
         catch (FaultException<ServerProxy.ServiceFault> exception)
         {
-            status = MatchStatus.ServiceUnavailable;
-            ReportMatchListFailure(exception, nameof(JoinRemoteMatch), joining);
+            joinableLoadingIndicator.Tag = false;
+            ReportMatchListFailure(exception, nameof(MatchJoiningViewModel.JoinMatch), joining);
         }
         finally
         {
             if (ReferenceEquals(joining, _joining))
             {
+                joinableLoadingIndicator.Tag = false;
                 IsEnabled = true;
             }
         }
@@ -479,12 +484,10 @@ public partial class AvailableMatchesPage : Page
         }
         if (CanUpdateMatchLists(joining))
         {
-            ClientRuntime.Errors.ReportOperationFailure(exception, operation);
+            _dialogService.ShowError(this, "JoinMatch_PersistenceErrorTitle",
+                "JoinMatch_PersistenceErrorMessage");
         }
-        else
-        {
-            ClientRuntime.Errors.RecordFailure(exception, operation, LogLevel.Error);
-        }
+        ClientRuntime.Errors.RecordFailure(exception, operation, LogLevel.Error);
     }
 
     private void ShowMatchQueryFailure(bool observing, string messageKey)

@@ -54,7 +54,7 @@ public partial class MatchCreationPage : Page
         {
             MatchStatus status = await creation.CreateMatch(turnTimeTextBox.Text);
             creationProgressIndicator.Tag = false;
-            if (!IsLoaded || !ReferenceEquals(creation, _viewModel))
+            if (!CanApplyCreationResult(creation))
             {
                 return;
             }
@@ -72,21 +72,18 @@ public partial class MatchCreationPage : Page
             }
             else
             {
-                _dialogService.ShowError(this, "MatchCreation_PersistenceErrorTitle",
-                    RemoteMatchMessages.GetMessageResourceKey(status, _guestName != null));
+                _dialogService.ShowLobbyFailure(this, status, "MatchCreation");
             }
         }
         catch (FaultException<ServerProxy.ServiceFault> exception)
         {
             creationProgressIndicator.Tag = false;
-            if (IsLoaded)
+            ClientRuntime.Errors.RecordFailure(
+                exception, nameof(MatchCreationViewModel.CreateMatch), LogLevel.Error);
+            if (CanApplyCreationResult(creation))
             {
-                ClientRuntime.Errors.ReportOperationFailure(exception, nameof(MatchCreationPage));
-            }
-            else
-            {
-                ClientRuntime.Errors.RecordFailure(
-                    exception, nameof(MatchCreationPage), LogLevel.Error);
+                _dialogService.ShowError(this, "MatchCreation_PersistenceErrorTitle",
+                    "MatchCreation_PersistenceErrorMessage");
             }
         }
         finally
@@ -94,6 +91,11 @@ public partial class MatchCreationPage : Page
             creationProgressIndicator.Tag = false;
             IsEnabled = true;
         }
+    }
+
+    private bool CanApplyCreationResult(MatchCreationViewModel creation)
+    {
+        return IsLoaded && ReferenceEquals(creation, _viewModel) && creation.IsCurrentSession;
     }
 
     private void OnLoaded(object sender, RoutedEventArgs args)

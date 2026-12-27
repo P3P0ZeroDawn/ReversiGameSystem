@@ -45,7 +45,8 @@ public sealed partial class MatchScreenTests
                 dialogs.Submit(Control<Button>(page, "modifySettingsButton"),
                     () => page.IsEnabled && !string.IsNullOrEmpty(dialogs.LastMessage));
 
-                Assert.AreEqual(LocalizationManager.Instance["MatchSettings_SuccessMessage"],
+                Assert.AreEqual(string.Format(LocalizationManager.Instance[
+                    "MatchSettings_SuccessMessage"], EditedTurnDurationText),
                     dialogs.LastMessage);
             }
             finally

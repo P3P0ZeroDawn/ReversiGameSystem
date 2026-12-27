@@ -955,19 +955,19 @@
     <value>Tiempo por turno no válido</value>
   </data>
   <data name="MatchCreation_InvalidTurnTimeMessage" xml:space="preserve">
-    <value>Ingresa un número entero de 10 a 120 segundos.</value>
+    <value>El tiempo por turno debe ser un número entero entre 10 y 120 segundos. Por favor, corrígelo para continuar.</value>
   </data>
   <data name="MatchCreation_ServerConnectionFailedTitle" xml:space="preserve">
-    <value>Servicio de partidas no disponible</value>
+    <value>Problema al crear la partida</value>
   </data>
   <data name="MatchCreation_ServerConnectionFailedMessage" xml:space="preserve">
-    <value>No se pudo contactar al servicio de partidas. No se creó ninguna partida.</value>
+    <value>No se pudo comunicar con el servidor al crear tu partida. Por favor, inténtalo de nuevo cuando haya conexión.</value>
   </data>
   <data name="MatchCreation_PersistenceErrorTitle" xml:space="preserve">
-    <value>No se creó la partida</value>
+    <value>Problema al crear la partida</value>
   </data>
   <data name="MatchCreation_PersistenceErrorMessage" xml:space="preserve">
-    <value>No pudimos crear la partida. No se conservó una partida parcial.</value>
+    <value>El servidor tuvo un problema al crear tu partida. Por favor, inténtalo de nuevo más tarde.</value>
   </data>
   <data name="WaitingForOpponent_Title" xml:space="preserve">
     <value>Esperando oponente</value>
@@ -1118,33 +1118,33 @@
   <data name="MatchSettings_TurnTimeHint" xml:space="preserve"><value>Ingresa un número entero de 10 a 120 segundos.</value></data>
   <data name="MatchSettings_SaveButton" xml:space="preserve"><value>Guardar cambios</value></data>
   <data name="MatchSettings_SuccessTitle" xml:space="preserve"><value>Configuración actualizada</value></data>
-  <data name="MatchSettings_SuccessMessage" xml:space="preserve"><value>El tiempo por turno se actualizó correctamente.</value></data>
+  <data name="MatchSettings_SuccessMessage" xml:space="preserve"><value>Cada turno durará {0} segundos.</value></data>
   <data name="MatchSettings_AlreadyStartedTitle" xml:space="preserve"><value>La partida ya comenzó</value></data>
   <data name="MatchSettings_AlreadyStartedMessage" xml:space="preserve"><value>Esta partida ya comenzó, por lo que su configuración ya no puede modificarse.</value></data>
-  <data name="MatchSettings_UnauthorizedTitle" xml:space="preserve"><value>Modificación no autorizada</value></data>
-  <data name="MatchSettings_UnauthorizedMessage" xml:space="preserve"><value>Solo el jugador que creó esta partida puede modificar su configuración.</value></data>
+  <data name="MatchSettings_UnauthorizedTitle" xml:space="preserve"><value>Acceso a la partida no disponible</value></data>
+  <data name="MatchSettings_UnauthorizedMessage" xml:space="preserve"><value>Solo quien creó la partida puede cambiar el tiempo por turno.</value></data>
   <data name="MatchSettings_InvalidTurnTimeTitle" xml:space="preserve"><value>Tiempo por turno no válido</value></data>
-  <data name="MatchSettings_InvalidTurnTimeMessage" xml:space="preserve"><value>Ingresa un número entero de 10 a 120 segundos.</value></data>
-  <data name="MatchSettings_ServerConnectionFailedTitle" xml:space="preserve"><value>Servicio de partidas no disponible</value></data>
-  <data name="MatchSettings_ServerConnectionFailedMessage" xml:space="preserve"><value>No se pudo contactar al servicio de partidas. Se conservó la configuración anterior.</value></data>
-  <data name="MatchSettings_PersistenceErrorTitle" xml:space="preserve"><value>No se actualizó la configuración</value></data>
-  <data name="MatchSettings_PersistenceErrorMessage" xml:space="preserve"><value>No pudimos guardar la nueva configuración de la partida. Se conservó la configuración anterior.</value></data>
+  <data name="MatchSettings_InvalidTurnTimeMessage" xml:space="preserve"><value>El tiempo por turno debe ser un número entero entre 10 y 120 segundos. Por favor, corrígelo para continuar.</value></data>
+  <data name="MatchSettings_ServerConnectionFailedTitle" xml:space="preserve"><value>Problema al cambiar el tiempo</value></data>
+  <data name="MatchSettings_ServerConnectionFailedMessage" xml:space="preserve"><value>No se pudo comunicar con el servidor al cambiar el tiempo por turno. Por favor, espera a que vuelva la conexión.</value></data>
+  <data name="MatchSettings_PersistenceErrorTitle" xml:space="preserve"><value>Problema al cambiar el tiempo</value></data>
+  <data name="MatchSettings_PersistenceErrorMessage" xml:space="preserve"><value>El servidor tuvo un problema al cambiar el tiempo por turno. Por favor, inténtalo de nuevo más tarde.</value></data>
   <data name="Game_DarkPiecesName" xml:space="preserve"><value>oscuras</value></data>
   <data name="Game_LightPiecesName" xml:space="preserve"><value>claras</value></data>
   <data name="JoinMatch_ConfirmationTitle" xml:space="preserve"><value>¿Unirse a esta partida?</value></data>
-  <data name="JoinMatch_ConfirmationMessage" xml:space="preserve"><value>¿Quieres unirte a la partida de {0}? Comenzará de inmediato si continúa disponible.</value></data>
+  <data name="JoinMatch_ConfirmationMessage" xml:space="preserve"><value>¿Quieres jugar contra {0}? Si la partida sigue disponible, comenzará al entrar.</value></data>
   <data name="JoinMatch_NoLongerAvailableTitle" xml:space="preserve"><value>Partida no disponible</value></data>
   <data name="JoinMatch_NoLongerAvailableMessage" xml:space="preserve"><value>Esta partida ya no espera a un segundo participante. La lista de partidas disponibles se actualizará.</value></data>
   <data name="JoinMatch_CannotJoinOwnMatchTitle" xml:space="preserve"><value>No puedes unirte a tu propia partida</value></data>
-  <data name="JoinMatch_CannotJoinOwnMatchMessage" xml:space="preserve"><value>No puedes unirte a una partida que tú creaste.</value></data>
+  <data name="JoinMatch_CannotJoinOwnMatchMessage" xml:space="preserve"><value>Esa partida la creaste tú. Por favor, elige la de otro jugador para unirte.</value></data>
   <data name="JoinMatch_InvalidMatchCodeTitle" xml:space="preserve"><value>Código de partida no válido</value></data>
-  <data name="JoinMatch_InvalidMatchCodeMessage" xml:space="preserve"><value>Ingresa un código de seis caracteres con las letras y los dígitos permitidos. No se utilizan I, O, 0 ni 1.</value></data>
+  <data name="JoinMatch_InvalidMatchCodeMessage" xml:space="preserve"><value>El código debe tener seis caracteres y no puede incluir I, O, 0 ni 1. Por favor, compruébalo antes de continuar.</value></data>
   <data name="JoinMatch_MatchCodeNotAvailableTitle" xml:space="preserve"><value>Código de partida no disponible</value></data>
-  <data name="JoinMatch_MatchCodeNotAvailableMessage" xml:space="preserve"><value>Este código no pertenece a una partida disponible actualmente.</value></data>
-  <data name="JoinMatch_ServerConnectionFailedTitle" xml:space="preserve"><value>Servicio de partidas no disponible</value></data>
-  <data name="JoinMatch_ServerConnectionFailedMessage" xml:space="preserve"><value>No se pudo contactar al servicio de partidas. No fuiste registrado en la partida.</value></data>
-  <data name="JoinMatch_PersistenceErrorTitle" xml:space="preserve"><value>No fue posible unirse</value></data>
-  <data name="JoinMatch_PersistenceErrorMessage" xml:space="preserve"><value>No pudimos registrarte como segundo participante. La partida permaneció sin cambios.</value></data>
+  <data name="JoinMatch_MatchCodeNotAvailableMessage" xml:space="preserve"><value>No hay una partida disponible con ese código. Por favor, revisa el código o elige otra partida.</value></data>
+  <data name="JoinMatch_ServerConnectionFailedTitle" xml:space="preserve"><value>Problema al entrar a la partida</value></data>
+  <data name="JoinMatch_ServerConnectionFailedMessage" xml:space="preserve"><value>No se pudo comunicar con el servidor al entrar a la partida. Por favor, inténtalo de nuevo cuando haya conexión.</value></data>
+  <data name="JoinMatch_PersistenceErrorTitle" xml:space="preserve"><value>Problema al entrar a la partida</value></data>
+  <data name="JoinMatch_PersistenceErrorMessage" xml:space="preserve"><value>El servidor tuvo un problema al entrar a la partida. Por favor, inténtalo de nuevo más tarde.</value></data>
   <data name="Game_MatchFinishedStatus" xml:space="preserve"><value>Partida finalizada</value></data>
   <data name="Game_TurnSkippedMessage" xml:space="preserve"><value>{0} no tiene movimientos válidos, por lo que se omitió su turno.</value></data>
   <data name="Game_InvalidPositionMessage" xml:space="preserve"><value>Selecciona una de las posiciones válidas resaltadas.</value></data>
@@ -1157,7 +1157,7 @@
   <data name="Game_ServerConnectionFailedTitle" xml:space="preserve"><value>Se perdió la conexión de la partida</value></data>
   <data name="Game_ReconnectionFailedMessage" xml:space="preserve"><value>No se pudo reconectar a la partida dentro del tiempo permitido. Regresarás al menú principal.</value></data>
   <data name="WaitingForOpponent_LobbyClosedTitle" xml:space="preserve"><value>Sala de espera cerrada</value></data>
-  <data name="WaitingForOpponent_LobbyClosedMessage" xml:space="preserve"><value>La sala de espera se cerró porque se perdió la conexión con el servidor.</value></data>
+  <data name="WaitingForOpponent_LobbyClosedMessage" xml:space="preserve"><value>La partida en espera se cerró. Volverás al menú, donde puedes crear otra.</value></data>
   <data name="Game_ServerConnectionFailedMessage" xml:space="preserve"><value>No se pudo confirmar el movimiento porque se perdió la comunicación con el servidor. Se conservó el último tablero confirmado.</value></data>
   <data name="Game_PresenceUnknown" xml:space="preserve"><value>Conexión desconocida</value></data>
   <data name="Game_PresenceConnected" xml:space="preserve"><value>Conectado</value></data>
@@ -1313,11 +1313,11 @@
   <data name="InviteMatch_DialogTitle" xml:space="preserve"><value>Invitar a partida</value></data>
   <data name="InviteMatch_DialogPrompt" xml:space="preserve"><value>Ingresa la duración del turno en segundos (10 a 120) para la partida con {0}:</value></data>
   <data name="InviteMatch_ErrorTitle" xml:space="preserve"><value>No se pudo enviar la invitación</value></data>
-  <data name="InviteMatch_AccountUnavailableMessage" xml:space="preserve"><value>La cuenta del amigo no está disponible o ya no está activa.</value></data>
-  <data name="InviteMatch_FriendshipNotFoundMessage" xml:space="preserve"><value>No se encontró una amistad activa con este jugador.</value></data>
-  <data name="InviteMatch_InvalidAccountIdMessage" xml:space="preserve"><value>La cuenta de amigo especificada no es válida.</value></data>
+  <data name="InviteMatch_AccountUnavailableMessage" xml:space="preserve"><value>Este jugador no está disponible para recibir una invitación. Por favor, elige otro amigo.</value></data>
+  <data name="InviteMatch_FriendshipNotFoundMessage" xml:space="preserve"><value>Ya no tienes una amistad activa con este jugador. Por favor, actualiza tu lista de amigos.</value></data>
+  <data name="InviteMatch_InvalidAccountIdMessage" xml:space="preserve"><value>No se pudo identificar al amigo seleccionado. Por favor, actualiza tu lista de amigos y vuelve a elegirlo.</value></data>
   <data name="InviteMatch_InactiveAccountMessage" xml:space="preserve"><value>La cuenta está inactiva y no puede participar en invitaciones a partidas.</value></data>
-  <data name="InviteMatch_UnauthorizedMessage" xml:space="preserve"><value>No tienes autorización para invitar a esta cuenta o has iniciado sesión como invitado.</value></data>
+  <data name="InviteMatch_UnauthorizedMessage" xml:space="preserve"><value>No puedes acceder a esta partida con tu sesión actual. Por favor, vuelve al menú.</value></data>
   <data name="InviteMatch_MatchNotWaitingMessage" xml:space="preserve"><value>No se pudo confirmar la partida porque ya no está en espera.</value></data>
   <data name="InviteMatch_DeliveryFailedTitle" xml:space="preserve"><value>Invitación no enviada</value></data>
   <data name="InviteMatch_DeliveryFailedMessage" xml:space="preserve"><value>No se pudo enviar el correo de invitación. No se creó ninguna partida en espera.</value></data>
@@ -1743,5 +1743,161 @@
   </data>
   <data name="Friends_UpdatesUnavailableConnection" xml:space="preserve">
     <value>No se pudo conectar para actualizar tus solicitudes. Por favor, selecciona Actualizar amigos más tarde.</value>
+  </data>
+  <data name="MatchCreation_NotWaitingTitle" xml:space="preserve">
+    <value>La partida ya no está en espera</value>
+  </data>
+  <data name="MatchCreation_NotWaitingMessage" xml:space="preserve">
+    <value>Esta partida ya no está en espera y no admite este cambio. Por favor, vuelve al menú.</value>
+  </data>
+  <data name="MatchCreation_UnauthorizedTitle" xml:space="preserve">
+    <value>Acceso a la partida no disponible</value>
+  </data>
+  <data name="MatchCreation_UnauthorizedMessage" xml:space="preserve">
+    <value>No puedes acceder a esta partida con tu sesión actual. Por favor, vuelve al menú.</value>
+  </data>
+  <data name="JoinMatch_NotWaitingTitle" xml:space="preserve">
+    <value>La partida ya no está en espera</value>
+  </data>
+  <data name="JoinMatch_NotWaitingMessage" xml:space="preserve">
+    <value>Esta partida ya no admite otro jugador. Por favor, elige otra partida.</value>
+  </data>
+  <data name="JoinMatch_UnauthorizedTitle" xml:space="preserve">
+    <value>Acceso a la partida no disponible</value>
+  </data>
+  <data name="JoinMatch_UnauthorizedMessage" xml:space="preserve">
+    <value>Esta invitación no está habilitada para ti. Por favor, elige otra partida.</value>
+  </data>
+  <data name="MatchSettings_NotWaitingTitle" xml:space="preserve">
+    <value>La partida ya no está en espera</value>
+  </data>
+  <data name="MatchSettings_NotWaitingMessage" xml:space="preserve">
+    <value>Esta partida ya no está en espera y no admite este cambio. Por favor, vuelve al menú.</value>
+  </data>
+  <data name="MatchCancellation_ServerConnectionFailedTitle" xml:space="preserve">
+    <value>Problema al cancelar la partida</value>
+  </data>
+  <data name="MatchCancellation_PersistenceErrorTitle" xml:space="preserve">
+    <value>Problema al cancelar la partida</value>
+  </data>
+  <data name="MatchCancellation_ServerConnectionFailedMessage" xml:space="preserve">
+    <value>No se pudo comunicar con el servidor al cancelar la partida. Por favor, espera a que vuelva la conexión.</value>
+  </data>
+  <data name="MatchCancellation_PersistenceErrorMessage" xml:space="preserve">
+    <value>El servidor tuvo un problema al cancelar la partida. Por favor, inténtalo de nuevo más tarde.</value>
+  </data>
+  <data name="MatchCancellation_NotWaitingTitle" xml:space="preserve">
+    <value>La partida ya no está en espera</value>
+  </data>
+  <data name="MatchCancellation_NotWaitingMessage" xml:space="preserve">
+    <value>Esta partida ya no está en espera y no puede cancelarse desde aquí. Por favor, vuelve al menú.</value>
+  </data>
+  <data name="MatchCancellation_UnauthorizedTitle" xml:space="preserve">
+    <value>Acceso a la partida no disponible</value>
+  </data>
+  <data name="MatchCancellation_UnauthorizedMessage" xml:space="preserve">
+    <value>Solo quien creó la partida puede cancelar la partida.</value>
+  </data>
+  <data name="SystemMatch_ServerConnectionFailedTitle" xml:space="preserve">
+    <value>Problema al iniciar contra el sistema</value>
+  </data>
+  <data name="SystemMatch_PersistenceErrorTitle" xml:space="preserve">
+    <value>Problema al iniciar contra el sistema</value>
+  </data>
+  <data name="SystemMatch_ServerConnectionFailedMessage" xml:space="preserve">
+    <value>No se pudo comunicar con el servidor al iniciar la partida contra el sistema. Por favor, espera a que vuelva la conexión.</value>
+  </data>
+  <data name="SystemMatch_PersistenceErrorMessage" xml:space="preserve">
+    <value>El servidor tuvo un problema al iniciar la partida contra el sistema. Por favor, inténtalo de nuevo más tarde.</value>
+  </data>
+  <data name="SystemMatch_NotWaitingTitle" xml:space="preserve">
+    <value>La partida ya no está en espera</value>
+  </data>
+  <data name="SystemMatch_NotWaitingMessage" xml:space="preserve">
+    <value>Esta partida ya no está en espera y no puede iniciarse contra el sistema. Por favor, vuelve al menú.</value>
+  </data>
+  <data name="SystemMatch_UnauthorizedTitle" xml:space="preserve">
+    <value>Acceso a la partida no disponible</value>
+  </data>
+  <data name="SystemMatch_UnauthorizedMessage" xml:space="preserve">
+    <value>Solo quien creó la partida puede iniciar contra el sistema.</value>
+  </data>
+  <data name="InviteMatch_ServerConnectionFailedTitle" xml:space="preserve">
+    <value>Problema al preparar la partida</value>
+  </data>
+  <data name="InviteMatch_PersistenceErrorTitle" xml:space="preserve">
+    <value>Problema al preparar la partida</value>
+  </data>
+  <data name="InviteMatch_ServerConnectionFailedMessage" xml:space="preserve">
+    <value>No se pudo comunicar con el servidor al preparar la partida con tu amigo. Por favor, inténtalo de nuevo cuando haya conexión.</value>
+  </data>
+  <data name="InviteMatch_PersistenceErrorMessage" xml:space="preserve">
+    <value>El servidor tuvo un problema al preparar la partida con tu amigo. Por favor, inténtalo de nuevo más tarde.</value>
+  </data>
+  <data name="InviteMatch_NotWaitingTitle" xml:space="preserve">
+    <value>La partida ya no está en espera</value>
+  </data>
+  <data name="InviteMatch_NotWaitingMessage" xml:space="preserve">
+    <value>Esta partida ya no está en espera y no admite este cambio. Por favor, vuelve al menú.</value>
+  </data>
+  <data name="InviteMatch_UnauthorizedTitle" xml:space="preserve">
+    <value>Acceso a la partida no disponible</value>
+  </data>
+  <data name="InviteMatch_PreparingTitle" xml:space="preserve">
+    <value>Preparando la partida</value>
+  </data>
+  <data name="Lobby_InvalidConfigurationTitle" xml:space="preserve">
+    <value>Configuración no disponible</value>
+  </data>
+  <data name="Lobby_InvalidConfigurationMessage" xml:space="preserve">
+    <value>No se pudo utilizar esa configuración. Por favor, vuelve a abrir la configuración de la partida.</value>
+  </data>
+  <data name="Lobby_InvalidMatchTitle" xml:space="preserve">
+    <value>Partida no disponible</value>
+  </data>
+  <data name="Lobby_InvalidMatchMessage" xml:space="preserve">
+    <value>No se pudo identificar la partida seleccionada. Por favor, vuelve a abrir la pantalla de partidas.</value>
+  </data>
+  <data name="Lobby_MatchUnavailableTitle" xml:space="preserve">
+    <value>Partida no disponible</value>
+  </data>
+  <data name="Lobby_MatchUnavailableMessage" xml:space="preserve">
+    <value>Esta partida ya no está disponible. Por favor, elige otra.</value>
+  </data>
+  <data name="Lobby_AccountInactiveTitle" xml:space="preserve">
+    <value>Cuenta desactivada</value>
+  </data>
+  <data name="Lobby_AccountInactiveMessage" xml:space="preserve">
+    <value>Tu cuenta está desactivada y no puede participar en partidas. Por favor, vuelve al inicio de sesión.</value>
+  </data>
+  <data name="InviteMatch_AccountUnavailableTitle" xml:space="preserve">
+    <value>Jugador no disponible</value>
+  </data>
+  <data name="InviteMatch_FriendshipNotFoundTitle" xml:space="preserve">
+    <value>Amistad no disponible</value>
+  </data>
+  <data name="InviteMatch_InvalidAccountIdTitle" xml:space="preserve">
+    <value>Amigo no disponible</value>
+  </data>
+  <data name="WaitingForOpponent_Reconnecting" xml:space="preserve">
+    <value>Se interrumpió la conexión. Intentando volver a la sala de espera…</value>
+  </data>
+  <data name="WaitingForOpponent_RecoveryFailedTitle" xml:space="preserve">
+    <value>Volver al menú</value>
+  </data>
+  <data name="WaitingForOpponent_RecoveryConnectionMessage" xml:space="preserve">
+    <value>No se pudo recuperar la conexión con la sala de espera. Volverás al menú.</value>
+  </data>
+  <data name="WaitingForOpponent_RecoveryServerMessage" xml:space="preserve">
+    <value>El servidor no pudo recuperar la sala de espera. Volverás al menú.</value>
+  </data>
+  <data name="Common_Joining" xml:space="preserve">
+    <value>Entrando…</value>
+  </data>
+  <data name="Common_Starting" xml:space="preserve">
+    <value>Iniciando…</value>
+  </data>
+  <data name="Common_Cancelling" xml:space="preserve">
+    <value>Cancelando…</value>
   </data>
 </root>

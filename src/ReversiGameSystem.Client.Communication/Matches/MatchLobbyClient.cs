@@ -60,6 +60,8 @@ internal sealed class MatchLobbyClient : IDisposable, Proxy.IMatchLobbyServiceCa
 
     internal event Action<long>? LobbyClosed;
 
+    internal event Action<LobbySnapshot>? LobbyRestored;
+
     internal event Action<ChannelConnectionState>? ConnectionStateChanged
     {
         add
@@ -124,7 +126,7 @@ internal sealed class MatchLobbyClient : IDisposable, Proxy.IMatchLobbyServiceCa
         return CreateLobbyMatch(
             client => client.CreateMatchAsync(
                 _sessionToken, CreateConfiguration(turnDurationSeconds)),
-            cancellation);
+            cancellation, nameof(CreateMatch));
     }
 
     internal Task<MatchStatus> InviteToMatch(
@@ -133,12 +135,12 @@ internal sealed class MatchLobbyClient : IDisposable, Proxy.IMatchLobbyServiceCa
         return CreateLobbyMatch(
             client => client.InviteToMatchAsync(
                 _sessionToken, friendAccountId, CreateConfiguration(turnDurationSeconds)),
-            cancellation);
+            cancellation, nameof(InviteToMatch));
     }
 
     private Task<MatchStatus> CreateLobbyMatch(
         Func<Proxy.MatchLobbyServiceClient, Task<Proxy.LobbySnapshot>> openLobby,
-        CancellationToken cancellation)
+        CancellationToken cancellation, string operationName)
     {
         async Task UpdateLobby(Proxy.MatchLobbyServiceClient client)
         {
@@ -155,7 +157,7 @@ internal sealed class MatchLobbyClient : IDisposable, Proxy.IMatchLobbyServiceCa
                 ReconnectionWindow);
         }
 
-        return SendMatchOperation(UpdateLobby, cancellation);
+        return SendMatchOperation(UpdateLobby, cancellation, operationName);
     }
 
     private async Task RestoreLobbySubscription(
@@ -182,10 +184,12 @@ internal sealed class MatchLobbyClient : IDisposable, Proxy.IMatchLobbyServiceCa
 
         if (snapshot.State == Proxy.MatchState.Waiting)
         {
+            LobbySnapshot restored = MapLobby(snapshot);
             lock (_lobbyDataLock)
             {
-                _currentLobby = MapLobby(snapshot);
+                _currentLobby = restored;
             }
+            LobbyRestored?.Invoke(restored);
         }
     }
 
@@ -201,7 +205,7 @@ internal sealed class MatchLobbyClient : IDisposable, Proxy.IMatchLobbyServiceCa
                 _currentLobby = MapLobby(lobby);
             }
         }
-        return SendMatchOperation(UpdateLobby, cancellation);
+        return SendMatchOperation(UpdateLobby, cancellation, nameof(JoinMatch));
     }
 
     internal Task<MatchStatus> ChangeTurnDuration(
@@ -218,13 +222,14 @@ internal sealed class MatchLobbyClient : IDisposable, Proxy.IMatchLobbyServiceCa
                 _currentLobby = MapLobby(lobby);
             }
         }
-        return SendMatchOperation(UpdateLobby, cancellation);
+        return SendMatchOperation(UpdateLobby, cancellation, nameof(ChangeTurnDuration));
     }
 
     internal Task<MatchStatus> CancelMatch(long matchId, CancellationToken cancellation = default)
     {
         return SendMatchOperation(
-            client => client.CancelMatchAsync(_sessionToken, matchId), cancellation);
+            client => client.CancelMatchAsync(_sessionToken, matchId), cancellation,
+            nameof(CancelMatch));
     }
 
     internal Task<MatchStatus> StartSystemMatch(
@@ -237,7 +242,7 @@ internal sealed class MatchLobbyClient : IDisposable, Proxy.IMatchLobbyServiceCa
                 .ConfigureAwait(false);
             OnMatchStarted(state);
         }
-        return SendMatchOperation(StartMatch, cancellation);
+        return SendMatchOperation(StartMatch, cancellation, nameof(StartSystemMatch));
     }
 
     public void OnMatchStarted(Proxy.MatchStateSnapshot state)
@@ -278,12 +283,14 @@ internal sealed class MatchLobbyClient : IDisposable, Proxy.IMatchLobbyServiceCa
             lobby.Configuration.TurnDurationSeconds);
     }
     private async Task<MatchStatus> SendMatchOperation(
-        Func<Proxy.MatchLobbyServiceClient, Task> operation, CancellationToken cancellation)
+        Func<Proxy.MatchLobbyServiceClient, Task> operation, CancellationToken cancellation,
+        string operationName)
     {
         MatchStatus status;
         try
         {
-            await _channel.SendServiceCall(operation, cancellation).ConfigureAwait(false);
+            await _channel.SendServiceCall(operation, cancellation, operationName)
+                .ConfigureAwait(false);
             status = MatchStatus.Success;
         }
         catch (CommunicationException exception)

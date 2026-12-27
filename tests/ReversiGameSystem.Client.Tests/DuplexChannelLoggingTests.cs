@@ -304,6 +304,12 @@ public sealed class DuplexChannelLoggingTests
     [DataRow("RespondToFriendRequest.Accept")]
     [DataRow("RespondToFriendRequest.Reject")]
     [DataRow("RemoveFriend")]
+    [DataRow("CreateMatch")]
+    [DataRow("InviteToMatch")]
+    [DataRow("JoinMatch")]
+    [DataRow("ChangeTurnDuration")]
+    [DataRow("CancelMatch")]
+    [DataRow("StartSystemMatch")]
     public async Task SendServiceCall_NamedOperationFails_LogsCauseOnce(string operationName)
     {
         CommunicationException originalFailure = new CommunicationException("Connection test.");

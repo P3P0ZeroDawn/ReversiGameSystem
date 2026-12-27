@@ -41,6 +41,8 @@ internal sealed class MatchLobbyViewModel
 
     internal bool HasRecoveryExpired { get; private set; }
 
+    internal bool HasRecoveryConnectionFailure { get; private set; }
+
     internal bool ShouldReturnToMenu { get; private set; }
 
     internal bool IsCurrentSession
@@ -69,6 +71,7 @@ internal sealed class MatchLobbyViewModel
         _lobbyClient.MatchStarted += OnMatchState;
         _gameplay.StateChanged += OnMatchState;
         _lobbyClient.LobbyClosed += OnLobbyClosed;
+        _lobbyClient.LobbyRestored += OnLobbyRestored;
         _lobbyClient.ConnectionStateChanged += OnConnectionStateChanged;
         _lobbyClient.RecoveryFailed += OnRecoveryFailed;
         if (_gameplay.HasMatchState(Lobby.MatchId))
@@ -87,6 +90,7 @@ internal sealed class MatchLobbyViewModel
         _lobbyClient.MatchStarted -= OnMatchState;
         _gameplay.StateChanged -= OnMatchState;
         _lobbyClient.LobbyClosed -= OnLobbyClosed;
+        _lobbyClient.LobbyRestored -= OnLobbyRestored;
         _lobbyClient.ConnectionStateChanged -= OnConnectionStateChanged;
         _lobbyClient.RecoveryFailed -= OnRecoveryFailed;
     }
@@ -102,6 +106,7 @@ internal sealed class MatchLobbyViewModel
         if (state == ChannelConnectionState.Connected)
         {
             HasRecoveryExpired = false;
+            HasRecoveryConnectionFailure = false;
         }
 
         ConnectionStatusChanged?.Invoke();
@@ -116,6 +121,17 @@ internal sealed class MatchLobbyViewModel
 
         IsReconnecting = false;
         HasRecoveryExpired = true;
+        HasRecoveryConnectionFailure = RemoteCall.IsConnectionFailure(failure);
+        ConnectionStatusChanged?.Invoke();
+    }
+
+    private void OnLobbyRestored(LobbySnapshot lobby)
+    {
+        if (!IsCurrentSession || lobby.MatchId != Lobby.MatchId)
+        {
+            return;
+        }
+        Lobby = lobby;
         ConnectionStatusChanged?.Invoke();
     }
 

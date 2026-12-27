@@ -955,19 +955,19 @@
     <value>Invalid turn time</value>
   </data>
   <data name="MatchCreation_InvalidTurnTimeMessage" xml:space="preserve">
-    <value>Enter a whole number from 10 to 120 seconds.</value>
+    <value>The turn time must be a whole number between 10 and 120 seconds. Please correct it to continue.</value>
   </data>
   <data name="MatchCreation_ServerConnectionFailedTitle" xml:space="preserve">
-    <value>Match service unavailable</value>
+    <value>Problem match creation</value>
   </data>
   <data name="MatchCreation_ServerConnectionFailedMessage" xml:space="preserve">
-    <value>We couldn't reach the match service. No match was created.</value>
+    <value>The server could not be reached while creating your match. Please try again when the connection is available.</value>
   </data>
   <data name="MatchCreation_PersistenceErrorTitle" xml:space="preserve">
-    <value>Match not created</value>
+    <value>Problem match creation</value>
   </data>
   <data name="MatchCreation_PersistenceErrorMessage" xml:space="preserve">
-    <value>We couldn't create the match. No partial match was kept.</value>
+    <value>The server encountered a problem while creating your match. Please try again later.</value>
   </data>
   <data name="WaitingForOpponent_Title" xml:space="preserve">
     <value>Waiting for an opponent</value>
@@ -1118,33 +1118,33 @@
   <data name="MatchSettings_TurnTimeHint" xml:space="preserve"><value>Enter a whole number from 10 to 120 seconds.</value></data>
   <data name="MatchSettings_SaveButton" xml:space="preserve"><value>Save changes</value></data>
   <data name="MatchSettings_SuccessTitle" xml:space="preserve"><value>Match settings updated</value></data>
-  <data name="MatchSettings_SuccessMessage" xml:space="preserve"><value>The time per turn was updated successfully.</value></data>
+  <data name="MatchSettings_SuccessMessage" xml:space="preserve"><value>Each turn will last {0} seconds.</value></data>
   <data name="MatchSettings_AlreadyStartedTitle" xml:space="preserve"><value>Match already started</value></data>
   <data name="MatchSettings_AlreadyStartedMessage" xml:space="preserve"><value>This match has already started, so its settings can no longer be changed.</value></data>
-  <data name="MatchSettings_UnauthorizedTitle" xml:space="preserve"><value>Modification not authorized</value></data>
-  <data name="MatchSettings_UnauthorizedMessage" xml:space="preserve"><value>Only the player who created this match can modify its settings.</value></data>
+  <data name="MatchSettings_UnauthorizedTitle" xml:space="preserve"><value>Match access unavailable</value></data>
+  <data name="MatchSettings_UnauthorizedMessage" xml:space="preserve"><value>Only the match creator can change the turn time.</value></data>
   <data name="MatchSettings_InvalidTurnTimeTitle" xml:space="preserve"><value>Invalid time per turn</value></data>
-  <data name="MatchSettings_InvalidTurnTimeMessage" xml:space="preserve"><value>Enter a whole number from 10 to 120 seconds.</value></data>
-  <data name="MatchSettings_ServerConnectionFailedTitle" xml:space="preserve"><value>Match service unavailable</value></data>
-  <data name="MatchSettings_ServerConnectionFailedMessage" xml:space="preserve"><value>We couldn't reach the match service. The previous settings were kept.</value></data>
-  <data name="MatchSettings_PersistenceErrorTitle" xml:space="preserve"><value>Settings not updated</value></data>
-  <data name="MatchSettings_PersistenceErrorMessage" xml:space="preserve"><value>We couldn't save the new match settings. The previous settings were kept.</value></data>
+  <data name="MatchSettings_InvalidTurnTimeMessage" xml:space="preserve"><value>The turn time must be a whole number between 10 and 120 seconds. Please correct it to continue.</value></data>
+  <data name="MatchSettings_ServerConnectionFailedTitle" xml:space="preserve"><value>Problem changing the turn time</value></data>
+  <data name="MatchSettings_ServerConnectionFailedMessage" xml:space="preserve"><value>The server could not be reached while changing the turn time. Please wait for the connection to return.</value></data>
+  <data name="MatchSettings_PersistenceErrorTitle" xml:space="preserve"><value>Problem changing the turn time</value></data>
+  <data name="MatchSettings_PersistenceErrorMessage" xml:space="preserve"><value>The server encountered a problem while changing the turn time. Please try again later.</value></data>
   <data name="Game_DarkPiecesName" xml:space="preserve"><value>dark</value></data>
   <data name="Game_LightPiecesName" xml:space="preserve"><value>light</value></data>
   <data name="JoinMatch_ConfirmationTitle" xml:space="preserve"><value>Join this match?</value></data>
-  <data name="JoinMatch_ConfirmationMessage" xml:space="preserve"><value>Do you want to join {0}'s match? It will begin immediately if it is still available.</value></data>
+  <data name="JoinMatch_ConfirmationMessage" xml:space="preserve"><value>Do you want to play against {0}? If the match is still available, it will start when you join.</value></data>
   <data name="JoinMatch_NoLongerAvailableTitle" xml:space="preserve"><value>Match no longer available</value></data>
   <data name="JoinMatch_NoLongerAvailableMessage" xml:space="preserve"><value>This match is no longer waiting for a second participant. The available-match list will be updated.</value></data>
   <data name="JoinMatch_CannotJoinOwnMatchTitle" xml:space="preserve"><value>Cannot join your own match</value></data>
-  <data name="JoinMatch_CannotJoinOwnMatchMessage" xml:space="preserve"><value>You cannot join a match that you created.</value></data>
+  <data name="JoinMatch_CannotJoinOwnMatchMessage" xml:space="preserve"><value>You created that match. Please choose another player’s match to join.</value></data>
   <data name="JoinMatch_InvalidMatchCodeTitle" xml:space="preserve"><value>Invalid match code</value></data>
-  <data name="JoinMatch_InvalidMatchCodeMessage" xml:space="preserve"><value>Enter a six-character code using the supported letters and digits. I, O, 0, and 1 are not used.</value></data>
+  <data name="JoinMatch_InvalidMatchCodeMessage" xml:space="preserve"><value>The code must have six characters and cannot contain I, O, 0 or 1. Please check it before continuing.</value></data>
   <data name="JoinMatch_MatchCodeNotAvailableTitle" xml:space="preserve"><value>Match code not available</value></data>
-  <data name="JoinMatch_MatchCodeNotAvailableMessage" xml:space="preserve"><value>This code does not belong to a match that is currently available.</value></data>
-  <data name="JoinMatch_ServerConnectionFailedTitle" xml:space="preserve"><value>Match service unavailable</value></data>
-  <data name="JoinMatch_ServerConnectionFailedMessage" xml:space="preserve"><value>We couldn't reach the match service. You were not registered in the match.</value></data>
-  <data name="JoinMatch_PersistenceErrorTitle" xml:space="preserve"><value>Could not join match</value></data>
-  <data name="JoinMatch_PersistenceErrorMessage" xml:space="preserve"><value>We couldn't register you as the second participant. The match was left unchanged.</value></data>
+  <data name="JoinMatch_MatchCodeNotAvailableMessage" xml:space="preserve"><value>No available match uses that code. Please check the code or choose another match.</value></data>
+  <data name="JoinMatch_ServerConnectionFailedTitle" xml:space="preserve"><value>Problem joining the match</value></data>
+  <data name="JoinMatch_ServerConnectionFailedMessage" xml:space="preserve"><value>The server could not be reached while joining the match. Please try again when the connection is available.</value></data>
+  <data name="JoinMatch_PersistenceErrorTitle" xml:space="preserve"><value>Problem joining the match</value></data>
+  <data name="JoinMatch_PersistenceErrorMessage" xml:space="preserve"><value>The server encountered a problem while joining the match. Please try again later.</value></data>
   <data name="Game_MatchFinishedStatus" xml:space="preserve"><value>Match finished</value></data>
   <data name="Game_TurnSkippedMessage" xml:space="preserve"><value>{0} has no valid moves, so their turn was skipped.</value></data>
   <data name="Game_InvalidPositionMessage" xml:space="preserve"><value>Select one of the highlighted valid positions.</value></data>
@@ -1157,7 +1157,7 @@
   <data name="Game_ServerConnectionFailedTitle" xml:space="preserve"><value>Game connection lost</value></data>
   <data name="Game_ReconnectionFailedMessage" xml:space="preserve"><value>Could not reconnect to the match within the allowed time. You will be returned to the main menu.</value></data>
   <data name="WaitingForOpponent_LobbyClosedTitle" xml:space="preserve"><value>Match lobby closed</value></data>
-  <data name="WaitingForOpponent_LobbyClosedMessage" xml:space="preserve"><value>The match lobby was closed because the connection to the server was lost.</value></data>
+  <data name="WaitingForOpponent_LobbyClosedMessage" xml:space="preserve"><value>The waiting match was closed. You will return to the menu, where you can create another match.</value></data>
   <data name="Game_ServerConnectionFailedMessage" xml:space="preserve"><value>The move could not be confirmed because communication with the server was lost. The last confirmed board was kept.</value></data>
   <data name="Game_PresenceUnknown" xml:space="preserve"><value>Connection unknown</value></data>
   <data name="Game_PresenceConnected" xml:space="preserve"><value>Connected</value></data>
@@ -1313,11 +1313,11 @@
   <data name="InviteMatch_DialogTitle" xml:space="preserve"><value>Invite to match</value></data>
   <data name="InviteMatch_DialogPrompt" xml:space="preserve"><value>Enter the turn duration in seconds (10 to 120) for the match with {0}:</value></data>
   <data name="InviteMatch_ErrorTitle" xml:space="preserve"><value>Could not send invitation</value></data>
-  <data name="InviteMatch_AccountUnavailableMessage" xml:space="preserve"><value>The friend's account is unavailable or no longer active.</value></data>
-  <data name="InviteMatch_FriendshipNotFoundMessage" xml:space="preserve"><value>An active friendship was not found with this player.</value></data>
-  <data name="InviteMatch_InvalidAccountIdMessage" xml:space="preserve"><value>The specified friend account is invalid.</value></data>
+  <data name="InviteMatch_AccountUnavailableMessage" xml:space="preserve"><value>This player is not available to receive an invitation. Please choose another friend.</value></data>
+  <data name="InviteMatch_FriendshipNotFoundMessage" xml:space="preserve"><value>You no longer have an active friendship with this player. Please refresh your friends list.</value></data>
+  <data name="InviteMatch_InvalidAccountIdMessage" xml:space="preserve"><value>The selected friend could not be identified. Please refresh your friends list and select them again.</value></data>
   <data name="InviteMatch_InactiveAccountMessage" xml:space="preserve"><value>The account is inactive and cannot participate in match invitations.</value></data>
-  <data name="InviteMatch_UnauthorizedMessage" xml:space="preserve"><value>You are not authorized to invite this account or you are signed in as a guest.</value></data>
+  <data name="InviteMatch_UnauthorizedMessage" xml:space="preserve"><value>You cannot access this match with your current session. Please return to the menu.</value></data>
   <data name="InviteMatch_MatchNotWaitingMessage" xml:space="preserve"><value>The match could not be confirmed because it is no longer waiting.</value></data>
   <data name="InviteMatch_DeliveryFailedTitle" xml:space="preserve"><value>Invitation not sent</value></data>
   <data name="InviteMatch_DeliveryFailedMessage" xml:space="preserve"><value>The invitation email could not be delivered. No waiting match was created.</value></data>
@@ -1743,5 +1743,161 @@
   </data>
   <data name="Friends_UpdatesUnavailableConnection" xml:space="preserve">
     <value>The server could not be reached to update your requests. Please select Refresh friends later.</value>
+  </data>
+  <data name="MatchCreation_NotWaitingTitle" xml:space="preserve">
+    <value>Match no longer waiting</value>
+  </data>
+  <data name="MatchCreation_NotWaitingMessage" xml:space="preserve">
+    <value>This match is no longer waiting and cannot accept this change. Please return to the menu.</value>
+  </data>
+  <data name="MatchCreation_UnauthorizedTitle" xml:space="preserve">
+    <value>Match access unavailable</value>
+  </data>
+  <data name="MatchCreation_UnauthorizedMessage" xml:space="preserve">
+    <value>You cannot access this match with your current session. Please return to the menu.</value>
+  </data>
+  <data name="JoinMatch_NotWaitingTitle" xml:space="preserve">
+    <value>Match no longer waiting</value>
+  </data>
+  <data name="JoinMatch_NotWaitingMessage" xml:space="preserve">
+    <value>This match no longer accepts another player. Please choose another match.</value>
+  </data>
+  <data name="JoinMatch_UnauthorizedTitle" xml:space="preserve">
+    <value>Match access unavailable</value>
+  </data>
+  <data name="JoinMatch_UnauthorizedMessage" xml:space="preserve">
+    <value>This invitation is not available to you. Please choose another match.</value>
+  </data>
+  <data name="MatchSettings_NotWaitingTitle" xml:space="preserve">
+    <value>Match no longer waiting</value>
+  </data>
+  <data name="MatchSettings_NotWaitingMessage" xml:space="preserve">
+    <value>This match is no longer waiting and cannot accept this change. Please return to the menu.</value>
+  </data>
+  <data name="MatchCancellation_ServerConnectionFailedTitle" xml:space="preserve">
+    <value>Problem cancelling the match</value>
+  </data>
+  <data name="MatchCancellation_PersistenceErrorTitle" xml:space="preserve">
+    <value>Problem cancelling the match</value>
+  </data>
+  <data name="MatchCancellation_ServerConnectionFailedMessage" xml:space="preserve">
+    <value>The server could not be reached while cancelling the match. Please wait for the connection to return.</value>
+  </data>
+  <data name="MatchCancellation_PersistenceErrorMessage" xml:space="preserve">
+    <value>The server encountered a problem while cancelling the match. Please try again later.</value>
+  </data>
+  <data name="MatchCancellation_NotWaitingTitle" xml:space="preserve">
+    <value>Match no longer waiting</value>
+  </data>
+  <data name="MatchCancellation_NotWaitingMessage" xml:space="preserve">
+    <value>This match is no longer waiting and cannot be cancelled from here. Please return to the menu.</value>
+  </data>
+  <data name="MatchCancellation_UnauthorizedTitle" xml:space="preserve">
+    <value>Match access unavailable</value>
+  </data>
+  <data name="MatchCancellation_UnauthorizedMessage" xml:space="preserve">
+    <value>Only the match creator can cancel the match.</value>
+  </data>
+  <data name="SystemMatch_ServerConnectionFailedTitle" xml:space="preserve">
+    <value>Problem starting against the system</value>
+  </data>
+  <data name="SystemMatch_PersistenceErrorTitle" xml:space="preserve">
+    <value>Problem starting against the system</value>
+  </data>
+  <data name="SystemMatch_ServerConnectionFailedMessage" xml:space="preserve">
+    <value>The server could not be reached while starting the match against the system. Please wait for the connection to return.</value>
+  </data>
+  <data name="SystemMatch_PersistenceErrorMessage" xml:space="preserve">
+    <value>The server encountered a problem while starting the match against the system. Please try again later.</value>
+  </data>
+  <data name="SystemMatch_NotWaitingTitle" xml:space="preserve">
+    <value>Match no longer waiting</value>
+  </data>
+  <data name="SystemMatch_NotWaitingMessage" xml:space="preserve">
+    <value>This match is no longer waiting and cannot start against the system. Please return to the menu.</value>
+  </data>
+  <data name="SystemMatch_UnauthorizedTitle" xml:space="preserve">
+    <value>Match access unavailable</value>
+  </data>
+  <data name="SystemMatch_UnauthorizedMessage" xml:space="preserve">
+    <value>Only the match creator can start a match against the system.</value>
+  </data>
+  <data name="InviteMatch_ServerConnectionFailedTitle" xml:space="preserve">
+    <value>Problem preparing the match</value>
+  </data>
+  <data name="InviteMatch_PersistenceErrorTitle" xml:space="preserve">
+    <value>Problem preparing the match</value>
+  </data>
+  <data name="InviteMatch_ServerConnectionFailedMessage" xml:space="preserve">
+    <value>The server could not be reached while preparing the match with your friend. Please try again when the connection is available.</value>
+  </data>
+  <data name="InviteMatch_PersistenceErrorMessage" xml:space="preserve">
+    <value>The server encountered a problem while preparing the match with your friend. Please try again later.</value>
+  </data>
+  <data name="InviteMatch_NotWaitingTitle" xml:space="preserve">
+    <value>Match no longer waiting</value>
+  </data>
+  <data name="InviteMatch_NotWaitingMessage" xml:space="preserve">
+    <value>This match is no longer waiting and cannot accept this change. Please return to the menu.</value>
+  </data>
+  <data name="InviteMatch_UnauthorizedTitle" xml:space="preserve">
+    <value>Match access unavailable</value>
+  </data>
+  <data name="InviteMatch_PreparingTitle" xml:space="preserve">
+    <value>Preparing the match</value>
+  </data>
+  <data name="Lobby_InvalidConfigurationTitle" xml:space="preserve">
+    <value>Match settings unavailable</value>
+  </data>
+  <data name="Lobby_InvalidConfigurationMessage" xml:space="preserve">
+    <value>These match settings could not be used. Please reopen the match settings.</value>
+  </data>
+  <data name="Lobby_InvalidMatchTitle" xml:space="preserve">
+    <value>Match unavailable</value>
+  </data>
+  <data name="Lobby_InvalidMatchMessage" xml:space="preserve">
+    <value>The selected match could not be identified. Please reopen the match list.</value>
+  </data>
+  <data name="Lobby_MatchUnavailableTitle" xml:space="preserve">
+    <value>Match unavailable</value>
+  </data>
+  <data name="Lobby_MatchUnavailableMessage" xml:space="preserve">
+    <value>This match is no longer available. Please choose another match.</value>
+  </data>
+  <data name="Lobby_AccountInactiveTitle" xml:space="preserve">
+    <value>Account deactivated</value>
+  </data>
+  <data name="Lobby_AccountInactiveMessage" xml:space="preserve">
+    <value>Your account is deactivated and cannot take part in matches. Please return to sign-in.</value>
+  </data>
+  <data name="InviteMatch_AccountUnavailableTitle" xml:space="preserve">
+    <value>Player unavailable</value>
+  </data>
+  <data name="InviteMatch_FriendshipNotFoundTitle" xml:space="preserve">
+    <value>Friendship unavailable</value>
+  </data>
+  <data name="InviteMatch_InvalidAccountIdTitle" xml:space="preserve">
+    <value>Friend unavailable</value>
+  </data>
+  <data name="WaitingForOpponent_Reconnecting" xml:space="preserve">
+    <value>The connection was interrupted. Trying to return to the lobby…</value>
+  </data>
+  <data name="WaitingForOpponent_RecoveryFailedTitle" xml:space="preserve">
+    <value>Return to the menu</value>
+  </data>
+  <data name="WaitingForOpponent_RecoveryConnectionMessage" xml:space="preserve">
+    <value>The connection to the lobby could not be recovered. You will return to the menu.</value>
+  </data>
+  <data name="WaitingForOpponent_RecoveryServerMessage" xml:space="preserve">
+    <value>The server could not recover the lobby. You will return to the menu.</value>
+  </data>
+  <data name="Common_Joining" xml:space="preserve">
+    <value>Joining…</value>
+  </data>
+  <data name="Common_Starting" xml:space="preserve">
+    <value>Starting…</value>
+  </data>
+  <data name="Common_Cancelling" xml:space="preserve">
+    <value>Cancelling…</value>
   </data>
 </root>

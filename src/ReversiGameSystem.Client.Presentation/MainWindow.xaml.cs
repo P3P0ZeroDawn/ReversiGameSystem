@@ -56,7 +56,7 @@ public partial class MainWindow : NavigationWindow
     private void ShowConnectionLostNotice()
     {
         if (!IsLoaded || ClientRuntime.CurrentSession.SessionToken == null
-            || Content is GamePage { IsShowingConclusion: true })
+            || Content is WaitingForOpponentPage or GamePage { IsShowingConclusion: true })
         {
             return;
         }

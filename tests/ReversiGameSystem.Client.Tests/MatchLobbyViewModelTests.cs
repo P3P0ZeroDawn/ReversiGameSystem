@@ -16,12 +16,13 @@ namespace ReversiGameSystem.Client.Tests;
 
 [TestClass]
 [DoNotParallelize]
-public sealed class MatchLobbyViewModelTests
+public sealed partial class MatchLobbyViewModelTests
 {
     private const string SessionToken = "lobby-tests";
     private const long MatchId = 71;
     private const int InitialTurnSeconds = 40;
     private const int UpdatedTurnSeconds = 60;
+    private const string FailureCorrelationId = "3dcce46e-105a-4bcb-85c0-a5a00610ab17";
     private static readonly DateTime NowUtc =
         new DateTime(2026, 11, 28, 12, 0, 0, DateTimeKind.Utc);
 
@@ -419,6 +420,10 @@ public sealed class MatchLobbyViewModelTests
         internal long CancelledMatchId { get; private set; }
         internal Action? BeforeCreation { get; set; }
         internal bool FailCreation { get; set; }
+        internal bool FailSettingsChange { get; set; }
+        internal bool FailCancellation { get; set; }
+        internal bool FailSystemMatch { get; set; }
+        internal int RestoredTurnSeconds { get; set; } = UpdatedTurnSeconds;
         internal int ListCalls { get; private set; }
         internal int JoinCalls { get; private set; }
         internal string JoinedCode { get; private set; } = string.Empty;
@@ -488,16 +493,37 @@ public sealed class MatchLobbyViewModelTests
         public Proxy.LobbySnapshot ChangeTurnDuration(string sessionToken,
             long matchId, int turnDurationSeconds)
         {
+            if (FailSettingsChange)
+            {
+                throw new FaultException<Proxy.ServiceFault>(new Proxy.ServiceFault
+                {
+                    CorrelationId = FailureCorrelationId
+                });
+            }
             return CreateSnapshot(turnDurationSeconds);
         }
 
         public Proxy.MatchStateSnapshot StartSystemMatch(string sessionToken, long matchId)
         {
+            if (FailSystemMatch)
+            {
+                throw new FaultException<Proxy.ServiceFault>(new Proxy.ServiceFault
+                {
+                    CorrelationId = FailureCorrelationId
+                });
+            }
             return CreateState(matchId);
         }
 
         public void CancelMatch(string sessionToken, long matchId)
         {
+            if (FailCancellation)
+            {
+                throw new FaultException<Proxy.ServiceFault>(new Proxy.ServiceFault
+                {
+                    CorrelationId = FailureCorrelationId
+                });
+            }
             CancelledMatchId = matchId;
         }
 
@@ -510,7 +536,7 @@ public sealed class MatchLobbyViewModelTests
                 State = LobbyState,
                 Configuration = new Proxy.MatchConfiguration
                 {
-                    TurnDurationSeconds = 60,
+                    TurnDurationSeconds = RestoredTurnSeconds,
                     OpponentKind = Proxy.OpponentKind.Human
                 }
             };

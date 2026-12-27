@@ -448,9 +448,11 @@ public partial class MainMenuPage : Page
         IsEnabled = false;
         try
         {
-            MatchStatus status = await creation.InviteToMatch(friendAccountId,
+            Task<MatchStatus> request = creation.InviteToMatch(friendAccountId,
                 settings.SelectedTurnTimeSeconds.ToString(CultureInfo.InvariantCulture));
-            if (!IsLoaded)
+            MatchStatus status = await _dialogService.ShowRequestProgress(
+                this, request, "InviteMatch_PreparingTitle");
+            if (!IsLoaded || !creation.IsCurrentSession)
             {
                 return;
             }
@@ -461,18 +463,28 @@ public partial class MainMenuPage : Page
             }
             else
             {
-                _dialogService.ShowError(this, "InviteMatch_ErrorTitle",
-                    RemoteMatchMessages.GetMessageResourceKey(status, false));
+                _dialogService.ShowLobbyFailure(this, status, "InviteMatch");
             }
         }
         catch (FaultException<ServerProxy.ServiceFault> exception)
         {
-            ReportMenuOperationFailure(exception, nameof(OnInviteFriendClick));
+            ReportInvitationFailure(exception, creation);
         }
         finally
         {
             creation.StopPreparingLobby();
             IsEnabled = true;
+        }
+    }
+
+    private void ReportInvitationFailure(Exception exception, MatchCreationViewModel creation)
+    {
+        ClientRuntime.Errors.RecordFailure(exception,
+            nameof(MatchCreationViewModel.InviteToMatch), LogLevel.Error);
+        if (IsLoaded && creation.IsCurrentSession)
+        {
+            _dialogService.ShowError(this, "InviteMatch_PersistenceErrorTitle",
+                "InviteMatch_PersistenceErrorMessage");
         }
     }
 

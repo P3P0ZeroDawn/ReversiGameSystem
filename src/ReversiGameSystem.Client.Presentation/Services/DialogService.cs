@@ -7,12 +7,15 @@ using ReversiGameSystem.Accounts;
 using ReversiGameSystem.Features.Accounts;
 using ReversiGameSystem.Friendships;
 using ReversiGameSystem.Localization;
+using ReversiGameSystem.Matches;
 using ReversiGameSystem.Views;
 
 namespace ReversiGameSystem.Services;
 
 internal sealed class DialogService
 {
+    private const string TitleSuffix = "Title";
+    private const string MessageSuffix = "Message";
     private readonly LocalizationManager _localization;
 
     internal DialogService(LocalizationManager localization)
@@ -140,7 +143,7 @@ internal sealed class DialogService
             FriendshipStatus.ServiceUnavailable => "Friendship_ServiceUnavailable",
             _ => throw new ArgumentOutOfRangeException(nameof(status))
         };
-        ShowWarning(source, resourcePrefix + "Title", resourcePrefix + "Message");
+        ShowWarning(source, resourcePrefix + TitleSuffix, resourcePrefix + MessageSuffix);
     }
 
     internal void ShowFriendshipChangeFailure(DependencyObject source, FriendshipStatus status,
@@ -164,7 +167,7 @@ internal sealed class DialogService
             ShowFriendshipFailure(source, status);
             return;
         }
-        ShowWarning(source, prefix + "Title", prefix + "Message", messageArguments);
+        ShowWarning(source, prefix + TitleSuffix, prefix + MessageSuffix, messageArguments);
     }
 
     internal void ShowAccountFailure(DependencyObject source, AccountStatus status)
@@ -187,7 +190,7 @@ internal sealed class DialogService
             AccountStatus.ServiceUnavailable => "Account_ServiceUnavailable",
             _ => throw new ArgumentOutOfRangeException(nameof(status))
         };
-        ShowWarning(source, resourcePrefix + "Title", resourcePrefix + "Message");
+        ShowWarning(source, resourcePrefix + TitleSuffix, resourcePrefix + MessageSuffix);
     }
 
     internal void ShowAccountChangeFailure(DependencyObject source, AccountStatus status,
@@ -204,7 +207,7 @@ internal sealed class DialogService
             ShowAccountFailure(source, status);
             return;
         }
-        ShowWarning(source, messagePrefix + "Title", messagePrefix + "Message");
+        ShowWarning(source, messagePrefix + TitleSuffix, messagePrefix + MessageSuffix);
     }
 
     private static string MapAccountChangePrefix(AccountStatus status, string operationPrefix)
@@ -222,6 +225,40 @@ internal sealed class DialogService
         return messagePrefix;
     }
 
+    internal void ShowLobbyFailure(DependencyObject source, MatchStatus status,
+        string operationPrefix)
+    {
+        if (status is MatchStatus.InvalidSession or MatchStatus.SubmissionInProgress)
+        {
+            return;
+        }
+        string prefix = MapLobbyFailurePrefix(status, operationPrefix);
+        ShowWarning(source, prefix + TitleSuffix, prefix + MessageSuffix);
+    }
+
+    private static string MapLobbyFailurePrefix(MatchStatus status, string operationPrefix)
+    {
+        string prefix = status switch
+        {
+            MatchStatus.ServiceUnavailable => operationPrefix + "_ServerConnectionFailed",
+            MatchStatus.InvalidTurnDuration => "MatchCreation_InvalidTurnTime",
+            MatchStatus.InvalidConfiguration => "Lobby_InvalidConfiguration",
+            MatchStatus.InvalidMatchCode => "JoinMatch_InvalidMatchCode",
+            MatchStatus.MatchCodeUnavailable => "JoinMatch_MatchCodeNotAvailable",
+            MatchStatus.CannotJoinOwnMatch => "JoinMatch_CannotJoinOwnMatch",
+            MatchStatus.MatchNotFound => "Lobby_MatchUnavailable",
+            MatchStatus.InvalidMatchId => "Lobby_InvalidMatch",
+            MatchStatus.MatchNotWaiting => operationPrefix + "_NotWaiting",
+            MatchStatus.Unauthorized => operationPrefix + "_Unauthorized",
+            MatchStatus.InactiveAccount => "Lobby_AccountInactive",
+            MatchStatus.AccountUnavailable => "InviteMatch_AccountUnavailable",
+            MatchStatus.FriendshipNotFound => "InviteMatch_FriendshipNotFound",
+            MatchStatus.InvalidAccountId => "InviteMatch_InvalidAccountId",
+            _ => throw new ArgumentOutOfRangeException(nameof(status))
+        };
+        return prefix;
+    }
+
     internal bool TryChangePassword(DependencyObject source)
     {
         PasswordModificationDialogWindow dialog = new PasswordModificationDialogWindow(
@@ -233,7 +270,8 @@ internal sealed class DialogService
         return dialog.ShowDialog() == true;
     }
 
-    internal int SelectTurnDuration(DependencyObject source, int currentTurnTimeSeconds)
+    internal bool TrySelectTurnDuration(DependencyObject source, int currentTurnTimeSeconds,
+        out int selectedTurnTimeSeconds)
     {
         MatchSettingsDialogWindow dialog = new MatchSettingsDialogWindow(
             _localization,
@@ -241,12 +279,9 @@ internal sealed class DialogService
             currentTurnTimeSeconds);
         ConfigureDialogOwner(dialog, source);
 
-        if (dialog.ShowDialog() == true)
-        {
-            return dialog.SelectedTurnTimeSeconds;
-        }
-
-        return currentTurnTimeSeconds;
+        bool confirmed = dialog.ShowDialog() == true;
+        selectedTurnTimeSeconds = dialog.SelectedTurnTimeSeconds;
+        return confirmed;
     }
 
     private void Show(DependencyObject source, LocalizedAlert alert)

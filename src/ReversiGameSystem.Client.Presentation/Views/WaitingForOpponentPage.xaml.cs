@@ -13,11 +13,12 @@ namespace ReversiGameSystem.Views;
 
 public partial class WaitingForOpponentPage : Page
 {
-    private const string ReconnectingKey = "Game_Reconnecting";
+    private const string ReconnectingKey = "WaitingForOpponent_Reconnecting";
     private const string LobbyClosedTitleKey = "WaitingForOpponent_LobbyClosedTitle";
     private const string LobbyClosedMessageKey = "WaitingForOpponent_LobbyClosedMessage";
-    private const string ServerConnectionFailedTitleKey =
-        "AvailableMatches_ServerConnectionFailedTitle";
+    private const string SystemMatchPrefix = "SystemMatch";
+    private const string MatchSettingsPrefix = "MatchSettings";
+    private const string CancellationPrefix = "MatchCancellation";
     private readonly GameplayClient _gameplayClient;
     private readonly MatchLobbyClient _lobbyClient;
     private readonly MatchLobbyViewModel _viewModel;
@@ -25,6 +26,8 @@ public partial class WaitingForOpponentPage : Page
     private readonly DialogService _dialogs =
         new DialogService(LocalizationManager.Instance);
     private bool _navigated;
+    private bool _terminalNoticeShown;
+    private int? _pendingTurnDuration;
 
     internal WaitingForOpponentPage(MatchLobbyClient client, LobbySnapshot lobby, string? guestName)
     {
@@ -38,6 +41,14 @@ public partial class WaitingForOpponentPage : Page
         UpdateTurnTimeText();
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
+    }
+
+    private bool CanShowLobbyFeedback
+    {
+        get
+        {
+            return !_navigated && !_terminalNoticeShown && IsLoaded && _viewModel.IsCurrentSession;
+        }
     }
 
     private void OnLoaded(object sender, RoutedEventArgs args)
@@ -82,11 +93,12 @@ public partial class WaitingForOpponentPage : Page
 
     private void HandleLobbyClosed()
     {
-        if (_navigated || !IsLoaded)
+        if (!CanShowLobbyFeedback)
         {
             return;
         }
 
+        _terminalNoticeShown = true;
         _dialogs.ShowInformation(this, LobbyClosedTitleKey, LobbyClosedMessageKey);
         ReturnToMenu();
     }
@@ -98,24 +110,24 @@ public partial class WaitingForOpponentPage : Page
 
     private void ApplyConnectionStatus()
     {
-        if (_navigated || !IsLoaded)
+        if (_navigated || !IsLoaded || !_viewModel.IsCurrentSession)
         {
             return;
         }
 
         RenderConnectionStatus();
+        UpdateTurnTimeText();
         if (_viewModel.ShouldReturnToMenu)
         {
             ReturnToMenu();
         }
-        else if (_viewModel.HasRecoveryExpired)
+        else if (_viewModel.HasRecoveryExpired && !_terminalNoticeShown)
         {
-            _dialogs.ShowError(
-                this,
-                ServerConnectionFailedTitleKey,
-                RemoteMatchMessages.GetMessageResourceKey(
-                    MatchStatus.ServiceUnavailable,
-                    _guestName != null));
+            _terminalNoticeShown = true;
+            string messageKey = _viewModel.HasRecoveryConnectionFailure
+                ? "WaitingForOpponent_RecoveryConnectionMessage"
+                : "WaitingForOpponent_RecoveryServerMessage";
+            _dialogs.ShowError(this, "WaitingForOpponent_RecoveryFailedTitle", messageKey);
             ReturnToMenu();
         }
     }
@@ -131,43 +143,52 @@ public partial class WaitingForOpponentPage : Page
 
     private async void OnPlayAgainstSystemClick(object sender, RoutedEventArgs args)
     {
-        IsEnabled = false;
+        if (!CanShowLobbyFeedback)
+        {
+            return;
+        }
+        BeginLobbyAction("Common_Starting");
         try
         {
             MatchStatus status = await _viewModel.StartSystemMatch();
-            if (status != MatchStatus.Success && IsLoaded && !_navigated)
+            if (status != MatchStatus.Success && CanShowLobbyFeedback)
             {
-                _dialogs.ShowError(this, ServerConnectionFailedTitleKey,
-                    RemoteMatchMessages.GetMessageResourceKey(status, _guestName != null));
+                lobbyProgressIndicator.Tag = false;
+                _dialogs.ShowLobbyFailure(this, status, SystemMatchPrefix);
             }
         }
         catch (FaultException<ReversiGameSystem.ServerProxy.ServiceFault> exception)
         {
-            ReportLobbyFailure(exception, nameof(OnPlayAgainstSystemClick));
+            ReportLobbyFailure(exception, nameof(MatchLobbyViewModel.StartSystemMatch),
+                SystemMatchPrefix);
         }
         finally
         {
-            IsEnabled = true;
+            EndLobbyAction();
         }
     }
 
     private async void OnModifySettingsClick(object sender, RoutedEventArgs args)
     {
-        int selectedTurnDuration = _dialogs.SelectTurnDuration(
-            this, _viewModel.Lobby.TurnDurationSeconds);
-        if (selectedTurnDuration == _viewModel.Lobby.TurnDurationSeconds)
+        if (!CanShowLobbyFeedback || !_dialogs.TrySelectTurnDuration(this,
+            _pendingTurnDuration ?? _viewModel.Lobby.TurnDurationSeconds,
+            out int selectedTurnDuration) || !CanShowLobbyFeedback)
         {
             return;
         }
-
-        IsEnabled = false;
-        lobbyProgressIndicator.Tag = true;
+        if (selectedTurnDuration == _viewModel.Lobby.TurnDurationSeconds)
+        {
+            _pendingTurnDuration = null;
+            return;
+        }
+        _pendingTurnDuration = selectedTurnDuration;
+        BeginLobbyAction("Common_Saving");
         try
         {
             MatchStatus status = await _viewModel.ChangeTurnDuration(selectedTurnDuration);
             lobbyProgressIndicator.Tag = false;
 
-            if (_navigated || !IsLoaded)
+            if (!CanShowLobbyFeedback)
             {
                 return;
             }
@@ -176,14 +197,11 @@ public partial class WaitingForOpponentPage : Page
             {
                 UpdateTurnTimeText();
                 _dialogs.ShowInformation(this, "MatchSettings_SuccessTitle",
-                    "MatchSettings_SuccessMessage");
+                    "MatchSettings_SuccessMessage", _viewModel.Lobby.TurnDurationSeconds);
                 return;
             }
 
-            _dialogs.ShowError(
-                this,
-                "MatchSettings_PersistenceErrorTitle",
-                RemoteMatchMessages.GetMessageResourceKey(status, _guestName != null));
+            _dialogs.ShowLobbyFailure(this, status, MatchSettingsPrefix);
             if (status == MatchStatus.MatchNotWaiting)
             {
                 ReturnToMenu();
@@ -192,22 +210,26 @@ public partial class WaitingForOpponentPage : Page
         catch (FaultException<ReversiGameSystem.ServerProxy.ServiceFault> exception)
         {
             lobbyProgressIndicator.Tag = false;
-            ReportLobbyFailure(exception, nameof(OnModifySettingsClick));
+            ReportLobbyFailure(exception, nameof(MatchLobbyViewModel.ChangeTurnDuration),
+                MatchSettingsPrefix);
         }
         finally
         {
-            lobbyProgressIndicator.Tag = false;
-            IsEnabled = true;
+            EndLobbyAction();
         }
     }
 
     private async void OnCancelClick(object sender, RoutedEventArgs args)
     {
-        IsEnabled = false;
+        if (!CanShowLobbyFeedback)
+        {
+            return;
+        }
+        BeginLobbyAction("Common_Cancelling");
         try
         {
             MatchStatus status = await _viewModel.CancelMatch();
-            if (_navigated || !IsLoaded)
+            if (!CanShowLobbyFeedback)
             {
                 return;
             }
@@ -217,35 +239,48 @@ public partial class WaitingForOpponentPage : Page
             }
             else
             {
-                _dialogs.ShowError(this, "JoinMatch_PersistenceErrorTitle",
-                    RemoteMatchMessages.GetMessageResourceKey(status, _guestName != null));
+                lobbyProgressIndicator.Tag = false;
+                _dialogs.ShowLobbyFailure(this, status, CancellationPrefix);
             }
         }
         catch (FaultException<ReversiGameSystem.ServerProxy.ServiceFault> exception)
         {
-            ReportLobbyFailure(exception, nameof(OnCancelClick));
+            ReportLobbyFailure(exception, nameof(MatchLobbyViewModel.CancelMatch),
+                CancellationPrefix);
         }
         finally
         {
-            IsEnabled = true;
+            EndLobbyAction();
         }
     }
 
-    private void ReportLobbyFailure(Exception exception, string operation)
+    private void BeginLobbyAction(string messageKey)
     {
-        if (!_navigated && IsLoaded)
+        IsEnabled = false;
+        lobbyProgressIndicator.Content = LocalizationManager.Instance[messageKey];
+        lobbyProgressIndicator.Tag = true;
+    }
+
+    private void EndLobbyAction()
+    {
+        lobbyProgressIndicator.Tag = false;
+        IsEnabled = true;
+    }
+
+    private void ReportLobbyFailure(Exception exception, string operation, string operationPrefix)
+    {
+        lobbyProgressIndicator.Tag = false;
+        ClientRuntime.Errors.RecordFailure(exception, operation, LogLevel.Error);
+        if (CanShowLobbyFeedback)
         {
-            ClientRuntime.Errors.ReportOperationFailure(exception, operation);
-        }
-        else
-        {
-            ClientRuntime.Errors.RecordFailure(exception, operation, LogLevel.Error);
+            _dialogs.ShowError(this, operationPrefix + "_PersistenceErrorTitle",
+                operationPrefix + "_PersistenceErrorMessage");
         }
     }
 
     private void ReturnToMenu()
     {
-        if (_navigated || !IsLoaded)
+        if (_navigated || !IsLoaded || !_viewModel.IsCurrentSession)
         {
             return;
         }
@@ -253,6 +288,7 @@ public partial class WaitingForOpponentPage : Page
         NavigationService?.Navigate(_guestName == null
             ? new MainMenuPage() : new MainMenuPage(_guestName));
     }
+
     private async void OnLanguageSelectionChanged(object sender, SelectionChangedEventArgs args)
     {
         await LanguageChangeService.ConfirmSelection((ComboBox)sender);
@@ -262,8 +298,13 @@ public partial class WaitingForOpponentPage : Page
             RenderConnectionStatus();
         }
     }
+
     private void UpdateTurnTimeText()
     {
+        if (_pendingTurnDuration == _viewModel.Lobby.TurnDurationSeconds)
+        {
+            _pendingTurnDuration = null;
+        }
         turnTimeTextBlock.Text = string.Format(
             LocalizationManager.Instance["WaitingForOpponent_TurnTimeFormat"],
             _viewModel.Lobby.TurnDurationSeconds);

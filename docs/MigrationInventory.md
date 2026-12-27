@@ -84,6 +84,14 @@ Correcciones adicionales de amistades: **Cerrada**. Fotos en los resultados de b
 cierre de diálogos de la sesión anterior al volver automáticamente al login, incluso con
 una petición pendiente.
 
+Lobby de `ORD-03`: **Cerrada**. Mensajes por operación para crear, preparar una partida
+con un amigo, unirse, cambiar el tiempo, cancelar e iniciar contra el sistema. Se distinguen
+conexión y error del servidor, sin referencias técnicas en pantalla. Se conservan el código
+introducido, la duración pendiente y los últimos datos recibidos; al reconectar se aplica la
+configuración recuperada. Indicadores por acción y prevención de avisos redundantes.
+Pedro comprobó los flujos manuales con servidor y BD disponibles o inaccesibles. Los avisos
+del envío de correos continúan pendientes y no forman parte de este bloque.
+
 ### Caso, resultado esperado y evidencia
 
 | Co la revisión | Qué comprobar |
