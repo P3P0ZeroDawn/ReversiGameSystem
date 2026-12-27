@@ -925,7 +925,8 @@ public sealed class MatchInvitationTests
         {
             lock (_sync)
             {
-                StoredInvitation? row = Rows.Values.FirstOrDefault(r => r.Match.Code == code);
+                StoredInvitation? row = Rows.Values
+                    .FirstOrDefault(entry => entry.Match.Code == code);
                 if (row == null || row.Match.State != WaitingState)
                 {
                     return new MatchResult<Match>(MatchStatus.MatchCodeUnavailable);
