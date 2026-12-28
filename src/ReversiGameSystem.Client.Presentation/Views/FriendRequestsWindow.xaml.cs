@@ -10,6 +10,7 @@ using ReversiGameSystem.Features.Friendships;
 using ReversiGameSystem.Friendships;
 using ReversiGameSystem.Infrastructure;
 using ReversiGameSystem.Localization;
+using ReversiGameSystem.Profiles;
 using ReversiGameSystem.Services;
 
 namespace ReversiGameSystem.Views;
@@ -18,12 +19,14 @@ internal partial class FriendRequestsWindow : Window
 {
     private readonly DialogService _dialogService = new DialogService(LocalizationManager.Instance);
     private readonly FriendshipViewModel _viewModel;
+    private readonly PlayerProfileClient? _profiles;
     private bool _subscribed;
     private bool _queryFailureShown;
 
     internal FriendRequestsWindow() : this(new FriendshipViewModel(
         ClientRuntime.FriendshipService, ClientRuntime.CurrentSession))
     {
+        _profiles = ClientRuntime.ProfileService;
     }
 
     internal FriendRequestsWindow(FriendshipViewModel viewModel)
@@ -35,6 +38,12 @@ internal partial class FriendRequestsWindow : Window
         Loaded += OnLoaded;
         Closed += OnClosed;
         Closing += OnClosing;
+    }
+
+    internal FriendRequestsWindow(FriendshipViewModel viewModel, PlayerProfileClient profiles)
+        : this(viewModel)
+    {
+        _profiles = profiles ?? throw new ArgumentNullException(nameof(profiles));
     }
 
     private async void OnLoaded(object sender, RoutedEventArgs e)
@@ -82,6 +91,10 @@ internal partial class FriendRequestsWindow : Window
             FriendshipStatus status = await _viewModel.LoadPendingRequests();
             requestsLoadingIndicator.Tag = _viewModel.IsLoadingRequests || _viewModel.IsSubmitting;
             RenderRequestQueryResult(status, showAlert);
+            if (status == FriendshipStatus.Success && IsLoaded && _profiles != null)
+            {
+                await _viewModel.LoadRequestPictures(_profiles, ClientRuntime.Errors);
+            }
         }
         catch (Exception exception) when (RemoteCall.IsServiceResponseFailure(exception))
         {

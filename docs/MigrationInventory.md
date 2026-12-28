@@ -135,9 +135,10 @@ justificación de tecnologías cuando se retome ese documento. Invitaciones sigu
 `AccountSettings.timeZoneId` ya tiene un uso funcional; la limpieza general de la Fase 2
 permanece pendiente.
 
-Fotos en solicitudes de amistad: **Pendiente**. Corregir la carga de las fotos de perfil de
-los jugadores en la lista y revisión de solicitudes, reutilizando el flujo de imágenes
-existente y conservando el avatar predeterminado ante fallos.
+Fotos en solicitudes de amistad: **Cerrada**. La lista carga la foto del remitente con el
+servicio de perfiles existente, conserva el avatar predeterminado ante fallos y descarta
+respuestas de sesiones o listas anteriores. Pedro comprobó las fotos manualmente; las
+pruebas cubren también los fallos y el enlace visual. Invitaciones sigue pendiente.
 
 ### Caso, resultado esperado y evidencia
 

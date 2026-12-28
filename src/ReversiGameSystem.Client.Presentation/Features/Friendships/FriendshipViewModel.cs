@@ -343,6 +343,43 @@ internal sealed class FriendshipViewModel : INotifyPropertyChanged
             && status is not (ProfileStatus.InvalidSession or ProfileStatus.ServiceUnavailable);
     }
 
+    internal async Task LoadRequestPictures(PlayerProfileClient profiles, ClientErrorHandler errors)
+    {
+        FriendRequestItem[] requests = IncomingRequests;
+        foreach (FriendRequestItem item in requests)
+        {
+            if (!IsCurrentSession() || !ReferenceEquals(requests, IncomingRequests))
+            {
+                return;
+            }
+            try
+            {
+                long accountId = item.Request.Sender.AccountId;
+                ProfileStatus status = await profiles.LoadProfileImage(accountId);
+                if (!CanApplyRequestPicture(requests, status))
+                {
+                    return;
+                }
+                if (status == ProfileStatus.Success)
+                {
+                    item.Picture = PlayerImageService.CreatePreview(
+                        profiles.ReadProfileImage(accountId), PlayerPictureSize);
+                }
+            }
+            catch (Exception exception) when (RemoteCall.IsDeclaredFault(exception)
+                || exception is IOException or NotSupportedException or FormatException)
+            {
+                errors.RecordFailure(exception, nameof(LoadRequestPictures), LogLevel.Warning);
+            }
+        }
+    }
+
+    private bool CanApplyRequestPicture(FriendRequestItem[] requests, ProfileStatus status)
+    {
+        return IsCurrentSession() && ReferenceEquals(requests, IncomingRequests)
+            && status is not (ProfileStatus.InvalidSession or ProfileStatus.ServiceUnavailable);
+    }
+
     internal async Task LoadFriendPictures(PlayerProfileClient profiles, ClientErrorHandler errors)
     {
         int generation = _friendPictureGeneration;
@@ -496,8 +533,10 @@ internal sealed class FriendshipViewModel : INotifyPropertyChanged
     }
 }
 
-internal sealed class FriendRequestItem
+internal sealed class FriendRequestItem : INotifyPropertyChanged
 {
+    private BitmapSource? _picture;
+
     internal FriendRequestItem(PendingFriendRequest request)
     {
         Request = request;
@@ -505,6 +544,21 @@ internal sealed class FriendRequestItem
         ReceivedAtText = LocalDateTimeFormatter.Format(request.CreatedAtUtc, culture);
         DateText = string.Format(culture,
             LocalizationManager.Instance["FriendRequests_DateFormat"], ReceivedAtText);
+    }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    public BitmapSource? Picture
+    {
+        get
+        {
+            return _picture;
+        }
+        internal set
+        {
+            _picture = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Picture)));
+        }
     }
 
     public PendingFriendRequest Request { get; }
