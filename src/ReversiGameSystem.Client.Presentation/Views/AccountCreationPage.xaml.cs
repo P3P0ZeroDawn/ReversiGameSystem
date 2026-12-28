@@ -100,7 +100,9 @@ public partial class AccountCreationPage : Page
             {
                 RequireText = true,
                 CodeKind = CodeKind.Verification,
-                MessageArguments = new object[] { _viewModel.EmailAddress }
+                MessageArguments = new object[] { _viewModel.EmailAddress },
+                ReadIssuedCode = () => _viewModel.IssuedCode,
+                ReadEmailDeliveryStatus = _viewModel.GetEmailDeliveryStatus
             };
             while (IsLoaded)
             {

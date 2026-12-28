@@ -1,8 +1,10 @@
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 using ReversiGameSystem.Accounts;
 using ReversiGameSystem.Services;
 using ReversiGameSystem.Validation;
+using ReversiGameSystem.Verification;
 
 namespace ReversiGameSystem.Features.Accounts;
 
@@ -21,6 +23,12 @@ internal sealed class AccountViewModel
 
     internal bool IsSubmitting { get; private set; }
 
+    internal Task<EmailDeliveryStatus> GetEmailDeliveryStatus(
+        string correlationId, CancellationToken cancellationToken)
+    {
+        return _accounts.GetEmailDeliveryStatus(correlationId, cancellationToken);
+    }
+
     internal async Task<AccountStatus> ChangePassword(
         string currentPassword, string newPassword, string confirmation)
     {
@@ -33,18 +41,11 @@ internal sealed class AccountViewModel
         {
             return AccountStatus.InvalidSession;
         }
-        if (string.IsNullOrEmpty(currentPassword) || string.IsNullOrEmpty(newPassword)
-            || string.IsNullOrEmpty(confirmation))
+        AccountStatus validation = ValidatePasswordChange(
+            currentPassword, newPassword, confirmation);
+        if (validation != AccountStatus.Success)
         {
-            return AccountStatus.MissingRequiredInformation;
-        }
-        if (!string.Equals(newPassword, confirmation, StringComparison.Ordinal))
-        {
-            return AccountStatus.PasswordMismatch;
-        }
-        if (PasswordPolicy.Validate(newPassword) != PasswordValidationError.None)
-        {
-            return AccountStatus.InvalidPassword;
+            return validation;
         }
         IsSubmitting = true;
         AccountStatus status;
@@ -61,6 +62,22 @@ internal sealed class AccountViewModel
             IsSubmitting = false;
         }
         return status;
+    }
+
+    private static AccountStatus ValidatePasswordChange(
+        string currentPassword, string newPassword, string confirmation)
+    {
+        if (string.IsNullOrEmpty(currentPassword) || string.IsNullOrEmpty(newPassword)
+            || string.IsNullOrEmpty(confirmation))
+        {
+            return AccountStatus.MissingRequiredInformation;
+        }
+        if (!string.Equals(newPassword, confirmation, StringComparison.Ordinal))
+        {
+            return AccountStatus.PasswordMismatch;
+        }
+        return PasswordPolicy.Validate(newPassword) == PasswordValidationError.None
+            ? AccountStatus.Success : AccountStatus.InvalidPassword;
     }
 
     internal async Task<AccountStatus> RequestPasswordResetCode(string emailAddress)

@@ -54,7 +54,7 @@ acordada entre Pedro y César y los criterios para cerrar cada bloque.
 | **Fase 2** | Limpieza / BD   | Revisar la Base de datos (tablas, columnas y datos como `AccountSettings.timeZoneId`) para verificar que todo esté siendo útil antes de limpiar en Fase 3.                                                                                                                                                                                                              | Pedro y César                      | Pendiente                                  |
 | **Fase 3** | `ORD-02` / `C4` | Retomar `1dbf7f5` y auditar rutas de finalización de partida en servidor (`ConnectionLost`, `ForfeitMatch`, `PlacePiece`, timeouts) para confirmar guardado previo y `IsPersistencePending`.                                                                                                                                                                            | César                              | **Cerrada**                                |
 | **Fase 3** | `ORD-02` / `C4` | Revisar flujo al pulsar «Continuar» tras conclusión con servidor caído (sin insinuar fallo de guardado si `IsPersistencePending = false`) y ajustar pruebas de frontera (`MatchPersistenceNoticeTests`, `MatchConclusionPersistenceTests`, `MatchScreenTests.Persistence`).                                                                                             | Pedro                              | **Cerrada**                                |
-| **Fase 3** | `ORD-03` / `C5` | Definir cómo exponer al cliente el fallo definitivo de la cola SMTP tras agotar reintentos máximos y mostrarlo en UI (polling por `CorrelationId` y contrato `IssuedVerificationCode`, ver nota técnica de Fase 3 en [OrdinaryWorkMatrices.md](OrdinaryWorkMatrices.md)).                                                                                            | César (servidor) y Pedro (cliente) | Servidor: **Cerrada**. Cliente: Pendiente. |
+| **Fase 3** | `ORD-03` / `C5` | Definir cómo exponer al cliente el fallo definitivo de la cola SMTP tras agotar reintentos máximos y mostrarlo en UI (polling por `CorrelationId` y contrato `IssuedVerificationCode`, ver nota técnica de Fase 3 en [OrdinaryWorkMatrices.md](OrdinaryWorkMatrices.md)).                                                                                            | César (servidor) y Pedro (cliente) | Servidor: **Cerrada**. Cliente: **Cerrada**. |
 | **Fase 3** | `ORD-03`        | Actualizar recursos (`es-MX` / `en-US`) con mensajes aprobados para menú con BD caída, `C2`, `C3` (`InvalidSession` invitado vs. registrada), `C4` y `C5`.                                                                                                                                                                                                              | Pedro                              | Pendiente                                  |
 | **Fase 3** | `ORD-04`        | Elegir operación reproducible con error remoto, comprobar coincidencia exacta de `CorrelationID` cliente-servidor y revisar causa real, severidad y sanitización de logs.                                                                                                                                                                                               | César (servidor) y Pedro (cliente) | Pendiente                                  |
 | **Fase 3** | `ORD-07`        | Recontar y renombrar campos `s_` propios (`_camelCase`), resolver discrepancias del estándar (`3.1`, `3.11`, `3.14`, `3.16`, `4.8`, `5.13` en `FriendRepository`, `5.26`, `5.27` en `ReversiBoard`, dobles sin Stub/Fake, sincronización redundante, duplicación entre capas), proxy asíncrono (si aplica) y retirar residuos (`.trash`, `AccountSettings.timeZoneId`, pendientes para revisión separada de BD/limpieza). | Pedro (cliente) y César (servidor) | **Cerrada** *(residuos BD/repo aparte)* |
@@ -78,7 +78,19 @@ incluido el guardado de la foto con fallo de su carga posterior.
 Revisión de amistades de `ORD-03`: **Cerrada**. Pedro comprobó los mensajes y las reacciones
 para envío desde búsqueda o perfil, aceptación, rechazo y eliminación, incluida la consulta
 posterior fallida. Los logs y las pruebas automatizadas distinguen ambos resultados.
-Correo (`C5`) continúa **Pendiente**.
+Correo (`C5`): **Cerrada**. El cliente ya consume `IssuedVerificationCode` y consulta
+el envío cada 2 segundos, durante un máximo de 12 segundos, en registro y login.
+La consulta termina al cerrar el diálogo y conserva el resultado entre intentos del código.
+Recuperación no consulta el envío. Recursos en ambos idiomas y pruebas automatizadas añadidos.
+La recuperación del login sustituye el código vigente ante envío fallido, referencia ausente
+o seguimiento desconocido, solo en una nueva solicitud explícita y respetando los límites
+existentes. Los envíos pendientes o aceptados conservan su código y referencia originales.
+La reserva de cola precede al guardado. Pedro comprobó manualmente la recuperación ante fallo
+y pérdida de seguimiento. Los mensajes aprobados se aplicaron en ambos idiomas, incluyendo
+consulta inicial y fin de espera sin afirmar un fallo de envío. Los avisos se verifican con
+pruebas automatizadas; las invitaciones siguen pendientes de su bloque. Registro comparte
+el seguimiento y los mensajes, pero cada nueva solicitud emite un código, sin la reutilización
+específica del login. Recuperación conserva el aviso neutral y no expone el estado de envío.
 
 Correcciones adicionales de amistades: **Cerrada**. Fotos en los resultados de búsqueda y
 cierre de diálogos de la sesión anterior al volver automáticamente al login, incluso con
@@ -97,6 +109,17 @@ opcional añadido con aprobación, catálogo actualizado y proxy regenerado. La 
 la foto por cuenta, conserva el avatar predeterminado ante fallos y descarta respuestas de
 sesiones o listas anteriores. Pedro comprobó el flujo con el servidor recompilado.
 El aviso de entrada como invitado informa también de la restricción de fotos de perfil.
+
+Recuperación del envío de login (`C5`): **Cerrada**. Implementada sin ampliar el catálogo
+WCF; Pedro comprobó la recuperación con el servidor recompilado. No se altera el seguimiento
+privado de recuperación de contraseña ni se añaden reintentos automáticos.
+La repetición revisada entre `SessionClient` y `AccountClient` se conserva por acuerdo del equipo.
+
+Presentación de horas: **Pendiente**. Revisar cabeceras de logs y horas visibles en pantallas
+y correos. Mantener UTC en almacenamiento y cálculos; no inferir zona horaria del idioma.
+Detectar la zona local tras el login y guardarla con el servicio existente de preferencias
+cuando cambie. Para el correo inicial de registro se propuso expresar la vigencia desde la
+solicitud, sin deducir una zona a partir del idioma. La limpieza general de BD sigue pendiente.
 
 ### Caso, resultado esperado y evidencia
 

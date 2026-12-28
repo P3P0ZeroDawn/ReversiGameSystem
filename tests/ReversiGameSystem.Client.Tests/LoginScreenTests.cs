@@ -9,6 +9,7 @@ using ReversiGameSystem.Authentication;
 using ReversiGameSystem.Features.Authentication;
 using ReversiGameSystem.Localization;
 using ReversiGameSystem.Services;
+using ReversiGameSystem.Verification;
 using ReversiGameSystem.Views;
 using ReversiGameSystem.Views.Controls;
 
@@ -18,6 +19,7 @@ namespace ReversiGameSystem.Client.Tests;
 [DoNotParallelize]
 public sealed partial class LoginScreenTests
 {
+    private const int CodeLifetimeMinutes = 5;
     private const string LoginIdentifier = "PlayerOne";
     private const string Password = "Password1!";
     private const string ExistingSessionToken = "existing-session";
@@ -26,15 +28,17 @@ public sealed partial class LoginScreenTests
 
     [TestMethod]
     [DataRow(true, nameof(SessionStatus.RateLimitExceeded), "en-US",
-        "Too many sign-in attempts. Wait up to one minute before trying again.")]
+        "Access is temporarily blocked because the attempt limit was reached. "
+            + "Please wait up to one minute and try again.")]
     [DataRow(false, nameof(SessionStatus.RateLimitExceeded), "en-US",
-        "Too many sign-in attempts. Wait up to one minute before trying again.")]
+        "Access is temporarily blocked because the attempt limit was reached. "
+            + "Please wait up to one minute and try again.")]
     [DataRow(true, nameof(SessionStatus.RateLimitExceeded), "es-MX",
-        "Has realizado demasiados intentos de acceso. "
-            + "Espera hasta un minuto antes de volver a intentarlo.")]
+        "El acceso quedó bloqueado temporalmente por el límite de intentos. "
+            + "Por favor, espera hasta un minuto y vuelve a intentarlo.")]
     [DataRow(false, nameof(SessionStatus.RateLimitExceeded), "es-MX",
-        "Has realizado demasiados intentos de acceso. "
-            + "Espera hasta un minuto antes de volver a intentarlo.")]
+        "El acceso quedó bloqueado temporalmente por el límite de intentos. "
+            + "Por favor, espera hasta un minuto y vuelve a intentarlo.")]
     [DataRow(false, nameof(SessionStatus.ExpiredVerificationCode), "en-US",
         "This code is no longer valid because it expired or its verification attempts "
             + "were exhausted. Sign in again to request a new code.")]
@@ -232,6 +236,12 @@ public sealed partial class LoginScreenTests
         internal int GuestSessionRequests { get; private set; }
 
         internal SessionStatus CloseStatus { get; set; } = SessionStatus.Success;
+
+        public IssuedVerificationCode ReadIssuedCode()
+        {
+            return new IssuedVerificationCode(
+                DateTime.UtcNow.AddMinutes(CodeLifetimeMinutes), false, null);
+        }
 
         public Task<SessionStatus> RequestLoginCode(string loginIdentifier, string password)
         {

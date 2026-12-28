@@ -20,13 +20,15 @@ public sealed class SessionApplicationService
     private readonly SessionStore _sessions;
     private readonly ILogger<SessionApplicationService> _logger;
     private readonly LoginAttemptLimiter _loginAttempts;
+    private readonly EmailDeliveryStore _emailDeliveries;
 
     public SessionApplicationService(
         IAccountRepository accounts,
         VerificationCodeService verificationCodes,
         SessionStore sessions,
         ILogger<SessionApplicationService> logger,
-        LoginAttemptLimiter loginAttempts)
+        LoginAttemptLimiter loginAttempts,
+        EmailDeliveryStore emailDeliveries)
     {
         _accounts = accounts ?? throw new ArgumentNullException(nameof(accounts));
         _verificationCodes = verificationCodes
@@ -34,6 +36,8 @@ public sealed class SessionApplicationService
         _sessions = sessions ?? throw new ArgumentNullException(nameof(sessions));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         _loginAttempts = loginAttempts ?? throw new ArgumentNullException(nameof(loginAttempts));
+        _emailDeliveries = emailDeliveries
+            ?? throw new ArgumentNullException(nameof(emailDeliveries));
     }
 
     public SessionResult<IssuedVerificationCode> RequestLoginCode(
@@ -52,7 +56,7 @@ public sealed class SessionApplicationService
         VerificationIdentity identity = VerificationIdentity.ForLogin(
             account.AccountId, account.EmailAddress, ResolveStoredLocale(account));
         StoredVerificationCode activeCode = _verificationCodes.FindActiveCode(identity);
-        if (activeCode.Exists)
+        if (CanReuseLoginCode(activeCode))
         {
             _logger.LogInformation(
                 "Reusing active login verification code for account {AccountId}; "
@@ -67,7 +71,7 @@ public sealed class SessionApplicationService
         if (!_loginAttempts.RecordCodeIssuance(account))
         {
             activeCode = _verificationCodes.FindActiveCode(identity);
-            if (activeCode.Exists)
+            if (CanReuseLoginCode(activeCode))
             {
                 IssuedVerificationCode reusedCode = new IssuedVerificationCode(
                     activeCode.ExpiresAtUtc,
@@ -81,11 +85,36 @@ public sealed class SessionApplicationService
                 account.AccountId);
             return new SessionResult<IssuedVerificationCode>(SessionStatus.RateLimitExceeded);
         }
+        if (activeCode.Exists)
+        {
+            _logger.LogInformation(
+                "Login verification code replacement requested for account {AccountId}. "
+                    + "PreviousEmailStatus: {PreviousEmailStatus}. "
+                    + "PreviousEmailCorrelationId: {PreviousEmailCorrelationId}.",
+                account.AccountId,
+                GetLoginEmailStatus(activeCode),
+                activeCode.EmailCorrelationId);
+        }
         IssuedVerificationCode issuedCode = _verificationCodes.IssueVerificationCode(identity);
         _logger.LogInformation(
-            "Login verification code issued for account {AccountId}.",
-            account.AccountId);
+            "Login verification code issued for account {AccountId}. "
+                + "EmailCorrelationId: {EmailCorrelationId}.",
+            account.AccountId,
+            issuedCode.EmailCorrelationId);
         return new SessionResult<IssuedVerificationCode>(issuedCode);
+    }
+
+    private bool CanReuseLoginCode(StoredVerificationCode code)
+    {
+        return code.Exists
+            && GetLoginEmailStatus(code) is EmailDeliveryStatus.Pending or EmailDeliveryStatus.Sent;
+    }
+
+    private EmailDeliveryStatus GetLoginEmailStatus(StoredVerificationCode code)
+    {
+        return string.IsNullOrWhiteSpace(code.EmailCorrelationId)
+            ? EmailDeliveryStatus.Unknown
+            : _emailDeliveries.GetStatus(code.EmailCorrelationId!);
     }
 
     public SessionResult<AuthenticatedSession> CompleteLogin(

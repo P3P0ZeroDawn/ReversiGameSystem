@@ -12,6 +12,72 @@ namespace ReversiGameSystem.ServerProxy
 {
     using System.Runtime.Serialization;
     
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="IssuedVerificationCode", Namespace="urn:reversi:contracts:v1")]
+    public partial class IssuedVerificationCode : object, System.Runtime.Serialization.IExtensibleDataObject
+    {
+
+        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
+
+        private System.DateTime ExpiresAtUtcField;
+
+        private bool IsReusedField;
+
+        private string EmailCorrelationIdField;
+
+        public System.Runtime.Serialization.ExtensionDataObject ExtensionData
+        {
+            get
+            {
+                return this.extensionDataField;
+            }
+            set
+            {
+                this.extensionDataField = value;
+            }
+        }
+
+        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true)]
+        public System.DateTime ExpiresAtUtc
+        {
+            get
+            {
+                return this.ExpiresAtUtcField;
+            }
+            set
+            {
+                this.ExpiresAtUtcField = value;
+            }
+        }
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false)]
+        public bool IsReused
+        {
+            get
+            {
+                return this.IsReusedField;
+            }
+            set
+            {
+                this.IsReusedField = value;
+            }
+        }
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=2)]
+        public string EmailCorrelationId
+        {
+            get
+            {
+                return this.EmailCorrelationIdField;
+            }
+            set
+            {
+                this.EmailCorrelationIdField = value;
+            }
+        }
+    }
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
@@ -224,6 +290,24 @@ namespace ReversiGameSystem.ServerProxy
                 this.UsernameField = value;
             }
         }
+    }
+
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="EmailDeliveryStatus", Namespace="urn:reversi:contracts:v1")]
+    public enum EmailDeliveryStatus : int
+    {
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        Unknown = 0,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        Pending = 1,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        Sent = 2,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        Failed = 3,
     }
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
@@ -3105,10 +3189,10 @@ namespace ReversiGameSystem.ServerProxy
         [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IAccountService/RequestRegistrationCode", ReplyAction="urn:reversi:services:v1/IAccountService/RequestRegistrationCodeResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.AccountFault), Action="urn:reversi:services:v1/IAccountService/RequestRegistrationCodeAccountFaultFault", Name="AccountFault", Namespace="urn:reversi:contracts:v1")]
         [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ServiceFault), Action="urn:reversi:services:v1/IAccountService/RequestRegistrationCodeServiceFaultFault", Name="ServiceFault", Namespace="urn:reversi:diagnostics:v1")]
-        System.DateTime RequestRegistrationCode(string username, string emailAddress);
+        ReversiGameSystem.ServerProxy.IssuedVerificationCode RequestRegistrationCode(string username, string emailAddress);
         
         [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IAccountService/RequestRegistrationCode", ReplyAction="urn:reversi:services:v1/IAccountService/RequestRegistrationCodeResponse")]
-        System.Threading.Tasks.Task<System.DateTime> RequestRegistrationCodeAsync(string username, string emailAddress);
+        System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.IssuedVerificationCode> RequestRegistrationCodeAsync(string username, string emailAddress);
         
         [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IAccountService/CompleteRegistration", ReplyAction="urn:reversi:services:v1/IAccountService/CompleteRegistrationResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.AccountFault), Action="urn:reversi:services:v1/IAccountService/CompleteRegistrationAccountFaultFault", Name="AccountFault", Namespace="urn:reversi:contracts:v1")]
@@ -3153,6 +3237,13 @@ namespace ReversiGameSystem.ServerProxy
         
         [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IAccountService/DeactivateAccount", ReplyAction="urn:reversi:services:v1/IAccountService/DeactivateAccountResponse")]
         System.Threading.Tasks.Task DeactivateAccountAsync(string sessionToken, string currentPassword);
+
+        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IAccountService/GetEmailDeliveryStatus", ReplyAction="urn:reversi:services:v1/IAccountService/GetEmailDeliveryStatusResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ServiceFault), Action="urn:reversi:services:v1/IAccountService/GetEmailDeliveryStatusServiceFaultFault", Name="ServiceFault", Namespace="urn:reversi:diagnostics:v1")]
+        ReversiGameSystem.ServerProxy.EmailDeliveryStatus GetEmailDeliveryStatus(string correlationId);
+
+        [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IAccountService/GetEmailDeliveryStatus", ReplyAction="urn:reversi:services:v1/IAccountService/GetEmailDeliveryStatusResponse")]
+        System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.EmailDeliveryStatus> GetEmailDeliveryStatusAsync(string correlationId);
     }
     
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
@@ -3189,12 +3280,12 @@ namespace ReversiGameSystem.ServerProxy
         {
         }
         
-        public System.DateTime RequestRegistrationCode(string username, string emailAddress)
+        public ReversiGameSystem.ServerProxy.IssuedVerificationCode RequestRegistrationCode(string username, string emailAddress)
         {
             return base.Channel.RequestRegistrationCode(username, emailAddress);
         }
         
-        public System.Threading.Tasks.Task<System.DateTime> RequestRegistrationCodeAsync(string username, string emailAddress)
+        public System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.IssuedVerificationCode> RequestRegistrationCodeAsync(string username, string emailAddress)
         {
             return base.Channel.RequestRegistrationCodeAsync(username, emailAddress);
         }
@@ -3247,6 +3338,16 @@ namespace ReversiGameSystem.ServerProxy
         public System.Threading.Tasks.Task DeactivateAccountAsync(string sessionToken, string currentPassword)
         {
             return base.Channel.DeactivateAccountAsync(sessionToken, currentPassword);
+        }
+
+        public ReversiGameSystem.ServerProxy.EmailDeliveryStatus GetEmailDeliveryStatus(string correlationId)
+        {
+            return base.Channel.GetEmailDeliveryStatus(correlationId);
+        }
+
+        public System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.EmailDeliveryStatus> GetEmailDeliveryStatusAsync(string correlationId)
+        {
+            return base.Channel.GetEmailDeliveryStatusAsync(correlationId);
         }
     }
     
@@ -4444,10 +4545,10 @@ namespace ReversiGameSystem.ServerProxy
         [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/ISessionService/RequestLoginCode", ReplyAction="urn:reversi:services:v1/ISessionService/RequestLoginCodeResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.SessionFault), Action="urn:reversi:services:v1/ISessionService/RequestLoginCodeSessionFaultFault", Name="SessionFault", Namespace="urn:reversi:contracts:v1")]
         [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ServiceFault), Action="urn:reversi:services:v1/ISessionService/RequestLoginCodeServiceFaultFault", Name="ServiceFault", Namespace="urn:reversi:diagnostics:v1")]
-        System.DateTime RequestLoginCode(string loginIdentifier, string password);
+        ReversiGameSystem.ServerProxy.IssuedVerificationCode RequestLoginCode(string loginIdentifier, string password);
         
         [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/ISessionService/RequestLoginCode", ReplyAction="urn:reversi:services:v1/ISessionService/RequestLoginCodeResponse")]
-        System.Threading.Tasks.Task<System.DateTime> RequestLoginCodeAsync(string loginIdentifier, string password);
+        System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.IssuedVerificationCode> RequestLoginCodeAsync(string loginIdentifier, string password);
         
         [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/ISessionService/CompleteLogin", ReplyAction="urn:reversi:services:v1/ISessionService/CompleteLoginResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.SessionFault), Action="urn:reversi:services:v1/ISessionService/CompleteLoginSessionFaultFault", Name="SessionFault", Namespace="urn:reversi:contracts:v1")]
@@ -4516,12 +4617,12 @@ namespace ReversiGameSystem.ServerProxy
         {
         }
         
-        public System.DateTime RequestLoginCode(string loginIdentifier, string password)
+        public ReversiGameSystem.ServerProxy.IssuedVerificationCode RequestLoginCode(string loginIdentifier, string password)
         {
             return base.Channel.RequestLoginCode(loginIdentifier, password);
         }
         
-        public System.Threading.Tasks.Task<System.DateTime> RequestLoginCodeAsync(string loginIdentifier, string password)
+        public System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.IssuedVerificationCode> RequestLoginCodeAsync(string loginIdentifier, string password)
         {
             return base.Channel.RequestLoginCodeAsync(loginIdentifier, password);
         }

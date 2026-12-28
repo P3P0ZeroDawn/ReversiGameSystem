@@ -1,10 +1,13 @@
 using System.Threading.Tasks;
+using ReversiGameSystem.Verification;
 
 namespace ReversiGameSystem.Authentication;
 
 internal interface ISessionClient
 {
     public Task<SessionStatus> RequestLoginCode(string loginIdentifier, string password);
+
+    public IssuedVerificationCode ReadIssuedCode();
 
     public Task<SessionStatus> CompleteLogin(
         string loginIdentifier,

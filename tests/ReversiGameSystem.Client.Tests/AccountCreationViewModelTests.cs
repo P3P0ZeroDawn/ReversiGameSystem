@@ -13,6 +13,31 @@ public sealed class AccountCreationViewModelTests
     private const string ValidCode = "123456";
 
     [TestMethod]
+    public async Task RequestRegistrationCode_ConfirmedCode_RetainsItsDeliveryInformation()
+    {
+        AccountClientStub accounts = new AccountClientStub();
+        AccountCreationViewModel model = CreateValidViewModel(accounts);
+
+        await model.RequestRegistrationCode();
+
+        Assert.AreSame(accounts.IssuedCode, model.IssuedCode);
+    }
+
+    [TestMethod]
+    public async Task RequestRegistrationCode_ClearedBeforeReply_DiscardsIssuedCode()
+    {
+        AccountClientStub accounts = new AccountClientStub { DelayRequest = true };
+        AccountCreationViewModel model = CreateValidViewModel(accounts);
+        Task<AccountStatus> request = model.RequestRegistrationCode();
+        model.ClearRegistration();
+        accounts.CompleteRequest(AccountStatus.Success);
+
+        await request;
+
+        Assert.IsNull(model.IssuedCode);
+    }
+
+    [TestMethod]
     public void RequestRegistrationCode_MissingInformation_DoesNotCallServer()
     {
         AccountClientStub accounts = new AccountClientStub();

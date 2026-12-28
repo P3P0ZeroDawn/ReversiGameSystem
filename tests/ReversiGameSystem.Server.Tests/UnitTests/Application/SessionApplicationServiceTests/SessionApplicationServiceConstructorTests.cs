@@ -10,11 +10,21 @@ namespace ReversiGameSystem.Server.Tests.UnitTests.Application.SessionApplicatio
 public sealed class SessionApplicationServiceConstructorTests : SessionApplicationServiceTestBase
 {
     [TestMethod]
+    public void Constructor_NullEmailDeliveries_ThrowsArgumentNullException()
+    {
+        Action action = () => new SessionApplicationService(
+            Accounts, VerificationService, Sessions,
+            NullLogger<SessionApplicationService>.Instance, new LoginAttemptLimiter(Clock), null!);
+
+        Assert.Throws<ArgumentNullException>(action);
+    }
+
+    [TestMethod]
     public void Constructor_NullLoginAttempts_ThrowsArgumentNullException()
     {
         Action action = () => new SessionApplicationService(
             Accounts, VerificationService, Sessions,
-            NullLogger<SessionApplicationService>.Instance, null!);
+            NullLogger<SessionApplicationService>.Instance, null!, EmailDeliveries);
 
         Assert.Throws<ArgumentNullException>(action);
     }
@@ -27,7 +37,7 @@ public sealed class SessionApplicationServiceConstructorTests : SessionApplicati
             VerificationService,
             Sessions,
             NullLogger<SessionApplicationService>.Instance,
-            new LoginAttemptLimiter(Clock));
+            new LoginAttemptLimiter(Clock), EmailDeliveries);
 
         Assert.Throws<ArgumentNullException>(action);
     }
@@ -40,7 +50,7 @@ public sealed class SessionApplicationServiceConstructorTests : SessionApplicati
             null!,
             Sessions,
             NullLogger<SessionApplicationService>.Instance,
-            new LoginAttemptLimiter(Clock));
+            new LoginAttemptLimiter(Clock), EmailDeliveries);
 
         Assert.Throws<ArgumentNullException>(action);
     }
@@ -53,7 +63,7 @@ public sealed class SessionApplicationServiceConstructorTests : SessionApplicati
             VerificationService,
             null!,
             NullLogger<SessionApplicationService>.Instance,
-            new LoginAttemptLimiter(Clock));
+            new LoginAttemptLimiter(Clock), EmailDeliveries);
 
         Assert.Throws<ArgumentNullException>(action);
     }
@@ -66,7 +76,7 @@ public sealed class SessionApplicationServiceConstructorTests : SessionApplicati
             VerificationService,
             Sessions,
             null!,
-            new LoginAttemptLimiter(Clock));
+            new LoginAttemptLimiter(Clock), EmailDeliveries);
 
         Assert.Throws<ArgumentNullException>(action);
     }

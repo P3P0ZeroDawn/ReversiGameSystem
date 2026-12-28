@@ -4,6 +4,7 @@ using System.ServiceModel;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using ReversiGameSystem.Infrastructure;
+using ReversiGameSystem.Verification;
 using Proxy = ReversiGameSystem.ServerProxy;
 
 namespace ReversiGameSystem.Authentication;
@@ -17,6 +18,8 @@ internal sealed class SessionClient : ISessionClient
     private AuthenticatedAccountSession? _authenticatedSession;
     private GuestAccountSession? _guestSession;
     private int _openingVersion;
+    private IssuedVerificationCode? _issuedCode;
+    private int _codeRequestVersion;
 
     internal SessionClient(ILogger<SessionClient> logger)
         : this(
@@ -44,10 +47,43 @@ internal sealed class SessionClient : ISessionClient
             ?? throw new ArgumentNullException(nameof(createHeartbeatClient));
     }
 
-    public Task<SessionStatus> RequestLoginCode(string loginIdentifier, string password)
+    public async Task<SessionStatus> RequestLoginCode(string loginIdentifier, string password)
     {
-        return SendSessionOperation(client =>
-            client.RequestLoginCodeAsync(loginIdentifier, password));
+        int version;
+        lock (_sessionDataLock)
+        {
+            version = ++_codeRequestVersion;
+            _issuedCode = null;
+        }
+        async Task RequestCode(Proxy.SessionServiceClient client)
+        {
+            Proxy.IssuedVerificationCode issued = await client.RequestLoginCodeAsync(
+                loginIdentifier, password).ConfigureAwait(false);
+            IssuedVerificationCode confirmed = new IssuedVerificationCode(issued.ExpiresAtUtc,
+                issued.IsReused, issued.EmailCorrelationId);
+            lock (_sessionDataLock)
+            {
+                if (version == _codeRequestVersion)
+                {
+                    _issuedCode = confirmed;
+                }
+            }
+        }
+        SessionStatus status = await SendSessionOperation(RequestCode, nameof(RequestLoginCode))
+            .ConfigureAwait(false);
+        lock (_sessionDataLock)
+        {
+            return version == _codeRequestVersion ? status : SessionStatus.InvalidSession;
+        }
+    }
+
+    public IssuedVerificationCode ReadIssuedCode()
+    {
+        lock (_sessionDataLock)
+        {
+            return _issuedCode ?? throw new InvalidOperationException(
+                "No login code has been issued.");
+        }
     }
 
     public async Task<SessionStatus> CompleteLogin(string loginIdentifier, string verificationCode)
@@ -160,25 +196,28 @@ internal sealed class SessionClient : ISessionClient
         {
             _authenticatedSession = null;
             _guestSession = null;
+            _issuedCode = null;
+            _codeRequestVersion++;
             _openingVersion++;
             return _openingVersion;
         }
     }
 
     private Task<SessionStatus> SendSessionOperation(
-        Func<Proxy.SessionServiceClient, Task> operation)
+        Func<Proxy.SessionServiceClient, Task> operation, string? operationName = null)
     {
-        return SendSessionOperation(_createClient, operation);
+        return SendSessionOperation(_createClient, operation, operationName);
     }
 
     private async Task<SessionStatus> SendSessionOperation(
         Func<Proxy.SessionServiceClient> createClient,
-        Func<Proxy.SessionServiceClient, Task> operation)
+        Func<Proxy.SessionServiceClient, Task> operation, string? operationName = null)
     {
         Proxy.SessionServiceClient client = createClient();
         try
         {
-            await RemoteCall.SendServiceCall(client, () => operation(client), _logger)
+            await RemoteCall.SendServiceCall(
+                client, () => operation(client), _logger, operationName)
                 .ConfigureAwait(false);
             return SessionStatus.Success;
         }

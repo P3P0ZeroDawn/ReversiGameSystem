@@ -14,7 +14,7 @@ namespace ReversiGameSystem.Client.Tests.AccountClient;
 [TestClass]
 [TestCategory("Integration")]
 [TestCategory("IntegrationWcf")]
-public sealed class RegistrationTransportTests
+public sealed partial class RegistrationTransportTests
 {
     [TestMethod]
     public async Task RequestRegistrationCode_Identity_PreservesRemoteIdentity()
@@ -264,7 +264,12 @@ public sealed class RegistrationTransportTests
         [OperationContract]
         [FaultContract(typeof(Proxy.AccountFault), Namespace = "urn:reversi:contracts:v1")]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = "urn:reversi:diagnostics:v1")]
-        public DateTime RequestRegistrationCode(string username, string emailAddress);
+        public Proxy.IssuedVerificationCode RequestRegistrationCode(
+            string username, string emailAddress);
+
+        [OperationContract]
+        [FaultContract(typeof(Proxy.ServiceFault), Namespace = "urn:reversi:diagnostics:v1")]
+        public Proxy.EmailDeliveryStatus GetEmailDeliveryStatus(string correlationId);
 
         [OperationContract]
         [FaultContract(typeof(Proxy.AccountFault), Namespace = "urn:reversi:contracts:v1")]
@@ -272,25 +277,44 @@ public sealed class RegistrationTransportTests
         public Proxy.AccountReference? CompleteRegistration(Proxy.NewAccount account);
     }
 
-    [ServiceBehavior(InstanceContextMode = InstanceContextMode.Single, UseSynchronizationContext =
-        false)]
+    [ServiceBehavior(InstanceContextMode = InstanceContextMode.Single,
+        ConcurrencyMode = ConcurrencyMode.Multiple, UseSynchronizationContext = false)]
     public sealed class RegistrationServiceStub : IRegistrationTransportService
     {
         internal string RequestedIdentity { get; private set; } = string.Empty;
+        internal Proxy.EmailDeliveryStatus DeliveryStatus { get; set; }
+        internal Action? BeforeDeliveryReply { get; set; }
+        internal Action<string>? BeforeCodeReply { get; set; }
+        internal string DeliveryCorrelationId { get; private set; } = string.Empty;
+        internal Proxy.IssuedVerificationCode IssuedCode { get; set; } =
+            new Proxy.IssuedVerificationCode
+            {
+                ExpiresAtUtc = new DateTime(2030, 1, 1, 0, 0, 0, DateTimeKind.Utc)
+            };
+
+        public Proxy.EmailDeliveryStatus GetEmailDeliveryStatus(string correlationId)
+        {
+            DeliveryCorrelationId = correlationId;
+            BeforeDeliveryReply?.Invoke();
+            return DeliveryStatus;
+        }
+
         internal Proxy.NewAccount? Registration { get; private set; }
         internal int CompletionCalls { get; private set; }
         internal Exception? Failure { get; set; }
         internal Proxy.AccountReference? AccountReference { get; set; } =
             new Proxy.AccountReference { AccountId = 41 };
 
-        public DateTime RequestRegistrationCode(string username, string emailAddress)
+        public Proxy.IssuedVerificationCode RequestRegistrationCode(
+            string username, string emailAddress)
         {
             RequestedIdentity = username + "|" + emailAddress;
             if (Failure != null)
             {
                 throw Failure;
             }
-            return new DateTime(2030, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+            BeforeCodeReply?.Invoke(username);
+            return IssuedCode;
         }
 
         public Proxy.AccountReference? CompleteRegistration(Proxy.NewAccount account)

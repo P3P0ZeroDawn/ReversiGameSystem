@@ -64,7 +64,7 @@ internal sealed class SystemTestHost : IDisposable
         _boardBackgroundsDirectory = Path.Combine(_tempRootDirectory, BoardBackgroundsFolderName);
         Directory.CreateDirectory(_profileImagesDirectory);
         Directory.CreateDirectory(_boardBackgroundsDirectory);
-        _emailSender = new CapturingTemplatedEmailSenderStub();
+        _emailSender = new CapturingTemplatedEmailSenderStub(_clock);
         InitializeServices();
     }
 
@@ -199,7 +199,7 @@ internal sealed class SystemTestHost : IDisposable
         SessionService sessionService = new SessionService(
             new SessionApplicationService(accountRepository, verificationCodes, sessions,
                 NullLogger<SessionApplicationService>.Instance,
-                new LoginAttemptLimiter(_clock)),
+                new LoginAttemptLimiter(_clock), _emailSender.Deliveries),
             NullLogger<SessionService>.Instance);
         PlayerProfileService playerProfileService = new PlayerProfileService(
             new PlayerProfileApplicationService(
@@ -454,6 +454,13 @@ internal sealed class SystemTestHost : IDisposable
         private readonly ConcurrentDictionary<string, string> _latestCodes =
             new ConcurrentDictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
+        internal CapturingTemplatedEmailSenderStub(IUtcClock clock)
+        {
+            Deliveries = new EmailDeliveryStore(clock);
+        }
+
+        internal EmailDeliveryStore Deliveries { get; }
+
         public IEmailDelivery ReserveTemplatedEmail(
             string recipientAddress,
             string templateName,
@@ -461,8 +468,17 @@ internal sealed class SystemTestHost : IDisposable
             DateTime? expiresAtUtc = null,
             bool isDeliveryStatusTracked = true)
         {
-            return new EmailDeliveryStub(
-                () => SendTemplatedEmail(recipientAddress, templateName, templateValues));
+            string correlationId = Guid.NewGuid().ToString("D");
+            return new EmailDeliveryStub(ConfirmDelivery, correlationId);
+
+            void ConfirmDelivery()
+            {
+                SendTemplatedEmail(recipientAddress, templateName, templateValues);
+                if (isDeliveryStatusTracked)
+                {
+                    Deliveries.MarkPending(correlationId, expiresAtUtc);
+                }
+            }
         }
 
         public void SendTemplatedEmail(

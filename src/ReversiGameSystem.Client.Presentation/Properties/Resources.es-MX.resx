@@ -1426,7 +1426,7 @@
   <data name="Session_InvalidatedTitle" xml:space="preserve"><value>Sesión finalizada</value></data>
   <data name="Session_InvalidatedMessage" xml:space="preserve"><value>Tu sesión terminó porque venció su tiempo de validez o el servidor se reinició. Por favor, inicia sesión de nuevo para continuar.</value></data>
   <data name="LoginScreen_RateLimitTitle" xml:space="preserve"><value>Demasiados intentos de acceso</value></data>
-  <data name="LoginScreen_RateLimitMessage" xml:space="preserve"><value>Has realizado demasiados intentos de acceso. Espera hasta un minuto antes de volver a intentarlo.</value></data>
+  <data name="LoginScreen_RateLimitMessage" xml:space="preserve"><value>El acceso quedó bloqueado temporalmente por el límite de intentos. Por favor, espera hasta un minuto y vuelve a intentarlo.</value></data>
   <data name="UsernameModification_UnchangedTitle" xml:space="preserve"><value>Nombre de usuario sin cambios</value></data>
   <data name="UsernameModification_UnchangedMessage" xml:space="preserve"><value>Por favor, escribe un nombre distinto al actual.</value></data>
   <data name="AbandonMatch_SuccessMessage" xml:space="preserve"><value>Abandonaste la partida.</value></data>
@@ -1744,6 +1744,33 @@
   <data name="Friends_UpdatesUnavailableConnection" xml:space="preserve">
     <value>No se pudo conectar para actualizar tus solicitudes. Por favor, selecciona Actualizar amigos más tarde.</value>
   </data>
+  <data name="EmailVerification_PendingMessage" xml:space="preserve">
+    <value>El correo con tu código se está enviando. El código vence a las {0:t}; podrás escribirlo cuando lo recibas.</value>
+  </data>
+  <data name="EmailVerification_SentMessage" xml:space="preserve">
+    <value>El servicio de correo aceptó el envío de tu código, válido hasta las {0:t}. Si aún no llega, por favor, revisa tu bandeja de entrada y el correo no deseado.</value>
+  </data>
+  <data name="EmailVerification_FailedMessage" xml:space="preserve">
+    <value>No se pudo enviar tu código por correo. Para recibir otro, por favor, cierra esta ventana y vuelve a solicitarlo.</value>
+  </data>
+  <data name="EmailVerification_ReusedMessage" xml:space="preserve">
+    <value>Tu código anterior sigue vigente hasta las {0:t}, pero no se pudo comprobar su envío. Si no lo recibiste, por favor, cierra esta ventana y vuelve a solicitarlo.</value>
+  </data>
+  <data name="EmailVerification_UnknownMessage" xml:space="preserve">
+    <value>No se pudo comprobar si el correo fue enviado. Si recibiste el código, puedes usarlo hasta las {0:t}. Si no lo recibiste, por favor, cierra esta ventana y vuelve a solicitarlo.</value>
+  </data>
+  <data name="EmailVerification_TrackingUnavailableMessage" xml:space="preserve">
+    <value>El servidor tuvo un problema al consultar el envío del correo. Si recibiste el código, puedes escribirlo aquí. Por favor, vuelve a intentarlo más tarde si el correo no llega.</value>
+  </data>
+  <data name="EmailVerification_TrackingConnectionMessage" xml:space="preserve">
+    <value>Se perdió la comunicación con el servidor y no se pudo consultar el envío del correo. Si recibiste el código, puedes escribirlo aquí. Por favor, vuelve a intentarlo cuando se restablezca la conexión.</value>
+  </data>
+  <data name="EmailVerification_ReusedPendingMessage" xml:space="preserve">
+    <value>El correo con tu código anterior sigue pendiente de envío. Ese código vence a las {0:t}; podrás escribirlo cuando llegue.</value>
+  </data>
+  <data name="EmailVerification_ReusedSentMessage" xml:space="preserve">
+    <value>Tu código anterior sigue vigente hasta las {0:t}; no se envió otro correo. Si aún no lo encuentras, por favor, revisa tu bandeja de entrada y el correo no deseado.</value>
+  </data>
   <data name="MatchCreation_NotWaitingTitle" xml:space="preserve">
     <value>La partida ya no está en espera</value>
   </data>
@@ -1899,5 +1926,11 @@
   </data>
   <data name="Common_Cancelling" xml:space="preserve">
     <value>Cancelando…</value>
+  </data>
+  <data name="EmailVerification_CheckingMessage" xml:space="preserve">
+    <value>Comprobando el envío de tu código…</value>
+  </data>
+  <data name="EmailVerification_TrackingTimeoutMessage" xml:space="preserve">
+    <value>No se pudo conocer el resultado del envío a tiempo. Si recibiste el código, puedes usarlo hasta las {0:t}. Si no llega, por favor, cierra esta ventana y vuelve a solicitarlo.</value>
   </data>
 </root>

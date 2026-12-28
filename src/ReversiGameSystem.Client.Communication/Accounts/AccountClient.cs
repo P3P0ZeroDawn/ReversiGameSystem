@@ -1,8 +1,10 @@
 using System;
 using System.ServiceModel;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using ReversiGameSystem.Infrastructure;
+using ReversiGameSystem.Verification;
 using Proxy = ReversiGameSystem.ServerProxy;
 
 namespace ReversiGameSystem.Accounts;
@@ -11,6 +13,9 @@ internal sealed class AccountClient : IAccountClient
 {
     private readonly ILogger<AccountClient> _logger;
     private readonly Func<Proxy.AccountServiceClient> _createClient;
+    private readonly object _registrationCodeLock = new object();
+    private IssuedVerificationCode? _issuedCode;
+    private int _codeRequestVersion;
 
     internal AccountClient(ILogger<AccountClient> logger)
         : this(logger, ServerConnectionFactory.CreateAccountClient)
@@ -24,10 +29,85 @@ internal sealed class AccountClient : IAccountClient
         _createClient = createClient ?? throw new ArgumentNullException(nameof(createClient));
     }
 
-    public Task<AccountStatus> RequestRegistrationCode(string username, string emailAddress)
+    public async Task<AccountStatus> RequestRegistrationCode(string username, string emailAddress)
     {
-        return SendAccountOperation(client => client.RequestRegistrationCodeAsync(
-            username, emailAddress), CanMapRegistrationFailure);
+        int version;
+        lock (_registrationCodeLock)
+        {
+            version = ++_codeRequestVersion;
+            _issuedCode = null;
+        }
+        async Task RequestCode(Proxy.AccountServiceClient client)
+        {
+            Proxy.IssuedVerificationCode issued = await client.RequestRegistrationCodeAsync(
+                username, emailAddress).ConfigureAwait(false);
+            IssuedVerificationCode confirmed = new IssuedVerificationCode(issued.ExpiresAtUtc,
+                issued.IsReused, issued.EmailCorrelationId);
+            lock (_registrationCodeLock)
+            {
+                if (version == _codeRequestVersion)
+                {
+                    _issuedCode = confirmed;
+                }
+            }
+        }
+        AccountStatus status = await SendAccountOperation(RequestCode, CanMapRegistrationFailure,
+            operationName: nameof(RequestRegistrationCode)).ConfigureAwait(false);
+        lock (_registrationCodeLock)
+        {
+            return version == _codeRequestVersion ? status : AccountStatus.OperationDiscarded;
+        }
+    }
+
+    public IssuedVerificationCode ReadIssuedCode()
+    {
+        lock (_registrationCodeLock)
+        {
+            return _issuedCode ?? throw new InvalidOperationException(
+                "No registration code has been issued.");
+        }
+    }
+
+    public async Task<EmailDeliveryStatus> GetEmailDeliveryStatus(
+        string correlationId, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        Proxy.AccountServiceClient client = _createClient();
+        using CancellationTokenRegistration cancellation = cancellationToken.Register(client.Abort);
+        try
+        {
+            Proxy.EmailDeliveryStatus status = await RemoteCall.SendServiceCall(client,
+                () => client.GetEmailDeliveryStatusAsync(correlationId), _logger,
+                nameof(GetEmailDeliveryStatus), cancellationToken)
+                .ConfigureAwait(false);
+            if (status == Proxy.EmailDeliveryStatus.Failed)
+            {
+                _logger.LogWarning("The verification email could not be sent. "
+                    + "EmailCorrelationId: {EmailCorrelationId}", correlationId);
+            }
+            return MapEmailDeliveryStatus(status);
+        }
+        catch (Exception exception) when (cancellationToken.IsCancellationRequested
+            && (RemoteCall.IsConnectionFailure(exception)
+                || exception is ObjectDisposedException))
+        {
+            throw new OperationCanceledException("Email delivery tracking was cancelled.",
+                exception, cancellationToken);
+        }
+    }
+
+    private static EmailDeliveryStatus MapEmailDeliveryStatus(
+        Proxy.EmailDeliveryStatus remoteStatus)
+    {
+        EmailDeliveryStatus status = remoteStatus switch
+        {
+            Proxy.EmailDeliveryStatus.Unknown => EmailDeliveryStatus.Unknown,
+            Proxy.EmailDeliveryStatus.Pending => EmailDeliveryStatus.Pending,
+            Proxy.EmailDeliveryStatus.Sent => EmailDeliveryStatus.Sent,
+            Proxy.EmailDeliveryStatus.Failed => EmailDeliveryStatus.Failed,
+            _ => throw new InvalidOperationException("The email delivery status is invalid.")
+        };
+        return status;
     }
 
     public Task<AccountStatus> CompleteRegistration(NewAccount account)
@@ -122,23 +202,25 @@ internal sealed class AccountClient : IAccountClient
                 or Proxy.SessionFailure.InvalidSession or Proxy.SessionFailure.InactiveAccount)
         {
             RemoteCall.ReportSessionRejection(fault, sessionToken);
-            status = fault.Detail.Reason switch
-            {
-                Proxy.SessionFailure.MissingSessionToken => AccountStatus.MissingSessionToken,
-                Proxy.SessionFailure.InvalidSession => AccountStatus.InvalidSession,
-                Proxy.SessionFailure.InactiveAccount => AccountStatus.InactiveAccount,
-                _ => throw new InvalidOperationException(
-                    "The account service returned an unsupported session failure.")
-            };
+            status = MapSessionFailure(fault.Detail.Reason);
         }
-        catch (CommunicationException exception) when (exception is not FaultException)
+        catch (Exception exception) when (RemoteCall.IsConnectionFailure(exception))
         {
             status = AccountStatus.ServiceUnavailable;
         }
-        catch (TimeoutException)
+        return status;
+    }
+
+    private static AccountStatus MapSessionFailure(Proxy.SessionFailure failure)
+    {
+        AccountStatus status = failure switch
         {
-            status = AccountStatus.ServiceUnavailable;
-        }
+            Proxy.SessionFailure.MissingSessionToken => AccountStatus.MissingSessionToken,
+            Proxy.SessionFailure.InvalidSession => AccountStatus.InvalidSession,
+            Proxy.SessionFailure.InactiveAccount => AccountStatus.InactiveAccount,
+            _ => throw new InvalidOperationException(
+                "The account service returned an unsupported session failure.")
+        };
         return status;
     }
 

@@ -16,9 +16,17 @@ internal sealed class InMemoryClientWcfHost : IDisposable
     private const long ReviewBetaAccountId = 2L;
     private const string ReviewAlphaDisplayName = "ReviewAlpha";
     private const string ReviewBetaDisplayName = "ReviewBeta";
+    private const int CodeLifetimeMinutes = 5;
     private const int FirstPlayerSeatNumber = 1;
     private const int SecondPlayerSeatNumber = 2;
     private const long InitialMatchVersion = 1L;
+    private const int BoardSideLength = 8;
+    private static readonly (int Row, int Column)[] BoardDirections =
+    {
+        (-1, -1), (-1, 0), (-1, 1),
+        (0, -1), (0, 1),
+        (1, -1), (1, 0), (1, 1)
+    };
 
     private readonly string _basePath;
     private readonly List<ServiceHost> _hosts = new List<ServiceHost>();
@@ -133,7 +141,8 @@ internal sealed class InMemoryClientWcfHost : IDisposable
         [OperationContract]
         [FaultContract(typeof(Proxy.SessionFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = DiagnosticsNamespace)]
-        public DateTime RequestLoginCode(string loginIdentifier, string password);
+        public Proxy.IssuedVerificationCode RequestLoginCode(
+            string loginIdentifier, string password);
 
         [OperationContract]
         [FaultContract(typeof(Proxy.SessionFault), Namespace = ContractsNamespace)]
@@ -446,9 +455,13 @@ internal sealed class InMemoryClientWcfHost : IDisposable
 
         internal event Action<long>? SessionClosed;
 
-        public DateTime RequestLoginCode(string loginIdentifier, string password)
+        public Proxy.IssuedVerificationCode RequestLoginCode(
+            string loginIdentifier, string password)
         {
-            return DateTime.UtcNow.AddMinutes(5);
+            return new Proxy.IssuedVerificationCode
+            {
+                ExpiresAtUtc = DateTime.UtcNow.AddMinutes(CodeLifetimeMinutes)
+            };
         }
 
         public Proxy.AuthenticatedSession CompleteLogin(
@@ -599,7 +612,7 @@ internal sealed class InMemoryClientWcfHost : IDisposable
                 new Proxy.SessionFault { Reason = Proxy.SessionFailure.InvalidSession });
         }
 
-        internal string GetDisplayName(long accountId)
+        internal static string GetDisplayName(long accountId)
         {
             return accountId == ReviewAlphaAccountId
                 ? ReviewAlphaDisplayName
@@ -644,7 +657,7 @@ internal sealed class InMemoryClientWcfHost : IDisposable
         {
             long accountId = _sessions.RequireAuthenticatedAccount(sessionToken);
             long friendId = InMemorySessionBackend.GetPeerAccountId(accountId);
-            string friendName = _sessions.GetDisplayName(friendId);
+            string friendName = InMemorySessionBackend.GetDisplayName(friendId);
             bool isOnline = _online.TryGetValue(friendId, out bool online) && online;
             return new[]
             {
@@ -847,7 +860,7 @@ internal sealed class InMemoryClientWcfHost : IDisposable
                             SeatNumber = FirstPlayerSeatNumber,
                             Kind = Proxy.ParticipantKind.Registered,
                             AccountId = accountId,
-                            DisplayName = _sessions.GetDisplayName(accountId)
+                            DisplayName = InMemorySessionBackend.GetDisplayName(accountId)
                         }
                     }
                 };
@@ -905,7 +918,7 @@ internal sealed class InMemoryClientWcfHost : IDisposable
                     SeatNumber = SecondPlayerSeatNumber,
                     Kind = Proxy.ParticipantKind.Registered,
                     AccountId = accountId,
-                    DisplayName = _sessions.GetDisplayName(accountId)
+                    DisplayName = InMemorySessionBackend.GetDisplayName(accountId)
                 });
                 InitializeBoard(match);
                 startedState = ToMatchStateSnapshot(match);
@@ -1369,52 +1382,45 @@ internal sealed class InMemoryClientWcfHost : IDisposable
             int column,
             int seatNumber)
         {
-            Proxy.BoardCellState mine = seatNumber == FirstPlayerSeatNumber
-                ? Proxy.BoardCellState.Black
-                : Proxy.BoardCellState.White;
-            Proxy.BoardCellState opponent = seatNumber == FirstPlayerSeatNumber
-                ? Proxy.BoardCellState.White
-                : Proxy.BoardCellState.Black;
-            match._board[(row * 8) + column] = mine;
-
-            int[] directions = { -1, 0, 1 };
-            foreach (int dRow in directions)
+            Proxy.BoardCellState pieceColor = seatNumber == FirstPlayerSeatNumber
+                ? Proxy.BoardCellState.Black : Proxy.BoardCellState.White;
+            match._board[(row * BoardSideLength) + column] = pieceColor;
+            foreach ((int Row, int Column) direction in BoardDirections)
             {
-                foreach (int dCol in directions)
-                {
-                    if (dRow == 0 && dCol == 0)
-                    {
-                        continue;
-                    }
-
-                    List<int> toFlip = new List<int>();
-                    int currentRow = row + dRow;
-                    int currentCol = column + dCol;
-                    while (currentRow >= 0 && currentRow < 8 && currentCol >= 0 && currentCol < 8)
-                    {
-                        int index = (currentRow * 8) + currentCol;
-                        if (match._board[index] == opponent)
-                        {
-                            toFlip.Add(index);
-                        }
-                        else if (match._board[index] == mine && toFlip.Count > 0)
-                        {
-                            foreach (int flipIndex in toFlip)
-                            {
-                                match._board[flipIndex] = mine;
-                            }
-                            break;
-                        }
-                        else
-                        {
-                            break;
-                        }
-
-                        currentRow += dRow;
-                        currentCol += dCol;
-                    }
-                }
+                FlipCapturedLine(match, (row, column), direction, pieceColor);
             }
+        }
+
+        private static void FlipCapturedLine(MatchRecordState match,
+            (int Row, int Column) origin, (int Row, int Column) direction,
+            Proxy.BoardCellState pieceColor)
+        {
+            Proxy.BoardCellState opponentColor = pieceColor == Proxy.BoardCellState.Black
+                ? Proxy.BoardCellState.White : Proxy.BoardCellState.Black;
+            List<int> capturedPositions = new List<int>();
+            int row = origin.Row + direction.Row;
+            int column = origin.Column + direction.Column;
+            while (IsInsideBoard(row, column)
+                && match._board[(row * BoardSideLength) + column] == opponentColor)
+            {
+                capturedPositions.Add((row * BoardSideLength) + column);
+                row += direction.Row;
+                column += direction.Column;
+            }
+            if (capturedPositions.Count == 0 || !IsInsideBoard(row, column)
+                || match._board[(row * BoardSideLength) + column] != pieceColor)
+            {
+                return;
+            }
+            foreach (int position in capturedPositions)
+            {
+                match._board[position] = pieceColor;
+            }
+        }
+
+        private static bool IsInsideBoard(int row, int column)
+        {
+            return row >= 0 && row < BoardSideLength && column >= 0 && column < BoardSideLength;
         }
 
         private static Proxy.LobbySnapshot ToLobbySnapshot(MatchRecordState match)

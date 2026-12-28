@@ -1,8 +1,10 @@
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 using ReversiGameSystem.Accounts;
 using ReversiGameSystem.Profiles;
 using ReversiGameSystem.Validation;
+using ReversiGameSystem.Verification;
 
 namespace ReversiGameSystem.Features.AccountCreation;
 
@@ -31,6 +33,14 @@ internal sealed class AccountCreationViewModel
 
     internal bool IsSubmitting { get; private set; }
 
+    internal IssuedVerificationCode? IssuedCode { get; private set; }
+
+    internal Task<EmailDeliveryStatus> GetEmailDeliveryStatus(
+        string correlationId, CancellationToken cancellationToken)
+    {
+        return _accounts.GetEmailDeliveryStatus(correlationId, cancellationToken);
+    }
+
     internal async Task<AccountStatus> RequestRegistrationCode()
     {
         if (IsSubmitting)
@@ -38,6 +48,7 @@ internal sealed class AccountCreationViewModel
             return AccountStatus.SubmissionInProgress;
         }
         _registration = null;
+        IssuedCode = null;
         NormalizeInput();
         AccountStatus status = ValidateInput();
         if (status != AccountStatus.Success)
@@ -65,6 +76,7 @@ internal sealed class AccountCreationViewModel
             else if (status == AccountStatus.Success)
             {
                 _registration = registration;
+                IssuedCode = _accounts.ReadIssuedCode();
             }
         }
         finally
@@ -117,6 +129,7 @@ internal sealed class AccountCreationViewModel
     internal void ClearRegistration()
     {
         _registrationVersion++;
+        IssuedCode = null;
         _registration = null;
         Password = string.Empty;
         PasswordConfirmation = string.Empty;

@@ -8,6 +8,8 @@ internal sealed class TemplatedEmailSenderStub : ITemplatedEmailSender
 {
     internal Exception? Failure { get; set; }
 
+    internal EmailDeliveryStore? Deliveries { get; set; }
+
     internal string? LastRecipientAddress { get; private set; }
 
     internal string? LastTemplateName { get; private set; }
@@ -27,8 +29,17 @@ internal sealed class TemplatedEmailSenderStub : ITemplatedEmailSender
         {
             throw Failure;
         }
-        return new EmailDeliveryStub(
-            () => SendTemplatedEmail(recipientAddress, templateName, templateValues));
+        string correlationId = Guid.NewGuid().ToString("D");
+        return new EmailDeliveryStub(ConfirmDelivery, correlationId);
+
+        void ConfirmDelivery()
+        {
+            SendTemplatedEmail(recipientAddress, templateName, templateValues);
+            if (isDeliveryStatusTracked)
+            {
+                Deliveries?.MarkPending(correlationId, expiresAtUtc);
+            }
+        }
     }
 
     public void SendTemplatedEmail(

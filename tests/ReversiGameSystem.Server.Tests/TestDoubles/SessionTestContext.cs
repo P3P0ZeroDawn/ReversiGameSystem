@@ -18,6 +18,7 @@ internal sealed class SessionTestContext :
 
     internal SessionTestContext(Func<string>? correlationIdProvider = null)
     {
+        EmailDeliveries = new EmailDeliveryStore(this);
         _templatedSender = new TemplatedEmailSender(
             new HtmlEmailTemplateRenderer(), this, correlationIdProvider);
         Protector = new VerificationCodeProtector(new byte[32]);
@@ -28,10 +29,11 @@ internal sealed class SessionTestContext :
             Codes,
             Sessions,
             NullLogger<SessionApplicationService>.Instance,
-            new LoginAttemptLimiter(this));
+            new LoginAttemptLimiter(this), EmailDeliveries);
     }
 
     public DateTime UtcNow { get; set; } = new DateTime(2026, 10, 22, 12, 0, 0, DateTimeKind.Utc);
+    internal EmailDeliveryStore EmailDeliveries { get; }
     internal VerificationCodeProtector Protector { get; }
     internal VerificationCodeService Codes { get; }
     internal SessionStore Sessions { get; }
@@ -87,6 +89,10 @@ internal sealed class SessionTestContext :
         }
 
         Email = email;
+        if (email.IsDeliveryStatusTracked)
+        {
+            EmailDeliveries.MarkPending(email.CorrelationId, email.ExpiresAtUtc);
+        }
     }
 
     public void SavePendingCode(PendingVerificationCode pendingCode)

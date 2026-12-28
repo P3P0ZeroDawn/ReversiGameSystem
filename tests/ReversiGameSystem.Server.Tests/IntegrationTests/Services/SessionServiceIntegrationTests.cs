@@ -81,6 +81,34 @@ public sealed class SessionServiceIntegrationTests
     }
 
     [TestMethod]
+    public void RequestLoginCode_FailedEmailAfterIssuanceWindow_ReturnsReplacementThroughWcf()
+    {
+        ContractIssuedVerificationCode original = _channel.RequestLoginCode(
+            DefaultUsername, DefaultPassword);
+        _context.EmailDeliveries.MarkFailed(original.EmailCorrelationId!);
+        _context.UtcNow = _context.UtcNow.AddMinutes(1);
+
+        ContractIssuedVerificationCode replacement = _channel.RequestLoginCode(
+            DefaultUsername, DefaultPassword);
+
+        Assert.AreNotEqual(original.EmailCorrelationId, replacement.EmailCorrelationId);
+    }
+
+    [TestMethod]
+    public void RequestLoginCode_FailedEmailWithinIssuanceWindow_ReturnsRateLimitFaultThroughWcf()
+    {
+        ContractIssuedVerificationCode original = _channel.RequestLoginCode(
+            DefaultUsername, DefaultPassword);
+        _context.EmailDeliveries.MarkFailed(original.EmailCorrelationId!);
+
+        Action requestCode = () => _channel.RequestLoginCode(DefaultUsername, DefaultPassword);
+        FaultException<SessionFault> failure =
+            Assert.Throws<FaultException<SessionFault>>(requestCode);
+
+        Assert.AreEqual(SessionFailure.RateLimitExceeded, failure.Detail.Reason);
+    }
+
+    [TestMethod]
     public void CompleteLogin_AfterResumingLogin_AcceptsOriginalEmailedCode()
     {
         const long ExpectedAccountId = 42;

@@ -1,11 +1,14 @@
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 using ReversiGameSystem.Accounts;
+using ReversiGameSystem.Verification;
 
 namespace ReversiGameSystem.Client.Tests.TestDoubles;
 
 internal sealed class AccountClientStub : IAccountClient
 {
+    private const int CodeLifetimeMinutes = 5;
     private readonly TaskCompletionSource<AccountStatus> _request =
         new TaskCompletionSource<AccountStatus>();
 
@@ -50,6 +53,23 @@ internal sealed class AccountClientStub : IAccountClient
     internal AccountStatus RequestStatus { get; set; } = AccountStatus.Success;
 
     internal AccountStatus RegistrationStatus { get; set; } = AccountStatus.Success;
+
+    internal int DeliveryQueries { get; private set; }
+
+    internal IssuedVerificationCode IssuedCode { get; set; } =
+        new IssuedVerificationCode(DateTime.UtcNow.AddMinutes(CodeLifetimeMinutes), false, null);
+
+    public IssuedVerificationCode ReadIssuedCode()
+    {
+        return IssuedCode;
+    }
+
+    public Task<EmailDeliveryStatus> GetEmailDeliveryStatus(
+        string correlationId, CancellationToken cancellationToken)
+    {
+        DeliveryQueries++;
+        return Task.FromResult(EmailDeliveryStatus.Unknown);
+    }
 
     public Task<AccountStatus> RequestRegistrationCode(string username, string emailAddress)
     {

@@ -8,6 +8,7 @@ using ReversiGameSystem.Authentication;
 using ReversiGameSystem.Features.Authentication;
 using ReversiGameSystem.Localization;
 using ReversiGameSystem.Services;
+using ReversiGameSystem.Verification;
 using Proxy = ReversiGameSystem.ServerProxy;
 
 namespace ReversiGameSystem.Client.Tests;
@@ -16,6 +17,7 @@ namespace ReversiGameSystem.Client.Tests;
 [DoNotParallelize]
 public sealed class SessionViewModelTests
 {
+    private const int CodeLifetimeMinutes = 5;
     private const string LoginIdentifier = "Player";
     private const string AcceptedCode = "123456";
     private const string RejectedCode = "000000";
@@ -154,6 +156,27 @@ public sealed class SessionViewModelTests
     }
 
     [TestMethod]
+    [DataRow(false, "5fa47762-e210-4694-8d46-342237364209")]
+    [DataRow(true, "5fa47762-e210-4694-8d46-342237364209")]
+    [DataRow(true, null)]
+    public async Task RequestLoginCode_IssuedCode_PreservesOriginalDeliveryReference(
+        bool reused, string? correlationId)
+    {
+        using SessionHost host = new SessionHost();
+        host.IssuedCode.IsReused = reused;
+        host.IssuedCode.EmailCorrelationId = correlationId;
+        SessionViewModel model = new SessionViewModel(host.Client, new ClientSession());
+
+        await model.RequestLoginCode(LoginIdentifier, "Password1!");
+        IssuedVerificationCode actual = model.IssuedCode!;
+
+        (DateTime ExpiresAtUtc, bool IsReused, string? EmailCorrelationId) expected =
+            (host.IssuedCode.ExpiresAtUtc, reused, correlationId);
+        Assert.AreEqual(expected,
+            (actual.ExpiresAtUtc, actual.IsReused, actual.EmailCorrelationId));
+    }
+
+    [TestMethod]
     public async Task OpenGuestSession_ConfirmedReply_AppliesGuestIdentity()
     {
         using SessionHost host = new SessionHost();
@@ -259,7 +282,8 @@ public sealed class SessionViewModelTests
     {
         [OperationContract]
         [FaultContract(typeof(Proxy.SessionFault), Namespace = "urn:reversi:contracts:v1")]
-        public DateTime RequestLoginCode(string loginIdentifier, string password);
+        public Proxy.IssuedVerificationCode RequestLoginCode(
+            string loginIdentifier, string password);
         [OperationContract]
         [FaultContract(typeof(Proxy.SessionFault), Namespace = "urn:reversi:contracts:v1")]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = "urn:reversi:diagnostics:v1")]
@@ -286,6 +310,11 @@ public sealed class SessionViewModelTests
         internal bool FailLogin { get; set; }
         internal bool MalformedLogin { get; set; }
         internal bool Unavailable { get; set; }
+        internal Proxy.IssuedVerificationCode IssuedCode { get; } =
+            new Proxy.IssuedVerificationCode
+            {
+                ExpiresAtUtc = DateTime.UtcNow.AddMinutes(CodeLifetimeMinutes)
+            };
 
         internal SessionHost()
         {
@@ -306,11 +335,12 @@ public sealed class SessionViewModelTests
             return new Proxy.SessionServiceClient(InMemoryClientWcfHost.CreateBinding(), endpoint);
         }
 
-        public DateTime RequestLoginCode(string loginIdentifier, string password)
+        public Proxy.IssuedVerificationCode RequestLoginCode(
+            string loginIdentifier, string password)
         {
             CodeRequests++;
             RejectRateLimitedLogin();
-            return DateTime.UtcNow.AddMinutes(5);
+            return IssuedCode;
         }
 
         public Proxy.AuthenticatedSession CompleteLogin(string loginIdentifier,

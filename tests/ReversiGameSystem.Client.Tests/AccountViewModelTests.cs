@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -8,6 +9,7 @@ using ReversiGameSystem.Authentication;
 using ReversiGameSystem.Features.Accounts;
 using ReversiGameSystem.Localization;
 using ReversiGameSystem.Services;
+using ReversiGameSystem.Verification;
 using ReversiGameSystem.Views;
 
 namespace ReversiGameSystem.Client.Tests;
@@ -368,6 +370,17 @@ public sealed partial class AccountViewModelTests
         internal int OperationCalls { get; private set; }
 
         internal string ResetEmailAddress { get; private set; } = string.Empty;
+
+        public IssuedVerificationCode ReadIssuedCode()
+        {
+            throw new NotSupportedException();
+        }
+
+        public Task<EmailDeliveryStatus> GetEmailDeliveryStatus(
+            string correlationId, CancellationToken cancellationToken)
+        {
+            return Task.FromResult(EmailDeliveryStatus.Unknown);
+        }
 
         public Task<AccountStatus> RequestRegistrationCode(string username, string emailAddress)
         {

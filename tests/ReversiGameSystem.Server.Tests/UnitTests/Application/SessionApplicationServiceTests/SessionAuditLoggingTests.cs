@@ -13,6 +13,45 @@ namespace ReversiGameSystem.Server.Tests.UnitTests.Application.SessionApplicatio
 public sealed class SessionAuditLoggingTests : SessionApplicationServiceTestBase
 {
     [TestMethod]
+    public void RequestLoginCode_FailedEmailReplacement_LogsPreviousFailure()
+    {
+        Accounts.FindByLoginResult = new AccountResult<LoginAccount>(CreateLoginAccount());
+        RecordingLogger<SessionApplicationService> logger =
+            new RecordingLogger<SessionApplicationService>();
+        SessionApplicationService auditedService = CreateAuditedService(logger);
+        IssuedVerificationCode original = auditedService.RequestLoginCode(
+            "PlayerOne", "Password1!").Value!;
+        EmailDeliveries.MarkFailed(original.EmailCorrelationId!);
+        Clock.UtcNow = Clock.UtcNow.AddMinutes(1);
+
+        auditedService.RequestLoginCode("PlayerOne", "Password1!");
+        string logText = string.Join(Environment.NewLine,
+            logger.Entries.Select(entry => entry.Message));
+
+        Assert.Contains("PreviousEmailStatus: Failed", logText);
+    }
+
+    [TestMethod]
+    public void RequestLoginCode_ReplacementIssued_LogsNewEmailReference()
+    {
+        Accounts.FindByLoginResult = new AccountResult<LoginAccount>(CreateLoginAccount());
+        RecordingLogger<SessionApplicationService> logger =
+            new RecordingLogger<SessionApplicationService>();
+        SessionApplicationService auditedService = CreateAuditedService(logger);
+        IssuedVerificationCode original = auditedService.RequestLoginCode(
+            "PlayerOne", "Password1!").Value!;
+        EmailDeliveries.MarkFailed(original.EmailCorrelationId!);
+        Clock.UtcNow = Clock.UtcNow.AddMinutes(1);
+
+        IssuedVerificationCode replacement = auditedService.RequestLoginCode(
+            "PlayerOne", "Password1!").Value!;
+        string logText = string.Join(Environment.NewLine,
+            logger.Entries.Select(entry => entry.Message));
+
+        Assert.Contains("EmailCorrelationId: " + replacement.EmailCorrelationId, logText);
+    }
+
+    [TestMethod]
     public void RequestLoginCode_ValidCredentials_LogsInformationWithAccountId()
     {
         const string Password = "SecretPassword1!";
@@ -230,6 +269,6 @@ public sealed class SessionAuditLoggingTests : SessionApplicationServiceTestBase
             VerificationService,
             store ?? Sessions,
             serviceLogger,
-            new LoginAttemptLimiter(Clock));
+            new LoginAttemptLimiter(Clock), EmailDeliveries);
     }
 }

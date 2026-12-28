@@ -2,6 +2,7 @@ using System;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Server.Application.Accounts;
+using ReversiGameSystem.Server.Application.Common;
 using ReversiGameSystem.Server.Application.Verification;
 using ReversiGameSystem.Server.Tests.TestDoubles;
 
@@ -25,6 +26,8 @@ public abstract class SessionApplicationServiceTestBase
 
     private protected VerificationCodeService VerificationService { get; private set; } = null!;
 
+    private protected EmailDeliveryStore EmailDeliveries { get; private set; } = null!;
+
     private protected SessionApplicationService Service { get; private set; } = null!;
 
     [TestInitialize]
@@ -34,6 +37,8 @@ public abstract class SessionApplicationServiceTestBase
         VerificationCodes = new TestDoubles.VerificationCodeRepositoryStub();
         EmailSender = new TemplatedEmailSenderStub();
         Clock = new UtcClockStub(new DateTime(2026, 9, 26, 12, 0, 0, DateTimeKind.Utc));
+        EmailDeliveries = new EmailDeliveryStore(Clock);
+        EmailSender.Deliveries = EmailDeliveries;
         Sessions = new SessionStore(Clock, NullLogger<SessionStore>.Instance);
         VerificationService = new VerificationCodeService(
             new VerificationCodeProtector(new byte[32]),
@@ -42,7 +47,8 @@ public abstract class SessionApplicationServiceTestBase
             Clock);
         Service = new SessionApplicationService(
             Accounts, VerificationService, Sessions,
-            NullLogger<SessionApplicationService>.Instance, new LoginAttemptLimiter(Clock));
+            NullLogger<SessionApplicationService>.Instance,
+            new LoginAttemptLimiter(Clock), EmailDeliveries);
     }
 
     private protected static LoginAccount CreateLoginAccount(

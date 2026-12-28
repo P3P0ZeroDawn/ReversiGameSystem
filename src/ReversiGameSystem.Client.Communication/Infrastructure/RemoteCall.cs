@@ -69,7 +69,8 @@ internal static class RemoteCall
     }
 
     internal static async Task<TResult> SendServiceCall<TContract, TResult, TCategory>(
-        ClientBase<TContract> client, Func<Task<TResult>> operation, ILogger<TCategory> logger)
+        ClientBase<TContract> client, Func<Task<TResult>> operation, ILogger<TCategory> logger,
+        string? operationName = null, CancellationToken cancellationToken = default)
         where TContract : class
     {
         string correlationId = Guid.NewGuid().ToString("D");
@@ -86,10 +87,19 @@ internal static class RemoteCall
             CloseAcknowledgedChannel(client, logger, correlationId);
             return value;
         }
-        catch (Exception exception) when (IsConnectionFailure(exception))
+        catch (Exception exception) when (IsConnectionFailure(exception)
+            && !cancellationToken.IsCancellationRequested)
         {
-            logger.LogWarning(exception,
-                ConnectionFailureMessage, correlationId);
+            if (operationName == null)
+            {
+                logger.LogWarning(exception, ConnectionFailureMessage, correlationId);
+            }
+            else
+            {
+                logger.LogWarning(exception,
+                    "The {Operation} query lost its connection or timed out. "
+                        + "CorrelationId: {CorrelationId}", operationName, correlationId);
+            }
             string message = RequestFailureMessagePrefix + correlationId;
             if (exception is TimeoutException)
             {

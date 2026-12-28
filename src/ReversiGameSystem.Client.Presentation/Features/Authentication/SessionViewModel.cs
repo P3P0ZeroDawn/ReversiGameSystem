@@ -4,6 +4,7 @@ using ReversiGameSystem.Authentication;
 using ReversiGameSystem.Localization;
 using ReversiGameSystem.Services;
 using ReversiGameSystem.Validation;
+using ReversiGameSystem.Verification;
 
 namespace ReversiGameSystem.Features.Authentication;
 
@@ -24,6 +25,8 @@ internal sealed class SessionViewModel
 
     internal bool IsSubmitting { get; private set; }
 
+    internal IssuedVerificationCode? IssuedCode { get; private set; }
+
     internal void StartSessionOperations()
     {
         _active = true;
@@ -33,6 +36,7 @@ internal sealed class SessionViewModel
     internal void StopSessionOperations()
     {
         _active = false;
+        IssuedCode = null;
         _viewVersion++;
         if (IsSubmitting)
         {
@@ -59,10 +63,16 @@ internal sealed class SessionViewModel
         }
         int version = _viewVersion;
         string? previousToken = _session.SessionToken;
+        IssuedCode = null;
         IsSubmitting = true;
         try
         {
             SessionStatus status = await _sessions.RequestLoginCode(identifier, password);
+            if (status == SessionStatus.Success
+                && IsSessionOperationCurrent(version, previousToken))
+            {
+                IssuedCode = _sessions.ReadIssuedCode();
+            }
             return IsSessionOperationCurrent(version, previousToken)
                 ? status : SessionStatus.InvalidSession;
         }

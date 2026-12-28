@@ -1,4 +1,3 @@
-using System;
 using System.Linq;
 using Microsoft.Extensions.Logging;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -29,7 +28,7 @@ public sealed class StoredAccountDataTests : SessionApplicationServiceTestBase
     {
         _auditedService = new SessionApplicationService(
             Accounts, VerificationService, Sessions, _logger,
-            new LoginAttemptLimiter(Clock));
+            new LoginAttemptLimiter(Clock), EmailDeliveries);
     }
 
     [TestMethod]

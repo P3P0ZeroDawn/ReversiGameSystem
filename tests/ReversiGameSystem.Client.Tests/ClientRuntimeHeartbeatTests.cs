@@ -5,6 +5,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Authentication;
 using ReversiGameSystem.Infrastructure;
 using ReversiGameSystem.Services;
+using ReversiGameSystem.Verification;
 using Proxy = ReversiGameSystem.ServerProxy;
 
 namespace ReversiGameSystem.Client.Tests;
@@ -261,6 +262,11 @@ public sealed class ClientRuntimeHeartbeatTests
                 ? _statuses.Dequeue()
                 : SessionStatus.Success;
             return Task.FromResult(next);
+        }
+
+        public IssuedVerificationCode ReadIssuedCode()
+        {
+            throw new NotSupportedException();
         }
 
         public Task<SessionStatus> RequestLoginCode(string loginIdentifier, string password)

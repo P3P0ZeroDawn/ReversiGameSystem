@@ -13,10 +13,15 @@ internal partial class TextInputDialogWindow : Window
     private bool _requestPending;
     private readonly bool _requireText;
     private readonly bool _usesCodeInput;
+    private readonly TextInputDialogOptions _options;
+    private readonly TaskCompletionSource<bool> _codeRequestReady =
+        new TaskCompletionSource<bool>();
 
     internal TextInputDialogWindow(TextInputDialogOptions options, LocalizationManager localization)
     {
         InitializeComponent();
+
+        _options = options;
 
         _requireText = options.RequireText;
         _usesCodeInput = options.CodeKind.HasValue;
@@ -48,6 +53,7 @@ internal partial class TextInputDialogWindow : Window
         UpdateConfirmButtonState();
 
         Loaded += OnDialogLoaded;
+        Closed += OnEmailDialogClosed;
     }
 
     internal string EnteredText { get; private set; } = string.Empty;
@@ -95,6 +101,7 @@ internal partial class TextInputDialogWindow : Window
             }
             finally
             {
+                _codeRequestReady.TrySetResult(accepted);
                 requestProgressIndicator.Tag = false;
                 if (!accepted && IsVisible)
                 {
@@ -104,7 +111,7 @@ internal partial class TextInputDialogWindow : Window
         }
     }
 
-    private void OnDialogLoaded(object sender, RoutedEventArgs e)
+    private async void OnDialogLoaded(object sender, RoutedEventArgs e)
     {
         if (_usesCodeInput)
         {
@@ -114,6 +121,10 @@ internal partial class TextInputDialogWindow : Window
         {
             inputTextBox.Focus();
             inputTextBox.SelectAll();
+        }
+        if (!_requestPending || await _codeRequestReady.Task)
+        {
+            await TrackEmailDelivery();
         }
     }
 

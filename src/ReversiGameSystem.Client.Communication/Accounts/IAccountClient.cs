@@ -1,10 +1,17 @@
+using System.Threading;
 using System.Threading.Tasks;
+using ReversiGameSystem.Verification;
 
 namespace ReversiGameSystem.Accounts;
 
 internal interface IAccountClient
 {
     public Task<AccountStatus> RequestRegistrationCode(string username, string emailAddress);
+
+    public IssuedVerificationCode ReadIssuedCode();
+
+    public Task<EmailDeliveryStatus> GetEmailDeliveryStatus(
+        string correlationId, CancellationToken cancellationToken);
 
     public Task<AccountStatus> CompleteRegistration(NewAccount account);
 

@@ -127,7 +127,9 @@ public partial class LoginScreenPage : Page
                 "LoginScreen_VerificationCodeDialogLabel")
             {
                 RequireText = true,
-                CodeKind = CodeKind.Verification
+                CodeKind = CodeKind.Verification,
+                ReadIssuedCode = () => _viewModel.IssuedCode,
+                ReadEmailDeliveryStatus = _accountViewModel.GetEmailDeliveryStatus
             };
             while (IsLoaded)
             {
