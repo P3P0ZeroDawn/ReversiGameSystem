@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.ServiceModel;
 using System.Threading;
 using System.Threading.Tasks;
@@ -73,8 +74,8 @@ public sealed class EmailDeliveryDialogTests
             {
                 dialog.Show();
 
-                Assert.AreEqual(string.Format(LocalizationManager.Instance[key],
-                    Expiration.ToLocalTime()), ReadMessage(dialog));
+                Assert.AreEqual(FormatExpectedMessage(key),
+                    ReadMessage(dialog));
             }
             finally
             {
@@ -127,8 +128,7 @@ public sealed class EmailDeliveryDialogTests
             {
                 dialog.Show();
 
-                Assert.AreEqual(string.Format(LocalizationManager.Instance[
-                    "EmailVerification_ReusedSentMessage"], Expiration.ToLocalTime()),
+                Assert.AreEqual(FormatExpectedMessage("EmailVerification_ReusedSentMessage"),
                     ReadMessage(dialog));
             }
             finally
@@ -209,8 +209,7 @@ public sealed class EmailDeliveryDialogTests
                 dialog.Show();
                 MatchScreenTests.PumpUntil(() => queries == 2);
 
-                Assert.AreEqual(string.Format(LocalizationManager.Instance[
-                    "EmailVerification_SentMessage"], Expiration.ToLocalTime()),
+                Assert.AreEqual(FormatExpectedMessage("EmailVerification_SentMessage"),
                     ReadMessage(dialog));
             }
             finally
@@ -312,8 +311,7 @@ public sealed class EmailDeliveryDialogTests
                 dialog.Show();
                 MatchScreenTests.PumpUntil(() => observed.IsCancellationRequested);
 
-                Assert.AreEqual(string.Format(LocalizationManager.Instance[
-                    "EmailVerification_TrackingTimeoutMessage"], Expiration.ToLocalTime()),
+                Assert.AreEqual(FormatExpectedMessage("EmailVerification_TrackingTimeoutMessage"),
                     ReadMessage(dialog));
             }
             finally
@@ -345,8 +343,7 @@ public sealed class EmailDeliveryDialogTests
             {
                 dialog.Show();
 
-                Assert.AreEqual(string.Format(LocalizationManager.Instance[
-                    "EmailVerification_TrackingTimeoutMessage"], Expiration.ToLocalTime()),
+                Assert.AreEqual(FormatExpectedMessage("EmailVerification_TrackingTimeoutMessage"),
                     ReadMessage(dialog));
             }
             finally
@@ -366,6 +363,13 @@ public sealed class EmailDeliveryDialogTests
             CodeKind = CodeKind.Verification,
             ReadIssuedCode = () => new IssuedVerificationCode(Expiration, false, EmailCorrelationId)
         };
+    }
+
+    private static string FormatExpectedMessage(string key)
+    {
+        CultureInfo culture = CultureInfo.GetCultureInfo(LocalizationManager.Instance.CultureName);
+        string expiration = LocalDateTimeFormatter.Format(Expiration, culture);
+        return string.Format(LocalizationManager.Instance[key], expiration);
     }
 
     private static string ReadMessage(TextInputDialogWindow dialog)

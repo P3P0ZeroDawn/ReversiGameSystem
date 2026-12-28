@@ -34,7 +34,6 @@ internal sealed class GameViewModel : INotifyPropertyChanged
     private const string ConnectionLostReasonKey = "MatchHistory_ConnectionLostReason";
     private const string UnavailablePlayerNameKey = "AccountInformation_UnavailableValue";
     private const string SystemPlayerNameKey = "Game_SystemPlayerName";
-    private const string GeneralDateTimeFormat = "g";
     private MatchPlayerPictures? _playerPictures;
     private readonly GameplayClient _gameplay;
     private readonly MatchChatClient _chat;
@@ -257,7 +256,7 @@ internal sealed class GameViewModel : INotifyPropertyChanged
             }
             else if (_muted && MuteEndsAtUtc.HasValue)
             {
-                string endTime = MuteEndsAtUtc.Value.ToLocalTime().ToString(GeneralDateTimeFormat,
+                string endTime = LocalDateTimeFormatter.Format(MuteEndsAtUtc.Value,
                     CultureInfo.GetCultureInfo(localization.CultureName));
                 text = string.Format(localization[PlayerMutedMessageKey], endTime);
             }

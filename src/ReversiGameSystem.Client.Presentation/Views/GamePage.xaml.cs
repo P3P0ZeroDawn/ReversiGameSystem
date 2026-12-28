@@ -64,7 +64,6 @@ public partial class GamePage : Page
     private const string MatchHistoryBackButtonKey = "MatchHistory_BackButton";
     private const string RemoteMatchCloseViewKey = "RemoteMatch_CloseView";
     private const string RemoteMatchMovesUnavailableKey = "RemoteMatch_MovesUnavailable";
-    private const string GeneralDateTimeFormat = "g";
     private readonly GameViewModel _viewModel;
     private readonly string? _guestName;
     private readonly DialogService _dialogs = new DialogService(LocalizationManager.Instance);
@@ -366,8 +365,7 @@ public partial class GamePage : Page
         }
         if (status == ChatStatus.PlayerMuted && _viewModel.MuteEndsAtUtc.HasValue)
         {
-            string endTime = _viewModel.MuteEndsAtUtc.Value.ToLocalTime().ToString(
-                GeneralDateTimeFormat,
+            string endTime = LocalDateTimeFormatter.Format(_viewModel.MuteEndsAtUtc.Value,
                 CultureInfo.GetCultureInfo(LocalizationManager.Instance.CultureName));
             _dialogs.ShowWarning(this, ChatPlayerMutedTitleKey, ChatPlayerMutedMessageKey, endTime);
         }

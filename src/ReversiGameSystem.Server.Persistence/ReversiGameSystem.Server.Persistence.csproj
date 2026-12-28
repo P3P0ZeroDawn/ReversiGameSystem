@@ -14,6 +14,8 @@
     <Reference Include="System.Drawing" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="TimeZoneNames" Version="7.0.0" />
+    <PackageReference Include="System.Text.Json" Version="10.0.16" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.13" />
     <PackageReference Include="EntityFramework" Version="6.5.2"
                       ExcludeAssets="build;buildTransitive" />

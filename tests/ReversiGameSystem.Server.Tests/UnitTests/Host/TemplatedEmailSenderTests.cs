@@ -45,7 +45,8 @@ public sealed class TemplatedEmailSenderTests
         {
             { "Locale", "en" },
             { "VerificationCode", VerificationCode },
-            { "ExpiresAtUtc", ExpirationUtc.ToString("O", CultureInfo.InvariantCulture) }
+            { "ExpiresAtUtc", ExpirationUtc.ToString("O", CultureInfo.InvariantCulture) },
+            { "TimeZoneId", "UTC" }
         };
         using IEmailDelivery reservation = sender.ReserveTemplatedEmail(
             RecipientAddress, EmailTemplateNames.VerificationLogin, values, ExpirationUtc);

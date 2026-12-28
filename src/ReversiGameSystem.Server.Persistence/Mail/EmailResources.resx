@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="VerificationExpirationMessage" xml:space="preserve">
+    <value>This code expires at {0}.</value>
+  </data>
+  <data name="VerificationLifetimeMessage" xml:space="preserve">
+    <value>This code expires {0} minutes after you request it. Please enter it in the application to continue.</value>
+  </data>
+  <data name="RegistrationLifetimeMessage" xml:space="preserve">
+    <value>This code expires {0} minutes after you request it. Please enter it in the application to complete your registration.</value>
+  </data>
+  <data name="EmailDateTimeFormat" xml:space="preserve">
+    <value>MM/dd/yyyy hh:mm:ss tt</value>
+  </data>
+</root>

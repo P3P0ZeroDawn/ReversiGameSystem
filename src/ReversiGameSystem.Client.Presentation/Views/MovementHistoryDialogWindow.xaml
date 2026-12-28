@@ -51,13 +51,14 @@
                                             <RowDefinition Height="Auto" />
                                         </Grid.RowDefinitions>
                                         <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
                                         <TextBlock Text="{Binding SequenceText}"
                                                    FontSize="15" FontWeight="SemiBold"
                                                    Foreground="#176A49" />
                                         <TextBlock Grid.Column="1" Text="{Binding DateText}"
+                                                   TextWrapping="Wrap" HorizontalAlignment="Right"
                                                    Foreground="#52685B" Margin="14,0,0,0" />
                                         <TextBlock Grid.Row="1" Text="{Binding PlayerText}"
                                                    Margin="0,7,0,0" />

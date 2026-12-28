@@ -255,7 +255,8 @@ public sealed class AccountRepository : IAccountRepository
             account.emailAddress,
             account.passwordHash,
             account.statusCode,
-            account.AccountSettings?.preferredLocaleCode ?? string.Empty);
+            account.AccountSettings?.preferredLocaleCode ?? string.Empty,
+            account.AccountSettings?.timeZoneId);
         AccountResult<LoginAccount> result = new AccountResult<LoginAccount>(loginAccount);
         return result;
     }

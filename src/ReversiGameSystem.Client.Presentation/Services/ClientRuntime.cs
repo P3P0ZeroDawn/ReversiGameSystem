@@ -512,7 +512,7 @@ internal static class ClientRuntime
     {
         string path = Path.Combine(Environment.GetFolderPath(
             Environment.SpecialFolder.LocalApplicationData), ClientDataDirectoryName,
-            LogDirectoryName, LogFileNamePrefix + DateTime.UtcNow.ToString(LogFileDateFormat,
+            LogDirectoryName, LogFileNamePrefix + DateTime.Now.ToString(LogFileDateFormat,
                 CultureInfo.InvariantCulture) + "-" + Guid.NewGuid().ToString("N")
             + LogFileExtension);
         ILoggerFactory factory = LoggerFactory.Create(builder =>

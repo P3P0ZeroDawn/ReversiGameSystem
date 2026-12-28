@@ -1,10 +1,11 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Logging.Console;
+using ReversiGameSystem.Diagnostics;
+using ReversiGameSystem.Server.Application.Common;
 using ReversiGameSystem.Server.ServiceApi;
 
 namespace ReversiGameSystem.Server.Host;
@@ -20,7 +21,7 @@ public sealed class SafeConsoleFormatter : ConsoleFormatter
     public override void Write<TState>(in LogEntry<TState> logEntry,
         IExternalScopeProvider? scopeProvider, TextWriter textWriter)
     {
-        textWriter.Write(DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture));
+        textWriter.Write(LogTimestampFormatter.Format(DateTimeOffset.Now));
         textWriter.Write(" [");
         textWriter.Write(logEntry.LogLevel);
         textWriter.Write("] ");

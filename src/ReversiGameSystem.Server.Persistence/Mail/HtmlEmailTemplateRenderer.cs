@@ -1,11 +1,14 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Net;
 using System.Reflection;
+using System.Resources;
 using System.Text;
 using System.Text.RegularExpressions;
 using ReversiGameSystem.Server.Application.Common;
+using TimeZoneNames;
 
 namespace ReversiGameSystem.Server.Persistence.Mail;
 
@@ -28,6 +31,10 @@ public sealed class HtmlEmailTemplateRenderer
     private const string DefaultLanguage = "en";
     private const string SpanishLanguage = "es";
     private const string LocaleValueKey = "Locale";
+    private const string VerificationValidityToken = "{{VerificationValidity}}";
+    private static readonly ResourceManager EmailResources = new ResourceManager(
+        "ReversiGameSystem.Server.Persistence.Mail.EmailResources",
+        typeof(HtmlEmailTemplateRenderer).Assembly);
     private static readonly TimeSpan TitleRegexTimeout = TimeSpan.FromSeconds(1);
     private static readonly Regex TitlePattern = new Regex(
         @"<title>\s*(?<subject>.+?)\s*</title>",
@@ -85,6 +92,12 @@ public sealed class HtmlEmailTemplateRenderer
         }
 
         string renderedBody = template.HtmlBody;
+        if (templateName != EmailTemplateNames.MatchInvitation)
+        {
+            string validity = FormatVerificationValidity(templateName, templateValues, language);
+            renderedBody = renderedBody.Replace(VerificationValidityToken,
+                WebUtility.HtmlEncode(validity));
+        }
         foreach (KeyValuePair<string, string> entry in templateValues)
         {
             if (string.Equals(entry.Key, LocaleValueKey, StringComparison.Ordinal))
@@ -99,6 +112,60 @@ public sealed class HtmlEmailTemplateRenderer
 
         RenderedEmailTemplate rendered = new RenderedEmailTemplate(template.Subject, renderedBody);
         return rendered;
+    }
+
+    private static string FormatVerificationValidity(string templateName,
+        IReadOnlyDictionary<string, string> values, string language)
+    {
+        CultureInfo culture = CultureInfo.GetCultureInfo(language);
+        string resourceKey;
+        string value;
+        string expiration = FormatLocalExpiration(values, culture);
+        if (expiration.Length > 0)
+        {
+            resourceKey = "VerificationExpirationMessage";
+            value = expiration;
+        }
+        else
+        {
+            resourceKey = templateName == EmailTemplateNames.VerificationRegistration
+                ? "RegistrationLifetimeMessage" : "VerificationLifetimeMessage";
+            value = values["CodeLifetimeMinutes"];
+        }
+        string format = EmailResources.GetString(resourceKey, culture)
+            ?? throw new InvalidOperationException("The email validity resource is missing.");
+        return string.Format(culture, format, value);
+    }
+
+    private static string FormatLocalExpiration(
+        IReadOnlyDictionary<string, string> values, CultureInfo culture)
+    {
+        if (!values.TryGetValue("TimeZoneId", out string? zoneId)
+            || string.IsNullOrWhiteSpace(zoneId))
+        {
+            return string.Empty;
+        }
+        try
+        {
+            TimeZoneInfo zone = TimeZoneInfo.FindSystemTimeZoneById(zoneId);
+            DateTime utcExpiration = DateTime.ParseExact(values["ExpiresAtUtc"], "O",
+                CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind);
+            DateTime localExpiration = TimeZoneInfo.ConvertTimeFromUtc(utcExpiration, zone);
+            TimeZoneValues localizedNames = TZNames.GetNamesForTimeZone(
+                zone.Id, culture.Name);
+            string zoneName = (zone.IsDaylightSavingTime(utcExpiration)
+                ? localizedNames.Daylight : localizedNames.Standard)
+                ?? localizedNames.Generic ?? zone.Id;
+            string format = EmailResources.GetString("EmailDateTimeFormat", culture)
+                ?? throw new InvalidOperationException("The email date format is missing.");
+            return localExpiration.ToString(format, CultureInfo.InvariantCulture)
+                + " (" + zoneName + ")";
+        }
+        catch (Exception exception) when (exception is TimeZoneNotFoundException
+            or InvalidTimeZoneException)
+        {
+            return string.Empty;
+        }
     }
 
     private static string ResolveLanguage(IReadOnlyDictionary<string, string> templateValues)

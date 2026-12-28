@@ -26,7 +26,7 @@ internal sealed class MatchHistoryItem
         OpponentText = string.Format(localization["MatchHistory_OpponentFormat"],
             ReadOpponentName(match));
         DateText = string.Format(localization["MatchHistory_DateFormat"],
-            match.RecordedAtUtc.ToLocalTime().ToString("g", culture));
+            LocalDateTimeFormatter.Format(match.RecordedAtUtc, culture));
         string stateKey = "MatchHistory_InProgressState";
         if (finished)
         {

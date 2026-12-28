@@ -18,4 +18,8 @@
     <PackageReference Include="Microsoft.Extensions.Logging.Debug"
                       Version="10.0.13" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\Diagnostics\LogTimestampFormatter.cs"
+             Link="Diagnostics\LogTimestampFormatter.cs" />
+  </ItemGroup>
 </Project>

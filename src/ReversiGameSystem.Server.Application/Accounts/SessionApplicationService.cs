@@ -54,7 +54,8 @@ public sealed class SessionApplicationService
 
         LoginAccount account = accountResult.Value;
         VerificationIdentity identity = VerificationIdentity.ForLogin(
-            account.AccountId, account.EmailAddress, ResolveStoredLocale(account));
+            account.AccountId, account.EmailAddress,
+            ResolveStoredLocale(account), account.TimeZoneId);
         StoredVerificationCode activeCode = _verificationCodes.FindActiveCode(identity);
         if (CanReuseLoginCode(activeCode))
         {

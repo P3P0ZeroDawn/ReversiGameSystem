@@ -1745,19 +1745,19 @@
     <value>The server could not be reached to update your requests. Please select Refresh friends later.</value>
   </data>
   <data name="EmailVerification_PendingMessage" xml:space="preserve">
-    <value>Your verification email is being sent. The code expires at {0:t}; you can enter it when it arrives.</value>
+    <value>Your verification email is being sent. The code expires at {0}; you can enter it when it arrives.</value>
   </data>
   <data name="EmailVerification_SentMessage" xml:space="preserve">
-    <value>The email service accepted your verification email. Your code is valid until {0:t}. If it has not arrived, please check your inbox and spam folder.</value>
+    <value>The email service accepted your verification email. Your code is valid until {0}. If it has not arrived, please check your inbox and spam folder.</value>
   </data>
   <data name="EmailVerification_FailedMessage" xml:space="preserve">
     <value>Your verification email could not be sent. To receive a new code, please close this window and request another one.</value>
   </data>
   <data name="EmailVerification_ReusedMessage" xml:space="preserve">
-    <value>Your previous code is valid until {0:t}, but its email delivery could not be checked. If you did not receive it, please close this window and request another code.</value>
+    <value>Your previous code is valid until {0}, but its email delivery could not be checked. If you did not receive it, please close this window and request another code.</value>
   </data>
   <data name="EmailVerification_UnknownMessage" xml:space="preserve">
-    <value>It was not possible to check whether the email was sent. If you received the code, you can use it until {0:t}. If you did not, please close this window and request another one.</value>
+    <value>It was not possible to check whether the email was sent. If you received the code, you can use it until {0}. If you did not, please close this window and request another one.</value>
   </data>
   <data name="EmailVerification_TrackingUnavailableMessage" xml:space="preserve">
     <value>The server had a problem checking email delivery. If you received your code, you can enter it here. Please try again later if the email does not arrive.</value>
@@ -1766,10 +1766,10 @@
     <value>The connection to the server was lost, so email delivery could not be checked. If you received your code, you can enter it here. Please try again when the connection is restored.</value>
   </data>
   <data name="EmailVerification_ReusedPendingMessage" xml:space="preserve">
-    <value>The email with your previous code is still waiting to be sent. That code expires at {0:t}; you can enter it when it arrives.</value>
+    <value>The email with your previous code is still waiting to be sent. That code expires at {0}; you can enter it when it arrives.</value>
   </data>
   <data name="EmailVerification_ReusedSentMessage" xml:space="preserve">
-    <value>Your previous code is valid until {0:t}; no new email was sent. If you cannot find it, please check your inbox and spam folder.</value>
+    <value>Your previous code is valid until {0}; no new email was sent. If you cannot find it, please check your inbox and spam folder.</value>
   </data>
   <data name="MatchCreation_NotWaitingTitle" xml:space="preserve">
     <value>Match no longer waiting</value>
@@ -1931,6 +1931,18 @@
     <value>Checking delivery of your code…</value>
   </data>
   <data name="EmailVerification_TrackingTimeoutMessage" xml:space="preserve">
-    <value>The email delivery result could not be checked in time. If you received the code, you can use it until {0:t}. If it does not arrive, please close this window and request another one.</value>
+    <value>The email delivery result could not be checked in time. If you received the code, you can use it until {0}. If it does not arrive, please close this window and request another one.</value>
+  </data>
+  <data name="LoginScreen_SaveTimeZoneTitle" xml:space="preserve">
+    <value>Time zone not saved</value>
+  </data>
+  <data name="LoginScreen_SaveTimeZoneMessage" xml:space="preserve">
+    <value>The server had a problem saving your time zone. The game will keep using this computer’s time; it will try to save your time zone the next time you sign in.</value>
+  </data>
+  <data name="LoginScreen_SaveTimeZoneConnectionMessage" xml:space="preserve">
+    <value>Your time zone could not be saved because the connection to the server was lost. The game will keep using this computer’s time; it will try to save your time zone the next time you sign in.</value>
+  </data>
+  <data name="Common_LocalDateTimeFormat" xml:space="preserve">
+    <value>MM/dd/yyyy hh:mm:ss tt</value>
   </data>
 </root>

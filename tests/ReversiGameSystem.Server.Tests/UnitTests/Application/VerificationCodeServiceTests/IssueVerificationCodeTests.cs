@@ -12,6 +12,45 @@ namespace ReversiGameSystem.Server.Tests.UnitTests.Application.VerificationCodeS
 public sealed class IssueVerificationCodeTests : VerificationCodeServiceTestBase
 {
     [TestMethod]
+    public void IssueVerificationCode_StoredTimeZone_PassesZoneToEmailRenderer()
+    {
+        VerificationIdentity identity = VerificationIdentity.ForLogin(
+            42, "player@example.com", "es-MX", "Central Standard Time (Mexico)");
+
+        Service.IssueVerificationCode(identity);
+
+        Assert.AreEqual("Central Standard Time (Mexico)",
+            EmailSender.LastTemplateValues!["TimeZoneId"]);
+    }
+
+    [TestMethod]
+    [DataRow(null)]
+    [DataRow("")]
+    [DataRow("Unknown-Time-Zone")]
+    public void IssueVerificationCode_UnavailableTimeZone_PassesValueForEmailFallback(
+        string? timeZoneId)
+    {
+        VerificationIdentity identity = VerificationIdentity.ForLogin(
+            42, "player@example.com", "en-US", timeZoneId);
+
+        Service.IssueVerificationCode(identity);
+
+        Assert.AreEqual(timeZoneId ?? string.Empty, EmailSender.LastTemplateValues!["TimeZoneId"]);
+    }
+
+    [TestMethod]
+    public void IssueVerificationCode_StoredTimeZone_KeepsExpirationUtc()
+    {
+        VerificationIdentity identity = VerificationIdentity.ForLogin(
+            42, "player@example.com", "es-MX", "Central Standard Time (Mexico)");
+        DateTime expectedExpirationUtc = Clock.UtcNow.AddMinutes(5);
+
+        IssuedVerificationCode code = Service.IssueVerificationCode(identity);
+
+        Assert.AreEqual(expectedExpirationUtc, code.ExpiresAtUtc);
+    }
+
+    [TestMethod]
     public void IssueVerificationCode_NullIdentity_ThrowsArgumentNullException()
     {
         Action action = () => Service.IssueVerificationCode(null!);

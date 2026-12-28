@@ -130,15 +130,15 @@ public sealed class VerificationCodeService
     {
         bool isDeliveryStatusTracked = identity.Purpose != VerificationPurpose.PasswordReset;
         string templateName = GetTemplateName(identity.Purpose);
-        string formattedExpiration = expiresAtUtc
-            .ToUniversalTime()
-            .ToString("yyyy-MM-dd HH:mm:ss 'UTC'", CultureInfo.InvariantCulture);
         Dictionary<string, string> templateValues =
             new Dictionary<string, string>(StringComparer.Ordinal)
         {
             { "Locale", identity.PreferredLocaleCode },
             { "VerificationCode", verificationCode },
-            { "ExpiresAtUtc", formattedExpiration }
+            { "ExpiresAtUtc", expiresAtUtc.ToString("O", CultureInfo.InvariantCulture) },
+            { "TimeZoneId", identity.TimeZoneId ?? string.Empty },
+            { "CodeLifetimeMinutes", CodeLifetime.TotalMinutes.ToString(
+                CultureInfo.InvariantCulture) }
         };
 
         return _emailSender.ReserveTemplatedEmail(

@@ -164,6 +164,28 @@ public sealed partial class AccountRepositoryIntegrationTests : RepositoryIntegr
     }
 
     [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void FindAccount_StoredTimeZone_ReturnsZoneForVerificationEmail(bool byEmail)
+    {
+        const string ExpectedTimeZone = "Central Standard Time (Mexico)";
+        AccountRepository repository = new AccountRepository(new UtcClockStub());
+        long accountId = SeedAccount(SampleUsername, SampleEmail);
+        SeedAccountSettings(accountId, EnglishLocaleCode);
+        using (ReversiGameSystemEntities context = CreateFreshContext())
+        {
+            context.AccountSettings.Single(settings => settings.accountId == accountId)
+                .timeZoneId = ExpectedTimeZone;
+            context.SaveChanges();
+        }
+
+        AccountResult<LoginAccount> account = byEmail
+            ? repository.FindByEmail(SampleEmail) : repository.FindByLogin(SampleUsername);
+
+        Assert.AreEqual(ExpectedTimeZone, account.Value!.TimeZoneId);
+    }
+
+    [TestMethod]
     public void FindByLogin_UsernameOrEmail_ReturnsPersistedAccountFromDatabase()
     {
         AccountRepository repository = new AccountRepository(new UtcClockStub());

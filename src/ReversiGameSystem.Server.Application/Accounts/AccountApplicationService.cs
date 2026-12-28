@@ -182,7 +182,8 @@ public sealed class AccountApplicationService
             VerificationIdentity identity = VerificationIdentity.ForPasswordReset(
                 account.AccountId,
                 account.EmailAddress,
-                account.PreferredLocaleCode);
+                account.PreferredLocaleCode,
+                account.TimeZoneId);
             IssuedVerificationCode issuedCode = _verificationCodes.IssueVerificationCode(identity);
             _logger.LogInformation(
                 "Password reset code issued for account {AccountId}.",

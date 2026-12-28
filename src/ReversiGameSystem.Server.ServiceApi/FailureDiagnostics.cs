@@ -8,6 +8,7 @@ using System.Net.Sockets;
 using System.Security.Authentication;
 using System.Text;
 using System.Threading;
+using ReversiGameSystem.Diagnostics;
 using ReversiGameSystem.Server.Application.Common;
 using ReversiGameSystem.Server.Application.Players;
 
@@ -183,7 +184,7 @@ public static class FailureDiagnostics
     {
         try
         {
-            Console.Error.WriteLine($"{DateTime.UtcNow:O} [Error] "
+            Console.Error.WriteLine($"{LogTimestampFormatter.Format(DateTimeOffset.Now)} [Error] "
                 + $"{typeof(FailureDiagnostics).FullName} {context}");
             if (originalError != null)
             {

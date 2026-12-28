@@ -108,7 +108,7 @@ internal sealed class MatchReplayViewModel
                 SequenceText = string.Format(localization["MovementHistory_SequenceFormat"],
                     move.MoveNumber),
                 DateText = string.Format(localization["MovementHistory_DateFormat"],
-                    move.PlayedAtUtc.ToLocalTime().ToString("g", culture)),
+                    LocalDateTimeFormatter.Format(move.PlayedAtUtc, culture)),
                 PlayerText = string.Format(localization["MovementHistory_PlayerFormat"],
                     GetPlayerName(move.SeatNumber)),
                 PositionText = string.Format(localization["MovementHistory_PositionFormat"],

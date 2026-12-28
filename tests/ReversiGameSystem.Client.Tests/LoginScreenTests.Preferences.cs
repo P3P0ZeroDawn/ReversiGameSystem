@@ -57,8 +57,33 @@ public sealed partial class LoginScreenTests
         VerifyPreferencesFailure(connectionFailed, VerifySession);
     }
 
+    [TestMethod]
+    [DataRow(false, "LoginScreen_SaveTimeZoneMessage")]
+    [DataRow(true, "LoginScreen_SaveTimeZoneConnectionMessage")]
+    public void Login_TimeZoneSaveFails_ShowsSpecificWarning(
+        bool connectionFailed, string messageKey)
+    {
+        void VerifyWarning(string message, bool menuRequested, ClientSession session)
+        {
+            Assert.AreEqual(LocalizationManager.Instance[messageKey], message);
+        }
+        VerifyPreferencesFailure(connectionFailed, VerifyWarning, failSavingTimeZone: true);
+    }
+
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void Login_TimeZoneSaveFails_StillNavigatesToMenu(bool connectionFailed)
+    {
+        void VerifyNavigation(string message, bool menuRequested, ClientSession session)
+        {
+            Assert.IsTrue(menuRequested);
+        }
+        VerifyPreferencesFailure(connectionFailed, VerifyNavigation, failSavingTimeZone: true);
+    }
+
     private static void VerifyPreferencesFailure(bool connectionFailed,
-        Action<string, bool, ClientSession> verify)
+        Action<string, bool, ClientSession> verify, bool failSavingTimeZone = false)
     {
         const long AccountId = 7;
         ClientSession session = new ClientSession();
@@ -70,11 +95,19 @@ public sealed partial class LoginScreenTests
         };
         FaultException<ServerProxy.ServiceFault> failure =
             new FaultException<ServerProxy.ServiceFault>(new ServerProxy.ServiceFault());
+        Task<PreferencesStatus>? pendingLoad = null;
+        if (!failSavingTimeZone)
+        {
+            pendingLoad = connectionFailed
+                ? Task.FromResult(PreferencesStatus.ServiceUnavailable)
+                : Task.FromException<PreferencesStatus>(failure);
+        }
         PreferencesClientFake preferences = new PreferencesClientFake
         {
-            PendingLoad = connectionFailed
-                ? Task.FromResult(PreferencesStatus.ServiceUnavailable)
-                : Task.FromException<PreferencesStatus>(failure)
+            PendingLoad = pendingLoad,
+            WriteStatus = failSavingTimeZone && connectionFailed
+                ? PreferencesStatus.ServiceUnavailable : PreferencesStatus.Success,
+            WriteFailure = failSavingTimeZone && !connectionFailed ? failure : null
         };
         bool menuRequested = false;
         FrameworkElement CreateLoginFrame()

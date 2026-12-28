@@ -203,13 +203,13 @@ public partial class LoginScreenPage : Page
         {
             loginProgressIndicator.Tag = false;
             ShowAuthenticationFailure(exception, "LoginScreen_LoadPreferences");
-            if (IsLoaded && ClientRuntime.CurrentSession.SessionToken == sessionToken)
+            if (IsLoginSessionCurrent(sessionToken))
             {
                 NavigationService?.Navigate(new MainMenuPage());
             }
             return;
         }
-        if (!IsLoaded || ClientRuntime.CurrentSession.SessionToken != sessionToken)
+        if (!IsLoginSessionCurrent(sessionToken))
         {
             return;
         }
@@ -220,7 +220,51 @@ public partial class LoginScreenPage : Page
                 : "LoginScreen_LoadPreferencesMessage";
             ShowLoginError("LoginScreen_LoadPreferencesTitle", messageKey);
         }
-        NavigationService?.Navigate(new MainMenuPage());
+        else
+        {
+            await SaveLoginTimeZone(preferences);
+        }
+        if (IsLoginSessionCurrent(sessionToken))
+        {
+            NavigationService?.Navigate(new MainMenuPage());
+        }
+    }
+
+    private async Task SaveLoginTimeZone(SettingsViewModel preferences)
+    {
+        string? sessionToken = ClientRuntime.CurrentSession.SessionToken;
+        try
+        {
+            loginProgressIndicator.Tag = true;
+            PreferencesStatus status = await preferences.SaveLocalTimeZone();
+            if (status is PreferencesStatus.InvalidSession or PreferencesStatus.InactiveAccount)
+            {
+                return;
+            }
+            if (status != PreferencesStatus.Success && IsLoginSessionCurrent(sessionToken))
+            {
+                string messageKey = status == PreferencesStatus.ServiceUnavailable
+                    ? "LoginScreen_SaveTimeZoneConnectionMessage"
+                    : "LoginScreen_SaveTimeZoneMessage";
+                ShowLoginError("LoginScreen_SaveTimeZoneTitle", messageKey);
+            }
+        }
+        catch (FaultException<ServerProxy.ServiceFault> exception)
+        {
+            if (IsLoginSessionCurrent(sessionToken))
+            {
+                ShowAuthenticationFailure(exception, "LoginScreen_SaveTimeZone");
+            }
+        }
+        finally
+        {
+            loginProgressIndicator.Tag = false;
+        }
+    }
+
+    private bool IsLoginSessionCurrent(string? sessionToken)
+    {
+        return IsLoaded && ClientRuntime.CurrentSession.SessionToken == sessionToken;
     }
 
     private void ShowLoginError(string titleKey, string messageKey)

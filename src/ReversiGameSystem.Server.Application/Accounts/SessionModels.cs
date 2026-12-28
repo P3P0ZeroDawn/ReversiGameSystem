@@ -55,7 +55,8 @@ public sealed class LoginAccount
         string emailAddress,
         string passwordHash,
         string statusCode,
-        string preferredLocaleCode)
+        string preferredLocaleCode,
+        string? timeZoneId = null)
     {
         AccountId = accountId;
         Username = username;
@@ -63,6 +64,7 @@ public sealed class LoginAccount
         PasswordHash = passwordHash;
         StatusCode = statusCode;
         PreferredLocaleCode = preferredLocaleCode;
+        TimeZoneId = timeZoneId;
     }
 
     public long AccountId { get; }
@@ -76,6 +78,8 @@ public sealed class LoginAccount
     public string StatusCode { get; }
 
     public string PreferredLocaleCode { get; }
+
+    public string? TimeZoneId { get; }
 }
 
 public sealed class AuthenticatedSession

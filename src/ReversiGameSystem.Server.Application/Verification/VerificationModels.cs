@@ -21,8 +21,10 @@ public sealed class VerificationIdentity
         VerificationPurpose purpose,
         string key,
         string recipientAddress,
-        string preferredLocaleCode)
+        string preferredLocaleCode,
+        string? timeZoneId = null)
     {
+        TimeZoneId = timeZoneId;
         Purpose = purpose;
         Key = key;
         RecipientAddress = recipientAddress;
@@ -39,17 +41,21 @@ public sealed class VerificationIdentity
 
     public string PreferredLocaleCode { get; }
 
+    public string? TimeZoneId { get; }
+
     public static VerificationIdentity ForLogin(
         long accountId,
         string emailAddress,
-        string? preferredLocaleCode = null)
+        string? preferredLocaleCode = null,
+        string? timeZoneId = null)
     {
         VerificationIdentity identity = CreateAccountIdentity(
             VerificationPurpose.Login,
             LoginKeyPrefix,
             accountId,
             emailAddress,
-            preferredLocaleCode);
+            preferredLocaleCode,
+            timeZoneId);
         return identity;
     }
 
@@ -78,14 +84,16 @@ public sealed class VerificationIdentity
     public static VerificationIdentity ForPasswordReset(
         long accountId,
         string emailAddress,
-        string? preferredLocaleCode = null)
+        string? preferredLocaleCode = null,
+        string? timeZoneId = null)
     {
         VerificationIdentity identity = CreateAccountIdentity(
             VerificationPurpose.PasswordReset,
             PasswordResetKeyPrefix,
             accountId,
             emailAddress,
-            preferredLocaleCode);
+            preferredLocaleCode,
+            timeZoneId);
         return identity;
     }
 
@@ -94,7 +102,8 @@ public sealed class VerificationIdentity
         string prefix,
         long accountId,
         string emailAddress,
-        string? preferredLocaleCode)
+        string? preferredLocaleCode,
+        string? timeZoneId)
     {
         string recipient = emailAddress.Trim();
         string accountKey = accountId.ToString(CultureInfo.InvariantCulture);
@@ -103,7 +112,8 @@ public sealed class VerificationIdentity
             purpose,
             identityKey,
             recipient,
-            preferredLocaleCode ?? DefaultLocaleCode);
+            preferredLocaleCode ?? DefaultLocaleCode,
+            timeZoneId);
         return identity;
     }
 }

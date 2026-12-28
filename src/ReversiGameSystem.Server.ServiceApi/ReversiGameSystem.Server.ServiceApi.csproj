@@ -21,4 +21,8 @@
     <ProjectReference
       Include="..\ReversiGameSystem.Server.Contracts\*.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\Diagnostics\LogTimestampFormatter.cs"
+             Link="Diagnostics\LogTimestampFormatter.cs" />
+  </ItemGroup>
 </Project>

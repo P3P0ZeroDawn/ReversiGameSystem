@@ -498,13 +498,11 @@ internal sealed class FriendshipViewModel : INotifyPropertyChanged
 
 internal sealed class FriendRequestItem
 {
-    private const string DateFormat = "g";
-
     internal FriendRequestItem(PendingFriendRequest request)
     {
         Request = request;
         CultureInfo culture = CultureInfo.GetCultureInfo(LocalizationManager.Instance.CultureName);
-        ReceivedAtText = request.CreatedAtUtc.ToLocalTime().ToString(DateFormat, culture);
+        ReceivedAtText = LocalDateTimeFormatter.Format(request.CreatedAtUtc, culture);
         DateText = string.Format(culture,
             LocalizationManager.Instance["FriendRequests_DateFormat"], ReceivedAtText);
     }

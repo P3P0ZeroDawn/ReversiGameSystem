@@ -19,12 +19,11 @@ namespace ReversiGameSystem.Server.Tests.UnitTests.Host;
 public sealed class LogTimestampTests
 {
     private const string Message = "A diagnostic timestamp test.";
-    private const string ExpectedUtcTimestamp = "2026-12-03T22:05:06.0000000Z";
 
     [TestMethod]
     [DataRow("en-US")]
     [DataRow("es-MX")]
-    public void ConsoleFormatter_SelectedCulture_WritesRoundTripUtcTimestamp(string cultureName)
+    public void ConsoleFormatter_SelectedCulture_WritesUniformLocalTimestamp(string cultureName)
     {
         CultureInfo previousCulture = CultureInfo.CurrentCulture;
         try
@@ -37,11 +36,11 @@ public sealed class LogTimestampTests
             using StringWriter output = new StringWriter(CultureInfo.InvariantCulture);
 
             formatter.Write(entry, null, output);
-            string timestamp = output.ToString().Split(' ')[0];
-            DateTime actualTimestamp = DateTime.ParseExact(timestamp, "O",
-                CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind);
+            string timestamp = output.ToString().Split(new[] { " (" }, StringSplitOptions.None)[0];
+            bool validTimestamp = DateTime.TryParseExact(timestamp, "yyyy-MM-dd HH:mm:ss.fffffff",
+                CultureInfo.InvariantCulture, DateTimeStyles.None, out _);
 
-            Assert.AreEqual(DateTimeKind.Utc, actualTimestamp.Kind);
+            Assert.IsTrue(validTimestamp);
         }
         finally
         {
@@ -52,7 +51,7 @@ public sealed class LogTimestampTests
     [TestMethod]
     [DataRow("en-US")]
     [DataRow("es-MX")]
-    public void FileFormatter_OffsetTimestamp_WritesEquivalentRoundTripUtcTimestamp(
+    public void FileFormatter_OffsetTimestamp_WritesEquivalentNamedLocalTimestamp(
         string cultureName)
     {
         CultureInfo previousCulture = CultureInfo.CurrentCulture;
@@ -67,9 +66,16 @@ public sealed class LogTimestampTests
             using StringWriter output = new StringWriter(CultureInfo.InvariantCulture);
 
             formatter.Format(entry, output);
-            string actualTimestamp = output.ToString().Split(' ')[0];
+            string actualTimestamp = output.ToString().Substring(0,
+                output.ToString().IndexOf(" [", StringComparison.Ordinal));
 
-            Assert.AreEqual(ExpectedUtcTimestamp, actualTimestamp);
+            TimeZoneInfo zone = TimeZoneInfo.Local;
+            string zoneName = zone.IsDaylightSavingTime(timestamp.UtcDateTime)
+                ? zone.DaylightName : zone.StandardName;
+            string expectedTimestamp = timestamp.ToLocalTime().ToString(
+                "yyyy-MM-dd HH:mm:ss.fffffff", CultureInfo.InvariantCulture)
+                + " (" + zoneName + ")";
+            Assert.AreEqual(expectedTimestamp, actualTimestamp);
         }
         finally
         {
@@ -78,7 +84,7 @@ public sealed class LogTimestampTests
     }
 
     [TestMethod]
-    public void FileSink_ConfiguredFormatter_PersistsRoundTripUtcTimestamp()
+    public void FileSink_ConfiguredFormatter_PersistsNamedLocalTimestamp()
     {
         string path = Path.Combine(Path.GetTempPath(),
             nameof(LogTimestampTests) + Guid.NewGuid().ToString("N") + ".log");
@@ -90,11 +96,12 @@ public sealed class LogTimestampTests
             {
                 logger.Information(Message);
             }
-            string timestamp = File.ReadAllText(path).Split(' ')[0];
-            DateTime actualTimestamp = DateTime.ParseExact(timestamp, "O",
-                CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind);
+            string timestamp = File.ReadAllText(path)
+                .Split(new[] { " (" }, StringSplitOptions.None)[0];
+            bool validTimestamp = DateTime.TryParseExact(timestamp, "yyyy-MM-dd HH:mm:ss.fffffff",
+                CultureInfo.InvariantCulture, DateTimeStyles.None, out _);
 
-            Assert.AreEqual(DateTimeKind.Utc, actualTimestamp.Kind);
+            Assert.IsTrue(validTimestamp);
         }
         finally
         {
@@ -119,7 +126,7 @@ public sealed class LogTimestampTests
 
         new SafeConsoleFormatter().Write(entry, null, output);
         string actualEntry = output.ToString();
-        actualEntry = actualEntry.Substring(actualEntry.IndexOf(' '));
+        actualEntry = actualEntry.Substring(actualEntry.IndexOf(" [", StringComparison.Ordinal));
 
         Assert.AreEqual(expectedEntry, actualEntry);
     }
@@ -147,7 +154,7 @@ public sealed class LogTimestampTests
 
         formatter.Format(entry, output);
         string actualEntry = output.ToString();
-        actualEntry = actualEntry.Substring(actualEntry.IndexOf(' '));
+        actualEntry = actualEntry.Substring(actualEntry.IndexOf(" [", StringComparison.Ordinal));
 
         Assert.AreEqual(expectedEntry, actualEntry);
     }
@@ -171,7 +178,7 @@ public sealed class LogTimestampTests
         }
         string actualEntry = output.ToString().Split(new[] { Environment.NewLine },
             StringSplitOptions.None)[0];
-        actualEntry = actualEntry.Substring(actualEntry.IndexOf(' '));
+        actualEntry = actualEntry.Substring(actualEntry.IndexOf(" [", StringComparison.Ordinal));
 
         Assert.AreEqual(expectedEntry, actualEntry);
     }

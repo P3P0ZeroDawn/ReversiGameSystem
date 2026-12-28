@@ -1,14 +1,13 @@
 using System;
-using System.Globalization;
 using System.IO;
 using System.Security;
 using System.Text;
+using ReversiGameSystem.Diagnostics;
 
 namespace ReversiGameSystem.Infrastructure;
 
 internal sealed class EmergencyFailureLog
 {
-    private const string TimestampFormat = "O";
     private const string LogDirectoryName = "emergency-logs";
     private readonly string[] _directories;
     private readonly object _fileLock = new object();
@@ -41,7 +40,7 @@ internal sealed class EmergencyFailureLog
     internal bool PersistEntry(string originalEntry, Exception reportingFailure)
     {
         StringBuilder entry = new StringBuilder();
-        entry.Append(DateTime.UtcNow.ToString(TimestampFormat, CultureInfo.InvariantCulture));
+        entry.Append(LogTimestampFormatter.Format(DateTimeOffset.Now));
         entry.Append(" [Error] ");
         entry.Append(typeof(EmergencyFailureLog).FullName);
         entry.AppendLine(" Diagnostic persistence failed.");

@@ -2,6 +2,8 @@ using System;
 using System.Globalization;
 using System.IO;
 using Microsoft.Extensions.Logging;
+using ReversiGameSystem.Diagnostics;
+using ReversiGameSystem.Server.Application.Common;
 using ReversiGameSystem.Server.ServiceApi;
 using Serilog.Events;
 using Serilog.Formatting;
@@ -37,7 +39,7 @@ internal sealed class SafeFileFormatter : ITextFormatter
             LogEventLevel.Fatal => nameof(LogLevel.Critical),
             _ => logEvent.Level.ToString()
         };
-        output.Write(logEvent.Timestamp.UtcDateTime.ToString("O", CultureInfo.InvariantCulture));
+        output.Write(LogTimestampFormatter.Format(logEvent.Timestamp));
         output.Write(" [");
         output.Write(level);
         output.Write("] ");

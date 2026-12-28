@@ -115,11 +115,29 @@ WCF; Pedro comprobó la recuperación con el servidor recompilado. No se altera 
 privado de recuperación de contraseña ni se añaden reintentos automáticos.
 La repetición revisada entre `SessionClient` y `AccountClient` se conserva por acuerdo del equipo.
 
-Presentación de horas: **Pendiente**. Revisar cabeceras de logs y horas visibles en pantallas
-y correos. Mantener UTC en almacenamiento y cálculos; no inferir zona horaria del idioma.
-Detectar la zona local tras el login y guardarla con el servicio existente de preferencias
-cuando cambie. Para el correo inicial de registro se propuso expresar la vigencia desde la
-solicitud, sin deducir una zona a partir del idioma. La limpieza general de BD sigue pendiente.
+Presentación de horas: **Cerrada**. Cabeceras de logs y respaldo de emergencia en hora local
+con nombre de zona y formato uniforme, independiente del idioma de la interfaz. Las pantallas conservan la hora del equipo. Tras cargar las
+preferencias al iniciar sesión, el cliente guarda `TimeZoneInfo.Local.Id` solo cuando cambia,
+sin sobrescribir los demás ajustes ni impedir el acceso si falla; reintenta en otro login.
+Login y recuperación utilizan la zona guardada para la hora del correo. Registro y zonas
+ausentes o inválidas muestran la vigencia desde la solicitud, obtenida de la duración real.
+UTC se conserva en BD, contratos y cálculos. Pedro comprobó manualmente el guardado, los
+correos y las horas de los logs. Aplicado el formato acordado:
+fechas localizadas en correos y pantallas con año de cuatro dígitos, reloj de 12 horas y
+AM/PM literales en ambos idiomas, y nombre de zona estándar o de verano según la
+fecha. Los nombres se traducen con `TimeZoneNames` en presentación y correo, sin modificar
+el identificador guardado ni la conversión horaria. La dependencia JSON se fija en una
+versión corregida. Los logs mantienen el nombre del sistema operativo y formato uniforme.
+Pedro comprobó visualmente horas y nombres de zona en ambos idiomas. Revisados los logs de
+la prueba; la cabecera uniforme se comparte mediante un archivo enlazado al compilar, sin
+crear una dependencia entre cliente y servidor. Registrar la nueva biblioteca en la
+justificación de tecnologías cuando se retome ese documento. Invitaciones sigue pendiente.
+`AccountSettings.timeZoneId` ya tiene un uso funcional; la limpieza general de la Fase 2
+permanece pendiente.
+
+Fotos en solicitudes de amistad: **Pendiente**. Corregir la carga de las fotos de perfil de
+los jugadores en la lista y revisión de solicitudes, reutilizando el flujo de imágenes
+existente y conservando el avatar predeterminado ante fallos.
 
 ### Caso, resultado esperado y evidencia
 

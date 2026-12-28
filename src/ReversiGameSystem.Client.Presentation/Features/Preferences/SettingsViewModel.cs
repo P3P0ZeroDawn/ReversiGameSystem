@@ -138,6 +138,13 @@ internal sealed class SettingsViewModel : INotifyPropertyChanged
         return SavePreferences(next, false);
     }
 
+    internal Task<PreferencesStatus> SaveLocalTimeZone()
+    {
+        PlayerPreferences next = CopyPreferences();
+        next.TimeZoneId = TimeZoneInfo.Local.Id;
+        return SavePreferences(next, false);
+    }
+
     internal Task<PreferencesStatus> ChangeCustomBackground(bool enabled)
     {
         PlayerPreferences next = CopyPreferences();
@@ -225,9 +232,7 @@ internal sealed class SettingsViewModel : INotifyPropertyChanged
         {
             return PreferencesStatus.MissingPreferences;
         }
-        if (IsLoaded && next.PieceStyleCode == _preferences.PieceStyleCode
-            && next.UseCustomBoardBackground == _preferences.UseCustomBoardBackground
-            && next.PreferredLocaleCode == _preferences.PreferredLocaleCode)
+        if (IsLoaded && HasSamePreferences(next))
         {
             return PreferencesStatus.Success;
         }
@@ -242,6 +247,14 @@ internal sealed class SettingsViewModel : INotifyPropertyChanged
             IsSaving = false;
             NotifyState();
         }
+    }
+
+    private bool HasSamePreferences(PlayerPreferences preferences)
+    {
+        return preferences.PieceStyleCode == _preferences.PieceStyleCode
+            && preferences.UseCustomBoardBackground == _preferences.UseCustomBoardBackground
+            && preferences.TimeZoneId == _preferences.TimeZoneId
+            && preferences.PreferredLocaleCode == _preferences.PreferredLocaleCode;
     }
 
     private async Task<PreferencesStatus> StorePreferences(PlayerPreferences next,

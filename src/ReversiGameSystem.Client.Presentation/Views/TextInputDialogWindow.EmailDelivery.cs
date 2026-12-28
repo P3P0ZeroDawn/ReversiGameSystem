@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
@@ -95,7 +96,9 @@ internal partial class TextInputDialogWindow
         }
         _options.LastEmailDeliveryStatus = null;
         dialogMessageTextBlock.Text = string.Format(LocalizationManager.Instance[
-            "EmailVerification_TrackingTimeoutMessage"], issued.ExpiresAtUtc.ToLocalTime());
+            "EmailVerification_TrackingTimeoutMessage"],
+            LocalDateTimeFormatter.Format(issued.ExpiresAtUtc,
+                CultureInfo.GetCultureInfo(LocalizationManager.Instance.CultureName)));
     }
 
     private TimeSpan GetEmailDeliveryCheckDuration()
@@ -121,7 +124,8 @@ internal partial class TextInputDialogWindow
                 : "EmailVerification_UnknownMessage"
         };
         dialogMessageTextBlock.Text = string.Format(LocalizationManager.Instance[key],
-            issued.ExpiresAtUtc.ToLocalTime());
+            LocalDateTimeFormatter.Format(issued.ExpiresAtUtc,
+                CultureInfo.GetCultureInfo(LocalizationManager.Instance.CultureName)));
     }
 
     private void ShowEmailTrackingFailure(Exception exception)

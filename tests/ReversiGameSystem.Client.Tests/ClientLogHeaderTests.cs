@@ -44,7 +44,7 @@ public sealed class ClientLogHeaderTests
 
         logger.Log(level, Message);
         string actualEntry = ReadActiveEntry(path);
-        actualEntry = actualEntry.Substring(actualEntry.IndexOf(' '));
+        actualEntry = actualEntry.Substring(actualEntry.IndexOf(" [", StringComparison.Ordinal));
 
         Assert.AreEqual(expectedEntry, actualEntry);
     }
@@ -52,7 +52,7 @@ public sealed class ClientLogHeaderTests
     [TestMethod]
     [DataRow("en-US")]
     [DataRow("es-MX")]
-    public void FileLogger_SelectedCulture_WritesRoundTripUtcTimestamp(string cultureName)
+    public void FileLogger_SelectedCulture_WritesUniformLocalTimestamp(string cultureName)
     {
         CultureInfo previousCulture = CultureInfo.CurrentCulture;
         try
@@ -63,11 +63,12 @@ public sealed class ClientLogHeaderTests
             ILogger logger = provider.CreateLogger(nameof(ClientLogHeaderTests));
 
             logger.LogInformation(Message);
-            string timestamp = ReadActiveEntry(path).Split(' ')[0];
-            DateTime actualTimestamp = DateTime.ParseExact(timestamp, "O",
-                CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind);
+            string timestamp = ReadActiveEntry(path)
+                .Split(new[] { " (" }, StringSplitOptions.None)[0];
+            bool validTimestamp = DateTime.TryParseExact(timestamp, "yyyy-MM-dd HH:mm:ss.fffffff",
+                CultureInfo.InvariantCulture, DateTimeStyles.None, out _);
 
-            Assert.AreEqual(DateTimeKind.Utc, actualTimestamp.Kind);
+            Assert.IsTrue(validTimestamp);
         }
         finally
         {
@@ -84,7 +85,7 @@ public sealed class ClientLogHeaderTests
 
         emergency.PersistEntry(Message, new IOException("private-provider-diagnostic"));
         string actualEntry = File.ReadAllLines(emergency.LastWrittenPath)[0];
-        actualEntry = actualEntry.Substring(actualEntry.IndexOf(' '));
+        actualEntry = actualEntry.Substring(actualEntry.IndexOf(" [", StringComparison.Ordinal));
 
         Assert.AreEqual(expectedEntry, actualEntry);
     }
