@@ -485,7 +485,7 @@ public sealed class MatchApplicationService
                 throw new InvalidOperationException(
                     "A prepared private match must contain a join code.");
             }
-            SendInvitationEmail(preparation.FriendEmail, player.Username, matchCode);
+            SendInvitationEmail(preparation, player.Username);
         }
         catch (Exception deliveryException)
         {
@@ -713,9 +713,8 @@ public sealed class MatchApplicationService
     }
 
     private void SendInvitationEmail(
-        string recipientEmail,
-        string creatorDisplayName,
-        string matchCode)
+        MatchInvitationPreparation preparation,
+        string creatorDisplayName)
     {
         if (_emailSender is null)
         {
@@ -726,13 +725,15 @@ public sealed class MatchApplicationService
             StringComparer.Ordinal)
         {
             { "CreatorDisplayName", creatorDisplayName },
-            { "MatchCode", matchCode }
+            { "MatchCode", preparation.Match.Code ?? string.Empty }
         };
 
-        _emailSender.SendTemplatedEmail(
-            recipientEmail,
-            EmailTemplateNames.MatchInvitation,
-            templateValues);
+        using IEmailDelivery delivery = _emailSender.ReserveTemplatedEmail(
+            preparation.FriendEmail, EmailTemplateNames.MatchInvitation, templateValues);
+        delivery.ConfirmDelivery();
+        _logger.LogInformation(
+            "Invitation email queued for match {MatchId}. EmailCorrelationId: {EmailCorrelationId}",
+            preparation.Match.Id, delivery.CorrelationId);
     }
 
     private readonly struct PendingLobbyCancellation

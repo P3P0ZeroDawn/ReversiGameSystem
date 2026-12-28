@@ -12,14 +12,18 @@ namespace ReversiGameSystem.Matches;
 internal sealed class MatchLobbyClient : IDisposable, Proxy.IMatchLobbyServiceCallback
 {
     private const int ReconnectionWindowSeconds = 30;
+    private const string CorrelationHeader = "CorrelationId";
+    private const string DiagnosticsNamespace = "urn:reversi:diagnostics:v1";
     private static readonly TimeSpan ReconnectionWindow =
         TimeSpan.FromSeconds(ReconnectionWindowSeconds);
     private readonly string _sessionToken;
+    private readonly ILogger<MatchLobbyClient> _logger;
     private readonly object _lobbyDataLock = new object();
     private readonly DuplexChannel<Proxy.MatchLobbyServiceClient, Proxy.IMatchLobbyService>
         _channel;
 
     private LobbySnapshot? _currentLobby;
+    private string? _invitationEmailCorrelationId;
     private bool _hasLobbySubscription;
 
     internal MatchLobbyClient(string sessionToken, ILogger<MatchLobbyClient> logger)
@@ -31,6 +35,7 @@ internal sealed class MatchLobbyClient : IDisposable, Proxy.IMatchLobbyServiceCa
         ILogger<MatchLobbyClient> logger)
     {
         _sessionToken = sessionToken;
+        _logger = logger;
         Proxy.MatchLobbyServiceClient CreateClient()
         {
             Proxy.MatchLobbyServiceClient client;
@@ -86,6 +91,17 @@ internal sealed class MatchLobbyClient : IDisposable, Proxy.IMatchLobbyServiceCa
         }
     }
 
+    internal string? InvitationEmailCorrelationId
+    {
+        get
+        {
+            lock (_lobbyDataLock)
+            {
+                return _invitationEmailCorrelationId;
+            }
+        }
+    }
+
     internal Task StopLobby()
     {
         _hasLobbySubscription = false;
@@ -123,6 +139,10 @@ internal sealed class MatchLobbyClient : IDisposable, Proxy.IMatchLobbyServiceCa
     internal Task<MatchStatus> CreateMatch(
         int turnDurationSeconds, CancellationToken cancellation = default)
     {
+        lock (_lobbyDataLock)
+        {
+            _invitationEmailCorrelationId = null;
+        }
         return CreateLobbyMatch(
             client => client.CreateMatchAsync(
                 _sessionToken, CreateConfiguration(turnDurationSeconds)),
@@ -132,10 +152,27 @@ internal sealed class MatchLobbyClient : IDisposable, Proxy.IMatchLobbyServiceCa
     internal Task<MatchStatus> InviteToMatch(
         long friendAccountId, int turnDurationSeconds, CancellationToken cancellation = default)
     {
-        return CreateLobbyMatch(
-            client => client.InviteToMatchAsync(
-                _sessionToken, friendAccountId, CreateConfiguration(turnDurationSeconds)),
-            cancellation, nameof(InviteToMatch));
+        lock (_lobbyDataLock)
+        {
+            _invitationEmailCorrelationId = null;
+        }
+        async Task<Proxy.LobbySnapshot> CreateInvitation(Proxy.MatchLobbyServiceClient client)
+        {
+            string correlationId = OperationContext.Current.OutgoingMessageHeaders
+                .GetHeader<string>(CorrelationHeader, DiagnosticsNamespace);
+            Proxy.LobbySnapshot lobby = await client.InviteToMatchAsync(
+                _sessionToken, friendAccountId, CreateConfiguration(turnDurationSeconds))
+                .ConfigureAwait(false);
+            lock (_lobbyDataLock)
+            {
+                _invitationEmailCorrelationId = correlationId;
+            }
+            _logger.LogInformation(
+                "Private match {MatchId} created; its invitation email was queued. "
+                    + "EmailCorrelationId: {EmailCorrelationId}", lobby.MatchId, correlationId);
+            return lobby;
+        }
+        return CreateLobbyMatch(CreateInvitation, cancellation, nameof(InviteToMatch));
     }
 
     private Task<MatchStatus> CreateLobbyMatch(

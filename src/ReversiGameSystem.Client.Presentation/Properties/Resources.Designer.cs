@@ -4926,33 +4926,6 @@ namespace ReversiGameSystem.Properties {
         }
 
         /// <summary>
-        ///   Busca una cadena traducida similar a Invite to match.
-        /// </summary>
-        public static string InviteMatch_DialogTitle {
-            get {
-                return ResourceManager.GetString("InviteMatch_DialogTitle", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Busca una cadena traducida similar a Enter the turn duration in seconds (10 to 120) for the match with {0}:.
-        /// </summary>
-        public static string InviteMatch_DialogPrompt {
-            get {
-                return ResourceManager.GetString("InviteMatch_DialogPrompt", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Busca una cadena traducida similar a Could not send invitation.
-        /// </summary>
-        public static string InviteMatch_ErrorTitle {
-            get {
-                return ResourceManager.GetString("InviteMatch_ErrorTitle", resourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Busca una cadena traducida similar a The friend's account is unavailable or no longer active..
         /// </summary>
         public static string InviteMatch_AccountUnavailableMessage {
@@ -4980,38 +4953,11 @@ namespace ReversiGameSystem.Properties {
         }
 
         /// <summary>
-        ///   Busca una cadena traducida similar a The account is inactive and cannot participate in match invitations..
-        /// </summary>
-        public static string InviteMatch_InactiveAccountMessage {
-            get {
-                return ResourceManager.GetString("InviteMatch_InactiveAccountMessage", resourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Busca una cadena traducida similar a You are not authorized to invite this account or you are signed in as a guest..
         /// </summary>
         public static string InviteMatch_UnauthorizedMessage {
             get {
                 return ResourceManager.GetString("InviteMatch_UnauthorizedMessage", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Busca una cadena traducida similar a The match could not be confirmed because it is no longer waiting..
-        /// </summary>
-        public static string InviteMatch_MatchNotWaitingMessage {
-            get {
-                return ResourceManager.GetString("InviteMatch_MatchNotWaitingMessage", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Busca una cadena traducida similar a Invitation not sent.
-        /// </summary>
-        public static string InviteMatch_DeliveryFailedTitle {
-            get {
-                return ResourceManager.GetString("InviteMatch_DeliveryFailedTitle", resourceCulture);
             }
         }
 

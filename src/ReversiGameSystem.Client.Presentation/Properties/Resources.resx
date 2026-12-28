@@ -1310,17 +1310,11 @@
   <data name="RemoteMatch_CloseView" xml:space="preserve"><value>Return to menu (the match remains active)</value></data>
   <data name="RemoteMatch_GuestUnavailable" xml:space="preserve"><value>Your guest session ended because it expired or the server restarted. Please enter again as a guest or sign in with an account.</value></data>
   <data name="InviteMatch_Button" xml:space="preserve"><value>Invite to match</value></data>
-  <data name="InviteMatch_DialogTitle" xml:space="preserve"><value>Invite to match</value></data>
-  <data name="InviteMatch_DialogPrompt" xml:space="preserve"><value>Enter the turn duration in seconds (10 to 120) for the match with {0}:</value></data>
-  <data name="InviteMatch_ErrorTitle" xml:space="preserve"><value>Could not send invitation</value></data>
   <data name="InviteMatch_AccountUnavailableMessage" xml:space="preserve"><value>This player is not available to receive an invitation. Please choose another friend.</value></data>
   <data name="InviteMatch_FriendshipNotFoundMessage" xml:space="preserve"><value>You no longer have an active friendship with this player. Please refresh your friends list.</value></data>
   <data name="InviteMatch_InvalidAccountIdMessage" xml:space="preserve"><value>The selected friend could not be identified. Please refresh your friends list and select them again.</value></data>
-  <data name="InviteMatch_InactiveAccountMessage" xml:space="preserve"><value>The account is inactive and cannot participate in match invitations.</value></data>
   <data name="InviteMatch_UnauthorizedMessage" xml:space="preserve"><value>You cannot access this match with your current session. Please return to the menu.</value></data>
-  <data name="InviteMatch_MatchNotWaitingMessage" xml:space="preserve"><value>The match could not be confirmed because it is no longer waiting.</value></data>
-  <data name="InviteMatch_DeliveryFailedTitle" xml:space="preserve"><value>Invitation not sent</value></data>
-  <data name="InviteMatch_DeliveryFailedMessage" xml:space="preserve"><value>The invitation email could not be delivered. No waiting match was created.</value></data>
+  <data name="InviteMatch_DeliveryFailedMessage" xml:space="preserve"><value>The match is ready, but the invitation email could not be sent. Please share the code with your friend so they can join.</value></data>
   <data name="Client_OperationFailedTitle" xml:space="preserve">
     <value>Operation could not be completed</value>
   </data>
@@ -1856,7 +1850,7 @@
     <value>Problem preparing the match</value>
   </data>
   <data name="InviteMatch_ServerConnectionFailedMessage" xml:space="preserve">
-    <value>The server could not be reached while preparing the match with your friend. Please try again when the connection is available.</value>
+    <value>The connection to the server was lost while preparing the match with your friend. Please try again when the connection is restored.</value>
   </data>
   <data name="InviteMatch_PersistenceErrorMessage" xml:space="preserve">
     <value>The server encountered a problem while preparing the match with your friend. Please try again later.</value>
@@ -1865,7 +1859,7 @@
     <value>Match no longer waiting</value>
   </data>
   <data name="InviteMatch_NotWaitingMessage" xml:space="preserve">
-    <value>This match is no longer waiting and cannot accept this change. Please return to the menu.</value>
+    <value>The match became unavailable while the invitation was being prepared. Please try again from your friends list.</value>
   </data>
   <data name="InviteMatch_UnauthorizedTitle" xml:space="preserve">
     <value>Match access unavailable</value>
@@ -1944,5 +1938,29 @@
   </data>
   <data name="Common_LocalDateTimeFormat" xml:space="preserve">
     <value>MM/dd/yyyy hh:mm:ss tt</value>
+  </data>
+  <data name="InviteMatch_CheckingEmailMessage" xml:space="preserve">
+    <value>The match is ready. Checking the invitation email to your friend…</value>
+  </data>
+  <data name="InviteMatch_EmailPendingMessage" xml:space="preserve">
+    <value>The match is ready. The invitation email is still waiting to be sent. You can share the code with your friend.</value>
+  </data>
+  <data name="InviteMatch_EmailSentMessage" xml:space="preserve">
+    <value>The invitation email was sent. Your friend can join using this match code.</value>
+  </data>
+  <data name="InviteMatch_ReadyMessage" xml:space="preserve">
+    <value>The match is ready. Your friend can join using this code.</value>
+  </data>
+  <data name="InviteMatch_EmailNoticeTitle" xml:space="preserve">
+    <value>Invitation email</value>
+  </data>
+  <data name="InviteMatch_EmailUnknownMessage" xml:space="preserve">
+    <value>The match is ready, but the result of the email delivery is not available yet. You can share the code with your friend.</value>
+  </data>
+  <data name="InviteMatch_EmailConnectionMessage" xml:space="preserve">
+    <value>The connection to the server was lost while checking the invitation email. The match had already been created. Please share the code with your friend once the connection is restored.</value>
+  </data>
+  <data name="InviteMatch_EmailServerMessage" xml:space="preserve">
+    <value>The server could not check the invitation email. The match is ready. Please share the code with your friend so they can join.</value>
   </data>
 </root>

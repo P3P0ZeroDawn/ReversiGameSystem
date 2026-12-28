@@ -82,7 +82,7 @@ internal sealed class AccountClient : IAccountClient
                 .ConfigureAwait(false);
             if (status == Proxy.EmailDeliveryStatus.Failed)
             {
-                _logger.LogWarning("The verification email could not be sent. "
+                _logger.LogWarning("The email could not be sent. "
                     + "EmailCorrelationId: {EmailCorrelationId}", correlationId);
             }
             return MapEmailDeliveryStatus(status);

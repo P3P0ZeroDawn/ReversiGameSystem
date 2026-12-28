@@ -55,7 +55,8 @@
                             Content="{Binding [Common_Saving]}"
                             Style="{StaticResource OperationProgressIndicatorStyle}" />
                     </Grid>
-                    <TextBlock Text="{Binding [WaitingForOpponent_Description]}"
+                    <TextBlock x:Name="lobbyDescriptionTextBlock"
+                               Text="{Binding [WaitingForOpponent_Description]}"
                                Style="{StaticResource AuthenticationSupportingTextStyle}"
                                TextWrapping="Wrap" TextAlignment="Center"
                                Margin="0,0,0,16" />

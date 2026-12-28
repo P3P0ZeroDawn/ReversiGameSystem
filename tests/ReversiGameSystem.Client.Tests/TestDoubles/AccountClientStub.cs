@@ -56,6 +56,11 @@ internal sealed class AccountClientStub : IAccountClient
 
     internal int DeliveryQueries { get; private set; }
 
+    internal Func<string, CancellationToken, Task<EmailDeliveryStatus>>? ReadDeliveryStatus
+    {
+        get; set;
+    }
+
     internal IssuedVerificationCode IssuedCode { get; set; } =
         new IssuedVerificationCode(DateTime.UtcNow.AddMinutes(CodeLifetimeMinutes), false, null);
 
@@ -67,8 +72,10 @@ internal sealed class AccountClientStub : IAccountClient
     public Task<EmailDeliveryStatus> GetEmailDeliveryStatus(
         string correlationId, CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         DeliveryQueries++;
-        return Task.FromResult(EmailDeliveryStatus.Unknown);
+        return ReadDeliveryStatus?.Invoke(correlationId, cancellationToken)
+            ?? Task.FromResult(EmailDeliveryStatus.Unknown);
     }
 
     public Task<AccountStatus> RequestRegistrationCode(string username, string emailAddress)

@@ -88,7 +88,7 @@ existentes. Los envíos pendientes o aceptados conservan su código y referencia
 La reserva de cola precede al guardado. Pedro comprobó manualmente la recuperación ante fallo
 y pérdida de seguimiento. Los mensajes aprobados se aplicaron en ambos idiomas, incluyendo
 consulta inicial y fin de espera sin afirmar un fallo de envío. Los avisos se verifican con
-pruebas automatizadas; las invitaciones siguen pendientes de su bloque. Registro comparte
+pruebas automatizadas; las invitaciones quedaron cerradas en su propio bloque. Registro comparte
 el seguimiento y los mensajes, pero cada nueva solicitud emite un código, sin la reutilización
 específica del login. Recuperación conserva el aviso neutral y no expone el estado de envío.
 
@@ -102,7 +102,16 @@ conexión y error del servidor, sin referencias técnicas en pantalla. Se conser
 introducido, la duración pendiente y los últimos datos recibidos; al reconectar se aplica la
 configuración recuperada. Indicadores por acción y prevención de avisos redundantes.
 Pedro comprobó los flujos manuales con servidor y BD disponibles o inaccesibles. Los avisos
-del envío de correos continúan pendientes y no forman parte de este bloque.
+del envío de correos se revisan por separado en el bloque de invitaciones.
+
+Invitaciones de `ORD-03`: **Cerrada**. La sala se abre al crear la partida y consulta el
+correo cada 2 segundos durante un máximo de 12 segundos, reutilizando la correlación WCF
+existente y `GetEmailDeliveryStatus`, sin ampliar contratos. Distingue envío pendiente,
+aceptado por el proveedor, fallido y desconocido; un fallo del correo no cancela la partida.
+Al salir de la sala o comenzar la partida se cancela la consulta. Mensajes en ambos idiomas,
+registros enlazados de partida y correo, y pruebas automatizadas implementados. Pedro comprobó
+los flujos manualmente; revisados los logs de envío aceptado, fallo SMTP, SQL inaccesible y
+pérdida de comunicación, con correlaciones coincidentes entre cliente y servidor.
 
 Fotos de creadores en partidas disponibles: **Cerrada**. `AvailableMatch.CreatorAccountId`
 opcional añadido con aprobación, catálogo actualizado y proxy regenerado. La lista consulta
@@ -131,14 +140,14 @@ versión corregida. Los logs mantienen el nombre del sistema operativo y formato
 Pedro comprobó visualmente horas y nombres de zona en ambos idiomas. Revisados los logs de
 la prueba; cliente y servidor mantienen formateadores propios con el mismo formato, sin
 compartir archivos de implementación entre ambos. Registrar la nueva biblioteca en la
-justificación de tecnologías cuando se retome ese documento. Invitaciones sigue pendiente.
+justificación de tecnologías cuando se retome ese documento. Invitaciones quedó cerrada en su propio bloque.
 `AccountSettings.timeZoneId` ya tiene un uso funcional; la limpieza general de la Fase 2
 permanece pendiente.
 
 Fotos en solicitudes de amistad: **Cerrada**. La lista carga la foto del remitente con el
 servicio de perfiles existente, conserva el avatar predeterminado ante fallos y descarta
 respuestas de sesiones o listas anteriores. Pedro comprobó las fotos manualmente; las
-pruebas cubren también los fallos y el enlace visual. Invitaciones sigue pendiente.
+pruebas cubren también los fallos y el enlace visual. Invitaciones quedó cerrada en su propio bloque.
 
 ### Caso, resultado esperado y evidencia
 

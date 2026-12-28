@@ -417,6 +417,7 @@ public sealed partial class MatchLobbyViewModelTests
         internal MatchCatalogClient Catalog { get; }
         internal int CreationCount { get; private set; }
         internal long InvitedAccountId { get; private set; }
+        internal string? InvitationEmailCorrelationId { get; private set; }
         internal long CancelledMatchId { get; private set; }
         internal Action? BeforeCreation { get; set; }
         internal bool FailCreation { get; set; }
@@ -488,6 +489,8 @@ public sealed partial class MatchLobbyViewModelTests
             long friendAccountId, Proxy.MatchConfiguration configuration)
         {
             InvitedAccountId = friendAccountId;
+            InvitationEmailCorrelationId = OperationContext.Current.IncomingMessageHeaders
+                .GetHeader<string>("CorrelationId", "urn:reversi:diagnostics:v1");
             return CreateMatch(sessionToken, configuration);
         }
 

@@ -1310,17 +1310,11 @@
   <data name="RemoteMatch_CloseView" xml:space="preserve"><value>Volver al menú (la partida continúa activa)</value></data>
   <data name="RemoteMatch_GuestUnavailable" xml:space="preserve"><value>Tu sesión de invitado terminó porque venció su tiempo de validez o el servidor se reinició. Por favor, vuelve a entrar como invitado o inicia sesión con una cuenta.</value></data>
   <data name="InviteMatch_Button" xml:space="preserve"><value>Invitar a partida</value></data>
-  <data name="InviteMatch_DialogTitle" xml:space="preserve"><value>Invitar a partida</value></data>
-  <data name="InviteMatch_DialogPrompt" xml:space="preserve"><value>Ingresa la duración del turno en segundos (10 a 120) para la partida con {0}:</value></data>
-  <data name="InviteMatch_ErrorTitle" xml:space="preserve"><value>No se pudo enviar la invitación</value></data>
   <data name="InviteMatch_AccountUnavailableMessage" xml:space="preserve"><value>Este jugador no está disponible para recibir una invitación. Por favor, elige otro amigo.</value></data>
   <data name="InviteMatch_FriendshipNotFoundMessage" xml:space="preserve"><value>Ya no tienes una amistad activa con este jugador. Por favor, actualiza tu lista de amigos.</value></data>
   <data name="InviteMatch_InvalidAccountIdMessage" xml:space="preserve"><value>No se pudo identificar al amigo seleccionado. Por favor, actualiza tu lista de amigos y vuelve a elegirlo.</value></data>
-  <data name="InviteMatch_InactiveAccountMessage" xml:space="preserve"><value>La cuenta está inactiva y no puede participar en invitaciones a partidas.</value></data>
   <data name="InviteMatch_UnauthorizedMessage" xml:space="preserve"><value>No puedes acceder a esta partida con tu sesión actual. Por favor, vuelve al menú.</value></data>
-  <data name="InviteMatch_MatchNotWaitingMessage" xml:space="preserve"><value>No se pudo confirmar la partida porque ya no está en espera.</value></data>
-  <data name="InviteMatch_DeliveryFailedTitle" xml:space="preserve"><value>Invitación no enviada</value></data>
-  <data name="InviteMatch_DeliveryFailedMessage" xml:space="preserve"><value>No se pudo enviar el correo de invitación. No se creó ninguna partida en espera.</value></data>
+  <data name="InviteMatch_DeliveryFailedMessage" xml:space="preserve"><value>La partida está lista, pero no se pudo enviar el correo de invitación. Por favor, comparte el código con tu amigo para que pueda entrar.</value></data>
   <data name="Client_OperationFailedTitle" xml:space="preserve">
     <value>No se pudo completar la operación</value>
   </data>
@@ -1856,7 +1850,7 @@
     <value>Problema al preparar la partida</value>
   </data>
   <data name="InviteMatch_ServerConnectionFailedMessage" xml:space="preserve">
-    <value>No se pudo comunicar con el servidor al preparar la partida con tu amigo. Por favor, inténtalo de nuevo cuando haya conexión.</value>
+    <value>Se perdió la comunicación con el servidor al preparar la partida con tu amigo. Por favor, vuelve a intentarlo cuando haya conexión.</value>
   </data>
   <data name="InviteMatch_PersistenceErrorMessage" xml:space="preserve">
     <value>El servidor tuvo un problema al preparar la partida con tu amigo. Por favor, inténtalo de nuevo más tarde.</value>
@@ -1865,7 +1859,7 @@
     <value>La partida ya no está en espera</value>
   </data>
   <data name="InviteMatch_NotWaitingMessage" xml:space="preserve">
-    <value>Esta partida ya no está en espera y no admite este cambio. Por favor, vuelve al menú.</value>
+    <value>La partida dejó de estar disponible mientras se preparaba la invitación. Por favor, vuelve a intentarlo desde tu lista de amigos.</value>
   </data>
   <data name="InviteMatch_UnauthorizedTitle" xml:space="preserve">
     <value>Acceso a la partida no disponible</value>
@@ -1944,5 +1938,29 @@
   </data>
   <data name="Common_LocalDateTimeFormat" xml:space="preserve">
     <value>dd/MM/yyyy hh:mm:ss tt</value>
+  </data>
+  <data name="InviteMatch_CheckingEmailMessage" xml:space="preserve">
+    <value>La partida está lista. Consultando el envío del correo a tu amigo…</value>
+  </data>
+  <data name="InviteMatch_EmailPendingMessage" xml:space="preserve">
+    <value>La partida está lista. El correo de invitación sigue pendiente de envío. Puedes compartir el código con tu amigo.</value>
+  </data>
+  <data name="InviteMatch_EmailSentMessage" xml:space="preserve">
+    <value>El correo de invitación se envió. Tu amigo puede entrar con el código de esta partida.</value>
+  </data>
+  <data name="InviteMatch_ReadyMessage" xml:space="preserve">
+    <value>La partida está lista. Tu amigo puede entrar con este código.</value>
+  </data>
+  <data name="InviteMatch_EmailNoticeTitle" xml:space="preserve">
+    <value>Correo de invitación</value>
+  </data>
+  <data name="InviteMatch_EmailUnknownMessage" xml:space="preserve">
+    <value>La partida está lista, pero todavía no se conoce el resultado del envío del correo. Puedes compartir el código con tu amigo.</value>
+  </data>
+  <data name="InviteMatch_EmailConnectionMessage" xml:space="preserve">
+    <value>Se perdió la comunicación con el servidor al consultar el envío del correo. La partida ya estaba creada. Por favor, comparte el código con tu amigo cuando se recupere la conexión.</value>
+  </data>
+  <data name="InviteMatch_EmailServerMessage" xml:space="preserve">
+    <value>El servidor no pudo consultar el envío del correo. La partida está lista. Por favor, comparte el código con tu amigo para que pueda entrar.</value>
   </data>
 </root>

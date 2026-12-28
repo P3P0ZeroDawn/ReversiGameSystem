@@ -14,16 +14,22 @@ public sealed class MatchInvitationClientTests
     private static readonly string[] RequiredResourceKeys = new[]
     {
         "InviteMatch_Button",
-        "InviteMatch_DialogTitle",
-        "InviteMatch_DialogPrompt",
-        "InviteMatch_ErrorTitle",
+        "InviteMatch_CheckingEmailMessage",
+        "InviteMatch_EmailPendingMessage",
+        "InviteMatch_EmailSentMessage",
+        "InviteMatch_ReadyMessage",
+        "InviteMatch_EmailNoticeTitle",
+        "InviteMatch_EmailUnknownMessage",
+        "InviteMatch_EmailConnectionMessage",
+        "InviteMatch_EmailServerMessage",
+        "InviteMatch_NotWaitingMessage",
+        "InviteMatch_ServerConnectionFailedMessage",
         "InviteMatch_AccountUnavailableMessage",
         "InviteMatch_FriendshipNotFoundMessage",
         "InviteMatch_InvalidAccountIdMessage",
         "RemoteMatch_InactiveAccount",
         "RemoteMatch_Unauthorized",
         "RemoteMatch_NotWaiting",
-        "InviteMatch_DeliveryFailedTitle",
         "InviteMatch_DeliveryFailedMessage"
     };
 

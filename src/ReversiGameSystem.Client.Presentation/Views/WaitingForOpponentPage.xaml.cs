@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
 using Microsoft.Extensions.Logging;
+using ReversiGameSystem.Accounts;
 using ReversiGameSystem.Features.Matches;
 using ReversiGameSystem.Localization;
 using ReversiGameSystem.Matches;
@@ -19,6 +20,7 @@ public partial class WaitingForOpponentPage : Page
     private const string SystemMatchPrefix = "SystemMatch";
     private const string MatchSettingsPrefix = "MatchSettings";
     private const string CancellationPrefix = "MatchCancellation";
+    private readonly IAccountClient _accounts;
     private readonly GameplayClient _gameplayClient;
     private readonly MatchLobbyClient _lobbyClient;
     private readonly MatchLobbyViewModel _viewModel;
@@ -29,10 +31,12 @@ public partial class WaitingForOpponentPage : Page
     private bool _terminalNoticeShown;
     private int? _pendingTurnDuration;
 
-    internal WaitingForOpponentPage(MatchLobbyClient client, LobbySnapshot lobby, string? guestName)
+    internal WaitingForOpponentPage(MatchLobbyClient client, LobbySnapshot lobby, string? guestName,
+        IAccountClient? accounts = null)
     {
         InitializeComponent();
         _lobbyClient = client;
+        _accounts = accounts ?? ClientRuntime.AccountService;
         _gameplayClient = ClientRuntime.GetGameplayClient(guestName != null);
         _viewModel = new MatchLobbyViewModel(
             client, _gameplayClient, ClientRuntime.CurrentSession, lobby);
@@ -51,17 +55,19 @@ public partial class WaitingForOpponentPage : Page
         }
     }
 
-    private void OnLoaded(object sender, RoutedEventArgs args)
+    private async void OnLoaded(object sender, RoutedEventArgs args)
     {
         _viewModel.MatchStarted += OnMatchStarted;
         _viewModel.LobbyClosed += OnLobbyClosed;
         _viewModel.ConnectionStatusChanged += OnConnectionStatusChanged;
         _viewModel.StartMonitoringLobby();
         RenderConnectionStatus();
+        await TrackInvitationEmail();
     }
 
     private void OnUnloaded(object sender, RoutedEventArgs args)
     {
+        _invitationTracking?.Cancel();
         _viewModel.StopMonitoringLobby();
         _viewModel.MatchStarted -= OnMatchStarted;
         _viewModel.LobbyClosed -= OnLobbyClosed;
@@ -80,6 +86,7 @@ public partial class WaitingForOpponentPage : Page
         {
             return;
         }
+        _invitationTracking?.Cancel();
         _navigated = true;
         NavigationService?.Navigate(new GamePage(_gameplayClient,
             ClientRuntime.GetMatchChatClient(_guestName != null),
@@ -98,6 +105,7 @@ public partial class WaitingForOpponentPage : Page
             return;
         }
 
+        _invitationTracking?.Cancel();
         _terminalNoticeShown = true;
         _dialogs.ShowInformation(this, LobbyClosedTitleKey, LobbyClosedMessageKey);
         ReturnToMenu();
@@ -123,6 +131,7 @@ public partial class WaitingForOpponentPage : Page
         }
         else if (_viewModel.HasRecoveryExpired && !_terminalNoticeShown)
         {
+            _invitationTracking?.Cancel();
             _terminalNoticeShown = true;
             string messageKey = _viewModel.HasRecoveryConnectionFailure
                 ? "WaitingForOpponent_RecoveryConnectionMessage"
@@ -263,7 +272,8 @@ public partial class WaitingForOpponentPage : Page
 
     private void EndLobbyAction()
     {
-        lobbyProgressIndicator.Tag = false;
+        lobbyProgressIndicator.Content = LocalizationManager.Instance["Common_Checking"];
+        lobbyProgressIndicator.Tag = _invitationTracking != null;
         IsEnabled = true;
     }
 
@@ -284,6 +294,7 @@ public partial class WaitingForOpponentPage : Page
         {
             return;
         }
+        _invitationTracking?.Cancel();
         _navigated = true;
         NavigationService?.Navigate(_guestName == null
             ? new MainMenuPage() : new MainMenuPage(_guestName));
@@ -296,6 +307,7 @@ public partial class WaitingForOpponentPage : Page
         {
             UpdateTurnTimeText();
             RenderConnectionStatus();
+            RenderInvitationStatus();
         }
     }
 
