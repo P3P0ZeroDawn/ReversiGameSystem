@@ -129,8 +129,8 @@ fecha. Los nombres se traducen con `TimeZoneNames` en presentación y correo, si
 el identificador guardado ni la conversión horaria. La dependencia JSON se fija en una
 versión corregida. Los logs mantienen el nombre del sistema operativo y formato uniforme.
 Pedro comprobó visualmente horas y nombres de zona en ambos idiomas. Revisados los logs de
-la prueba; la cabecera uniforme se comparte mediante un archivo enlazado al compilar, sin
-crear una dependencia entre cliente y servidor. Registrar la nueva biblioteca en la
+la prueba; cliente y servidor mantienen formateadores propios con el mismo formato, sin
+compartir archivos de implementación entre ambos. Registrar la nueva biblioteca en la
 justificación de tecnologías cuando se retome ese documento. Invitaciones sigue pendiente.
 `AccountSettings.timeZoneId` ya tiene un uso funcional; la limpieza general de la Fase 2
 permanece pendiente.

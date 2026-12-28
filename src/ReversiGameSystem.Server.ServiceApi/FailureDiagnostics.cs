@@ -8,7 +8,6 @@ using System.Net.Sockets;
 using System.Security.Authentication;
 using System.Text;
 using System.Threading;
-using ReversiGameSystem.Diagnostics;
 using ReversiGameSystem.Server.Application.Common;
 using ReversiGameSystem.Server.Application.Players;
 

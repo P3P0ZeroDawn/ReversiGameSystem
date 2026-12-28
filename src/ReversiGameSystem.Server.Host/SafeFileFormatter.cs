@@ -2,7 +2,6 @@ using System;
 using System.Globalization;
 using System.IO;
 using Microsoft.Extensions.Logging;
-using ReversiGameSystem.Diagnostics;
 using ReversiGameSystem.Server.Application.Common;
 using ReversiGameSystem.Server.ServiceApi;
 using Serilog.Events;

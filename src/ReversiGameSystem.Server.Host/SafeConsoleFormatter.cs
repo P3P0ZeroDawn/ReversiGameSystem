@@ -4,7 +4,6 @@ using System.IO;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Logging.Console;
-using ReversiGameSystem.Diagnostics;
 using ReversiGameSystem.Server.Application.Common;
 using ReversiGameSystem.Server.ServiceApi;
 

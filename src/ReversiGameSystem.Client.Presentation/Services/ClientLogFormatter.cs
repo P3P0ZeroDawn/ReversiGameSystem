@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.IO;
 using Microsoft.Extensions.Logging;
-using ReversiGameSystem.Diagnostics;
 using ReversiGameSystem.Infrastructure;
 using Serilog.Events;
 using Serilog.Formatting;

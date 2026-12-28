@@ -1,7 +1,7 @@
 using System;
 using System.Globalization;
 
-namespace ReversiGameSystem.Diagnostics;
+namespace ReversiGameSystem.Infrastructure;
 
 internal static class LogTimestampFormatter
 {

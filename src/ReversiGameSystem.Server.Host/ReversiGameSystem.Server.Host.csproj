@@ -29,8 +29,4 @@
     <InternalsVisibleTo Include="ReversiGameSystem.Server.Tests" />
     <Reference Include="System.ServiceModel" />
   </ItemGroup>
-  <ItemGroup>
-    <Compile Include="..\Diagnostics\LogTimestampFormatter.cs"
-             Link="Diagnostics\LogTimestampFormatter.cs" />
-  </ItemGroup>
 </Project>
