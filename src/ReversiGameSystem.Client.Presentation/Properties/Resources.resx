@@ -1291,8 +1291,8 @@
   <data name="LoginScreen_InvalidCodeMessage" xml:space="preserve"><value>Check the code and try again.</value></data>
   <data name="LoginScreen_ExpiredCodeTitle" xml:space="preserve"><value>Verification code expired</value></data>
   <data name="LoginScreen_ExpiredCodeMessage" xml:space="preserve"><value>This code is no longer valid because it expired or its verification attempts were exhausted. Sign in again to request a new code.</value></data>
-  <data name="Session_CloseFailedTitle" xml:space="preserve"><value>Sign-out not confirmed</value></data>
-  <data name="Session_CloseFailedMessage" xml:space="preserve"><value>The server could not confirm session closure. Please try again.</value></data>
+  <data name="Session_CloseFailedTitle" xml:space="preserve"><value>Could not sign out</value></data>
+  <data name="Session_CloseFailedMessage" xml:space="preserve"><value>A communication problem with the server prevented receiving the sign-out response. Please try again.</value></data>
   <data name="Friends_Refresh" xml:space="preserve"><value>Refresh friends</value></data>
   <data name="Friends_Loading" xml:space="preserve"><value>Loading friends…</value></data>
   <data name="Friends_Online" xml:space="preserve"><value>Online</value></data>
@@ -1301,9 +1301,7 @@
   <data name="Friends_SessionUnavailable" xml:space="preserve"><value>Your session cannot access friends. Sign in again.</value></data>
   <data name="RemoteMatch_SessionExpired" xml:space="preserve"><value>Your session ended because it expired or the server restarted. Please sign in again to continue.</value></data>
   <data name="RemoteMatch_AccessRejected" xml:space="preserve"><value>You cannot access this match in its current state.</value></data>
-  <data name="RemoteMatch_ServerFailure" xml:space="preserve"><value>The server could not complete this operation. Try again later.</value></data>
   <data name="RemoteMatch_ConnectionFailed" xml:space="preserve"><value>The connection to the match was lost. Trying to restore it…</value></data>
-  <data name="RemoteMatch_NotAvailable" xml:space="preserve"><value>This option is not available yet.</value></data>
   <data name="RemoteMatch_MovesUnavailable" xml:space="preserve"><value>The match is not ready yet. Please wait for it to load.</value></data>
   <data name="RemoteMatch_StateFormat" xml:space="preserve"><value>Black: {0}   White: {1}   Your seat: {2}   Turn duration: {3} s</value></data>
   <data name="RemoteMatch_Send" xml:space="preserve"><value>Send</value></data>
@@ -1315,12 +1313,6 @@
   <data name="InviteMatch_InvalidAccountIdMessage" xml:space="preserve"><value>The selected friend could not be identified. Please refresh your friends list and select them again.</value></data>
   <data name="InviteMatch_UnauthorizedMessage" xml:space="preserve"><value>You cannot access this match with your current session. Please return to the menu.</value></data>
   <data name="InviteMatch_DeliveryFailedMessage" xml:space="preserve"><value>The match is ready, but the invitation email could not be sent. Please share the code with your friend so they can join.</value></data>
-  <data name="Client_OperationFailedTitle" xml:space="preserve">
-    <value>Operation could not be completed</value>
-  </data>
-  <data name="Client_OperationFailedMessage" xml:space="preserve">
-    <value>The operation could not be completed. Reference: {0}.</value>
-  </data>
   <data name="Client_FatalErrorTitle" xml:space="preserve">
     <value>Unexpected application error</value>
   </data>
@@ -1355,12 +1347,6 @@
   <data name="Account_SessionExpiredMessage" xml:space="preserve">
     <value>Your session ended because it expired or the server restarted. Please sign in again to continue.</value>
   </data>
-  <data name="Account_ServiceUnavailableTitle" xml:space="preserve">
-    <value>Connection unavailable</value>
-  </data>
-  <data name="Account_ServiceUnavailableMessage" xml:space="preserve">
-    <value>The operation could not be confirmed. Check your connection before trying again.</value>
-  </data>
   <data name="AccountDeactivation_PasswordTitle" xml:space="preserve">
     <value>Confirm account deactivation</value>
   </data>
@@ -1372,12 +1358,6 @@
   </data>
   <data name="Account_InvalidPasswordMessage" xml:space="preserve">
     <value>The new password does not meet the password requirements. Review the requirements and try again.</value>
-  </data>
-  <data name="Friendship_ServiceUnavailableTitle" xml:space="preserve">
-    <value>Connection unavailable</value>
-  </data>
-  <data name="Friendship_ServiceUnavailableMessage" xml:space="preserve">
-    <value>We couldn't reach the server to confirm the friendship operation. Check its current state before trying again.</value>
   </data>
   <data name="FriendRequests_ReviewButton" xml:space="preserve">
     <value>Review request</value>
@@ -1981,8 +1961,8 @@
   <data name="Game_PlayerPicturesConnectionMessage" xml:space="preserve">
     <value>The photos could not be loaded because the connection to the server was lost. You can continue playing with the default pictures.</value>
   </data>
-  <data name="Game_InstructionsUnavailableMessage" xml:space="preserve">
-    <value>The game instructions could not be opened. You can close this notice and continue playing.</value>
+  <data name="Instructions_UnavailableMessage" xml:space="preserve">
+    <value>The game instructions could not be loaded. You can keep playing.</value>
   </data>
   <data name="Chat_SendConnectionMessage" xml:space="preserve">
     <value>The connection to chat was lost. Please send the message again when the connection is restored.</value>
@@ -2058,5 +2038,20 @@
   </data>
   <data name="Game_RecoveredConnectionMessageOpponent" xml:space="preserve">
     <value>The connection was restored. It is your opponent’s turn.</value>
+  </data>
+  <data name="Session_CloseServerFailureMessage" xml:space="preserve">
+    <value>The server encountered a problem while signing you out. Please try again.</value>
+  </data>
+  <data name="Instructions_UnavailableTitle" xml:space="preserve">
+    <value>Could not open the instructions</value>
+  </data>
+  <data name="LoginScreen_SavedLanguageTitle" xml:space="preserve">
+    <value>Your preferred language could not be applied</value>
+  </data>
+  <data name="LoginScreen_SavedLanguageUnavailableMessage" xml:space="preserve">
+    <value>The saved language is not available in the game. You will continue in {0}. You can choose another language from the language selector.</value>
+  </data>
+  <data name="LoginScreen_SavedLanguageResourcesMessage" xml:space="preserve">
+    <value>Your preferred language could not be loaded. You will continue in {0}. You can choose another language from the language selector.</value>
   </data>
 </root>

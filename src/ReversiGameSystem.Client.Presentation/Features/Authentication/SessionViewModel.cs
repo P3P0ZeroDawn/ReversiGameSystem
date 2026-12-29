@@ -10,18 +10,21 @@ namespace ReversiGameSystem.Features.Authentication;
 
 internal sealed class SessionViewModel
 {
-    private const string SavedLanguageUnavailableMessage =
-        "The saved language could not be applied.";
     private readonly ISessionClient _sessions;
     private readonly ClientSession _session;
+    private readonly LocalizationManager _localization;
     private bool _active = true;
     private int _viewVersion;
 
-    internal SessionViewModel(ISessionClient sessions, ClientSession session)
+    internal SessionViewModel(ISessionClient sessions, ClientSession session,
+        LocalizationManager? localization = null)
     {
+        _localization = localization ?? LocalizationManager.Instance;
         _sessions = sessions ?? throw new ArgumentNullException(nameof(sessions));
         _session = session ?? throw new ArgumentNullException(nameof(session));
     }
+
+    internal LanguageChangeResult SavedLanguageStatus { get; private set; }
 
     internal bool IsSubmitting { get; private set; }
 
@@ -85,6 +88,7 @@ internal sealed class SessionViewModel
     internal async Task<SessionStatus> CompleteLogin(
         string loginIdentifier, string verificationCode)
     {
+        SavedLanguageStatus = LanguageChangeResult.Success;
         SessionStatus availability = EvaluateSessionOperation();
         if (availability != SessionStatus.Success)
         {
@@ -108,12 +112,7 @@ internal sealed class SessionViewModel
             if (status == SessionStatus.Success)
             {
                 AuthenticatedAccountSession confirmed = _sessions.ReadAuthenticatedSession();
-                LanguageChangeResult language = LocalizationManager.Instance.TrySetCulture(
-                    confirmed.PreferredLocaleCode);
-                if (language != LanguageChangeResult.Success)
-                {
-                    throw new InvalidOperationException(SavedLanguageUnavailableMessage);
-                }
+                SavedLanguageStatus = _localization.TrySetCulture(confirmed.PreferredLocaleCode);
                 _session.StartAuthenticated(confirmed);
             }
             return status;

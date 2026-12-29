@@ -21,6 +21,129 @@ namespace ReversiGameSystem.Client.Tests;
 public sealed partial class LoginScreenTests
 {
     [TestMethod]
+    [DataRow(false, "en-US", "Language_English")]
+    [DataRow(false, "es-MX", "Language_Spanish")]
+    [DataRow(true, "en-US", "Language_English")]
+    public void Login_SavedLanguageFails_ShowsOneLocalizedWarning(
+        bool missingResources, string currentCulture, string languageKey)
+    {
+        void VerifyWarning(ModalDialogDriver dialogs, bool menuRequested,
+            PreferencesClientFake preferences)
+        {
+            string key = missingResources ? "LoginScreen_SavedLanguageResourcesMessage"
+                : "LoginScreen_SavedLanguageUnavailableMessage";
+            string expected = string.Format(LocalizationManager.Instance[key],
+                LocalizationManager.Instance[languageKey]);
+
+            Assert.AreEqual((Message: expected, Count: 1),
+                (Message: dialogs.LastMessage, Count: dialogs.MessageCount));
+        }
+        VerifyLanguageFallback(missingResources, VerifyWarning, currentCulture);
+    }
+
+    [TestMethod]
+    public void Login_SavedLanguageFails_ContinuesToMenu()
+    {
+        void VerifyNavigation(ModalDialogDriver dialogs, bool menuRequested,
+            PreferencesClientFake preferences)
+        {
+            Assert.IsTrue(menuRequested);
+        }
+        VerifyLanguageFallback(false, VerifyNavigation);
+    }
+
+    [TestMethod]
+    public void Login_SavedLanguageFails_DoesNotWritePreferences()
+    {
+        void VerifyNoWrites(ModalDialogDriver dialogs, bool menuRequested,
+            PreferencesClientFake preferences)
+        {
+            Assert.AreEqual(0, preferences.WriteCalls);
+        }
+        VerifyLanguageFallback(false, VerifyNoWrites);
+    }
+
+    private static void VerifyLanguageFallback(bool missingResources,
+        Action<ModalDialogDriver, bool, PreferencesClientFake> verify,
+        string currentCulture = "en-US")
+    {
+        const long AccountId = 7;
+        void VerifyScreen()
+        {
+            LocalizationManager localization = LocalizationManager.Instance;
+            string previousCulture = localization.CultureName;
+            localization.TrySetCulture(currentCulture);
+            string savedCulture = missingResources ? "es-MX" : "fr-FR";
+            ClientSession session = new ClientSession();
+            SessionClientStub sessions = new SessionClientStub(
+                Task.FromResult(SessionStatus.Success))
+            {
+                AuthenticatedSession = new AuthenticatedAccountSession(ExistingSessionToken,
+                    AccountId, LoginIdentifier, "player@example.test", savedCulture,
+                    DateTime.UtcNow.AddHours(1))
+            };
+            PreferencesClientFake preferences = new PreferencesClientFake
+            {
+                Preferences = new PlayerPreferences
+                {
+                    PreferredLocaleCode = savedCulture,
+                    TimeZoneId = TimeZoneInfo.Local.Id
+                }
+            };
+            LocalizationManager language = missingResources
+                ? new LocalizationManager(
+                    new LanguageChangeServiceTests.LanguageResourceManagerStub("MissingResources"))
+                : localization;
+            LoginScreenPage page = new LoginScreenPage(
+                new SessionViewModel(sessions, session, language),
+                new AccountViewModel(new AccountClientStub(), session), CreatePreferences);
+            Frame frame = new Frame { Content = page };
+            Window window = new Window
+            {
+                Content = frame,
+                ShowInTaskbar = false,
+                Left = OffscreenPosition,
+                Top = OffscreenPosition
+            };
+            bool menuRequested = false;
+            void OnNavigating(object sender, NavigatingCancelEventArgs arguments)
+            {
+                if (arguments.Content is MainMenuPage)
+                {
+                    menuRequested = true;
+                    arguments.Cancel = true;
+                }
+            }
+            SettingsViewModel CreatePreferences()
+            {
+                return new SettingsViewModel(preferences, session);
+            }
+            frame.Navigating += OnNavigating;
+            try
+            {
+                window.Show();
+                MatchScreenTests.PumpUntil(() => page.IsLoaded);
+                ((TextBox)page.FindName("loginTextBox")).Text = LoginIdentifier;
+                ((PasswordInput)page.FindName("passwordInput")).Password = Password;
+                using ModalDialogDriver dialogs = new ModalDialogDriver(
+                    ModalDialogDriver.ConfirmVerificationCode);
+                Button submit = (Button)page.FindName("loginButton");
+
+                dialogs.Submit(submit, () => submit.IsEnabled);
+
+                verify(dialogs, menuRequested, preferences);
+            }
+            finally
+            {
+                frame.Navigating -= OnNavigating;
+                window.Close();
+                localization.TrySetCulture(previousCulture);
+            }
+        }
+        WpfTestApplication.Current.VerifyScreen(VerifyScreen);
+    }
+
+    [TestMethod]
     [DataRow(false, "LoginScreen_LoadPreferencesMessage")]
     [DataRow(true, "LoginScreen_LoadPreferencesConnectionMessage")]
     public void Login_PreferencesLoadFails_ShowsSpecificWarning(
@@ -87,7 +210,8 @@ public sealed partial class LoginScreenTests
     {
         const long AccountId = 7;
         ClientSession session = new ClientSession();
-        SessionClientStub sessions = new SessionClientStub(Task.FromResult(SessionStatus.Success))
+        SessionClientStub sessions = new SessionClientStub(
+                Task.FromResult(SessionStatus.Success))
         {
             AuthenticatedSession = new AuthenticatedAccountSession(ExistingSessionToken,
                 AccountId, LoginIdentifier, "player@example.test",

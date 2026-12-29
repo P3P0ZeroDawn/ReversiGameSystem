@@ -157,6 +157,41 @@ public sealed class MainMenuScreenTests
     }
 
     [TestMethod]
+    public void MainMenu_LogoutServerFailure_ShowsSpecificMessage()
+    {
+        void VerifyFailure(MainMenuPage page)
+        {
+            Button logout = (Button)page.FindName("logoutButton");
+            using ModalDialogDriver dialogs = new ModalDialogDriver(dialog => dialog.Close());
+
+            dialogs.Submit(logout, () => page.IsEnabled);
+
+            Assert.AreEqual(LocalizationManager.Instance["Session_CloseServerFailureMessage"],
+                dialogs.LastMessage);
+        }
+        Exception failure = new FaultException<ServerProxy.ServiceFault>(
+            new ServerProxy.ServiceFault());
+        VerifyMenu(CreateFriends(), VerifyFailure, closeFailure: failure);
+    }
+
+    [TestMethod]
+    public void MainMenu_InstructionsResourceMissing_ShowsSpecificMessage()
+    {
+        void VerifyFailure(MainMenuPage page)
+        {
+            Button instructions = (Button)page.FindName("instructionsButton");
+            using ModalDialogDriver dialogs = new ModalDialogDriver(dialog => dialog.Close());
+
+            dialogs.Submit(instructions, () => instructions.IsEnabled);
+
+            Assert.AreEqual(LocalizationManager.Instance["Instructions_UnavailableMessage"],
+                dialogs.LastMessage);
+        }
+        InstructionsService instructions = new InstructionsService(_ => string.Empty);
+        VerifyMenu(CreateFriends(), VerifyFailure, instructionsService: instructions);
+    }
+
+    [TestMethod]
     public void MainMenu_LogoutUnavailable_ShowsRetryMessage()
     {
         void VerifySession(MainMenuPage page)
@@ -384,7 +419,8 @@ public sealed class MainMenuScreenTests
     }
 
     private static void VerifyMenu(FriendshipStub friends, Action<MainMenuPage> verification,
-        SessionStatus closeStatus = SessionStatus.Success)
+        SessionStatus closeStatus = SessionStatus.Success, Exception? closeFailure = null,
+        InstructionsService? instructionsService = null)
     {
         using LeaderboardHost host = new LeaderboardHost();
         ClientSession session = new ClientSession();
@@ -392,7 +428,8 @@ public sealed class MainMenuScreenTests
             "Alice", "alice@example.test", "en-US", DateTime.MaxValue));
         SessionStub sessions = new SessionStub(Task.FromResult(SessionStatus.Success))
         {
-            CloseStatus = closeStatus
+            CloseStatus = closeStatus,
+            CloseFailure = closeFailure
         };
         ClientErrorHandler errors = new ClientErrorHandler(
             NullLogger<ClientErrorHandler>.Instance, (title, message) => Assert.Fail(message));
@@ -406,7 +443,7 @@ public sealed class MainMenuScreenTests
         FrameworkElement CreateMenuFrame()
         {
             page = new MainMenuPage(new FriendshipViewModel(friends, session), leaderboard,
-                new SessionViewModel(sessions, session));
+                new SessionViewModel(sessions, session), instructionsService);
             return new Frame { Content = page };
         }
         WpfTestApplication.Current.VerifyLoadedControl(CreateMenuFrame, VerifyLoadedMenu);

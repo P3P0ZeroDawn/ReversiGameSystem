@@ -11,6 +11,7 @@ using ReversiGameSystem.Chat;
 using ReversiGameSystem.Friendships;
 using ReversiGameSystem.Infrastructure;
 using ReversiGameSystem.Leaderboards;
+using ReversiGameSystem.Localization;
 using ReversiGameSystem.Matches;
 using ReversiGameSystem.Preferences;
 using ReversiGameSystem.Profiles;
@@ -151,6 +152,14 @@ internal static class ClientRuntime
 
     internal static ClientErrorHandler Errors { get; } = new ClientErrorHandler(
         Logging.Value.CreateLogger<ClientErrorHandler>(), ShowErrorMessage);
+
+    internal static void RecordLoginLanguageFallback(LanguageChangeResult status)
+    {
+        Logging.Value.CreateLogger(typeof(ClientRuntime).FullName ?? nameof(ClientRuntime))
+            .LogWarning("The saved login language could not be applied. "
+                + "LanguageResult: {LanguageResult}. ActiveCulture: {ActiveCulture}",
+                status, LocalizationManager.Instance.CultureName);
+    }
 
     internal static void WarmUpSessionChannel()
     {

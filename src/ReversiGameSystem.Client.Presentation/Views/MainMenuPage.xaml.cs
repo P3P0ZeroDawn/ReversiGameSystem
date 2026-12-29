@@ -30,8 +30,7 @@ public partial class MainMenuPage : Page
     private readonly SessionViewModel _sessionViewModel;
     private readonly DialogService _dialogService =
         new DialogService(LocalizationManager.Instance);
-    private readonly InstructionsService _instructionsService =
-        new InstructionsService(key => LocalizationManager.Instance[key]);
+    private readonly InstructionsService _instructionsService;
     private readonly FriendshipViewModel _friendsViewModel;
     private bool _friendsSubscribed;
     private readonly LeaderboardViewModel _leaderboardViewModel;
@@ -49,8 +48,11 @@ public partial class MainMenuPage : Page
     }
 
     internal MainMenuPage(FriendshipViewModel friendsViewModel,
-        LeaderboardViewModel leaderboardViewModel, SessionViewModel sessionViewModel)
+        LeaderboardViewModel leaderboardViewModel, SessionViewModel sessionViewModel,
+        InstructionsService? instructionsService = null)
     {
+        _instructionsService = instructionsService
+            ?? new InstructionsService(key => LocalizationManager.Instance[key]);
         _leaderboardViewModel = leaderboardViewModel
             ?? throw new ArgumentNullException(nameof(leaderboardViewModel));
         _sessionViewModel = sessionViewModel
@@ -161,16 +163,13 @@ public partial class MainMenuPage : Page
             ClientRuntime.ProfileService, ClientRuntime.Errors);
     }
 
-    private void ReportMenuOperationFailure(Exception exception, string operation)
+    private void ReportMenuFailure(Exception exception, string operation,
+        string titleKey, string messageKey)
     {
+        ClientRuntime.Errors.RecordFailure(exception, operation, LogLevel.Error);
         if (IsLoaded)
         {
-            ClientRuntime.Errors.ReportOperationFailure(exception, operation);
-        }
-        else
-        {
-            ClientRuntime.Errors.RecordFailure(
-                exception, operation, LogLevel.Error);
+            _dialogService.ShowError(this, titleKey, messageKey);
         }
     }
 
@@ -640,7 +639,8 @@ public partial class MainMenuPage : Page
         }
         catch (FaultException<ServerProxy.ServiceFault> exception)
         {
-            ReportMenuOperationFailure(exception, nameof(OnLogoutClick));
+            ReportMenuFailure(exception, nameof(SessionViewModel.CloseCurrentSession),
+                "Session_CloseFailedTitle", "Session_CloseServerFailureMessage");
         }
         finally
         {
@@ -668,7 +668,8 @@ public partial class MainMenuPage : Page
         catch (Exception exception) when (exception is MissingManifestResourceException
             or MissingSatelliteAssemblyException)
         {
-            ClientRuntime.Errors.ReportOperationFailure(exception, nameof(InstructionsService));
+            ReportMenuFailure(exception, nameof(InstructionsService.LoadGeneral),
+                "Instructions_UnavailableTitle", "Instructions_UnavailableMessage");
         }
     }
 

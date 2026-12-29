@@ -7,8 +7,6 @@ namespace ReversiGameSystem.Services;
 
 internal sealed class ClientErrorHandler
 {
-    private const string OperationTitleKey = "Client_OperationFailedTitle";
-    private const string OperationMessageKey = "Client_OperationFailedMessage";
     private const string FatalTitleKey = "Client_FatalErrorTitle";
     private const string FatalMessageKey = "Client_FatalErrorMessage";
     private const string DiagnosticsUnavailableMessageKey = "Client_DiagnosticsUnavailableMessage";
@@ -35,24 +33,6 @@ internal sealed class ClientErrorHandler
     }
 
     internal bool DiagnosticsUnavailable { get; private set; }
-
-    internal void ReportOperationFailure(Exception exception, string operation,
-        string messageKey = OperationMessageKey)
-    {
-        LocalizationManager localization = LocalizationManager.Instance;
-        string message;
-        lock (_failureLogLock)
-        {
-            string incidentId = RecordFailure(exception, operation, LogLevel.Error);
-            message = string.Format(localization[messageKey], incidentId);
-            if (DiagnosticsUnavailable)
-            {
-                message += Environment.NewLine + string.Format(
-                    localization[DiagnosticsUnavailableMessageKey], incidentId);
-            }
-        }
-        _showMessage(localization[OperationTitleKey], message);
-    }
 
     internal void ReportFatalFailure(Exception exception, string operation)
     {

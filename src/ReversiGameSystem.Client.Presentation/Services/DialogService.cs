@@ -140,7 +140,6 @@ internal sealed class DialogService
                 "FriendRequestResponse_AlreadyProcessed",
             FriendshipStatus.UnauthorizedRequest => "FriendRequestResponse_Unauthorized",
             FriendshipStatus.FriendshipNotFound => "FriendRemoval_NotFound",
-            FriendshipStatus.ServiceUnavailable => "Friendship_ServiceUnavailable",
             _ => throw new ArgumentOutOfRangeException(nameof(status))
         };
         ShowWarning(source, resourcePrefix + TitleSuffix, resourcePrefix + MessageSuffix);
@@ -187,7 +186,6 @@ internal sealed class DialogService
             AccountStatus.InactiveAccount => "LoginScreen_AccountInactive",
             AccountStatus.MissingSessionToken or AccountStatus.InvalidSession =>
                 "Account_SessionExpired",
-            AccountStatus.ServiceUnavailable => "Account_ServiceUnavailable",
             _ => throw new ArgumentOutOfRangeException(nameof(status))
         };
         ShowWarning(source, resourcePrefix + TitleSuffix, resourcePrefix + MessageSuffix);

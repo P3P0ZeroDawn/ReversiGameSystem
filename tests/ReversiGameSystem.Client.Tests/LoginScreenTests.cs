@@ -236,6 +236,7 @@ public sealed partial class LoginScreenTests
         internal int GuestSessionRequests { get; private set; }
 
         internal SessionStatus CloseStatus { get; set; } = SessionStatus.Success;
+        internal Exception? CloseFailure { get; set; }
 
         public IssuedVerificationCode ReadIssuedCode()
         {
@@ -265,7 +266,8 @@ public sealed partial class LoginScreenTests
 
         public Task<SessionStatus> CloseSession(string sessionToken)
         {
-            return Task.FromResult(CloseStatus);
+            return CloseFailure == null ? Task.FromResult(CloseStatus)
+                : Task.FromException<SessionStatus>(CloseFailure);
         }
 
         public Task<SessionStatus> ReportSessionHeartbeat(string sessionToken)

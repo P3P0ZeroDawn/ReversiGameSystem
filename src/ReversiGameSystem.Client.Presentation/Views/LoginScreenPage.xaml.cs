@@ -157,6 +157,7 @@ public partial class LoginScreenPage : Page
                 }
                 if (status == SessionStatus.Success)
                 {
+                    ShowSavedLanguageWarning();
                     await OpenAuthenticatedMenu();
                     return;
                 }
@@ -180,6 +181,24 @@ public partial class LoginScreenPage : Page
         {
             loginProgressIndicator.Tag = false;
         }
+    }
+
+    private void ShowSavedLanguageWarning()
+    {
+        LanguageChangeResult status = _viewModel.SavedLanguageStatus;
+        if (status == LanguageChangeResult.Success)
+        {
+            return;
+        }
+        LocalizationManager localization = LocalizationManager.Instance;
+        ClientRuntime.RecordLoginLanguageFallback(status);
+        string messageKey = status == LanguageChangeResult.NotAvailable
+            ? "LoginScreen_SavedLanguageUnavailableMessage"
+            : "LoginScreen_SavedLanguageResourcesMessage";
+        string languageKey = localization.CultureName == "es-MX"
+            ? "Language_Spanish" : "Language_English";
+        _dialogService.ShowWarning(this, "LoginScreen_SavedLanguageTitle", messageKey,
+            localization[languageKey]);
     }
 
     private static SettingsViewModel CreateSettingsViewModel()

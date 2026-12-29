@@ -37,6 +37,41 @@ public sealed class SessionViewModelTests
     }
 
     [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public async Task CompleteLogin_SavedLanguageFails_PreservesIdentityAndCurrentLanguage(
+        bool missingResources)
+    {
+        LocalizationManager.Instance.TrySetCulture("en-US");
+        using SessionHost host = new SessionHost
+        {
+            PreferredLocaleCode = missingResources ? "es-MX" : "fr-FR"
+        };
+        ClientSession current = new ClientSession();
+        LocalizationManager localization = missingResources
+            ? new LocalizationManager(new LanguageChangeServiceTests.LanguageResourceManagerStub(
+                "MissingResources")) : LocalizationManager.Instance;
+        SessionViewModel model = new SessionViewModel(host.Client, current, localization);
+
+        await model.CompleteLogin(LoginIdentifier, AcceptedCode);
+
+        Assert.AreEqual((Token: ConfirmedToken, Culture: "en-US"),
+            (Token: current.SessionToken, Culture: localization.CultureName));
+    }
+
+    [TestMethod]
+    public async Task CompleteLogin_UnavailableLanguage_PreservesSavedPreference()
+    {
+        const string SavedCulture = "fr-FR";
+        using SessionHost host = new SessionHost { PreferredLocaleCode = SavedCulture };
+        SessionViewModel model = new SessionViewModel(host.Client, new ClientSession());
+
+        await model.CompleteLogin(LoginIdentifier, AcceptedCode);
+
+        Assert.AreEqual(SavedCulture, host.Client.ReadAuthenticatedSession().PreferredLocaleCode);
+    }
+
+    [TestMethod]
     public async Task CompleteLogin_ConfirmedSession_AppliesIdentityAndSavedLanguage()
     {
         using SessionHost host = new SessionHost();
@@ -308,6 +343,7 @@ public sealed class SessionViewModelTests
         internal Action? BeforeCloseReply { get; set; }
         internal bool RateLimited { get; set; }
         internal bool FailLogin { get; set; }
+        internal string PreferredLocaleCode { get; set; } = "es-MX";
         internal bool MalformedLogin { get; set; }
         internal bool Unavailable { get; set; }
         internal Proxy.IssuedVerificationCode IssuedCode { get; } =
@@ -365,7 +401,7 @@ public sealed class SessionViewModelTests
                 SessionToken = MalformedLogin ? string.Empty : ConfirmedToken,
                 Account = new Proxy.AccountReference { AccountId = 7, Username = LoginIdentifier },
                 EmailAddress = "player@example.test",
-                PreferredLocaleCode = "es-MX",
+                PreferredLocaleCode = PreferredLocaleCode,
                 ExpiresAtUtc = DateTime.UtcNow.AddHours(1)
             };
         }

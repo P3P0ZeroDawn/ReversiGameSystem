@@ -539,7 +539,7 @@ public partial class GamePage : Page
             or MissingSatelliteAssemblyException or FormatException)
         {
             ReportGameplayFailure(exception, nameof(InstructionsService),
-                "Game_InstructionsUnavailableMessage");
+                "Instructions_UnavailableMessage");
         }
     }
 

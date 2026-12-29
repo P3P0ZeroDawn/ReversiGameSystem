@@ -68,7 +68,7 @@ public sealed partial class LanguageChangeServiceTests
             CultureInfo previousUiCulture = Thread.CurrentThread.CurrentUICulture;
             CultureInfo? previousDefaultCulture = CultureInfo.DefaultThreadCurrentCulture;
             CultureInfo? previousDefaultUiCulture = CultureInfo.DefaultThreadCurrentUICulture;
-            FailingResourceManager resources = new FailingResourceManager(failure);
+            LanguageResourceManagerStub resources = new LanguageResourceManagerStub(failure);
             try
             {
                 Thread.CurrentThread.CurrentUICulture = CultureInfo.GetCultureInfo(EnglishCulture);
@@ -128,12 +128,12 @@ public sealed partial class LanguageChangeServiceTests
         throw new InvalidOperationException("Guest language changes must not save preferences.");
     }
 
-    private sealed class FailingResourceManager : ResourceManager
+    internal sealed class LanguageResourceManagerStub : ResourceManager
     {
         private readonly string _failure;
         private readonly ResourceSet _incompleteResources;
 
-        internal FailingResourceManager(string failure)
+        internal LanguageResourceManagerStub(string failure)
             : base(Properties.Resources.ResourceManager.BaseName, typeof(App).Assembly)
         {
             _failure = failure;
