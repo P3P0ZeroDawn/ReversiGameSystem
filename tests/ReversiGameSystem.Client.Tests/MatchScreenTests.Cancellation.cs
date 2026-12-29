@@ -172,12 +172,14 @@ public sealed partial class MatchScreenTests
     }
 
     private static void VerifyCancellationScreen(
-        Action<MatchLobbyClient, MatchLobbyClient, GameplayClient, MatchChatClient> verification)
+        Action<MatchLobbyClient, MatchLobbyClient, GameplayClient, MatchChatClient> verification,
+        Action<InMemoryClientWcfHost>? configureHost = null)
     {
         void VerifyCancellation()
         {
             SynchronizationContext.SetSynchronizationContext(null);
             using InMemoryClientWcfHost host = new InMemoryClientWcfHost();
+            configureHost?.Invoke(host);
             SessionClient sessions = new SessionClient(NullLogger<SessionClient>.Instance,
                 () => new Proxy.SessionServiceClient(
                     InMemoryClientWcfHost.CreateBinding(), host.SessionEndpoint));

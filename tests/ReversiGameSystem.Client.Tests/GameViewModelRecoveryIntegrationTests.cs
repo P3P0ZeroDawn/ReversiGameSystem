@@ -22,7 +22,7 @@ public sealed class GameViewModelRecoveryIntegrationTests
     private static readonly TimeSpan FailureNotificationTimeout = TimeSpan.FromSeconds(5);
 
     [TestMethod]
-    public void RecoverMatchConnection_UnexpectedServiceFault_ReportsOriginalFaultType()
+    public void RecoverMatchConnection_TechnicalServiceFault_ReportsOriginalFaultType()
     {
         GameplayRecoveryScenario scenario = new GameplayRecoveryScenario();
 
@@ -32,7 +32,7 @@ public sealed class GameViewModelRecoveryIntegrationTests
     }
 
     [TestMethod]
-    public void RecoverMatchConnection_UnexpectedServiceFault_PreservesServerCorrelation()
+    public void RecoverMatchConnection_TechnicalServiceFault_PreservesServerCorrelation()
     {
         GameplayRecoveryScenario scenario = new GameplayRecoveryScenario();
         string expectedCorrelation = ServerCorrelation;
@@ -45,7 +45,7 @@ public sealed class GameViewModelRecoveryIntegrationTests
     }
 
     [TestMethod]
-    public void RecoverMatchConnection_UnexpectedServiceFault_DoesNotReportConnectionTimeout()
+    public void RecoverMatchConnection_TechnicalServiceFault_DoesNotReportConnectionTimeout()
     {
         GameplayRecoveryScenario scenario = new GameplayRecoveryScenario();
 
@@ -56,7 +56,7 @@ public sealed class GameViewModelRecoveryIntegrationTests
     }
 
     [TestMethod]
-    public void RecoverMatchConnection_UnexpectedServiceFault_ClearsReconnectionIndicator()
+    public void RecoverMatchConnection_TechnicalServiceFault_ClearsReconnectionIndicator()
     {
         GameplayRecoveryScenario scenario = new GameplayRecoveryScenario();
 
@@ -109,7 +109,7 @@ public sealed class GameViewModelRecoveryIntegrationTests
                     recoveryFailure = failure;
                     failureReported.Set();
                 }
-                viewModel.UnexpectedRecoveryFailure += CaptureRecoveryFailure;
+                viewModel.RecoveryOperationFailed += CaptureRecoveryFailure;
                 try
                 {
                     viewModel.ActivateMatch().GetAwaiter().GetResult();
@@ -129,7 +129,7 @@ public sealed class GameViewModelRecoveryIntegrationTests
                 }
                 finally
                 {
-                    viewModel.UnexpectedRecoveryFailure -= CaptureRecoveryFailure;
+                    viewModel.RecoveryOperationFailed -= CaptureRecoveryFailure;
                     viewModel.DeactivateMatch().GetAwaiter().GetResult();
                 }
             }

@@ -35,6 +35,7 @@ internal interface IObservableGameplayTestService
     [OperationContract]
     public Proxy.MatchStateSnapshot GetMatchState(string sessionToken, long matchId);
     [OperationContract]
+    [FaultContract(typeof(Proxy.ServiceFault), Namespace = "urn:reversi:diagnostics:v1")]
     public Proxy.MoveRecord[] GetMoveHistory(string sessionToken, long matchId);
 }
 
@@ -127,6 +128,7 @@ internal sealed class ObservableGameplayServiceStub
     internal int DetailsCalls { get; private set; }
     internal int OpenCalls { get; private set; }
     internal int MoveHistoryCalls { get; private set; }
+    internal bool FailMoveHistory { get; set; }
     internal long StateVersion { get; set; } = 1;
     internal Proxy.MatchState MatchState { get; set; } = Proxy.MatchState.InProgress;
     internal Proxy.MatchConclusion? Conclusion { get; set; }
@@ -317,6 +319,10 @@ internal sealed class ObservableGameplayServiceStub
     public Proxy.MoveRecord[] GetMoveHistory(string sessionToken, long matchId)
     {
         MoveHistoryCalls++;
+        if (FailMoveHistory)
+        {
+            throw new FaultException<Proxy.ServiceFault>(new Proxy.ServiceFault());
+        }
         BeforeMoveHistoryResponse?.Invoke();
         return Moves;
     }

@@ -14,6 +14,9 @@ namespace ReversiGameSystem.Views;
 
 public partial class ReversiBoardControl : UserControl
 {
+    private const double PreviewOpacity = 0.45;
+    private const double PreviewStroke = 3;
+    private const double PreviewDashLength = 2;
     private const double PieceSize = 46;
     private const double ProfilePictureDiameterRatio = 0.65;
     private const double ProfilePieceOutlineThickness = 1;
@@ -25,6 +28,9 @@ public partial class ReversiBoardControl : UserControl
     private const double PieceImageInset = 6;
     private const string EmbeddedImagePrefix =
         "pack://application:,,,/ReversiGameSystem.Client.Presentation;component";
+
+    private DiscColor _previewColor;
+    private bool _hasPendingPreview;
 
     public ReversiBoardControl()
     {
@@ -46,6 +52,8 @@ public partial class ReversiBoardControl : UserControl
 
     internal void ShowBoard(ReversiBoard board, DiscColor localPlayerColor)
     {
+        _previewColor = localPlayerColor;
+        ShowPendingPosition(null);
         ApplyBoardBackground();
         RenderPieces(board, localPlayerColor);
         RenderInteraction(Array.Empty<BoardPosition>(), false);
@@ -56,6 +64,8 @@ public partial class ReversiBoardControl : UserControl
         DiscColor localPlayerColor,
         IReadOnlyList<BoardPosition> validMoves)
     {
+        _previewColor = localPlayerColor;
+        ShowPendingPosition(null);
         ApplyBoardBackground();
         RenderPieces(board, localPlayerColor);
         RenderInteraction(validMoves, true);
@@ -177,6 +187,8 @@ public partial class ReversiBoardControl : UserControl
                         IsHitTestVisible = false
                     };
                     hitArea.MouseLeftButtonUp += OnSquareMouseLeftButtonUp;
+                    hitArea.MouseEnter += OnValidSquareEntered;
+                    hitArea.MouseLeave += OnValidSquareLeft;
                 }
 
                 AutomationProperties.SetName(hitArea, position.ToNotation());
@@ -185,6 +197,57 @@ public partial class ReversiBoardControl : UserControl
                 interactionGrid.Children.Add(hitArea);
             }
         }
+    }
+
+    private void OnValidSquareEntered(object sender, MouseEventArgs arguments)
+    {
+        if (sender is Border border && border.Tag is BoardPosition position)
+        {
+            RenderPreview(position);
+        }
+    }
+
+    private void OnValidSquareLeft(object sender, MouseEventArgs arguments)
+    {
+        if (!_hasPendingPreview)
+        {
+            RenderPreview(null);
+        }
+    }
+
+    internal void ShowPendingPosition(BoardPosition? position)
+    {
+        _hasPendingPreview = position.HasValue;
+        RenderPreview(position);
+    }
+
+    private void RenderPreview(BoardPosition? position)
+    {
+        previewGrid.Children.Clear();
+        previewGrid.RowDefinitions.Clear();
+        previewGrid.ColumnDefinitions.Clear();
+        if (!position.HasValue)
+        {
+            return;
+        }
+        for (int index = 0; index < ReversiBoard.Size; index++)
+        {
+            previewGrid.RowDefinitions.Add(new RowDefinition());
+            previewGrid.ColumnDefinitions.Add(new ColumnDefinition());
+        }
+        Ellipse preview = new Ellipse
+        {
+            Width = PieceSize,
+            Height = PieceSize,
+            Fill = _previewColor == DiscColor.Black ? Brushes.Black : Brushes.White,
+            Opacity = PreviewOpacity,
+            Stroke = Brushes.Gold,
+            StrokeThickness = PreviewStroke,
+            StrokeDashArray = new DoubleCollection { PreviewDashLength, PreviewDashLength }
+        };
+        Grid.SetRow(preview, position.Value.Row);
+        Grid.SetColumn(preview, position.Value.Column);
+        previewGrid.Children.Add(preview);
     }
 
     private void OnSquareMouseLeftButtonUp(object sender, MouseButtonEventArgs e)

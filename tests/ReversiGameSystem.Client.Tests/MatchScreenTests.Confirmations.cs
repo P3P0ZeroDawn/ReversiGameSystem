@@ -157,7 +157,9 @@ public sealed partial class MatchScreenTests
     }
 
     [TestMethod]
-    public void GamePage_RecoveryFailed_ShowsMessageAndReturnsToMenu()
+    [DataRow(false)]
+    [DataRow(true)]
+    public void GamePage_RecoveryFailed_ShowsMessageAndReturnsToMenu(bool technicalFailure)
     {
         void VerifyRecoveryFailure()
         {
@@ -177,6 +179,7 @@ public sealed partial class MatchScreenTests
                 PumpUntil(() => page.IsLoaded && stub.StateLoaded);
                 using ModalDialogDriver dialogs = new ModalDialogDriver(dialog => dialog.Close());
                 stub.FailNextOpen = true;
+                stub.FailTechnically = technicalFailure;
 
                 dialogs.Perform(
                     () =>
@@ -187,7 +190,8 @@ public sealed partial class MatchScreenTests
                     () => ((Frame)window.Content).Content is MainMenuPage);
 
                 Assert.AreEqual(
-                    LocalizationManager.Instance["Game_ReconnectionFailedMessage"],
+                    LocalizationManager.Instance[technicalFailure
+                        ? "Game_RecoveryServerMessage" : "Game_ReconnectionFailedMessage"],
                     dialogs.LastMessage);
                 Assert.IsInstanceOfType(((Frame)window.Content).Content, typeof(MainMenuPage));
             }
@@ -259,8 +263,19 @@ public sealed partial class MatchScreenTests
 
         internal bool FailNextOpen { get; set; }
 
+        internal bool FailTechnically { get; set; }
+
         public void OpenMatchChannel(string sessionToken, long matchId)
         {
+            if (FailNextOpen && FailTechnically)
+            {
+                string correlationId = OperationContext.Current.IncomingMessageHeaders
+                    .GetHeader<string>("CorrelationId", "urn:reversi:diagnostics:v1");
+                throw new FaultException<Proxy.ServiceFault>(new Proxy.ServiceFault
+                {
+                    CorrelationId = correlationId
+                });
+            }
             if (FailNextOpen)
             {
                 throw new FaultException<Proxy.MatchFault>(new Proxy.MatchFault

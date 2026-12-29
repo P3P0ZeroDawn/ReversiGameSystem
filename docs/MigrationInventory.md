@@ -113,6 +113,29 @@ registros enlazados de partida y correo, y pruebas automatizadas implementados. 
 los flujos manualmente; revisados los logs de envío aceptado, fallo SMTP, SQL inaccesible y
 pérdida de comunicación, con correlaciones coincidentes entre cliente y servidor.
 
+Gameplay de `ORD-03`: **Cerrada**. Aplicados mensajes por operación en entrada, jugadas,
+abandono, chat, recuperación y observación. Los fallos técnicos remotos se manejan en la
+pantalla; tras una jugada o abandono con resultado incierto se consulta el tablero antes de
+permitir otra acción. Se conservan tablero, historial y borrador, sin reenviar jugadas.
+Los fallos secundarios de historial no cierran la observación. Conclusiones con explicación
+de jugadas automáticas por inactividad y aviso de datos pendientes solo cuando lo informa
+el servidor; la vista final ignora cambios de conexión. Logs de transporte con nombre de
+operación y diagnósticos locales sin identificadores técnicos en los mensajes al jugador.
+Pedro comprobó el bloque con tres clientes y bloqueo selectivo de puertos. Corregidos el
+turno detenido en cero, la recuperación de conclusiones inconclusas, los títulos del chat
+y la distinción entre una partida retirada de la lista y un código introducido inválido.
+La jugada pendiente tiene una previsualización visual sin modificar el tablero confirmado;
+el aviso de envío aparece después de 500 ms. La consulta del tablero informa solo el turno
+confirmado; una reconexión real informa que volvió la conexión. La falta de respuesta y las
+posibles jugadas automáticas se explican durante la recuperación, sin repetirlo al terminar.
+Corregida la reconstrucción de la versión final desde BD: conserva el incremento de
+conclusión por desconexión, abandono o inactividad sin duplicarlo al finalizar por tablero.
+Pruebas con LocalDB cubren la conclusión, guardado, retirada de memoria y consulta posterior,
+con y sin jugadas previas. Pedro repitió la prueba con el servidor recompilado, 500 ms de
+latencia y 50 % de pérdida en los puertos 8096 y 8097. Ambos clientes salieron del estado
+activo mediante conclusión o vencimiento local de reconexión; los logs confirman los
+finales inconclusos de las partidas 10177 y 10178.
+
 Fotos de creadores en partidas disponibles: **Cerrada**. `AvailableMatch.CreatorAccountId`
 opcional añadido con aprobación, catálogo actualizado y proxy regenerado. La lista consulta
 la foto por cuenta, conserva el avatar predeterminado ante fallos y descarta respuestas de

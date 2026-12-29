@@ -18,6 +18,7 @@
                   IsHitTestVisible="False" />
             <Grid x:Name="interactionGrid" Margin="15"
                   Background="Transparent" />
+            <Grid x:Name="previewGrid" Margin="15" IsHitTestVisible="False" />
         </Grid>
     </Border>
 </UserControl>

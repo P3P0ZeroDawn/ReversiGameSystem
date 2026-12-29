@@ -424,10 +424,10 @@ public partial class AvailableMatchesPage : Page
             return;
         }
 
-        await JoinRemoteMatch(matchCode);
+        await JoinRemoteMatch(matchCode, listedMatch: true);
     }
 
-    private async Task<MatchStatus> JoinRemoteMatch(string code)
+    private async Task<MatchStatus> JoinRemoteMatch(string code, bool listedMatch = false)
     {
         MatchJoiningViewModel? joining = _joining;
         if (joining == null)
@@ -456,7 +456,7 @@ public partial class AvailableMatchesPage : Page
             else
             {
                 joinableLoadingIndicator.Tag = false;
-                _dialogService.ShowLobbyFailure(this, status, "JoinMatch");
+                _dialogService.ShowJoinFailure(this, status, listedMatch);
             }
         }
         catch (FaultException<ServerProxy.ServiceFault> exception)

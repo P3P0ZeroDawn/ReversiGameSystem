@@ -225,6 +225,22 @@ internal sealed class DialogService
         return messagePrefix;
     }
 
+    internal void ShowJoinFailure(DependencyObject source, MatchStatus status, bool listedMatch)
+    {
+        bool unavailable = status is MatchStatus.InvalidMatchCode
+            or MatchStatus.MatchCodeUnavailable or MatchStatus.MatchNotFound
+            or MatchStatus.MatchNotWaiting or MatchStatus.InvalidMatchId;
+        if (listedMatch && unavailable)
+        {
+            ShowWarning(source, "JoinMatch_NoLongerAvailableTitle",
+                "JoinMatch_NoLongerAvailableMessage");
+        }
+        else
+        {
+            ShowLobbyFailure(source, status, "JoinMatch");
+        }
+    }
+
     internal void ShowLobbyFailure(DependencyObject source, MatchStatus status,
         string operationPrefix)
     {

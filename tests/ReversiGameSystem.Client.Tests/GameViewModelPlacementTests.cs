@@ -5,6 +5,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Chat;
 using ReversiGameSystem.Features.Gameplay;
 using ReversiGameSystem.Game;
+using ReversiGameSystem.Localization;
 using ReversiGameSystem.Matches;
 using Proxy = ReversiGameSystem.ServerProxy;
 
@@ -15,10 +16,13 @@ namespace ReversiGameSystem.Client.Tests;
 public sealed class GameViewModelPlacementTests
 {
     private const long MatchId = 41;
+    private static readonly TimeSpan PendingRequestTimeout = TimeSpan.FromSeconds(5);
     private GameplayClientTransportTests.GameplayHost _host = null!;
     private GameplayClient _gameplay = null!;
     private MatchChatClient _chat = null!;
     private GameViewModel _viewModel = null!;
+
+    public TestContext TestContext { get; set; } = null!;
 
     [TestInitialize]
     public void InitializeMatch()
@@ -104,6 +108,211 @@ public sealed class GameViewModelPlacementTests
         int actualRequests = _host.Service.PlacementCalls;
 
         Assert.AreEqual(0, actualRequests);
+    }
+
+    [TestMethod]
+    public async Task PlacePiece_ServerFailure_DisablesMovesUntilStateRefresh()
+    {
+        _host.Service.FailPlacement = true;
+        bool canPlaceAfterFailure = true;
+        try
+        {
+            await _viewModel.PlacePiece(new BoardPosition(2, 3));
+        }
+        catch (System.ServiceModel.FaultException<Proxy.ServiceFault>)
+        {
+            canPlaceAfterFailure = _viewModel.CanPlacePiece;
+        }
+        Assert.IsFalse(canPlaceAfterFailure);
+    }
+
+    [TestMethod]
+    public async Task RefreshAfterUncertainOperation_ConfirmedState_EnablesValidMoves()
+    {
+        await _viewModel.RefreshAfterUncertainOperation();
+
+        Assert.IsTrue(_viewModel.CanPlacePiece);
+    }
+
+    [TestMethod]
+    public async Task RefreshAfterUncertainOperation_ServerFailure_KeepsMovesDisabled()
+    {
+        _host.Service.FailStateRead = true;
+        bool canPlaceAfterFailure = true;
+        try
+        {
+            await _viewModel.RefreshAfterUncertainOperation();
+        }
+        catch (System.ServiceModel.FaultException<Proxy.ServiceFault>)
+        {
+            canPlaceAfterFailure = _viewModel.CanPlacePiece;
+        }
+        Assert.IsFalse(canPlaceAfterFailure);
+    }
+
+    [TestMethod]
+    public async Task ForfeitMatch_ServerFailure_KeepsLastBoard()
+    {
+        _host.Service.FailForfeit = true;
+        MatchStateSnapshot previous = _viewModel.State;
+        MatchStateSnapshot? boardAfterFailure = null;
+        try
+        {
+            await _viewModel.ForfeitMatch();
+        }
+        catch (System.ServiceModel.FaultException<Proxy.ServiceFault>)
+        {
+            boardAfterFailure = _viewModel.State;
+        }
+        Assert.AreSame(previous, boardAfterFailure);
+    }
+
+    [TestMethod]
+    public async Task RefreshExpiredTurn_BeforeDeadline_DoesNotQueryState()
+    {
+        int expectedReads = _host.Service.StateReads;
+        DateTime started = _viewModel.State.TurnStartedAtUtc!.Value;
+
+        await _viewModel.RefreshExpiredTurn(started);
+
+        Assert.AreEqual(expectedReads, _host.Service.StateReads);
+    }
+
+    [TestMethod]
+    public async Task RefreshExpiredTurn_DeadlinePassed_QueriesConfirmedState()
+    {
+        int expectedReads = _host.Service.StateReads + 1;
+        DateTime deadline = _viewModel.State.TurnStartedAtUtc!.Value
+            .AddSeconds(_viewModel.Information.TurnDurationSeconds);
+
+        await _viewModel.RefreshExpiredTurn(deadline);
+
+        Assert.AreEqual(expectedReads, _host.Service.StateReads);
+    }
+
+    [TestMethod]
+    public async Task RefreshExpiredTurn_StateReceived_ReportsConfirmedTurn()
+    {
+        DateTime deadline = _viewModel.State.TurnStartedAtUtc!.Value
+            .AddSeconds(_viewModel.Information.TurnDurationSeconds);
+
+        await _viewModel.RefreshExpiredTurn(deadline);
+
+        Assert.AreEqual(LocalizationManager.Instance["Game_UpdatedBoardMessageReady"],
+            _viewModel.StatusText);
+    }
+
+    [TestMethod]
+    [DataRow(Proxy.MatchFailure.StaleMatchStateVersion)]
+    [DataRow(Proxy.MatchFailure.NotPlayersTurn)]
+    public async Task PlacePiece_TurnAlreadyAdvanced_ExplainsUpdatedBoard(
+        Proxy.MatchFailure rejection)
+    {
+        _host.Service.PlacementRejection = rejection;
+
+        await _viewModel.PlacePiece(new BoardPosition(2, 3));
+
+        Assert.AreEqual(LocalizationManager.Instance["Game_UpdatedBoardMessageReady"],
+            _viewModel.StatusText);
+    }
+
+    [TestMethod]
+    public async Task RefreshExpiredTurn_OpponentTurn_DoesNotInviteAnotherMove()
+    {
+        DateTime deadline = _viewModel.State.TurnStartedAtUtc!.Value
+            .AddSeconds(_viewModel.Information.TurnDurationSeconds);
+        _host.Service.CurrentTurnSeatNumber = GameViewModel.OpponentSeat;
+        await _viewModel.RefreshExpiredTurn(deadline);
+        _gameplay.OnMatchStateChanged(new Proxy.MatchStateSnapshot
+        {
+            MatchId = MatchId,
+            MatchStateVersion = _viewModel.State.Version + 1,
+            State = Proxy.MatchState.InProgress,
+            CurrentTurnSeatNumber = GameViewModel.OpponentSeat,
+            Board = CreateInitialBoard()
+        });
+
+        Assert.AreEqual(LocalizationManager.Instance["Game_UpdatedBoardMessageOpponent"],
+            _viewModel.StatusText);
+    }
+
+    [TestMethod]
+    public async Task PlacePiece_AfterTurnRefresh_ClearsPreviousRecoveryNotice()
+    {
+        DateTime deadline = _viewModel.State.TurnStartedAtUtc!.Value
+            .AddSeconds(_viewModel.Information.TurnDurationSeconds);
+        await _viewModel.RefreshExpiredTurn(deadline);
+
+        await _viewModel.PlacePiece(new BoardPosition(2, 3));
+
+        Assert.AreEqual(string.Empty, _viewModel.StatusText);
+    }
+
+    [TestMethod]
+    public async Task RefreshExpiredTurn_QueryPending_DoesNotOverlapRequests()
+    {
+        _host.Service._delayStateRead = true;
+        int expectedReads = _host.Service.StateReads + 1;
+        DateTime deadline = _viewModel.State.TurnStartedAtUtc!.Value
+            .AddSeconds(_viewModel.Information.TurnDurationSeconds);
+        Task<MatchStatus> pending = _viewModel.RefreshExpiredTurn(deadline);
+        try
+        {
+            if (!_host.Service.StateReadStarted.Wait(PendingRequestTimeout,
+                TestContext.CancellationToken))
+            {
+                throw new TimeoutException("The expired turn check did not start.");
+            }
+            await _viewModel.RefreshExpiredTurn(deadline);
+
+            Assert.AreEqual(expectedReads, _host.Service.StateReads);
+        }
+        finally
+        {
+            _host.Service.ContinueStateRead.Set();
+            await pending;
+        }
+    }
+
+    [TestMethod]
+    public async Task PlacePiece_ReplyPending_ShowsPreviewBeforeSendingNotice()
+    {
+        _host.Service._delayStateRead = true;
+        BoardPosition position = new BoardPosition(2, 3);
+        Task<MatchStatus> pending = _viewModel.PlacePiece(position);
+        try
+        {
+            Assert.AreEqual((Position: (BoardPosition?)position, Text: string.Empty),
+                (Position: _viewModel.PendingPosition, Text: _viewModel.StatusText));
+        }
+        finally
+        {
+            _host.Service.ContinueStateRead.Set();
+            await pending;
+        }
+    }
+
+    [TestMethod]
+    public async Task PlacePiece_ReplyPending_ShowsSendingFeedback()
+    {
+        _host.Service._delayStateRead = true;
+        Task<MatchStatus> pending = _viewModel.PlacePiece(new BoardPosition(2, 3));
+        try
+        {
+            if (!_host.Service.StateReadStarted.Wait(PendingRequestTimeout,
+                TestContext.CancellationToken))
+            {
+                throw new TimeoutException("The pending move did not reach the service.");
+            }
+            await Task.Delay(TimeSpan.FromMilliseconds(600), TestContext.CancellationToken);
+            Assert.AreEqual(LocalizationManager.Instance["Game_SendingMoveMessage"],
+                _viewModel.StatusText);
+        }
+        finally
+        {
+            _host.Service.ContinueStateRead.Set();
+            await pending;
+        }
     }
 
     private static Proxy.BoardCellState[] CreateInitialBoard()

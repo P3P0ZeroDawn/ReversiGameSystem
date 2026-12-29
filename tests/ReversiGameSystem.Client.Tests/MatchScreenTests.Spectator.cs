@@ -132,9 +132,11 @@ public sealed partial class MatchScreenTests
     }
 
     [TestMethod]
-    [DataRow(false)]
-    [DataRow(true)]
-    public void Spectator_FinishedMatchCallback_ShowsConclusion(bool isDraw)
+    [DataRow(false, false)]
+    [DataRow(true, false)]
+    [DataRow(false, true)]
+    [DataRow(true, true)]
+    public void Spectator_FinishedMatchCallback_ShowsConclusion(bool isDraw, bool pending)
     {
         void VerifyConclusion(MatchInformationPage page, ObservableGameplayServiceStub service)
         {
@@ -142,11 +144,20 @@ public sealed partial class MatchScreenTests
             service.MatchState = Proxy.MatchState.Finished;
             service.Conclusion = new Proxy.MatchConclusion
             {
-                WinnerSeatNumber = isDraw ? null : BlackSeat
+                WinnerSeatNumber = isDraw ? null : BlackSeat,
+                IsPersistencePending = pending
             };
             LocalizationManager localization = LocalizationManager.Instance;
             string expectedConclusion = isDraw ? localization["MatchInformation_DrawResult"]
                 : string.Format(localization["MatchInformation_WinnerFormat"], "Creator");
+            expectedConclusion += Environment.NewLine + string.Format(
+                localization["MatchHistory_EndReasonFormat"],
+                localization["MatchHistory_BoardCompletedReason"]);
+            if (pending)
+            {
+                expectedConclusion += Environment.NewLine
+                    + localization["Game_PersistencePendingMessage"];
+            }
 
             service.PublishMatchState(ObservedMatchId);
             PumpUntil(() => Control<TextBlock>(page, "resultTextBlock").Text == expectedConclusion);
@@ -202,14 +213,12 @@ public sealed partial class MatchScreenTests
         void VerifyRejection(MatchInformationPage page, ObservableGameplayServiceStub service)
         {
             service.ObservationFailure = Proxy.MatchFailure.InactiveAccount;
-            service.DisconnectObserverChannel();
             string expectedMessage = LocalizationManager.Instance["RemoteMatch_InactiveAccount"];
+            using ModalDialogDriver dialogs = new ModalDialogDriver(dialog => dialog.Close());
 
-            PumpUntil(() => Control<TextBlock>(page, "framePositionTextBlock").Text
-                == expectedMessage);
-            string actualMessage = Control<TextBlock>(page, "framePositionTextBlock").Text;
+            dialogs.Perform(service.DisconnectObserverChannel, () => dialogs.MessageCount == 1);
 
-            Assert.AreEqual(expectedMessage, actualMessage);
+            Assert.AreEqual(expectedMessage, dialogs.LastMessage);
         }
 
         VerifySpectatorScreen(VerifyRejection);
@@ -222,12 +231,10 @@ public sealed partial class MatchScreenTests
         {
             PrepareNextObserverState(service);
             service.ObservationFailure = Proxy.MatchFailure.InactiveAccount;
-            service.DisconnectObserverChannel();
-            string rejectionMessage = LocalizationManager.Instance["RemoteMatch_InactiveAccount"];
             int expectedPieceCount = 4;
+            using ModalDialogDriver dialogs = new ModalDialogDriver(dialog => dialog.Close());
 
-            PumpUntil(() => Control<TextBlock>(page, "framePositionTextBlock").Text
-                == rejectionMessage);
+            dialogs.Perform(service.DisconnectObserverChannel, () => dialogs.MessageCount == 1);
             ReversiBoardControl board = Control<ReversiBoardControl>(page, "matchBoardControl");
             int actualPieceCount = Control<Grid>(board, "piecesGrid").Children.Count;
 
@@ -309,7 +316,9 @@ public sealed partial class MatchScreenTests
             string expectedState = string.Format(
                 localization["MatchInformation_StateFormat"],
                 localization["MatchHistory_InconclusiveState"]);
-            string expectedResult = localization["MatchHistory_InconclusiveResult"];
+            string expectedResult = localization["MatchHistory_InconclusiveResult"]
+                + Environment.NewLine + string.Format(localization["MatchHistory_EndReasonFormat"],
+                    localization["MatchHistory_ConnectionLostReason"]);
 
             service.PublishMatchState(ObservedMatchId);
             PumpUntil(() => Control<TextBlock>(page, "stateTextBlock").Text == expectedState);

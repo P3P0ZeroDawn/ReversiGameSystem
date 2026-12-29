@@ -107,6 +107,18 @@ public sealed class GameplayClientTransportTests
     }
 
     [TestMethod]
+    public async Task RestoreMatchConnection_InconclusiveMatch_LoadsConclusion()
+    {
+        using GameplayHost host = new GameplayHost();
+        host.Service.IsInconclusive = true;
+        using GameplayClient client = host.CreateClient();
+
+        await client.RestoreMatchConnection(MatchId, TestContext.CancellationToken);
+
+        Assert.AreEqual(ConfirmedMatchState.Inconclusive, client.ReadMatchState(MatchId).State);
+    }
+
+    [TestMethod]
     public void Callback_ProcessingFailure_ReachesErrorBoundary()
     {
         using GameplayHost host = new GameplayHost();
@@ -224,13 +236,16 @@ public sealed class GameplayClientTransportTests
         public void OpenMatchChannel(string sessionToken, long matchId);
 
         [OperationContract]
+        [FaultContract(typeof(Proxy.ServiceFault), Namespace = "urn:reversi:diagnostics:v1")]
         public Proxy.MatchStateSnapshot GetMatchState(string sessionToken, long matchId);
 
         [OperationContract]
+        [FaultContract(typeof(Proxy.ServiceFault), Namespace = "urn:reversi:diagnostics:v1")]
         public Proxy.MatchStateSnapshot PlacePiece(string sessionToken,
             Proxy.PiecePlacement placement);
 
         [OperationContract]
+        [FaultContract(typeof(Proxy.ServiceFault), Namespace = "urn:reversi:diagnostics:v1")]
         public Proxy.MatchConclusion ForfeitMatch(string sessionToken, long matchId);
     }
 
@@ -248,8 +263,15 @@ public sealed class GameplayClientTransportTests
         internal long MatchStateVersion { get; } = StateVersion;
         internal Proxy.BoardCellState[] Board { get; set; } = Array.Empty<Proxy.BoardCellState>();
         internal bool IsFinished { get; set; }
+        internal bool IsInconclusive { get; set; }
+        internal DateTime TurnStartedAtUtc { get; set; } = DateTime.UtcNow;
+        internal int StateReads { get; private set; }
         internal bool IsPersistencePending { get; set; }
         internal bool PublishInvalidCallback { get; set; }
+        internal bool FailPlacement { get; set; }
+        internal Proxy.MatchFailure? PlacementRejection { get; set; }
+        internal bool FailForfeit { get; set; }
+        internal bool FailStateRead { get; set; }
         internal volatile bool _delayStateRead;
         internal Proxy.PiecePlacement? Placement { get; private set; }
         internal ManualResetEventSlim StateReadStarted { get; } = new ManualResetEventSlim();
@@ -287,7 +309,7 @@ public sealed class GameplayClientTransportTests
         {
             ObservationCalls++;
             _observerChannel = OperationContext.Current.Channel;
-            if (IsFinished)
+            if (IsFinished || IsInconclusive)
             {
                 throw new FaultException<Proxy.MatchFault>(new Proxy.MatchFault
                 {
@@ -310,7 +332,7 @@ public sealed class GameplayClientTransportTests
                 OperationContext.Current.GetCallbackChannel<Proxy.IGameplayMatchServiceCallback>()
                     .OnMatchStateChanged(new Proxy.MatchStateSnapshot { MatchId = matchId });
             }
-            if (IsFinished)
+            if (IsFinished || IsInconclusive)
             {
                 throw new FaultException<Proxy.MatchFault>(new Proxy.MatchFault
                 {
@@ -321,6 +343,11 @@ public sealed class GameplayClientTransportTests
 
         public Proxy.MatchStateSnapshot GetMatchState(string sessionToken, long matchId)
         {
+            StateReads++;
+            if (FailStateRead)
+            {
+                throw new FaultException<Proxy.ServiceFault>(new Proxy.ServiceFault());
+            }
             if (_delayStateRead)
             {
                 StateReadStarted.Set();
@@ -329,13 +356,28 @@ public sealed class GameplayClientTransportTests
                     throw new TimeoutException("The test did not release the state read.");
                 }
             }
+            Proxy.MatchState matchState = Proxy.MatchState.InProgress;
+            if (IsInconclusive)
+            {
+                matchState = Proxy.MatchState.Inconclusive;
+            }
+            else if (IsFinished)
+            {
+                matchState = Proxy.MatchState.Finished;
+            }
             return new Proxy.MatchStateSnapshot
             {
                 MatchId = matchId,
-                MatchStateVersion = IsFinished ? MatchStateVersion + 1 : MatchStateVersion,
-                State = IsFinished ? Proxy.MatchState.Finished : Proxy.MatchState.InProgress,
+                MatchStateVersion = IsFinished || IsInconclusive
+                    ? MatchStateVersion + 1 : MatchStateVersion,
+                State = matchState,
                 Board = Board,
-                CurrentTurnSeatNumber = CurrentTurnSeatNumber
+                CurrentTurnSeatNumber = CurrentTurnSeatNumber,
+                TurnStartedAtUtc = TurnStartedAtUtc,
+                Conclusion = IsInconclusive ? new Proxy.MatchConclusion
+                {
+                    Reason = Proxy.MatchEndReason.ConnectionLost
+                } : null
             };
         }
 
@@ -343,12 +385,27 @@ public sealed class GameplayClientTransportTests
             string sessionToken, Proxy.PiecePlacement placement)
         {
             PlacementCalls++;
+            if (PlacementRejection.HasValue)
+            {
+                throw new FaultException<Proxy.MatchFault>(new Proxy.MatchFault
+                {
+                    Reason = PlacementRejection.Value
+                });
+            }
+            if (FailPlacement)
+            {
+                throw new FaultException<Proxy.ServiceFault>(new Proxy.ServiceFault());
+            }
             Placement = placement;
             return GetMatchState(sessionToken, placement.MatchId);
         }
 
         public Proxy.MatchConclusion ForfeitMatch(string sessionToken, long matchId)
         {
+            if (FailForfeit)
+            {
+                throw new FaultException<Proxy.ServiceFault>(new Proxy.ServiceFault());
+            }
             return new Proxy.MatchConclusion
             {
                 MatchId = matchId,

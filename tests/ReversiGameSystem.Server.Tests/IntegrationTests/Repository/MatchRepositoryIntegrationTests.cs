@@ -53,6 +53,76 @@ public sealed class MatchRepositoryIntegrationTests : RepositoryIntegrationTestB
     }
 
     [TestMethod]
+    [DataRow(MatchEndReasons.Abandonment)]
+    [DataRow(MatchEndReasons.Inactivity)]
+    [DataRow(MatchEndReasons.NoLegalMoves)]
+    public void LoadMatch_PersistedConclusion_PreservesVersionForEndReason(string endReason)
+    {
+        long creatorId = SeedAccount(CreatorUsername, CreatorEmail);
+        MatchRepository repository = new MatchRepository(NullLogger<MatchRepository>.Instance);
+        Match match = CreateSystemMatch(repository, creatorId);
+        if (endReason == MatchEndReasons.Abandonment)
+        {
+            GameplayMatchRules.ForfeitByParticipant(match, ReversiEngine.Black, DateTime.UtcNow);
+        }
+        else
+        {
+            while (match.State == MatchStates.InProgress)
+            {
+                if (endReason == MatchEndReasons.Inactivity)
+                {
+                    DateTime deadline = match.TurnStartedAtUtc!.Value
+                        .AddSeconds(match.TurnDurationSeconds);
+                    GameplayMatchRules.ApplyTimeoutIfExpired(match, deadline);
+                }
+                else
+                {
+                    PlayLegalTurn(match, match.CurrentTurnSeatNumber!.Value);
+                }
+            }
+        }
+        long expectedVersion = match.MatchStateVersion;
+        repository.SynchronizeMatch(match);
+
+        Match restored = repository.LoadMatch(match.Id).Value
+            ?? throw new InvalidOperationException("The concluded match could not be reloaded.");
+
+        Assert.AreEqual(expectedVersion, restored.MatchStateVersion);
+    }
+
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void GetMatchState_PersistedDisconnectionConclusion_PreservesFinalVersion(bool playMove)
+    {
+        long creatorId = SeedAccount(CreatorUsername, CreatorEmail);
+        MatchRepository repository = new MatchRepository(NullLogger<MatchRepository>.Instance);
+        Match match = CreateSystemMatch(repository, creatorId);
+        TestUtcClock clock = new TestUtcClock();
+        SessionStore sessions = new SessionStore(clock, NullLogger<SessionStore>.Instance);
+        string token = TestSessionHelper.CreateSession(sessions, creatorId,
+            CreatorUsername).SessionToken;
+        GameplayMatchApplicationService service = new GameplayMatchApplicationService(
+            sessions, repository, clock, NullLogger<GameplayMatchApplicationService>.Instance);
+        service.TrackStartedMatch(match);
+        if (playMove)
+        {
+            PlayLegalTurn(match);
+        }
+        Match conclusion = service.ForfeitDisconnectedParticipant(match.Id,
+            ReversiEngine.Black).Value
+            ?? throw new InvalidOperationException("The disconnection did not conclude the match.");
+        long expectedVersion = conclusion.MatchStateVersion;
+        match.MatchStateVersion = long.MaxValue;
+
+        Match restored = service.GetMatchState(token, match.Id).Value
+            ?? throw new InvalidOperationException("The concluded match could not be reloaded.");
+
+        Assert.AreEqual((Version: expectedVersion, State: MatchStates.Inconclusive),
+            (Version: restored.MatchStateVersion, State: restored.State));
+    }
+
+    [TestMethod]
     public void CreateMatch_ValidSettings_PersistsWaitingMatchAndCreatorSeat()
     {
         long creatorId = SeedAccount(CreatorUsername, CreatorEmail);
@@ -394,7 +464,7 @@ public sealed class MatchRepositoryIntegrationTests : RepositoryIntegrationTestB
         long creatorId = SeedAccount(CreatorUsername, CreatorEmail);
         MatchRepository repository = new MatchRepository(NullLogger<MatchRepository>.Instance);
         Match match = CreateSystemMatch(repository, creatorId);
-        PlayHumanTurn(match);
+        PlayLegalTurn(match);
         GameplayMatchRules.ApplySystemMoveIfReady(match,
             match.TurnStartedAtUtc!.Value.Add(GameplayMatchRules.SystemMoveDelay));
 
@@ -412,7 +482,7 @@ public sealed class MatchRepositoryIntegrationTests : RepositoryIntegrationTestB
         long creatorId = SeedAccount(CreatorUsername, CreatorEmail);
         MatchRepository repository = new MatchRepository(NullLogger<MatchRepository>.Instance);
         Match match = CreateSystemMatch(repository, creatorId);
-        PlayHumanTurn(match);
+        PlayLegalTurn(match);
         GameplayMatchRules.ApplySystemMoveIfReady(match,
             match.TurnStartedAtUtc!.Value.Add(GameplayMatchRules.SystemMoveDelay));
         repository.SynchronizeMatch(match);
@@ -459,7 +529,7 @@ public sealed class MatchRepositoryIntegrationTests : RepositoryIntegrationTestB
         {
             if (match.CurrentTurnSeatNumber == ReversiEngine.Black)
             {
-                PlayHumanTurn(match);
+                PlayLegalTurn(match);
             }
             else
             {
@@ -481,7 +551,7 @@ public sealed class MatchRepositoryIntegrationTests : RepositoryIntegrationTestB
         long creatorId = SeedAccount(CreatorUsername, CreatorEmail);
         MatchRepository repository = new MatchRepository(NullLogger<MatchRepository>.Instance);
         Match match = CreateSystemMatch(repository, creatorId);
-        PlayHumanTurn(match);
+        PlayLegalTurn(match);
         _ = GameplayMatchRules.ConcludeAsInconclusiveByDisconnection(
             match,
             ReversiEngine.Black,
@@ -506,7 +576,7 @@ public sealed class MatchRepositoryIntegrationTests : RepositoryIntegrationTestB
         PersistenceWarningLogger logger = new PersistenceWarningLogger();
         MatchRepository repository = new MatchRepository(logger);
         Match match = CreateSystemMatch(repository, creatorId);
-        PlayHumanTurn(match);
+        PlayLegalTurn(match);
         const int InvalidSeatNumber = 3;
         match.Moves[0].SeatNumber = InvalidSeatNumber;
 
@@ -549,7 +619,7 @@ public sealed class MatchRepositoryIntegrationTests : RepositoryIntegrationTestB
         long creatorId = SeedAccount(CreatorUsername, CreatorEmail);
         MatchRepository repository = new MatchRepository(NullLogger<MatchRepository>.Instance);
         Match match = CreateSystemMatch(repository, creatorId);
-        PlayHumanTurn(match);
+        PlayLegalTurn(match);
         repository.SynchronizeMatch(match);
 
         MatchRepository.CancelInterruptedMatches();
@@ -599,13 +669,13 @@ public sealed class MatchRepositoryIntegrationTests : RepositoryIntegrationTestB
             ?? throw new InvalidOperationException("The system match could not be started.");
     }
 
-    private static void PlayHumanTurn(Match match)
+    private static void PlayLegalTurn(Match match, int seatNumber = ReversiEngine.Black)
     {
         for (int row = 0; row < ReversiEngine.BoardSize; row++)
         {
             for (int column = 0; column < ReversiEngine.BoardSize; column++)
             {
-                if (ReversiEngine.IsLegalMove(match.Board, row, column, ReversiEngine.Black))
+                if (ReversiEngine.IsLegalMove(match.Board, row, column, seatNumber))
                 {
                     MatchPlacement placement = new MatchPlacement(
                         match.Id, match.MatchStateVersion, row, column);

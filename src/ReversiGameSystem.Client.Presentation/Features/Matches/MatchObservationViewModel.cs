@@ -1,6 +1,7 @@
 using System;
 using System.ComponentModel;
 using System.Linq;
+using System.ServiceModel;
 using System.Threading;
 using System.Threading.Tasks;
 using ReversiGameSystem.Features.Gameplay;
@@ -26,6 +27,8 @@ internal sealed class MatchObservationViewModel : INotifyPropertyChanged
     private MatchInformation? _information;
     private MatchStateSnapshot? _state;
     private bool _active;
+    private bool _loadingMoves;
+    private bool _reloadMoves;
     private string _connectionMessageResourceKey = string.Empty;
     private MatchMove[] _moves = Array.Empty<MatchMove>();
 
@@ -40,6 +43,18 @@ internal sealed class MatchObservationViewModel : INotifyPropertyChanged
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
+    internal event Action<Exception, string>? QueryFailed;
+    internal event Action<MatchStatus>? QueryRejected;
+    internal event Action<Exception>? RecoveryFailed;
+    internal bool IsFinished
+    {
+        get
+        {
+            return _state?.State is ConfirmedMatchState.Finished
+                or ConfirmedMatchState.Inconclusive;
+        }
+    }
+
     public MatchInformation Information
     {
         get
@@ -59,6 +74,7 @@ internal sealed class MatchObservationViewModel : INotifyPropertyChanged
         private set { _state = value; }
     }
     public bool IsReady { get; private set; }
+    internal bool HasMoveHistoryFailure { get; private set; }
 
     public string ConnectionMessage
     {
@@ -99,11 +115,11 @@ internal sealed class MatchObservationViewModel : INotifyPropertyChanged
         {
             Information = _gameplay.ReadMatchInformation(_matchId);
             State = _gameplay.ReadMatchState(_matchId);
-            status = await LoadMoveHistory();
-            if (IsCurrentSession() && status == MatchStatus.Success)
+            IsReady = true;
+            await RefreshMoveHistory();
+            if (IsCurrentSession())
             {
                 State = _gameplay.ReadMatchState(_matchId);
-                IsReady = true;
                 NotifyChanged();
             }
         }
@@ -117,12 +133,54 @@ internal sealed class MatchObservationViewModel : INotifyPropertyChanged
         {
             return MatchStatus.InvalidSession;
         }
+        HasMoveHistoryFailure = status != MatchStatus.Success;
         if (status == MatchStatus.Success)
         {
             _moves = _gameplay.ReadMoveHistory(_matchId);
             NotifyChanged();
         }
         return status;
+    }
+
+    internal async Task RefreshMoveHistory()
+    {
+        if (_loadingMoves)
+        {
+            _reloadMoves = true;
+            return;
+        }
+        if (!IsCurrentSession())
+        {
+            return;
+        }
+        _loadingMoves = true;
+        try
+        {
+            MatchStatus status;
+            do
+            {
+                _reloadMoves = false;
+                status = await LoadMoveHistory();
+                if (status is not (MatchStatus.Success or MatchStatus.InvalidSession))
+                {
+                    QueryRejected?.Invoke(status);
+                }
+            }
+            while (_reloadMoves && status == MatchStatus.Success);
+        }
+        catch (OperationCanceledException) when (_cancellationToken.IsCancellationRequested)
+        {
+            return;
+        }
+        catch (FaultException<ServerProxy.ServiceFault> exception)
+        {
+            HasMoveHistoryFailure = true;
+            QueryFailed?.Invoke(exception, nameof(LoadMoveHistory));
+        }
+        finally
+        {
+            _loadingMoves = false;
+        }
     }
 
     internal string GetPlayerName(int seatNumber)
@@ -177,7 +235,7 @@ internal sealed class MatchObservationViewModel : INotifyPropertyChanged
 
     private void ApplyState(MatchStateSnapshot state)
     {
-        if (!_active || !IsReady || !IsCurrentSession() || state.MatchId != _matchId
+        if (!_active || IsFinished || !IsReady || !IsCurrentSession() || state.MatchId != _matchId
             || state.Version <= State.Version)
         {
             return;
@@ -193,14 +251,14 @@ internal sealed class MatchObservationViewModel : INotifyPropertyChanged
 
     private void ApplyConnectionState(ChannelConnectionState state)
     {
-        if (!_active || !IsCurrentSession())
+        if (!_active || !IsCurrentSession() || IsFinished)
         {
             return;
         }
 
         if (state == ChannelConnectionState.Reconnecting)
         {
-            _connectionMessageResourceKey = "Game_Reconnecting";
+            _connectionMessageResourceKey = "Spectator_Reconnecting";
             NotifyChanged();
         }
     }
@@ -212,7 +270,7 @@ internal sealed class MatchObservationViewModel : INotifyPropertyChanged
 
     private void ApplyChannelRecovered()
     {
-        if (!_active || !IsCurrentSession())
+        if (!_active || !IsCurrentSession() || IsFinished)
         {
             return;
         }
@@ -227,7 +285,7 @@ internal sealed class MatchObservationViewModel : INotifyPropertyChanged
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(State)));
             }
 
-            _ = LoadMoveHistory();
+            _ = RefreshMoveHistory();
         }
 
         NotifyChanged();
@@ -240,24 +298,13 @@ internal sealed class MatchObservationViewModel : INotifyPropertyChanged
 
     private void ApplyRecoveryFailure(Exception failure)
     {
-        if (!_active || !IsCurrentSession())
+        if (!_active || !IsCurrentSession() || IsFinished)
         {
             return;
         }
 
-        if (failure is System.ServiceModel.CommunicationException communication
-            && MatchContractMapper.CanMapFailure(communication))
-        {
-            MatchStatus status = MatchContractMapper.MapFailure(communication);
-            _connectionMessageResourceKey =
-                RemoteMatchMessages.GetMessageResourceKey(status, false);
-        }
-        else
-        {
-            _connectionMessageResourceKey = "Game_ReconnectionFailed";
-        }
-
-        NotifyChanged();
+        _connectionMessageResourceKey = string.Empty;
+        RecoveryFailed?.Invoke(failure);
     }
 
     private void NotifyChanged()

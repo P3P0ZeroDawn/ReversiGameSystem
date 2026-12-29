@@ -18,6 +18,35 @@ namespace ReversiGameSystem.Client.Tests;
 public sealed class ReversiBoardControlTests
 {
     [STATestMethod]
+    [DataRow(false, 0)]
+    [DataRow(true, 1)]
+    public void Preview_MouseLeaves_KeepsOnlyPendingSelection(bool pending, int expectedCount)
+    {
+        ReversiBoardControl control = new ReversiBoardControl();
+        ReversiBoard board = ReversiBoard.CreateInitial();
+        BoardPosition position = new BoardPosition(2, 3);
+        control.ShowInteractiveBoard(board, DiscColor.Black, board.GetValidMoves(DiscColor.Black));
+        Grid interaction = (Grid)control.FindName("interactionGrid");
+        Border square = interaction.Children.Cast<Border>()
+            .Single(border => position.Equals(border.Tag));
+        square.RaiseEvent(new MouseEventArgs(Mouse.PrimaryDevice, 0)
+        {
+            RoutedEvent = Mouse.MouseEnterEvent
+        });
+        if (pending)
+        {
+            control.ShowPendingPosition(position);
+        }
+
+        square.RaiseEvent(new MouseEventArgs(Mouse.PrimaryDevice, 0)
+        {
+            RoutedEvent = Mouse.MouseLeaveEvent
+        });
+
+        Assert.AreEqual(expectedCount, ((Grid)control.FindName("previewGrid")).Children.Count);
+    }
+
+    [STATestMethod]
     public void ShowBoard_ProfilePiecesWithoutPhoto_LoadsEmbeddedDefaultPicture()
     {
         UserPreferencesState.ApplyPreferences(new PlayerPreferences

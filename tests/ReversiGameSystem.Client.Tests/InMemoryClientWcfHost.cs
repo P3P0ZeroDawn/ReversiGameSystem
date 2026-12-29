@@ -85,6 +85,18 @@ internal sealed class InMemoryClientWcfHost : IDisposable
         }
     }
 
+    internal string? GameplayFailureOperation
+    {
+        get
+        {
+            return _matchBackend.GameplayFailureOperation;
+        }
+        set
+        {
+            _matchBackend.GameplayFailureOperation = value;
+        }
+    }
+
     internal static NetNamedPipeBinding CreateBinding()
     {
         return new NetNamedPipeBinding(NetNamedPipeSecurityMode.None)
@@ -814,6 +826,7 @@ internal sealed class InMemoryClientWcfHost : IDisposable
         }
 
         internal bool RejectChatSubmissions { get; set; }
+        internal string? GameplayFailureOperation { get; set; }
 
         public void OpenLobbyChannel(string sessionToken, long matchId)
         {
@@ -1051,6 +1064,7 @@ internal sealed class InMemoryClientWcfHost : IDisposable
 
         public Proxy.MatchInformation GetMatchInformation(string sessionToken, long matchId)
         {
+            RejectGameplayOperation(nameof(GetMatchInformation));
             long accountId = _sessions.RequireAuthenticatedAccount(sessionToken);
             lock (_sync)
             {
@@ -1076,6 +1090,7 @@ internal sealed class InMemoryClientWcfHost : IDisposable
 
         public Proxy.MatchStateSnapshot GetMatchState(string sessionToken, long matchId)
         {
+            RejectGameplayOperation(nameof(GetMatchState));
             long accountId = _sessions.RequireAuthenticatedAccount(sessionToken);
             lock (_sync)
             {
@@ -1088,6 +1103,7 @@ internal sealed class InMemoryClientWcfHost : IDisposable
             string sessionToken,
             Proxy.PiecePlacement placement)
         {
+            RejectGameplayOperation(nameof(PlacePiece));
             long accountId = _sessions.RequireAuthenticatedAccount(sessionToken);
             Proxy.MatchStateSnapshot snapshot;
             Proxy.IGameplayMatchServiceCallback[] callbacks;
@@ -1128,6 +1144,7 @@ internal sealed class InMemoryClientWcfHost : IDisposable
 
         public Proxy.MatchConclusion ForfeitMatch(string sessionToken, long matchId)
         {
+            RejectGameplayOperation(nameof(ForfeitMatch));
             long accountId = _sessions.RequireAuthenticatedAccount(sessionToken);
             lock (_sync)
             {
@@ -1190,6 +1207,7 @@ internal sealed class InMemoryClientWcfHost : IDisposable
             long matchId,
             string content)
         {
+            RejectGameplayOperation(nameof(SendChatMessage));
             long accountId = _sessions.RequireAuthenticatedAccount(sessionToken);
             if (RejectChatSubmissions)
             {
@@ -1239,6 +1257,7 @@ internal sealed class InMemoryClientWcfHost : IDisposable
 
         public Proxy.MatchChatEntry[] GetChatHistory(string sessionToken, long matchId)
         {
+            RejectGameplayOperation(nameof(GetChatHistory));
             long accountId = _sessions.RequireAuthenticatedAccount(sessionToken);
             lock (_sync)
             {
@@ -1300,6 +1319,19 @@ internal sealed class InMemoryClientWcfHost : IDisposable
                 {
                     _lobbyCallbacks.Remove(accountId);
                 }
+            }
+        }
+
+        private void RejectGameplayOperation(string operation)
+        {
+            if (GameplayFailureOperation == operation)
+            {
+                string correlationId = OperationContext.Current.IncomingMessageHeaders
+                    .GetHeader<string>("CorrelationId", DiagnosticsNamespace);
+                throw new FaultException<Proxy.ServiceFault>(new Proxy.ServiceFault
+                {
+                    CorrelationId = correlationId
+                });
             }
         }
 

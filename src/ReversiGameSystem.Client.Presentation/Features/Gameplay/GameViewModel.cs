@@ -24,6 +24,9 @@ internal sealed class GameViewModel : INotifyPropertyChanged
 {
     internal const int CreatorSeat = 1;
     internal const int OpponentSeat = 2;
+    private const string UnansweredMoveMessageKey = "Game_UnansweredMoveMessage";
+    private const string RecoveredConnectionMessageKey = "Game_RecoveredConnectionMessage";
+    private const string UpdatedBoardMessageKey = "Game_UpdatedBoardMessage";
     private const char BlackCell = 'B';
     private const char WhiteCell = 'W';
     private const char EmptyCell = '.';
@@ -43,13 +46,20 @@ internal sealed class GameViewModel : INotifyPropertyChanged
     private bool _active;
     private bool _loading;
     private bool _placing;
+    private bool _checkingExpiredTurn;
+    private bool _needsStateRefresh;
     private bool _sending;
     private bool _leaving;
     private bool _chatReady;
     private bool _recovering;
     private bool _recoveryFailed;
     private bool _muted;
+    private static readonly TimeSpan SendingNoticeDelay = TimeSpan.FromMilliseconds(500);
+    private BoardPosition? _pendingPosition;
+    private long _pendingVersion;
+    private bool _showSendingNotice;
     private string _statusMessageResourceKey = string.Empty;
+    private string _recoveryMessageResourceKey = ReconnectingMessageKey;
 
     internal GameViewModel(GameplayClient gameplay, MatchChatClient chat, long matchId,
         bool isGuest, SynchronizationContext presentationContext)
@@ -63,8 +73,10 @@ internal sealed class GameViewModel : INotifyPropertyChanged
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
-    internal event Action<Exception>? UnexpectedRecoveryFailure;
+    internal event Action<Exception>? RecoveryOperationFailed;
     internal event Action<Exception, string>? ChatHistoryFailed;
+    internal event Action<ChatStatus>? ChatQueryRejected;
+    internal MatchStatus LoadStatus { get; private set; }
     public TurnCountdownViewModel Countdown { get; } = new TurnCountdownViewModel();
     public string MessageText { get; set; } = string.Empty;
     public bool IsReady { get; private set; }
@@ -82,6 +94,15 @@ internal sealed class GameViewModel : INotifyPropertyChanged
             return _recoveryFailed;
         }
     }
+    private bool CanRefreshExpiredTurn
+    {
+        get
+        {
+            return _active && IsReady && !_checkingExpiredTurn && !_placing && !_leaving
+                && !IsRecovering && !_recoveryFailed && !_needsStateRefresh;
+        }
+    }
+
     public bool IsLeaving
     {
         get
@@ -153,7 +174,8 @@ internal sealed class GameViewModel : INotifyPropertyChanged
     {
         get
         {
-            return IsParticipant && !IsFinished && State.State == ConfirmedMatchState.InProgress;
+            return IsParticipant && !_needsStateRefresh && !IsFinished
+                && State.State == ConfirmedMatchState.InProgress;
         }
     }
     public DiscColor SystemPlayerColor
@@ -225,7 +247,8 @@ internal sealed class GameViewModel : INotifyPropertyChanged
     {
         get
         {
-            return _active && IsParticipant && !_placing && !IsRecovering && !_recoveryFailed
+            return _active && IsParticipant && !_placing && !_needsStateRefresh
+                && !IsRecovering && !_recoveryFailed
                 && State.State == ConfirmedMatchState.InProgress
                 && State.CurrentTurnSeatNumber == Information.AssignedSeatNumber;
         }
@@ -238,31 +261,29 @@ internal sealed class GameViewModel : INotifyPropertyChanged
             LocalizationManager localization = LocalizationManager.Instance;
             if (IsFinished)
             {
-                string? conclusionKey = State.Conclusion?.Reason switch
-                {
-                    RemoteMatchEndReason.Abandonment => AbandonmentReasonKey,
-                    RemoteMatchEndReason.ConnectionLost => ConnectionLostReasonKey,
-                    _ => null
-                };
-                if (conclusionKey != null)
-                {
-                    text = localization[conclusionKey];
-                }
+                text = ReadFinishedMatchStatus();
             }
             else if (IsRecovering || _recoveryFailed)
             {
-                string key = IsRecovering ? ReconnectingMessageKey : ReconnectionFailedMessageKey;
+                string key = IsRecovering
+                    ? _recoveryMessageResourceKey : ReconnectionFailedMessageKey;
                 text = localization[key];
             }
-            else if (_muted && MuteEndsAtUtc.HasValue)
+            else if (_needsStateRefresh)
             {
-                string endTime = LocalDateTimeFormatter.Format(MuteEndsAtUtc.Value,
-                    CultureInfo.GetCultureInfo(localization.CultureName));
-                text = string.Format(localization[PlayerMutedMessageKey], endTime);
+                text = localization["Game_WaitingForBoardMessage"];
             }
-            else if (_statusMessageResourceKey.Length > 0)
+            else if (_placing && _showSendingNotice)
             {
-                text = localization[_statusMessageResourceKey];
+                text = localization["Game_SendingMoveMessage"];
+            }
+            else if (_checkingExpiredTurn)
+            {
+                text = localization["Game_CheckingTurnMessage"];
+            }
+            else
+            {
+                text = ReadIdleStatusText();
             }
             return text;
         }
@@ -273,6 +294,50 @@ internal sealed class GameViewModel : INotifyPropertyChanged
         {
             return _chat.ReadMessages(_matchId);
         }
+    }
+
+    private string ReadIdleStatusText()
+    {
+        LocalizationManager localization = LocalizationManager.Instance;
+        string text = string.Empty;
+        if (_muted && MuteEndsAtUtc.HasValue)
+        {
+            string endTime = LocalDateTimeFormatter.Format(MuteEndsAtUtc.Value,
+                CultureInfo.GetCultureInfo(localization.CultureName));
+            text = string.Format(localization[PlayerMutedMessageKey], endTime);
+        }
+        else if (_statusMessageResourceKey.Length > 0)
+        {
+            string key = _statusMessageResourceKey;
+            text = key is UpdatedBoardMessageKey or RecoveredConnectionMessageKey
+                ? ReadConfirmedTurnText(key) : localization[key];
+        }
+        return text;
+    }
+
+    private string ReadConfirmedTurnText(string key)
+    {
+        LocalizationManager localization = LocalizationManager.Instance;
+        if (CanPlacePiece)
+        {
+            key += "Ready";
+        }
+        else if (State.CurrentTurnSeatNumber.HasValue)
+        {
+            key += "Opponent";
+        }
+        return localization[key];
+    }
+
+    private string ReadFinishedMatchStatus()
+    {
+        string? key = State.Conclusion?.Reason switch
+        {
+            RemoteMatchEndReason.Abandonment => AbandonmentReasonKey,
+            RemoteMatchEndReason.ConnectionLost => ConnectionLostReasonKey,
+            _ => null
+        };
+        return key == null ? string.Empty : LocalizationManager.Instance[key];
     }
 
     internal async Task<ProfileStatus> LoadPlayerPictures(
@@ -303,6 +368,8 @@ internal sealed class GameViewModel : INotifyPropertyChanged
         _gameplay.ConnectionStateChanged += OnGameplayConnectionStateChanged;
         _gameplay.RecoveryFailed += OnGameplayRecoveryFailed;
         _chat.MessagesChanged += OnMessagesChanged;
+        _chat.ConnectionStateChanged += OnChatConnectionStateChanged;
+        _chat.RecoveryFailed += OnChatRecoveryFailed;
         _chat.MuteChanged += OnMuteChanged;
         LocalizationManager.Instance.PropertyChanged += OnCultureChanged;
         await LoadMatch();
@@ -317,6 +384,8 @@ internal sealed class GameViewModel : INotifyPropertyChanged
         _gameplay.ConnectionStateChanged -= OnGameplayConnectionStateChanged;
         _gameplay.RecoveryFailed -= OnGameplayRecoveryFailed;
         _chat.MessagesChanged -= OnMessagesChanged;
+        _chat.ConnectionStateChanged -= OnChatConnectionStateChanged;
+        _chat.RecoveryFailed -= OnChatRecoveryFailed;
         _chat.MuteChanged -= OnMuteChanged;
         LocalizationManager.Instance.PropertyChanged -= OnCultureChanged;
         _recovering = false;
@@ -339,6 +408,7 @@ internal sealed class GameViewModel : INotifyPropertyChanged
                 _matchId,
                 MatchConnectionPolicy.ReconnectionWindow,
                 CancellationToken.None);
+            LoadStatus = status;
             IsReady = status == MatchStatus.Success;
             if (IsReady && _active)
             {
@@ -374,8 +444,10 @@ internal sealed class GameViewModel : INotifyPropertyChanged
                 status = await _chat.LoadChatHistory(_matchId, cancellation);
             }
             _chatReady = status == ChatStatus.Success;
-            _statusMessageResourceKey =
-                RemoteMatchMessages.GetMessageResourceKey(status, _isGuest);
+            if (status != ChatStatus.Success)
+            {
+                ChatQueryRejected?.Invoke(status);
+            }
         }
         catch (FaultException<ServerProxy.ServiceFault> exception)
         {
@@ -425,6 +497,28 @@ internal sealed class GameViewModel : INotifyPropertyChanged
         return ReversiBoard.FromRows(rows);
     }
 
+    internal BoardPosition? PendingPosition
+    {
+        get
+        {
+            return _placing && State.Version == _pendingVersion ? _pendingPosition : null;
+        }
+    }
+
+    private async Task ShowSendingNotice(CancellationToken cancellation)
+    {
+        try
+        {
+            await Task.Delay(SendingNoticeDelay, cancellation);
+            _showSendingNotice = true;
+            NotifyPropertyChanged();
+        }
+        catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
+        {
+            _showSendingNotice = false;
+        }
+    }
+
     internal async Task<MatchStatus> PlacePiece(BoardPosition position)
     {
         if (!CanPlacePiece)
@@ -441,6 +535,12 @@ internal sealed class GameViewModel : INotifyPropertyChanged
         }
 
         _placing = true;
+        _statusMessageResourceKey = string.Empty;
+        _pendingPosition = position;
+        _pendingVersion = state.Version;
+        _showSendingNotice = false;
+        using CancellationTokenSource noticeCancellation = new CancellationTokenSource();
+        Task notice = ShowSendingNotice(noticeCancellation.Token);
         NotifyPropertyChanged();
         MatchStatus status;
         try
@@ -456,20 +556,44 @@ internal sealed class GameViewModel : INotifyPropertyChanged
             if (status is MatchStatus.StaleMatchStateVersion or MatchStatus.NotPlayersTurn)
             {
                 await LoadMatch();
+                if (LoadStatus == MatchStatus.Success && !IsRecovering)
+                {
+                    _statusMessageResourceKey = UpdatedBoardMessageKey;
+                }
+            }
+            else if (status == MatchStatus.Success)
+            {
                 _statusMessageResourceKey = string.Empty;
             }
-            else
+            else if (status == MatchStatus.ServiceUnavailable)
             {
-                _statusMessageResourceKey =
-                    RemoteMatchMessages.GetMessageResourceKey(status, _isGuest);
+                MarkUnansweredMove();
             }
+        }
+        catch (FaultException<ServerProxy.ServiceFault>)
+        {
+            _needsStateRefresh = true;
+            throw;
         }
         finally
         {
+            noticeCancellation.Cancel();
+            await notice;
             _placing = false;
+            _pendingPosition = null;
+            _showSendingNotice = false;
             NotifyPropertyChanged();
         }
         return status;
+    }
+
+    private void MarkUnansweredMove()
+    {
+        _recoveryMessageResourceKey = UnansweredMoveMessageKey;
+        if (_statusMessageResourceKey != RecoveredConnectionMessageKey)
+        {
+            _statusMessageResourceKey = UnansweredMoveMessageKey;
+        }
     }
 
     internal async Task<ChatStatus> SendChatMessage()
@@ -498,13 +622,12 @@ internal sealed class GameViewModel : INotifyPropertyChanged
         try
         {
             status = await _chat.SendChatMessage(_matchId, message, CancellationToken.None);
-            _statusMessageResourceKey = status == ChatStatus.PlayerMuted
-                ? string.Empty : RemoteMatchMessages.GetMessageResourceKey(status, _isGuest);
             if (status == ChatStatus.Success)
             {
                 MessageText = string.Empty;
             }
-            else if (status == ChatStatus.ServiceUnavailable)
+            else if (status is ChatStatus.ServiceUnavailable or ChatStatus.MatchNotInProgress
+                or ChatStatus.MatchNotFound)
             {
                 _chatReady = false;
             }
@@ -530,12 +653,20 @@ internal sealed class GameViewModel : INotifyPropertyChanged
         try
         {
             status = await _gameplay.ForfeitMatch(_matchId, CancellationToken.None);
+            if (status == MatchStatus.ServiceUnavailable)
+            {
+                _recoveryMessageResourceKey = "AbandonMatch_ServerConnectionFailedMessage";
+            }
             if (status == MatchStatus.MatchNotInProgress)
             {
                 await LoadMatch();
             }
-            _statusMessageResourceKey =
-                    RemoteMatchMessages.GetMessageResourceKey(status, _isGuest);
+            _statusMessageResourceKey = string.Empty;
+        }
+        catch (FaultException<ServerProxy.ServiceFault>)
+        {
+            _needsStateRefresh = true;
+            throw;
         }
         finally
         {
@@ -543,6 +674,55 @@ internal sealed class GameViewModel : INotifyPropertyChanged
             NotifyPropertyChanged(nameof(CanLeave));
             NotifyPropertyChanged(nameof(StatusText));
         }
+        return status;
+    }
+
+    internal async Task<MatchStatus> RefreshExpiredTurn(DateTime nowUtc)
+    {
+        if (!CanRefreshExpiredTurn || !IsTurnExpired(nowUtc))
+        {
+            return MatchStatus.Success;
+        }
+        _checkingExpiredTurn = true;
+        NotifyPropertyChanged();
+        try
+        {
+            MatchStatus status = await _gameplay.LoadMatchState(_matchId);
+            if (status == MatchStatus.Success && !IsFinished)
+            {
+                _statusMessageResourceKey = UpdatedBoardMessageKey;
+            }
+            return status;
+        }
+        catch (FaultException<ServerProxy.ServiceFault>)
+        {
+            _needsStateRefresh = true;
+            throw;
+        }
+        finally
+        {
+            _checkingExpiredTurn = false;
+            NotifyPropertyChanged();
+        }
+    }
+
+    private bool IsTurnExpired(DateTime nowUtc)
+    {
+        return !IsFinished && State.CurrentTurnSeatNumber.HasValue
+            && State.TurnStartedAtUtc is DateTime startedAtUtc
+            && nowUtc >= startedAtUtc.AddSeconds(Information.TurnDurationSeconds);
+    }
+
+    internal async Task<MatchStatus> RefreshAfterUncertainOperation()
+    {
+        _needsStateRefresh = true;
+        NotifyPropertyChanged();
+        MatchStatus status = await _gameplay.LoadMatchState(_matchId);
+        if (status == MatchStatus.Success)
+        {
+            _needsStateRefresh = false;
+        }
+        NotifyPropertyChanged();
         return status;
     }
 
@@ -576,7 +756,16 @@ internal sealed class GameViewModel : INotifyPropertyChanged
     {
         if (state.MatchId == _matchId)
         {
-            _presentationContext.Post(_ => { RefreshMatch(); }, null);
+            _presentationContext.Post(_ => ApplyConfirmedMatchState(), null);
+        }
+    }
+
+    private void ApplyConfirmedMatchState()
+    {
+        if (_active)
+        {
+            _needsStateRefresh = false;
+            RefreshMatch();
         }
     }
 
@@ -593,6 +782,43 @@ internal sealed class GameViewModel : INotifyPropertyChanged
         if (matchId == _matchId)
         {
             _presentationContext.Post(_ => { RefreshMessages(); }, null);
+        }
+    }
+
+    private void OnChatConnectionStateChanged(ChannelConnectionState state)
+    {
+        _presentationContext.Post(_ => ApplyChatConnectionState(state), null);
+    }
+
+    private void ApplyChatConnectionState(ChannelConnectionState state)
+    {
+        if (!_active || IsFinished || !IsChatVisible)
+        {
+            return;
+        }
+        if (state != ChannelConnectionState.Connected)
+        {
+            _chatReady = false;
+        }
+        else if (!_loading)
+        {
+            _chatReady = true;
+        }
+        NotifyPropertyChanged();
+    }
+
+    private void OnChatRecoveryFailed(Exception exception)
+    {
+        _presentationContext.Post(_ => ApplyChatRecoveryFailure(exception), null);
+    }
+
+    private void ApplyChatRecoveryFailure(Exception exception)
+    {
+        if (_active && !IsFinished)
+        {
+            _chatReady = false;
+            ChatHistoryFailed?.Invoke(exception, nameof(MatchChatClient.StartMatchChat));
+            NotifyPropertyChanged();
         }
     }
 
@@ -621,9 +847,14 @@ internal sealed class GameViewModel : INotifyPropertyChanged
         }
         else if (state == ChannelConnectionState.Connected)
         {
+            if (_recovering)
+            {
+                _statusMessageResourceKey = RecoveredConnectionMessageKey;
+            }
+            _recoveryMessageResourceKey = ReconnectingMessageKey;
             _recovering = false;
             _recoveryFailed = false;
-            if (!_loading && IsReady && !IsFinished && IsChatVisible && !_chatReady)
+            if (!_loading && IsChatVisible && !_chatReady)
             {
                 _ = LoadChat(CancellationToken.None);
             }
@@ -656,7 +887,7 @@ internal sealed class GameViewModel : INotifyPropertyChanged
             _chatReady = false;
             _recoveryFailed = false;
             _statusMessageResourceKey = string.Empty;
-            UnexpectedRecoveryFailure?.Invoke(failure);
+            RecoveryOperationFailed?.Invoke(failure);
             return;
         }
 

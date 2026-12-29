@@ -26,6 +26,7 @@ public partial class MatchInformationPage : Page
         new DialogService(LocalizationManager.Instance);
     private readonly DispatcherTimer _replayTimer;
     private readonly MatchObservationViewModel? _spectator;
+    private bool _spectatorQueryFailureShown;
 
     internal MatchInformationPage(MatchRecording recording)
     {
@@ -51,6 +52,9 @@ public partial class MatchInformationPage : Page
         replayControlsPanel.Visibility = Visibility.Collapsed;
         movementDetailsButton.Visibility = Visibility.Collapsed;
         _spectator.PropertyChanged += OnSpectatorChanged;
+        _spectator.QueryFailed += OnSpectatorQueryFailed;
+        _spectator.QueryRejected += OnSpectatorQueryRejected;
+        _spectator.RecoveryFailed += OnSpectatorRecoveryFailed;
         Loaded += OnSpectatorLoaded;
         Unloaded += OnPageUnloaded;
     }
@@ -86,7 +90,10 @@ public partial class MatchInformationPage : Page
         {
             if (IsLoaded)
             {
-                ClientRuntime.Errors.ReportOperationFailure(exception, nameof(OnReplayLoaded));
+                ClientRuntime.Errors.RecordFailure(exception, nameof(OnReplayLoaded),
+                    LogLevel.Warning);
+                _dialogService.ShowWarning(this, "Game_PlayerPicturesUnavailableTitle",
+                    "Game_PlayerPicturesUnavailableMessage");
             }
             else
             {
@@ -105,14 +112,16 @@ public partial class MatchInformationPage : Page
         try
         {
             MatchStatus status = await _spectator.StartObservingMatch();
-            if (!_spectator.IsCurrentSession())
+            if (!_spectator.IsCurrentSession() || status == MatchStatus.InvalidSession)
             {
                 return;
             }
             if (status != MatchStatus.Success)
             {
-                _dialogService.ShowError(this, "AvailableMatches_RetrievalErrorTitle",
-                    RemoteMatchMessages.GetMessageResourceKey(status, false));
+                string key = status == MatchStatus.ServiceUnavailable
+                    ? "Spectator_LoadConnectionMessage"
+                    : RemoteMatchMessages.GetMessageResourceKey(status, false);
+                _dialogService.ShowError(this, "Spectator_FailureTitle", key);
                 NavigationService?.Navigate(new AvailableMatchesPage());
                 return;
             }
@@ -124,17 +133,10 @@ public partial class MatchInformationPage : Page
         }
         catch (FaultException<ReversiGameSystem.ServerProxy.ServiceFault> exception)
         {
-            OnSpectatorFailure(exception);
-            NavigationService?.Navigate(new AvailableMatchesPage());
-        }
-    }
-
-    private void OnSpectatorFailure(Exception exception)
-    {
-        if (_spectator?.IsCurrentSession() == true)
-        {
+            ReportSpectatorFailure(exception, nameof(MatchObservationViewModel.StartObservingMatch),
+                "Spectator_LoadServerMessage");
             _spectator.StopObservingMatch();
-            ClientRuntime.Errors.ReportOperationFailure(exception, nameof(MatchInformationPage));
+            NavigationService?.Navigate(new AvailableMatchesPage());
         }
     }
 
@@ -145,25 +147,9 @@ public partial class MatchInformationPage : Page
         {
             return;
         }
-        try
+        if (e.PropertyName == nameof(MatchObservationViewModel.State))
         {
-            if (e.PropertyName == nameof(MatchObservationViewModel.State))
-            {
-                MatchStatus status = await _spectator.LoadMoveHistory();
-                if (_spectator.IsCurrentSession() && status != MatchStatus.Success)
-                {
-                    _dialogService.ShowError(this, "AvailableMatches_RetrievalErrorTitle",
-                        RemoteMatchMessages.GetMessageResourceKey(status, false));
-                }
-            }
-        }
-        catch (OperationCanceledException) when (!_spectator.IsCurrentSession())
-        {
-            _spectator.StopObservingMatch();
-        }
-        catch (FaultException<ReversiGameSystem.ServerProxy.ServiceFault> exception)
-        {
-            OnSpectatorFailure(exception);
+            await _spectator.RefreshMoveHistory();
         }
     }
 
@@ -175,6 +161,10 @@ public partial class MatchInformationPage : Page
         }
         LocalizationManager localization = LocalizationManager.Instance;
         MatchStateSnapshot state = _spectator.State;
+        if (!_spectator.HasMoveHistoryFailure)
+        {
+            _spectatorQueryFailureShown = false;
+        }
         modeTextBlock.Text = localization["MatchInformation_SpectatorMode"];
         blackPlayerTextBlock.Text = string.Format(
             localization["MatchInformation_BlackPlayerFormat"],
@@ -216,7 +206,7 @@ public partial class MatchInformationPage : Page
         {
             resultText = localization["MatchInformation_DrawResult"];
         }
-        resultTextBlock.Text = resultText;
+        resultTextBlock.Text = FormatSpectatorConclusion(resultText, state.Conclusion);
         boardCaptionTextBlock.Text = localization["MatchInformation_CurrentBoardTitle"];
         framePositionTextBlock.Text = _spectator.ConnectionMessage;
         movesListBox.ItemsSource = _spectator.ReadMoveDescriptions();
@@ -383,6 +373,9 @@ public partial class MatchInformationPage : Page
         if (_spectator != null)
         {
             _spectator.PropertyChanged -= OnSpectatorChanged;
+            _spectator.QueryFailed -= OnSpectatorQueryFailed;
+            _spectator.QueryRejected -= OnSpectatorQueryRejected;
+            _spectator.RecoveryFailed -= OnSpectatorRecoveryFailed;
             _spectator.StopObservingMatch();
         }
     }

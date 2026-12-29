@@ -223,7 +223,7 @@ internal sealed class GameplayClient : IDisposable, Proxy.IGameplayMatchServiceC
                 _matchHistory = matches;
             }
         }
-        return SendMatchOperation(LoadHistory, cancellation);
+        return SendMatchOperation(LoadHistory, cancellation, nameof(LoadMatchHistory));
     }
 
     internal MatchRecord[] ReadMatchHistory()
@@ -247,7 +247,7 @@ internal sealed class GameplayClient : IDisposable, Proxy.IGameplayMatchServiceC
                 _recordings[matchId] = recording;
             }
         }
-        return SendMatchOperation(LoadDetails, cancellation);
+        return SendMatchOperation(LoadDetails, cancellation, nameof(LoadMatchDetails));
     }
 
     internal MatchRecording ReadMatchDetails(long matchId)
@@ -264,7 +264,8 @@ internal sealed class GameplayClient : IDisposable, Proxy.IGameplayMatchServiceC
 
     internal Task<MatchStatus> ObserveMatch(long matchId, CancellationToken cancellation = default)
     {
-        return SendMatchOperation(client => ObserveAndStoreState(client, matchId), cancellation);
+        return SendMatchOperation(client => ObserveAndStoreState(client, matchId), cancellation,
+            nameof(ObserveMatch));
     }
 
     private async Task ObserveAndStoreState(Proxy.GameplayMatchServiceClient client, long matchId)
@@ -296,7 +297,7 @@ internal sealed class GameplayClient : IDisposable, Proxy.IGameplayMatchServiceC
                 _moves[matchId] = moves;
             }
         }
-        return SendMatchOperation(LoadMoves, cancellation);
+        return SendMatchOperation(LoadMoves, cancellation, nameof(LoadMoveHistory));
     }
 
     internal MatchMove[] ReadMoveHistory(long matchId)
@@ -325,7 +326,7 @@ internal sealed class GameplayClient : IDisposable, Proxy.IGameplayMatchServiceC
                 _information[matchId] = MatchContractMapper.MapInformation(information);
             }
         }
-        return SendMatchOperation(LoadInformation, cancellation);
+        return SendMatchOperation(LoadInformation, cancellation, nameof(LoadMatchInformation));
     }
 
     internal MatchInformation ReadMatchInformation(long matchId)
@@ -343,15 +344,8 @@ internal sealed class GameplayClient : IDisposable, Proxy.IGameplayMatchServiceC
     internal Task<MatchStatus> LoadMatchState(
         long matchId, CancellationToken cancellation = default)
     {
-        async Task LoadState(Proxy.GameplayMatchServiceClient client)
-        {
-            await OpenGameplayChannel(client, matchId).ConfigureAwait(false);
-            Proxy.MatchStateSnapshot state = await client.GetMatchStateAsync(
-                _sessionToken, matchId)
-                .ConfigureAwait(false);
-            StoreState(MatchContractMapper.MapState(state));
-        }
-        return SendMatchOperation(LoadState, cancellation);
+        return SendMatchOperation(client => RestoreGameplayState(client, matchId),
+            cancellation, nameof(LoadMatchState));
     }
 
     internal Task<MatchStatus> PlacePiece(
@@ -375,7 +369,7 @@ internal sealed class GameplayClient : IDisposable, Proxy.IGameplayMatchServiceC
                 .ConfigureAwait(false);
             StoreState(MatchContractMapper.MapState(state));
         }
-        return SendMatchOperation(PlaceMatchPiece, cancellation);
+        return SendMatchOperation(PlaceMatchPiece, cancellation, nameof(PlacePiece));
     }
 
     internal Task<MatchStatus> ForfeitMatch(
@@ -405,12 +399,13 @@ internal sealed class GameplayClient : IDisposable, Proxy.IGameplayMatchServiceC
                 }
             }
         }
-        return SendMatchOperation(ForfeitParticipant, cancellation);
+        return SendMatchOperation(ForfeitParticipant, cancellation, nameof(ForfeitMatch));
     }
 
     internal Task<MatchStatus> RestoreMatchConnection(long matchId, CancellationToken cancellation)
     {
-        return SendMatchOperation(client => RestoreGameplayState(client, matchId), cancellation);
+        return SendMatchOperation(client => RestoreGameplayState(client, matchId), cancellation,
+            nameof(RestoreMatchConnection));
     }
 
     private async Task RestoreGameplayState(
@@ -427,7 +422,8 @@ internal sealed class GameplayClient : IDisposable, Proxy.IGameplayMatchServiceC
         {
             Proxy.MatchStateSnapshot current = await client.GetMatchStateAsync(
                 _sessionToken, matchId).ConfigureAwait(false);
-            if ((ConfirmedMatchState)current.State != ConfirmedMatchState.Finished)
+            if ((ConfirmedMatchState)current.State is not
+                (ConfirmedMatchState.Finished or ConfirmedMatchState.Inconclusive))
             {
                 throw;
             }
@@ -508,9 +504,11 @@ internal sealed class GameplayClient : IDisposable, Proxy.IGameplayMatchServiceC
         StoreState(MatchContractMapper.MapState(state));
     }
     private Task<MatchStatus> SendMatchOperation(
-        Func<Proxy.GameplayMatchServiceClient, Task> operation, CancellationToken cancellation)
+        Func<Proxy.GameplayMatchServiceClient, Task> operation, CancellationToken cancellation,
+        string operationName)
     {
-        return ExecuteGameplayCall(() => _channel.SendServiceCall(operation, cancellation));
+        return ExecuteGameplayCall(() => _channel.SendServiceCall(
+            operation, cancellation, operationName));
     }
 
     private async Task<MatchStatus> ExecuteGameplayCall(Func<Task> action)

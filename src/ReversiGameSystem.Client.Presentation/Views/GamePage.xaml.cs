@@ -37,7 +37,6 @@ public partial class GamePage : Page
     private const string ChatNoMessagesMessageKey = "Chat_NoMessagesMessage";
     private const string ChatPlayerMutedMessageKey = "Chat_PlayerMutedMessage";
     private const string ChatPlayerMutedTitleKey = "Chat_PlayerMutedTitle";
-    private const string GameChatTitleKey = "Game_ChatTitle";
     private const string GameContinueMatchButtonKey = "Game_ContinueMatchButton";
     private const string GameCurrentTurnFormatKey = "Game_CurrentTurnFormat";
     private const string GameDarkPiecesNameKey = "Game_DarkPiecesName";
@@ -76,6 +75,7 @@ public partial class GamePage : Page
     private bool _conclusionShown;
     private bool _reconnectionFailureShown;
     private bool _forfeitingMatch;
+    private bool _chatFailureShown;
 
     internal GamePage(
         GameplayClient gameplay, MatchChatClient chat, long matchId, string? guestName)
@@ -83,8 +83,9 @@ public partial class GamePage : Page
         _guestName = guestName;
         _viewModel = new GameViewModel(gameplay, chat, matchId, guestName != null,
             new DispatcherSynchronizationContext(Dispatcher));
-        _viewModel.UnexpectedRecoveryFailure += OnUnexpectedGameplayFailure;
+        _viewModel.RecoveryOperationFailed += OnGameplayRecoveryFailure;
         _viewModel.ChatHistoryFailed += OnChatHistoryFailed;
+        _viewModel.ChatQueryRejected += OnChatQueryRejected;
         InitializeComponent();
         chatMessageTextBox.MaxLength = ChatMessagePolicy.MaximumLength;
         DataContext = _viewModel;
@@ -96,12 +97,28 @@ public partial class GamePage : Page
 
     internal bool IsShowingConclusion { get; private set; }
 
+    private bool CanShowGameplayFeedback
+    {
+        get
+        {
+            return IsLoaded && !_conclusionShown;
+        }
+    }
+
+    private bool CanShowConclusion
+    {
+        get
+        {
+            return CanShowGameplayFeedback && _viewModel.IsFinished
+                && !_forfeitingMatch && !_viewModel.IsLeaving;
+        }
+    }
+
     private async void OnLoaded(object sender, RoutedEventArgs arguments)
     {
         _viewModel.PropertyChanged += OnViewModelChanged;
         gameBoardControl.SquareSelected += OnSquareSelected;
-        await _viewModel.ActivateMatch();
-        if (!IsLoaded)
+        if (!await LoadInitialMatch())
         {
             return;
         }
@@ -123,30 +140,39 @@ public partial class GamePage : Page
         {
             ProfileStatus status = await _viewModel.LoadPlayerPictures(
                 ClientRuntime.ProfileService, ClientRuntime.CurrentSession);
-            if (IsLoaded && !_conclusionShown && status != ProfileStatus.Success)
-            {
-                _dialogs.ShowWarning(this,
-                    "Game_PlayerPicturesUnavailableTitle",
-                    "Game_PlayerPicturesUnavailableMessage");
-            }
-            if (IsLoaded)
-            {
-                RenderMatch();
-            }
+            RenderPlayerPictureResult(status);
         }
         catch (Exception exception) when (RemoteCall.IsDeclaredFault(exception)
             || exception is IOException or NotSupportedException or FormatException)
         {
-            if (IsLoaded && !_conclusionShown)
-            {
-                ClientRuntime.Errors.ReportOperationFailure(
-                    exception, nameof(GameViewModel.LoadPlayerPictures));
-            }
-            else
-            {
-                ClientRuntime.Errors.RecordFailure(exception,
-                    nameof(GameViewModel.LoadPlayerPictures), LogLevel.Error);
-            }
+            ReportPlayerPictureFailure(exception);
+        }
+    }
+
+    private void RenderPlayerPictureResult(ProfileStatus status)
+    {
+        if (CanShowGameplayFeedback && status is not
+            (ProfileStatus.Success or ProfileStatus.InvalidSession))
+        {
+            string key = status == ProfileStatus.ServiceUnavailable
+                ? "Game_PlayerPicturesConnectionMessage" : "Game_PlayerPicturesUnavailableMessage";
+            _dialogs.ShowWarning(this, "Game_PlayerPicturesUnavailableTitle", key);
+        }
+        if (IsLoaded)
+        {
+            RenderMatch();
+        }
+    }
+
+    private void ReportPlayerPictureFailure(Exception exception)
+    {
+        ClientRuntime.Errors.RecordFailure(exception,
+            nameof(GameViewModel.LoadPlayerPictures), LogLevel.Warning);
+        if (CanShowGameplayFeedback)
+        {
+            string key = exception is FaultException<Proxy.ServiceFault>
+                ? "Game_PlayerPicturesServerMessage" : "Game_PlayerPicturesUnavailableMessage";
+            _dialogs.ShowWarning(this, "Game_PlayerPicturesUnavailableTitle", key);
         }
     }
 
@@ -158,22 +184,29 @@ public partial class GamePage : Page
         await _viewModel.DeactivateMatch();
     }
 
-    private static void OnUnexpectedGameplayFailure(Exception exception)
+    private void OnGameplayRecoveryFailure(Exception exception)
     {
-        if (Application.Current is App application)
+        ReportGameplayFailure(exception, RecoveryOperation, "Game_RecoveryServerMessage");
+        if (CanShowGameplayFeedback)
         {
-            application.ReportBackgroundFailure(exception, RecoveryOperation);
-        }
-        else
-        {
-            throw new InvalidOperationException("The client failure boundary is unavailable.",
-                exception);
+            NavigateToMenu();
         }
     }
 
-    private void OnClockTick(object? sender, EventArgs arguments)
+    private async void OnClockTick(object? sender, EventArgs arguments)
     {
-        _viewModel.UpdateClock(DateTime.UtcNow);
+        DateTime nowUtc = DateTime.UtcNow;
+        _viewModel.UpdateClock(nowUtc);
+        try
+        {
+            MatchStatus status = await _viewModel.RefreshExpiredTurn(nowUtc);
+            await ApplyPlacementResult(status);
+        }
+        catch (FaultException<Proxy.ServiceFault> exception)
+        {
+            ReportGameplayFailure(exception, nameof(GameViewModel.RefreshExpiredTurn),
+                "Game_TurnRefreshFailedMessage");
+        }
     }
 
     private void OnViewModelChanged(object? sender, PropertyChangedEventArgs arguments)
@@ -257,6 +290,7 @@ public partial class GamePage : Page
         {
             gameBoardControl.ShowBoard(board, localColor);
         }
+        gameBoardControl.ShowPendingPosition(_viewModel.PendingPosition);
     }
 
     private void RenderParticipantConnection(TextBlock textBlock, int seatNumber)
@@ -283,12 +317,44 @@ public partial class GamePage : Page
 
     private async void OnSquareSelected(object? sender, BoardSquareSelectedEventArgs arguments)
     {
-        MatchStatus status = await _viewModel.PlacePiece(arguments.Position);
-        if (IsLoaded && status != MatchStatus.Success && status != MatchStatus.ServiceUnavailable
-            && status != MatchStatus.StaleMatchStateVersion && status != MatchStatus.NotPlayersTurn)
+        MatchStatus status;
+        try
         {
-            _dialogs.ShowWarning(this, GameTitleKey,
-                RemoteMatchMessages.GetMessageResourceKey(status));
+            status = await _viewModel.PlacePiece(arguments.Position);
+        }
+        catch (FaultException<Proxy.ServiceFault> exception)
+        {
+            ReportGameplayFailure(exception, nameof(GameViewModel.PlacePiece),
+                "Game_MoveServerFailureMessage");
+            await RefreshUncertainMatch();
+            return;
+        }
+        await ApplyPlacementResult(status);
+    }
+
+    private bool CanShowPlacementFeedback(MatchStatus status)
+    {
+        return CanShowGameplayFeedback && status is not (MatchStatus.Success
+            or MatchStatus.ServiceUnavailable or MatchStatus.StaleMatchStateVersion
+            or MatchStatus.NotPlayersTurn or MatchStatus.InvalidSession);
+    }
+
+    private async Task ApplyPlacementResult(MatchStatus status)
+    {
+        if (!CanShowPlacementFeedback(status))
+        {
+            return;
+        }
+        _dialogs.ShowWarning(this, GameTitleKey,
+            RemoteMatchMessages.GetMessageResourceKey(status));
+        if (status is MatchStatus.InvalidMatchStateVersion or MatchStatus.MissingPlacement)
+        {
+            await RefreshUncertainMatch();
+        }
+        else if (status is MatchStatus.MatchNotFound or MatchStatus.InvalidMatchId
+            or MatchStatus.MatchNotInProgress)
+        {
+            NavigateToMenu();
         }
     }
 
@@ -297,6 +363,10 @@ public partial class GamePage : Page
         if (_conclusionShown || !_viewModel.IsChatVisible)
         {
             return;
+        }
+        if (_viewModel.IsChatReady)
+        {
+            _chatFailureShown = false;
         }
         chatMessagesListBox.Items.Clear();
         foreach (ChatMessage message in _viewModel.MessageHistory)
@@ -358,12 +428,29 @@ public partial class GamePage : Page
                 "Chat_SendUnconfirmedMessage");
             return;
         }
-        if (!IsLoaded || _conclusionShown || status == ChatStatus.Success
-            || status == ChatStatus.ServiceUnavailable)
+        await ApplyChatSubmissionResult(status);
+    }
+
+    private async Task ApplyChatSubmissionResult(ChatStatus status)
+    {
+        if (!CanShowGameplayFeedback || status == ChatStatus.Success
+            || status == ChatStatus.InvalidSession)
         {
             return;
         }
-        if (status == ChatStatus.PlayerMuted && _viewModel.MuteEndsAtUtc.HasValue)
+        if (status is ChatStatus.MatchNotInProgress or ChatStatus.MatchNotFound)
+        {
+            await RefreshUncertainMatch();
+            return;
+        }
+        if (status == ChatStatus.ServiceUnavailable)
+        {
+            if (!_viewModel.IsRecovering)
+            {
+                _dialogs.ShowError(this, "Chat_SendFailureTitle", "Chat_SendConnectionMessage");
+            }
+        }
+        else if (status == ChatStatus.PlayerMuted && _viewModel.MuteEndsAtUtc.HasValue)
         {
             string endTime = LocalDateTimeFormatter.Format(_viewModel.MuteEndsAtUtc.Value,
                 CultureInfo.GetCultureInfo(LocalizationManager.Instance.CultureName));
@@ -371,26 +458,66 @@ public partial class GamePage : Page
         }
         else
         {
-            _dialogs.ShowError(this, GameChatTitleKey,
+            _dialogs.ShowError(this, SelectChatFailureTitle(status),
                 RemoteMatchMessages.GetMessageResourceKey(status));
         }
     }
 
     private void OnChatHistoryFailed(Exception exception, string operation)
     {
-        ReportChatFailure(exception, operation, "Chat_HistoryUnavailableMessage");
+        if (exception is FaultException<Proxy.SessionFault> sessionFault
+            && sessionFault.Detail.Reason == Proxy.SessionFailure.InvalidSession)
+        {
+            return;
+        }
+        string key = exception is FaultException<Proxy.ServiceFault>
+            ? "Chat_HistoryUnavailableMessage" : "Chat_RecoveryFailedMessage";
+        ReportChatFailure(exception, operation, key);
     }
 
     private void ReportChatFailure(Exception exception, string operation, string messageKey)
     {
-        if (IsLoaded && !_conclusionShown)
+        ClientRuntime.Errors.RecordFailure(exception, operation, LogLevel.Error);
+        if (IsLoaded && !_conclusionShown && !_chatFailureShown)
         {
-            ClientRuntime.Errors.ReportOperationFailure(exception, operation, messageKey);
+            _chatFailureShown = true;
+            string titleKey = messageKey == "Chat_SendUnconfirmedMessage"
+                ? "Chat_SendFailureTitle" : "Chat_HistoryFailureTitle";
+            _dialogs.ShowError(this, titleKey, messageKey);
         }
-        else
+    }
+
+    private void OnChatQueryRejected(ChatStatus status)
+    {
+        if (!IsLoaded || _conclusionShown || _chatFailureShown
+            || status == ChatStatus.InvalidSession || _viewModel.IsRecovering)
         {
-            ClientRuntime.Errors.RecordFailure(exception, operation, LogLevel.Error);
+            return;
         }
+        if (status is ChatStatus.MatchNotInProgress or ChatStatus.MatchNotFound)
+        {
+            _ = RefreshUncertainMatch();
+            return;
+        }
+        _chatFailureShown = true;
+        string key = status == ChatStatus.ServiceUnavailable
+            ? "Chat_HistoryConnectionMessage" : RemoteMatchMessages.GetMessageResourceKey(status);
+        _dialogs.ShowError(this, "Chat_HistoryFailureTitle", key);
+    }
+
+    private static string SelectChatFailureTitle(ChatStatus status)
+    {
+        string key = status switch
+        {
+            ChatStatus.EmptyMessage => "Chat_EmptyMessageTitle",
+            ChatStatus.MessageTooLong => "Chat_MessageTooLongTitle",
+            ChatStatus.MessageBlocked => "Chat_MessageBlockedTitle",
+            ChatStatus.PlayerMuted => ChatPlayerMutedTitleKey,
+            ChatStatus.Unauthorized => "Chat_UnauthorizedTitle",
+            ChatStatus.RateLimitExceeded => "Chat_RateLimitTitle",
+            _ => "Chat_SendFailureTitle"
+        };
+        return key;
     }
 
     private void OnInformationClick(object sender, RoutedEventArgs arguments)
@@ -411,7 +538,8 @@ public partial class GamePage : Page
         catch (Exception exception) when (exception is MissingManifestResourceException
             or MissingSatelliteAssemblyException or FormatException)
         {
-            ClientRuntime.Errors.ReportOperationFailure(exception, nameof(InstructionsService));
+            ReportGameplayFailure(exception, nameof(InstructionsService),
+                "Game_InstructionsUnavailableMessage");
         }
     }
 
@@ -423,8 +551,7 @@ public partial class GamePage : Page
 
     private void ShowConclusion()
     {
-        if (!_viewModel.IsFinished || _conclusionShown || _forfeitingMatch
-            || _viewModel.IsLeaving || !IsLoaded)
+        if (!CanShowConclusion)
         {
             return;
         }
@@ -533,6 +660,13 @@ public partial class GamePage : Page
         {
             status = await _viewModel.ForfeitMatch();
         }
+        catch (FaultException<Proxy.ServiceFault> exception)
+        {
+            ReportGameplayFailure(exception, nameof(GameViewModel.ForfeitMatch),
+                "AbandonMatch_PersistenceErrorMessage");
+            await RefreshUncertainMatch();
+            return;
+        }
         finally
         {
             _forfeitingMatch = false;
@@ -545,7 +679,7 @@ public partial class GamePage : Page
             NavigateToMenu();
         }
         else if (IsLoaded && status != MatchStatus.ServiceUnavailable
-            && status != MatchStatus.MatchNotInProgress)
+            && status != MatchStatus.MatchNotInProgress && status != MatchStatus.InvalidSession)
         {
             _dialogs.ShowError(this, AbandonMatchServerConnectionFailedTitleKey,
                 RemoteMatchMessages.GetMessageResourceKey(status));

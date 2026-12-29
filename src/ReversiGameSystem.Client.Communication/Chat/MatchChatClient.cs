@@ -66,6 +66,18 @@ internal sealed class MatchChatClient : IDisposable, Proxy.IMatchChatServiceCall
         }
     }
 
+    internal event Action<Exception>? RecoveryFailed
+    {
+        add
+        {
+            _channel.RecoveryFailed += value;
+        }
+        remove
+        {
+            _channel.RecoveryFailed -= value;
+        }
+    }
+
     internal DateTime? MuteEndsAtUtc
     {
         get
@@ -119,14 +131,15 @@ internal sealed class MatchChatClient : IDisposable, Proxy.IMatchChatServiceCall
         long matchId, CancellationToken cancellation = default)
     {
         return ExecuteChatCall(() => _channel.SendServiceCall(
-            client => client.OpenChatChannelAsync(_sessionToken, matchId), cancellation));
+            client => client.OpenChatChannelAsync(_sessionToken, matchId), cancellation,
+            nameof(OpenChatChannel)));
     }
 
     internal Task<ChatStatus> LoadChatHistory(
         long matchId, CancellationToken cancellation = default)
     {
         return ExecuteChatCall(() => _channel.SendServiceCall(
-            client => ReadAndStoreHistory(client, matchId), cancellation));
+            client => ReadAndStoreHistory(client, matchId), cancellation, nameof(LoadChatHistory)));
     }
 
     internal Task<ChatStatus> SendChatMessage(
@@ -139,7 +152,8 @@ internal sealed class MatchChatClient : IDisposable, Proxy.IMatchChatServiceCall
             StoreMessage(MapMessage(message));
         }
 
-        return ExecuteChatCall(() => _channel.SendServiceCall(SubmitMessage, cancellation));
+        return ExecuteChatCall(() => _channel.SendServiceCall(
+            SubmitMessage, cancellation, nameof(SendChatMessage)));
     }
 
     private async Task ReadAndStoreHistory(Proxy.MatchChatServiceClient client, long matchId)

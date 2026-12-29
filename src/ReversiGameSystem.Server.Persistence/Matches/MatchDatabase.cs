@@ -80,6 +80,12 @@ internal static class MatchDatabase
 
         MapParticipantsOutcome(mapped, match);
         ApplyReplayMoves(mapped, match);
+        if (IsConcludedState(mapped.State) && mapped.EndReason is
+            MatchEndReasons.Abandonment or MatchEndReasons.Inactivity
+            or MatchEndReasons.ConnectionLost)
+        {
+            mapped.MatchStateVersion++;
+        }
         return mapped;
     }
 

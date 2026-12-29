@@ -1077,7 +1077,7 @@
   <data name="MatchInformation_InProgressState" xml:space="preserve"><value>En curso</value></data>
   <data name="MatchInformation_TurnTimeFormat" xml:space="preserve"><value>Tiempo por turno: {0} s</value></data>
   <data name="Game_RemainingTurnTimeFormat" xml:space="preserve"><value>Tiempo restante: {0} s</value></data>
-  <data name="Game_Reconnecting" xml:space="preserve"><value>Reconectando a la partida…</value></data>
+  <data name="Game_Reconnecting" xml:space="preserve"><value>Se perdió la conexión con la partida. Intentando recuperar el tablero… Los turnos continúan y pueden realizarse jugadas automáticas.</value></data>
   <data name="Game_ReconnectionFailed" xml:space="preserve"><value>No se pudo reconectar a la partida.</value></data>
   <data name="MatchInformation_ResultLabel" xml:space="preserve"><value>Resultado final</value></data>
   <data name="MatchInformation_NoFinalResult" xml:space="preserve"><value>Esta partida todavía no tiene un resultado definitivo.</value></data>
@@ -1134,7 +1134,7 @@
   <data name="JoinMatch_ConfirmationTitle" xml:space="preserve"><value>¿Unirse a esta partida?</value></data>
   <data name="JoinMatch_ConfirmationMessage" xml:space="preserve"><value>¿Quieres jugar contra {0}? Si la partida sigue disponible, comenzará al entrar.</value></data>
   <data name="JoinMatch_NoLongerAvailableTitle" xml:space="preserve"><value>Partida no disponible</value></data>
-  <data name="JoinMatch_NoLongerAvailableMessage" xml:space="preserve"><value>Esta partida ya no espera a un segundo participante. La lista de partidas disponibles se actualizará.</value></data>
+  <data name="JoinMatch_NoLongerAvailableMessage" xml:space="preserve"><value>Esta partida ya no está disponible para unirse. Por favor, elige otra de la lista.</value></data>
   <data name="JoinMatch_CannotJoinOwnMatchTitle" xml:space="preserve"><value>No puedes unirte a tu propia partida</value></data>
   <data name="JoinMatch_CannotJoinOwnMatchMessage" xml:space="preserve"><value>Esa partida la creaste tú. Por favor, elige la de otro jugador para unirte.</value></data>
   <data name="JoinMatch_InvalidMatchCodeTitle" xml:space="preserve"><value>Código de partida no válido</value></data>
@@ -1147,18 +1147,18 @@
   <data name="JoinMatch_PersistenceErrorMessage" xml:space="preserve"><value>El servidor tuvo un problema al entrar a la partida. Por favor, inténtalo de nuevo más tarde.</value></data>
   <data name="Game_MatchFinishedStatus" xml:space="preserve"><value>Partida finalizada</value></data>
   <data name="Game_TurnSkippedMessage" xml:space="preserve"><value>{0} no tiene movimientos válidos, por lo que se omitió su turno.</value></data>
-  <data name="Game_InvalidPositionMessage" xml:space="preserve"><value>Selecciona una de las posiciones válidas resaltadas.</value></data>
+  <data name="Game_InvalidPositionMessage" xml:space="preserve"><value>Por favor, elige una de las casillas resaltadas.</value></data>
   <data name="Game_AutomaticMoveMessage" xml:space="preserve"><value>{0} agotó su tiempo. El sistema realizó automáticamente el movimiento {1}.</value></data>
   <data name="Game_MatchResultTitle" xml:space="preserve"><value>Resultado de la partida</value></data>
   <data name="Game_DrawResultMessage" xml:space="preserve"><value>La partida terminó en empate.</value></data>
-  <data name="Game_InactivityResultMessage" xml:space="preserve"><value>Victoria de “{0}”. El oponente agotó tres turnos consecutivos.</value></data>
+  <data name="Game_InactivityResultMessage" xml:space="preserve"><value>Victoria de «{0}». Su rival acumuló tres turnos consecutivos sin jugar; el sistema realizó jugadas automáticas en su lugar.</value></data>
   <data name="Game_InconclusiveTitle" xml:space="preserve"><value>Partida inconclusa</value></data>
-  <data name="Game_ConnectionLostResultMessage" xml:space="preserve"><value>No se pudo finalizar la partida porque el oponente perdió la conexión y no logró reconectarse. Esta partida no contará en tus estadísticas.</value></data>
+  <data name="Game_ConnectionLostResultMessage" xml:space="preserve"><value>La partida quedó inconclusa porque un jugador perdió la conexión y no logró volver a tiempo. Esta partida no contará en las estadísticas.</value></data>
   <data name="Game_ServerConnectionFailedTitle" xml:space="preserve"><value>Se perdió la conexión de la partida</value></data>
-  <data name="Game_ReconnectionFailedMessage" xml:space="preserve"><value>No se pudo reconectar a la partida dentro del tiempo permitido. Regresarás al menú principal.</value></data>
+  <data name="Game_ReconnectionFailedMessage" xml:space="preserve"><value>No se pudo recuperar la conexión con la partida dentro del tiempo permitido. Volverás al menú.</value></data>
   <data name="WaitingForOpponent_LobbyClosedTitle" xml:space="preserve"><value>Sala de espera cerrada</value></data>
   <data name="WaitingForOpponent_LobbyClosedMessage" xml:space="preserve"><value>La partida en espera se cerró. Volverás al menú, donde puedes crear otra.</value></data>
-  <data name="Game_ServerConnectionFailedMessage" xml:space="preserve"><value>No se pudo confirmar el movimiento porque se perdió la comunicación con el servidor. Se conservó el último tablero confirmado.</value></data>
+  <data name="Game_ServerConnectionFailedMessage" xml:space="preserve"><value>Se perdió la conexión con la partida. Intentando recuperar el tablero…</value></data>
   <data name="Game_PresenceUnknown" xml:space="preserve"><value>Conexión desconocida</value></data>
   <data name="Game_PresenceConnected" xml:space="preserve"><value>Conectado</value></data>
   <data name="Game_PresenceDisconnected" xml:space="preserve"><value>Desconectado</value></data>
@@ -1170,9 +1170,9 @@
   <data name="Game_SystemMoveAndTurnSkippedMessage" xml:space="preserve"><value>{0} realizó el movimiento {1}. {2} no tiene movimientos válidos, por lo que se omitió su turno.</value></data>
   <data name="Game_AutomaticMoveAndTurnSkippedMessage" xml:space="preserve"><value>{0} agotó su tiempo, por lo que el sistema realizó el movimiento {1}. {2} no tiene movimientos válidos y se omitió su turno.</value></data>
   <data name="AbandonMatch_ServerConnectionFailedTitle" xml:space="preserve"><value>No fue posible abandonar la partida</value></data>
-  <data name="AbandonMatch_ServerConnectionFailedMessage" xml:space="preserve"><value>No se pudo contactar al servicio de partidas. El abandono no fue confirmado y la partida permaneció sin cambios.</value></data>
+  <data name="AbandonMatch_ServerConnectionFailedMessage" xml:space="preserve"><value>Se perdió la conexión al abandonar la partida. Intentando recuperar el resultado…</value></data>
   <data name="AbandonMatch_PersistenceErrorTitle" xml:space="preserve"><value>Abandono no registrado</value></data>
-  <data name="AbandonMatch_PersistenceErrorMessage" xml:space="preserve"><value>No se pudo guardar la finalización de la partida. No se registró un resultado de abandono parcial.</value></data>
+  <data name="AbandonMatch_PersistenceErrorMessage" xml:space="preserve"><value>El servidor tuvo un problema al procesar el abandono. No se recibió el resultado de la partida. Por favor, espera a que se actualice antes de volver a intentarlo.</value></data>
   <data name="MovementHistory_Title" xml:space="preserve"><value>Historial de movimientos</value></data>
   <data name="MovementHistory_Description" xml:space="preserve"><value>Consulta los movimientos registrados para esta partida en el orden de su secuencia.</value></data>
   <data name="MovementHistory_ViewDetailsButton" xml:space="preserve"><value>Ver detalles de movimientos</value></data>
@@ -1262,16 +1262,16 @@
   <data name="FriendRemoval_PersistenceErrorMessage" xml:space="preserve"><value>El servidor tuvo un problema al eliminar a {0} de tus amigos. Por favor, selecciona Actualizar amigos antes de intentarlo otra vez.</value></data>
   <data name="Chat_MessageFormat" xml:space="preserve"><value>{0}: {1}</value></data>
   <data name="Chat_EmptyMessageTitle" xml:space="preserve"><value>Mensaje requerido</value></data>
-  <data name="Chat_EmptyMessageMessage" xml:space="preserve"><value>Escribe un mensaje antes de enviarlo.</value></data>
+  <data name="Chat_EmptyMessageMessage" xml:space="preserve"><value>Por favor, escribe un mensaje antes de enviarlo.</value></data>
   <data name="Chat_MessageTooLongTitle" xml:space="preserve"><value>Mensaje demasiado largo</value></data>
   <data name="Chat_MessageTooLongMessage" xml:space="preserve"><value>Los mensajes del chat pueden contener como máximo 200 caracteres.</value></data>
-  <data name="Chat_RateLimitExceeded" xml:space="preserve"><value>Puedes enviar hasta dos mensajes por segundo. Inténtalo de nuevo en un momento.</value></data>
+  <data name="Chat_RateLimitExceeded" xml:space="preserve"><value>Estás enviando mensajes demasiado rápido. Por favor, espera un momento antes de enviar otro.</value></data>
   <data name="Chat_UnauthorizedTitle" xml:space="preserve"><value>Acceso al chat denegado</value></data>
-  <data name="Chat_UnauthorizedMessage" xml:space="preserve"><value>Ya no tienes autorización para participar en esta conversación.</value></data>
+  <data name="Chat_UnauthorizedMessage" xml:space="preserve"><value>Ya no puedes enviar mensajes en el chat de esta partida.</value></data>
   <data name="Chat_PlayerMutedTitle" xml:space="preserve"><value>Chat temporalmente no disponible</value></data>
-  <data name="Chat_PlayerMutedMessage" xml:space="preserve"><value>No puedes enviar mensajes porque tienes un muteo vigente hasta {0}.</value></data>
+  <data name="Chat_PlayerMutedMessage" xml:space="preserve"><value>Tu chat está silenciado temporalmente hasta {0}. Podrás volver a escribir cuando termine ese tiempo.</value></data>
   <data name="Chat_MessageBlockedTitle" xml:space="preserve"><value>Mensaje bloqueado</value></data>
-  <data name="Chat_MessageBlockedMessage" xml:space="preserve"><value>El mensaje contiene contenido prohibido y no fue enviado. La infracción de moderación quedó registrada.</value></data>
+  <data name="Chat_MessageBlockedMessage" xml:space="preserve"><value>El mensaje contiene lenguaje no permitido y no se envió. Por favor, cambia el texto antes de intentarlo de nuevo.</value></data>
   <data name="Chat_ServerConnectionFailedTitle" xml:space="preserve"><value>Chat no disponible</value></data>
   <data name="Chat_ServerConnectionFailedMessage" xml:space="preserve"><value>No fue posible conectar con el servicio de chat. El mensaje no fue enviado.</value></data>
   <data name="Chat_MessagePersistenceErrorTitle" xml:space="preserve"><value>No se pudo enviar el mensaje</value></data>
@@ -1302,9 +1302,9 @@
   <data name="RemoteMatch_SessionExpired" xml:space="preserve"><value>Tu sesión terminó porque venció su tiempo de validez o el servidor se reinició. Por favor, inicia sesión de nuevo para continuar.</value></data>
   <data name="RemoteMatch_AccessRejected" xml:space="preserve"><value>No puedes acceder a la partida en su estado actual.</value></data>
   <data name="RemoteMatch_ServerFailure" xml:space="preserve"><value>El servidor no pudo completar la operación. Inténtalo más tarde.</value></data>
-  <data name="RemoteMatch_ConnectionFailed" xml:space="preserve"><value>No pudimos comunicarnos con el servidor para confirmar la operación. Comprueba su estado actual antes de reintentarlo.</value></data>
+  <data name="RemoteMatch_ConnectionFailed" xml:space="preserve"><value>Se perdió la conexión con la partida. Intentando recuperarla…</value></data>
   <data name="RemoteMatch_NotAvailable" xml:space="preserve"><value>Esta opción aún no está disponible.</value></data>
-  <data name="RemoteMatch_MovesUnavailable" xml:space="preserve"><value>Partida iniciada. La colocación de fichas y el reloj de turno aún no están disponibles.</value></data>
+  <data name="RemoteMatch_MovesUnavailable" xml:space="preserve"><value>La partida todavía no está lista. Por favor, espera a que se cargue.</value></data>
   <data name="RemoteMatch_StateFormat" xml:space="preserve"><value>Negras: {0}   Blancas: {1}   Tu asiento: {2}   Duración del turno: {3} s</value></data>
   <data name="RemoteMatch_Send" xml:space="preserve"><value>Enviar</value></data>
   <data name="RemoteMatch_CloseView" xml:space="preserve"><value>Volver al menú (la partida continúa activa)</value></data>
@@ -1327,18 +1327,18 @@
   <data name="Client_FatalErrorMessage" xml:space="preserve">
     <value>Ocurrió un error inesperado. La aplicación se cerrará. Referencia: {0}.</value>
   </data>
-  <data name="RemoteMatch_InvalidMatchId" xml:space="preserve"><value>El identificador de la partida no es válido.</value></data>
-  <data name="RemoteMatch_InvalidConfiguration" xml:space="preserve"><value>La configuración de la partida no es válida.</value></data>
-  <data name="RemoteMatch_NotFound" xml:space="preserve"><value>No se encontró la partida.</value></data>
+  <data name="RemoteMatch_InvalidMatchId" xml:space="preserve"><value>No se pudo abrir la partida seleccionada. Por favor, vuelve al menú.</value></data>
+  <data name="RemoteMatch_InvalidConfiguration" xml:space="preserve"><value>No se pudo utilizar la configuración de esta partida. Por favor, vuelve al menú.</value></data>
+  <data name="RemoteMatch_NotFound" xml:space="preserve"><value>Esta partida ya no está disponible para jugar. Por favor, vuelve al menú.</value></data>
   <data name="RemoteMatch_NotWaiting" xml:space="preserve"><value>La partida ya no está esperando jugadores.</value></data>
-  <data name="RemoteMatch_NotInProgress" xml:space="preserve"><value>La partida no está en curso.</value></data>
-  <data name="RemoteMatch_MissingPlacement" xml:space="preserve"><value>Faltan los datos de la jugada.</value></data>
-  <data name="RemoteMatch_InvalidStateVersion" xml:space="preserve"><value>La jugada hace referencia a una versión del tablero no válida.</value></data>
-  <data name="RemoteMatch_StaleStateVersion" xml:space="preserve"><value>El tablero cambió. La jugada no se aplicó.</value></data>
+  <data name="RemoteMatch_NotInProgress" xml:space="preserve"><value>Esta partida ya no está disponible para jugar. Por favor, vuelve al menú.</value></data>
+  <data name="RemoteMatch_MissingPlacement" xml:space="preserve"><value>No se pudo procesar la jugada recibida. Por favor, espera a que se actualice el tablero.</value></data>
+  <data name="RemoteMatch_InvalidStateVersion" xml:space="preserve"><value>No se pudo procesar la jugada recibida. Por favor, espera a que se actualice el tablero.</value></data>
+  <data name="RemoteMatch_StaleStateVersion" xml:space="preserve"><value>El tablero cambió antes de recibir tu jugada. Por favor, elige una casilla en el tablero actualizado.</value></data>
   <data name="RemoteMatch_NotPlayersTurn" xml:space="preserve"><value>No es tu turno.</value></data>
-  <data name="RemoteMatch_SpectatingUnavailable" xml:space="preserve"><value>Esta partida no está disponible para observadores.</value></data>
-  <data name="RemoteMatch_Unauthorized" xml:space="preserve"><value>No tienes autorización para realizar esta operación de la partida.</value></data>
-  <data name="RemoteMatch_InactiveAccount" xml:space="preserve"><value>Tu cuenta está inactiva.</value></data>
+  <data name="RemoteMatch_SpectatingUnavailable" xml:space="preserve"><value>Esta partida ya no está disponible para observar. Por favor, elige otra.</value></data>
+  <data name="RemoteMatch_Unauthorized" xml:space="preserve"><value>No puedes realizar esta acción en la partida. Por favor, vuelve al menú.</value></data>
+  <data name="RemoteMatch_InactiveAccount" xml:space="preserve"><value>Tu cuenta está desactivada. Por favor, vuelve al inicio de sesión.</value></data>
   <data name="Client_DiagnosticsUnavailableMessage" xml:space="preserve"><value>No se pudo guardar el diagnóstico. Referencia: {0}.</value></data>
   <data name="AccountCreation_InvalidPasswordMessage" xml:space="preserve">
     <value>Usa entre {0} y {1} caracteres, con letras mayúsculas y minúsculas, números y símbolos.</value>
@@ -1389,7 +1389,7 @@
     <value>Cerrar</value>
   </data>
   <data name="RemoteMatch_SubmissionInProgress" xml:space="preserve">
-    <value>Ya hay una operación en curso. Espera a que termine.</value>
+    <value>Hay otra acción pendiente. Por favor, espera a que termine.</value>
   </data>
   <data name="Common_ShowPassword" xml:space="preserve">
     <value>Mostrar</value>
@@ -1400,9 +1400,9 @@
   <data name="Common_CodeCharacterLabel" xml:space="preserve">
     <value>Carácter {0} de {1}</value>
   </data>
-  <data name="Chat_SendUnconfirmedMessage" xml:space="preserve"><value>No pudimos confirmar el envío del mensaje. Conservamos el texto. Referencia: {0}.</value></data>
-  <data name="Chat_HistoryUnavailableMessage" xml:space="preserve"><value>No pudimos actualizar la conversación. Se conservan los mensajes recibidos y la partida continúa. El chat se intentará recuperar al reconectar o al volver a entrar a la partida. Referencia: {0}.</value></data>
-  <data name="Chat_HistoryUnavailableStatus" xml:space="preserve"><value>La conversación no está disponible en este momento.</value></data>
+  <data name="Chat_SendUnconfirmedMessage" xml:space="preserve"><value>El servidor tuvo un problema al enviar tu mensaje. Por favor, vuelve a intentarlo en un momento.</value></data>
+  <data name="Chat_HistoryUnavailableMessage" xml:space="preserve"><value>El servidor tuvo un problema al cargar los mensajes del chat. Los mensajes recibidos siguen disponibles. Por favor, vuelve a intentarlo más tarde.</value></data>
+  <data name="Chat_HistoryUnavailableStatus" xml:space="preserve"><value>Esperando los mensajes del chat…</value></data>
   <data name="MatchHistory_LoadFailureMessage" xml:space="preserve"><value>El servidor no pudo consultar los datos necesarios para actualizar tu historial de partidas en este momento. Tus partidas más recientes podrían no aparecer todavía. Por favor, vuelve a abrir el historial más tarde.</value></data>
   <data name="MatchHistory_RecordingFailureMessage" xml:space="preserve"><value>El servidor no pudo consultar los datos necesarios para abrir la repetición de esta partida en este momento. Por favor, vuelve a seleccionar la partida más tarde.</value></data>
   <data name="AvailableMatches_LoadFailureMessage" xml:space="preserve"><value>El servidor no pudo consultar los datos necesarios para mostrar las partidas en curso en este momento. Por favor, vuelve a abrir esta pantalla más tarde.</value></data>
@@ -1426,7 +1426,7 @@
   <data name="AbandonMatch_SuccessMessage" xml:space="preserve"><value>Abandonaste la partida.</value></data>
   <data name="Client_ConnectionLostTitle" xml:space="preserve"><value>Conexión perdida</value></data>
   <data name="Client_ConnectionLostMessage" xml:space="preserve"><value>Se perdió la conexión con el servidor. Verifica tu conexión e inténtalo de nuevo.</value></data>
-  <data name="Game_PersistencePendingMessage" xml:space="preserve"><value>La partida terminó, pero todavía no se ha confirmado el guardado de sus datos. El servidor seguirá intentando guardarlos. El registro de esta partida podría perderse y no contar para tus estadísticas.</value></data>
+  <data name="Game_PersistencePendingMessage" xml:space="preserve"><value>El servidor está teniendo dificultades para guardar los datos de esta partida y seguirá intentando guardarlos. Mientras tanto, la partida puede no aparecer en el historial y sus estadísticas pueden no estar actualizadas.</value></data>
   <data name="Client_PreviousDataMessage" xml:space="preserve"><value>La información mostrada puede estar desactualizada.</value></data>
   <data name="Friends_SearchPreviousFailureMessage" xml:space="preserve"><value>El servidor no pudo consultar los datos necesarios para buscar jugadores en este momento. Los jugadores que aparecen corresponden a una búsqueda anterior. Por favor, inténtalo más tarde.</value></data>
   <data name="AccountInformation_LoadFailureMessage" xml:space="preserve"><value>El servidor no pudo consultar los datos necesarios para abrir el perfil de este jugador en este momento. Por favor, vuelve a abrirlo más tarde.</value></data>
@@ -1962,5 +1962,101 @@
   </data>
   <data name="InviteMatch_EmailServerMessage" xml:space="preserve">
     <value>El servidor no pudo consultar el envío del correo. La partida está lista. Por favor, comparte el código con tu amigo para que pueda entrar.</value>
+  </data>
+  <data name="Game_LoadConnectionMessage" xml:space="preserve">
+    <value>No se pudo conectar con el servidor para entrar a la partida. Por favor, vuelve a intentarlo cuando haya conexión.</value>
+  </data>
+  <data name="Game_LoadServerMessage" xml:space="preserve">
+    <value>El servidor tuvo un problema al cargar la partida. Por favor, vuelve a intentarlo desde el menú.</value>
+  </data>
+  <data name="Game_MoveServerFailureMessage" xml:space="preserve">
+    <value>El servidor tuvo un problema al procesar tu jugada. Por favor, espera a que se actualice el tablero antes de volver a jugar.</value>
+  </data>
+  <data name="Game_WaitingForBoardMessage" xml:space="preserve">
+    <value>Esperando el tablero actualizado… Si tu jugada no llegó a tiempo, el servidor pudo jugar por ti.</value>
+  </data>
+  <data name="Game_RecoveryServerMessage" xml:space="preserve">
+    <value>El servidor tuvo un problema al recuperar la partida. Volverás al menú, donde puedes intentar entrar de nuevo.</value>
+  </data>
+  <data name="Game_PlayerPicturesConnectionMessage" xml:space="preserve">
+    <value>No se pudieron cargar las fotos porque se perdió la conexión con el servidor. Puedes seguir jugando con las imágenes predeterminadas.</value>
+  </data>
+  <data name="Game_InstructionsUnavailableMessage" xml:space="preserve">
+    <value>No se pudieron abrir las instrucciones del juego. Puedes cerrar este aviso y continuar la partida.</value>
+  </data>
+  <data name="Chat_SendConnectionMessage" xml:space="preserve">
+    <value>Se perdió la conexión con el chat. Por favor, vuelve a enviar el mensaje cuando se recupere.</value>
+  </data>
+  <data name="Chat_HistoryConnectionMessage" xml:space="preserve">
+    <value>No se pudo conectar con el chat para actualizar los mensajes. La partida puede continuar. El chat volverá a intentarlo al recuperar la conexión.</value>
+  </data>
+  <data name="Spectator_FailureTitle" xml:space="preserve">
+    <value>Observación de la partida</value>
+  </data>
+  <data name="Spectator_LoadConnectionMessage" xml:space="preserve">
+    <value>No se pudo conectar con el servidor para observar la partida. Por favor, vuelve a intentarlo desde la lista de partidas.</value>
+  </data>
+  <data name="Spectator_LoadServerMessage" xml:space="preserve">
+    <value>El servidor tuvo un problema al cargar la partida que quieres observar. Por favor, vuelve a intentarlo más tarde.</value>
+  </data>
+  <data name="Spectator_Reconnecting" xml:space="preserve">
+    <value>Se perdió la conexión. Intentando volver a observar la partida…</value>
+  </data>
+  <data name="Spectator_RecoveryConnectionMessage" xml:space="preserve">
+    <value>No se pudo recuperar la conexión para seguir observando la partida. Volverás a la lista de partidas.</value>
+  </data>
+  <data name="Spectator_RecoveryServerMessage" xml:space="preserve">
+    <value>El servidor tuvo un problema al recuperar la partida que estabas observando. Volverás a la lista de partidas.</value>
+  </data>
+  <data name="Spectator_HistoryServerMessage" xml:space="preserve">
+    <value>El servidor tuvo un problema al actualizar la lista de jugadas. Las jugadas recibidas siguen disponibles.</value>
+  </data>
+  <data name="Spectator_HistoryConnectionMessage" xml:space="preserve">
+    <value>Se perdió la conexión al actualizar la lista de jugadas. Se muestran las últimas jugadas recibidas.</value>
+  </data>
+  <data name="Game_PlayerPicturesServerMessage" xml:space="preserve">
+    <value>El servidor tuvo un problema al cargar las fotos de los jugadores. Puedes seguir jugando con las imágenes predeterminadas.</value>
+  </data>
+  <data name="Chat_RecoveryFailedMessage" xml:space="preserve">
+    <value>No se pudo recuperar el chat de esta partida. Los mensajes recibidos siguen disponibles.</value>
+  </data>
+  <data name="Chat_SendFailureTitle" xml:space="preserve">
+    <value>No se pudo enviar el mensaje</value>
+  </data>
+  <data name="Chat_HistoryFailureTitle" xml:space="preserve">
+    <value>No se pudo actualizar el chat</value>
+  </data>
+  <data name="Chat_RateLimitTitle" xml:space="preserve">
+    <value>Mensajes demasiado seguidos</value>
+  </data>
+  <data name="Game_SendingMoveMessage" xml:space="preserve">
+    <value>Enviando jugada… La ficha marcada aún no está confirmada.</value>
+  </data>
+  <data name="Game_CheckingTurnMessage" xml:space="preserve">
+    <value>Actualizando el tablero…</value>
+  </data>
+  <data name="Game_TurnRefreshFailedMessage" xml:space="preserve">
+    <value>El servidor tuvo un problema al actualizar el turno. Se conserva el último tablero recibido. Por favor, espera a que se recupere la partida.</value>
+  </data>
+  <data name="Game_UpdatedBoardMessage" xml:space="preserve">
+    <value>Tablero actualizado.</value>
+  </data>
+  <data name="Game_UpdatedBoardMessageReady" xml:space="preserve">
+    <value>Es tu turno.</value>
+  </data>
+  <data name="Game_UnansweredMoveMessage" xml:space="preserve">
+    <value>No se recibió respuesta a tu jugada. Intentando recuperar la conexión… Los turnos continúan y pueden realizarse jugadas automáticas.</value>
+  </data>
+  <data name="Game_UpdatedBoardMessageOpponent" xml:space="preserve">
+    <value>Es el turno de tu rival.</value>
+  </data>
+  <data name="Game_RecoveredConnectionMessage" xml:space="preserve">
+    <value>Se recuperó la conexión.</value>
+  </data>
+  <data name="Game_RecoveredConnectionMessageReady" xml:space="preserve">
+    <value>Se recuperó la conexión y es tu turno.</value>
+  </data>
+  <data name="Game_RecoveredConnectionMessageOpponent" xml:space="preserve">
+    <value>Se recuperó la conexión. Es el turno de tu rival.</value>
   </data>
 </root>
