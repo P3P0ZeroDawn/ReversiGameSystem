@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using System.IO;
 using System.Net.Sockets;
 using System.Security.Authentication;
@@ -13,6 +14,57 @@ namespace ReversiGameSystem.Server.Tests.UnitTests.Services;
 [TestCategory("Unit")]
 public sealed class FailureDiagnosticsTests
 {
+    [TestMethod]
+    public void Describe_SourceLocation_OmitsDirectory()
+    {
+        Exception failure = CaptureSourceFailure();
+        StackFrame frame = new StackTrace(failure, true).GetFrame(0)
+            ?? throw new InvalidOperationException("The test failure has no source frame.");
+        string directory = Path.GetDirectoryName(frame.GetFileName())
+            ?? throw new InvalidOperationException("The test requires source symbols.");
+
+        string output = FailureDiagnostics.Describe(failure);
+
+        Assert.DoesNotContain(directory, output);
+    }
+
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void Describe_SourceLocation_PreservesMethodFileAndLine(bool innerFailure)
+    {
+        Exception failure = CaptureSourceFailure();
+        Exception selected = innerFailure ? failure.InnerException! : failure;
+        StackFrame frame = new StackTrace(selected, true).GetFrame(0)
+            ?? throw new InvalidOperationException("The test failure has no source frame.");
+        string path = frame.GetFileName()
+            ?? throw new InvalidOperationException("The test requires source symbols.");
+        string expected = selected.StackTrace!.Replace(path, Path.GetFileName(path));
+
+        string output = FailureDiagnostics.Describe(failure);
+
+        Assert.Contains(expected, output);
+    }
+
+    private static Exception CaptureSourceFailure()
+    {
+        try
+        {
+            throw new IOException("private-source-cause");
+        }
+        catch (IOException cause)
+        {
+            try
+            {
+                throw new InvalidOperationException("private-source-failure", cause);
+            }
+            catch (InvalidOperationException failure)
+            {
+                return failure;
+            }
+        }
+    }
+
     [TestMethod]
     [DataRow("System.InvalidOperationException")]
     [DataRow("System.TimeoutException")]

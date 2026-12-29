@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Net.Sockets;
 using System.ServiceModel;
 using System.Text;
@@ -8,6 +9,8 @@ namespace ReversiGameSystem.Infrastructure;
 
 internal static class FailureDiagnostics
 {
+    private static readonly char[] SourcePathSeparators = { '\\', '/' };
+
     internal static Exception ForLogging(Exception exception)
     {
         const int MaximumFailures = 8;
@@ -19,11 +22,28 @@ internal static class FailureDiagnostics
             diagnostic.Append(current.GetType().FullName);
             diagnostic.Append(" HResult=").Append(current.HResult).AppendLine();
             AppendSafeSummary(diagnostic, current);
-            diagnostic.AppendLine(current.StackTrace);
+            diagnostic.AppendLine(SanitizeStackTrace(current));
             AppendInnerFailures(failures, current, MaximumFailures);
         }
 
         return new Exception(diagnostic.ToString());
+    }
+
+    private static string SanitizeStackTrace(Exception error)
+    {
+        string trace = error.StackTrace ?? string.Empty;
+        StackFrame[] frames = new StackTrace(error, true).GetFrames()
+            ?? Array.Empty<StackFrame>();
+        foreach (StackFrame frame in frames)
+        {
+            string? path = frame.GetFileName();
+            if (!string.IsNullOrEmpty(path))
+            {
+                int separator = path.LastIndexOfAny(SourcePathSeparators);
+                trace = trace.Replace(path, path.Substring(separator + 1));
+            }
+        }
+        return trace;
     }
 
     private static void AppendSafeSummary(StringBuilder diagnostic, Exception current)

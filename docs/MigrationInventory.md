@@ -56,7 +56,7 @@ acordada entre Pedro y César y los criterios para cerrar cada bloque.
 | **Fase 3** | `ORD-02` / `C4` | Revisar flujo al pulsar «Continuar» tras conclusión con servidor caído (sin insinuar fallo de guardado si `IsPersistencePending = false`) y ajustar pruebas de frontera (`MatchPersistenceNoticeTests`, `MatchConclusionPersistenceTests`, `MatchScreenTests.Persistence`).                                                                                             | Pedro                              | **Cerrada**                                |
 | **Fase 3** | `ORD-03` / `C5` | Definir cómo exponer al cliente el fallo definitivo de la cola SMTP tras agotar reintentos máximos y mostrarlo en UI (polling por `CorrelationId` y contrato `IssuedVerificationCode`, ver nota técnica de Fase 3 en [OrdinaryWorkMatrices.md](OrdinaryWorkMatrices.md)).                                                                                            | César (servidor) y Pedro (cliente) | Servidor: **Cerrada**. Cliente: **Cerrada**. |
 | **Fase 3** | `ORD-03`        | Actualizar recursos (`es-MX` / `en-US`) con mensajes aprobados para menú con BD caída, `C2`, `C3` (`InvalidSession` invitado vs. registrada), `C4` y `C5`.                                                                                                                                                                                                              | Pedro                              | **Cerrada**                                  |
-| **Fase 3** | `ORD-04`        | Elegir operación reproducible con error remoto, comprobar coincidencia exacta de `CorrelationID` cliente-servidor y revisar causa real, severidad y sanitización de logs.                                                                                                                                                                                               | César (servidor) y Pedro (cliente) | Pendiente                                  |
+| **Fase 3** | `ORD-04`        | Elegir operación reproducible con error remoto, comprobar coincidencia exacta de `CorrelationID` cliente-servidor y revisar causa real, severidad y sanitización de logs.                                                                                                                                                                                               | César (servidor) y Pedro (cliente) | **Cerrada**                                  |
 | **Fase 3** | `ORD-07`        | Recontar y renombrar campos `s_` propios (`_camelCase`), resolver discrepancias del estándar (`3.1`, `3.11`, `3.14`, `3.16`, `4.8`, `5.13` en `FriendRepository`, `5.26`, `5.27` en `ReversiBoard`, dobles sin Stub/Fake, sincronización redundante, duplicación entre capas), proxy asíncrono (si aplica) y retirar residuos (`.trash`, `AccountSettings.timeZoneId`, pendientes para revisión separada de BD/limpieza). | Pedro (cliente) y César (servidor) | **Cerrada** *(residuos BD/repo aparte)* |
 | **Fase 3** | Visual / Logo   | Realizar comprobación visual final (escala/legibilidad en distintas resoluciones, idioma inicial, correos e identidad visible de invitados) y añadir el logo dentro de la entrega.                                                                                                                                                                                      | Pedro                              | Pendiente                                  |
 | **Fase 4** | `ORD-05`        | Inventariar flujos de CU (principal, todas las excepciones, ≥3 alternos), completar fichas reproducibles y publicar resultados reales en las dos hojas del Sheets (*Cliente* y *Servidor*).                                                                                                                                                                             | Pedro (cliente) y César (servidor) | Pendiente                                  |
@@ -112,6 +112,33 @@ Al salir de la sala o comenzar la partida se cancela la consulta. Mensajes en am
 registros enlazados de partida y correo, y pruebas automatizadas implementados. Pedro comprobó
 los flujos manualmente; revisados los logs de envío aceptado, fallo SMTP, SQL inaccesible y
 pérdida de comunicación, con correlaciones coincidentes entre cliente y servidor.
+
+Trazabilidad de `ORD-04`: **Cerrada**. Pedro consultó su perfil con SQL Server detenido
+y el servidor de aplicación encendido el 2026-12-29. El servidor registró `GetPlayerProfile`
+a las 12:42:12 y el cliente `LoadProfile` a las 12:42:16, ambos con nivel `Error` y
+`CorrelationId = bb43d2b1-49ab-47c6-821e-1be0e073ad4e`. El cotejo de los archivos comprobó
+con una aserción la igualdad exacta y un evento de esa operación por extremo. El cliente
+recibió un `ServiceFault`; el servidor conservó la cadena `EntityException`, `SqlException`
+y `Win32Exception`. El `ClientIncidentId` local es independiente de la correlación remota.
+Fuentes: `client-20261229-124045-47db0393a6934da987279cfacad04402.log` y
+`server-20261229.log`. Es evidencia manual con cotejo de logs, no una prueba añadida al
+catálogo automatizado. Revisada la traza completa: nivel `Error` adecuado para la consulta
+fallida, un evento por extremo y sin credenciales, cadenas de conexión ni sentencias SQL.
+El fallo cercano de `SweepChannels` corresponde a otra operación y correlación. Se detectó
+que las pilas conservaban directorios locales del código fuente. Corregidos los diagnósticos
+propios de cliente y servidor para omitir esos directorios y conservar clase, método,
+archivo y línea, también en causas internas y respaldos que usan estos formateadores.
+Pasaron 37 pruebas de cliente y 68 de servidor; las nuevas verifican ocultamiento de
+raíces y conservación de ubicaciones en las excepciones principal e interna. Pedro repitió
+la consulta con ambos ejecutables recompilados: los eventos del cliente de las 13:09:59,
+13:10:17 y 13:10:25 coinciden uno a uno con los del servidor mediante las correlaciones
+`f922cd9d-9785-4fca-8d30-2f3ff6fa013b`, `8dba98b7-60e5-416b-9e08-e3f4d20f6a5b` y
+`9bc9c247-1895-4dc3-a1dd-c2ec93704e19`. En los tres casos se conservan nivel `Error`, código
+SQL `2`, métodos, archivos y líneas, sin rutas absolutas. Las aperturas repetidas son
+peticiones distintas, no duplicados de un mismo fallo. Fuente del cliente:
+`client-20261229-130813-c4f49bc96b4e473c8e169ae5fe7654fa.log`; servidor:
+`server-20261229.log`. Esta comprobación no cierra los pendientes de temporizadores,
+permisos, secretos ni escenarios de entorno de `ORD-04`.
 
 Revisión transversal de `ORD-03`: **Cerrada**. Corregidos los avisos de cierre de sesión
 (error remoto y comunicación) e instrucciones del menú; conservan el contexto y registran
@@ -346,8 +373,9 @@ de trabajo para simular fallos.
   realizadas de preferencias, chat y arranque sin BD no se extienden a todas las operaciones.
 - Contrastar mensajes y logs con la causa real: operación identificable, severidad adecuada,
   correlación y traza sanitizada. No exponer credenciales, datos personales ni estructura SQL
-  sensible; no ocultar excepciones ni duplicar el diagnóstico centralizado. UTC ISO 8601 ya
-  está unificado y no requiere una conversión nueva a hora local.
+  sensible; no ocultar excepciones ni duplicar el diagnóstico centralizado. Las cabeceras de
+  logs ya usan hora local con nombre de zona y formato uniforme en ambos extremos; la BD y
+  los cálculos conservan UTC. No volver a implementar la conversión ya comprobada.
 - Confirmar permisos mínimos y protección de secretos. Documentar las limitaciones de WCF
   sin seguridad de transporte y de las pruebas de manipulación de paquetes o suplantación;
   no presentar SonarCloud como garantía frente a esos escenarios.

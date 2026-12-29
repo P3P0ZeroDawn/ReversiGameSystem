@@ -2,6 +2,7 @@ using System;
 using System.Collections.ObjectModel;
 using System.Data.Common;
 using System.Data.SqlClient;
+using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Net.Sockets;
@@ -16,6 +17,8 @@ namespace ReversiGameSystem.Server.ServiceApi;
 /// <summary>Formats bounded exception chains without provider messages or private data.</summary>
 public static class FailureDiagnostics
 {
+    private static readonly char[] SourcePathSeparators = { '\\', '/' };
+
     private static bool _hasDiagnosticFailures;
 
     /// <summary>
@@ -63,13 +66,30 @@ public static class FailureDiagnostics
         return diagnostic.ToString();
     }
 
+    private static string SanitizeStackTrace(Exception error)
+    {
+        string trace = error.StackTrace ?? string.Empty;
+        StackFrame[] frames = new StackTrace(error, true).GetFrames()
+            ?? Array.Empty<StackFrame>();
+        foreach (StackFrame frame in frames)
+        {
+            string? path = frame.GetFileName();
+            if (!string.IsNullOrEmpty(path))
+            {
+                int separator = path.LastIndexOfAny(SourcePathSeparators);
+                trace = trace.Replace(path, path.Substring(separator + 1));
+            }
+        }
+        return trace;
+    }
+
     private static void AppendException(StringBuilder diagnostic, Exception error)
     {
         diagnostic.Append(error.GetType().FullName);
         diagnostic.Append(" HResult=").Append(error.HResult).AppendLine();
         AppendSafeFailureSummary(diagnostic, error);
         AppendApprovedContext(diagnostic, error);
-        diagnostic.AppendLine(error.StackTrace);
+        diagnostic.AppendLine(SanitizeStackTrace(error));
     }
 
     private static void AppendSafeFailureSummary(StringBuilder diagnostic, Exception error)
