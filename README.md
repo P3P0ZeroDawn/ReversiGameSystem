@@ -49,21 +49,49 @@ server does not preserve sessions or changes that existed only in memory.
 
 ### Configure and run
 
-1. Prepare the SQL Server database using the scripts in `database/`.
-   [CreateDatabaseSchema.sql](database/CreateDatabaseSchema.sql) creates the schema for a
-   new installation. Review the [migrations](database/migrations) and required reference
-   data for the selected revision; the creation script alone is not a complete deployment
-   procedure for an existing database.
-2. Copy `.env.example` to `.env` and fill in the database connection, `REVERSI_MAIL_*`
-   settings, and `REVERSI_VERIFICATION_SECRET`. Keep `.env` private and untracked.
-3. For clients on another machine, set `REVERSI_SERVER_HOST` to the server address and
-   allow the configured TCP endpoints through the server firewall (ports 8090–8099).
-4. Restore packages and build the server and client solutions.
-5. Start `ReversiGameSystem.Server.Host`, then `ReversiGameSystem.Client.Presentation`.
+For a fresh installation, run from a cloned repository:
+
+```powershell
+powershell.exe -NoProfile -File .\scripts\Initialize-Reversi.ps1
+```
+
+The interactive installer restores and builds both solutions, asks for SQL Server,
+new database and application login names, a login password, the game server host,
+and SMTP settings. It generates the verification secret and executes
+[CreateDatabaseSchema.sql](database/CreateDatabaseSchema.sql). Your Windows identity
+must have permission to create databases and logins on the selected SQL Server instance,
+which must already support mixed authentication. SQL Server and build prerequisites
+are not installed by this script. SMTP delivery must be checked with a real registration.
+
+Existing database/login names and configuration files are rejected, never overwritten.
+To test alongside an existing installation, use a separate checkout and choose distinct
+database and login names on the same SQL Server instance. A new instance is unnecessary.
+An installation failure after database creation can leave the new database in place;
+inspect that installation before retrying. The installer does not delete databases.
+
+Templates are provided in `.env.server.example` and `.env.client.example`.
+Configuration is written to private, Git-ignored `.env.server` and `.env.client` files
+in the checkout. Server credentials remain in `.env.server`; the client file contains
+only `REVERSI_SERVER_HOST`. The legacy `.env` is no longer loaded. Existing installations
+must move server settings to `.env.server` and put the host in `.env.client` manually.
+Environment variables take precedence over these files. Never distribute the server
+configuration with a client. File permissions allow the installing user, SYSTEM and
+administrators; separate Windows identities require explicit access configuration.
+
+Start `src/ReversiGameSystem.Server.Host/bin/Release/net472/ReversiGameSystem.Server.Host.exe`,
+then `src/ReversiGameSystem.Client.Presentation/bin/Release/net472/ReversiGameSystem.Client.Presentation.exe`.
+Both can also be started from Visual Studio. For remote clients, configure their server
+host. Choose LAN access in the installer to configure the server firewall automatically;
+this requires running PowerShell as administrator. The installer creates or updates only
+its `ReversiGameSystem.Server.Lan` rule, restricted to the Release server executable,
+TCP ports read from the WCF configuration (currently 8090–8099), local-subnet clients,
+and Private/Domain profiles. Local-only setup does not change the firewall. Public network
+profiles and unrelated rules are not modified; explicit block rules or organizational
+policies can still prevent connections. Moving the executable requires updating the rule.
 
 Profile pictures and custom backgrounds are stored on the server under
 `%LocalAppData%\ReversiGameSystem.Server`. Server logs are in its `logs` subdirectory;
-client logs are under `%LocalAppData%\ReversiGameSystem\logs`. File logs use UTC timestamps.
+client logs are under `%LocalAppData%\ReversiGameSystem\logs`. File logs display local timestamps with the time-zone name; stored data and calculations use UTC.
 
 ## Tests and quality
 

@@ -24,8 +24,6 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
     private const string Alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     private const string ActiveAccountStatusCode = "ACTIVE";
     private const string RegisteredParticipantType = "REGISTERED";
-    private const string WhitePieceColorCode = "WHITE";
-    private const string BlackPieceColorCode = "BLACK";
     private const string AcceptedFriendshipStatusCode = "ACCEPTED";
     private const int CreatorSeatNumber = 1;
     private const int WaitingParticipantCount = 1;
@@ -74,7 +72,6 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
             seatNumber = OpponentSeatNumber,
             participantTypeCode = MatchDatabase.SystemParticipantTypeCode,
             displayNameSnapshot = SystemDisplayName,
-            pieceColorCode = WhitePieceColorCode,
             joinedAtUtc = now
         });
         match.statusCode = MatchDatabase.InProgressStatusCode;
@@ -865,9 +862,6 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
             participantTypeCode =
                 player.IsGuest ? MatchDatabase.GuestParticipantTypeCode : RegisteredParticipantType,
             displayNameSnapshot = player.DisplayName,
-            pieceColorCode = seat == CreatorSeatNumber
-                ? BlackPieceColorCode
-                : WhitePieceColorCode,
             joinedAtUtc = now,
             isCreator = seat == CreatorSeatNumber
         };

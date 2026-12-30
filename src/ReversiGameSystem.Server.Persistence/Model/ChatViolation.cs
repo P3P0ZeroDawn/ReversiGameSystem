@@ -21,7 +21,6 @@ namespace ReversiGameSystem.Server.Persistence.Model
         }
     
         public long violationId { get; set; }
-        public System.Guid detectionEventId { get; set; }
         public long matchId { get; set; }
         public byte offenderSeatNumber { get; set; }
         public string ruleCode { get; set; }

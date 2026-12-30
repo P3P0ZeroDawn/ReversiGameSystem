@@ -281,7 +281,6 @@ public sealed partial class AccountRepositoryIntegrationTests : RepositoryIntegr
             accountId = accountId,
             participantTypeCode = "REGISTERED",
             displayNameSnapshot = SampleUsername,
-            pieceColorCode = "BLACK",
             consecutiveTimeoutCount = 0,
             joinedAtUtc = nowUtc,
             isCreator = true

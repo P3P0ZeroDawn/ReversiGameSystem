@@ -53,7 +53,6 @@
             <PropertyRef Name="violationId" />
           </Key>
           <Property Name="violationId" Type="bigint" StoreGeneratedPattern="Identity" Nullable="false" />
-          <Property Name="detectionEventId" Type="uniqueidentifier" Nullable="false" />
           <Property Name="matchId" Type="bigint" Nullable="false" />
           <Property Name="offenderSeatNumber" Type="tinyint" Nullable="false" />
           <Property Name="ruleCode" Type="varchar" MaxLength="50" Nullable="false" />
@@ -112,7 +111,6 @@
           <Property Name="accountId" Type="bigint" />
           <Property Name="participantTypeCode" Type="varchar" MaxLength="20" Nullable="false" />
           <Property Name="displayNameSnapshot" Type="nvarchar" MaxLength="50" />
-          <Property Name="pieceColorCode" Type="varchar" MaxLength="10" Nullable="false" />
           <Property Name="resultCode" Type="varchar" MaxLength="10" />
           <Property Name="finalPieceCount" Type="tinyint" />
           <Property Name="consecutiveTimeoutCount" Type="tinyint" Nullable="false" />
@@ -127,7 +125,6 @@
           <Property Name="ruleCode" Type="varchar" MaxLength="50" Nullable="false" />
           <Property Name="localeCode" Type="varchar" MaxLength="35" Nullable="false" />
           <Property Name="patternValue" Type="nvarchar" MaxLength="200" Nullable="false" />
-          <Property Name="patternTypeCode" Type="varchar" MaxLength="20" Nullable="false" />
           <Property Name="isEnabled" Type="bit" Nullable="false" />
         </EntityType>
         <EntityType Name="ModerationRule">
@@ -135,8 +132,6 @@
             <PropertyRef Name="ruleCode" />
           </Key>
           <Property Name="ruleCode" Type="varchar" MaxLength="50" Nullable="false" />
-          <Property Name="violationThreshold" Type="tinyint" />
-          <Property Name="muteDurationSeconds" Type="int" />
           <Property Name="isEnabled" Type="bit" Nullable="false" />
         </EntityType>
         <EntityType Name="SupportedLocale">
@@ -518,7 +513,6 @@
             <PropertyRef Name="violationId" />
           </Key>
           <Property Name="violationId" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
-          <Property Name="detectionEventId" Type="Guid" Nullable="false" />
           <Property Name="matchId" Type="Int64" Nullable="false" />
           <Property Name="offenderSeatNumber" Type="Byte" Nullable="false" />
           <Property Name="ruleCode" Type="String" MaxLength="50" FixedLength="false" Unicode="false" Nullable="false" />
@@ -589,7 +583,6 @@
           <Property Name="accountId" Type="Int64" />
           <Property Name="participantTypeCode" Type="String" MaxLength="20" FixedLength="false" Unicode="false" Nullable="false" />
           <Property Name="displayNameSnapshot" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
-          <Property Name="pieceColorCode" Type="String" MaxLength="10" FixedLength="false" Unicode="false" Nullable="false" />
           <Property Name="resultCode" Type="String" MaxLength="10" FixedLength="false" Unicode="false" />
           <Property Name="finalPieceCount" Type="Byte" />
           <Property Name="consecutiveTimeoutCount" Type="Byte" Nullable="false" />
@@ -610,7 +603,6 @@
           <Property Name="ruleCode" Type="String" MaxLength="50" FixedLength="false" Unicode="false" Nullable="false" />
           <Property Name="localeCode" Type="String" MaxLength="35" FixedLength="false" Unicode="false" Nullable="false" />
           <Property Name="patternValue" Type="String" MaxLength="200" FixedLength="false" Unicode="true" Nullable="false" />
-          <Property Name="patternTypeCode" Type="String" MaxLength="20" FixedLength="false" Unicode="false" Nullable="false" />
           <Property Name="isEnabled" Type="Boolean" Nullable="false" />
           <NavigationProperty Name="ModerationRule" Relationship="Self.FK_ModerationPattern_ModerationRule" FromRole="ModerationPattern" ToRole="ModerationRule" />
           <NavigationProperty Name="SupportedLocale" Relationship="Self.FK_ModerationPattern_SupportedLocale" FromRole="ModerationPattern" ToRole="SupportedLocale" />
@@ -620,8 +612,6 @@
             <PropertyRef Name="ruleCode" />
           </Key>
           <Property Name="ruleCode" Type="String" MaxLength="50" FixedLength="false" Unicode="false" Nullable="false" />
-          <Property Name="violationThreshold" Type="Byte" />
-          <Property Name="muteDurationSeconds" Type="Int32" />
           <Property Name="isEnabled" Type="Boolean" Nullable="false" />
           <NavigationProperty Name="ChatViolation" Relationship="Self.FK_ChatViolation_ModerationRule" FromRole="ModerationRule" ToRole="ChatViolation" />
           <NavigationProperty Name="ModerationPattern" Relationship="Self.FK_ModerationPattern_ModerationRule" FromRole="ModerationRule" ToRole="ModerationPattern" />
@@ -1002,7 +992,6 @@
             <EntityTypeMapping TypeName="ReversiGameSystemModel.ChatViolation">
               <MappingFragment StoreEntitySet="ChatViolation">
                 <ScalarProperty Name="violationId" ColumnName="violationId" />
-                <ScalarProperty Name="detectionEventId" ColumnName="detectionEventId" />
                 <ScalarProperty Name="matchId" ColumnName="matchId" />
                 <ScalarProperty Name="offenderSeatNumber" ColumnName="offenderSeatNumber" />
                 <ScalarProperty Name="ruleCode" ColumnName="ruleCode" />
@@ -1062,7 +1051,6 @@
                 <ScalarProperty Name="accountId" ColumnName="accountId" />
                 <ScalarProperty Name="participantTypeCode" ColumnName="participantTypeCode" />
                 <ScalarProperty Name="displayNameSnapshot" ColumnName="displayNameSnapshot" />
-                <ScalarProperty Name="pieceColorCode" ColumnName="pieceColorCode" />
                 <ScalarProperty Name="resultCode" ColumnName="resultCode" />
                 <ScalarProperty Name="finalPieceCount" ColumnName="finalPieceCount" />
                 <ScalarProperty Name="consecutiveTimeoutCount" ColumnName="consecutiveTimeoutCount" />
@@ -1078,7 +1066,6 @@
                 <ScalarProperty Name="ruleCode" ColumnName="ruleCode" />
                 <ScalarProperty Name="localeCode" ColumnName="localeCode" />
                 <ScalarProperty Name="patternValue" ColumnName="patternValue" />
-                <ScalarProperty Name="patternTypeCode" ColumnName="patternTypeCode" />
                 <ScalarProperty Name="isEnabled" ColumnName="isEnabled" />
               </MappingFragment>
             </EntityTypeMapping>
@@ -1087,8 +1074,6 @@
             <EntityTypeMapping TypeName="ReversiGameSystemModel.ModerationRule">
               <MappingFragment StoreEntitySet="ModerationRule">
                 <ScalarProperty Name="ruleCode" ColumnName="ruleCode" />
-                <ScalarProperty Name="violationThreshold" ColumnName="violationThreshold" />
-                <ScalarProperty Name="muteDurationSeconds" ColumnName="muteDurationSeconds" />
                 <ScalarProperty Name="isEnabled" ColumnName="isEnabled" />
               </MappingFragment>
             </EntityTypeMapping>

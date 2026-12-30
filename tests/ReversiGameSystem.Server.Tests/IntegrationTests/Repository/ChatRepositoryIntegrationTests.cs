@@ -219,7 +219,6 @@ public sealed class ChatRepositoryIntegrationTests : RepositoryIntegrationTestBa
             accountId = firstAccountId,
             participantTypeCode = "REGISTERED",
             displayNameSnapshot = FirstUsername,
-            pieceColorCode = "BLACK",
             consecutiveTimeoutCount = 0,
             joinedAtUtc = nowUtc,
             isCreator = true
@@ -231,7 +230,6 @@ public sealed class ChatRepositoryIntegrationTests : RepositoryIntegrationTestBa
             accountId = secondAccountId,
             participantTypeCode = "REGISTERED",
             displayNameSnapshot = SecondUsername,
-            pieceColorCode = "WHITE",
             consecutiveTimeoutCount = 0,
             joinedAtUtc = nowUtc,
             isCreator = false

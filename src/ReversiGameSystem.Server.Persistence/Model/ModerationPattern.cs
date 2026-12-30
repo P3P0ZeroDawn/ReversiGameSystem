@@ -18,7 +18,6 @@ namespace ReversiGameSystem.Server.Persistence.Model
         public string ruleCode { get; set; }
         public string localeCode { get; set; }
         public string patternValue { get; set; }
-        public string patternTypeCode { get; set; }
         public bool isEnabled { get; set; }
     
         public virtual ModerationRule ModerationRule { get; set; }

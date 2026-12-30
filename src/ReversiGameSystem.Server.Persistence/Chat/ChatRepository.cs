@@ -261,7 +261,6 @@ public class ChatRepository : IChatRepository
             && violation.detectedAtUtc <= detectedAtUtc);
         ChatViolation violation = new ChatViolation
         {
-            detectionEventId = Guid.NewGuid(),
             matchId = matchId,
             offenderSeatNumber = context.MatchParticipant
                 .Where(participant =>

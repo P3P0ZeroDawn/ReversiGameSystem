@@ -10,8 +10,10 @@
 *.userosscache
 *.sln.docstates
 
-# Local database configuration. Commit .env.example, never .env.
+# Local configuration. Commit only the separate .example templates.
 .env
+.env.server
+.env.client
 
 # User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs
