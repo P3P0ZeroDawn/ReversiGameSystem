@@ -87,7 +87,6 @@ function Set-ServerFirewallRule {
         Where-Object { $_.Name -eq $ruleName }
     $parameters = @{
         Name = $ruleName
-        DisplayName = 'Reversi Game System - LAN server'
         Direction = 'Inbound'
         Action = 'Allow'
         Enabled = 'True'
@@ -100,9 +99,11 @@ function Set-ServerFirewallRule {
         PolicyStore = 'PersistentStore'
     }
     if ($existingRule) {
+        $parameters.NewDisplayName = 'Reversi Game System - LAN server'
         Set-NetFirewallRule @parameters | Out-Null
     }
     else {
+        $parameters.DisplayName = 'Reversi Game System - LAN server'
         New-NetFirewallRule @parameters | Out-Null
     }
     Write-Host "LAN firewall rule configured for TCP ports: $($ports -join ', ')."
