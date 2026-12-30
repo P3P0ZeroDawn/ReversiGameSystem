@@ -91,7 +91,7 @@ public sealed class SessionAuditLoggingTests : SessionApplicationServiceTestBase
     }
 
     [TestMethod]
-    public void RequestLoginCode_InvalidCredentials_LogsWarningWithMaskedEmail()
+    public void RequestLoginCode_InvalidCredentials_LogsWarningWithReason()
     {
         Accounts.FindByLoginResult = new AccountResult<LoginAccount>(AccountStatus.AccountNotFound);
         RecordingLogger<SessionApplicationService> logger =
@@ -102,15 +102,17 @@ public sealed class SessionAuditLoggingTests : SessionApplicationServiceTestBase
         auditedService.RequestLoginCode("unknown.user@example.com", "WrongPass1!");
         bool actualLogged = logger.Entries.Any(entry =>
             entry.Level == LogLevel.Warning
-            && entry.Message.Contains("u***@example.com"));
+            && entry.Message.Contains("Login code request rejected: InvalidCredentials."));
 
         Assert.AreEqual(expectedLogged, actualLogged);
     }
 
     [TestMethod]
-    public void RequestLoginCode_InvalidCredentials_OmitsRawEmailAndPasswordFromLogs()
+    [DataRow("unknown.user@example.com")]
+    [DataRow("UnknownPlayer")]
+    public void RequestLoginCode_InvalidCredentials_OmitsIdentifierAndPasswordFromLogs(
+        string loginIdentifier)
     {
-        const string RawEmail = "unknown.user@example.com";
         const string Password = "WrongPass1!";
         Accounts.FindByLoginResult = new AccountResult<LoginAccount>(AccountStatus.AccountNotFound);
         RecordingLogger<SessionApplicationService> logger =
@@ -118,10 +120,30 @@ public sealed class SessionAuditLoggingTests : SessionApplicationServiceTestBase
         SessionApplicationService auditedService = CreateAuditedService(logger);
         bool expectedContainsSecrets = false;
 
-        auditedService.RequestLoginCode(RawEmail, Password);
+        auditedService.RequestLoginCode(loginIdentifier, Password);
         bool actualContainsSecrets = logger.Entries.Any(entry =>
-            entry.Message.Contains(RawEmail)
+            entry.Message.Contains(loginIdentifier)
             || entry.Message.Contains(Password));
+
+        Assert.AreEqual(expectedContainsSecrets, actualContainsSecrets);
+    }
+
+    [TestMethod]
+    [DataRow("unknown.user@example.com")]
+    [DataRow("UnknownPlayer")]
+    public void CompleteLogin_UnknownAccount_OmitsIdentifierAndCodeFromLogs(string loginIdentifier)
+    {
+        const string VerificationCode = "654321";
+        Accounts.FindByLoginResult = new AccountResult<LoginAccount>(AccountStatus.AccountNotFound);
+        RecordingLogger<SessionApplicationService> logger =
+            new RecordingLogger<SessionApplicationService>();
+        SessionApplicationService auditedService = CreateAuditedService(logger);
+        bool expectedContainsSecrets = false;
+
+        auditedService.CompleteLogin(loginIdentifier, VerificationCode);
+        bool actualContainsSecrets = logger.Entries.Any(entry =>
+            entry.Message.Contains(loginIdentifier)
+            || entry.Message.Contains(VerificationCode));
 
         Assert.AreEqual(expectedContainsSecrets, actualContainsSecrets);
     }

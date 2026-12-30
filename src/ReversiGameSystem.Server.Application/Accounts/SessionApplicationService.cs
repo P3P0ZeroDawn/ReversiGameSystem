@@ -134,8 +134,7 @@ public sealed class SessionApplicationService
         if (initialResult.Status != SessionStatus.Success || initialResult.Value == null)
         {
             _logger.LogWarning(
-                "Login completion rejected for {LoginIdentifier}: {Reason}.",
-                LogSanitizer.MaskIdentifier(loginIdentifier),
+                "Login completion rejected: {Reason}.",
                 initialResult.Status);
             return new SessionResult<AuthenticatedSession>(initialResult.Status);
         }
@@ -237,8 +236,7 @@ public sealed class SessionApplicationService
         if (result.Status != SessionStatus.Success || result.Value == null)
         {
             _logger.LogWarning(
-                "Login code request rejected for {LoginIdentifier}: {Reason}.",
-                LogSanitizer.MaskIdentifier(loginIdentifier),
+                "Login code request rejected: {Reason}.",
                 result.Status);
             return result;
         }
@@ -335,8 +333,7 @@ public sealed class SessionApplicationService
         if (currentResult.Status != SessionStatus.Success || currentResult.Value == null)
         {
             _logger.LogWarning(
-                "Login completion rejected for {LoginIdentifier}: {Reason}.",
-                LogSanitizer.MaskIdentifier(loginIdentifier),
+                "Login completion rejected: {Reason}.",
                 currentResult.Status);
             return new SessionResult<AuthenticatedSession>(currentResult.Status);
         }
