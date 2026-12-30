@@ -221,7 +221,10 @@ public partial class LoginScreenPage : Page
         catch (FaultException<ServerProxy.ServiceFault> exception)
         {
             loginProgressIndicator.Tag = false;
-            ShowAuthenticationFailure(exception, "LoginScreen_LoadPreferences");
+            string resourcePrefix = GetPreferencesLoadPrefix(preferences);
+            string operation = preferences.IsBackgroundUnavailable
+                ? nameof(IPlayerPreferencesClient.LoadBoardBackground) : resourcePrefix;
+            ShowAuthenticationFailure(exception, resourcePrefix, operation);
             if (IsLoginSessionCurrent(sessionToken))
             {
                 NavigationService?.Navigate(new MainMenuPage());
@@ -234,10 +237,10 @@ public partial class LoginScreenPage : Page
         }
         if (status != PreferencesStatus.Success)
         {
-            string messageKey = status == PreferencesStatus.ServiceUnavailable
-                ? "LoginScreen_LoadPreferencesConnectionMessage"
-                : "LoginScreen_LoadPreferencesMessage";
-            ShowLoginError("LoginScreen_LoadPreferencesTitle", messageKey);
+            string resourcePrefix = GetPreferencesLoadPrefix(preferences);
+            string messageKey = resourcePrefix + (status == PreferencesStatus.ServiceUnavailable
+                ? "ConnectionMessage" : "Message");
+            ShowLoginError(resourcePrefix + "Title", messageKey);
         }
         else
         {
@@ -247,6 +250,12 @@ public partial class LoginScreenPage : Page
         {
             NavigationService?.Navigate(new MainMenuPage());
         }
+    }
+
+    private static string GetPreferencesLoadPrefix(SettingsViewModel preferences)
+    {
+        return preferences.IsBackgroundUnavailable
+            ? "BoardBackground_Load" : "LoginScreen_LoadPreferences";
     }
 
     private async Task SaveLoginTimeZone(SettingsViewModel preferences)
@@ -504,10 +513,11 @@ public partial class LoginScreenPage : Page
     }
 
     private void ShowAuthenticationFailure(
-        FaultException<ServerProxy.ServiceFault> exception, string operationPrefix)
+        FaultException<ServerProxy.ServiceFault> exception, string operationPrefix,
+        string? operation = null)
     {
         loginProgressIndicator.Tag = false;
-        ClientRuntime.Errors.RecordFailure(exception, operationPrefix, LogLevel.Error);
+        ClientRuntime.Errors.RecordFailure(exception, operation ?? operationPrefix, LogLevel.Error);
         if (IsLoaded)
         {
             _dialogService.ShowError(this, operationPrefix + AlertTitleSuffix,

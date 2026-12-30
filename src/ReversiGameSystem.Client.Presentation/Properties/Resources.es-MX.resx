@@ -2054,4 +2054,13 @@
   <data name="LoginScreen_SavedLanguageResourcesMessage" xml:space="preserve">
     <value>No se pudo cargar tu idioma preferido. Continuarás en {0}. Puedes elegir otro desde el selector de idioma.</value>
   </data>
+  <data name="BoardBackground_LoadTitle" xml:space="preserve">
+    <value>Fondo no disponible</value>
+  </data>
+  <data name="BoardBackground_LoadMessage" xml:space="preserve">
+    <value>Un problema del servidor impidió cargar tu fondo personalizado. Tus demás opciones están disponibles. Por favor, inténtalo de nuevo más tarde.</value>
+  </data>
+  <data name="BoardBackground_LoadConnectionMessage" xml:space="preserve">
+    <value>Se perdió la comunicación con el servidor al cargar tu fondo personalizado. Tus demás opciones están disponibles. Por favor, inténtalo de nuevo más tarde.</value>
+  </data>
 </root>

@@ -194,6 +194,10 @@ public partial class AccountInformationPage : Page
             }
             string operation = statisticsRequested
                 ? nameof(OnStatisticsRequested) : nameof(PlayerProfileViewModel.LoadProfile);
+            if (viewModel.IsPictureUnavailable)
+            {
+                operation = nameof(PlayerProfileClient.LoadProfileImage);
+            }
             ClientRuntime.Errors.RecordFailure(exception, operation, LogLevel.Error);
         }
         finally

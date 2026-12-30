@@ -115,6 +115,24 @@ public sealed partial class SettingsViewModelTests
         VerifySettingsFailure(operation, connectionFailed, "en-US", VerifySelection);
     }
 
+    [TestMethod]
+    [DataRow(false, "es-MX")]
+    [DataRow(true, "es-MX")]
+    [DataRow(false, "en-US")]
+    [DataRow(true, "en-US")]
+    public void SettingsScreen_BackgroundLoadFails_ShowsOneImageWarning(
+        bool connectionFailed, string cultureName)
+    {
+        void VerifyWarning(SettingsPage page, ModalDialogDriver dialogs)
+        {
+            string key = connectionFailed ? "BoardBackground_LoadConnectionMessage"
+                : "BoardBackground_LoadMessage";
+            Assert.AreEqual((Message: LocalizationManager.Instance[key], Count: 1),
+                (Message: dialogs.LastMessage, Count: dialogs.MessageCount));
+        }
+        VerifySettingsFailure("BackgroundLoad", connectionFailed, cultureName, VerifyWarning);
+    }
+
     private static void VerifySettingsFailure(string operation, bool connectionFailed,
         string cultureName, Action<SettingsPage, ModalDialogDriver> verify,
         bool previousSettingsLoaded = false)
@@ -133,12 +151,7 @@ public sealed partial class SettingsViewModelTests
             {
                 HasPreferences = previousSettingsLoaded
             };
-            if (operation == "Load")
-            {
-                client.PendingLoad = connectionFailed
-                    ? Task.FromResult(PreferencesStatus.ServiceUnavailable)
-                    : Task.FromException<PreferencesStatus>(failure);
-            }
+            ConfigurePreferencesLoadFailure(client, operation, connectionFailed ? null : failure);
             SettingsViewModel model = new SettingsViewModel(client, session);
             using ModalDialogDriver dialogs = new ModalDialogDriver(dialog => dialog.Close())
             {
@@ -172,7 +185,7 @@ public sealed partial class SettingsViewModelTests
             void VerifyPage(FrameworkElement control, Window window)
             {
                 SettingsPage page = (SettingsPage)control;
-                if (operation != "Load")
+                if (operation != "Load" && operation != "BackgroundLoad")
                 {
                     client.WriteStatus = PreferencesStatus.ServiceUnavailable;
                     client.WriteFailure = connectionFailed ? null : failure;
@@ -184,6 +197,22 @@ public sealed partial class SettingsViewModelTests
             }
         }
         WpfTestApplication.Current.VerifyScreen(VerifyScreen);
+    }
+
+    private static void ConfigurePreferencesLoadFailure(PreferencesClientFake client,
+        string operation, FaultException<ServerProxy.ServiceFault>? failure)
+    {
+        if (operation == "Load")
+        {
+            client.PendingLoad = failure == null
+                ? Task.FromResult(PreferencesStatus.ServiceUnavailable)
+                : Task.FromException<PreferencesStatus>(failure);
+        }
+        else if (operation == "BackgroundLoad")
+        {
+            client.BackgroundStatus = PreferencesStatus.ServiceUnavailable;
+            client.BackgroundFailure = failure;
+        }
     }
 
     private static void ChangeAppearance(SettingsPage page, string operation)

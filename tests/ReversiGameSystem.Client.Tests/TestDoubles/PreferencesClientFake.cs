@@ -21,6 +21,10 @@ internal sealed class PreferencesClientFake : IPlayerPreferencesClient
 
     internal PlayerImageContent? Background { get; set; }
 
+    internal Exception? BackgroundFailure { get; set; }
+
+    internal int BackgroundLoadCalls { get; private set; }
+
     internal Exception? WriteFailure { get; set; }
 
     internal bool ThrowOnWrite { get; set; }
@@ -86,7 +90,9 @@ internal sealed class PreferencesClientFake : IPlayerPreferencesClient
     public Task<PreferencesStatus> LoadBoardBackground(string sessionToken)
     {
         Calls++;
-        return Task.FromResult(BackgroundStatus);
+        BackgroundLoadCalls++;
+        return BackgroundFailure == null ? Task.FromResult(BackgroundStatus)
+            : Task.FromException<PreferencesStatus>(BackgroundFailure);
     }
 
     public PlayerImageContent ReadBoardBackground()

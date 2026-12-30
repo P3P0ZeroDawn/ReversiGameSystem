@@ -2054,4 +2054,13 @@
   <data name="LoginScreen_SavedLanguageResourcesMessage" xml:space="preserve">
     <value>Your preferred language could not be loaded. You will continue in {0}. You can choose another language from the language selector.</value>
   </data>
+  <data name="BoardBackground_LoadTitle" xml:space="preserve">
+    <value>Background unavailable</value>
+  </data>
+  <data name="BoardBackground_LoadMessage" xml:space="preserve">
+    <value>A server problem prevented your custom background from loading. Your other settings are available. Please try again later.</value>
+  </data>
+  <data name="BoardBackground_LoadConnectionMessage" xml:space="preserve">
+    <value>Communication with the server was lost while loading your custom background. Your other settings are available. Please try again later.</value>
+  </data>
 </root>
