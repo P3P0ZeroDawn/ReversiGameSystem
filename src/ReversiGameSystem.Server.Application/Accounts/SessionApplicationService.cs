@@ -254,10 +254,7 @@ public sealed class SessionApplicationService
                 account.PasswordHash);
         if (!isPasswordValid)
         {
-            _logger.LogWarning(
-                "Login code request rejected for account {AccountId}: {Reason}.",
-                account.AccountId,
-                SessionStatus.InvalidCredentials);
+            LogPasswordRejection(account);
             return new SessionResult<LoginAccount>(SessionStatus.InvalidCredentials);
         }
 
@@ -271,6 +268,24 @@ public sealed class SessionApplicationService
         }
 
         return result;
+    }
+
+    private void LogPasswordRejection(LoginAccount account)
+    {
+        if (!PasswordHasher.IsWellFormed(account.PasswordHash))
+        {
+            _logger.LogError(
+                "Login could not continue because the stored password hash is malformed. "
+                    + "AccountId: {AccountId}. Field: PasswordHash.",
+                account.AccountId);
+        }
+        else
+        {
+            _logger.LogWarning(
+                "Login code request rejected for account {AccountId}: {Reason}.",
+                account.AccountId,
+                SessionStatus.InvalidCredentials);
+        }
     }
 
     private SessionResult<LoginAccount> ResolveAccount(

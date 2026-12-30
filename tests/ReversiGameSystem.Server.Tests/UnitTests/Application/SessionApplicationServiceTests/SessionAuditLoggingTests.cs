@@ -282,6 +282,57 @@ public sealed class SessionAuditLoggingTests : SessionApplicationServiceTestBase
         Assert.IsTrue(actualLogged);
     }
 
+    [TestMethod]
+    [DataRow("INVALID_TEST_HASH")]
+    [DataRow("PBKDF2-SHA256$100000$invalid-base64!$invalid-base64!")]
+    public void RequestLoginCode_MalformedHash_LogsAccountDataError(string malformedHash)
+    {
+        Accounts.FindByLoginResult = new AccountResult<LoginAccount>(new LoginAccount(
+            42, "PlayerOne", "player@example.com", malformedHash, "ACTIVE", "en-US"));
+        RecordingLogger<SessionApplicationService> logger =
+            new RecordingLogger<SessionApplicationService>();
+        SessionApplicationService auditedService = CreateAuditedService(logger);
+
+        auditedService.RequestLoginCode("PlayerOne", "Password1!");
+        bool actualLogged = logger.Entries.Any(entry => entry.Level == LogLevel.Error
+            && entry.Message.Contains("stored password hash is malformed")
+            && entry.Message.Contains("AccountId: 42. Field: PasswordHash."));
+
+        Assert.IsTrue(actualLogged);
+    }
+
+    [TestMethod]
+    public void RequestLoginCode_MalformedHash_OmitsStoredHashAndPassword()
+    {
+        const string MalformedHash = "PRIVATE_INVALID_HASH";
+        const string Password = "Password1!";
+        Accounts.FindByLoginResult = new AccountResult<LoginAccount>(new LoginAccount(
+            42, "PlayerOne", "player@example.com", MalformedHash, "ACTIVE", "en-US"));
+        RecordingLogger<SessionApplicationService> logger =
+            new RecordingLogger<SessionApplicationService>();
+        SessionApplicationService auditedService = CreateAuditedService(logger);
+
+        auditedService.RequestLoginCode("PlayerOne", Password);
+        bool actualExposed = logger.Entries.Any(entry => entry.Message.Contains(MalformedHash)
+            || entry.Message.Contains(Password) || entry.Message.Contains("player@example.com"));
+
+        Assert.IsFalse(actualExposed);
+    }
+
+    [TestMethod]
+    public void RequestLoginCode_WrongPassword_LogsCredentialWarning()
+    {
+        Accounts.FindByLoginResult = new AccountResult<LoginAccount>(CreateLoginAccount());
+        RecordingLogger<SessionApplicationService> logger =
+            new RecordingLogger<SessionApplicationService>();
+        SessionApplicationService auditedService = CreateAuditedService(logger);
+
+        auditedService.RequestLoginCode("PlayerOne", "WrongPassword1!");
+        RecordedLogEntry actualEntry = logger.Entries.Single();
+
+        Assert.AreEqual(LogLevel.Warning, actualEntry.Level);
+    }
+
     private SessionApplicationService CreateAuditedService(
         RecordingLogger<SessionApplicationService> serviceLogger,
         SessionStore? store = null)

@@ -133,7 +133,8 @@ internal static class Program
                         clock,
                         loggerFactory.CreateLogger<EmailDeliveryWorker>(),
                         emailDeliveryStore);
-                    HtmlEmailTemplateRenderer templateRenderer = new HtmlEmailTemplateRenderer();
+                    HtmlEmailTemplateRenderer templateRenderer = new HtmlEmailTemplateRenderer(
+                        loggerFactory.CreateLogger<HtmlEmailTemplateRenderer>());
                     TemplatedEmailSender templatedEmailSender = new TemplatedEmailSender(
                         templateRenderer,
                         emailBuffer,
