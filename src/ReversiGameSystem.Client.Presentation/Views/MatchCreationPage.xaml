@@ -22,8 +22,12 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="220" />
                 </Grid.ColumnDefinitions>
-                <TextBlock Grid.Column="1" Text="{Binding [Application_Name]}"
+                <StackPanel Grid.Column="1" Orientation="Horizontal"
+                            HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Image Style="{StaticResource ApplicationLogoStyle}" />
+                    <TextBlock Text="{Binding [Application_Name]}"
                            Style="{StaticResource AuthenticationBrandStyle}" />
+                </StackPanel>
                 <StackPanel Grid.Column="2" Style="{StaticResource LanguagePanelStyle}">
                     <Label Content="{Binding [Common_LanguageLabel]}"
                            Style="{StaticResource LanguageLabelStyle}" />

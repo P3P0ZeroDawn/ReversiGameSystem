@@ -44,8 +44,13 @@
                         Style="{StaticResource AuthenticationSecondaryButtonStyle}"
                         Margin="0" Click="OnInformationClick"
                         ToolTip="{Binding Source={x:Static localization:LocalizationManager.Instance}, Path=[Game_InformationButtonToolTip]}" />
-                <TextBlock Grid.Column="1" Text="{Binding Source={x:Static localization:LocalizationManager.Instance}, Path=[Application_Name]}"
+                <StackPanel Grid.Column="1" Orientation="Horizontal"
+                            HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Image Style="{StaticResource ApplicationLogoStyle}" />
+                    <TextBlock Text="{Binding Path=[Application_Name],
+                        Source={x:Static localization:LocalizationManager.Instance}}"
                            Style="{StaticResource AuthenticationBrandStyle}" />
+                </StackPanel>
                 <StackPanel Grid.Column="2" Style="{StaticResource LanguagePanelStyle}">
                     <Label Content="{Binding Source={x:Static localization:LocalizationManager.Instance}, Path=[Common_LanguageLabel]}"
                            Style="{StaticResource LanguageLabelStyle}" />

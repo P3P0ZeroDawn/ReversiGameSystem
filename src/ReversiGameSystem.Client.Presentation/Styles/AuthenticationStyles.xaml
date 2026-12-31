@@ -138,6 +138,15 @@
         </Setter>
     </Style>
 
+    <Style x:Key="ApplicationLogoStyle" TargetType="Image">
+        <Setter Property="Source" Value="/Assets/Images/AppLogo.png" />
+        <Setter Property="Width" Value="48" />
+        <Setter Property="Height" Value="48" />
+        <Setter Property="Stretch" Value="Uniform" />
+        <Setter Property="Margin" Value="0,0,12,0" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
+
     <Style x:Key="AuthenticationBrandStyle" TargetType="TextBlock">
         <Setter Property="FontSize" Value="38" />
         <Setter Property="FontWeight" Value="Bold" />

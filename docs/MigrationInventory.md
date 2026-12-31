@@ -58,7 +58,7 @@ acordada entre Pedro y César y los criterios para cerrar cada bloque.
 | **Fase 3** | `ORD-03`        | Actualizar recursos (`es-MX` / `en-US`) con mensajes aprobados para menú con BD caída, `C2`, `C3` (`InvalidSession` invitado vs. registrada), `C4` y `C5`.                                                                                                                                                                                                              | Pedro                              | **Cerrada**                                  |
 | **Fase 3** | `ORD-04`        | Elegir operación reproducible con error remoto, comprobar coincidencia exacta de `CorrelationID` cliente-servidor y revisar causa real, severidad y sanitización de logs.                                                                                                                                                                                               | César (servidor) y Pedro (cliente) | **Cerrada**                                  |
 | **Fase 3** | `ORD-07`        | Recontar y renombrar campos `s_` propios (`_camelCase`), resolver discrepancias del estándar (`3.1`, `3.11`, `3.14`, `3.16`, `4.8`, `5.13` en `FriendRepository`, `5.26`, `5.27` en `ReversiBoard`, dobles sin Stub/Fake, sincronización redundante, duplicación entre capas), proxy asíncrono (si aplica) y retirar residuos (`.trash`, `AccountSettings.timeZoneId`, pendientes para revisión separada de BD/limpieza). | Pedro (cliente) y César (servidor) | **Cerrada** *(residuos BD/repo aparte)* |
-| **Fase 3** | Visual / Logo   | Realizar comprobación visual final (escala/legibilidad en distintas resoluciones, idioma inicial, correos e identidad visible de invitados) y añadir el logo dentro de la entrega.                                                                                                                                                                                      | Pedro                              | Pendiente                                  |
+| **Fase 3** | Visual / Logo   | Realizar comprobación visual final (escala/legibilidad en distintas resoluciones, idioma inicial, correos e identidad visible de invitados) (logo integrado y comprobado).                                                                                                                                                                                      | Pedro                              | Pendiente                                  |
 | **Fase 4** | `ORD-05`        | Inventariar flujos de CU (principal, todas las excepciones, ≥3 alternos), completar fichas reproducibles y publicar resultados reales en las dos hojas del Sheets (*Cliente* y *Servidor*).                                                                                                                                                                             | Pedro (cliente) y César (servidor) | Pendiente                                  |
 | **Fase 4** | `ORD-09`        | Ejecutar `C1`–`C5` (participantes y espectadores), cortes de red y escenarios pendientes en equipos distintos con el commit final (conservando evidencia Hamachi), cerrar correspondencia doc-código y ensayar defensa individual sin IA.                                                                                                                               | Pedro y César                      | Pendiente                                  |
 
@@ -262,6 +262,12 @@ La evidencia de temporizadores y canales `ORD-04 / C2` sigue **Pendiente**, a ca
 - Documentación.md actualizada en protección de configuración, cabeceras de logs y
   límites de WCF. Correlación cliente-servidor y trazas sanitizadas ya verificadas.
   No se requieren más cambios para este bloque dentro del alcance acordado.
+
+Integración del logo: **Cerrada**. Recurso AppLogo.png y .ico multirresolución,
+icono de ventana/ejecutable y cabecera en las once pantallas que muestran el nombre
+del juego. ApplicationLogoStyle centraliza tamaño y separación; se conservan altura
+y columnas de cabecera. Pedro confirmó la apariencia. Compilación cliente sin errores
+ni advertencias. Este cierre no sustituye el resto de comprobaciones visuales finales.
 
 ### Caso, resultado esperado y evidencia
 

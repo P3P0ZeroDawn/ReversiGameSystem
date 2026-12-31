@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
+    <ApplicationIcon>Assets\Images\AppLogo.ico</ApplicationIcon>
     <TargetFramework>net472</TargetFramework>
     <UseWPF>true</UseWPF>
     <LangVersion>10.0</LangVersion>
@@ -36,5 +37,7 @@
   <ItemGroup>
     <None Remove="Assets\Images\*.png" />
     <Resource Include="Assets\Images\*.png" />
+    <None Remove="Assets\Images\AppLogo.ico" />
+    <Resource Include="Assets\Images\AppLogo.ico" />
   </ItemGroup>
 </Project>
