@@ -5,6 +5,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Server.Application.Matches;
 using ReversiGameSystem.Server.Contracts.Faults;
 using ReversiGameSystem.Server.Contracts.Matches;
+using ReversiGameSystem.Server.Domain.Matches;
 
 namespace ReversiGameSystem.Server.Tests.UnitTests.Services.GameplayMatchService;
 
@@ -204,6 +205,22 @@ public sealed class GameplayMatchServiceTests : GameplayMatchServiceTestBase
         bool actual = Service.GetMatchHistory(token).HasExcludedMatches;
 
         Assert.IsTrue(actual);
+    }
+
+    [TestMethod]
+    [DataRow(MatchStates.Inconclusive, true)]
+    [DataRow(MatchStates.Finished, false)]
+    public void GetMatchHistory_MatchState_ReportsInconclusiveMatches(
+        string state, bool expected)
+    {
+        string token = AddAuthenticatedSession(10L, "PlayerOne");
+        Match match = CreateTwoPlayerMatch(100L);
+        match.State = state;
+        Matches.MatchHistoryResult = new MatchResult<Match[]>(new[] { match });
+
+        bool actual = Service.GetMatchHistory(token).HasInconclusiveMatches;
+
+        Assert.AreEqual(expected, actual);
     }
 
     [TestMethod]

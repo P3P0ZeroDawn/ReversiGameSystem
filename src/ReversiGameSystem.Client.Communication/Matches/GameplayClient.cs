@@ -20,6 +20,7 @@ internal sealed class GameplayClient : IDisposable, Proxy.IGameplayMatchServiceC
 
     private MatchRecord[] _matchHistory = Array.Empty<MatchRecord>();
     private bool _hasExcludedHistoryMatches;
+    private bool _hasInconclusiveHistoryMatches;
     private readonly Dictionary<long, MatchRecording> _recordings =
         new Dictionary<long, MatchRecording>();
     private readonly HashSet<long> _observedMatches = new HashSet<long>();
@@ -71,6 +72,17 @@ internal sealed class GameplayClient : IDisposable, Proxy.IGameplayMatchServiceC
             lock (_matchDataLock)
             {
                 return _hasExcludedHistoryMatches;
+            }
+        }
+    }
+
+    internal bool HasInconclusiveHistoryMatches
+    {
+        get
+        {
+            lock (_matchDataLock)
+            {
+                return _hasInconclusiveHistoryMatches;
             }
         }
     }
@@ -234,6 +246,7 @@ internal sealed class GameplayClient : IDisposable, Proxy.IGameplayMatchServiceC
             {
                 _matchHistory = matches;
                 _hasExcludedHistoryMatches = result.HasExcludedMatches;
+                _hasInconclusiveHistoryMatches = result.HasInconclusiveMatches;
             }
         }
         return SendMatchOperation(LoadHistory, cancellation, nameof(LoadMatchHistory));

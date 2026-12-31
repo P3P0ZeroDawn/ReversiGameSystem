@@ -21,7 +21,7 @@ public sealed class ExcludedMatchHistoryTests
         {
             await model.LoadHistory();
 
-            Assert.AreEqual(service.History.Length, model.Matches.Length);
+            Assert.HasCount(service.History.Length, model.Matches);
         }
         finally
         {

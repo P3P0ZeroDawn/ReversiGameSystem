@@ -8,6 +8,7 @@ using ReversiGameSystem.Server.Contracts.Callbacks;
 using ReversiGameSystem.Server.Contracts.Faults;
 using ReversiGameSystem.Server.Contracts.Matches;
 using ReversiGameSystem.Server.Contracts.Services;
+using ReversiGameSystem.Server.Domain.Matches;
 
 namespace ReversiGameSystem.Server.ServiceApi;
 
@@ -278,7 +279,8 @@ public sealed class GameplayMatchService : IGameplayMatchService
         {
             Matches = matches.Select(match => MatchContractMapper.MapSummary(match, accountId))
                 .ToArray(),
-            HasExcludedMatches = result.HasExcludedMatches
+            HasExcludedMatches = result.HasExcludedMatches,
+            HasInconclusiveMatches = matches.Any(match => match.State == MatchStates.Inconclusive)
         };
     }
 

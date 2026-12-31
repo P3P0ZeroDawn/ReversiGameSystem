@@ -126,6 +126,7 @@ internal sealed class ObservableGameplayServiceStub
         Array.Empty<Proxy.AvailableMatch>();
     internal int HistoryCalls { get; private set; }
     internal bool HasExcludedMatches { get; set; }
+    internal bool HasInconclusiveMatches { get; set; }
     internal int DetailsCalls { get; private set; }
     internal int OpenCalls { get; private set; }
     internal int MoveHistoryCalls { get; private set; }
@@ -245,7 +246,8 @@ internal sealed class ObservableGameplayServiceStub
         return new Proxy.MatchHistoryResult
         {
             Matches = History,
-            HasExcludedMatches = HasExcludedMatches
+            HasExcludedMatches = HasExcludedMatches,
+            HasInconclusiveMatches = HasInconclusiveMatches
         };
     }
 

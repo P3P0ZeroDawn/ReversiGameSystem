@@ -49,6 +49,12 @@ public partial class MatchHistoryPage : Page
                 _dialogService.ShowWarning(this, "MatchHistory_ExcludedMatchesTitle",
                     "MatchHistory_ExcludedMatchesMessage");
             }
+            else if (viewModel.IsCurrentSession() && viewModel.HasInconclusiveMatches)
+            {
+                historyLoadingIndicator.Tag = false;
+                _dialogService.ShowInformation(this, "MatchHistory_InconclusiveMatchesTitle",
+                    "MatchHistory_InconclusiveMatchesMessage");
+            }
         }
         catch (OperationCanceledException) when (!viewModel.IsCurrentSession())
         {

@@ -204,6 +204,7 @@ internal static class ContractCatalogExpectations
             {
                 "MatchSummary[] Matches",
                 "bool HasExcludedMatches",
+                "bool HasInconclusiveMatches",
             },
             ["LeaderboardEntry"] = new[]
             {

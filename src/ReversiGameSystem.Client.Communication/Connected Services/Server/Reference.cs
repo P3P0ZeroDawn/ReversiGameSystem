@@ -1618,6 +1618,8 @@ namespace ReversiGameSystem.ServerProxy
 
         private bool HasExcludedMatchesField;
 
+        private bool HasInconclusiveMatchesField;
+
         public System.Runtime.Serialization.ExtensionDataObject ExtensionData
         {
             get
@@ -1653,6 +1655,19 @@ namespace ReversiGameSystem.ServerProxy
             set
             {
                 this.HasExcludedMatchesField = value;
+            }
+        }
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=2)]
+        public bool HasInconclusiveMatches
+        {
+            get
+            {
+                return this.HasInconclusiveMatchesField;
+            }
+            set
+            {
+                this.HasInconclusiveMatchesField = value;
             }
         }
     }

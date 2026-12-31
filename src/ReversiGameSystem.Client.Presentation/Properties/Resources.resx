@@ -1021,7 +1021,17 @@
     <value>How to play</value>
   </data>
   <data name="Game_InformationMessage" xml:space="preserve">
-    <value>You play with the {0} pieces.&#xA;&#xA;Objective and controls: Place pieces to trap and convert your opponent's pieces in a straight line (horizontal, vertical, or diagonal). The player with the most pieces at the end wins (a 32–32 score is a draw).&#xA;&#xA;Start: Dark pieces move first. The board begins with four pieces in the center (D4 and E5 light / D5 and E4 dark).&#xA;&#xA;Time and turns: You have {1} seconds per turn. If you have no valid moves, your turn is skipped; accumulating three turns that expire because of inactivity causes an automatic loss.&#xA;&#xA;End of game: The match ends when the board is full, neither player has a valid move, or a player loses by leaving or inactivity.&#xA;&#xA;Conduct: Be respectful in chat; insults or offensive language may result in penalties or being muted.</value>
+    <value>You play with the {0} pieces.
+
+Objective and controls: Place pieces to trap and convert your opponent's pieces in a straight line (horizontal, vertical, or diagonal). The player with the most pieces at the end wins (a 32–32 score is a draw).
+
+Start: Dark pieces move first. The board begins with four pieces in the center (D4 and E5 light / D5 and E4 dark).
+
+Time and turns: You have {1} seconds per turn. If you have no valid moves, your turn is skipped; accumulating three turns that expire because of inactivity causes an automatic loss.
+
+End of game: The match ends when the board is full, neither player has a valid move, or a player loses by leaving or inactivity.
+
+Conduct: Be respectful in chat; insults or offensive language may result in penalties or being muted.</value>
   </data>
   <data name="Game_LeaveConfirmationTitle" xml:space="preserve">
     <value>Leave this match?</value>
@@ -1038,300 +1048,886 @@
   <data name="Game_VictoryMessage" xml:space="preserve">
     <value>Victory for “{0}”.</value>
   </data>
-  <data name="AvailableMatches_SpectateButton" xml:space="preserve"><value>Spectate</value></data>
-  <data name="MatchHistory_Title" xml:space="preserve"><value>Previous matches</value></data>
-  <data name="MatchHistory_Description" xml:space="preserve"><value>Review your registered matches and select one to inspect its information.</value></data>
-  <data name="MatchHistory_ViewButton" xml:space="preserve"><value>View</value></data>
-  <data name="MatchHistory_BackButton" xml:space="preserve"><value>Back to menu</value></data>
-  <data name="MatchHistory_VictoryResult" xml:space="preserve"><value>Victory</value></data>
-  <data name="MatchHistory_DefeatResult" xml:space="preserve"><value>Defeat</value></data>
-  <data name="MatchHistory_DrawResult" xml:space="preserve"><value>Draw</value></data>
-  <data name="MatchHistory_OpponentFormat" xml:space="preserve"><value>Opponent: {0}</value></data>
-  <data name="MatchHistory_ScoreFormat" xml:space="preserve"><value>Result: {0}–{1}</value></data>
-  <data name="MatchHistory_EmptyMessage" xml:space="preserve"><value>You do not have any registered matches yet.</value></data>
-  <data name="MatchHistory_DateFormat" xml:space="preserve"><value>Date: {0}</value></data>
-  <data name="MatchHistory_StateFormat" xml:space="preserve"><value>Status: {0}</value></data>
-  <data name="MatchHistory_FinishedState" xml:space="preserve"><value>Finished</value></data>
-  <data name="MatchHistory_InProgressState" xml:space="preserve"><value>In progress</value></data>
-  <data name="MatchHistory_InconclusiveState" xml:space="preserve"><value>Inconclusive</value></data>
-  <data name="MatchHistory_FinalScoreFormat" xml:space="preserve"><value>Final score: {0}–{1}</value></data>
-  <data name="MatchHistory_CurrentScoreFormat" xml:space="preserve"><value>Current score: {0}–{1}</value></data>
-  <data name="MatchHistory_InProgressResult" xml:space="preserve"><value>In progress</value></data>
-  <data name="MatchHistory_InconclusiveResult" xml:space="preserve"><value>No result</value></data>
-  <data name="MatchHistory_EndReasonFormat" xml:space="preserve"><value>End reason: {0}</value></data>
-  <data name="MatchHistory_BoardCompletedReason" xml:space="preserve"><value>Board completed</value></data>
-  <data name="MatchHistory_InactivityReason" xml:space="preserve"><value>Inactivity</value></data>
-  <data name="MatchHistory_AbandonmentReason" xml:space="preserve"><value>Abandonment</value></data>
-  <data name="MatchHistory_ConnectionLostReason" xml:space="preserve"><value>Connection lost</value></data>
-  <data name="MatchHistory_ServerConnectionFailedTitle" xml:space="preserve"><value>Match history unavailable</value></data>
-  <data name="MatchHistory_ServerConnectionFailedMessage" xml:space="preserve"><value>We couldn't connect to the server to retrieve your match history.</value></data>
-  <data name="MatchHistory_RetrievalErrorTitle" xml:space="preserve"><value>Match history unavailable</value></data>
-  <data name="MatchHistory_RetrievalErrorMessage" xml:space="preserve"><value>We couldn't update your match history. Previously loaded entries are preserved. Try again later.</value></data>
-  <data name="MatchInformation_Title" xml:space="preserve"><value>Match information</value></data>
-  <data name="MatchInformation_ReplayMode" xml:space="preserve"><value>Recorded match replay</value></data>
-  <data name="MatchInformation_SpectatorMode" xml:space="preserve"><value>Spectator view</value></data>
-  <data name="MatchInformation_BlackPlayerFormat" xml:space="preserve"><value>Dark pieces: {0}</value></data>
-  <data name="MatchInformation_WhitePlayerFormat" xml:space="preserve"><value>Light pieces: {0}</value></data>
-  <data name="MatchInformation_StateFormat" xml:space="preserve"><value>Status: {0}</value></data>
-  <data name="MatchInformation_FinishedState" xml:space="preserve"><value>Finished</value></data>
-  <data name="MatchInformation_InProgressState" xml:space="preserve"><value>In progress</value></data>
-  <data name="MatchInformation_TurnTimeFormat" xml:space="preserve"><value>Time per turn: {0} s</value></data>
-  <data name="Game_RemainingTurnTimeFormat" xml:space="preserve"><value>Time remaining: {0} s</value></data>
-  <data name="Game_Reconnecting" xml:space="preserve"><value>Connection to the match was lost. Trying to recover the board… Turns continue and automatic moves may be played.</value></data>
-  <data name="Game_ReconnectionFailed" xml:space="preserve"><value>Could not reconnect to the match.</value></data>
-  <data name="MatchInformation_ResultLabel" xml:space="preserve"><value>Final result</value></data>
-  <data name="MatchInformation_NoFinalResult" xml:space="preserve"><value>This match does not have a final result yet.</value></data>
-  <data name="MatchInformation_DrawResult" xml:space="preserve"><value>The match ended in a draw.</value></data>
-  <data name="MatchInformation_WinnerFormat" xml:space="preserve"><value>Winner: {0}</value></data>
-  <data name="MatchInformation_ReplayBoardTitle" xml:space="preserve"><value>Match replay</value></data>
-  <data name="MatchInformation_CurrentBoardTitle" xml:space="preserve"><value>Current board</value></data>
-  <data name="MatchInformation_ScoreFormat" xml:space="preserve"><value>Dark: {0} · Light: {1}</value></data>
-  <data name="MatchInformation_FrameFormat" xml:space="preserve"><value>State {0} of {1}</value></data>
-  <data name="MatchInformation_MoveFormat" xml:space="preserve"><value>{0}. {1}: {2}</value></data>
-  <data name="MatchInformation_PreviousButton" xml:space="preserve"><value>Previous</value></data>
-  <data name="MatchInformation_NextButton" xml:space="preserve"><value>Next</value></data>
-  <data name="MatchInformation_PlayButton" xml:space="preserve"><value>Play</value></data>
-  <data name="MatchInformation_PauseButton" xml:space="preserve"><value>Pause</value></data>
-  <data name="MatchInformation_CloseButton" xml:space="preserve"><value>Close</value></data>
-  <data name="MatchInformation_MovesTitle" xml:space="preserve"><value>Recorded moves</value></data>
-  <data name="MatchInformation_NotFoundTitle" xml:space="preserve"><value>Match not found</value></data>
-  <data name="MatchInformation_NotFoundMessage" xml:space="preserve"><value>The selected match no longer exists or is unavailable.</value></data>
-  <data name="MatchInformation_ServerConnectionFailedTitle" xml:space="preserve"><value>Match service unavailable</value></data>
-  <data name="MatchInformation_ServerConnectionFailedMessage" xml:space="preserve"><value>We couldn't reach the match service. No match information was displayed.</value></data>
-  <data name="MatchInformation_RetrievalErrorTitle" xml:space="preserve"><value>Match information unavailable</value></data>
-  <data name="MatchInformation_RetrievalErrorMessage" xml:space="preserve"><value>We couldn't retrieve the selected match data. Try again later.</value></data>
-  <data name="AvailableMatches_RefreshButton" xml:space="preserve"><value>Refresh</value></data>
-  <data name="AvailableMatches_SpectatableTitle" xml:space="preserve"><value>Matches in progress</value></data>
-  <data name="AvailableMatches_NoSpectatableMessage" xml:space="preserve"><value>There are no matches in progress.</value></data>
-  <data name="AvailableMatches_LoadingMessage" xml:space="preserve"><value>Loading matches...</value></data>
-  <data name="AvailableMatches_TurnTimeFormat" xml:space="preserve"><value>{0} seconds per turn</value></data>
-  <data name="AvailableMatches_WaitingState" xml:space="preserve"><value>Waiting for a second player</value></data>
-  <data name="AvailableMatches_ServerConnectionFailedTitle" xml:space="preserve"><value>Match service unavailable</value></data>
-  <data name="AvailableMatches_ServerConnectionFailedMessage" xml:space="preserve"><value>We couldn't reach the match service. No available-match list was displayed.</value></data>
-  <data name="AvailableMatches_RetrievalErrorTitle" xml:space="preserve"><value>Match lists unavailable</value></data>
-  <data name="AvailableMatches_RetrievalErrorMessage" xml:space="preserve"><value>We couldn't update the match list. Previously loaded entries are preserved, if available. Reopen the list later to retry.</value></data>
-  <data name="WaitingForOpponent_TurnTimeFormat" xml:space="preserve"><value>Time per turn: {0} s</value></data>
-  <data name="WaitingForOpponent_ModifySettingsButton" xml:space="preserve"><value>Modify match settings</value></data>
-  <data name="MatchSettings_Title" xml:space="preserve"><value>Match settings</value></data>
-  <data name="MatchSettings_Description" xml:space="preserve"><value>Change the time available for each turn while the match is waiting for an opponent.</value></data>
-  <data name="MatchSettings_TurnTimeLabel" xml:space="preserve"><value>Time per turn</value></data>
-  <data name="MatchSettings_TurnTimeHint" xml:space="preserve"><value>Enter a whole number from 10 to 120 seconds.</value></data>
-  <data name="MatchSettings_SaveButton" xml:space="preserve"><value>Save changes</value></data>
-  <data name="MatchSettings_SuccessTitle" xml:space="preserve"><value>Match settings updated</value></data>
-  <data name="MatchSettings_SuccessMessage" xml:space="preserve"><value>Each turn will last {0} seconds.</value></data>
-  <data name="MatchSettings_AlreadyStartedTitle" xml:space="preserve"><value>Match already started</value></data>
-  <data name="MatchSettings_AlreadyStartedMessage" xml:space="preserve"><value>This match has already started, so its settings can no longer be changed.</value></data>
-  <data name="MatchSettings_UnauthorizedTitle" xml:space="preserve"><value>Match access unavailable</value></data>
-  <data name="MatchSettings_UnauthorizedMessage" xml:space="preserve"><value>Only the match creator can change the turn time.</value></data>
-  <data name="MatchSettings_InvalidTurnTimeTitle" xml:space="preserve"><value>Invalid time per turn</value></data>
-  <data name="MatchSettings_InvalidTurnTimeMessage" xml:space="preserve"><value>The turn time must be a whole number between 10 and 120 seconds. Please correct it to continue.</value></data>
-  <data name="MatchSettings_ServerConnectionFailedTitle" xml:space="preserve"><value>Problem changing the turn time</value></data>
-  <data name="MatchSettings_ServerConnectionFailedMessage" xml:space="preserve"><value>The server could not be reached while changing the turn time. Please wait for the connection to return.</value></data>
-  <data name="MatchSettings_PersistenceErrorTitle" xml:space="preserve"><value>Problem changing the turn time</value></data>
-  <data name="MatchSettings_PersistenceErrorMessage" xml:space="preserve"><value>The server encountered a problem while changing the turn time. Please try again later.</value></data>
-  <data name="Game_DarkPiecesName" xml:space="preserve"><value>dark</value></data>
-  <data name="Game_LightPiecesName" xml:space="preserve"><value>light</value></data>
-  <data name="JoinMatch_ConfirmationTitle" xml:space="preserve"><value>Join this match?</value></data>
-  <data name="JoinMatch_ConfirmationMessage" xml:space="preserve"><value>Do you want to play against {0}? If the match is still available, it will start when you join.</value></data>
-  <data name="JoinMatch_NoLongerAvailableTitle" xml:space="preserve"><value>Match no longer available</value></data>
-  <data name="JoinMatch_NoLongerAvailableMessage" xml:space="preserve"><value>This match is no longer available to join. Please choose another from the list.</value></data>
-  <data name="JoinMatch_CannotJoinOwnMatchTitle" xml:space="preserve"><value>Cannot join your own match</value></data>
-  <data name="JoinMatch_CannotJoinOwnMatchMessage" xml:space="preserve"><value>You created that match. Please choose another player’s match to join.</value></data>
-  <data name="JoinMatch_InvalidMatchCodeTitle" xml:space="preserve"><value>Invalid match code</value></data>
-  <data name="JoinMatch_InvalidMatchCodeMessage" xml:space="preserve"><value>The code must have six characters and cannot contain I, O, 0 or 1. Please check it before continuing.</value></data>
-  <data name="JoinMatch_MatchCodeNotAvailableTitle" xml:space="preserve"><value>Match code not available</value></data>
-  <data name="JoinMatch_MatchCodeNotAvailableMessage" xml:space="preserve"><value>No available match uses that code. Please check the code or choose another match.</value></data>
-  <data name="JoinMatch_ServerConnectionFailedTitle" xml:space="preserve"><value>Problem joining the match</value></data>
-  <data name="JoinMatch_ServerConnectionFailedMessage" xml:space="preserve"><value>The server could not be reached while joining the match. Please try again when the connection is available.</value></data>
-  <data name="JoinMatch_PersistenceErrorTitle" xml:space="preserve"><value>Problem joining the match</value></data>
-  <data name="JoinMatch_PersistenceErrorMessage" xml:space="preserve"><value>The server encountered a problem while joining the match. Please try again later.</value></data>
-  <data name="Game_MatchFinishedStatus" xml:space="preserve"><value>Match finished</value></data>
-  <data name="Game_TurnSkippedMessage" xml:space="preserve"><value>{0} has no valid moves, so their turn was skipped.</value></data>
-  <data name="Game_InvalidPositionMessage" xml:space="preserve"><value>Please choose one of the highlighted squares.</value></data>
-  <data name="Game_AutomaticMoveMessage" xml:space="preserve"><value>{0} ran out of time. The system played {1} automatically.</value></data>
-  <data name="Game_MatchResultTitle" xml:space="preserve"><value>Match result</value></data>
-  <data name="Game_DrawResultMessage" xml:space="preserve"><value>The match ended in a draw.</value></data>
-  <data name="Game_InactivityResultMessage" xml:space="preserve"><value>Victory for “{0}”. Their opponent missed three consecutive turns; the system made automatic moves on their behalf.</value></data>
-  <data name="Game_InconclusiveTitle" xml:space="preserve"><value>Match inconclusive</value></data>
-  <data name="Game_ConnectionLostResultMessage" xml:space="preserve"><value>The match was left inconclusive because a player lost the connection and could not return in time. This match will not count toward statistics.</value></data>
-  <data name="Game_ServerConnectionFailedTitle" xml:space="preserve"><value>Game connection lost</value></data>
-  <data name="Game_ReconnectionFailedMessage" xml:space="preserve"><value>The connection to the match could not be restored within the allowed time. You will return to the menu.</value></data>
-  <data name="WaitingForOpponent_LobbyClosedTitle" xml:space="preserve"><value>Match lobby closed</value></data>
-  <data name="WaitingForOpponent_LobbyClosedMessage" xml:space="preserve"><value>The waiting match was closed. You will return to the menu, where you can create another match.</value></data>
-  <data name="Game_ServerConnectionFailedMessage" xml:space="preserve"><value>The connection to the match was lost. Trying to recover the board…</value></data>
-  <data name="Game_PresenceUnknown" xml:space="preserve"><value>Connection unknown</value></data>
-  <data name="Game_PresenceConnected" xml:space="preserve"><value>Connected</value></data>
-  <data name="Game_PresenceDisconnected" xml:space="preserve"><value>Disconnected</value></data>
-  <data name="Game_MovementPersistenceErrorTitle" xml:space="preserve"><value>Move not registered</value></data>
-  <data name="Game_MovementPersistenceErrorMessage" xml:space="preserve"><value>The move and its board update could not be saved. The last valid board was kept.</value></data>
-  <data name="Game_MatchResultPersistenceErrorTitle" xml:space="preserve"><value>Match result not saved</value></data>
-  <data name="Game_MatchResultPersistenceErrorMessage" xml:space="preserve"><value>The final result could not be saved. New moves are disabled until the match state is resolved.</value></data>
-  <data name="Game_SystemMoveMessage" xml:space="preserve"><value>{0} played {1}.</value></data>
-  <data name="Game_SystemMoveAndTurnSkippedMessage" xml:space="preserve"><value>{0} played {1}. {2} has no valid moves, so their turn was skipped.</value></data>
-  <data name="Game_AutomaticMoveAndTurnSkippedMessage" xml:space="preserve"><value>{0} ran out of time, so the system played {1}. {2} has no valid moves, so their turn was skipped.</value></data>
-  <data name="AbandonMatch_ServerConnectionFailedTitle" xml:space="preserve"><value>Could not leave match</value></data>
-  <data name="AbandonMatch_ServerConnectionFailedMessage" xml:space="preserve"><value>The connection was lost while leaving the match. Trying to recover the result…</value></data>
-  <data name="AbandonMatch_PersistenceErrorTitle" xml:space="preserve"><value>Abandonment not registered</value></data>
-  <data name="AbandonMatch_PersistenceErrorMessage" xml:space="preserve"><value>The server encountered a problem processing your departure. The match result was not received. Please wait for an update before trying again.</value></data>
-  <data name="MovementHistory_Title" xml:space="preserve"><value>Movement history</value></data>
-  <data name="MovementHistory_Description" xml:space="preserve"><value>Review the movements registered for this match in their sequence order.</value></data>
-  <data name="MovementHistory_ViewDetailsButton" xml:space="preserve"><value>View movement details</value></data>
-  <data name="MovementHistory_EmptyMessage" xml:space="preserve"><value>No movements have been registered for this match.</value></data>
-  <data name="MovementHistory_CloseButton" xml:space="preserve"><value>Close</value></data>
-  <data name="MovementHistory_SequenceFormat" xml:space="preserve"><value>Movement {0}</value></data>
-  <data name="MovementHistory_DateFormat" xml:space="preserve"><value>Date: {0}</value></data>
-  <data name="MovementHistory_PlayerFormat" xml:space="preserve"><value>Player: {0}</value></data>
-  <data name="MovementHistory_PositionFormat" xml:space="preserve"><value>Position: {0}</value></data>
-  <data name="MovementHistory_AffectedPiecesFormat" xml:space="preserve"><value>Pieces affected: {0}</value></data>
-  <data name="MovementHistory_OriginFormat" xml:space="preserve"><value>Origin: {0}</value></data>
-  <data name="MovementHistory_ManualOrigin" xml:space="preserve"><value>Manual</value></data>
-  <data name="MovementHistory_AutomaticOrigin" xml:space="preserve"><value>Automatic</value></data>
-  <data name="MovementHistory_ServerConnectionFailedTitle" xml:space="preserve"><value>Movement history unavailable</value></data>
-  <data name="MovementHistory_ServerConnectionFailedMessage" xml:space="preserve"><value>We couldn't connect to the server to retrieve the match movements.</value></data>
-  <data name="MovementHistory_RetrievalErrorTitle" xml:space="preserve"><value>Could not retrieve movements</value></data>
-  <data name="MovementHistory_RetrievalErrorMessage" xml:space="preserve"><value>The movement history for this match could not be retrieved. No movements will be displayed.</value></data>
-  <data name="MainMenu_InstructionsButton" xml:space="preserve"><value>Instructions</value></data>
-  <data name="Instructions_Title" xml:space="preserve"><value>How to play</value></data>
-  <data name="Instructions_RulesMessage" xml:space="preserve"><value>Objective and controls: Place pieces to trap and convert your opponent's pieces in a straight line: horizontal, vertical, or diagonal. The player with the most pieces at the end wins; a 32–32 score is a draw.&#xA;&#xA;Start: Dark pieces move first. The board begins with four pieces in the center: D4 and E5 light, D5 and E4 dark.&#xA;&#xA;Time and turns: Each match uses its configured time per turn. If you have no valid moves, your turn is skipped. Accumulating three turns that expire because of inactivity causes an automatic loss.&#xA;&#xA;End of game: The match ends when the board is full, neither player has a valid move, or a player loses by leaving or inactivity.&#xA;&#xA;Conduct: Be respectful in chat. Insults or offensive language may result in penalties or being muted.</value></data>
-  <data name="Instructions_MatchContextFormat" xml:space="preserve"><value>You play with the {0} pieces. This match allows {1} seconds per turn.&#xA;&#xA;{2}</value></data>
-  <data name="Instructions_LoadingErrorTitle" xml:space="preserve"><value>Instructions unavailable</value></data>
-  <data name="Instructions_LoadingErrorMessage" xml:space="preserve"><value>The instructions for the currently selected language could not be loaded.</value></data>
-  <data name="AddFriends_Title" xml:space="preserve"><value>Add friends</value></data>
-  <data name="AddFriends_Description" xml:space="preserve"><value>Search for an active player account and send a friendship request.</value></data>
-  <data name="AddFriends_SearchLabel" xml:space="preserve"><value>Search by username</value></data>
-  <data name="AddFriends_NoResultsMessage" xml:space="preserve"><value>No active players match your search.</value></data>
-  <data name="AddFriends_SendRequestButton" xml:space="preserve"><value>Send request</value></data>
-  <data name="AddFriends_BackButton" xml:space="preserve"><value>Back to menu</value></data>
-  <data name="AddFriends_RetrievalErrorTitle" xml:space="preserve"><value>Could not search for players</value></data>
-  <data name="AddFriends_RetrievalErrorMessage" xml:space="preserve"><value>Player accounts could not be retrieved. No search results will be displayed.</value></data>
-  <data name="AccountInformation_AddFriendButton" xml:space="preserve"><value>Send friendship request</value></data>
-  <data name="AccountInformation_BackToFriendsButton" xml:space="preserve"><value>Back to player search</value></data>
-  <data name="FriendRequest_SentTitle" xml:space="preserve"><value>Friendship request sent</value></data>
-  <data name="FriendRequest_SentMessage" xml:space="preserve"><value>Your friendship request was sent to {0}.</value></data>
-  <data name="FriendRequest_CannotAddYourselfTitle" xml:space="preserve"><value>You cannot add yourself</value></data>
-  <data name="FriendRequest_CannotAddYourselfMessage" xml:space="preserve"><value>You cannot send a friendship request to your own account.</value></data>
-  <data name="FriendRequest_FriendshipAlreadyExistsTitle" xml:space="preserve"><value>Already friends</value></data>
-  <data name="FriendRequest_FriendshipAlreadyExistsMessage" xml:space="preserve"><value>You and this player are already friends.</value></data>
-  <data name="FriendRequest_AlreadyPendingTitle" xml:space="preserve"><value>Request already pending</value></data>
-  <data name="FriendRequest_AlreadyPendingMessage" xml:space="preserve"><value>There is already a pending friend request between you and this player.</value></data>
-  <data name="FriendRequest_AccountNotAvailableTitle" xml:space="preserve"><value>Account not available</value></data>
-  <data name="FriendRequest_AccountNotAvailableMessage" xml:space="preserve"><value>This player is no longer available to receive friend requests. Please choose another player.</value></data>
-  <data name="FriendRequest_ServerConnectionFailedTitle" xml:space="preserve"><value>No response to friend request</value></data>
-  <data name="FriendRequest_ServerConnectionFailedMessage" xml:space="preserve"><value>The server could not be reached while sending your friend request. The request may have been sent. Please try again when your connection returns.</value></data>
-  <data name="FriendRequest_PersistenceErrorTitle" xml:space="preserve"><value>Could not send request</value></data>
-  <data name="FriendRequest_PersistenceErrorMessage" xml:space="preserve"><value>The server had a problem sending your friend request. Please try again later.</value></data>
-  <data name="MainMenu_FriendRequestsSummary" xml:space="preserve"><value>Review the pending friendship requests you have received.</value></data>
-  <data name="MainMenu_ViewFriendRequestsButton" xml:space="preserve"><value>View requests</value></data>
-  <data name="FriendRequests_Title" xml:space="preserve"><value>Friend requests</value></data>
-  <data name="FriendRequests_Description" xml:space="preserve"><value>Review the pending friendship requests sent to your account.</value></data>
-  <data name="FriendRequests_EmptyMessage" xml:space="preserve"><value>You have no pending friendship requests.</value></data>
-  <data name="FriendRequests_DateFormat" xml:space="preserve"><value>Received: {0}</value></data>
-  <data name="FriendRequests_BackButton" xml:space="preserve"><value>Back to menu</value></data>
-  <data name="FriendRequests_ServerConnectionFailedTitle" xml:space="preserve"><value>Friend requests unavailable</value></data>
-  <data name="FriendRequests_ServerConnectionFailedMessage" xml:space="preserve"><value>We couldn't connect to the server to retrieve your friendship requests.</value></data>
-  <data name="FriendRequests_RetrievalErrorTitle" xml:space="preserve"><value>Could not retrieve requests</value></data>
-  <data name="FriendRequests_RetrievalErrorMessage" xml:space="preserve"><value>Your friendship requests could not be retrieved. No requests will be displayed.</value></data>
-  <data name="FriendRequestResponse_Title" xml:space="preserve"><value>Friendship request</value></data>
-  <data name="FriendRequestResponse_Message" xml:space="preserve"><value>{0} sent you a friendship request on {1}. Would you like to accept or reject it?</value></data>
-  <data name="FriendRequestResponse_AcceptButton" xml:space="preserve"><value>Accept</value></data>
-  <data name="FriendRequestResponse_RejectButton" xml:space="preserve"><value>Reject</value></data>
-  <data name="FriendRequestResponse_AcceptedTitle" xml:space="preserve"><value>Friendship request accepted</value></data>
-  <data name="FriendRequestResponse_AcceptedMessage" xml:space="preserve"><value>You and {0} are now friends.</value></data>
-  <data name="FriendRequestResponse_RejectedTitle" xml:space="preserve"><value>Friendship request rejected</value></data>
-  <data name="FriendRequestResponse_RejectedMessage" xml:space="preserve"><value>The friendship request from {0} was rejected.</value></data>
-  <data name="FriendRequestResponse_AlreadyProcessedTitle" xml:space="preserve"><value>Request unavailable</value></data>
-  <data name="FriendRequestResponse_AlreadyProcessedMessage" xml:space="preserve"><value>This friend request is no longer available to respond to. Please reopen your requests.</value></data>
-  <data name="FriendRequestResponse_UnauthorizedTitle" xml:space="preserve"><value>Request not associated with your account</value></data>
-  <data name="FriendRequestResponse_UnauthorizedMessage" xml:space="preserve"><value>This friend request is not addressed to your account. Please reopen your requests.</value></data>
-  <data name="MainMenu_ViewFriendProfileButton" xml:space="preserve"><value>View</value></data>
-  <data name="Friends_ServerConnectionFailedTitle" xml:space="preserve"><value>Friends unavailable</value></data>
-  <data name="Friends_ServerConnectionFailedMessage" xml:space="preserve"><value>We couldn't connect to the server to retrieve your friends.</value></data>
-  <data name="Friends_RetrievalErrorTitle" xml:space="preserve"><value>Could not retrieve friends</value></data>
-  <data name="Friends_RetrievalErrorMessage" xml:space="preserve"><value>Your friendships could not be retrieved. No friends will be displayed.</value></data>
-  <data name="MainMenu_RemoveFriendButton" xml:space="preserve"><value>Remove</value></data>
-  <data name="FriendRemoval_ConfirmationTitle" xml:space="preserve"><value>Remove friend</value></data>
-  <data name="FriendRemoval_ConfirmationMessage" xml:space="preserve"><value>Are you sure you want to remove {0} from your friends?</value></data>
-  <data name="FriendRemoval_ConfirmButton" xml:space="preserve"><value>Remove friend</value></data>
-  <data name="FriendRemoval_SuccessTitle" xml:space="preserve"><value>Friend removed</value></data>
-  <data name="FriendRemoval_SuccessMessage" xml:space="preserve"><value>You and {0} are no longer friends. Existing match and message history was preserved.</value></data>
-  <data name="FriendRemoval_NotFoundTitle" xml:space="preserve"><value>Friendship not found</value></data>
-  <data name="FriendRemoval_NotFoundMessage" xml:space="preserve"><value>This player is no longer among your friends. Please select Refresh friends to update the list.</value></data>
-  <data name="FriendRemoval_ServerConnectionFailedTitle" xml:space="preserve"><value>No response to friend removal</value></data>
-  <data name="FriendRemoval_ServerConnectionFailedMessage" xml:space="preserve"><value>The server could not be reached while removing {0} from your friends. The change may have been saved. Please select Refresh friends when your connection returns.</value></data>
-  <data name="FriendRemoval_PersistenceErrorTitle" xml:space="preserve"><value>Could not remove friend</value></data>
-  <data name="FriendRemoval_PersistenceErrorMessage" xml:space="preserve"><value>The server had a problem removing {0} from your friends. Please select Refresh friends before trying again.</value></data>
-  <data name="Chat_MessageFormat" xml:space="preserve"><value>{0}: {1}</value></data>
-  <data name="Chat_EmptyMessageTitle" xml:space="preserve"><value>Message required</value></data>
-  <data name="Chat_EmptyMessageMessage" xml:space="preserve"><value>Please write a message before sending it.</value></data>
-  <data name="Chat_MessageTooLongTitle" xml:space="preserve"><value>Message too long</value></data>
-  <data name="Chat_MessageTooLongMessage" xml:space="preserve"><value>Chat messages can contain at most 200 characters.</value></data>
-  <data name="Chat_RateLimitExceeded" xml:space="preserve"><value>You are sending messages too quickly. Please wait a moment before sending another.</value></data>
-  <data name="Chat_UnauthorizedTitle" xml:space="preserve"><value>Chat access denied</value></data>
-  <data name="Chat_UnauthorizedMessage" xml:space="preserve"><value>You can no longer send messages in this match chat.</value></data>
-  <data name="Chat_PlayerMutedTitle" xml:space="preserve"><value>Chat temporarily unavailable</value></data>
-  <data name="Chat_PlayerMutedMessage" xml:space="preserve"><value>Your chat is temporarily muted until {0}. You can write again when that time has passed.</value></data>
-  <data name="Chat_MessageBlockedTitle" xml:space="preserve"><value>Message blocked</value></data>
-  <data name="Chat_MessageBlockedMessage" xml:space="preserve"><value>The message contains language that is not allowed and was not sent. Please change the text before trying again.</value></data>
-  <data name="Chat_ServerConnectionFailedTitle" xml:space="preserve"><value>Chat unavailable</value></data>
-  <data name="Chat_ServerConnectionFailedMessage" xml:space="preserve"><value>We couldn't connect to the chat service. The message was not sent.</value></data>
-  <data name="Chat_MessagePersistenceErrorTitle" xml:space="preserve"><value>Could not send message</value></data>
-  <data name="Chat_MessagePersistenceErrorMessage" xml:space="preserve"><value>The message could not be stored and will not be displayed as sent.</value></data>
-  <data name="Chat_ModerationPersistenceErrorTitle" xml:space="preserve"><value>Could not record moderation incident</value></data>
-  <data name="Chat_ModerationPersistenceErrorMessage" xml:space="preserve"><value>The prohibited message was blocked, but the moderation incident could not be stored.</value></data>
-  <data name="Chat_MutePersistenceErrorTitle" xml:space="preserve"><value>Could not apply chat mute</value></data>
-  <data name="Chat_MutePersistenceErrorMessage" xml:space="preserve"><value>The prohibited message was blocked, but the chat mute could not be stored and was not considered active.</value></data>
-  <data name="Chat_NoMessagesMessage" xml:space="preserve"><value>No messages have been sent in this conversation yet.</value></data>
-  <data name="ChatRead_UnauthorizedTitle" xml:space="preserve"><value>Chat access denied</value></data>
-  <data name="ChatRead_UnauthorizedMessage" xml:space="preserve"><value>You are not authorized to read the messages in this conversation.</value></data>
-  <data name="ChatRead_ServerConnectionFailedTitle" xml:space="preserve"><value>Chat unavailable</value></data>
-  <data name="ChatRead_ServerConnectionFailedMessage" xml:space="preserve"><value>We couldn't connect to the chat service to retrieve the conversation messages.</value></data>
-  <data name="ChatRead_RetrievalErrorTitle" xml:space="preserve"><value>Could not retrieve messages</value></data>
-  <data name="ChatRead_RetrievalErrorMessage" xml:space="preserve"><value>The conversation messages could not be retrieved. No partial history will be displayed.</value></data>
-  <data name="LoginScreen_InvalidCodeTitle" xml:space="preserve"><value>Invalid verification code</value></data>
-  <data name="LoginScreen_InvalidCodeMessage" xml:space="preserve"><value>Check the code and try again.</value></data>
-  <data name="LoginScreen_ExpiredCodeTitle" xml:space="preserve"><value>Verification code expired</value></data>
-  <data name="LoginScreen_ExpiredCodeMessage" xml:space="preserve"><value>This code is no longer valid because it expired or its verification attempts were exhausted. Sign in again to request a new code.</value></data>
-  <data name="Session_CloseFailedTitle" xml:space="preserve"><value>Could not sign out</value></data>
-  <data name="Session_CloseFailedMessage" xml:space="preserve"><value>A communication problem with the server prevented receiving the sign-out response. Please try again.</value></data>
-  <data name="Friends_Refresh" xml:space="preserve"><value>Refresh friends</value></data>
-  <data name="Friends_Loading" xml:space="preserve"><value>Loading friends…</value></data>
-  <data name="Friends_Online" xml:space="preserve"><value>Online</value></data>
-  <data name="Friends_Offline" xml:space="preserve"><value>Offline</value></data>
-  <data name="Friends_PresenceUnavailable" xml:space="preserve"><value>No connection to update who is online. Please select Refresh later.</value></data>
-  <data name="Friends_SessionUnavailable" xml:space="preserve"><value>Your session cannot access friends. Sign in again.</value></data>
-  <data name="RemoteMatch_SessionExpired" xml:space="preserve"><value>Your session ended because it expired or the server restarted. Please sign in again to continue.</value></data>
-  <data name="RemoteMatch_AccessRejected" xml:space="preserve"><value>You cannot access this match in its current state.</value></data>
-  <data name="RemoteMatch_ConnectionFailed" xml:space="preserve"><value>The connection to the match was lost. Trying to restore it…</value></data>
-  <data name="RemoteMatch_MovesUnavailable" xml:space="preserve"><value>The match is not ready yet. Please wait for it to load.</value></data>
-  <data name="RemoteMatch_StateFormat" xml:space="preserve"><value>Black: {0}   White: {1}   Your seat: {2}   Turn duration: {3} s</value></data>
-  <data name="RemoteMatch_Send" xml:space="preserve"><value>Send</value></data>
-  <data name="RemoteMatch_CloseView" xml:space="preserve"><value>Return to menu (the match remains active)</value></data>
-  <data name="RemoteMatch_GuestUnavailable" xml:space="preserve"><value>Your guest session ended because it expired or the server restarted. Please enter again as a guest or sign in with an account.</value></data>
-  <data name="InviteMatch_Button" xml:space="preserve"><value>Invite to match</value></data>
-  <data name="InviteMatch_AccountUnavailableMessage" xml:space="preserve"><value>This player is not available to receive an invitation. Please choose another friend.</value></data>
-  <data name="InviteMatch_FriendshipNotFoundMessage" xml:space="preserve"><value>You no longer have an active friendship with this player. Please refresh your friends list.</value></data>
-  <data name="InviteMatch_InvalidAccountIdMessage" xml:space="preserve"><value>The selected friend could not be identified. Please refresh your friends list and select them again.</value></data>
-  <data name="InviteMatch_UnauthorizedMessage" xml:space="preserve"><value>You cannot access this match with your current session. Please return to the menu.</value></data>
-  <data name="InviteMatch_DeliveryFailedMessage" xml:space="preserve"><value>The match is ready, but the invitation email could not be sent. Please share the code with your friend so they can join.</value></data>
+  <data name="AvailableMatches_SpectateButton" xml:space="preserve">
+    <value>Spectate</value>
+  </data>
+  <data name="MatchHistory_Title" xml:space="preserve">
+    <value>Previous matches</value>
+  </data>
+  <data name="MatchHistory_Description" xml:space="preserve">
+    <value>Review your registered matches and select one to inspect its information.</value>
+  </data>
+  <data name="MatchHistory_ViewButton" xml:space="preserve">
+    <value>View</value>
+  </data>
+  <data name="MatchHistory_BackButton" xml:space="preserve">
+    <value>Back to menu</value>
+  </data>
+  <data name="MatchHistory_VictoryResult" xml:space="preserve">
+    <value>Victory</value>
+  </data>
+  <data name="MatchHistory_DefeatResult" xml:space="preserve">
+    <value>Defeat</value>
+  </data>
+  <data name="MatchHistory_DrawResult" xml:space="preserve">
+    <value>Draw</value>
+  </data>
+  <data name="MatchHistory_OpponentFormat" xml:space="preserve">
+    <value>Opponent: {0}</value>
+  </data>
+  <data name="MatchHistory_ScoreFormat" xml:space="preserve">
+    <value>Result: {0}–{1}</value>
+  </data>
+  <data name="MatchHistory_EmptyMessage" xml:space="preserve">
+    <value>You do not have any registered matches yet.</value>
+  </data>
+  <data name="MatchHistory_DateFormat" xml:space="preserve">
+    <value>Date: {0}</value>
+  </data>
+  <data name="MatchHistory_StateFormat" xml:space="preserve">
+    <value>Status: {0}</value>
+  </data>
+  <data name="MatchHistory_FinishedState" xml:space="preserve">
+    <value>Finished</value>
+  </data>
+  <data name="MatchHistory_InProgressState" xml:space="preserve">
+    <value>In progress</value>
+  </data>
+  <data name="MatchHistory_InconclusiveState" xml:space="preserve">
+    <value>Inconclusive</value>
+  </data>
+  <data name="MatchHistory_FinalScoreFormat" xml:space="preserve">
+    <value>Final score: {0}–{1}</value>
+  </data>
+  <data name="MatchHistory_CurrentScoreFormat" xml:space="preserve">
+    <value>Current score: {0}–{1}</value>
+  </data>
+  <data name="MatchHistory_InProgressResult" xml:space="preserve">
+    <value>In progress</value>
+  </data>
+  <data name="MatchHistory_InconclusiveResult" xml:space="preserve">
+    <value>No result</value>
+  </data>
+  <data name="MatchHistory_EndReasonFormat" xml:space="preserve">
+    <value>End reason: {0}</value>
+  </data>
+  <data name="MatchHistory_BoardCompletedReason" xml:space="preserve">
+    <value>Board completed</value>
+  </data>
+  <data name="MatchHistory_InactivityReason" xml:space="preserve">
+    <value>Inactivity</value>
+  </data>
+  <data name="MatchHistory_AbandonmentReason" xml:space="preserve">
+    <value>Abandonment</value>
+  </data>
+  <data name="MatchHistory_ConnectionLostReason" xml:space="preserve">
+    <value>Connection lost</value>
+  </data>
+  <data name="MatchHistory_ServerConnectionFailedTitle" xml:space="preserve">
+    <value>Match history unavailable</value>
+  </data>
+  <data name="MatchHistory_ServerConnectionFailedMessage" xml:space="preserve">
+    <value>We couldn't connect to the server to retrieve your match history.</value>
+  </data>
+  <data name="MatchHistory_RetrievalErrorTitle" xml:space="preserve">
+    <value>Match history unavailable</value>
+  </data>
+  <data name="MatchHistory_RetrievalErrorMessage" xml:space="preserve">
+    <value>We couldn't update your match history. Previously loaded entries are preserved. Try again later.</value>
+  </data>
+  <data name="MatchInformation_Title" xml:space="preserve">
+    <value>Match information</value>
+  </data>
+  <data name="MatchInformation_ReplayMode" xml:space="preserve">
+    <value>Recorded match replay</value>
+  </data>
+  <data name="MatchInformation_SpectatorMode" xml:space="preserve">
+    <value>Spectator view</value>
+  </data>
+  <data name="MatchInformation_BlackPlayerFormat" xml:space="preserve">
+    <value>Dark pieces: {0}</value>
+  </data>
+  <data name="MatchInformation_WhitePlayerFormat" xml:space="preserve">
+    <value>Light pieces: {0}</value>
+  </data>
+  <data name="MatchInformation_StateFormat" xml:space="preserve">
+    <value>Status: {0}</value>
+  </data>
+  <data name="MatchInformation_FinishedState" xml:space="preserve">
+    <value>Finished</value>
+  </data>
+  <data name="MatchInformation_InProgressState" xml:space="preserve">
+    <value>In progress</value>
+  </data>
+  <data name="MatchInformation_TurnTimeFormat" xml:space="preserve">
+    <value>Time per turn: {0} s</value>
+  </data>
+  <data name="Game_RemainingTurnTimeFormat" xml:space="preserve">
+    <value>Time remaining: {0} s</value>
+  </data>
+  <data name="Game_Reconnecting" xml:space="preserve">
+    <value>Connection to the match was lost. Trying to recover the board… Turns continue and automatic moves may be played.</value>
+  </data>
+  <data name="Game_ReconnectionFailed" xml:space="preserve">
+    <value>Could not reconnect to the match.</value>
+  </data>
+  <data name="MatchInformation_ResultLabel" xml:space="preserve">
+    <value>Final result</value>
+  </data>
+  <data name="MatchInformation_NoFinalResult" xml:space="preserve">
+    <value>This match does not have a final result yet.</value>
+  </data>
+  <data name="MatchInformation_DrawResult" xml:space="preserve">
+    <value>The match ended in a draw.</value>
+  </data>
+  <data name="MatchInformation_WinnerFormat" xml:space="preserve">
+    <value>Winner: {0}</value>
+  </data>
+  <data name="MatchInformation_ReplayBoardTitle" xml:space="preserve">
+    <value>Match replay</value>
+  </data>
+  <data name="MatchInformation_CurrentBoardTitle" xml:space="preserve">
+    <value>Current board</value>
+  </data>
+  <data name="MatchInformation_ScoreFormat" xml:space="preserve">
+    <value>Dark: {0} · Light: {1}</value>
+  </data>
+  <data name="MatchInformation_FrameFormat" xml:space="preserve">
+    <value>State {0} of {1}</value>
+  </data>
+  <data name="MatchInformation_MoveFormat" xml:space="preserve">
+    <value>{0}. {1}: {2}</value>
+  </data>
+  <data name="MatchInformation_PreviousButton" xml:space="preserve">
+    <value>Previous</value>
+  </data>
+  <data name="MatchInformation_NextButton" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="MatchInformation_PlayButton" xml:space="preserve">
+    <value>Play</value>
+  </data>
+  <data name="MatchInformation_PauseButton" xml:space="preserve">
+    <value>Pause</value>
+  </data>
+  <data name="MatchInformation_CloseButton" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="MatchInformation_MovesTitle" xml:space="preserve">
+    <value>Recorded moves</value>
+  </data>
+  <data name="MatchInformation_NotFoundTitle" xml:space="preserve">
+    <value>Match not found</value>
+  </data>
+  <data name="MatchInformation_NotFoundMessage" xml:space="preserve">
+    <value>The selected match no longer exists or is unavailable.</value>
+  </data>
+  <data name="MatchInformation_ServerConnectionFailedTitle" xml:space="preserve">
+    <value>Match service unavailable</value>
+  </data>
+  <data name="MatchInformation_ServerConnectionFailedMessage" xml:space="preserve">
+    <value>We couldn't reach the match service. No match information was displayed.</value>
+  </data>
+  <data name="MatchInformation_RetrievalErrorTitle" xml:space="preserve">
+    <value>Match information unavailable</value>
+  </data>
+  <data name="MatchInformation_RetrievalErrorMessage" xml:space="preserve">
+    <value>We couldn't retrieve the selected match data. Try again later.</value>
+  </data>
+  <data name="AvailableMatches_RefreshButton" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="AvailableMatches_SpectatableTitle" xml:space="preserve">
+    <value>Matches in progress</value>
+  </data>
+  <data name="AvailableMatches_NoSpectatableMessage" xml:space="preserve">
+    <value>There are no matches in progress.</value>
+  </data>
+  <data name="AvailableMatches_LoadingMessage" xml:space="preserve">
+    <value>Loading matches...</value>
+  </data>
+  <data name="AvailableMatches_TurnTimeFormat" xml:space="preserve">
+    <value>{0} seconds per turn</value>
+  </data>
+  <data name="AvailableMatches_WaitingState" xml:space="preserve">
+    <value>Waiting for a second player</value>
+  </data>
+  <data name="AvailableMatches_ServerConnectionFailedTitle" xml:space="preserve">
+    <value>Match service unavailable</value>
+  </data>
+  <data name="AvailableMatches_ServerConnectionFailedMessage" xml:space="preserve">
+    <value>We couldn't reach the match service. No available-match list was displayed.</value>
+  </data>
+  <data name="AvailableMatches_RetrievalErrorTitle" xml:space="preserve">
+    <value>Match lists unavailable</value>
+  </data>
+  <data name="AvailableMatches_RetrievalErrorMessage" xml:space="preserve">
+    <value>We couldn't update the match list. Previously loaded entries are preserved, if available. Reopen the list later to retry.</value>
+  </data>
+  <data name="WaitingForOpponent_TurnTimeFormat" xml:space="preserve">
+    <value>Time per turn: {0} s</value>
+  </data>
+  <data name="WaitingForOpponent_ModifySettingsButton" xml:space="preserve">
+    <value>Modify match settings</value>
+  </data>
+  <data name="MatchSettings_Title" xml:space="preserve">
+    <value>Match settings</value>
+  </data>
+  <data name="MatchSettings_Description" xml:space="preserve">
+    <value>Change the time available for each turn while the match is waiting for an opponent.</value>
+  </data>
+  <data name="MatchSettings_TurnTimeLabel" xml:space="preserve">
+    <value>Time per turn</value>
+  </data>
+  <data name="MatchSettings_TurnTimeHint" xml:space="preserve">
+    <value>Enter a whole number from 10 to 120 seconds.</value>
+  </data>
+  <data name="MatchSettings_SaveButton" xml:space="preserve">
+    <value>Save changes</value>
+  </data>
+  <data name="MatchSettings_SuccessTitle" xml:space="preserve">
+    <value>Match settings updated</value>
+  </data>
+  <data name="MatchSettings_SuccessMessage" xml:space="preserve">
+    <value>Each turn will last {0} seconds.</value>
+  </data>
+  <data name="MatchSettings_AlreadyStartedTitle" xml:space="preserve">
+    <value>Match already started</value>
+  </data>
+  <data name="MatchSettings_AlreadyStartedMessage" xml:space="preserve">
+    <value>This match has already started, so its settings can no longer be changed.</value>
+  </data>
+  <data name="MatchSettings_UnauthorizedTitle" xml:space="preserve">
+    <value>Match access unavailable</value>
+  </data>
+  <data name="MatchSettings_UnauthorizedMessage" xml:space="preserve">
+    <value>Only the match creator can change the turn time.</value>
+  </data>
+  <data name="MatchSettings_InvalidTurnTimeTitle" xml:space="preserve">
+    <value>Invalid time per turn</value>
+  </data>
+  <data name="MatchSettings_InvalidTurnTimeMessage" xml:space="preserve">
+    <value>The turn time must be a whole number between 10 and 120 seconds. Please correct it to continue.</value>
+  </data>
+  <data name="MatchSettings_ServerConnectionFailedTitle" xml:space="preserve">
+    <value>Problem changing the turn time</value>
+  </data>
+  <data name="MatchSettings_ServerConnectionFailedMessage" xml:space="preserve">
+    <value>The server could not be reached while changing the turn time. Please wait for the connection to return.</value>
+  </data>
+  <data name="MatchSettings_PersistenceErrorTitle" xml:space="preserve">
+    <value>Problem changing the turn time</value>
+  </data>
+  <data name="MatchSettings_PersistenceErrorMessage" xml:space="preserve">
+    <value>The server encountered a problem while changing the turn time. Please try again later.</value>
+  </data>
+  <data name="Game_DarkPiecesName" xml:space="preserve">
+    <value>dark</value>
+  </data>
+  <data name="Game_LightPiecesName" xml:space="preserve">
+    <value>light</value>
+  </data>
+  <data name="JoinMatch_ConfirmationTitle" xml:space="preserve">
+    <value>Join this match?</value>
+  </data>
+  <data name="JoinMatch_ConfirmationMessage" xml:space="preserve">
+    <value>Do you want to play against {0}? If the match is still available, it will start when you join.</value>
+  </data>
+  <data name="JoinMatch_NoLongerAvailableTitle" xml:space="preserve">
+    <value>Match no longer available</value>
+  </data>
+  <data name="JoinMatch_NoLongerAvailableMessage" xml:space="preserve">
+    <value>This match is no longer available to join. Please choose another from the list.</value>
+  </data>
+  <data name="JoinMatch_CannotJoinOwnMatchTitle" xml:space="preserve">
+    <value>Cannot join your own match</value>
+  </data>
+  <data name="JoinMatch_CannotJoinOwnMatchMessage" xml:space="preserve">
+    <value>You created that match. Please choose another player’s match to join.</value>
+  </data>
+  <data name="JoinMatch_InvalidMatchCodeTitle" xml:space="preserve">
+    <value>Invalid match code</value>
+  </data>
+  <data name="JoinMatch_InvalidMatchCodeMessage" xml:space="preserve">
+    <value>The code must have six characters and cannot contain I, O, 0 or 1. Please check it before continuing.</value>
+  </data>
+  <data name="JoinMatch_MatchCodeNotAvailableTitle" xml:space="preserve">
+    <value>Match code not available</value>
+  </data>
+  <data name="JoinMatch_MatchCodeNotAvailableMessage" xml:space="preserve">
+    <value>No available match uses that code. Please check the code or choose another match.</value>
+  </data>
+  <data name="JoinMatch_ServerConnectionFailedTitle" xml:space="preserve">
+    <value>Problem joining the match</value>
+  </data>
+  <data name="JoinMatch_ServerConnectionFailedMessage" xml:space="preserve">
+    <value>The server could not be reached while joining the match. Please try again when the connection is available.</value>
+  </data>
+  <data name="JoinMatch_PersistenceErrorTitle" xml:space="preserve">
+    <value>Problem joining the match</value>
+  </data>
+  <data name="JoinMatch_PersistenceErrorMessage" xml:space="preserve">
+    <value>The server encountered a problem while joining the match. Please try again later.</value>
+  </data>
+  <data name="Game_MatchFinishedStatus" xml:space="preserve">
+    <value>Match finished</value>
+  </data>
+  <data name="Game_TurnSkippedMessage" xml:space="preserve">
+    <value>{0} has no valid moves, so their turn was skipped.</value>
+  </data>
+  <data name="Game_InvalidPositionMessage" xml:space="preserve">
+    <value>Please choose one of the highlighted squares.</value>
+  </data>
+  <data name="Game_AutomaticMoveMessage" xml:space="preserve">
+    <value>{0} ran out of time. The system played {1} automatically.</value>
+  </data>
+  <data name="Game_MatchResultTitle" xml:space="preserve">
+    <value>Match result</value>
+  </data>
+  <data name="Game_DrawResultMessage" xml:space="preserve">
+    <value>The match ended in a draw.</value>
+  </data>
+  <data name="Game_InactivityResultMessage" xml:space="preserve">
+    <value>Victory for “{0}”. Their opponent missed three consecutive turns; the system made automatic moves on their behalf.</value>
+  </data>
+  <data name="Game_InconclusiveTitle" xml:space="preserve">
+    <value>Match inconclusive</value>
+  </data>
+  <data name="Game_ConnectionLostResultMessage" xml:space="preserve">
+    <value>The match was left inconclusive because a player lost the connection and could not return in time. This match will not count toward statistics.</value>
+  </data>
+  <data name="Game_ServerConnectionFailedTitle" xml:space="preserve">
+    <value>Game connection lost</value>
+  </data>
+  <data name="Game_ReconnectionFailedMessage" xml:space="preserve">
+    <value>The connection to the match could not be restored within the allowed time. You will return to the menu.</value>
+  </data>
+  <data name="WaitingForOpponent_LobbyClosedTitle" xml:space="preserve">
+    <value>Match lobby closed</value>
+  </data>
+  <data name="WaitingForOpponent_LobbyClosedMessage" xml:space="preserve">
+    <value>The waiting match was closed. You will return to the menu, where you can create another match.</value>
+  </data>
+  <data name="Game_ServerConnectionFailedMessage" xml:space="preserve">
+    <value>The connection to the match was lost. Trying to recover the board…</value>
+  </data>
+  <data name="Game_PresenceUnknown" xml:space="preserve">
+    <value>Connection unknown</value>
+  </data>
+  <data name="Game_PresenceConnected" xml:space="preserve">
+    <value>Connected</value>
+  </data>
+  <data name="Game_PresenceDisconnected" xml:space="preserve">
+    <value>Disconnected</value>
+  </data>
+  <data name="Game_MovementPersistenceErrorTitle" xml:space="preserve">
+    <value>Move not registered</value>
+  </data>
+  <data name="Game_MovementPersistenceErrorMessage" xml:space="preserve">
+    <value>The move and its board update could not be saved. The last valid board was kept.</value>
+  </data>
+  <data name="Game_MatchResultPersistenceErrorTitle" xml:space="preserve">
+    <value>Match result not saved</value>
+  </data>
+  <data name="Game_MatchResultPersistenceErrorMessage" xml:space="preserve">
+    <value>The final result could not be saved. New moves are disabled until the match state is resolved.</value>
+  </data>
+  <data name="Game_SystemMoveMessage" xml:space="preserve">
+    <value>{0} played {1}.</value>
+  </data>
+  <data name="Game_SystemMoveAndTurnSkippedMessage" xml:space="preserve">
+    <value>{0} played {1}. {2} has no valid moves, so their turn was skipped.</value>
+  </data>
+  <data name="Game_AutomaticMoveAndTurnSkippedMessage" xml:space="preserve">
+    <value>{0} ran out of time, so the system played {1}. {2} has no valid moves, so their turn was skipped.</value>
+  </data>
+  <data name="AbandonMatch_ServerConnectionFailedTitle" xml:space="preserve">
+    <value>Could not leave match</value>
+  </data>
+  <data name="AbandonMatch_ServerConnectionFailedMessage" xml:space="preserve">
+    <value>The connection was lost while leaving the match. Trying to recover the result…</value>
+  </data>
+  <data name="AbandonMatch_PersistenceErrorTitle" xml:space="preserve">
+    <value>Abandonment not registered</value>
+  </data>
+  <data name="AbandonMatch_PersistenceErrorMessage" xml:space="preserve">
+    <value>The server encountered a problem processing your departure. The match result was not received. Please wait for an update before trying again.</value>
+  </data>
+  <data name="MovementHistory_Title" xml:space="preserve">
+    <value>Movement history</value>
+  </data>
+  <data name="MovementHistory_Description" xml:space="preserve">
+    <value>Review the movements registered for this match in their sequence order.</value>
+  </data>
+  <data name="MovementHistory_ViewDetailsButton" xml:space="preserve">
+    <value>View movement details</value>
+  </data>
+  <data name="MovementHistory_EmptyMessage" xml:space="preserve">
+    <value>No movements have been registered for this match.</value>
+  </data>
+  <data name="MovementHistory_CloseButton" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="MovementHistory_SequenceFormat" xml:space="preserve">
+    <value>Movement {0}</value>
+  </data>
+  <data name="MovementHistory_DateFormat" xml:space="preserve">
+    <value>Date: {0}</value>
+  </data>
+  <data name="MovementHistory_PlayerFormat" xml:space="preserve">
+    <value>Player: {0}</value>
+  </data>
+  <data name="MovementHistory_PositionFormat" xml:space="preserve">
+    <value>Position: {0}</value>
+  </data>
+  <data name="MovementHistory_AffectedPiecesFormat" xml:space="preserve">
+    <value>Pieces affected: {0}</value>
+  </data>
+  <data name="MovementHistory_OriginFormat" xml:space="preserve">
+    <value>Origin: {0}</value>
+  </data>
+  <data name="MovementHistory_ManualOrigin" xml:space="preserve">
+    <value>Manual</value>
+  </data>
+  <data name="MovementHistory_AutomaticOrigin" xml:space="preserve">
+    <value>Automatic</value>
+  </data>
+  <data name="MovementHistory_ServerConnectionFailedTitle" xml:space="preserve">
+    <value>Movement history unavailable</value>
+  </data>
+  <data name="MovementHistory_ServerConnectionFailedMessage" xml:space="preserve">
+    <value>We couldn't connect to the server to retrieve the match movements.</value>
+  </data>
+  <data name="MovementHistory_RetrievalErrorTitle" xml:space="preserve">
+    <value>Could not retrieve movements</value>
+  </data>
+  <data name="MovementHistory_RetrievalErrorMessage" xml:space="preserve">
+    <value>The movement history for this match could not be retrieved. No movements will be displayed.</value>
+  </data>
+  <data name="MainMenu_InstructionsButton" xml:space="preserve">
+    <value>Instructions</value>
+  </data>
+  <data name="Instructions_Title" xml:space="preserve">
+    <value>How to play</value>
+  </data>
+  <data name="Instructions_RulesMessage" xml:space="preserve">
+    <value>Objective and controls: Place pieces to trap and convert your opponent's pieces in a straight line: horizontal, vertical, or diagonal. The player with the most pieces at the end wins; a 32–32 score is a draw.
+
+Start: Dark pieces move first. The board begins with four pieces in the center: D4 and E5 light, D5 and E4 dark.
+
+Time and turns: Each match uses its configured time per turn. If you have no valid moves, your turn is skipped. Accumulating three turns that expire because of inactivity causes an automatic loss.
+
+End of game: The match ends when the board is full, neither player has a valid move, or a player loses by leaving or inactivity.
+
+Conduct: Be respectful in chat. Insults or offensive language may result in penalties or being muted.</value>
+  </data>
+  <data name="Instructions_MatchContextFormat" xml:space="preserve">
+    <value>You play with the {0} pieces. This match allows {1} seconds per turn.
+
+{2}</value>
+  </data>
+  <data name="Instructions_LoadingErrorTitle" xml:space="preserve">
+    <value>Instructions unavailable</value>
+  </data>
+  <data name="Instructions_LoadingErrorMessage" xml:space="preserve">
+    <value>The instructions for the currently selected language could not be loaded.</value>
+  </data>
+  <data name="AddFriends_Title" xml:space="preserve">
+    <value>Add friends</value>
+  </data>
+  <data name="AddFriends_Description" xml:space="preserve">
+    <value>Search for an active player account and send a friendship request.</value>
+  </data>
+  <data name="AddFriends_SearchLabel" xml:space="preserve">
+    <value>Search by username</value>
+  </data>
+  <data name="AddFriends_NoResultsMessage" xml:space="preserve">
+    <value>No active players match your search.</value>
+  </data>
+  <data name="AddFriends_SendRequestButton" xml:space="preserve">
+    <value>Send request</value>
+  </data>
+  <data name="AddFriends_BackButton" xml:space="preserve">
+    <value>Back to menu</value>
+  </data>
+  <data name="AddFriends_RetrievalErrorTitle" xml:space="preserve">
+    <value>Could not search for players</value>
+  </data>
+  <data name="AddFriends_RetrievalErrorMessage" xml:space="preserve">
+    <value>Player accounts could not be retrieved. No search results will be displayed.</value>
+  </data>
+  <data name="AccountInformation_AddFriendButton" xml:space="preserve">
+    <value>Send friendship request</value>
+  </data>
+  <data name="AccountInformation_BackToFriendsButton" xml:space="preserve">
+    <value>Back to player search</value>
+  </data>
+  <data name="FriendRequest_SentTitle" xml:space="preserve">
+    <value>Friendship request sent</value>
+  </data>
+  <data name="FriendRequest_SentMessage" xml:space="preserve">
+    <value>Your friendship request was sent to {0}.</value>
+  </data>
+  <data name="FriendRequest_CannotAddYourselfTitle" xml:space="preserve">
+    <value>You cannot add yourself</value>
+  </data>
+  <data name="FriendRequest_CannotAddYourselfMessage" xml:space="preserve">
+    <value>You cannot send a friendship request to your own account.</value>
+  </data>
+  <data name="FriendRequest_FriendshipAlreadyExistsTitle" xml:space="preserve">
+    <value>Already friends</value>
+  </data>
+  <data name="FriendRequest_FriendshipAlreadyExistsMessage" xml:space="preserve">
+    <value>You and this player are already friends.</value>
+  </data>
+  <data name="FriendRequest_AlreadyPendingTitle" xml:space="preserve">
+    <value>Request already pending</value>
+  </data>
+  <data name="FriendRequest_AlreadyPendingMessage" xml:space="preserve">
+    <value>There is already a pending friend request between you and this player.</value>
+  </data>
+  <data name="FriendRequest_AccountNotAvailableTitle" xml:space="preserve">
+    <value>Account not available</value>
+  </data>
+  <data name="FriendRequest_AccountNotAvailableMessage" xml:space="preserve">
+    <value>This player is no longer available to receive friend requests. Please choose another player.</value>
+  </data>
+  <data name="FriendRequest_ServerConnectionFailedTitle" xml:space="preserve">
+    <value>No response to friend request</value>
+  </data>
+  <data name="FriendRequest_ServerConnectionFailedMessage" xml:space="preserve">
+    <value>The server could not be reached while sending your friend request. The request may have been sent. Please try again when your connection returns.</value>
+  </data>
+  <data name="FriendRequest_PersistenceErrorTitle" xml:space="preserve">
+    <value>Could not send request</value>
+  </data>
+  <data name="FriendRequest_PersistenceErrorMessage" xml:space="preserve">
+    <value>The server had a problem sending your friend request. Please try again later.</value>
+  </data>
+  <data name="MainMenu_FriendRequestsSummary" xml:space="preserve">
+    <value>Review the pending friendship requests you have received.</value>
+  </data>
+  <data name="MainMenu_ViewFriendRequestsButton" xml:space="preserve">
+    <value>View requests</value>
+  </data>
+  <data name="FriendRequests_Title" xml:space="preserve">
+    <value>Friend requests</value>
+  </data>
+  <data name="FriendRequests_Description" xml:space="preserve">
+    <value>Review the pending friendship requests sent to your account.</value>
+  </data>
+  <data name="FriendRequests_EmptyMessage" xml:space="preserve">
+    <value>You have no pending friendship requests.</value>
+  </data>
+  <data name="FriendRequests_DateFormat" xml:space="preserve">
+    <value>Received: {0}</value>
+  </data>
+  <data name="FriendRequests_BackButton" xml:space="preserve">
+    <value>Back to menu</value>
+  </data>
+  <data name="FriendRequests_ServerConnectionFailedTitle" xml:space="preserve">
+    <value>Friend requests unavailable</value>
+  </data>
+  <data name="FriendRequests_ServerConnectionFailedMessage" xml:space="preserve">
+    <value>We couldn't connect to the server to retrieve your friendship requests.</value>
+  </data>
+  <data name="FriendRequests_RetrievalErrorTitle" xml:space="preserve">
+    <value>Could not retrieve requests</value>
+  </data>
+  <data name="FriendRequests_RetrievalErrorMessage" xml:space="preserve">
+    <value>Your friendship requests could not be retrieved. No requests will be displayed.</value>
+  </data>
+  <data name="FriendRequestResponse_Title" xml:space="preserve">
+    <value>Friendship request</value>
+  </data>
+  <data name="FriendRequestResponse_Message" xml:space="preserve">
+    <value>{0} sent you a friendship request on {1}. Would you like to accept or reject it?</value>
+  </data>
+  <data name="FriendRequestResponse_AcceptButton" xml:space="preserve">
+    <value>Accept</value>
+  </data>
+  <data name="FriendRequestResponse_RejectButton" xml:space="preserve">
+    <value>Reject</value>
+  </data>
+  <data name="FriendRequestResponse_AcceptedTitle" xml:space="preserve">
+    <value>Friendship request accepted</value>
+  </data>
+  <data name="FriendRequestResponse_AcceptedMessage" xml:space="preserve">
+    <value>You and {0} are now friends.</value>
+  </data>
+  <data name="FriendRequestResponse_RejectedTitle" xml:space="preserve">
+    <value>Friendship request rejected</value>
+  </data>
+  <data name="FriendRequestResponse_RejectedMessage" xml:space="preserve">
+    <value>The friendship request from {0} was rejected.</value>
+  </data>
+  <data name="FriendRequestResponse_AlreadyProcessedTitle" xml:space="preserve">
+    <value>Request unavailable</value>
+  </data>
+  <data name="FriendRequestResponse_AlreadyProcessedMessage" xml:space="preserve">
+    <value>This friend request is no longer available to respond to. Please reopen your requests.</value>
+  </data>
+  <data name="FriendRequestResponse_UnauthorizedTitle" xml:space="preserve">
+    <value>Request not associated with your account</value>
+  </data>
+  <data name="FriendRequestResponse_UnauthorizedMessage" xml:space="preserve">
+    <value>This friend request is not addressed to your account. Please reopen your requests.</value>
+  </data>
+  <data name="MainMenu_ViewFriendProfileButton" xml:space="preserve">
+    <value>View</value>
+  </data>
+  <data name="Friends_ServerConnectionFailedTitle" xml:space="preserve">
+    <value>Friends unavailable</value>
+  </data>
+  <data name="Friends_ServerConnectionFailedMessage" xml:space="preserve">
+    <value>We couldn't connect to the server to retrieve your friends.</value>
+  </data>
+  <data name="Friends_RetrievalErrorTitle" xml:space="preserve">
+    <value>Could not retrieve friends</value>
+  </data>
+  <data name="Friends_RetrievalErrorMessage" xml:space="preserve">
+    <value>Your friendships could not be retrieved. No friends will be displayed.</value>
+  </data>
+  <data name="MainMenu_RemoveFriendButton" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="FriendRemoval_ConfirmationTitle" xml:space="preserve">
+    <value>Remove friend</value>
+  </data>
+  <data name="FriendRemoval_ConfirmationMessage" xml:space="preserve">
+    <value>Are you sure you want to remove {0} from your friends?</value>
+  </data>
+  <data name="FriendRemoval_ConfirmButton" xml:space="preserve">
+    <value>Remove friend</value>
+  </data>
+  <data name="FriendRemoval_SuccessTitle" xml:space="preserve">
+    <value>Friend removed</value>
+  </data>
+  <data name="FriendRemoval_SuccessMessage" xml:space="preserve">
+    <value>You and {0} are no longer friends. Existing match and message history was preserved.</value>
+  </data>
+  <data name="FriendRemoval_NotFoundTitle" xml:space="preserve">
+    <value>Friendship not found</value>
+  </data>
+  <data name="FriendRemoval_NotFoundMessage" xml:space="preserve">
+    <value>This player is no longer among your friends. Please select Refresh friends to update the list.</value>
+  </data>
+  <data name="FriendRemoval_ServerConnectionFailedTitle" xml:space="preserve">
+    <value>No response to friend removal</value>
+  </data>
+  <data name="FriendRemoval_ServerConnectionFailedMessage" xml:space="preserve">
+    <value>The server could not be reached while removing {0} from your friends. The change may have been saved. Please select Refresh friends when your connection returns.</value>
+  </data>
+  <data name="FriendRemoval_PersistenceErrorTitle" xml:space="preserve">
+    <value>Could not remove friend</value>
+  </data>
+  <data name="FriendRemoval_PersistenceErrorMessage" xml:space="preserve">
+    <value>The server had a problem removing {0} from your friends. Please select Refresh friends before trying again.</value>
+  </data>
+  <data name="Chat_MessageFormat" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Chat_EmptyMessageTitle" xml:space="preserve">
+    <value>Message required</value>
+  </data>
+  <data name="Chat_EmptyMessageMessage" xml:space="preserve">
+    <value>Please write a message before sending it.</value>
+  </data>
+  <data name="Chat_MessageTooLongTitle" xml:space="preserve">
+    <value>Message too long</value>
+  </data>
+  <data name="Chat_MessageTooLongMessage" xml:space="preserve">
+    <value>Chat messages can contain at most 200 characters.</value>
+  </data>
+  <data name="Chat_RateLimitExceeded" xml:space="preserve">
+    <value>You are sending messages too quickly. Please wait a moment before sending another.</value>
+  </data>
+  <data name="Chat_UnauthorizedTitle" xml:space="preserve">
+    <value>Chat access denied</value>
+  </data>
+  <data name="Chat_UnauthorizedMessage" xml:space="preserve">
+    <value>You can no longer send messages in this match chat.</value>
+  </data>
+  <data name="Chat_PlayerMutedTitle" xml:space="preserve">
+    <value>Chat temporarily unavailable</value>
+  </data>
+  <data name="Chat_PlayerMutedMessage" xml:space="preserve">
+    <value>Your chat is temporarily muted until {0}. You can write again when that time has passed.</value>
+  </data>
+  <data name="Chat_MessageBlockedTitle" xml:space="preserve">
+    <value>Message blocked</value>
+  </data>
+  <data name="Chat_MessageBlockedMessage" xml:space="preserve">
+    <value>The message contains language that is not allowed and was not sent. Please change the text before trying again.</value>
+  </data>
+  <data name="Chat_ServerConnectionFailedTitle" xml:space="preserve">
+    <value>Chat unavailable</value>
+  </data>
+  <data name="Chat_ServerConnectionFailedMessage" xml:space="preserve">
+    <value>We couldn't connect to the chat service. The message was not sent.</value>
+  </data>
+  <data name="Chat_MessagePersistenceErrorTitle" xml:space="preserve">
+    <value>Could not send message</value>
+  </data>
+  <data name="Chat_MessagePersistenceErrorMessage" xml:space="preserve">
+    <value>The message could not be stored and will not be displayed as sent.</value>
+  </data>
+  <data name="Chat_ModerationPersistenceErrorTitle" xml:space="preserve">
+    <value>Could not record moderation incident</value>
+  </data>
+  <data name="Chat_ModerationPersistenceErrorMessage" xml:space="preserve">
+    <value>The prohibited message was blocked, but the moderation incident could not be stored.</value>
+  </data>
+  <data name="Chat_MutePersistenceErrorTitle" xml:space="preserve">
+    <value>Could not apply chat mute</value>
+  </data>
+  <data name="Chat_MutePersistenceErrorMessage" xml:space="preserve">
+    <value>The prohibited message was blocked, but the chat mute could not be stored and was not considered active.</value>
+  </data>
+  <data name="Chat_NoMessagesMessage" xml:space="preserve">
+    <value>No messages have been sent in this conversation yet.</value>
+  </data>
+  <data name="ChatRead_UnauthorizedTitle" xml:space="preserve">
+    <value>Chat access denied</value>
+  </data>
+  <data name="ChatRead_UnauthorizedMessage" xml:space="preserve">
+    <value>You are not authorized to read the messages in this conversation.</value>
+  </data>
+  <data name="ChatRead_ServerConnectionFailedTitle" xml:space="preserve">
+    <value>Chat unavailable</value>
+  </data>
+  <data name="ChatRead_ServerConnectionFailedMessage" xml:space="preserve">
+    <value>We couldn't connect to the chat service to retrieve the conversation messages.</value>
+  </data>
+  <data name="ChatRead_RetrievalErrorTitle" xml:space="preserve">
+    <value>Could not retrieve messages</value>
+  </data>
+  <data name="ChatRead_RetrievalErrorMessage" xml:space="preserve">
+    <value>The conversation messages could not be retrieved. No partial history will be displayed.</value>
+  </data>
+  <data name="LoginScreen_InvalidCodeTitle" xml:space="preserve">
+    <value>Invalid verification code</value>
+  </data>
+  <data name="LoginScreen_InvalidCodeMessage" xml:space="preserve">
+    <value>Check the code and try again.</value>
+  </data>
+  <data name="LoginScreen_ExpiredCodeTitle" xml:space="preserve">
+    <value>Verification code expired</value>
+  </data>
+  <data name="LoginScreen_ExpiredCodeMessage" xml:space="preserve">
+    <value>This code is no longer valid because it expired or its verification attempts were exhausted. Sign in again to request a new code.</value>
+  </data>
+  <data name="Session_CloseFailedTitle" xml:space="preserve">
+    <value>Could not sign out</value>
+  </data>
+  <data name="Session_CloseFailedMessage" xml:space="preserve">
+    <value>A communication problem with the server prevented receiving the sign-out response. Please try again.</value>
+  </data>
+  <data name="Friends_Refresh" xml:space="preserve">
+    <value>Refresh friends</value>
+  </data>
+  <data name="Friends_Loading" xml:space="preserve">
+    <value>Loading friends…</value>
+  </data>
+  <data name="Friends_Online" xml:space="preserve">
+    <value>Online</value>
+  </data>
+  <data name="Friends_Offline" xml:space="preserve">
+    <value>Offline</value>
+  </data>
+  <data name="Friends_PresenceUnavailable" xml:space="preserve">
+    <value>No connection to update who is online. Please select Refresh later.</value>
+  </data>
+  <data name="Friends_SessionUnavailable" xml:space="preserve">
+    <value>Your session cannot access friends. Sign in again.</value>
+  </data>
+  <data name="RemoteMatch_SessionExpired" xml:space="preserve">
+    <value>Your session ended because it expired or the server restarted. Please sign in again to continue.</value>
+  </data>
+  <data name="RemoteMatch_AccessRejected" xml:space="preserve">
+    <value>You cannot access this match in its current state.</value>
+  </data>
+  <data name="RemoteMatch_ConnectionFailed" xml:space="preserve">
+    <value>The connection to the match was lost. Trying to restore it…</value>
+  </data>
+  <data name="RemoteMatch_MovesUnavailable" xml:space="preserve">
+    <value>The match is not ready yet. Please wait for it to load.</value>
+  </data>
+  <data name="RemoteMatch_StateFormat" xml:space="preserve">
+    <value>Black: {0}   White: {1}   Your seat: {2}   Turn duration: {3} s</value>
+  </data>
+  <data name="RemoteMatch_Send" xml:space="preserve">
+    <value>Send</value>
+  </data>
+  <data name="RemoteMatch_CloseView" xml:space="preserve">
+    <value>Return to menu (the match remains active)</value>
+  </data>
+  <data name="RemoteMatch_GuestUnavailable" xml:space="preserve">
+    <value>Your guest session ended because it expired or the server restarted. Please enter again as a guest or sign in with an account.</value>
+  </data>
+  <data name="InviteMatch_Button" xml:space="preserve">
+    <value>Invite to match</value>
+  </data>
+  <data name="InviteMatch_AccountUnavailableMessage" xml:space="preserve">
+    <value>This player is not available to receive an invitation. Please choose another friend.</value>
+  </data>
+  <data name="InviteMatch_FriendshipNotFoundMessage" xml:space="preserve">
+    <value>You no longer have an active friendship with this player. Please refresh your friends list.</value>
+  </data>
+  <data name="InviteMatch_InvalidAccountIdMessage" xml:space="preserve">
+    <value>The selected friend could not be identified. Please refresh your friends list and select them again.</value>
+  </data>
+  <data name="InviteMatch_UnauthorizedMessage" xml:space="preserve">
+    <value>You cannot access this match with your current session. Please return to the menu.</value>
+  </data>
+  <data name="InviteMatch_DeliveryFailedMessage" xml:space="preserve">
+    <value>The match is ready, but the invitation email could not be sent. Please share the code with your friend so they can join.</value>
+  </data>
   <data name="Client_FatalErrorTitle" xml:space="preserve">
     <value>Unexpected application error</value>
   </data>
   <data name="Client_FatalErrorMessage" xml:space="preserve">
     <value>An unexpected error occurred. The application will close. Reference: {0}.</value>
   </data>
-  <data name="RemoteMatch_InvalidMatchId" xml:space="preserve"><value>The selected match could not be opened. Please return to the menu.</value></data>
-  <data name="RemoteMatch_InvalidConfiguration" xml:space="preserve"><value>The configuration for this match could not be used. Please return to the menu.</value></data>
-  <data name="RemoteMatch_NotFound" xml:space="preserve"><value>This match is no longer available to play. Please return to the menu.</value></data>
-  <data name="RemoteMatch_NotWaiting" xml:space="preserve"><value>The match is no longer waiting for players.</value></data>
-  <data name="RemoteMatch_NotInProgress" xml:space="preserve"><value>This match is no longer available to play. Please return to the menu.</value></data>
-  <data name="RemoteMatch_MissingPlacement" xml:space="preserve"><value>The received move could not be processed. Please wait for the board to update.</value></data>
-  <data name="RemoteMatch_InvalidStateVersion" xml:space="preserve"><value>The received move could not be processed. Please wait for the board to update.</value></data>
-  <data name="RemoteMatch_StaleStateVersion" xml:space="preserve"><value>The board changed before your move was received. Please choose a square on the updated board.</value></data>
-  <data name="RemoteMatch_NotPlayersTurn" xml:space="preserve"><value>It is not your turn.</value></data>
-  <data name="RemoteMatch_SpectatingUnavailable" xml:space="preserve"><value>This match is no longer available to watch. Please choose another.</value></data>
-  <data name="RemoteMatch_Unauthorized" xml:space="preserve"><value>You cannot perform this action in the match. Please return to the menu.</value></data>
-  <data name="RemoteMatch_InactiveAccount" xml:space="preserve"><value>Your account is deactivated. Please return to the sign-in screen.</value></data>
-  <data name="Client_DiagnosticsUnavailableMessage" xml:space="preserve"><value>The diagnostic could not be saved. Reference: {0}.</value></data>
+  <data name="RemoteMatch_InvalidMatchId" xml:space="preserve">
+    <value>The selected match could not be opened. Please return to the menu.</value>
+  </data>
+  <data name="RemoteMatch_InvalidConfiguration" xml:space="preserve">
+    <value>The configuration for this match could not be used. Please return to the menu.</value>
+  </data>
+  <data name="RemoteMatch_NotFound" xml:space="preserve">
+    <value>This match is no longer available to play. Please return to the menu.</value>
+  </data>
+  <data name="RemoteMatch_NotWaiting" xml:space="preserve">
+    <value>The match is no longer waiting for players.</value>
+  </data>
+  <data name="RemoteMatch_NotInProgress" xml:space="preserve">
+    <value>This match is no longer available to play. Please return to the menu.</value>
+  </data>
+  <data name="RemoteMatch_MissingPlacement" xml:space="preserve">
+    <value>The received move could not be processed. Please wait for the board to update.</value>
+  </data>
+  <data name="RemoteMatch_InvalidStateVersion" xml:space="preserve">
+    <value>The received move could not be processed. Please wait for the board to update.</value>
+  </data>
+  <data name="RemoteMatch_StaleStateVersion" xml:space="preserve">
+    <value>The board changed before your move was received. Please choose a square on the updated board.</value>
+  </data>
+  <data name="RemoteMatch_NotPlayersTurn" xml:space="preserve">
+    <value>It is not your turn.</value>
+  </data>
+  <data name="RemoteMatch_SpectatingUnavailable" xml:space="preserve">
+    <value>This match is no longer available to watch. Please choose another.</value>
+  </data>
+  <data name="RemoteMatch_Unauthorized" xml:space="preserve">
+    <value>You cannot perform this action in the match. Please return to the menu.</value>
+  </data>
+  <data name="RemoteMatch_InactiveAccount" xml:space="preserve">
+    <value>Your account is deactivated. Please return to the sign-in screen.</value>
+  </data>
+  <data name="Client_DiagnosticsUnavailableMessage" xml:space="preserve">
+    <value>The diagnostic could not be saved. Reference: {0}.</value>
+  </data>
   <data name="AccountCreation_InvalidPasswordMessage" xml:space="preserve">
     <value>Use between {0} and {1} characters, including uppercase and lowercase letters, numbers and symbols.</value>
   </data>
@@ -1380,68 +1976,180 @@
   <data name="Common_CodeCharacterLabel" xml:space="preserve">
     <value>Character {0} of {1}</value>
   </data>
-  <data name="Chat_SendUnconfirmedMessage" xml:space="preserve"><value>The server encountered a problem sending your message. Please try again in a moment.</value></data>
-  <data name="Chat_HistoryUnavailableMessage" xml:space="preserve"><value>The server encountered a problem loading the chat messages. Previously received messages remain available. Please try again later.</value></data>
-  <data name="Chat_HistoryUnavailableStatus" xml:space="preserve"><value>Waiting for chat messages…</value></data>
-  <data name="MatchHistory_LoadFailureMessage" xml:space="preserve"><value>The server could not retrieve the data needed to update your match history at this time. Your most recent matches may not appear yet. Please reopen match history later.</value></data>
-  <data name="MatchHistory_RecordingFailureMessage" xml:space="preserve"><value>The server could not retrieve the data needed to open this match replay at this time. Please select the match again later.</value></data>
-  <data name="AvailableMatches_LoadFailureMessage" xml:space="preserve"><value>The server could not retrieve the data needed to display matches in progress at this time. Please reopen this screen later.</value></data>
-  <data name="AvailableMatches_JoinableLoadFailureMessage" xml:space="preserve"><value>The server could not retrieve the data needed to display available matches at this time. Please reopen this screen later.</value></data>
-  <data name="Friends_PresenceUnknown" xml:space="preserve"><value>Presence unavailable</value></data>
-  <data name="Friends_RefreshUnavailable" xml:space="preserve"><value>The server could not load your friends. Please select Refresh later.</value></data>
-  <data name="Friends_LoadFailureMessage" xml:space="preserve"><value>The server could not load your friends. Please select Refresh later.</value></data>
-  <data name="Leaderboard_LoadFailureMessage" xml:space="preserve"><value>The server could not retrieve the data needed to update the leaderboard at this time. Please return to the menu later to try again.</value></data>
-  <data name="Friends_SearchFailureMessage" xml:space="preserve"><value>The server could not retrieve the data needed to find players at this time. Please try again later.</value></data>
-  <data name="Friends_RequestsFailureMessage" xml:space="preserve"><value>The server could not retrieve the data needed to update your friend requests at this time. New requests or replies may not appear yet. Please reopen friend requests later.</value></data>
-  <data name="MatchHistory_ConnectionFailedMessage" xml:space="preserve"><value>The server could not be reached to update your match history. Your most recent matches may not appear yet. Please reopen match history later.</value></data>
-  <data name="MatchHistory_RecordingConnectionFailedMessage" xml:space="preserve"><value>The server could not be reached to open this match replay. Please select the match again later.</value></data>
-  <data name="AvailableMatches_ConnectionFailedMessage" xml:space="preserve"><value>The server could not be reached to display available matches. Please reopen this screen later.</value></data>
-  <data name="AvailableMatches_CatalogLoadFailureMessage" xml:space="preserve"><value>The server could not retrieve the data needed to display available matches at this time. Please reopen this screen later.</value></data>
-  <data name="Session_InvalidatedTitle" xml:space="preserve"><value>Session ended</value></data>
-  <data name="Session_InvalidatedMessage" xml:space="preserve"><value>Your session ended because it expired or the server restarted. Please sign in again to continue.</value></data>
-  <data name="LoginScreen_RateLimitTitle" xml:space="preserve"><value>Too many sign-in attempts</value></data>
-  <data name="LoginScreen_RateLimitMessage" xml:space="preserve"><value>Access is temporarily blocked because the attempt limit was reached. Please wait up to one minute and try again.</value></data>
-  <data name="UsernameModification_UnchangedTitle" xml:space="preserve"><value>Username unchanged</value></data>
-  <data name="UsernameModification_UnchangedMessage" xml:space="preserve"><value>Please enter a different username.</value></data>
-  <data name="AbandonMatch_SuccessMessage" xml:space="preserve"><value>You abandoned the match.</value></data>
-  <data name="Client_ConnectionLostTitle" xml:space="preserve"><value>Connection lost</value></data>
-  <data name="Client_ConnectionLostMessage" xml:space="preserve"><value>Lost connection to the server. Check your connection and try again.</value></data>
-  <data name="Game_PersistencePendingMessage" xml:space="preserve"><value>The server is having difficulty saving this match and will keep trying. In the meantime, the match may not appear in the history and its statistics may not be up to date.</value></data>
-  <data name="Client_PreviousDataMessage" xml:space="preserve"><value>The information shown may be out of date.</value></data>
-  <data name="Friends_SearchPreviousFailureMessage" xml:space="preserve"><value>The server could not retrieve the data needed to find players at this time. The players shown belong to an earlier search. Please try again later.</value></data>
-  <data name="AccountInformation_LoadFailureMessage" xml:space="preserve"><value>The server could not retrieve the data needed to open this player's profile at this time. Please reopen the profile later.</value></data>
-  <data name="AccountInformation_PictureLoadFailureMessage" xml:space="preserve"><value>The server could not display this player's picture at this time. The other profile details are available. Please reopen the profile later.</value></data>
-  <data name="MatchHistory_RecordingFailureTitle" xml:space="preserve"><value>Replay unavailable</value></data>
-  <data name="AccountInformation_LoadFailureTitle" xml:space="preserve"><value>Profile unavailable</value></data>
-  <data name="AccountInformation_PictureLoadFailureTitle" xml:space="preserve"><value>Picture unavailable</value></data>
-  <data name="FriendRequests_LoadFailureTitle" xml:space="preserve"><value>Friend requests unavailable</value></data>
-  <data name="Friends_SearchFailureTitle" xml:space="preserve"><value>Find players</value></data>
-  <data name="AvailableMatches_PreviousMatchesFailureMessage" xml:space="preserve"><value>The server could not retrieve the data needed to update available matches at this time. Some matches shown may have started or become full. Please reopen this screen later.</value></data>
-  <data name="PlayerStatistics_OwnRetrievalErrorMessage" xml:space="preserve"><value>The server could not retrieve the data needed to update your statistics at this time. Your latest results may not appear yet. Please try viewing them again later.</value></data>
-  <data name="Friends_SearchFailureMessageConnection" xml:space="preserve"><value>The server could not be reached to find players. Please try again later.</value></data>
-  <data name="Friends_SearchPreviousFailureMessageConnection" xml:space="preserve"><value>The server could not be reached to find players. The players shown belong to an earlier search. Please try again later.</value></data>
-  <data name="Friends_RequestsFailureMessageConnection" xml:space="preserve"><value>The server could not be reached to update your friend requests. New requests or replies may not appear yet. Please reopen friend requests later.</value></data>
-  <data name="Friends_LoadFailureMessageConnection" xml:space="preserve"><value>The server could not be reached to update your friends. Please select Refresh later.</value></data>
-  <data name="Friends_RefreshUnavailableConnection" xml:space="preserve"><value>The server could not be reached to update your friends list. Please select Refresh to try again.</value></data>
-  <data name="Leaderboard_LoadFailureMessageConnection" xml:space="preserve"><value>The server could not be reached to update the leaderboard. Please return to the menu later to try again.</value></data>
-  <data name="AvailableMatches_CatalogLoadFailureMessageConnection" xml:space="preserve"><value>The server could not be reached to display available matches. Please reopen this screen later.</value></data>
-  <data name="AvailableMatches_JoinableLoadFailureMessageConnection" xml:space="preserve"><value>The server could not be reached to display available matches. Please reopen this screen later.</value></data>
-  <data name="AvailableMatches_LoadFailureMessageConnection" xml:space="preserve"><value>The server could not be reached to display matches in progress. Please reopen this screen later.</value></data>
-  <data name="AvailableMatches_PreviousMatchesFailureMessageConnection" xml:space="preserve"><value>The server could not be reached to update available matches. Some matches shown may have started or become full. Please reopen this screen later.</value></data>
-  <data name="AccountInformation_LoadFailureMessageConnection" xml:space="preserve"><value>The server could not be reached to open this player's profile. Please reopen the profile later.</value></data>
-  <data name="AccountInformation_PictureLoadFailureMessageConnection" xml:space="preserve"><value>The server could not be reached to display this player's picture. The other profile details are available. Please reopen the profile later.</value></data>
-  <data name="PlayerStatistics_RetrievalErrorMessageConnection" xml:space="preserve"><value>The server could not be reached to update this player's statistics. Their latest results may not appear yet. Please try viewing them again later.</value></data>
-  <data name="PlayerStatistics_OwnRetrievalErrorMessageConnection" xml:space="preserve"><value>The server could not be reached to update your statistics. Your latest results may not appear yet. Please try viewing them again later.</value></data>
-  <data name="MatchHistory_LoadFailureMessageConnection" xml:space="preserve"><value>The server could not be reached to update your match history. Your most recent matches may not appear yet. Please reopen match history later.</value></data>
-  <data name="MatchHistory_RecordingFailureMessageConnection" xml:space="preserve"><value>The server could not be reached to open this match replay. Please select the match again later.</value></data>
-  <data name="AccountInformation_PictureDisplayFailureMessage" xml:space="preserve"><value>This player's picture could not be displayed because the received image could not be opened. The other profile details are available. Please reopen the profile later.</value></data>
+  <data name="Chat_SendUnconfirmedMessage" xml:space="preserve">
+    <value>The server encountered a problem sending your message. Please try again in a moment.</value>
+  </data>
+  <data name="Chat_HistoryUnavailableMessage" xml:space="preserve">
+    <value>The server encountered a problem loading the chat messages. Previously received messages remain available. Please try again later.</value>
+  </data>
+  <data name="Chat_HistoryUnavailableStatus" xml:space="preserve">
+    <value>Waiting for chat messages…</value>
+  </data>
+  <data name="MatchHistory_LoadFailureMessage" xml:space="preserve">
+    <value>The server could not retrieve the data needed to update your match history at this time. Your most recent matches may not appear yet. Please reopen match history later.</value>
+  </data>
+  <data name="MatchHistory_RecordingFailureMessage" xml:space="preserve">
+    <value>The server could not retrieve the data needed to open this match replay at this time. Please select the match again later.</value>
+  </data>
+  <data name="AvailableMatches_LoadFailureMessage" xml:space="preserve">
+    <value>The server could not retrieve the data needed to display matches in progress at this time. Please reopen this screen later.</value>
+  </data>
+  <data name="AvailableMatches_JoinableLoadFailureMessage" xml:space="preserve">
+    <value>The server could not retrieve the data needed to display available matches at this time. Please reopen this screen later.</value>
+  </data>
+  <data name="Friends_PresenceUnknown" xml:space="preserve">
+    <value>Presence unavailable</value>
+  </data>
+  <data name="Friends_RefreshUnavailable" xml:space="preserve">
+    <value>The server could not load your friends. Please select Refresh later.</value>
+  </data>
+  <data name="Friends_LoadFailureMessage" xml:space="preserve">
+    <value>The server could not load your friends. Please select Refresh later.</value>
+  </data>
+  <data name="Leaderboard_LoadFailureMessage" xml:space="preserve">
+    <value>The server could not retrieve the data needed to update the leaderboard at this time. Please return to the menu later to try again.</value>
+  </data>
+  <data name="Friends_SearchFailureMessage" xml:space="preserve">
+    <value>The server could not retrieve the data needed to find players at this time. Please try again later.</value>
+  </data>
+  <data name="Friends_RequestsFailureMessage" xml:space="preserve">
+    <value>The server could not retrieve the data needed to update your friend requests at this time. New requests or replies may not appear yet. Please reopen friend requests later.</value>
+  </data>
+  <data name="MatchHistory_ConnectionFailedMessage" xml:space="preserve">
+    <value>The server could not be reached to update your match history. Your most recent matches may not appear yet. Please reopen match history later.</value>
+  </data>
+  <data name="MatchHistory_RecordingConnectionFailedMessage" xml:space="preserve">
+    <value>The server could not be reached to open this match replay. Please select the match again later.</value>
+  </data>
+  <data name="AvailableMatches_ConnectionFailedMessage" xml:space="preserve">
+    <value>The server could not be reached to display available matches. Please reopen this screen later.</value>
+  </data>
+  <data name="AvailableMatches_CatalogLoadFailureMessage" xml:space="preserve">
+    <value>The server could not retrieve the data needed to display available matches at this time. Please reopen this screen later.</value>
+  </data>
+  <data name="Session_InvalidatedTitle" xml:space="preserve">
+    <value>Session ended</value>
+  </data>
+  <data name="Session_InvalidatedMessage" xml:space="preserve">
+    <value>Your session ended because it expired or the server restarted. Please sign in again to continue.</value>
+  </data>
+  <data name="LoginScreen_RateLimitTitle" xml:space="preserve">
+    <value>Too many sign-in attempts</value>
+  </data>
+  <data name="LoginScreen_RateLimitMessage" xml:space="preserve">
+    <value>Access is temporarily blocked because the attempt limit was reached. Please wait up to one minute and try again.</value>
+  </data>
+  <data name="UsernameModification_UnchangedTitle" xml:space="preserve">
+    <value>Username unchanged</value>
+  </data>
+  <data name="UsernameModification_UnchangedMessage" xml:space="preserve">
+    <value>Please enter a different username.</value>
+  </data>
+  <data name="AbandonMatch_SuccessMessage" xml:space="preserve">
+    <value>You abandoned the match.</value>
+  </data>
+  <data name="Client_ConnectionLostTitle" xml:space="preserve">
+    <value>Connection lost</value>
+  </data>
+  <data name="Client_ConnectionLostMessage" xml:space="preserve">
+    <value>Lost connection to the server. Check your connection and try again.</value>
+  </data>
+  <data name="Game_PersistencePendingMessage" xml:space="preserve">
+    <value>The server is having difficulty saving this match and will keep trying. In the meantime, the match may not appear in the history and its statistics may not be up to date.</value>
+  </data>
+  <data name="Client_PreviousDataMessage" xml:space="preserve">
+    <value>The information shown may be out of date.</value>
+  </data>
+  <data name="Friends_SearchPreviousFailureMessage" xml:space="preserve">
+    <value>The server could not retrieve the data needed to find players at this time. The players shown belong to an earlier search. Please try again later.</value>
+  </data>
+  <data name="AccountInformation_LoadFailureMessage" xml:space="preserve">
+    <value>The server could not retrieve the data needed to open this player's profile at this time. Please reopen the profile later.</value>
+  </data>
+  <data name="AccountInformation_PictureLoadFailureMessage" xml:space="preserve">
+    <value>The server could not display this player's picture at this time. The other profile details are available. Please reopen the profile later.</value>
+  </data>
+  <data name="MatchHistory_RecordingFailureTitle" xml:space="preserve">
+    <value>Replay unavailable</value>
+  </data>
+  <data name="AccountInformation_LoadFailureTitle" xml:space="preserve">
+    <value>Profile unavailable</value>
+  </data>
+  <data name="AccountInformation_PictureLoadFailureTitle" xml:space="preserve">
+    <value>Picture unavailable</value>
+  </data>
+  <data name="FriendRequests_LoadFailureTitle" xml:space="preserve">
+    <value>Friend requests unavailable</value>
+  </data>
+  <data name="Friends_SearchFailureTitle" xml:space="preserve">
+    <value>Find players</value>
+  </data>
+  <data name="AvailableMatches_PreviousMatchesFailureMessage" xml:space="preserve">
+    <value>The server could not retrieve the data needed to update available matches at this time. Some matches shown may have started or become full. Please reopen this screen later.</value>
+  </data>
+  <data name="PlayerStatistics_OwnRetrievalErrorMessage" xml:space="preserve">
+    <value>The server could not retrieve the data needed to update your statistics at this time. Your latest results may not appear yet. Please try viewing them again later.</value>
+  </data>
+  <data name="Friends_SearchFailureMessageConnection" xml:space="preserve">
+    <value>The server could not be reached to find players. Please try again later.</value>
+  </data>
+  <data name="Friends_SearchPreviousFailureMessageConnection" xml:space="preserve">
+    <value>The server could not be reached to find players. The players shown belong to an earlier search. Please try again later.</value>
+  </data>
+  <data name="Friends_RequestsFailureMessageConnection" xml:space="preserve">
+    <value>The server could not be reached to update your friend requests. New requests or replies may not appear yet. Please reopen friend requests later.</value>
+  </data>
+  <data name="Friends_LoadFailureMessageConnection" xml:space="preserve">
+    <value>The server could not be reached to update your friends. Please select Refresh later.</value>
+  </data>
+  <data name="Friends_RefreshUnavailableConnection" xml:space="preserve">
+    <value>The server could not be reached to update your friends list. Please select Refresh to try again.</value>
+  </data>
+  <data name="Leaderboard_LoadFailureMessageConnection" xml:space="preserve">
+    <value>The server could not be reached to update the leaderboard. Please return to the menu later to try again.</value>
+  </data>
+  <data name="AvailableMatches_CatalogLoadFailureMessageConnection" xml:space="preserve">
+    <value>The server could not be reached to display available matches. Please reopen this screen later.</value>
+  </data>
+  <data name="AvailableMatches_JoinableLoadFailureMessageConnection" xml:space="preserve">
+    <value>The server could not be reached to display available matches. Please reopen this screen later.</value>
+  </data>
+  <data name="AvailableMatches_LoadFailureMessageConnection" xml:space="preserve">
+    <value>The server could not be reached to display matches in progress. Please reopen this screen later.</value>
+  </data>
+  <data name="AvailableMatches_PreviousMatchesFailureMessageConnection" xml:space="preserve">
+    <value>The server could not be reached to update available matches. Some matches shown may have started or become full. Please reopen this screen later.</value>
+  </data>
+  <data name="AccountInformation_LoadFailureMessageConnection" xml:space="preserve">
+    <value>The server could not be reached to open this player's profile. Please reopen the profile later.</value>
+  </data>
+  <data name="AccountInformation_PictureLoadFailureMessageConnection" xml:space="preserve">
+    <value>The server could not be reached to display this player's picture. The other profile details are available. Please reopen the profile later.</value>
+  </data>
+  <data name="PlayerStatistics_RetrievalErrorMessageConnection" xml:space="preserve">
+    <value>The server could not be reached to update this player's statistics. Their latest results may not appear yet. Please try viewing them again later.</value>
+  </data>
+  <data name="PlayerStatistics_OwnRetrievalErrorMessageConnection" xml:space="preserve">
+    <value>The server could not be reached to update your statistics. Your latest results may not appear yet. Please try viewing them again later.</value>
+  </data>
+  <data name="MatchHistory_LoadFailureMessageConnection" xml:space="preserve">
+    <value>The server could not be reached to update your match history. Your most recent matches may not appear yet. Please reopen match history later.</value>
+  </data>
+  <data name="MatchHistory_RecordingFailureMessageConnection" xml:space="preserve">
+    <value>The server could not be reached to open this match replay. Please select the match again later.</value>
+  </data>
+  <data name="AccountInformation_PictureDisplayFailureMessage" xml:space="preserve">
+    <value>This player's picture could not be displayed because the received image could not be opened. The other profile details are available. Please reopen the profile later.</value>
+  </data>
   <data name="LanguageSettings_LocalOnlyMessage" xml:space="preserve">
     <value>The language changed on this computer, but a problem saving your data on the server prevented us from knowing whether your choice was saved. The previous language may appear next time you sign in. Please choose the language again in a few moments.</value>
   </data>
   <data name="LanguageSettings_LocalOnlyConnectionMessage" xml:space="preserve">
     <value>The language changed on this computer, but we could not contact the server to save it. The previous language may appear next time you sign in. Please choose it again when your connection returns.</value>
   </data>
-  <data name="Friends_UpdatesUnavailable" xml:space="preserve"><value>The server could not update your requests. Please select Refresh friends later.</value></data>
+  <data name="Friends_UpdatesUnavailable" xml:space="preserve">
+    <value>The server could not update your requests. Please select Refresh friends later.</value>
+  </data>
   <data name="AccountCreation_RequestCodeTitle" xml:space="preserve">
     <value>Registration code unavailable</value>
   </data>
@@ -2082,6 +2790,14 @@
     <value>Profile partially available</value>
   </data>
   <data name="AccountInformation_PictureAndStatisticsFailureMessage" xml:space="preserve">
-    <value>{0}&#10;&#10;Some matches were left out of the statistics because their saved data is incomplete or inconsistent.</value>
+    <value>{0}
+
+Some matches were left out of the statistics because their saved data is incomplete or inconsistent.</value>
+  </data>
+  <data name="MatchHistory_InconclusiveMatchesTitle" xml:space="preserve">
+    <value>Inconclusive matches</value>
+  </data>
+  <data name="MatchHistory_InconclusiveMatchesMessage" xml:space="preserve">
+    <value>Your history includes matches that ended without a result. These matches do not count toward your statistics.</value>
   </data>
 </root>
