@@ -1,12 +1,24 @@
+using System;
 using System.ServiceModel;
+using Microsoft.Extensions.Logging;
 using ReversiGameSystem.Server.Contracts.Common;
 using ReversiGameSystem.Server.Contracts.Faults;
 using ReversiGameSystem.Server.Contracts.Services;
 
 namespace ReversiGameSystem.Server.ServiceApi;
 
-internal static class ServiceFaultFactory
+/// <summary>Creates typed WCF faults for server service boundaries.</summary>
+public static class ServiceFaultFactory
 {
+    private static ILogger? _logger;
+
+    /// <summary>Configures the logger used to record explicit session rejections.</summary>
+    /// <param name="logger">The diagnostic logger, or <c>null</c> to clear it.</param>
+    public static void ConfigureLogger(ILogger? logger)
+    {
+        _logger = logger;
+    }
+
     internal static FaultException<ServiceFault> CreateUnexpectedFault(
         string correlationId)
     {
@@ -45,6 +57,11 @@ internal static class ServiceFaultFactory
 
     internal static FaultException<SessionFault> CreateSessionFault(SessionFailure reason)
     {
+        if (reason == SessionFailure.InvalidSession)
+        {
+            LogInvalidSessionRejected();
+        }
+
         return new FaultException<SessionFault>(new SessionFault
         {
             Reason = reason
@@ -57,5 +74,33 @@ internal static class ServiceFaultFactory
         {
             Reason = reason
         }, "The friendship request was rejected.");
+    }
+
+    private static void LogInvalidSessionRejected()
+    {
+        ILogger? logger = _logger;
+        if (logger == null)
+        {
+            return;
+        }
+
+        string operationName = ServiceErrorBehavior.GetOperationName();
+        string correlationId = CorrelationContext.GetOrCreate();
+        try
+        {
+            logger.LogWarning(
+                "The {Operation} operation rejected an unrecognized session. "
+                + "Reason: {Reason}. CorrelationId: {CorrelationId}",
+                operationName,
+                SessionFailure.InvalidSession,
+                correlationId);
+        }
+        catch (Exception exception)
+        {
+            string context =
+                "The service diagnostic logger failed while logging an invalid session. "
+                + "Operation: " + operationName + ". CorrelationId: " + correlationId + ".";
+            FailureDiagnostics.WriteLoggerFallback(context, null, exception);
+        }
     }
 }

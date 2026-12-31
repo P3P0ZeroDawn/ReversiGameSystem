@@ -150,7 +150,7 @@ public sealed class ServiceErrorBehavior : IServiceBehavior, IErrorHandler
         }
     }
 
-    private static string GetOperationName()
+    internal static string GetOperationName()
     {
         OperationContext? context = OperationContext.Current;
         string? action = context?.IncomingMessageHeaders?.Action;
