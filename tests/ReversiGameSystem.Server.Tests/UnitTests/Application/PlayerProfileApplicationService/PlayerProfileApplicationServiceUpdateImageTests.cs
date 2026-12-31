@@ -82,6 +82,20 @@ public sealed class PlayerProfileApplicationServiceUpdateImageTests
     }
 
     [TestMethod]
+    public void UpdateImage_SaveAccessDenied_KeepsPreviousReference()
+    {
+        string token = AddAuthenticatedSession(10L, "PlayerTen");
+        const string PreviousReference = "profile-images/previous.jpg";
+        Profiles.ImageReferenceResult = new ProfileResult<string>(PreviousReference);
+        Images.SaveFailure = new UnauthorizedAccessException("private-storage-location");
+        Action update = () => Service.UpdateImage(token, Images.StoredImage);
+
+        Assert.Throws<UnauthorizedAccessException>(update);
+
+        Assert.AreEqual(PreviousReference, Profiles.ImageReferenceResult.Value);
+    }
+
+    [TestMethod]
     public void UpdateImage_SetProfileImageRejected_DeletesNewImageAndReturnsStatus()
     {
         string token = AddAuthenticatedSession(10L, "PlayerTen");

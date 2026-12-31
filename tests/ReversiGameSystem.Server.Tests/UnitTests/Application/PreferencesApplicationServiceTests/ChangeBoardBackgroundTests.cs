@@ -95,6 +95,20 @@ public sealed class ChangeBoardBackgroundTests : PreferencesApplicationServiceTe
     }
 
     [TestMethod]
+    public void ChangeBoardBackground_SaveAccessDenied_KeepsPreviousReference()
+    {
+        const string PreviousReference = "board-backgrounds/previous.jpg";
+        Repository.StoredPreferences.BoardBackgroundReference = PreviousReference;
+        Images.SaveFailure = new UnauthorizedAccessException("private-storage-location");
+        ProfileImageData image = CreateValidPngImage();
+        Action change = () => Service.ChangeBoardBackground(Session.SessionToken, image);
+
+        Assert.Throws<UnauthorizedAccessException>(change);
+
+        Assert.AreEqual(PreviousReference, Repository.StoredPreferences.BoardBackgroundReference);
+    }
+
+    [TestMethod]
     public void ChangeBoardBackground_AssociationReturnsFailure_DeletesImageAndReturnsStatus()
     {
         Repository.SetBoardBackgroundStatus = PreferencesStatus.InactiveAccount;

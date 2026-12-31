@@ -183,6 +183,35 @@ public sealed class ClientLoggingIntegrationTests
     }
 
     [TestMethod]
+    public void RecordFailure_FirstEmergencyDirectoryUnavailable_UsesSecondBackup()
+    {
+        const string RequestCorrelation = "second-backup-request";
+        string blocker = Path.Combine(_directory, "blocked-emergency");
+        File.WriteAllText(blocker, Message);
+        string secondaryDirectory = Path.Combine(_directory, "secondary-emergency");
+        EmergencyFailureLog emergency = new EmergencyFailureLog(
+            Path.Combine(blocker, "logs"), secondaryDirectory);
+        using ILoggerFactory factory = LoggerFactory.Create(builder =>
+            builder.SetMinimumLevel(LogLevel.Information));
+        factory.AddProvider(ClientLogFile.CreateProvider(_directory, emergency));
+        ClientErrorHandler handler = new ClientErrorHandler(
+            factory.CreateLogger<ClientErrorHandler>(),
+            (title, message) => GC.KeepAlive(message), emergency);
+        FaultException<ServerProxy.ServiceFault> fault =
+            new FaultException<ServerProxy.ServiceFault>(
+                new ServerProxy.ServiceFault { CorrelationId = RequestCorrelation });
+
+        string incidentId = handler.RecordFailure(fault,
+            nameof(RecordFailure_FirstEmergencyDirectoryUnavailable_UsesSecondBackup),
+            LogLevel.Error);
+
+        string backupPath = Path.Combine(secondaryDirectory,
+            Path.GetFileName(emergency.LastWrittenPath));
+        Assert.Contains("ClientIncidentId: " + incidentId + ". CorrelationId: "
+            + RequestCorrelation, File.ReadAllText(backupPath));
+    }
+
+    [TestMethod]
     public void WriteEvent_AllStorageUnavailable_ReportsUnavailableDiagnostics()
     {
         string blocker = Path.Combine(_directory, "blocked");

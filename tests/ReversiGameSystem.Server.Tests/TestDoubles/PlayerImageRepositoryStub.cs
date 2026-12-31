@@ -20,6 +20,8 @@ internal sealed class PlayerImageRepositoryStub : IPlayerImageRepository
 
     internal Exception? ReadFailure { get; set; }
 
+    internal Exception? SaveFailure { get; set; }
+
     internal int ReadCount { get; private set; }
 
     internal string LastReadReference { get; private set; } = string.Empty;
@@ -47,6 +49,10 @@ internal sealed class PlayerImageRepositoryStub : IPlayerImageRepository
     {
         SaveCount++;
         LastSavedKind = kind;
+        if (SaveFailure != null)
+        {
+            throw SaveFailure;
+        }
         return SaveResult;
     }
 

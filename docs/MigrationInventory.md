@@ -256,7 +256,10 @@ de aislamiento por ACL entre procesos del mismo usuario. Falta completar las
 comprobaciones de acceso y diagnóstico indicadas debajo. No considerar completados por este
 inventario los escenarios de esquema ausente, BD homónima, configuración o fallo de logs.
 
-Revisión de fotos, fondos y logs de `ORD-04`: **Pendiente**. Revisión de código y
+Revisión de fotos, fondos y logs de `ORD-04`: **Cerrada** en el alcance de código y
+pruebas descrito aquí. Inventario y permisos efectivos comprobados sin alterar ACL;
+la decisión de mantener las identidades actuales conserva los límites indicados arriba.
+La revisión inicial fue de código y
 pruebas existentes, sin cambiar código ni permisos. Pasaron 142 pruebas del servidor
 y 96 del cliente seleccionadas para este alcance; se usaron dobles, archivos temporales
 y salidas de diagnóstico aisladas. No se alteraron ACL reales ni se volvió a ejecutar
@@ -266,12 +269,16 @@ el caso que cambia el atributo de solo lectura de un archivo temporal.
   `SecurityException` como `AccessDenied` y propaga el fallo. Las pruebas de aplicación
   comprueban la cuenta afectada y conservación de la excepción de lectura. El cliente
   distingue el fallo de imagen del resto de datos y tiene pruebas de aviso único y
-  conservación. Falta evidencia específica de guardado denegado antes de asociar la
-  nueva referencia de foto/fondo; no se propone duplicar validación ni cambiar mensajes.
+  conservación. Añadidas `UpdateImage_SaveAccessDenied_KeepsPreviousReference` y
+  `ChangeBoardBackground_SaveAccessDenied_KeepsPreviousReference`, reutilizando el Stub
+  de imágenes con `SaveFailure`. Ambas comprueban denegación y conservación de la
+  referencia anterior. Son fallos simulados en aplicación, no denegaciones de ACL reales.
 - Logs cliente: el archivo principal usa `AuditTo`; los fallos de I/O o acceso activan
   `EmergencyFailureLog`, que intenta AppData y después Temp. Las pruebas comprueban el
   evento original, correlación, sanitización y el estado cuando todos los destinos fallan.
-  Falta una prueba directa de primer respaldo indisponible y segundo respaldo operativo.
+  Añadida `RecordFailure_FirstEmergencyDirectoryUnavailable_UsesSecondBackup`: provoca
+  el fallo del log principal y del primer respaldo con rutas temporales bloqueadas por
+  directorios/archivos y comprueba el incidente y la correlación en el segundo destino.
 - Logs servidor: aplicada la corrección en `Program.RunWithFileLogging`. Prepara la
   carpeta y fuerza la apertura del archivo con un primer evento antes de iniciar los
   servicios o consultar la BD. Un fallo inicial informa por stderr mediante el respaldo
@@ -290,8 +297,11 @@ el caso que cambia el atributo de solo lectura de un archivo temporal.
   arranque normal en `server-20261231.log`: inicialización del archivo a las 10:38:24
   y 10:43:42, seguida de la apertura de servicios. El primer evento solo va al archivo,
   pues la consola se configura después. No se cambiaron cuentas ni permisos.
-  Este ajuste no cierra los dos huecos de pruebas
-  de imágenes y del segundo respaldo cliente indicados arriba ni el resto de `ORD-04`.
+  Corrección y plan subidos en `e5fcbc0`. Los dos huecos de pruebas de imágenes y el
+  segundo respaldo cliente se cubrieron posteriormente: pasaron 32 pruebas del servidor
+  y 30 del cliente en los grupos afectados. Ese bloque posterior solo modifica pruebas
+  y el Stub, sin cambios de código productivo ni permisos. No cierra el resto de `ORD-04`
+  (esquema, BD homónima, configuración y escenarios de entorno aún pendientes).
 
 ### Caso, resultado esperado y evidencia
 
