@@ -379,6 +379,30 @@ logs el fallback localhost y ausencia del evento con localhost explícito.
 Siguiente bloque: conexión SQL válida sin permisos suficientes, separando lectura
 y escritura; no modificar permisos de la base actual.
 
+SQL conectado con permisos insuficientes de `ORD-04`: **Cerrada** para los tres
+casos representativos acordados, comprobados manualmente en BD desechable por Pedro.
+No se modificó código ni se ejecutaron cambios de permisos desde el agente.
+
+- Lectura denegada: log del 2026-12-31 13:49:25, Critical durante
+  `ValidateStartupRequirements`, `CheckMappedRead` de Account y SQL 229. No abre
+  servicios. Tras restaurar el permiso, escucha correctamente a las 13:50:27.
+- Escritura de limpieza denegada: 14:22:59, Critical en `CancelInterruptedMatches`,
+  SQL 229. Tras restaurar UPDATE, a las 14:23:49 cancela una partida pendiente y abre
+  servicios. Pedro confirmó mediante consulta la conservación previa de la partida.
+- Escritura de preferencias denegada: `UpdatePlayerPreferences` registra Error y SQL
+  229 a las 14:25 y 14:26. Cliente y servidor comparten, entre otras, la correlación
+  `05789a13-09be-4f31-91b8-5900838f3776`. El cliente identifica SavePreferences y no
+  confunde el rechazo técnico con un fallo de conexión. Las trazas están sanitizadas.
+  Pedro confirmó datos anteriores conservados y guardado correcto al restaurar el
+  permiso sin reiniciar servicios. Ese éxito no tiene evento explícito de auditoría;
+  su evidencia es la comprobación manual, no la mera ausencia de errores en el log.
+- No se añadieron pruebas automatizadas de DENY; las pruebas existentes de rollback
+  por rechazo de SQL siguen siendo evidencia complementaria, no equivalentes a esta
+  prueba real de permisos. No se certifica toda la matriz de permisos por estos casos.
+- El cierre global de ORD-04 conserva los pendientes de protección de secretos,
+  referencia antigua a `.env.example`, limitaciones WCF, instalación antigua
+  `ReversiPrueba` y evidencia de C2 coordinada con César.
+
 ### Caso, resultado esperado y evidencia
 
 | Co la revisión | Qué comprobar |
