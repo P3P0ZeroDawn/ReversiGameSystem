@@ -72,7 +72,7 @@
       <DependentUpon>Database_model.edmx</DependentUpon>
       <LastGenOutput>Database_model.cs</LastGenOutput>
     </Content>
-    <None Include="..\..\.env.example" Link=".env.example" />
+    <None Include="..\..\.env.server.example" Link=".env.server.example" />
   </ItemGroup>
   <ItemGroup>
     <Service Include="{508349b6-6b84-4df5-91f0-309beebad82d}" />

@@ -403,6 +403,26 @@ No se modificó código ni se ejecutaron cambios de permisos desde el agente.
   referencia antigua a `.env.example`, limitaciones WCF, instalación antigua
   `ReversiPrueba` y evidencia de C2 coordinada con César.
 
+Protección local de configuración de `ORD-04`: **Cerrada** en el despliegue acordado.
+Corregida la referencia del proyecto de persistencia de `.env.example` a
+`.env.server.example`, sin copiar configuración real a la salida ni modificar
+Documentación.md. Persistencia compila sin errores ni advertencias.
+`git check-ignore -v` confirma que `.env.server` y `.env.client` están ignorados;
+`git ls-files` solo incluye las dos plantillas, no los archivos reales.
+
+Pedro explicó que movió los archivos para las pruebas y los copió de vuelta. La copia
+es la causa probable de la herencia detectada; las ACL por sí solas no demuestran
+retrospectivamente qué proceso las modificó. Con autorización explícita se restauraron
+únicamente las ACL de ambos archivos usando el mismo procedimiento del instalador.
+Comprobación posterior: propietario `PEDRO\pedro`, herencia desactivada y exactamente
+tres entradas Allow FullControl no heredadas: propietario, SYSTEM y Administradores.
+No se leyó contenido ni se cambiaron credenciales, directorios, binarios o permisos SQL.
+Los secretos permanecen en texto en archivos protegidos por ACL; no hay aislamiento
+entre procesos del mismo usuario ni frente a administradores. Esa limitación sigue
+siendo la decisión de despliegue acordada, no una garantía de cifrado en disco.
+La actualización del párrafo de configuración en Documentación.md queda pendiente
+por indicación de Pedro; también siguen pendientes las limitaciones WCF y C2 de César.
+
 ### Caso, resultado esperado y evidencia
 
 | Co la revisión | Qué comprobar |
