@@ -2800,4 +2800,13 @@ Algunas partidas no se incluyeron en las estadísticas porque sus datos guardado
   <data name="MatchHistory_InconclusiveMatchesMessage" xml:space="preserve">
     <value>Tu historial incluye partidas que terminaron sin un resultado. Estas partidas no cuentan para tus estadísticas.</value>
   </data>
+  <data name="Client_ConfigurationErrorTitle" xml:space="preserve">
+    <value>No se puede iniciar el juego</value>
+  </data>
+  <data name="Client_ConfigurationInvalidHostMessage" xml:space="preserve">
+    <value>La dirección del servidor está mal configurada y no se puede preparar la conexión para jugar. Por favor, pide que se revise la configuración de conexión y vuelve a abrir el juego.</value>
+  </data>
+  <data name="Client_ConfigurationUnreadableMessage" xml:space="preserve">
+    <value>No se pudo leer la configuración de conexión del juego. Por favor, pide que se revise la instalación y vuelve a abrir el juego.</value>
+  </data>
 </root>

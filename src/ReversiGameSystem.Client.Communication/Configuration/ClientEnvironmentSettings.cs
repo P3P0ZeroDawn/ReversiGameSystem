@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Security;
 
 namespace ReversiGameSystem.Configuration;
 
@@ -9,10 +10,26 @@ internal static class ClientEnvironmentSettings
     private static readonly Lazy<IReadOnlyDictionary<string, string>> CachedFileValues =
         new Lazy<IReadOnlyDictionary<string, string>>(LoadFileValues);
 
-    internal static string ReadOptional(
+    internal static (string Value, bool IsFallback) ReadOptional(
         string name,
         string defaultValue,
         bool includeEnvironmentFile = true)
+    {
+        return ReadOptional(name, defaultValue, Environment.GetEnvironmentVariable(name), ReadFile);
+
+        IReadOnlyDictionary<string, string> ReadFile()
+        {
+            return includeEnvironmentFile
+                ? CachedFileValues.Value
+                : new Dictionary<string, string>();
+        }
+    }
+
+    internal static (string Value, bool IsFallback) ReadOptional(
+        string name,
+        string defaultValue,
+        string? environmentValue,
+        Func<IReadOnlyDictionary<string, string>> readFileValues)
     {
         if (string.IsNullOrWhiteSpace(name))
         {
@@ -21,25 +38,36 @@ internal static class ClientEnvironmentSettings
                 nameof(name));
         }
 
-        string? value = Environment.GetEnvironmentVariable(name);
-        if (value != null)
+        if (environmentValue != null)
         {
-            return value;
+            return (environmentValue, false);
         }
 
-        if (includeEnvironmentFile
-            && CachedFileValues.Value.TryGetValue(name, out string? fileValue))
+        try
         {
-            return fileValue;
+            if (readFileValues().TryGetValue(name, out string? fileValue))
+            {
+                return (fileValue, false);
+            }
+        }
+        catch (Exception exception) when (exception is IOException
+            or UnauthorizedAccessException or SecurityException)
+        {
+            throw new ClientConfigurationException(
+                name, ClientConfigurationFailure.UnreadableSettingsFile, exception);
         }
 
-        return defaultValue;
+        return (defaultValue, true);
     }
 
     private static IReadOnlyDictionary<string, string> LoadFileValues()
     {
+        return LoadFileValues(FindFile());
+    }
+
+    internal static IReadOnlyDictionary<string, string> LoadFileValues(string? path)
+    {
         Dictionary<string, string> values = new Dictionary<string, string>(StringComparer.Ordinal);
-        string? path = FindFile();
         if (path == null)
         {
             return values;

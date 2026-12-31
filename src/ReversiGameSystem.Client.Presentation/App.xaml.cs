@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Threading;
 using Microsoft.Extensions.Logging;
+using ReversiGameSystem.Configuration;
 using ReversiGameSystem.Infrastructure;
 using ReversiGameSystem.Services;
 
@@ -24,6 +25,23 @@ public partial class App : Application
         CallbackErrorBehavior.ConnectionFailureReported += OnCallbackConnectionFailure;
         AppDomain.CurrentDomain.UnhandledException += OnUnhandledException;
         TaskScheduler.UnobservedTaskException += OnUnobservedTaskException;
+        try
+        {
+            ClientRuntime.ValidateConnectionConfiguration();
+        }
+        catch (ClientConfigurationException exception)
+        {
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            try
+            {
+                ClientRuntime.Errors.ReportConfigurationFailure(exception);
+            }
+            finally
+            {
+                Shutdown(FailureExitCode);
+            }
+            return;
+        }
         base.OnStartup(e);
     }
 

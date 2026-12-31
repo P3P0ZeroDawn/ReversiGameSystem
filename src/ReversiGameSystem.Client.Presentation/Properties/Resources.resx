@@ -2800,4 +2800,13 @@ Some matches were left out of the statistics because their saved data is incompl
   <data name="MatchHistory_InconclusiveMatchesMessage" xml:space="preserve">
     <value>Your history includes matches that ended without a result. These matches do not count toward your statistics.</value>
   </data>
+  <data name="Client_ConfigurationErrorTitle" xml:space="preserve">
+    <value>The game cannot start</value>
+  </data>
+  <data name="Client_ConfigurationInvalidHostMessage" xml:space="preserve">
+    <value>The server address is misconfigured, so the connection needed to play cannot be prepared. Please ask for the connection settings to be checked, then reopen the game.</value>
+  </data>
+  <data name="Client_ConfigurationUnreadableMessage" xml:space="preserve">
+    <value>The game's connection settings could not be read. Please ask for the installation to be checked, then reopen the game.</value>
+  </data>
 </root>

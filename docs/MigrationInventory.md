@@ -352,6 +352,33 @@ previa y diagnóstico seguro. No cierra el resto de configuración/secretos ni W
   antigua a `.env.example` y cerrar la revisión de protección de secretos. Mantener
   pendientes las limitaciones WCF y la evidencia de C2 que corresponde a César.
 
+Configuración del cliente de `ORD-04`: **Cerrada**.
+Validación local antes de abrir la ventana principal, sin conectar al servidor.
+Dirección inválida o archivo ilegible: alerta específica localizada, un Critical con
+ajuste y motivo controlado y cierre con código 1. Sin configuración se conserva
+localhost y se registra Information indicando explícitamente el respaldo; localhost
+configurado no se marca como respaldo. Se reutilizan diálogo, logging sanitizado y
+respaldo de emergencia existentes, sin compartir implementación con el servidor.
+Pruebas aisladas con archivo temporal y valores ficticios; no se leen credenciales.
+Verificación posterior a la interrupción: 67 pruebas seleccionadas correctas,
+sin omisiones, incluidas alerta única por tipo de fallo y redacción específica en
+es-MX/en-US, configuración, preferencias y logging. El analizador local no reportó
+avisos en los archivos modificados de este bloque; permanecen avisos anteriores fuera
+del alcance. Revisados imports, tuplas con nombres, líneas, limpieza de recursos,
+catches limitados y ausencia de valores configurados en diagnósticos. La prueba
+unitaria de alerta cuenta la llamada al servicio; falta comprobar visualmente el
+arranque real, cierre con código 1 y mensaje de fallback en una copia aislada.
+Comprobación manual detectó ArgumentNullException por StartupUri = null antes del
+aviso específico (logs 2026-12-31 13:18, 13:19 y 13:23). Corregida retirando esa
+asignación no admitida por WPF; el cierre explícito y retorno impiden continuar el
+arranque. Pedro repitió los tres rechazos y confirmó las alertas específicas. Los logs
+de 13:29, 13:30 y 13:31 confirman un Critical por ejecución con ajuste y motivo seguro,
+sin UnhandledDispatcherOperation ni valores rechazados; cierre del logger correcto.
+La ausencia de CorrelationId remoto es esperada: no se envía una solicitud. Confirmados en
+logs el fallback localhost y ausencia del evento con localhost explícito.
+Siguiente bloque: conexión SQL válida sin permisos suficientes, separando lectura
+y escritura; no modificar permisos de la base actual.
+
 ### Caso, resultado esperado y evidencia
 
 | Co la revisión | Qué comprobar |

@@ -1,5 +1,6 @@
 using System;
 using Microsoft.Extensions.Logging;
+using ReversiGameSystem.Configuration;
 using ReversiGameSystem.Infrastructure;
 using ReversiGameSystem.Localization;
 
@@ -10,6 +11,7 @@ internal sealed class ClientErrorHandler
     private const string FatalTitleKey = "Client_FatalErrorTitle";
     private const string FatalMessageKey = "Client_FatalErrorMessage";
     private const string DiagnosticsUnavailableMessageKey = "Client_DiagnosticsUnavailableMessage";
+    private const string ConfigurationOperation = "ValidateStartupRequirements";
     private const string FailureTemplate =
         "The {Operation} client operation failed. ClientIncidentId: {ClientIncidentId}. "
         + "CorrelationId: {CorrelationId}";
@@ -42,13 +44,33 @@ internal sealed class ClientErrorHandler
         {
             string incidentId = RecordFailure(exception, operation, LogLevel.Critical);
             message = string.Format(localization[FatalMessageKey], incidentId);
-            if (DiagnosticsUnavailable)
-            {
-                message += Environment.NewLine + string.Format(
-                    localization[DiagnosticsUnavailableMessageKey], incidentId);
-            }
+            message = IncludeDiagnosticsNotice(message, incidentId);
         }
         _showMessage(localization[FatalTitleKey], message);
+    }
+
+    internal void ReportConfigurationFailure(ClientConfigurationException exception)
+    {
+        LocalizationManager localization = LocalizationManager.Instance;
+        string messageKey = exception.Failure == ClientConfigurationFailure.UnreadableSettingsFile
+            ? "Client_ConfigurationUnreadableMessage" : "Client_ConfigurationInvalidHostMessage";
+        string message;
+        lock (_failureLogLock)
+        {
+            string incidentId = RecordFailure(exception, ConfigurationOperation, LogLevel.Critical);
+            message = IncludeDiagnosticsNotice(localization[messageKey], incidentId);
+        }
+        _showMessage(localization["Client_ConfigurationErrorTitle"], message);
+    }
+
+    private string IncludeDiagnosticsNotice(string message, string incidentId)
+    {
+        if (DiagnosticsUnavailable)
+        {
+            message += Environment.NewLine + string.Format(
+                LocalizationManager.Instance[DiagnosticsUnavailableMessageKey], incidentId);
+        }
+        return message;
     }
 
     internal string RecordFailure(Exception exception, string operation, LogLevel level)
@@ -59,8 +81,18 @@ internal sealed class ClientErrorHandler
             DiagnosticsUnavailable = false;
             try
             {
-                _logger.Log(level, exception, FailureTemplate, operation, incidentId,
-                    RemoteCall.ReadServerCorrelation(exception));
+                if (exception is ClientConfigurationException configurationFailure)
+                {
+                    _logger.Log(level, exception,
+                        FailureTemplate + ". Setting: {Setting}. Reason: {Reason}",
+                        operation, incidentId, RemoteCall.ReadServerCorrelation(exception),
+                        configurationFailure.SettingName, configurationFailure.FailureReason);
+                }
+                else
+                {
+                    _logger.Log(level, exception, FailureTemplate, operation, incidentId,
+                        RemoteCall.ReadServerCorrelation(exception));
+                }
             }
             catch (Exception loggingFailure)
             {

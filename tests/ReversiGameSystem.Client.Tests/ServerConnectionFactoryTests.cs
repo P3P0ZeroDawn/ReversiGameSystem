@@ -21,7 +21,7 @@ public sealed class ServerConnectionFactoryTests
             suite.GetServerHost_EnvironmentVariableProvided_ReturnsConfiguredHost,
             suite.CreateEndpointAddress_ValidHost_RewritesAddressPreservingPortAndPath,
             suite.CreateMatchClients_CustomHost_PreservesConfiguredPortsAndPaths,
-            suite.GetServerHost_WhitespaceOrInvalidHost_ThrowsInvalidOperationException
+            () => suite.GetServerHost_WhitespaceOrInvalidHost_ThrowsInvalidOperationException("   ")
         };
     }
 
@@ -142,7 +142,12 @@ public sealed class ServerConnectionFactoryTests
     }
 
     [TestMethod]
-    public void GetServerHost_WhitespaceOrInvalidHost_ThrowsInvalidOperationException()
+    [DataRow("   ")]
+    [DataRow("https://localhost")]
+    [DataRow("localhost:8091")]
+    [DataRow("localhost/path")]
+    public void GetServerHost_WhitespaceOrInvalidHost_ThrowsInvalidOperationException(
+        string invalidHost)
     {
         string? previousValue = Environment.GetEnvironmentVariable(
             ServerConnectionFactory.ServerHostVariable);
@@ -150,7 +155,7 @@ public sealed class ServerConnectionFactoryTests
         {
             Environment.SetEnvironmentVariable(
                 ServerConnectionFactory.ServerHostVariable,
-                "   ");
+                invalidHost);
 
             Assert.Throws<InvalidOperationException>(
                 () => ServerConnectionFactory.GetServerHost());

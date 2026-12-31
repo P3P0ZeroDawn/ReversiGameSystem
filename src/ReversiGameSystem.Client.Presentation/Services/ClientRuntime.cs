@@ -153,6 +153,12 @@ internal static class ClientRuntime
     internal static ClientErrorHandler Errors { get; } = new ClientErrorHandler(
         Logging.Value.CreateLogger<ClientErrorHandler>(), ShowErrorMessage);
 
+    internal static void ValidateConnectionConfiguration()
+    {
+        _ = ServerConnectionFactory.ReadServerHost(logger:
+            Logging.Value.CreateLogger(typeof(ClientRuntime).FullName ?? nameof(ClientRuntime)));
+    }
+
     internal static void RecordLoginLanguageFallback(LanguageChangeResult status)
     {
         Logging.Value.CreateLogger(typeof(ClientRuntime).FullName ?? nameof(ClientRuntime))

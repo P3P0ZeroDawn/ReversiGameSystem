@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Configuration;
 using System.ServiceModel;
 using System.ServiceModel.Configuration;
+using Microsoft.Extensions.Logging;
 using ReversiGameSystem.Configuration;
 using Proxy = ReversiGameSystem.ServerProxy;
 
@@ -37,26 +38,38 @@ internal static class ServerConnectionFactory
 
     internal static string GetServerHost(bool includeEnvironmentFile = true)
     {
-        string host = ClientEnvironmentSettings.ReadOptional(
+        return ReadServerHost(includeEnvironmentFile).Host;
+    }
+
+    internal static (string Host, bool IsFallback) ReadServerHost(
+        bool includeEnvironmentFile = true,
+        ILogger? logger = null)
+    {
+        (string Value, bool IsFallback) setting = ClientEnvironmentSettings.ReadOptional(
             ServerHostVariable,
             DefaultHost,
             includeEnvironmentFile);
-        if (string.IsNullOrWhiteSpace(host))
+        if (string.IsNullOrWhiteSpace(setting.Value))
         {
-            throw new InvalidOperationException(
-                $"The {ServerHostVariable} variable cannot be empty or whitespace.");
+            throw new ClientConfigurationException(
+                ServerHostVariable, ClientConfigurationFailure.InvalidServerHost);
         }
 
-        string trimmedHost = host.Trim();
+        string trimmedHost = setting.Value.Trim();
         UriHostNameType hostType = Uri.CheckHostName(trimmedHost);
         if (hostType == UriHostNameType.Unknown || hostType == UriHostNameType.Basic)
         {
-            throw new InvalidOperationException(
-                $"The configured {ServerHostVariable} value '{host}' "
-                + "is not a valid host name or IP address.");
+            throw new ClientConfigurationException(
+                ServerHostVariable, ClientConfigurationFailure.InvalidServerHost);
         }
 
-        return trimmedHost;
+        if (setting.IsFallback)
+        {
+            logger?.LogInformation("No {Setting} value was configured in the environment "
+                + "or .env.client. The client will use the local server at {FallbackHost}.",
+                ServerHostVariable, DefaultHost);
+        }
+        return (trimmedHost, setting.IsFallback);
     }
 
     internal static EndpointAddress CreateEndpointAddress(string endpointConfigurationName)
