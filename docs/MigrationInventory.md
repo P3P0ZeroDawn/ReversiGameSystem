@@ -303,6 +303,59 @@ el caso que cambia el atributo de solo lectura de un archivo temporal.
   y el Stub, sin cambios de código productivo ni permisos. No cierra el resto de `ORD-04`
   (esquema, BD homónima, configuración y escenarios de entorno aún pendientes).
 
+Arranque y requisitos mínimos de BD de `ORD-04`: **Cerrada** dentro del alcance
+acordado. No se modificaron permisos ni la base de Pedro.
+
+- `Program.RunServer` ejecuta `ReversiGameSystemEntities.WarmUp` antes de
+  `MatchRepository.CancelInterruptedMatches`. Un fallo impide la limpieza y la apertura
+  de servicios; llega al manejo de arranque existente (Critical, operación y salida 1).
+- `WarmUp` consulta las 13 entidades mapeadas con `AsNoTracking().Take(1)`. No mantiene
+  otra lista de columnas ni exige registros de aplicación. SQL comprueba las lecturas
+  contra el modelo EF, incluso con tablas vacías; no es una auditoría completa de
+  tipos, índices, restricciones o permisos de escritura.
+- Requisitos mínimos aprobados: `en-US` y `es-MX` habilitados; reglas
+  `OFFENSIVE_LANGUAGE` y `HARASSMENT` habilitadas; al menos un patrón activo y no vacío
+  por regla e idioma. No se fijan frases ni cantidades exactas. Los elementos adicionales
+  deshabilitados son admisibles y no generan advertencias por sí mismos.
+- Los requisitos de catálogo están definidos en código; la estructura permanece en el
+  modelo EF existente. No se añadieron archivos de configuración, tablas de versión,
+  reparación automática ni datos de prueba obligatorios.
+- Una BD homónima incompatible se rechaza si incumple estas lecturas o catálogos.
+  Una copia compatible no se distingue de otra instalación válida solo por nombre o
+  esquema; esta comprobación no demuestra el origen de sus datos.
+- `DatabaseStartupIntegrationTests` usa únicamente bases LocalDB temporales con nombre
+  generado, eliminadas al terminar. Cubre tablas de aplicación vacías, esquema ausente,
+  tabla/columna ausente, catálogos vacíos/deshabilitados/parciales, patrones vacíos,
+  configuración adicional deshabilitada y conservación de una partida pendiente al
+  rechazar los catálogos. La posición anterior a la limpieza se revisó en el host;
+  la prueba de conservación ejecuta la validación, no el host completo.
+- `DatabaseStartupCatalogException` distingue el rechazo de catálogos para que el host
+  registre `MissingRequirement` con una descripción controlada; no publica mensajes
+  libres de SQL, credenciales, frases de moderación ni valores de registros. Mantiene
+  un único registro Critical por fallo de arranque.
+- La infraestructura de pruebas permite omitir el esquema solo para crear el caso de
+  BD desechable vacía; las pruebas existentes conservan su preparación habitual.
+- Verificación: pasaron 16 casos de arranque y 41 regresiones de repositorio de partidas
+  y recuperación de perfil/SQL. Compilación sin errores; el análisis local de Sonar
+  no añadió avisos en los cambios. Persiste S3877 anterior en la limpieza de
+  `LocalDbTestDatabase` y otros avisos fuera del alcance (77 en el análisis ampliado).
+  Revisión propia de estándar: nombres, genéricos, consultas de solo lectura, límites
+  de línea, recursos y diagnóstico controlado. No se ejecutó el host real ni se
+  cambiaron bases actuales. El resto de escenarios de entorno de ORD-04 sigue pendiente.
+- Pedro comprobó los escenarios manualmente. El log del servidor del 2026-12-31
+  confirma rechazo de `es-MX` deshabilitado (11:46), `HARASSMENT` deshabilitada
+  (11:47) y falta de patrón activo para `HARASSMENT`/`es-MX` (11:49): un Critical
+  por ejecución, `StartupOperation: WarmUp`, requisito identificable y traza sin raíz
+  local. Tras restaurar catálogos, hubo arranque correcto e inicio de sesión (11:50).
+  La BD completamente sin tablas está cubierta por la prueba automatizada; no se
+  observó ese escenario concreto en el log real revisado.
+- Siguiente revisión de ORD-04: configuración ausente/inválida y protección de secretos,
+  con lectura del código y pruebas primero, sin mostrar archivos de credenciales ni
+  modificar la instalación actual. Mantener pendientes el destino de la instalación
+  antigua `ReversiPrueba`, las limitaciones de transporte WCF y la evidencia de C2
+  que corresponde a César. No reabrir cuentas Windows separadas ni cambios de ACL.
+
+
 ### Caso, resultado esperado y evidencia
 
 | Co la revisión | Qué comprobar |

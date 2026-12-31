@@ -23,7 +23,7 @@ internal sealed class LocalDbTestDatabase : IDisposable
     private bool _disposed;
     private bool _isOffline;
 
-    internal LocalDbTestDatabase()
+    internal LocalDbTestDatabase(bool applySchema = true)
     {
         _databaseName = DatabaseNamePrefix + Guid.NewGuid().ToString("N");
         _previousEnvironmentConnection =
@@ -33,7 +33,10 @@ internal sealed class LocalDbTestDatabase : IDisposable
         try
         {
             CreateDatabase();
-            ApplySchema();
+            if (applySchema)
+            {
+                ApplySchema();
+            }
             Environment.SetEnvironmentVariable(ConnectionVariable, ConnectionString);
         }
         catch

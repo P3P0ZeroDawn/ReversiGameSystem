@@ -157,9 +157,11 @@ internal static class Program
                 hostLogger.LogInformation(
                     "Persistent server logs are written to {LogDirectory}.",
                     GetLogDirectory());
-                string startupOperation = nameof(MatchRepository.CancelInterruptedMatches);
+                string startupOperation = nameof(ReversiGameSystemEntities.WarmUp);
                 try
                 {
+                    ReversiGameSystemEntities.WarmUp();
+                    startupOperation = nameof(MatchRepository.CancelInterruptedMatches);
                     int interruptedMatches = MatchRepository.CancelInterruptedMatches();
                     if (interruptedMatches > 0)
                     {
@@ -169,8 +171,6 @@ internal static class Program
                             interruptedMatches);
                     }
 
-                    startupOperation = nameof(ReversiGameSystemEntities.WarmUp);
-                    ReversiGameSystemEntities.WarmUp();
                     startupOperation = nameof(RunServer);
                     SystemUtcClock clock = new SystemUtcClock();
                     SessionStore sessions = new SessionStore(
@@ -442,6 +442,15 @@ internal static class Program
                             }
                         }
                     }
+                }
+                catch (DatabaseStartupCatalogException exception)
+                {
+                    hostLogger.LogCritical(exception,
+                        "The server could not start. StartupOperation: {StartupOperation}. "
+                            + "MissingRequirement: {MissingRequirement}",
+                        startupOperation,
+                        exception.RequirementDescription);
+                    return FailedExitCode;
                 }
                 catch (Exception exception)
                 {
