@@ -50,7 +50,7 @@ acordada entre Pedro y César y los criterios para cerrar cada bloque.
 | **Fase 2** | `ORD-06`        | Sincronizar `.editorconfig` con el estándar aprobado y validar precedencia.                                                                                                                                                                                                                                                                                             | Pedro (revisión César)             | **Cerrada**                                |
 | **Fase 2** | `ORD-08`        | Completar justificación de tecnologías en sección 3.6 con fuentes/papers verificables.                                                                                                                                                                                                                                                                                  | Pedro y César *(por tecnología)*   | Pendiente                                  |
 | **Fase 2** | `ORD-04` / `C2` | Confirmar estado del heartbeat ligero de gameplay y justificar intervalos (heartbeat 5 s, umbral 15 s, ventana 30 s), timeouts efectivos de WCF y márgenes de despacho.                                                                                                                                                                                                 | César                              | Pendiente                                  |
-| **Fase 2** | `ORD-04`        | Precisar datos mínimos de arranque con esquema (tablas vacías, datos malformados, sin esquema, BD homónima), permisos mínimos, secretos, limitaciones WCF sin transporte seguro y evidencia de permisos/entorno/fallos de log.                                                                                                                                          | César *(apoyo Pedro en entorno)*   | Pendiente                                  |
+| **Fase 2** | `ORD-04`        | Precisar datos mínimos de arranque con esquema (tablas vacías, datos malformados, sin esquema, BD homónima), permisos mínimos, secretos, limitaciones WCF sin transporte seguro y evidencia de permisos/entorno/fallos de log.                                                                                                                                          | César *(apoyo Pedro en entorno)*   | **Cerrada** |
 | **Fase 2** | Limpieza / BD   | Revisar la Base de datos (tablas, columnas y datos como `AccountSettings.timeZoneId`) para verificar que todo esté siendo útil antes de limpiar en Fase 3.                                                                                                                                                                                                              | Pedro y César                      | **Cerrada**                                  |
 | **Fase 3** | `ORD-02` / `C4` | Retomar `1dbf7f5` y auditar rutas de finalización de partida en servidor (`ConnectionLost`, `ForfeitMatch`, `PlacePiece`, timeouts) para confirmar guardado previo y `IsPersistencePending`.                                                                                                                                                                            | César                              | **Cerrada**                                |
 | **Fase 3** | `ORD-02` / `C4` | Revisar flujo al pulsar «Continuar» tras conclusión con servidor caído (sin insinuar fallo de guardado si `IsPersistencePending = false`) y ajustar pruebas de frontera (`MatchPersistenceNoticeTests`, `MatchConclusionPersistenceTests`, `MatchScreenTests.Persistence`).                                                                                             | Pedro                              | **Cerrada**                                |
@@ -230,235 +230,38 @@ Ejercicio manual servidor-cliente: **Cerrada** (`933931b`, integrado en `fd95289
 Pedro añadió `HasInconclusiveMatches`, regeneró el proxy y conectó cliente, ViewModel,
 alerta localizada, catálogo y pruebas, incluida la transición `true` a `false`.
 
-Permisos mínimos de `ORD-04`: **Pendiente**. Inventario de solo lectura realizado
-el 2026-12-30, sin modificar permisos ni datos. En `ReversiGameSystem` y
-`ReversiMalformed_Test`, las identidades de aplicación tienen únicamente su rol
-específico, sin `sysadmin`, `db_owner`, `db_datareader` ni `db_datawriter`. La matriz
-efectiva coincide con el script: lectura de catálogos, inserción en registros y
-actualización solo en las seis tablas previstas; sin DELETE, ALTER ni CONTROL.
-También pueden ejecutar `sys.sp_getapplock`. `ReversiPrueba` conserva la identidad
-antigua con `db_datareader` y `db_datawriter`; decidir su destino antes de cerrarla.
-Los dos `.env` tienen herencia desactivada y acceso para propietario, SYSTEM y
-administradores. Imágenes, fondos y logs heredan control total para Pedro y lectura
-para el grupo local `CodexSandboxUsers`; los archivos examinados coinciden con esas ACL.
-El repositorio y los directorios `bin/Release/net472` heredan además modificación
-para grupos/identidades del entorno de desarrollo. Distinguir esa instalación de
-una distribución de ejecución antes de proponer restricciones sobre los binarios.
-Confirmadas las identidades con ambos ejecutables Debug abiertos: servidor PID 33064
-y cliente PID 38656 ejecutados como `PEDRO\pedro`. La sesión SQL 53 corresponde
-al PID del servidor, con autenticación SQL y login `reversi_app_malformed_test_login`
-sobre `ReversiMalformed_Test`, usuario `reversi_app_user` y rol `reversi_app_role`,
-sin `sysadmin`. No se observaron sesiones SQL del PID del cliente. La conexión
-observada usa memoria compartida local; no demuestra la configuración de transporte
-de un despliegue remoto. Decisión de alcance: se mantienen las identidades Windows
-actuales; descartada la cuenta dedicada al servidor. Se conserva explícita la falta
-de aislamiento por ACL entre procesos del mismo usuario. Falta completar las
-comprobaciones de acceso y diagnóstico indicadas debajo. No considerar completados por este
-inventario los escenarios de esquema ausente, BD homónima, configuración o fallo de logs.
+Cierre de seguridad, configuración y entorno de `ORD-04`: **Cerrada**.
+La evidencia de temporizadores y canales `ORD-04 / C2` sigue **Pendiente**, a cargo de César.
 
-Revisión de fotos, fondos y logs de `ORD-04`: **Cerrada** en el alcance de código y
-pruebas descrito aquí. Inventario y permisos efectivos comprobados sin alterar ACL;
-la decisión de mantener las identidades actuales conserva los límites indicados arriba.
-La revisión inicial fue de código y
-pruebas existentes, sin cambiar código ni permisos. Pasaron 142 pruebas del servidor
-y 96 del cliente seleccionadas para este alcance; se usaron dobles, archivos temporales
-y salidas de diagnóstico aisladas. No se alteraron ACL reales ni se volvió a ejecutar
-el caso que cambia el atributo de solo lectura de un archivo temporal.
-
-- Fotos y fondos: el repositorio común identifica `UnauthorizedAccessException` y
-  `SecurityException` como `AccessDenied` y propaga el fallo. Las pruebas de aplicación
-  comprueban la cuenta afectada y conservación de la excepción de lectura. El cliente
-  distingue el fallo de imagen del resto de datos y tiene pruebas de aviso único y
-  conservación. Añadidas `UpdateImage_SaveAccessDenied_KeepsPreviousReference` y
-  `ChangeBoardBackground_SaveAccessDenied_KeepsPreviousReference`, reutilizando el Stub
-  de imágenes con `SaveFailure`. Ambas comprueban denegación y conservación de la
-  referencia anterior. Son fallos simulados en aplicación, no denegaciones de ACL reales.
-- Logs cliente: el archivo principal usa `AuditTo`; los fallos de I/O o acceso activan
-  `EmergencyFailureLog`, que intenta AppData y después Temp. Las pruebas comprueban el
-  evento original, correlación, sanitización y el estado cuando todos los destinos fallan.
-  Añadida `RecordFailure_FirstEmergencyDirectoryUnavailable_UsesSecondBackup`: provoca
-  el fallo del log principal y del primer respaldo con rutas temporales bloqueadas por
-  directorios/archivos y comprueba el incidente y la correlación en el segundo destino.
-- Logs servidor: aplicada la corrección en `Program.RunWithFileLogging`. Prepara la
-  carpeta y fuerza la apertura del archivo con un primer evento antes de iniciar los
-  servicios o consultar la BD. Un fallo inicial informa por stderr mediante el respaldo
-  sanitizado y devuelve código 1. `SelfLog` se conecta durante la vida del logger para
-  detectar fallos del sink; su texto crudo se descarta porque puede contener datos privados.
-  El aviso distingue preparación fallida de archivo posiblemente incompleto durante
-  ejecución. Este último no interrumpe los servicios; se conserva el tratamiento previo
-  del código de salida si falla también stderr. El callback se retira después de cerrar
-  el logger. Se mantienen consola, rotación diaria, límite de tamaño y siete archivos.
-  `FailureDiagnostics.WriteLoggerFallback` admite ausencia de excepción para notificaciones
-  de Serilog, sin fabricar una causa técnica. Las pruebas nuevas provocan fallo de carpeta
-  y apertura del archivo sin tocar ACL; el fallo posterior se inyecta desde el formateador
-  dentro del sink real. No equivale a una denegación mediante ACL durante la ejecución.
-  Pasaron las 1.755 pruebas del servidor, incluidos los 16 casos nuevos de preparación,
-  fallo posterior, continuidad, sanitización y retirada del callback. Comprobado el
-  arranque normal en `server-20261231.log`: inicialización del archivo a las 10:38:24
-  y 10:43:42, seguida de la apertura de servicios. El primer evento solo va al archivo,
-  pues la consola se configura después. No se cambiaron cuentas ni permisos.
-  Corrección y plan subidos en `e5fcbc0`. Los dos huecos de pruebas de imágenes y el
-  segundo respaldo cliente se cubrieron posteriormente: pasaron 32 pruebas del servidor
-  y 30 del cliente en los grupos afectados. Ese bloque posterior solo modifica pruebas
-  y el Stub, sin cambios de código productivo ni permisos. No cierra el resto de `ORD-04`
-  (esquema, BD homónima, configuración y escenarios de entorno aún pendientes).
-
-Arranque y requisitos mínimos de BD de `ORD-04`: **Cerrada** (`15c68b0`).
-Se conserva el cierre previo: lecturas de las 13 entidades de EF y catálogos mínimos
-antes de limpiar partidas, con 16 casos de arranque y 41 regresiones verificadas.
-No es una certificación completa de restricciones, índices, permisos de escritura
-ni del origen de una copia compatible de la BD.
-
-Configuración del servidor de `ORD-04`: **Cerrada** en el alcance de validación
-previa y diagnóstico seguro. No cierra el resto de configuración/secretos ni WCF.
-
-- Orden de arranque: preparar logs, cargar y validar SMTP, leer/decodificar el secreto
-  de verificación y comprobar su longitud con `VerificationCodeProtector`, ejecutar
-  `WarmUp` (conexión SQL, lecturas EF y catálogos), cancelar partidas y abrir servicios.
-  Los ajustes SMTP y el protector validados se reutilizan; no se vuelve a leer el
-  secreto después de la limpieza. La validación SMTP no conecta con el proveedor.
-- `ServerConfigurationException` distingue ajustes ausentes, configuración local no
-  legible, conexión SQL mal formada o incompleta, SMTP inválido y secreto Base64
-  inválido o demasiado corto. Conserva la excepción original cuando existe.
-- El host registra una sola entrada Critical y termina con salida 1. Incluye
-  `StartupOperation: ValidateStartupRequirements`, `Setting` y un `Reason` controlado,
-  sin registrar valores configurados, credenciales, conexiones o mensajes libres de
-  las excepciones. Los fallos reales de SQL mantienen el diagnóstico técnico previo;
-  los de catálogos mantienen `MissingRequirement`.
-- Corregido el remitente SMTP sin arroba que aceptaba el analizador anterior:
-  reutiliza `EmailPolicy` del dominio. El host SMTP debe ser un nombre o IP sin URL,
-  ruta ni puerto. No se añadieron validadores de correo duplicados.
-- `ServerConfigurationTests` usa valores ficticios, proveedores internos de lectura y
-  un archivo temporal para la lectura entre comillas; nunca busca los `.env` reales.
-  Comprueba precedencia, ausencia, lectura denegada simulada, SQL sin conectar, SMTP,
-  secreto válido/inválido y omisión de datos privados del diagnóstico.
-- Verificación: pasaron 108 casos seleccionados de configuración y regresión (SMTP,
-  modelo EF, protector, arranque con LocalDB desechable y sanitización). El orden previo
-  a la limpieza se revisó en `Program`; no se ejecutó el host completo ni se modificó
-  la BD actual. Compilación sin errores y análisis local sin avisos nuevos en el alcance;
-  permanecen 77 avisos anteriores fuera de estos cambios. Revisión propia del estándar.
-- Pedro comprobó las nueve pruebas manuales con una copia aislada y configuración
-  ficticia. El log `server-20261231.log` confirma entre 12:38 y 12:40: contraseña SMTP
-  ausente; puerto, seguridad, host y remitente inválidos; secreto Base64 inválido o
-  demasiado corto; conexión SQL mal formada o sin Database. Cada ejecución tiene un
-  solo Critical con ajuste y motivo, traza sin raíz local, y no abre servicios.
-  No aparecen los valores ficticios, contraseñas, secreto ni conexión SQL completa.
-  El código de salida 1 fue comprobado por Pedro; no se deduce del archivo de log.
-- Revisión propia final: nombres, constantes, comentarios públicos, uso de genéricos,
-  recursos, catches específicos o filtros limitados, conservación de excepciones y
-  diagnóstico seguro. No se cambiaron credenciales, ACL, identidades ni bases actuales.
-- Siguiente bloque: configuración ausente/inválida del cliente (incluido el nombre de
-  host mal formado), diagnóstico y pruebas aisladas. Después, corregir la referencia
-  antigua a `.env.example` y cerrar la revisión de protección de secretos. Mantener
-  pendientes las limitaciones WCF y la evidencia de C2 que corresponde a César.
-
-Configuración del cliente de `ORD-04`: **Cerrada**.
-Validación local antes de abrir la ventana principal, sin conectar al servidor.
-Dirección inválida o archivo ilegible: alerta específica localizada, un Critical con
-ajuste y motivo controlado y cierre con código 1. Sin configuración se conserva
-localhost y se registra Information indicando explícitamente el respaldo; localhost
-configurado no se marca como respaldo. Se reutilizan diálogo, logging sanitizado y
-respaldo de emergencia existentes, sin compartir implementación con el servidor.
-Pruebas aisladas con archivo temporal y valores ficticios; no se leen credenciales.
-Verificación posterior a la interrupción: 67 pruebas seleccionadas correctas,
-sin omisiones, incluidas alerta única por tipo de fallo y redacción específica en
-es-MX/en-US, configuración, preferencias y logging. El analizador local no reportó
-avisos en los archivos modificados de este bloque; permanecen avisos anteriores fuera
-del alcance. Revisados imports, tuplas con nombres, líneas, limpieza de recursos,
-catches limitados y ausencia de valores configurados en diagnósticos. La prueba
-unitaria de alerta cuenta la llamada al servicio; falta comprobar visualmente el
-arranque real, cierre con código 1 y mensaje de fallback en una copia aislada.
-Comprobación manual detectó ArgumentNullException por StartupUri = null antes del
-aviso específico (logs 2026-12-31 13:18, 13:19 y 13:23). Corregida retirando esa
-asignación no admitida por WPF; el cierre explícito y retorno impiden continuar el
-arranque. Pedro repitió los tres rechazos y confirmó las alertas específicas. Los logs
-de 13:29, 13:30 y 13:31 confirman un Critical por ejecución con ajuste y motivo seguro,
-sin UnhandledDispatcherOperation ni valores rechazados; cierre del logger correcto.
-La ausencia de CorrelationId remoto es esperada: no se envía una solicitud. Confirmados en
-logs el fallback localhost y ausencia del evento con localhost explícito.
-Siguiente bloque: conexión SQL válida sin permisos suficientes, separando lectura
-y escritura; no modificar permisos de la base actual.
-
-SQL conectado con permisos insuficientes de `ORD-04`: **Cerrada** para los tres
-casos representativos acordados, comprobados manualmente en BD desechable por Pedro.
-No se modificó código ni se ejecutaron cambios de permisos desde el agente.
-
-- Lectura denegada: log del 2026-12-31 13:49:25, Critical durante
-  `ValidateStartupRequirements`, `CheckMappedRead` de Account y SQL 229. No abre
-  servicios. Tras restaurar el permiso, escucha correctamente a las 13:50:27.
-- Escritura de limpieza denegada: 14:22:59, Critical en `CancelInterruptedMatches`,
-  SQL 229. Tras restaurar UPDATE, a las 14:23:49 cancela una partida pendiente y abre
-  servicios. Pedro confirmó mediante consulta la conservación previa de la partida.
-- Escritura de preferencias denegada: `UpdatePlayerPreferences` registra Error y SQL
-  229 a las 14:25 y 14:26. Cliente y servidor comparten, entre otras, la correlación
-  `05789a13-09be-4f31-91b8-5900838f3776`. El cliente identifica SavePreferences y no
-  confunde el rechazo técnico con un fallo de conexión. Las trazas están sanitizadas.
-  Pedro confirmó datos anteriores conservados y guardado correcto al restaurar el
-  permiso sin reiniciar servicios. Ese éxito no tiene evento explícito de auditoría;
-  su evidencia es la comprobación manual, no la mera ausencia de errores en el log.
-- No se añadieron pruebas automatizadas de DENY; las pruebas existentes de rollback
-  por rechazo de SQL siguen siendo evidencia complementaria, no equivalentes a esta
-  prueba real de permisos. No se certifica toda la matriz de permisos por estos casos.
-- El cierre global de ORD-04 conserva los pendientes de protección de secretos,
-  referencia antigua a `.env.example`, limitaciones WCF, instalación antigua
-  `ReversiPrueba` y evidencia de C2 coordinada con César.
-
-Protección local de configuración de `ORD-04`: **Cerrada** en el despliegue acordado.
-Corregida la referencia del proyecto de persistencia de `.env.example` a
-`.env.server.example`, sin copiar configuración real a la salida ni modificar
-Documentación.md. Persistencia compila sin errores ni advertencias.
-`git check-ignore -v` confirma que `.env.server` y `.env.client` están ignorados;
-`git ls-files` solo incluye las dos plantillas, no los archivos reales.
-
-Pedro explicó que movió los archivos para las pruebas y los copió de vuelta. La copia
-es la causa probable de la herencia detectada; las ACL por sí solas no demuestran
-retrospectivamente qué proceso las modificó. Con autorización explícita se restauraron
-únicamente las ACL de ambos archivos usando el mismo procedimiento del instalador.
-Comprobación posterior: propietario `PEDRO\pedro`, herencia desactivada y exactamente
-tres entradas Allow FullControl no heredadas: propietario, SYSTEM y Administradores.
-No se leyó contenido ni se cambiaron credenciales, directorios, binarios o permisos SQL.
-Los secretos permanecen en texto en archivos protegidos por ACL; no hay aislamiento
-entre procesos del mismo usuario ni frente a administradores. Esa limitación sigue
-siendo la decisión de despliegue acordada, no una garantía de cifrado en disco.
-La actualización del párrafo de configuración en Documentación.md queda pendiente
-por indicación de Pedro; también siguen pendientes las limitaciones WCF y C2 de César.
-
-Transporte WCF de `ORD-04`: revisión de limitaciones y escucha **Cerrada**
-dentro del acuerdo académico; sin certificación de resistencia a ataques de red.
-Pedro confirma que no utilizar seguridad WCF fue un acuerdo académico del proyecto,
-no un cambio pendiente de implementación. Los bindings TCP declarados y los creados
-por código usan SecurityMode.None: sin cifrado, integridad criptográfica ni autenticación
-del servidor aportados por WCF. Credenciales/códigos/tokens no reciben esa protección
-en tránsito. Autorización de aplicación, validaciones, cuotas, timeouts, sanitización
-y ACL no sustituyen seguridad de canal. MEX expone contratos a quien pueda alcanzarlo.
-Las pruebas de cortes/lag/pérdida no acreditan resistencia a interceptación, alteración
-maliciosa ni suplantación. No se propone ampliar ahora el diseño con transporte seguro.
-
-Consulta de solo lectura del entorno actual: no había proceso Server.Host abierto,
-por lo que no se puede certificar su dirección de escucha ni alcance real. Falta repetir
-con el servidor levantado; localhost en la URI no prueba escucha exclusiva en loopback.
-La regla activa del instalador `ReversiGameSystem.Server.Lan` permite TCP en los puertos
-WCF para el ejecutable Release, perfiles Domain/Private y origen LocalSubnet.
-También hay reglas locales activas del ejecutable Debug que permiten TCP y UDP,
-puertos y direcciones Any, perfiles Private/Public: son más amplias y no se deben
-confundir con la regla limitada del instalador. Existen reglas amplias adicionales
-para ejecutables de pruebas. Ethernet y Tailscale figuran como redes Private.
-No se cambiaron reglas, perfiles, permisos ni configuración; la regla del instalador
-no restringe por sí sola otras reglas Allow aplicables. La exposición remota completa
-no queda demostrada solo por el inventario de reglas nominales.
-Comprobación posterior con servidor abierto: PID 34840, ejecutable Debug, escucha
-TCP 8090–8099 en 0.0.0.0 e :: (todas las interfaces IPv4/IPv6), no solo loopback.
-Coinciden reglas activas de Debug Allow TCP/UDP, puertos/direcciones Any y perfiles
-Private/Public. Con Ethernet y Tailscale en Private, la regla TCP habilita ese acceso
-según sus filtros; la regla limitada del instalador no aplica a este proceso porque
-apunta a Release y no restringe el Allow de Debug. No se observaron listeners UDP
-mediante esta consulta TCP; la existencia de la regla UDP no demuestra su uso.
-No se realizó conexión desde otro equipo ni se descartaron políticas adicionales de
-bloqueo/ruta: escucha y coincidencia de reglas no garantizan alcance extremo a extremo.
-No se cambiaron reglas ni configuración. Para describir el despliegue actual debe
-indicarse exposición de todas las interfaces con reglas amplias de desarrollo;
-no presentarlo como local-only ni limitado a LocalSubnet por la regla de Release.
-
+- Arranque: valida SMTP, secreto de verificación, lecturas del modelo EF y catálogos
+  mínimos antes de limpiar partidas y abrir servicios. Admite tablas de aplicación
+  vacías; rechaza esquema ausente/incompatible o catálogos incompletos. No certifica
+  todos los índices, restricciones ni el origen de una BD estructuralmente compatible.
+- Configuración: servidor y cliente distinguen ajustes inválidos y archivos ilegibles
+  con diagnósticos seguros. El cliente muestra un único aviso específico y registra
+  el respaldo a localhost solo cuando falta configuración. Verificados los recorridos
+  normales, rechazos y recuperación con pruebas y comprobación manual.
+- Permisos SQL: rol limitado por tabla, sin roles generales de lectura/escritura ni
+  administración. Comprobados lectura denegada, escritura de limpieza denegada y
+  escritura de preferencias denegada, conservación de datos y recuperación al
+  restablecer permisos en BD desechable. La BD anterior ReversiPrueba ya no se usa.
+- Fotos, fondos y logs: verificados rechazo de acceso, conservación de referencias,
+  sanitización, respaldo cliente y fallo inicial/posterior del logging servidor.
+  Las pruebas simuladas de acceso no equivalen a denegaciones reales de ACL.
+- Secretos: `.env.server` y `.env.client` ignorados por Git; plantillas separadas y
+  enlace del proyecto corregido. ACL del instalador sin herencia, solo propietario,
+  SYSTEM y Administradores. Comprobadas y restauradas tras una copia, causa probable
+  del cambio de ACL. Secretos en texto protegidos por ACL, sin aislamiento entre
+  procesos del mismo usuario ni frente a administradores; no añadir identidades nuevas.
+- WCF: SecurityMode.None por acuerdo académico. No aporta cifrado, integridad
+  criptográfica ni autenticación del servidor; la autorización de aplicación y el
+  firewall no sustituyen esas propiedades. Revisadas escucha y reglas: localhost en
+  las URI no garantiza loopback y reglas Allow adicionales pueden ampliar el acceso
+  respecto de la regla LAN del instalador. Las pruebas de conectividad no acreditan
+  resistencia frente a interceptación, alteración maliciosa o suplantación.
+- Documentación.md actualizada en protección de configuración, cabeceras de logs y
+  límites de WCF. Correlación cliente-servidor y trazas sanitizadas ya verificadas.
+  No se requieren más cambios para este bloque dentro del alcance acordado.
 
 ### Caso, resultado esperado y evidencia
 
