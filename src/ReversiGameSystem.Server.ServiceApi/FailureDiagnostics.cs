@@ -205,11 +205,11 @@ public static class FailureDiagnostics
     /// </summary>
     /// <param name="context">The operation or process context description.</param>
     /// <param name="originalError">The original failure, if available.</param>
-    /// <param name="loggingFailure">The exception thrown by the primary logger.</param>
+    /// <param name="loggingFailure">The primary logger exception, if available.</param>
     public static void WriteLoggerFallback(
         string context,
         Exception? originalError,
-        Exception loggingFailure)
+        Exception? loggingFailure)
     {
         try
         {
@@ -221,8 +221,11 @@ public static class FailureDiagnostics
                 Console.Error.WriteLine(Describe(originalError));
             }
 
-            Console.Error.WriteLine("Logging failure:");
-            Console.Error.WriteLine(Describe(loggingFailure));
+            if (loggingFailure != null)
+            {
+                Console.Error.WriteLine("Logging failure:");
+                Console.Error.WriteLine(Describe(loggingFailure));
+            }
         }
         catch (IOException)
         {

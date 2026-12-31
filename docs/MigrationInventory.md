@@ -51,7 +51,7 @@ acordada entre Pedro y César y los criterios para cerrar cada bloque.
 | **Fase 2** | `ORD-08`        | Completar justificación de tecnologías en sección 3.6 con fuentes/papers verificables.                                                                                                                                                                                                                                                                                  | Pedro y César *(por tecnología)*   | Pendiente                                  |
 | **Fase 2** | `ORD-04` / `C2` | Confirmar estado del heartbeat ligero de gameplay y justificar intervalos (heartbeat 5 s, umbral 15 s, ventana 30 s), timeouts efectivos de WCF y márgenes de despacho.                                                                                                                                                                                                 | César                              | Pendiente                                  |
 | **Fase 2** | `ORD-04`        | Precisar datos mínimos de arranque con esquema (tablas vacías, datos malformados, sin esquema, BD homónima), permisos mínimos, secretos, limitaciones WCF sin transporte seguro y evidencia de permisos/entorno/fallos de log.                                                                                                                                          | César *(apoyo Pedro en entorno)*   | Pendiente                                  |
-| **Fase 2** | Limpieza / BD   | Revisar la Base de datos (tablas, columnas y datos como `AccountSettings.timeZoneId`) para verificar que todo esté siendo útil antes de limpiar en Fase 3.                                                                                                                                                                                                              | Pedro y César                      | Pendiente                                  |
+| **Fase 2** | Limpieza / BD   | Revisar la Base de datos (tablas, columnas y datos como `AccountSettings.timeZoneId`) para verificar que todo esté siendo útil antes de limpiar en Fase 3.                                                                                                                                                                                                              | Pedro y César                      | **Cerrada**                                  |
 | **Fase 3** | `ORD-02` / `C4` | Retomar `1dbf7f5` y auditar rutas de finalización de partida en servidor (`ConnectionLost`, `ForfeitMatch`, `PlacePiece`, timeouts) para confirmar guardado previo y `IsPersistencePending`.                                                                                                                                                                            | César                              | **Cerrada**                                |
 | **Fase 3** | `ORD-02` / `C4` | Revisar flujo al pulsar «Continuar» tras conclusión con servidor caído (sin insinuar fallo de guardado si `IsPersistencePending = false`) y ajustar pruebas de frontera (`MatchPersistenceNoticeTests`, `MatchConclusionPersistenceTests`, `MatchScreenTests.Persistence`).                                                                                             | Pedro                              | **Cerrada**                                |
 | **Fase 3** | `ORD-03` / `C5` | Definir cómo exponer al cliente el fallo definitivo de la cola SMTP tras agotar reintentos máximos y mostrarlo en UI (polling por `CorrelationId` y contrato `IssuedVerificationCode`, ver nota técnica de Fase 3 en [OrdinaryWorkMatrices.md](OrdinaryWorkMatrices.md)).                                                                                            | César (servidor) y Pedro (cliente) | Servidor: **Cerrada**. Cliente: **Cerrada**. |
@@ -200,13 +200,98 @@ Pedro comprobó visualmente horas y nombres de zona en ambos idiomas. Revisados 
 la prueba; cliente y servidor mantienen formateadores propios con el mismo formato, sin
 compartir archivos de implementación entre ambos. Registrar la nueva biblioteca en la
 justificación de tecnologías cuando se retome ese documento. Invitaciones quedó cerrada en su propio bloque.
-`AccountSettings.timeZoneId` ya tiene un uso funcional; la limpieza general de la Fase 2
-permanece pendiente.
+`AccountSettings.timeZoneId` conserva su uso funcional. La revisión del esquema y los
+catálogos de la Fase 2 queda cerrada; no corresponde eliminar ese campo.
 
 Fotos en solicitudes de amistad: **Cerrada**. La lista carga la foto del remitente con el
 servicio de perfiles existente, conserva el avatar predeterminado ante fallos y descarta
 respuestas de sesiones o listas anteriores. Pedro comprobó las fotos manualmente; las
 pruebas cubren también los fallos y el enlace visual. Invitaciones quedó cerrada en su propio bloque.
+
+Limpieza de BD e instalación reproducible: **Cerrada**. Retiradas las cinco columnas
+sin uso con sus migraciones y modelo EF actualizado. El script único
+`database/CreateDatabaseSchema.sql` crea el esquema final, catálogos, login, usuario,
+rol y permisos por tabla. `scripts/Initialize-Reversi.ps1` configura la instalación,
+separa `.env.server` y `.env.client` y permite preparar el firewall. Pedro comprobó
+desde cero registro, login, idioma, preferencias, partida y repetición. El seed
+`database/test-data/SeedValidTestData.sql` contiene siete partidas y 268 movimientos
+válidos; incluye la corrección de inactividad sin jugada en el tercer turno agotado.
+
+Datos malformados del alcance acordado: **Cerrada**. Pedro comprobó correo, hash,
+idioma no soportado, zona inexistente, referencias de imágenes inválidas o sin archivo,
+fondos y partidas. Separados fallos de datos e imágenes y mejorados los diagnósticos.
+Historial, perfil y clasificación conservan partidas válidas y notifican exclusiones
+mediante `HasExcludedMatches`; una repetición inválida sigue rechazándose. Probados
+los seis tipos de inconsistencia de partidas, exclusión total y restauración. Los logs
+reales registran `Warning`, partida, motivo y correlación sin duplicar una exclusión
+en una misma consulta. Cierre de ese bloque: `0c23992`.
+
+Ejercicio manual servidor-cliente: **Cerrada** (`933931b`, integrado en `fd95289`).
+Pedro añadió `HasInconclusiveMatches`, regeneró el proxy y conectó cliente, ViewModel,
+alerta localizada, catálogo y pruebas, incluida la transición `true` a `false`.
+
+Permisos mínimos de `ORD-04`: **Pendiente**. Inventario de solo lectura realizado
+el 2026-12-30, sin modificar permisos ni datos. En `ReversiGameSystem` y
+`ReversiMalformed_Test`, las identidades de aplicación tienen únicamente su rol
+específico, sin `sysadmin`, `db_owner`, `db_datareader` ni `db_datawriter`. La matriz
+efectiva coincide con el script: lectura de catálogos, inserción en registros y
+actualización solo en las seis tablas previstas; sin DELETE, ALTER ni CONTROL.
+También pueden ejecutar `sys.sp_getapplock`. `ReversiPrueba` conserva la identidad
+antigua con `db_datareader` y `db_datawriter`; decidir su destino antes de cerrarla.
+Los dos `.env` tienen herencia desactivada y acceso para propietario, SYSTEM y
+administradores. Imágenes, fondos y logs heredan control total para Pedro y lectura
+para el grupo local `CodexSandboxUsers`; los archivos examinados coinciden con esas ACL.
+El repositorio y los directorios `bin/Release/net472` heredan además modificación
+para grupos/identidades del entorno de desarrollo. Distinguir esa instalación de
+una distribución de ejecución antes de proponer restricciones sobre los binarios.
+Confirmadas las identidades con ambos ejecutables Debug abiertos: servidor PID 33064
+y cliente PID 38656 ejecutados como `PEDRO\pedro`. La sesión SQL 53 corresponde
+al PID del servidor, con autenticación SQL y login `reversi_app_malformed_test_login`
+sobre `ReversiMalformed_Test`, usuario `reversi_app_user` y rol `reversi_app_role`,
+sin `sysadmin`. No se observaron sesiones SQL del PID del cliente. La conexión
+observada usa memoria compartida local; no demuestra la configuración de transporte
+de un despliegue remoto. Decisión de alcance: se mantienen las identidades Windows
+actuales; descartada la cuenta dedicada al servidor. Se conserva explícita la falta
+de aislamiento por ACL entre procesos del mismo usuario. Falta completar las
+comprobaciones de acceso y diagnóstico indicadas debajo. No considerar completados por este
+inventario los escenarios de esquema ausente, BD homónima, configuración o fallo de logs.
+
+Revisión de fotos, fondos y logs de `ORD-04`: **Pendiente**. Revisión de código y
+pruebas existentes, sin cambiar código ni permisos. Pasaron 142 pruebas del servidor
+y 96 del cliente seleccionadas para este alcance; se usaron dobles, archivos temporales
+y salidas de diagnóstico aisladas. No se alteraron ACL reales ni se volvió a ejecutar
+el caso que cambia el atributo de solo lectura de un archivo temporal.
+
+- Fotos y fondos: el repositorio común identifica `UnauthorizedAccessException` y
+  `SecurityException` como `AccessDenied` y propaga el fallo. Las pruebas de aplicación
+  comprueban la cuenta afectada y conservación de la excepción de lectura. El cliente
+  distingue el fallo de imagen del resto de datos y tiene pruebas de aviso único y
+  conservación. Falta evidencia específica de guardado denegado antes de asociar la
+  nueva referencia de foto/fondo; no se propone duplicar validación ni cambiar mensajes.
+- Logs cliente: el archivo principal usa `AuditTo`; los fallos de I/O o acceso activan
+  `EmergencyFailureLog`, que intenta AppData y después Temp. Las pruebas comprueban el
+  evento original, correlación, sanitización y el estado cuando todos los destinos fallan.
+  Falta una prueba directa de primer respaldo indisponible y segundo respaldo operativo.
+- Logs servidor: aplicada la corrección en `Program.RunWithFileLogging`. Prepara la
+  carpeta y fuerza la apertura del archivo con un primer evento antes de iniciar los
+  servicios o consultar la BD. Un fallo inicial informa por stderr mediante el respaldo
+  sanitizado y devuelve código 1. `SelfLog` se conecta durante la vida del logger para
+  detectar fallos del sink; su texto crudo se descarta porque puede contener datos privados.
+  El aviso distingue preparación fallida de archivo posiblemente incompleto durante
+  ejecución. Este último no interrumpe los servicios; se conserva el tratamiento previo
+  del código de salida si falla también stderr. El callback se retira después de cerrar
+  el logger. Se mantienen consola, rotación diaria, límite de tamaño y siete archivos.
+  `FailureDiagnostics.WriteLoggerFallback` admite ausencia de excepción para notificaciones
+  de Serilog, sin fabricar una causa técnica. Las pruebas nuevas provocan fallo de carpeta
+  y apertura del archivo sin tocar ACL; el fallo posterior se inyecta desde el formateador
+  dentro del sink real. No equivale a una denegación mediante ACL durante la ejecución.
+  Pasaron las 1.755 pruebas del servidor, incluidos los 16 casos nuevos de preparación,
+  fallo posterior, continuidad, sanitización y retirada del callback. Comprobado el
+  arranque normal en `server-20261231.log`: inicialización del archivo a las 10:38:24
+  y 10:43:42, seguida de la apertura de servicios. El primer evento solo va al archivo,
+  pues la consola se configura después. No se cambiaron cuentas ni permisos.
+  Este ajuste no cierra los dos huecos de pruebas
+  de imágenes y del segundo respaldo cliente indicados arriba ni el resto de `ORD-04`.
 
 ### Caso, resultado esperado y evidencia
 
@@ -387,8 +472,9 @@ de trabajo para simular fallos.
   regenerarlo con esa opción y verificar los flujos afectados sin cambiar el contrato
   del servidor. Cualquier ajuste debe quedar en la configuración del generador.
 
-- Revisar residuos y columnas o datos sin efecto funcional antes de eliminarlos. Incluye
-  .trash y AccountSettings.timeZoneId: su retirada requiere comprobar uso y compatibilidad.
+- La limpieza acordada de columnas y catálogos está cerrada. Conservar
+  `AccountSettings.timeZoneId`, que se usa para los correos. Cualquier residuo adicional
+  del repositorio requiere comprobar uso antes de eliminarlo; no reabrir lo ya validado.
 - Cerrar el contraste del estándar congelado en las zonas todavía no verificadas, incluida
   duplicación de reglas o constantes entre capas. Cero avisos de Sonar no certifica por sí
   solo todas las convenciones. No añadir abstracciones únicamente para reunir literales.

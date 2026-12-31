@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Security;
 using System.ServiceModel;
+using System.Threading;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Console;
 using ReversiGameSystem.Server.Application.Accounts;
@@ -30,6 +32,7 @@ using ReversiGameSystem.Server.Persistence.Verification;
 using ReversiGameSystem.Server.ServiceApi;
 using Serilog;
 using Serilog.Core;
+using Serilog.Debugging;
 
 namespace ReversiGameSystem.Server.Host;
 
@@ -56,10 +59,14 @@ internal static class Program
     private const int MaximumFriendshipSweepChannels = 64;
     private const string PersistentLogMessageTemplate =
         "{SourceContext} {Message:lj}{NewLine}";
+    private const string FileLoggingFailureMessage =
+        "The persistent file logger reported an internal failure; file output may be incomplete.";
+    private const string FileLoggingInitializationFailureMessage =
+        "The server could not initialize persistent file logging.";
 
     private static int Main()
     {
-        int serverExitCode = RunServer();
+        int serverExitCode = RunWithFileLogging(GetLogDirectory(), RunServer);
         return DetermineExitCode(serverExitCode);
     }
 
@@ -73,22 +80,66 @@ internal static class Program
         return exitCode;
     }
 
-    private static int RunServer()
+    internal static int RunWithFileLogging(string logDirectory, Func<Logger, int> runServer)
     {
-        string logDirectory = GetLogDirectory();
-        Directory.CreateDirectory(logDirectory);
-        Logger fileLogger = new LoggerConfiguration()
-            .MinimumLevel.Information()
-            .WriteTo.File(
-                new SafeFileFormatter(PersistentLogMessageTemplate),
-                Path.Combine(logDirectory, LogFileNamePattern),
-                rollingInterval: RollingInterval.Day,
-                fileSizeLimitBytes: MaximumLogFileSizeBytes,
-                rollOnFileSizeLimit: true,
-                retainedFileCountLimit: RetainedLogFileCount)
-            .CreateLogger();
+        if (runServer == null)
+        {
+            throw new ArgumentNullException(nameof(runServer));
+        }
+        bool fileLoggingFailed = false;
+        bool fileLoggingInitialized = false;
+        void ReportFileLoggingFailure()
+        {
+            Volatile.Write(ref fileLoggingFailed, true);
+            string message = Volatile.Read(ref fileLoggingInitialized)
+                ? FileLoggingFailureMessage : FileLoggingInitializationFailureMessage;
+            FailureDiagnostics.WriteLoggerFallback(message, null, null);
+        }
+        SelfLog.Enable(_ => ReportFileLoggingFailure());
+        try
+        {
+            Logger fileLogger;
+            try
+            {
+                Directory.CreateDirectory(logDirectory);
+                fileLogger = new LoggerConfiguration()
+                    .MinimumLevel.Information()
+                    .WriteTo.File(
+                        new SafeFileFormatter(PersistentLogMessageTemplate),
+                        Path.Combine(logDirectory, LogFileNamePattern),
+                        rollingInterval: RollingInterval.Day,
+                        fileSizeLimitBytes: MaximumLogFileSizeBytes,
+                        rollOnFileSizeLimit: true,
+                        retainedFileCountLimit: RetainedLogFileCount)
+                    .CreateLogger();
+            }
+            catch (Exception failure) when (failure is IOException
+                or UnauthorizedAccessException or SecurityException)
+            {
+                FailureDiagnostics.WriteLoggerFallback(
+                    FileLoggingInitializationFailureMessage, null, failure);
+                return FailedExitCode;
+            }
+            using (fileLogger)
+            {
+                fileLogger.ForContext(typeof(ServerHostLogCategory))
+                    .Information("Initializing persistent server logging.");
+                if (Volatile.Read(ref fileLoggingFailed))
+                {
+                    return FailedExitCode;
+                }
+                Volatile.Write(ref fileLoggingInitialized, true);
+                return runServer(fileLogger);
+            }
+        }
+        finally
+        {
+            SelfLog.Disable();
+        }
+    }
 
-        using (fileLogger)
+    private static int RunServer(Logger fileLogger)
+    {
         using (ILoggerFactory loggerFactory = LoggerFactory.Create(
             builder => builder
                 .SetMinimumLevel(LogLevel.Information)
@@ -105,7 +156,7 @@ internal static class Program
             {
                 hostLogger.LogInformation(
                     "Persistent server logs are written to {LogDirectory}.",
-                    logDirectory);
+                    GetLogDirectory());
                 string startupOperation = nameof(MatchRepository.CancelInterruptedMatches);
                 try
                 {
