@@ -40,53 +40,58 @@ public static class PasswordHasher
 
     public static bool Verify(string? password, string encodedHash)
     {
-        if (password == null || string.IsNullOrWhiteSpace(encodedHash))
+        (int Iterations, byte[] Salt, byte[] ExpectedHash)? parsedHash =
+            ReadEncodedHash(encodedHash);
+        if (password == null || !parsedHash.HasValue)
         {
             return false;
         }
 
+        byte[] actualHash = Derive(password, parsedHash.Value.Salt, parsedHash.Value.Iterations);
+        return FixedTimeEquals(parsedHash.Value.ExpectedHash, actualHash);
+    }
+
+    internal static bool IsWellFormed(string encodedHash)
+    {
+        return ReadEncodedHash(encodedHash).HasValue;
+    }
+
+    private static (int Iterations, byte[] Salt, byte[] ExpectedHash)? ReadEncodedHash(
+        string encodedHash)
+    {
+        if (string.IsNullOrWhiteSpace(encodedHash))
+        {
+            return null;
+        }
         string[] parts = encodedHash.Split('$');
-        if (!HasValidHeader(parts))
-        {
-            return false;
-        }
-
-        if (!int.TryParse(parts[1], out int iterations)
+        if (!HasValidHeader(parts)
+            || !int.TryParse(parts[1], out int iterations)
             || iterations < 1 || iterations > MaximumAcceptedIterationCount)
         {
-            return false;
+            return null;
         }
-
-        return VerifyHashContent(password, parts, iterations);
+        byte[] salt;
+        byte[] expectedHash;
+        try
+        {
+            salt = Convert.FromBase64String(parts[SaltPartIndex]);
+            expectedHash = Convert.FromBase64String(parts[HashPartIndex]);
+        }
+        catch (FormatException)
+        {
+            return null;
+        }
+        if (salt.Length != SaltSize || expectedHash.Length != HashSize)
+        {
+            return null;
+        }
+        return (iterations, salt, expectedHash);
     }
 
     private static bool HasValidHeader(string[] parts)
     {
         return parts.Length == EncodedHashPartCount
             && string.Equals(parts[0], Algorithm, StringComparison.Ordinal);
-    }
-
-    private static bool VerifyHashContent(string password, string[] encodedParts, int iterations)
-    {
-        byte[] salt;
-        byte[] expectedHash;
-        try
-        {
-            salt = Convert.FromBase64String(encodedParts[SaltPartIndex]);
-            expectedHash = Convert.FromBase64String(encodedParts[HashPartIndex]);
-        }
-        catch (FormatException)
-        {
-            return false;
-        }
-
-        if (salt.Length != SaltSize || expectedHash.Length != HashSize)
-        {
-            return false;
-        }
-
-        byte[] actualHash = Derive(password, salt, iterations);
-        return FixedTimeEquals(expectedHash, actualHash);
     }
 
     private static byte[] Derive(string password, byte[] salt, int iterations)

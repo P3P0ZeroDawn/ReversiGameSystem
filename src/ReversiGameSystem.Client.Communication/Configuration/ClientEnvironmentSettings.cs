@@ -79,7 +79,7 @@ internal static class ClientEnvironmentSettings
         DirectoryInfo? directory = new DirectoryInfo(start);
         while (directory != null && visited.Add(directory.FullName))
         {
-            string path = Path.Combine(directory.FullName, ".env");
+            string path = Path.Combine(directory.FullName, ".env.client");
             if (File.Exists(path))
             {
                 return path;

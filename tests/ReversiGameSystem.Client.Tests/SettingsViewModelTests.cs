@@ -32,6 +32,52 @@ public sealed partial class SettingsViewModelTests
     }
 
     [TestMethod]
+    public async Task LoadPreferences_PrimaryLoadFails_DoesNotRequestBackground()
+    {
+        PreferencesClientFake client = new PreferencesClientFake
+        {
+            PendingLoad = Task.FromResult(PreferencesStatus.ServiceUnavailable)
+        };
+        SettingsViewModel model = new SettingsViewModel(client, CreateSession());
+
+        await model.LoadPreferences();
+
+        Assert.AreEqual(0, client.BackgroundLoadCalls);
+    }
+
+    [TestMethod]
+    public async Task LoadPreferences_DataFailsAfterBackgroundFailure_ResetsFailureStage()
+    {
+        PreferencesClientFake client = new PreferencesClientFake
+        {
+            BackgroundStatus = PreferencesStatus.ServiceUnavailable
+        };
+        SettingsViewModel model = new SettingsViewModel(client, CreateSession());
+        await model.LoadPreferences();
+        client.PendingLoad = Task.FromResult(PreferencesStatus.ServiceUnavailable);
+
+        await model.LoadPreferences();
+
+        Assert.IsFalse(model.IsBackgroundUnavailable);
+    }
+
+    [TestMethod]
+    public async Task LoadPreferences_BackgroundRecovers_ClearsFailureStage()
+    {
+        PreferencesClientFake client = new PreferencesClientFake
+        {
+            BackgroundStatus = PreferencesStatus.ServiceUnavailable
+        };
+        SettingsViewModel model = new SettingsViewModel(client, CreateSession());
+        await model.LoadPreferences();
+        client.BackgroundStatus = PreferencesStatus.Success;
+
+        await model.LoadPreferences();
+
+        Assert.IsFalse(model.IsBackgroundUnavailable);
+    }
+
+    [TestMethod]
     public async Task LoadPreferences_RetryAfterUnavailable_EnablesEditing()
     {
         PreferencesClientFake client = new PreferencesClientFake

@@ -2054,4 +2054,34 @@
   <data name="LoginScreen_SavedLanguageResourcesMessage" xml:space="preserve">
     <value>Your preferred language could not be loaded. You will continue in {0}. You can choose another language from the language selector.</value>
   </data>
+  <data name="BoardBackground_LoadTitle" xml:space="preserve">
+    <value>Background unavailable</value>
+  </data>
+  <data name="BoardBackground_LoadMessage" xml:space="preserve">
+    <value>A server problem prevented your custom background from loading. Your other settings are available. Please try again later.</value>
+  </data>
+  <data name="BoardBackground_LoadConnectionMessage" xml:space="preserve">
+    <value>Communication with the server was lost while loading your custom background. Your other settings are available. Please try again later.</value>
+  </data>
+  <data name="MatchHistory_ExcludedMatchesTitle" xml:space="preserve">
+    <value>Incomplete match history</value>
+  </data>
+  <data name="MatchHistory_ExcludedMatchesMessage" xml:space="preserve">
+    <value>Some matches are not shown because their saved data is incomplete or inconsistent.</value>
+  </data>
+  <data name="PlayerStatistics_ExcludedMatchesTitle" xml:space="preserve">
+    <value>Incomplete statistics</value>
+  </data>
+  <data name="PlayerStatistics_ExcludedMatchesMessage" xml:space="preserve">
+    <value>Some matches were left out of the statistics because their saved data is incomplete or inconsistent.</value>
+  </data>
+  <data name="Leaderboard_ExcludedMatchesMessage" xml:space="preserve">
+    <value>The leaderboard excludes some matches with incomplete or inconsistent saved data.</value>
+  </data>
+  <data name="AccountInformation_PartialProfileTitle" xml:space="preserve">
+    <value>Profile partially available</value>
+  </data>
+  <data name="AccountInformation_PictureAndStatisticsFailureMessage" xml:space="preserve">
+    <value>{0}&#10;&#10;Some matches were left out of the statistics because their saved data is incomplete or inconsistent.</value>
+  </data>
 </root>

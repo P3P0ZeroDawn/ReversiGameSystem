@@ -1,39 +1,32 @@
-/*
-    Script: CreateDatabaseSchema.sql
-    Project: Reversi Game System
-    DBMS: Microsoft SQL Server
-
-    Creates the database (with collation Latin1_General_100_CI_AS_SC),
-    all tables, primary keys, foreign keys, UNIQUE indexes, CHECK constraints,
-    and DEFAULT values, consolidating:
-      - crear_base_datos.sql
-      - crear_tablas.sql
-      - database/migrations/20261022_VerificationCodeAttempts.sql
-      - database/migrations/20261023_VerificationCodeLoginPurpose.sql
-      - database/migrations/20261030_PrivateMatchInvitations.sql
-      - database/migrations/20261121_CustomBoardBackgroundPreference.sql
-      - database/migrations/20261127_GuestMatchParticipants.sql
+﻿/*
+    Fresh installation only. Run in SQLCMD mode with an administrative connection.
+    Supply ReversiLoginPasswordHex externally as UTF-16LE hexadecimal, without 0x.
+    Never save the password or its hexadecimal representation in this file.
+    Existing databases and logins are rejected; no existing installation is modified.
 */
+:ON ERROR EXIT
 
 USE [master];
 GO
 
-IF DB_ID(N'ReversiGameSystem') IS NULL
-BEGIN
-    EXEC(N'
-        CREATE DATABASE [ReversiGameSystem]
-        COLLATE Latin1_General_100_CI_AS_SC;
-    ');
-    PRINT 'Database ReversiGameSystem created successfully.';
-END
-ELSE
-BEGIN
-    PRINT 'Database ReversiGameSystem already exists. No database was replaced.';
-END
+IF DB_ID(N'ReversiGameSystem') IS NOT NULL
+    THROW 50000, 'The database already exists. Use migrations for existing installations.', 1;
+IF SUSER_ID(N'reversi_app_login') IS NOT NULL
+    THROW 50001, 'The application login already exists. Review the existing installation.', 1;
+DECLARE @passwordBytes varbinary(max) =
+    CONVERT(varbinary(max), '$(ReversiLoginPasswordHex)', 2);
+IF DATALENGTH(@passwordBytes) NOT BETWEEN 2 AND 256 OR DATALENGTH(@passwordBytes) % 2 <> 0
+    THROW 50002, 'Supply a valid UTF-16LE application login password externally.', 1;
+
+CREATE DATABASE [ReversiGameSystem] COLLATE Latin1_General_100_CI_AS_SC;
 GO
 
 USE [ReversiGameSystem];
 GO
+
+SET XACT_ABORT ON;
+BEGIN TRY
+    BEGIN TRANSACTION;
 
 SET ANSI_NULLS ON;
 SET ANSI_PADDING ON;
@@ -42,7 +35,6 @@ SET ARITHABORT ON;
 SET CONCAT_NULL_YIELDS_NULL ON;
 SET QUOTED_IDENTIFIER ON;
 SET NUMERIC_ROUNDABORT OFF;
-GO
 
 /* =========================================================
    SupportedLocale
@@ -56,7 +48,6 @@ CREATE TABLE dbo.SupportedLocale
     CONSTRAINT PK_SupportedLocale
         PRIMARY KEY (localeCode)
 );
-GO
 
 /* =========================================================
    Account
@@ -76,15 +67,12 @@ CREATE TABLE dbo.Account
     CONSTRAINT PK_Account
         PRIMARY KEY (accountId)
 );
-GO
 
 CREATE UNIQUE INDEX UQ_Account_Username
 ON dbo.Account(username);
-GO
 
 CREATE UNIQUE INDEX UQ_Account_EmailAddress
 ON dbo.Account(emailAddress);
-GO
 
 /* =========================================================
    AccountSettings
@@ -111,7 +99,6 @@ CREATE TABLE dbo.AccountSettings
         FOREIGN KEY (preferredLocaleCode)
         REFERENCES dbo.SupportedLocale(localeCode)
 );
-GO
 
 /* =========================================================
    VerificationCode
@@ -144,16 +131,13 @@ CREATE TABLE dbo.VerificationCode
     CONSTRAINT CK_VerificationCode_FailedAttempts
         CHECK (failedAttempts BETWEEN 0 AND 5)
 );
-GO
 
 CREATE INDEX IX_VerificationCode_EmailPurpose
 ON dbo.VerificationCode(emailAddress, purposeCode, createdAtUtc);
-GO
 
 CREATE UNIQUE INDEX UX_VerificationCode_IdentityKey
 ON dbo.VerificationCode(identityKey)
 WHERE identityKey IS NOT NULL;
-GO
 
 /* =========================================================
    ModerationRule
@@ -161,15 +145,12 @@ GO
 CREATE TABLE dbo.ModerationRule
 (
     ruleCode            VARCHAR(50) NOT NULL,
-    violationThreshold  TINYINT     NULL,
-    muteDurationSeconds INT         NULL,
     isEnabled           BIT         NOT NULL
         CONSTRAINT DF_ModerationRule_isEnabled DEFAULT (1),
 
     CONSTRAINT PK_ModerationRule
         PRIMARY KEY (ruleCode)
 );
-GO
 
 /* =========================================================
    ModerationPattern
@@ -180,7 +161,6 @@ CREATE TABLE dbo.ModerationPattern
     ruleCode            VARCHAR(50)          NOT NULL,
     localeCode          VARCHAR(35)          NOT NULL,
     patternValue        NVARCHAR(200)        NOT NULL,
-    patternTypeCode     VARCHAR(20)          NOT NULL,
     isEnabled           BIT                  NOT NULL
         CONSTRAINT DF_ModerationPattern_isEnabled DEFAULT (1),
 
@@ -193,16 +173,11 @@ CREATE TABLE dbo.ModerationPattern
 
     CONSTRAINT FK_ModerationPattern_SupportedLocale
         FOREIGN KEY (localeCode)
-        REFERENCES dbo.SupportedLocale(localeCode),
-
-    CONSTRAINT CK_ModerationPattern_Type
-        CHECK (patternTypeCode IN ('WORD', 'PHRASE'))
+        REFERENCES dbo.SupportedLocale(localeCode)
 );
-GO
 
 CREATE UNIQUE INDEX UQ_ModerationPattern
-ON dbo.ModerationPattern(ruleCode, localeCode, patternTypeCode, patternValue);
-GO
+ON dbo.ModerationPattern(ruleCode, localeCode, patternValue);
 
 /* =========================================================
    GameMatch
@@ -239,7 +214,7 @@ CREATE TABLE dbo.GameMatch
         REFERENCES dbo.Account(accountId),
 
     CONSTRAINT CK_GameMatch_Status
-        CHECK (statusCode IN ('WAITING', 'IN_PROGRESS', 'FINISHED', 'CANCELLED')),
+        CHECK (statusCode IN ('WAITING', 'IN_PROGRESS', 'FINISHED', 'CANCELLED', 'INCONCLUSIVE')),
 
     CONSTRAINT CK_GameMatch_TurnDuration
         CHECK (turnDurationSeconds > 0),
@@ -256,7 +231,8 @@ CREATE TABLE dbo.GameMatch
                 'NO_LEGAL_MOVES',
                 'ABANDONMENT',
                 'INACTIVITY',
-                'CREATOR_CANCELLED'
+                'CREATOR_CANCELLED',
+                'CONNECTION_LOST'
             )
         ),
 
@@ -276,11 +252,9 @@ CREATE TABLE dbo.GameMatch
             (isPrivate = 1 AND invitedAccountId IS NOT NULL)
         )
 );
-GO
 
 CREATE UNIQUE INDEX UQ_GameMatch_MatchCode
 ON dbo.GameMatch(matchCode);
-GO
 
 /* =========================================================
    MatchParticipant
@@ -293,7 +267,6 @@ CREATE TABLE dbo.MatchParticipant
     accountId               BIGINT       NULL,
     participantTypeCode     VARCHAR(20)  NOT NULL,
     displayNameSnapshot     NVARCHAR(50) NULL,
-    pieceColorCode          VARCHAR(10)  NOT NULL,
     resultCode              VARCHAR(10)  NULL,
     finalPieceCount         TINYINT      NULL,
     consecutiveTimeoutCount TINYINT      NOT NULL
@@ -327,9 +300,6 @@ CREATE TABLE dbo.MatchParticipant
             (participantTypeCode IN ('GUEST', 'SYSTEM') AND accountId IS NULL)
         ),
 
-    CONSTRAINT CK_MatchParticipant_PieceColor
-        CHECK (pieceColorCode IN ('BLACK', 'WHITE')),
-
     CONSTRAINT CK_MatchParticipant_Result
         CHECK (resultCode IS NULL OR resultCode IN ('WIN', 'LOSS', 'DRAW')),
 
@@ -339,26 +309,19 @@ CREATE TABLE dbo.MatchParticipant
     CONSTRAINT CK_MatchParticipant_TimeoutCount
         CHECK (consecutiveTimeoutCount BETWEEN 0 AND 3)
 );
-GO
 
 CREATE UNIQUE INDEX UQ_MatchParticipant_AccountPerMatch
 ON dbo.MatchParticipant(matchId, accountId)
 WHERE accountId IS NOT NULL;
-GO
 
 CREATE UNIQUE INDEX UQ_MatchParticipant_OneCreator
 ON dbo.MatchParticipant(matchId, isCreator);
-GO
 
-CREATE UNIQUE INDEX UQ_MatchParticipant_PieceColor
-ON dbo.MatchParticipant(matchId, pieceColorCode);
-GO
 
 ALTER TABLE dbo.GameMatch
 ADD CONSTRAINT FK_GameMatch_MatchParticipant
     FOREIGN KEY (matchId, currentTurnSeatNumber)
     REFERENCES dbo.MatchParticipant(matchId, seatNumber);
-GO
 
 /* =========================================================
    GameMove
@@ -396,7 +359,6 @@ CREATE TABLE dbo.GameMove
     CONSTRAINT CK_GameMove_Source
         CHECK (moveSourceCode IN ('MANUAL', 'TIMEOUT_AUTOMATIC', 'SYSTEM'))
 );
-GO
 
 /* =========================================================
    Friendship
@@ -435,7 +397,6 @@ CREATE TABLE dbo.Friendship
     CONSTRAINT CK_Friendship_Status
         CHECK (statusCode IN ('PENDING', 'ACCEPTED', 'REJECTED', 'REMOVED'))
 );
-GO
 
 /* =========================================================
    ChatMessage
@@ -455,7 +416,6 @@ CREATE TABLE dbo.ChatMessage
         FOREIGN KEY (matchId, senderSeatNumber)
         REFERENCES dbo.MatchParticipant(matchId, seatNumber)
 );
-GO
 
 /* =========================================================
    ChatViolation
@@ -463,7 +423,6 @@ GO
 CREATE TABLE dbo.ChatViolation
 (
     violationId        BIGINT IDENTITY(1,1) NOT NULL,
-    detectionEventId   UNIQUEIDENTIFIER     NOT NULL,
     matchId            BIGINT               NOT NULL,
     offenderSeatNumber TINYINT              NOT NULL,
     ruleCode           VARCHAR(50)          NOT NULL,
@@ -485,11 +444,7 @@ CREATE TABLE dbo.ChatViolation
         FOREIGN KEY (detectedLocaleCode)
         REFERENCES dbo.SupportedLocale(localeCode)
 );
-GO
 
-CREATE UNIQUE INDEX UQ_ChatViolation_DetectionEventId
-ON dbo.ChatViolation(detectionEventId);
-GO
 
 /* =========================================================
    ChatMute
@@ -512,4 +467,65 @@ CREATE TABLE dbo.ChatMute
     CONSTRAINT CK_ChatMute_Dates
         CHECK (endsAtUtc > startsAtUtc)
 );
+
+INSERT INTO dbo.SupportedLocale (localeCode, isEnabled)
+VALUES ('es-MX', 1), ('en-US', 1);
+
+INSERT INTO dbo.ModerationRule (ruleCode, isEnabled)
+VALUES ('OFFENSIVE_LANGUAGE', 1), ('HARASSMENT', 1);
+
+INSERT INTO dbo.ModerationPattern (ruleCode, localeCode, patternValue, isEnabled)
+VALUES
+    ('OFFENSIVE_LANGUAGE', 'es-MX', N'pendejo', 1),
+    ('OFFENSIVE_LANGUAGE', 'es-MX', N'pendeja', 1),
+    ('OFFENSIVE_LANGUAGE', 'es-MX', N'cabrón', 1),
+    ('OFFENSIVE_LANGUAGE', 'es-MX', N'cabrona', 1),
+    ('OFFENSIVE_LANGUAGE', 'es-MX', N'chingas a tu madre', 1),
+    ('OFFENSIVE_LANGUAGE', 'en-US', N'asshole', 1),
+    ('OFFENSIVE_LANGUAGE', 'en-US', N'motherfucker', 1),
+    ('OFFENSIVE_LANGUAGE', 'en-US', N'fuck you', 1),
+    ('OFFENSIVE_LANGUAGE', 'en-US', N'piece of shit', 1),
+    ('HARASSMENT', 'es-MX', N'te voy a matar', 1),
+    ('HARASSMENT', 'es-MX', N'voy a matarte', 1),
+    ('HARASSMENT', 'es-MX', N'mátate', 1),
+    ('HARASSMENT', 'es-MX', N'deberías suicidarte', 1),
+    ('HARASSMENT', 'en-US', N'I will kill you', 1),
+    ('HARASSMENT', 'en-US', N'I am going to kill you', 1),
+    ('HARASSMENT', 'en-US', N'kill yourself', 1),
+    ('HARASSMENT', 'en-US', N'you should kill yourself', 1);
+
+DECLARE @loginPassword nvarchar(128) = CONVERT(nvarchar(128),
+    CONVERT(varbinary(max), '$(ReversiLoginPasswordHex)', 2));
+DECLARE @createLogin nvarchar(max) =
+    N'CREATE LOGIN [reversi_app_login] WITH PASSWORD = '
+    + QUOTENAME(@loginPassword, '''')
+    + N', CHECK_POLICY = ON, CHECK_EXPIRATION = OFF, DEFAULT_DATABASE = [ReversiGameSystem];';
+EXEC sys.sp_executesql @createLogin;
+
+CREATE USER [reversi_app_user] FOR LOGIN [reversi_app_login];
+CREATE ROLE [reversi_app_role] AUTHORIZATION [dbo];
+ALTER ROLE [reversi_app_role] ADD MEMBER [reversi_app_user];
+GRANT SELECT, INSERT, UPDATE ON OBJECT::dbo.Account TO [reversi_app_role];
+GRANT SELECT, INSERT, UPDATE ON OBJECT::dbo.AccountSettings TO [reversi_app_role];
+GRANT SELECT, INSERT, UPDATE ON OBJECT::dbo.VerificationCode TO [reversi_app_role];
+GRANT SELECT, INSERT, UPDATE ON OBJECT::dbo.GameMatch TO [reversi_app_role];
+GRANT SELECT, INSERT, UPDATE ON OBJECT::dbo.MatchParticipant TO [reversi_app_role];
+GRANT SELECT, INSERT, UPDATE ON OBJECT::dbo.Friendship TO [reversi_app_role];
+GRANT SELECT, INSERT ON OBJECT::dbo.GameMove TO [reversi_app_role];
+GRANT SELECT, INSERT ON OBJECT::dbo.ChatMessage TO [reversi_app_role];
+GRANT SELECT, INSERT ON OBJECT::dbo.ChatViolation TO [reversi_app_role];
+GRANT SELECT, INSERT ON OBJECT::dbo.ChatMute TO [reversi_app_role];
+GRANT SELECT ON OBJECT::dbo.SupportedLocale TO [reversi_app_role];
+GRANT SELECT ON OBJECT::dbo.ModerationRule TO [reversi_app_role];
+GRANT SELECT ON OBJECT::dbo.ModerationPattern TO [reversi_app_role];
+
+    COMMIT TRANSACTION;
+END TRY
+BEGIN CATCH
+    IF @@TRANCOUNT > 0
+        ROLLBACK TRANSACTION;
+    THROW;
+END CATCH;
+
+PRINT 'Installation completed: schema, catalogs and restricted application login are ready.';
 GO

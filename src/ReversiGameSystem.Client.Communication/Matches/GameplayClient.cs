@@ -19,6 +19,7 @@ internal sealed class GameplayClient : IDisposable, Proxy.IGameplayMatchServiceC
         _channel;
 
     private MatchRecord[] _matchHistory = Array.Empty<MatchRecord>();
+    private bool _hasExcludedHistoryMatches;
     private readonly Dictionary<long, MatchRecording> _recordings =
         new Dictionary<long, MatchRecording>();
     private readonly HashSet<long> _observedMatches = new HashSet<long>();
@@ -61,6 +62,17 @@ internal sealed class GameplayClient : IDisposable, Proxy.IGameplayMatchServiceC
         _channel.RecoveryFailed += failure =>
             RemoteCall.ReportSessionRejection(failure, _sessionToken);
         _channel.ConnectionLost += () => ConnectionLost?.Invoke();
+    }
+
+    internal bool HasExcludedHistoryMatches
+    {
+        get
+        {
+            lock (_matchDataLock)
+            {
+                return _hasExcludedHistoryMatches;
+            }
+        }
     }
 
     internal event Action<MatchStateSnapshot>? StateChanged;
@@ -215,12 +227,13 @@ internal sealed class GameplayClient : IDisposable, Proxy.IGameplayMatchServiceC
     {
         async Task LoadHistory(Proxy.GameplayMatchServiceClient client)
         {
-            Proxy.MatchSummary[] history = await client.GetMatchHistoryAsync(
+            Proxy.MatchHistoryResult result = await client.GetMatchHistoryAsync(
                 _sessionToken).ConfigureAwait(false);
-            MatchRecord[] matches = history.Select(MatchContractMapper.MapRecord).ToArray();
+            MatchRecord[] matches = result.Matches.Select(MatchContractMapper.MapRecord).ToArray();
             lock (_matchDataLock)
             {
                 _matchHistory = matches;
+                _hasExcludedHistoryMatches = result.HasExcludedMatches;
             }
         }
         return SendMatchOperation(LoadHistory, cancellation, nameof(LoadMatchHistory));

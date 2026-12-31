@@ -8,6 +8,7 @@ using ReversiGameSystem.Server.Contracts.Faults;
 using ReversiGameSystem.Server.Contracts.Services;
 using ApplicationEntry = ReversiGameSystem.Server.Application.Leaderboards.LeaderboardEntry;
 using ContractEntry = ReversiGameSystem.Server.Contracts.Leaderboards.LeaderboardEntry;
+using ContractResult = ReversiGameSystem.Server.Contracts.Leaderboards.LeaderboardResult;
 
 namespace ReversiGameSystem.Server.ServiceApi;
 
@@ -31,14 +32,14 @@ public sealed class LeaderboardService : ILeaderboardService
     /// Returns the top global leaderboard entries up to the requested limit.
     /// </summary>
     /// <param name="maximumEntries">The maximum number of leaderboard entries to return.</param>
-    /// <returns>The ordered leaderboard entries.</returns>
+    /// <returns>The ordered entries and an indicator of excluded inconsistent matches.</returns>
     /// <exception cref="FaultException{LeaderboardFault}">
     /// A declared leaderboard rejection occurred.
     /// </exception>
     /// <exception cref="FaultException{ServiceFault}">
     /// A controlled technical failure prevented the server from completing the operation.
     /// </exception>
-    public ContractEntry[] GetLeaderboard(int maximumEntries)
+    public ContractResult GetLeaderboard(int maximumEntries)
     {
         LeaderboardResult result = _applicationService.GetLeaderboard(maximumEntries);
         ThrowFaultIfFailed(result.Status);
@@ -47,7 +48,11 @@ public sealed class LeaderboardService : ILeaderboardService
             ?? throw new InvalidOperationException(
                 "A successful leaderboard result must contain entries.");
 
-        return entries.Select(MapEntry).ToArray();
+        return new ContractResult
+        {
+            Entries = entries.Select(MapEntry).ToArray(),
+            HasExcludedMatches = result.HasExcludedMatches
+        };
     }
 
     private static void ThrowFaultIfFailed(LeaderboardStatus status)

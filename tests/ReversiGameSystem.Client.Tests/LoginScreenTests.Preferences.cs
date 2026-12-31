@@ -205,8 +205,24 @@ public sealed partial class LoginScreenTests
         VerifyPreferencesFailure(connectionFailed, VerifyNavigation, failSavingTimeZone: true);
     }
 
+    [TestMethod]
+    [DataRow(false, "BoardBackground_LoadMessage")]
+    [DataRow(true, "BoardBackground_LoadConnectionMessage")]
+    public void Login_BackgroundLoadFails_ShowsImageWarningAndContinues(
+        bool connectionFailed, string messageKey)
+    {
+        void VerifyWarning(string message, bool menuRequested, ClientSession session)
+        {
+            Assert.AreEqual(
+                (Message: LocalizationManager.Instance[messageKey], MenuRequested: true),
+                (Message: message, MenuRequested: menuRequested));
+        }
+        VerifyPreferencesFailure(connectionFailed, VerifyWarning, failLoadingBackground: true);
+    }
+
     private static void VerifyPreferencesFailure(bool connectionFailed,
-        Action<string, bool, ClientSession> verify, bool failSavingTimeZone = false)
+        Action<string, bool, ClientSession> verify, bool failSavingTimeZone = false,
+        bool failLoadingBackground = false)
     {
         const long AccountId = 7;
         ClientSession session = new ClientSession();
@@ -220,7 +236,7 @@ public sealed partial class LoginScreenTests
         FaultException<ServerProxy.ServiceFault> failure =
             new FaultException<ServerProxy.ServiceFault>(new ServerProxy.ServiceFault());
         Task<PreferencesStatus>? pendingLoad = null;
-        if (!failSavingTimeZone)
+        if (!failSavingTimeZone && !failLoadingBackground)
         {
             pendingLoad = connectionFailed
                 ? Task.FromResult(PreferencesStatus.ServiceUnavailable)
@@ -229,6 +245,9 @@ public sealed partial class LoginScreenTests
         PreferencesClientFake preferences = new PreferencesClientFake
         {
             PendingLoad = pendingLoad,
+            BackgroundStatus = failLoadingBackground && connectionFailed
+                ? PreferencesStatus.ServiceUnavailable : PreferencesStatus.Success,
+            BackgroundFailure = failLoadingBackground && !connectionFailed ? failure : null,
             WriteStatus = failSavingTimeZone && connectionFailed
                 ? PreferencesStatus.ServiceUnavailable : PreferencesStatus.Success,
             WriteFailure = failSavingTimeZone && !connectionFailed ? failure : null

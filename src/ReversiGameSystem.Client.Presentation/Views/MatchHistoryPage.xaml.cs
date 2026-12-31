@@ -43,6 +43,12 @@ public partial class MatchHistoryPage : Page
             {
                 ShowFailure(status, "MatchHistory_ConnectionFailedMessage");
             }
+            else if (viewModel.IsCurrentSession() && viewModel.HasExcludedMatches)
+            {
+                historyLoadingIndicator.Tag = false;
+                _dialogService.ShowWarning(this, "MatchHistory_ExcludedMatchesTitle",
+                    "MatchHistory_ExcludedMatchesMessage");
+            }
         }
         catch (OperationCanceledException) when (!viewModel.IsCurrentSession())
         {
@@ -64,8 +70,7 @@ public partial class MatchHistoryPage : Page
         if (_viewModel != null)
         {
             historyItemsControl.IsEnabled = !_viewModel.IsBusy;
-            emptyHistoryTextBlock.Visibility = !_viewModel.IsBusy
-                && _viewModel.IsHistoryAvailable && _viewModel.Matches.Length == 0
+            emptyHistoryTextBlock.Visibility = _viewModel.IsHistoryEmpty
                 ? Visibility.Visible : Visibility.Collapsed;
         }
     }

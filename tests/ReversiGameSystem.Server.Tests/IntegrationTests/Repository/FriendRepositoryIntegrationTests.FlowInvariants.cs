@@ -180,8 +180,6 @@ public sealed partial class FriendRepositoryIntegrationTests
         ReversiGameSystemEntities context, long matchId, long accountId, byte seat, string username)
     {
         const string RegisteredType = "REGISTERED";
-        const string BlackColor = "BLACK";
-        const string WhiteColor = "WHITE";
         const byte FirstSeat = 1;
         context.MatchParticipant.Add(new MatchParticipant
         {
@@ -190,7 +188,6 @@ public sealed partial class FriendRepositoryIntegrationTests
             accountId = accountId,
             participantTypeCode = RegisteredType,
             displayNameSnapshot = username,
-            pieceColorCode = seat == FirstSeat ? BlackColor : WhiteColor,
             joinedAtUtc = DateTime.UtcNow,
             isCreator = seat == FirstSeat
         });

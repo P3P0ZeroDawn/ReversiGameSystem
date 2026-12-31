@@ -20,6 +20,7 @@ namespace ReversiGameSystem.Views;
 public partial class SettingsPage : Page
 {
     private const string LoadPreferencesPrefix = "Settings_LoadPreferences";
+    private const string LoadBackgroundPrefix = "BoardBackground_Load";
     private const string PieceStylePrefix = "Settings_ChangePieceStyle";
     private const string CustomBackgroundPrefix = "Settings_ChangeCustomBackground";
     private const string BackgroundImagePrefix = "BoardBackground_Update";
@@ -76,12 +77,19 @@ public partial class SettingsPage : Page
     {
         try
         {
-            ShowFailure(await _viewModel.LoadPreferences(), LoadPreferencesPrefix);
+            PreferencesStatus status = await _viewModel.LoadPreferences();
+            string resourcePrefix = _viewModel.IsBackgroundUnavailable
+                ? LoadBackgroundPrefix : LoadPreferencesPrefix;
+            ShowFailure(status, resourcePrefix);
         }
         catch (FaultException<Proxy.ServiceFault> exception)
         {
-            ReportPreferencesFailure(exception, nameof(SettingsViewModel.LoadPreferences),
-                LoadPreferencesPrefix);
+            string operation = _viewModel.IsBackgroundUnavailable
+                ? nameof(IPlayerPreferencesClient.LoadBoardBackground)
+                : nameof(SettingsViewModel.LoadPreferences);
+            string resourcePrefix = _viewModel.IsBackgroundUnavailable
+                ? LoadBackgroundPrefix : LoadPreferencesPrefix;
+            ReportPreferencesFailure(exception, operation, resourcePrefix);
         }
     }
 

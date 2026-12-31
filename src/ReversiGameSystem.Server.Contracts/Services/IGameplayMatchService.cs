@@ -181,7 +181,7 @@ public interface IGameplayMatchService
     /// The opaque session token identifying the caller.
     /// </param>
     /// <returns>
-    /// The authorized account matches in descending registration time order.
+    /// The valid account matches in descending registration time order and an exclusion indicator.
     /// </returns>
     /// <exception cref="FaultException{MatchFault}">
     /// A declared match rejection occurred.
@@ -196,7 +196,7 @@ public interface IGameplayMatchService
     [FaultContract(typeof(MatchFault), Namespace = ContractNamespaces.Data)]
     [FaultContract(typeof(SessionFault), Namespace = ContractNamespaces.Data)]
     [FaultContract(typeof(ServiceFault), Namespace = ContractNamespaces.Diagnostics)]
-    public MatchSummary[] GetMatchHistory(string sessionToken);
+    public MatchHistoryResult GetMatchHistory(string sessionToken);
 
     /// <summary>
     /// Retrieves coherent match details and confirmed board frames for authorized replay.

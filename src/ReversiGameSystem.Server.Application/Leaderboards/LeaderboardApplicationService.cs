@@ -23,16 +23,15 @@ public sealed class LeaderboardApplicationService
             return new LeaderboardResult(LeaderboardStatus.InvalidMaximumEntries);
         }
 
-        IReadOnlyList<LeaderboardPlayer> players =
-            _leaderboardRepository.GetLeaderboardPlayers();
-        List<LeaderboardPlayer> rankedPlayers = players
+        LeaderboardPlayersResult result = _leaderboardRepository.GetLeaderboardPlayers();
+        List<LeaderboardPlayer> rankedPlayers = result.Players
             .OrderByDescending(player => player.Wins)
             .ThenByDescending(CalculateWinRate)
             .ThenBy(player => player.Username, StringComparer.OrdinalIgnoreCase)
             .Take(maximumEntries)
             .ToList();
 
-        return new LeaderboardResult(CreateEntries(rankedPlayers));
+        return new LeaderboardResult(CreateEntries(rankedPlayers), result.HasExcludedMatches);
     }
 
     private static IReadOnlyList<LeaderboardEntry> CreateEntries(

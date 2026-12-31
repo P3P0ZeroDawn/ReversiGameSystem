@@ -27,6 +27,8 @@ internal sealed class LeaderboardClient
         _createClient = createClient ?? throw new ArgumentNullException(nameof(createClient));
     }
 
+    internal bool HasExcludedMatches { get; private set; }
+
     internal LeaderboardEntry[] ReadLeaderboard()
     {
         return (LeaderboardEntry[])_entries.Clone();
@@ -34,10 +36,10 @@ internal sealed class LeaderboardClient
 
     internal async Task<LeaderboardStatus> LoadLeaderboard(int maximumEntries)
     {
-        Proxy.LeaderboardEntry[] remoteEntries;
+        Proxy.LeaderboardResult result;
         try
         {
-            remoteEntries = await SendLeaderboardOperation(
+            result = await SendLeaderboardOperation(
                 client => client.GetLeaderboardAsync(maximumEntries));
         }
         catch (FaultException<Proxy.LeaderboardFault> fault)
@@ -53,6 +55,7 @@ internal sealed class LeaderboardClient
         {
             return LeaderboardStatus.ServiceUnavailable;
         }
+        Proxy.LeaderboardEntry[] remoteEntries = result.Entries;
         LeaderboardEntry[] entries = new LeaderboardEntry[remoteEntries.Length];
         for (int index = 0; index < remoteEntries.Length; index++)
         {
@@ -65,6 +68,7 @@ internal sealed class LeaderboardClient
         }
 
         _entries = entries;
+        HasExcludedMatches = result.HasExcludedMatches;
         return LeaderboardStatus.Success;
     }
 

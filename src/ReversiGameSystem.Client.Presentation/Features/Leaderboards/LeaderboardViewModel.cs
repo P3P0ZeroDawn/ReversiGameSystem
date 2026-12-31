@@ -33,6 +33,7 @@ internal sealed class LeaderboardViewModel : INotifyPropertyChanged
     public LeaderboardItem[] Rows { get; private set; } = Array.Empty<LeaderboardItem>();
     public bool IsBusy { get; private set; }
     public bool IsLoaded { get; private set; }
+    public bool HasExcludedMatches { get; private set; }
     public bool CanViewProfiles { get; private set; }
 
     internal void EnableLeaderboardLoading(bool canViewProfiles = true)
@@ -40,6 +41,7 @@ internal sealed class LeaderboardViewModel : INotifyPropertyChanged
         _active = true;
         CanViewProfiles = canViewProfiles;
         Rows = Array.ConvertAll(_client.ReadLeaderboard(), entry => new LeaderboardItem(entry));
+        HasExcludedMatches = _client.HasExcludedMatches;
         IsLoaded = false;
         NotifyChanged();
     }
@@ -77,6 +79,7 @@ internal sealed class LeaderboardViewModel : INotifyPropertyChanged
                 Rows = Array.ConvertAll(_client.ReadLeaderboard(),
                     entry => new LeaderboardItem(entry));
                 IsLoaded = true;
+                HasExcludedMatches = _client.HasExcludedMatches;
                 RefreshLanguage();
             }
             return status;

@@ -136,7 +136,7 @@ public sealed class MultiplayerMatchSystemTests
         MatchConclusion conclusion = gameplayTwo.Channel.ForfeitMatch(
             playerTwo.SessionToken,
             matchId);
-        LeaderboardEntry[] ranking = leaderboard.Channel.GetLeaderboard(10);
+        LeaderboardEntry[] ranking = leaderboard.Channel.GetLeaderboard(10).Entries;
 
         int expectedAvailableCount = 1;
         long expectedMinVersion = 1L;

@@ -72,12 +72,19 @@ jobs:
             "src/ReversiGameSystem.Server.Persistence/Model/VerificationCode.cs"
           ) -join ","
 
+          $coverageExclusions = @(
+            "database/**/*.sql",
+            "scripts/**/*.ps1",
+            "tools/UpdateServiceReference.ps1"
+          ) -join ","
+
           dotnet sonarscanner begin `
             /k:"${{ vars.SONAR_PROJECT_KEY }}" `
             /o:"${{ vars.SONAR_ORGANIZATION }}" `
             /d:sonar.token="${{ secrets.SONAR_TOKEN }}" `
             /d:sonar.cs.vscoveragexml.reportsPaths="coverage.xml" `
             /d:sonar.exclusions="$exclusions" `
+            /d:sonar.coverage.exclusions="$coverageExclusions" `
             /d:sonar.tsql.file.suffixes=".sql,.tsql" `
             /d:sonar.plsql.file.suffixes=".plsql"
 

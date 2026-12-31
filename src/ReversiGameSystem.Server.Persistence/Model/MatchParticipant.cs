@@ -28,7 +28,6 @@ namespace ReversiGameSystem.Server.Persistence.Model
         public Nullable<long> accountId { get; set; }
         public string participantTypeCode { get; set; }
         public string displayNameSnapshot { get; set; }
-        public string pieceColorCode { get; set; }
         public string resultCode { get; set; }
         public Nullable<byte> finalPieceCount { get; set; }
         public byte consecutiveTimeoutCount { get; set; }

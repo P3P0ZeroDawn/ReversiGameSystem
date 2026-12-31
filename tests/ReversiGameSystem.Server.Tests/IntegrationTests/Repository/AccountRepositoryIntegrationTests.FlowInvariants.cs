@@ -17,7 +17,6 @@ public sealed partial class AccountRepositoryIntegrationTests
     private const string ManualMoveSourceCode = "MANUAL";
     private const string HistoricalEndReasonCode = "NO_LEGAL_MOVES";
     private const string RegisteredParticipantType = "REGISTERED";
-    private const string HistoricalPieceColor = "BLACK";
     private const byte HistoricalSeatNumber = 1;
     private const byte HistoricalPieceCount = 40;
     private const byte HistoricalMoveRow = 2;
@@ -174,7 +173,6 @@ public sealed partial class AccountRepositoryIntegrationTests
             accountId = accountId,
             participantTypeCode = RegisteredParticipantType,
             displayNameSnapshot = SampleUsername,
-            pieceColorCode = HistoricalPieceColor,
             resultCode = WinningResultCode,
             finalPieceCount = HistoricalPieceCount,
             joinedAtUtc = HistoricalTimestampUtc,

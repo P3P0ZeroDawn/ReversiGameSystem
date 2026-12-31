@@ -54,6 +54,8 @@ internal sealed class SettingsViewModel : INotifyPropertyChanged
 
     public bool HasLoadedBackground { get; private set; }
 
+    public bool IsBackgroundUnavailable { get; private set; }
+
     public bool CanEdit
     {
         get
@@ -98,6 +100,7 @@ internal sealed class SettingsViewModel : INotifyPropertyChanged
         {
             return PreferencesStatus.OperationInProgress;
         }
+        IsBackgroundUnavailable = false;
         IsLoading = true;
         NotifyState();
         try
@@ -115,12 +118,14 @@ internal sealed class SettingsViewModel : INotifyPropertyChanged
             }
             ApplyConfirmedPreferences();
             IsLoaded = true;
+            IsBackgroundUnavailable = true;
             status = await _client.LoadBoardBackground(_sessionToken);
             if (status != PreferencesStatus.Success || !IsCurrentSession())
             {
                 return CurrentStatus(status);
             }
             ApplyConfirmedBackground();
+            IsBackgroundUnavailable = false;
             return PreferencesStatus.Success;
         }
         finally

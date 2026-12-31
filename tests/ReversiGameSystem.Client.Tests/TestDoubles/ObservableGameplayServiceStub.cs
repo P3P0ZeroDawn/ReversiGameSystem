@@ -18,7 +18,7 @@ internal interface IObservableGameplayTestService
     [OperationContract]
     [FaultContract(typeof(Proxy.MatchFault))]
     [FaultContract(typeof(Proxy.ServiceFault))]
-    public Proxy.MatchSummary[] GetMatchHistory(string sessionToken);
+    public Proxy.MatchHistoryResult GetMatchHistory(string sessionToken);
     [OperationContract]
     [FaultContract(typeof(Proxy.MatchFault))]
     [FaultContract(typeof(Proxy.ServiceFault))]
@@ -125,6 +125,7 @@ internal sealed class ObservableGameplayServiceStub
     internal Proxy.AvailableMatch[] AvailableMatches { get; set; } =
         Array.Empty<Proxy.AvailableMatch>();
     internal int HistoryCalls { get; private set; }
+    internal bool HasExcludedMatches { get; set; }
     internal int DetailsCalls { get; private set; }
     internal int OpenCalls { get; private set; }
     internal int MoveHistoryCalls { get; private set; }
@@ -232,7 +233,7 @@ internal sealed class ObservableGameplayServiceStub
         OpenCalls++;
     }
 
-    public Proxy.MatchSummary[] GetMatchHistory(string sessionToken)
+    public Proxy.MatchHistoryResult GetMatchHistory(string sessionToken)
     {
         HistoryCalls++;
         if (HistoryFailure.HasValue)
@@ -241,7 +242,11 @@ internal sealed class ObservableGameplayServiceStub
                 new Proxy.MatchFault { Reason = HistoryFailure.Value });
         }
         BeforeHistoryResponse?.Invoke();
-        return History;
+        return new Proxy.MatchHistoryResult
+        {
+            Matches = History,
+            HasExcludedMatches = HasExcludedMatches
+        };
     }
 
     public Proxy.MatchDetails GetMatchDetails(string sessionToken, long matchId)

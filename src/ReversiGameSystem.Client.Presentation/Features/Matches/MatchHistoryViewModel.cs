@@ -28,6 +28,7 @@ internal sealed class MatchHistoryViewModel : INotifyPropertyChanged
         if (!_session.IsGuest && _session.AccountId.HasValue && _gameplay != null)
         {
             _history = _gameplay.ReadMatchHistory();
+            HasExcludedMatches = _gameplay.HasExcludedHistoryMatches;
             RefreshLanguage();
         }
     }
@@ -36,6 +37,14 @@ internal sealed class MatchHistoryViewModel : INotifyPropertyChanged
     public MatchHistoryItem[] Matches { get; private set; } = Array.Empty<MatchHistoryItem>();
     public bool IsBusy { get; private set; }
     public bool IsHistoryAvailable { get; private set; }
+    public bool HasExcludedMatches { get; private set; }
+    public bool IsHistoryEmpty
+    {
+        get
+        {
+            return !IsBusy && IsHistoryAvailable && !HasExcludedMatches && Matches.Length == 0;
+        }
+    }
 
     internal async Task<MatchStatus> LoadHistory()
     {
@@ -60,6 +69,7 @@ internal sealed class MatchHistoryViewModel : INotifyPropertyChanged
             if (status == MatchStatus.Success)
             {
                 _history = _gameplay.ReadMatchHistory();
+                HasExcludedMatches = _gameplay.HasExcludedHistoryMatches;
                 IsHistoryAvailable = true;
                 RefreshLanguage();
             }
@@ -134,6 +144,7 @@ internal sealed class MatchHistoryViewModel : INotifyPropertyChanged
         _history = Array.Empty<MatchRecord>();
         IsHistoryAvailable = false;
         Matches = Array.Empty<MatchHistoryItem>();
+        HasExcludedMatches = false;
         NotifyChanged();
     }
 

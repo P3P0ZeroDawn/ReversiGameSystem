@@ -7,7 +7,7 @@ namespace ReversiGameSystem.Server.Application.Matches;
 
 public static class GameplayMatchRules
 {
-    private const int MaximumConsecutiveTimeouts = 3;
+    public const int MaximumConsecutiveTimeouts = 3;
     private const int BlackSeatNumber = ReversiEngine.Black;
     private const int WhiteSeatNumber = ReversiEngine.White;
     private static readonly object RandomSyncRoot = new object();

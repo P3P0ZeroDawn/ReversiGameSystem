@@ -2054,4 +2054,34 @@
   <data name="LoginScreen_SavedLanguageResourcesMessage" xml:space="preserve">
     <value>No se pudo cargar tu idioma preferido. Continuarás en {0}. Puedes elegir otro desde el selector de idioma.</value>
   </data>
+  <data name="BoardBackground_LoadTitle" xml:space="preserve">
+    <value>Fondo no disponible</value>
+  </data>
+  <data name="BoardBackground_LoadMessage" xml:space="preserve">
+    <value>Un problema del servidor impidió cargar tu fondo personalizado. Tus demás opciones están disponibles. Por favor, inténtalo de nuevo más tarde.</value>
+  </data>
+  <data name="BoardBackground_LoadConnectionMessage" xml:space="preserve">
+    <value>Se perdió la comunicación con el servidor al cargar tu fondo personalizado. Tus demás opciones están disponibles. Por favor, inténtalo de nuevo más tarde.</value>
+  </data>
+  <data name="MatchHistory_ExcludedMatchesTitle" xml:space="preserve">
+    <value>Historial de partidas incompleto</value>
+  </data>
+  <data name="MatchHistory_ExcludedMatchesMessage" xml:space="preserve">
+    <value>Algunas partidas no se muestran porque sus datos guardados están incompletos o presentan inconsistencias.</value>
+  </data>
+  <data name="PlayerStatistics_ExcludedMatchesTitle" xml:space="preserve">
+    <value>Estadísticas incompletas</value>
+  </data>
+  <data name="PlayerStatistics_ExcludedMatchesMessage" xml:space="preserve">
+    <value>Algunas partidas no se incluyeron en las estadísticas porque sus datos guardados están incompletos o presentan inconsistencias.</value>
+  </data>
+  <data name="Leaderboard_ExcludedMatchesMessage" xml:space="preserve">
+    <value>La clasificación no incluye algunas partidas con datos guardados incompletos o inconsistentes.</value>
+  </data>
+  <data name="AccountInformation_PartialProfileTitle" xml:space="preserve">
+    <value>Perfil parcialmente disponible</value>
+  </data>
+  <data name="AccountInformation_PictureAndStatisticsFailureMessage" xml:space="preserve">
+    <value>{0}&#10;&#10;Algunas partidas no se incluyeron en las estadísticas porque sus datos guardados están incompletos o presentan inconsistencias.</value>
+  </data>
 </root>

@@ -216,7 +216,8 @@ public sealed class ContractArchitectureTests
             int expectedOrder = index + 1;
             bool expectedIsRequired = !parts[0].EndsWith("?", StringComparison.Ordinal);
             if ((type.Name == "MatchConclusion" && property.Name == "IsPersistencePending")
-                || (type.Name == "IssuedVerificationCode" && property.Name == "IsReused"))
+                || (type.Name == "IssuedVerificationCode" && property.Name == "IsReused")
+                || property.Name == "HasExcludedMatches")
             {
                 expectedIsRequired = false;
             }

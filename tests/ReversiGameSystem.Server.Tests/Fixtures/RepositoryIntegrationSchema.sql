@@ -97,7 +97,6 @@ CREATE TABLE dbo.MatchParticipant (
     accountId bigint NULL REFERENCES dbo.Account(accountId),
     participantTypeCode varchar(20) NOT NULL,
     displayNameSnapshot nvarchar(50) NULL,
-    pieceColorCode varchar(10) NOT NULL CHECK (pieceColorCode IN ('BLACK', 'WHITE')),
     resultCode varchar(10) NULL
         CHECK (resultCode IS NULL OR resultCode IN ('WIN', 'LOSS', 'DRAW')),
     finalPieceCount tinyint NULL,
@@ -140,8 +139,6 @@ CREATE TABLE dbo.ChatMessage (
 
 CREATE TABLE dbo.ModerationRule (
     ruleCode varchar(50) NOT NULL PRIMARY KEY,
-    violationThreshold tinyint NULL,
-    muteDurationSeconds int NULL,
     isEnabled bit NOT NULL
 );
 
@@ -150,13 +147,11 @@ CREATE TABLE dbo.ModerationPattern (
     ruleCode varchar(50) NOT NULL REFERENCES dbo.ModerationRule(ruleCode),
     localeCode varchar(35) NOT NULL REFERENCES dbo.SupportedLocale(localeCode),
     patternValue nvarchar(200) NOT NULL,
-    patternTypeCode varchar(20) NOT NULL,
     isEnabled bit NOT NULL
 );
 
 CREATE TABLE dbo.ChatViolation (
     violationId bigint IDENTITY NOT NULL PRIMARY KEY,
-    detectionEventId uniqueidentifier NOT NULL UNIQUE,
     matchId bigint NOT NULL,
     offenderSeatNumber tinyint NOT NULL,
     ruleCode varchar(50) NOT NULL REFERENCES dbo.ModerationRule(ruleCode),
@@ -174,8 +169,8 @@ CREATE TABLE dbo.ChatMute (
     CHECK (endsAtUtc > startsAtUtc)
 );
 
-INSERT INTO dbo.ModerationRule (ruleCode, violationThreshold, muteDurationSeconds, isEnabled)
-VALUES ('REVIEW_BLOCKED_WORD', 3, 600, 1);
+INSERT INTO dbo.ModerationRule (ruleCode, isEnabled)
+VALUES ('REVIEW_BLOCKED_WORD', 1);
 
-INSERT INTO dbo.ModerationPattern (ruleCode, localeCode, patternValue, patternTypeCode, isEnabled)
-VALUES ('REVIEW_BLOCKED_WORD', 'en-US', N'blockedword', 'WORD', 1);
+INSERT INTO dbo.ModerationPattern (ruleCode, localeCode, patternValue, isEnabled)
+VALUES ('REVIEW_BLOCKED_WORD', 'en-US', N'blockedword', 1);

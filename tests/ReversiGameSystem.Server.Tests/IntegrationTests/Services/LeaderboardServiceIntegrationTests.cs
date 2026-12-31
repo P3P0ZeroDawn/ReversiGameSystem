@@ -50,7 +50,7 @@ public sealed class LeaderboardServiceIntegrationTests
             new LeaderboardPlayer(expectedAccountId, "PlayerOne", "image", 6, 3)
         };
 
-        ContractLeaderboardEntry[] actualEntries = _channel.GetLeaderboard(10);
+        ContractLeaderboardEntry[] actualEntries = _channel.GetLeaderboard(10).Entries;
         int actualCount = actualEntries.Length;
         int actualPosition = actualEntries[0].Position;
         long actualAccountId = actualEntries[0].Account.AccountId;
@@ -64,6 +64,16 @@ public sealed class LeaderboardServiceIntegrationTests
         Assert.AreEqual(expectedHasImage, actualHasImage);
         Assert.AreEqual(expectedWinRate, actualWinRate);
         Assert.AreEqual(expectedWasCalled, actualWasCalled);
+    }
+
+    [TestMethod]
+    public void GetLeaderboard_ExcludedMatchesThroughWcf_PreservesWarning()
+    {
+        _repository.HasExcludedMatches = true;
+
+        bool actual = _channel.GetLeaderboard(10).HasExcludedMatches;
+
+        Assert.IsTrue(actual);
     }
 
     [TestMethod]

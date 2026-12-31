@@ -21,6 +21,18 @@ public sealed class PlayerProfileServiceGetTests : PlayerProfileServiceTestBase
     }
 
     [TestMethod]
+    public void GetPlayerProfile_ExcludedMatches_PreservesWarning()
+    {
+        string token = AddAuthenticatedSession(10L, "PlayerTen");
+        Profiles.ProfileResult = new ProfileResult<PlayerProfile>(
+            new PlayerProfile(10L, "PlayerTen", null, 1, 0, 0, hasExcludedMatches: true));
+
+        bool actual = Service.GetPlayerProfile(token, null).HasExcludedMatches;
+
+        Assert.IsTrue(actual);
+    }
+
+    [TestMethod]
     [DataRow(null, SessionFailure.MissingSessionToken)]
     [DataRow("invalid-token", SessionFailure.InvalidSession)]
     public void GetPlayerProfile_RejectedSession_ThrowsSessionFault(

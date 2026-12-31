@@ -23,7 +23,7 @@ public static class EnvironmentSettings
         if (value == null || string.IsNullOrWhiteSpace(value))
         {
             throw new InvalidOperationException(
-                $"The {name} variable is required in the environment or local .env file.");
+                $"The {name} variable is required in the environment or local .env.server file.");
         }
 
         return value;
@@ -41,7 +41,7 @@ public static class EnvironmentSettings
         DirectoryInfo? directory = new DirectoryInfo(start);
         while (directory != null && visited.Add(directory.FullName))
         {
-            string path = Path.Combine(directory.FullName, ".env");
+            string path = Path.Combine(directory.FullName, ".env.server");
             if (File.Exists(path))
             {
                 return path;

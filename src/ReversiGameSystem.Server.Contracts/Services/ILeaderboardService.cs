@@ -18,7 +18,7 @@ public interface ILeaderboardService
     /// The maximum entry count, from 1 through 100 inclusive.
     /// </param>
     /// <returns>
-    /// The ordered leaderboard entries, or an empty array when no accounts qualify.
+    /// The ordered entries and an indication of excluded inconsistent matches.
     /// </returns>
     /// <exception cref="FaultException{LeaderboardFault}">
     /// A declared leaderboard rejection occurred.
@@ -29,5 +29,5 @@ public interface ILeaderboardService
     [OperationContract]
     [FaultContract(typeof(LeaderboardFault), Namespace = ContractNamespaces.Data)]
     [FaultContract(typeof(ServiceFault), Namespace = ContractNamespaces.Diagnostics)]
-    public LeaderboardEntry[] GetLeaderboard(int maximumEntries);
+    public LeaderboardResult GetLeaderboard(int maximumEntries);
 }

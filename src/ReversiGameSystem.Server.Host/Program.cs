@@ -135,7 +135,8 @@ internal static class Program
                         clock,
                         loggerFactory.CreateLogger<EmailDeliveryWorker>(),
                         emailDeliveryStore);
-                    HtmlEmailTemplateRenderer templateRenderer = new HtmlEmailTemplateRenderer();
+                    HtmlEmailTemplateRenderer templateRenderer = new HtmlEmailTemplateRenderer(
+                        loggerFactory.CreateLogger<HtmlEmailTemplateRenderer>());
                     TemplatedEmailSender templatedEmailSender = new TemplatedEmailSender(
                         templateRenderer,
                         emailBuffer,
@@ -162,8 +163,10 @@ internal static class Program
                             friendshipApplicationService,
                             presenceRegistry,
                             friendshipSubscriptions);
-                        MatchRepository matchRepository = new MatchRepository(
-                            loggerFactory.CreateLogger<MatchRepository>());
+                        ILogger<MatchRepository> matchLogger =
+                            loggerFactory.CreateLogger<MatchRepository>();
+                        MatchRepository matchRepository = new MatchRepository(matchLogger,
+                            failure => StoredMatchExclusionLog.Write(matchLogger, failure));
                         MatchApplicationService matchApplicationService =
                             new MatchApplicationService(
                                 sessions,
@@ -333,7 +336,7 @@ internal static class Program
                                                 PlayerProfileApplicationService>()),
                                         loggerFactory),
                                     CreateServiceHost(
-                                        CreateLeaderboardService(),
+                                        CreateLeaderboardService(loggerFactory),
                                         loggerFactory),
                                     CreateServiceHost(
                                         CreatePlayerPreferencesService(loggerFactory, sessions),
@@ -449,7 +452,8 @@ internal static class Program
         SessionStore sessions,
         ILogger<PlayerProfileApplicationService> logger)
     {
-        PlayerProfileRepository profiles = new PlayerProfileRepository();
+        PlayerProfileRepository profiles = new PlayerProfileRepository(
+            failure => StoredMatchExclusionLog.Write(logger, failure));
         PlayerImageRepository images = new PlayerImageRepository(GetProfileImageDirectory());
         PlayerProfileApplicationService applicationService =
             new PlayerProfileApplicationService(
@@ -475,9 +479,11 @@ internal static class Program
         return new PlayerPreferencesService(applicationService);
     }
 
-    private static LeaderboardService CreateLeaderboardService()
+    private static LeaderboardService CreateLeaderboardService(ILoggerFactory loggerFactory)
     {
-        LeaderboardRepository leaderboard = new LeaderboardRepository();
+        ILogger<LeaderboardRepository> logger = loggerFactory.CreateLogger<LeaderboardRepository>();
+        LeaderboardRepository leaderboard = new LeaderboardRepository(
+            failure => StoredMatchExclusionLog.Write(logger, failure));
         LeaderboardApplicationService applicationService =
             new LeaderboardApplicationService(leaderboard);
         return new LeaderboardService(applicationService);

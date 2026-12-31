@@ -7,6 +7,8 @@ using System.Reflection;
 using System.Resources;
 using System.Text;
 using System.Text.RegularExpressions;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using ReversiGameSystem.Server.Application.Common;
 using TimeZoneNames;
 
@@ -53,11 +55,13 @@ public sealed class HtmlEmailTemplateRenderer
         SpanishLanguage
     };
 
+    private readonly ILogger<HtmlEmailTemplateRenderer> _logger;
     private readonly Dictionary<string, RenderedEmailTemplate> _templates =
         new Dictionary<string, RenderedEmailTemplate>(StringComparer.Ordinal);
 
-    public HtmlEmailTemplateRenderer()
+    public HtmlEmailTemplateRenderer(ILogger<HtmlEmailTemplateRenderer>? logger = null)
     {
+        _logger = logger ?? NullLogger<HtmlEmailTemplateRenderer>.Instance;
         Assembly assembly = typeof(HtmlEmailTemplateRenderer).Assembly;
         foreach (string templateName in RequiredTemplates)
         {
@@ -114,7 +118,7 @@ public sealed class HtmlEmailTemplateRenderer
         return rendered;
     }
 
-    private static string FormatVerificationValidity(string templateName,
+    private string FormatVerificationValidity(string templateName,
         IReadOnlyDictionary<string, string> values, string language)
     {
         CultureInfo culture = CultureInfo.GetCultureInfo(language);
@@ -137,7 +141,7 @@ public sealed class HtmlEmailTemplateRenderer
         return string.Format(culture, format, value);
     }
 
-    private static string FormatLocalExpiration(
+    private string FormatLocalExpiration(
         IReadOnlyDictionary<string, string> values, CultureInfo culture)
     {
         if (!values.TryGetValue("TimeZoneId", out string? zoneId)
@@ -164,6 +168,9 @@ public sealed class HtmlEmailTemplateRenderer
         catch (Exception exception) when (exception is TimeZoneNotFoundException
             or InvalidTimeZoneException)
         {
+            _logger.LogWarning(
+                "Email expiration could not be localized because the configured time zone "
+                    + "is invalid. Fallback: code validity duration.");
             return string.Empty;
         }
     }

@@ -264,7 +264,7 @@ public sealed class GameplayMatchService : IGameplayMatchService
     /// <exception cref="FaultException{ServiceFault}">
     /// A controlled technical failure prevented the server from completing the operation.
     /// </exception>
-    public MatchSummary[] GetMatchHistory(string sessionToken)
+    public MatchHistoryResult GetMatchHistory(string sessionToken)
     {
         MatchResult<long> accountResult = _applicationService.GetSessionAccountId(sessionToken);
         ThrowFaultIfFailed(accountResult.Status);
@@ -274,9 +274,12 @@ public sealed class GameplayMatchService : IGameplayMatchService
 
         Match[] matches = RequireValue(result);
         long accountId = accountResult.Value;
-        return matches
-            .Select(match => MatchContractMapper.MapSummary(match, accountId))
-            .ToArray();
+        return new MatchHistoryResult
+        {
+            Matches = matches.Select(match => MatchContractMapper.MapSummary(match, accountId))
+                .ToArray(),
+            HasExcludedMatches = result.HasExcludedMatches
+        };
     }
 
     /// <summary>

@@ -11,7 +11,8 @@ public sealed class PlayerProfile
         string? profileImageUri,
         int wins,
         int losses,
-        int draws)
+        int draws,
+        bool hasExcludedMatches = false)
     {
         AccountId = accountId;
         Username = username;
@@ -19,6 +20,7 @@ public sealed class PlayerProfile
         Wins = wins;
         Losses = losses;
         Draws = draws;
+        HasExcludedMatches = hasExcludedMatches;
         MatchesPlayed = wins + losses + draws;
         WinRate = 0d;
         if (MatchesPlayed > 0)
@@ -42,6 +44,8 @@ public sealed class PlayerProfile
     public int Draws { get; }
 
     public double WinRate { get; }
+
+    public bool HasExcludedMatches { get; }
 }
 
 public enum ProfileStatus

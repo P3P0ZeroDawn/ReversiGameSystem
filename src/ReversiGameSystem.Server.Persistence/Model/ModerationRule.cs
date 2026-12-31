@@ -22,8 +22,6 @@ namespace ReversiGameSystem.Server.Persistence.Model
         }
     
         public string ruleCode { get; set; }
-        public Nullable<byte> violationThreshold { get; set; }
-        public Nullable<int> muteDurationSeconds { get; set; }
         public bool isEnabled { get; set; }
     
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]

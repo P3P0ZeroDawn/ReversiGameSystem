@@ -286,9 +286,10 @@ public enum MatchStatus
 
 public sealed class MatchResult<T>
 {
-    public MatchResult(T value)
+    public MatchResult(T value, bool hasExcludedMatches = false)
     {
         Value = value ?? throw new ArgumentNullException(nameof(value));
+        HasExcludedMatches = hasExcludedMatches;
         Status = MatchStatus.Success;
     }
 
@@ -304,6 +305,8 @@ public sealed class MatchResult<T>
         Status = status;
         Value = default;
     }
+
+    public bool HasExcludedMatches { get; }
 
     public MatchStatus Status { get; }
 

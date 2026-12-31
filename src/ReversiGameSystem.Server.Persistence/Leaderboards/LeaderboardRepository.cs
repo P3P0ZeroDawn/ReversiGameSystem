@@ -1,6 +1,9 @@
+using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using ReversiGameSystem.Server.Application.Leaderboards;
+using ReversiGameSystem.Server.Persistence.Matches;
 using ReversiGameSystem.Server.Persistence.Model;
 
 namespace ReversiGameSystem.Server.Persistence.Leaderboards;
@@ -8,15 +11,24 @@ namespace ReversiGameSystem.Server.Persistence.Leaderboards;
 public sealed class LeaderboardRepository : ILeaderboardRepository
 {
     private const string ActiveAccountStatusCode = "ACTIVE";
-    private const string FinishedMatchStatusCode = "FINISHED";
     private const string WinResultCode = "WIN";
 
-    public IReadOnlyList<LeaderboardPlayer> GetLeaderboardPlayers()
+    private readonly Action<InvalidDataException>? _reportExclusion;
+
+    public LeaderboardRepository(Action<InvalidDataException>? reportExclusion = null)
+    {
+        _reportExclusion = reportExclusion;
+    }
+
+    public LeaderboardPlayersResult GetLeaderboardPlayers()
     {
         using ReversiGameSystemEntities context = new ReversiGameSystemEntities();
         List<LeaderboardAccount> accounts = LoadActiveAccounts(context);
-        List<PlayerResultCount> resultCounts = LoadMatchResultCounts(context);
-        return CreatePlayers(accounts, resultCounts);
+        (Model.MatchParticipant[] Participants, bool HasExcludedMatches) valid =
+            MatchDatabase.LoadStatisticalParticipants(context, _reportExclusion);
+        List<PlayerResultCount> resultCounts = LoadMatchResultCounts(valid.Participants);
+        return new LeaderboardPlayersResult(
+            CreatePlayers(accounts, resultCounts), valid.HasExcludedMatches);
     }
 
     private static List<LeaderboardAccount> LoadActiveAccounts(
@@ -35,14 +47,10 @@ public sealed class LeaderboardRepository : ILeaderboardRepository
     }
 
     private static List<PlayerResultCount> LoadMatchResultCounts(
-        ReversiGameSystemEntities context)
+        IEnumerable<Model.MatchParticipant> participants)
     {
-        return context.MatchParticipant
-            .AsNoTracking()
-            .Where(participant => participant.accountId.HasValue
-                && participant.GameMatch1.statusCode == FinishedMatchStatusCode
-                && participant.GameMatch1.countsTowardStatistics
-                && participant.resultCode != null)
+        return participants
+            .Where(participant => participant.accountId.HasValue)
             .GroupBy(participant => new
             {
                 AccountId = participant.accountId ?? 0L,
