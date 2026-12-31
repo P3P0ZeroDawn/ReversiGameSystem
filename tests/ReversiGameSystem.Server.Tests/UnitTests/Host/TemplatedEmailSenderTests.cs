@@ -88,7 +88,7 @@ public sealed class TemplatedEmailSenderTests
 
         renderer.Render(EmailTemplateNames.VerificationLogin, CreateValues(zoneId));
 
-        Assert.AreEqual(0, logger.Entries.Count);
+        Assert.IsEmpty(logger.Entries);
     }
 
     private static Dictionary<string, string> CreateValues(string zoneId)

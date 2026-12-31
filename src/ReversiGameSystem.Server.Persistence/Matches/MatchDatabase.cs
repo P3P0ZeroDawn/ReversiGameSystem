@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Data.Entity;
 using System.Data.SqlClient;
+using System.IO;
 using System.Linq;
 using ReversiGameSystem.Server.Application.Matches;
 using ReversiGameSystem.Server.Domain.Matches;
@@ -104,7 +106,7 @@ internal static class MatchDatabase
         return sourceCode;
     }
 
-    private static string MoveOrigin(string sourceCode)
+    internal static string MoveOrigin(string sourceCode)
     {
         string origin = MoveOrigins.Player;
         if (string.Equals(sourceCode, TimeoutMoveSourceCode, StringComparison.OrdinalIgnoreCase))
@@ -214,38 +216,54 @@ internal static class MatchDatabase
 
     private static void ApplyReplayMoves(Match mapped, GameMatch match)
     {
-        if (match.GameMove == null || !match.GameMove.Any())
-        {
-            return;
-        }
+        (int[] Board, MatchMove[] Moves) replay =
+            StoredMatchValidator.ValidateAndReconstruct(match);
+        mapped.Board = replay.Board;
+        mapped.Moves = replay.Moves.ToList();
+        mapped.MatchStateVersion = replay.Moves.Length;
+        mapped.LastMove = replay.Moves.LastOrDefault();
+    }
 
-        int[] board = ReversiEngine.CreateInitialBoard();
-        List<MatchMove> moves = new List<MatchMove>();
-        GameMove[] sortedMoves = match.GameMove.OrderBy(move => move.moveNumber).ToArray();
-        for (int i = 0; i < sortedMoves.Length; i++)
+    internal static (Model.MatchParticipant[] Participants, bool HasExcludedMatches)
+        LoadStatisticalParticipants(ReversiGameSystemEntities context,
+            Action<InvalidDataException>? reportExclusion, long? accountId = null)
+    {
+        GameMatch[] matches = context.GameMatch.AsNoTracking()
+            .Include(match => match.MatchParticipant1)
+            .Include(match => match.GameMove)
+            .Where(match => match.countsTowardStatistics
+                && (match.statusCode == FinishedStatusCode
+                    || match.statusCode == InconclusiveStatusCode)
+                && (!accountId.HasValue || match.MatchParticipant1.Any(
+                    player => player.accountId == accountId.Value)))
+            .ToArray();
+        (Match[] Matches, bool HasExcludedMatches) valid =
+            MapValidMatches(matches, reportExclusion);
+        HashSet<long> validIds = new HashSet<long>(valid.Matches.Select(match => match.Id));
+        Model.MatchParticipant[] participants = matches
+            .Where(match => validIds.Contains(match.matchId))
+            .SelectMany(match => match.MatchParticipant1).ToArray();
+        return (participants, valid.HasExcludedMatches);
+    }
+
+    internal static (Match[] Matches, bool HasExcludedMatches) MapValidMatches(
+        IEnumerable<GameMatch> matches, Action<InvalidDataException>? reportExclusion)
+    {
+        List<Match> validMatches = new List<Match>();
+        bool hasExcludedMatches = false;
+        foreach (GameMatch match in matches)
         {
-            GameMove entity = sortedMoves[i];
-            int[] flipped = ReversiEngine.ApplyMove(
-                board,
-                entity.rowIndex,
-                entity.columnIndex,
-                entity.seatNumber);
-            MatchMove moveModel = new MatchMove
+            try
             {
-                MoveNumber = entity.moveNumber,
-                SeatNumber = entity.seatNumber,
-                Row = entity.rowIndex,
-                Column = entity.columnIndex,
-                PlayedAtUtc = DateTime.SpecifyKind(entity.playedAtUtc, DateTimeKind.Utc),
-                FlippedPieceCount = flipped.Length,
-                Origin = MoveOrigin(entity.moveSourceCode)
-            };
-            moves.Add(moveModel);
+                validMatches.Add(Map(match));
+            }
+            catch (InvalidDataException failure)
+                when (StoredMatchValidator.IsValidationFailure(failure))
+            {
+                hasExcludedMatches = true;
+                reportExclusion?.Invoke(failure);
+            }
         }
-
-        mapped.Board = board;
-        mapped.Moves = moves;
-        mapped.MatchStateVersion = moves.Count;
-        mapped.LastMove = moves[moves.Count - 1];
+        return (validMatches.ToArray(), hasExcludedMatches);
     }
 }

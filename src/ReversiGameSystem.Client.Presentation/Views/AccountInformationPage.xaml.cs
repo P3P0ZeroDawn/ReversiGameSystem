@@ -189,7 +189,7 @@ public partial class AccountInformationPage : Page
             }
             else if (IsLoaded && viewModel.IsCurrentSession())
             {
-                _dialogService.ShowError(this, "AccountInformation_PictureLoadFailureTitle",
+                ShowProfilePictureFailure(viewModel,
                     "AccountInformation_PictureDisplayFailureMessage");
             }
             string operation = statisticsRequested
@@ -218,6 +218,11 @@ public partial class AccountInformationPage : Page
         {
             ShowProfileLoadError(viewModel, statisticsRequested,
                 status == ProfileStatus.ServiceUnavailable);
+        }
+        else if (viewModel.HasExcludedMatches)
+        {
+            _dialogService.ShowWarning(this, "PlayerStatistics_ExcludedMatchesTitle",
+                "PlayerStatistics_ExcludedMatchesMessage");
         }
     }
 
@@ -289,8 +294,7 @@ public partial class AccountInformationPage : Page
             string pictureMessageKey = connectionFailed
                 ? "AccountInformation_PictureLoadFailureMessageConnection"
                 : "AccountInformation_PictureLoadFailureMessage";
-            _dialogService.ShowError(this, "AccountInformation_PictureLoadFailureTitle",
-                pictureMessageKey);
+            ShowProfilePictureFailure(viewModel, pictureMessageKey);
             return;
         }
         if (statisticsRequested)
@@ -303,6 +307,21 @@ public partial class AccountInformationPage : Page
                 ? "AccountInformation_LoadFailureMessageConnection"
                 : "AccountInformation_LoadFailureMessage";
             _dialogService.ShowError(this, "AccountInformation_LoadFailureTitle", messageKey);
+        }
+    }
+
+    private void ShowProfilePictureFailure(PlayerProfileViewModel viewModel, string messageKey)
+    {
+        if (viewModel.HasExcludedMatches)
+        {
+            _dialogService.ShowError(this, "AccountInformation_PartialProfileTitle",
+                "AccountInformation_PictureAndStatisticsFailureMessage",
+                LocalizationManager.Instance[messageKey]);
+        }
+        else
+        {
+            _dialogService.ShowError(this,
+                "AccountInformation_PictureLoadFailureTitle", messageKey);
         }
     }
 

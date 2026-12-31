@@ -236,7 +236,7 @@ internal sealed class PlayerProfileClient
             statistics.Wins, statistics.Losses, statistics.Draws, statistics.WinRate);
         PlayerAccount account = new PlayerAccount(profile.Account.AccountId,
             profile.Account.Username, profile.HasProfileImage);
-        return new PlayerProfile(account, confirmed);
+        return new PlayerProfile(account, confirmed, profile.HasExcludedMatches);
     }
 
     private static ProfileStatus MapProfileStatus(Proxy.ProfileFailure failure)

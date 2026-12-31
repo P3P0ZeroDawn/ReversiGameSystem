@@ -189,6 +189,7 @@ public sealed class PlayerProfileService : IPlayerProfileService
                 Username = profile.Username
             },
             HasProfileImage = !string.IsNullOrWhiteSpace(profile.ProfileImageUri),
+            HasExcludedMatches = profile.HasExcludedMatches,
             Statistics = new ReversiGameSystem.Server.Contracts.Players.PlayerStatistics
             {
                 MatchesPlayed = profile.MatchesPlayed,

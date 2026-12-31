@@ -1,4 +1,5 @@
 using ReversiGameSystem.Friendships;
+
 namespace ReversiGameSystem.Profiles;
 
 internal enum ProfileStatus
@@ -18,14 +19,17 @@ internal enum ProfileStatus
 
 internal sealed class PlayerProfile
 {
-    internal PlayerProfile(PlayerAccount account, ProfileStatistics statistics)
+    internal PlayerProfile(PlayerAccount account, ProfileStatistics statistics,
+        bool hasExcludedMatches = false)
     {
         Account = account;
         Statistics = statistics;
+        HasExcludedMatches = hasExcludedMatches;
     }
 
     public PlayerAccount Account { get; }
     public ProfileStatistics Statistics { get; }
+    public bool HasExcludedMatches { get; }
 }
 
 internal sealed class ProfileStatistics

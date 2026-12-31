@@ -494,6 +494,7 @@ public sealed partial class PlayerProfileViewModelTests
         internal int UsernameWrites { get; private set; }
         internal int ImageWrites { get; private set; }
         internal bool FailProfile { get; set; }
+        internal bool HasExcludedMatches { get; set; }
         internal bool FailImage { get; set; }
         internal bool FailImageSave { get; set; }
         internal bool CorruptImage { get; set; }
@@ -548,6 +549,7 @@ public sealed partial class PlayerProfileViewModelTests
                     Username = _username
                 },
                 HasProfileImage = _hasImage,
+                HasExcludedMatches = HasExcludedMatches,
                 Statistics = new Proxy.PlayerStatistics
                 {
                     MatchesPlayed = 4,

@@ -186,12 +186,24 @@ public sealed class GameplayMatchServiceTests : GameplayMatchServiceTestBase
         Matches.MatchHistoryResult = new MatchResult<Match[]>(new Match[] { finished });
         int expectedCount = 1;
 
-        MatchSummary[] actualSummaries = Service.GetMatchHistory(token);
+        MatchSummary[] actualSummaries = Service.GetMatchHistory(token).Matches;
         int actualCount = actualSummaries.Length;
         long actualMatchId = actualSummaries[0].MatchId;
 
         Assert.AreEqual(expectedCount, actualCount);
         Assert.AreEqual(expectedMatchId, actualMatchId);
+    }
+
+    [TestMethod]
+    public void GetMatchHistory_ExcludedMatches_PreservesWarning()
+    {
+        string token = AddAuthenticatedSession(10L, "PlayerOne");
+        Matches.MatchHistoryResult = new MatchResult<Match[]>(
+            Array.Empty<Match>(), hasExcludedMatches: true);
+
+        bool actual = Service.GetMatchHistory(token).HasExcludedMatches;
+
+        Assert.IsTrue(actual);
     }
 
     [TestMethod]

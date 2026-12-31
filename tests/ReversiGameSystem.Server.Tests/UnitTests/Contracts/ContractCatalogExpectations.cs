@@ -49,7 +49,7 @@ internal static class ContractCatalogExpectations
             },
             ["ILeaderboardService"] = new[]
             {
-                "LeaderboardEntry[] GetLeaderboard(int maximumEntries)",
+                "LeaderboardResult GetLeaderboard(int maximumEntries)",
             },
             ["IFriendshipService"] = new[]
             {
@@ -107,7 +107,7 @@ internal static class ContractCatalogExpectations
                 "MatchStateSnapshot PlacePiece(string sessionToken, PiecePlacement placement)",
                 "MatchConclusion ForfeitMatch(string sessionToken, long matchId)",
                 "MatchStateSnapshot ObserveMatch(string sessionToken, long matchId)",
-                "MatchSummary[] GetMatchHistory(string sessionToken)",
+                "MatchHistoryResult GetMatchHistory(string sessionToken)",
                 "MatchDetails GetMatchDetails(string sessionToken, long matchId)",
                 "MoveRecord[] GetMoveHistory(string sessionToken, long matchId)",
             },
@@ -178,6 +178,7 @@ internal static class ContractCatalogExpectations
                 "AccountReference Account",
                 "bool HasProfileImage",
                 "PlayerStatistics Statistics",
+                "bool HasExcludedMatches",
             },
             ["PlayerStatistics"] = new[]
             {
@@ -193,6 +194,16 @@ internal static class ContractCatalogExpectations
                 "string? TimeZoneId",
                 "string PieceStyleCode",
                 "bool UseCustomBoardBackground",
+            },
+            ["LeaderboardResult"] = new[]
+            {
+                "LeaderboardEntry[] Entries",
+                "bool HasExcludedMatches",
+            },
+            ["MatchHistoryResult"] = new[]
+            {
+                "MatchSummary[] Matches",
+                "bool HasExcludedMatches",
             },
             ["LeaderboardEntry"] = new[]
             {

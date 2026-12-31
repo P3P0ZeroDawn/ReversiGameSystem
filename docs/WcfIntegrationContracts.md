@@ -72,7 +72,7 @@ Todas las operaciones declaran `PreferencesFault`, `SessionFault` y `ServiceFaul
 ### `ILeaderboardService`
 
 ```csharp
-LeaderboardEntry[] GetLeaderboard(int maximumEntries);
+LeaderboardResult GetLeaderboard(int maximumEntries);
 ```
 
 La operación declara `LeaderboardFault` y `ServiceFault`.
@@ -130,7 +130,7 @@ MatchStateSnapshot GetMatchState(string sessionToken, long matchId);
 MatchStateSnapshot PlacePiece(string sessionToken, PiecePlacement placement);
 MatchConclusion ForfeitMatch(string sessionToken, long matchId);
 MatchStateSnapshot ObserveMatch(string sessionToken, long matchId);
-MatchSummary[] GetMatchHistory(string sessionToken);
+MatchHistoryResult GetMatchHistory(string sessionToken);
 MatchDetails GetMatchDetails(string sessionToken, long matchId);
 MoveRecord[] GetMoveHistory(string sessionToken, long matchId);
 ```
@@ -197,10 +197,11 @@ Los miembros aparecen en su orden contractual.
 | `GuestSession` | `string SessionToken`, `string DisplayName`, `DateTime ExpiresAtUtc` |
 | `NewAccount` | `string VerificationCode`, `string Username`, `string EmailAddress`, `string Password`, `string PreferredLocaleCode`, `ImageContent? ProfileImage` |
 | `ImageContent` | `string MediaType`, `byte[] Content` |
-| `PlayerProfile` | `AccountReference Account`, `bool HasProfileImage`, `PlayerStatistics Statistics` |
+| `PlayerProfile` | `AccountReference Account`, `bool HasProfileImage`, `PlayerStatistics Statistics`, `bool HasExcludedMatches` (opcional) |
 | `PlayerStatistics` | `int MatchesPlayed`, `int Wins`, `int Losses`, `int Draws`, `double WinRate` |
 | `PlayerPreferences` | `string PreferredLocaleCode`, `string? TimeZoneId`, `string PieceStyleCode`, `bool UseCustomBoardBackground` |
 | `LeaderboardEntry` | `int Position`, `AccountReference Account`, `bool HasProfileImage`, `int MatchesPlayed`, `int Wins`, `double WinRate` |
+| `LeaderboardResult` | `LeaderboardEntry[] Entries`, `bool HasExcludedMatches` (opcional) |
 | `PlayerSummary` | `AccountReference Account`, `bool HasProfileImage` |
 | `FriendRequest` | `string RequestId`, `AccountReference Sender`, `AccountReference Recipient`, `DateTime CreatedAtUtc` |
 | `FriendSummary` | `AccountReference Account`, `bool HasProfileImage`, `bool IsOnline` |
@@ -214,9 +215,23 @@ Los miembros aparecen en su orden contractual.
 | `MoveRecord` | `int MoveNumber`, `int SeatNumber`, `int Row`, `int Column`, `DateTime PlayedAtUtc`, `int FlippedPieceCount`, `MoveOrigin Origin` |
 | `MatchConclusion` | `long MatchId`, `long MatchStateVersion`, `MatchEndReason Reason`, `int? WinnerSeatNumber`, `int? AbandoningSeatNumber`, `int BlackPieceCount`, `int WhitePieceCount`, `DateTime EndedAtUtc`, `bool IsPersistencePending` (opcional; `true` indica guardado aún no confirmado, sin cambiar el resultado de la partida) |
 | `MatchSummary` | `long MatchId`, `MatchParticipantSummary[] Participants`, `int AssignedSeatNumber`, `MatchState State`, `DateTime RecordedAtUtc`, `int BlackPieceCount`, `int WhitePieceCount`, `MatchConclusion? Conclusion` |
+| `MatchHistoryResult` | `MatchSummary[] Matches`, `bool HasExcludedMatches` (opcional) |
 | `MatchDetails` | `long MatchId`, `long MatchStateVersion`, `MatchParticipantSummary[] Participants`, `int TurnDurationSeconds`, `MatchState State`, `DateTime RecordedAtUtc`, `MatchConclusion? Conclusion`, `MoveRecord[] Moves`, `BoardCellState[][] BoardFrames` |
 | `MatchChatEntry` | `long MatchId`, `int MessageNumber`, `int SenderSeatNumber`, `string Content`, `DateTime SentAtUtc` |
 | `ChatMuteNotification` | `long MatchId`, `string ReasonCode`, `DateTime StartsAtUtc`, `DateTime EndsAtUtc` |
+
+`HasExcludedMatches` indica que la consulta excluyó al menos una partida cuyos datos
+guardados no superaron la validación del servidor. El historial conserva las partidas
+válidas y las estadísticas de perfil y clasificación se calculan únicamente con resultados
+válidos. Si todas las partidas se excluyen, la colección queda vacía o las estadísticas
+quedan en cero, conservando el indicador en `true`. Los identificadores y motivos de
+exclusión se registran en el servidor; no se transmiten al jugador. Los fallos de acceso
+a datos y demás errores ajenos a esta validación siguen devolviendo los faults habituales.
+La consulta directa de una repetición inválida se rechaza.
+
+Los retornos de `GetLeaderboard` y `GetMatchHistory` sustituyen los arrays anteriores por
+respuestas que incluyen la colección y el indicador; requieren actualizar conjuntamente
+el servidor y el proxy del cliente.
 
 Las colecciones correctas sin elementos se serializan como arrays vacíos. Los miembros y
 retornos opcionales están marcados con `?`. Las fechas que representan instantes usan UTC.

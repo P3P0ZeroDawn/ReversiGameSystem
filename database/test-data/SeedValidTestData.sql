@@ -340,13 +340,13 @@ BEGIN TRY
          resultCode, finalPieceCount, consecutiveTimeoutCount, joinedAtUtc, isCreator)
     VALUES (@matchId, 1, (SELECT AccountId FROM @accountIds WHERE TestNumber = 3),
         'REGISTERED', N'TestCarla',
-        'LOSS', 10, 3, DATEADD(SECOND, -30, @startedUtc), 1);
+        'LOSS', 8, 3, DATEADD(SECOND, -30, @startedUtc), 1);
     INSERT INTO dbo.MatchParticipant
         (matchId, seatNumber, accountId, participantTypeCode, displayNameSnapshot,
          resultCode, finalPieceCount, consecutiveTimeoutCount, joinedAtUtc, isCreator)
     VALUES (@matchId, 2, (SELECT AccountId FROM @accountIds WHERE TestNumber = 4),
         'REGISTERED', N'TestDavid',
-        'WIN', 5, 0, DATEADD(SECOND, 0, @startedUtc), 0);
+        'WIN', 6, 0, DATEADD(SECOND, 0, @startedUtc), 0);
     INSERT INTO dbo.GameMove
         (matchId, moveNumber, seatNumber, rowIndex, columnIndex, moveSourceCode, playedAtUtc)
     VALUES
@@ -359,8 +359,7 @@ BEGIN TRY
         (@matchId, 7, 1, 3, 6, 'TIMEOUT_AUTOMATIC', DATEADD(SECOND, 100, @startedUtc)),
         (@matchId, 8, 2, 2, 6, 'MANUAL', DATEADD(SECOND, 110, @startedUtc)),
         (@matchId, 9, 1, 3, 2, 'TIMEOUT_AUTOMATIC', DATEADD(SECOND, 150, @startedUtc)),
-        (@matchId, 10, 2, 4, 6, 'MANUAL', DATEADD(SECOND, 160, @startedUtc)),
-        (@matchId, 11, 1, 4, 1, 'TIMEOUT_AUTOMATIC', DATEADD(SECOND, 200, @startedUtc));
+        (@matchId, 10, 2, 4, 6, 'MANUAL', DATEADD(SECOND, 160, @startedUtc));
 
     SET @startedUtc = DATEADD(SECOND, 30, DATEADD(HOUR, 4, @baseUtc));
     SET @endedUtc = DATEADD(SECOND, 600, @startedUtc);

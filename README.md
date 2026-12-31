@@ -144,7 +144,7 @@ It creates:
   only the last account is disabled. All use the public, **test-only** password
   `ReversiTest!2026`, stored as independently salted hashes.
 - Six friendship relationships covering accepted, pending, rejected and removed states.
-- Seven concluded matches with 269 legal moves: a normal win, a draw, abandonment,
+- Seven concluded matches with 268 legal moves: a normal win, a draw, abandonment,
   inactivity, system opponent, guest opponent and an inconclusive connection loss.
   Only the four finished registered-versus-registered matches count toward statistics.
 - Two chat messages, three moderation violations and one already expired mute.

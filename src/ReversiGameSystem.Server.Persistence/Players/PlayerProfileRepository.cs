@@ -4,8 +4,10 @@ using System.Data;
 using System.Data.Entity;
 using System.Data.Entity.Infrastructure;
 using System.Data.SqlClient;
+using System.IO;
 using System.Linq;
 using ReversiGameSystem.Server.Application.Players;
+using ReversiGameSystem.Server.Persistence.Matches;
 using ReversiGameSystem.Server.Persistence.Model;
 
 namespace ReversiGameSystem.Server.Persistence.Players;
@@ -13,12 +15,18 @@ namespace ReversiGameSystem.Server.Persistence.Players;
 public sealed class PlayerProfileRepository : IPlayerProfileRepository
 {
     private const string ActiveAccountStatusCode = "ACTIVE";
-    private const string FinishedMatchStatusCode = "FINISHED";
     private const string WinResultCode = "WIN";
     private const string LossResultCode = "LOSS";
     private const string DrawResultCode = "DRAW";
     private const int SqlUniqueIndexViolationNumber = 2601;
     private const int SqlUniqueConstraintViolationNumber = 2627;
+
+    private readonly Action<InvalidDataException>? _reportExclusion;
+
+    public PlayerProfileRepository(Action<InvalidDataException>? reportExclusion = null)
+    {
+        _reportExclusion = reportExclusion;
+    }
 
     public ProfileResult<PlayerProfile> GetProfile(long accountId)
     {
@@ -142,7 +150,7 @@ public sealed class PlayerProfileRepository : IPlayerProfileRepository
         }
     }
 
-    private static ProfileResult<PlayerProfile> LoadProfile(
+    private ProfileResult<PlayerProfile> LoadProfile(
         ReversiGameSystemEntities context,
         long accountId)
     {
@@ -162,27 +170,25 @@ public sealed class PlayerProfileRepository : IPlayerProfileRepository
             return new ProfileResult<PlayerProfile>(ProfileStatus.AccountNotFound);
         }
 
-        List<ResultCount> resultCounts = LoadResultCounts(context, accountId);
+        (Model.MatchParticipant[] Participants, bool HasExcludedMatches) valid =
+            MatchDatabase.LoadStatisticalParticipants(context, _reportExclusion, accountId);
+        List<ResultCount> resultCounts = LoadResultCounts(valid.Participants, accountId);
         PlayerProfile profile = new PlayerProfile(
             identity.AccountId,
             identity.Username,
             identity.ProfileImageUri,
             GetResultCount(resultCounts, WinResultCode),
             GetResultCount(resultCounts, LossResultCode),
-            GetResultCount(resultCounts, DrawResultCode));
+            GetResultCount(resultCounts, DrawResultCode), valid.HasExcludedMatches);
         return new ProfileResult<PlayerProfile>(profile);
     }
 
     private static List<ResultCount> LoadResultCounts(
-        ReversiGameSystemEntities context,
+        IEnumerable<Model.MatchParticipant> participants,
         long accountId)
     {
-        return context.MatchParticipant
-            .AsNoTracking()
-            .Where(participant => participant.accountId == accountId
-                && participant.GameMatch1.statusCode == FinishedMatchStatusCode
-                && participant.GameMatch1.countsTowardStatistics
-                && participant.resultCode != null)
+        return participants
+            .Where(participant => participant.accountId == accountId)
             .GroupBy(participant => participant.resultCode)
             .Select(group => new ResultCount
             {

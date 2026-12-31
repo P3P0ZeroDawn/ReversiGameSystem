@@ -5,6 +5,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Server.Application.Leaderboards;
 using ReversiGameSystem.Server.Persistence.Leaderboards;
 using ReversiGameSystem.Server.Persistence.Model;
+using ReversiGameSystem.Server.Tests.TestDoubles;
 
 namespace ReversiGameSystem.Server.Tests.IntegrationTests.Repository;
 
@@ -47,7 +48,7 @@ public sealed class LeaderboardRepositoryIntegrationTests : RepositoryIntegratio
         LeaderboardRepository repository = new LeaderboardRepository();
         int expectedPlayerCount = 1;
 
-        IReadOnlyList<LeaderboardPlayer> actualPlayers = repository.GetLeaderboardPlayers();
+        IReadOnlyList<LeaderboardPlayer> actualPlayers = repository.GetLeaderboardPlayers().Players;
 
         Assert.HasCount(expectedPlayerCount, actualPlayers);
         Assert.AreEqual(expectedActiveId, actualPlayers[0].AccountId);
@@ -71,7 +72,7 @@ public sealed class LeaderboardRepositoryIntegrationTests : RepositoryIntegratio
         int expectedAlphaWins = 1;
         int expectedBetaWins = 0;
 
-        IReadOnlyList<LeaderboardPlayer> actualPlayers = repository.GetLeaderboardPlayers();
+        IReadOnlyList<LeaderboardPlayer> actualPlayers = repository.GetLeaderboardPlayers().Players;
         LeaderboardPlayer actualAlpha = actualPlayers.Single(player => player.AccountId == alphaId);
         LeaderboardPlayer actualBeta = actualPlayers.Single(player => player.AccountId == betaId);
 
@@ -124,6 +125,10 @@ public sealed class LeaderboardRepositoryIntegrationTests : RepositoryIntegratio
             joinedAtUtc = nowUtc,
             isCreator = false
         });
+        if (match.statusCode == "FINISHED")
+        {
+            StoredMatchTestData.CompleteFixture(match, seed.FirstResultCode!);
+        }
         context.SaveChanges();
     }
 

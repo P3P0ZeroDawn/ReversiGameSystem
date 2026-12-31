@@ -175,10 +175,16 @@ public partial class MainMenuPage : Page
 
     private void RenderLeaderboard()
     {
-        leaderboardStatusTextBlock.Visibility = Visibility.Collapsed;
         topWinnersItemsControl.ItemsSource = _leaderboardViewModel.Rows;
+        leaderboardStatusTextBlock.Visibility = Visibility.Collapsed;
+        if (_leaderboardViewModel.IsLoaded && _leaderboardViewModel.HasExcludedMatches)
+        {
+            _dialogService.ShowQueryFailure(leaderboardStatusTextBlock,
+                "Leaderboard_ExcludedMatchesMessage");
+        }
         topWinnersEmptyTextBlock.Visibility = _leaderboardViewModel.IsLoaded
-            && _leaderboardViewModel.Rows.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+            && !_leaderboardViewModel.HasExcludedMatches && _leaderboardViewModel.Rows.Length == 0
+            ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void ShowLeaderboardError(bool connectionFailed)

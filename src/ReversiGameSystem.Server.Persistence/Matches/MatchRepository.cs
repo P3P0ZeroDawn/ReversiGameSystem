@@ -6,6 +6,7 @@ using System.Data.Entity;
 using System.Data.Entity.Core;
 using System.Data.SqlClient;
 using System.Diagnostics.CodeAnalysis;
+using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using Microsoft.Extensions.Logging;
@@ -34,9 +35,13 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
         "Match {MatchId} could not be persisted. Its state remains pending for retry.";
     private readonly ILogger<MatchRepository> _logger;
 
-    public MatchRepository(ILogger<MatchRepository> logger)
+    private readonly Action<InvalidDataException>? _reportExclusion;
+
+    public MatchRepository(ILogger<MatchRepository> logger,
+        Action<InvalidDataException>? reportExclusion = null)
     {
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        _reportExclusion = reportExclusion;
     }
 
     public MatchResult<Match> StartSystemMatch(MatchPlayer player, long matchId, DateTime now)
@@ -772,13 +777,9 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
             .OrderByDescending(candidate => candidate.createdAtUtc)
             .ToArray();
 
-        List<Match> results = new List<Match>(matches.Length);
-        for (int i = 0; i < matches.Length; i++)
-        {
-            results.Add(MatchDatabase.Map(matches[i]));
-        }
-
-        return new MatchResult<Match[]>(results.ToArray());
+        (Match[] Matches, bool HasExcludedMatches) valid =
+            MatchDatabase.MapValidMatches(matches, _reportExclusion);
+        return new MatchResult<Match[]>(valid.Matches, valid.HasExcludedMatches);
     }
 
     public MatchResult<Match> LoadMatchForObservation(long accountId, long matchId)

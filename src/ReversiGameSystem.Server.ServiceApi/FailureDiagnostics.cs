@@ -128,6 +128,16 @@ public static class FailureDiagnostics
             diagnostic.Append("AffectedAccountId: ")
                 .AppendLine(accountId.ToString(CultureInfo.InvariantCulture));
         }
+        if (error.Data[FailureContext.MatchIdKey] is long matchId && matchId > 0)
+        {
+            diagnostic.Append("MatchId: ")
+                .AppendLine(matchId.ToString(CultureInfo.InvariantCulture));
+        }
+        if (error.Data[FailureContext.MatchDataFailureKey] is StoredMatchFailureReason matchFailure
+            && Enum.IsDefined(typeof(StoredMatchFailureReason), matchFailure))
+        {
+            diagnostic.Append("MatchDataFailure: ").AppendLine(matchFailure.ToString());
+        }
         if (error.Data[FailureContext.ImageFailureReasonKey] is ImageFailureReason reason
             && Enum.IsDefined(typeof(ImageFailureReason), reason))
         {

@@ -25,7 +25,7 @@ public sealed class GetLeaderboardTests : LeaderboardServiceTestBase
         bool expectedHasProfileImage = true;
         double expectedWinRate = 0.7d;
 
-        ContractEntry[] entries = Service.GetLeaderboard(10);
+        ContractEntry[] entries = Service.GetLeaderboard(10).Entries;
         ContractEntry actualEntry = entries[0];
 
         Assert.AreEqual(expectedPosition, actualEntry.Position);
@@ -50,7 +50,7 @@ public sealed class GetLeaderboardTests : LeaderboardServiceTestBase
         };
         bool expectedHasProfileImage = false;
 
-        ContractEntry[] entries = Service.GetLeaderboard(10);
+        ContractEntry[] entries = Service.GetLeaderboard(10).Entries;
         bool actualHasProfileImage = entries[0].HasProfileImage;
 
         Assert.AreEqual(expectedHasProfileImage, actualHasProfileImage);

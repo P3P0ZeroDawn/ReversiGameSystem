@@ -90,7 +90,7 @@ public sealed class SystemAndGuestMatchSystemTests
             player.SessionToken,
             waitingLobby.MatchId);
         sessionScope.Channel.CloseSession(guestSession.SessionToken);
-        LeaderboardEntry[] ranking = leaderboardScope.Channel.GetLeaderboard(10);
+        LeaderboardEntry[] ranking = leaderboardScope.Channel.GetLeaderboard(10).Entries;
 
         long expectedMinVersion = 1L;
         int expectedWinnerSeat = 2;

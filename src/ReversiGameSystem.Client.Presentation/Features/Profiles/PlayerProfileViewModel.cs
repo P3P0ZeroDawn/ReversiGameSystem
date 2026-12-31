@@ -38,6 +38,13 @@ internal sealed class PlayerProfileViewModel : INotifyPropertyChanged
     public bool IsPictureUnavailable { get; private set; }
     public bool IsProfileImageSaved { get; private set; }
     public bool IsOwnProfile { get; }
+    public bool HasExcludedMatches
+    {
+        get
+        {
+            return _profile?.HasExcludedMatches == true;
+        }
+    }
     public bool IsBusy { get; private set; }
     public bool IsReady
     {
@@ -179,7 +186,8 @@ internal sealed class PlayerProfileViewModel : INotifyPropertyChanged
                 if (profile != null)
                 {
                     _profile = new PlayerProfile(new PlayerAccount(profile.Account.AccountId,
-                        username, profile.Account.HasProfileImage), profile.Statistics);
+                        username, profile.Account.HasProfileImage), profile.Statistics,
+                        profile.HasExcludedMatches);
                 }
                 _session.UpdateUsername(username);
             }
@@ -227,7 +235,8 @@ internal sealed class PlayerProfileViewModel : INotifyPropertyChanged
                 if (_profile != null)
                 {
                     _profile = new PlayerProfile(new PlayerAccount(_profile.Account.AccountId,
-                        _profile.Account.Username, true), _profile.Statistics);
+                        _profile.Account.Username, true), _profile.Statistics,
+                        _profile.HasExcludedMatches);
                 }
                 status = await LoadConfirmedImage();
             }

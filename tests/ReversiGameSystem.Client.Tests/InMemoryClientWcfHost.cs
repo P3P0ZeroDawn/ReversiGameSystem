@@ -410,7 +410,7 @@ internal sealed class InMemoryClientWcfHost : IDisposable
         [FaultContract(typeof(Proxy.MatchFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.SessionFault), Namespace = ContractsNamespace)]
         [FaultContract(typeof(Proxy.ServiceFault), Namespace = DiagnosticsNamespace)]
-        public Proxy.MatchSummary[] GetMatchHistory(string sessionToken);
+        public Proxy.MatchHistoryResult GetMatchHistory(string sessionToken);
 
         [OperationContract]
         [FaultContract(typeof(Proxy.MatchFault), Namespace = ContractsNamespace)]
@@ -1175,9 +1175,9 @@ internal sealed class InMemoryClientWcfHost : IDisposable
             throw new NotSupportedException();
         }
 
-        public Proxy.MatchSummary[] GetMatchHistory(string sessionToken)
+        public Proxy.MatchHistoryResult GetMatchHistory(string sessionToken)
         {
-            return Array.Empty<Proxy.MatchSummary>();
+            return new Proxy.MatchHistoryResult { Matches = Array.Empty<Proxy.MatchSummary>() };
         }
 
         public Proxy.MatchDetails GetMatchDetails(string sessionToken, long matchId)

@@ -1608,6 +1608,57 @@ namespace ReversiGameSystem.ServerProxy
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="MatchHistoryResult", Namespace="urn:reversi:contracts:v1")]
+    public partial class MatchHistoryResult : object, System.Runtime.Serialization.IExtensibleDataObject
+    {
+
+        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
+
+        private ReversiGameSystem.ServerProxy.MatchSummary[] MatchesField;
+
+        private bool HasExcludedMatchesField;
+
+        public System.Runtime.Serialization.ExtensionDataObject ExtensionData
+        {
+            get
+            {
+                return this.extensionDataField;
+            }
+            set
+            {
+                this.extensionDataField = value;
+            }
+        }
+
+        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true)]
+        public ReversiGameSystem.ServerProxy.MatchSummary[] Matches
+        {
+            get
+            {
+                return this.MatchesField;
+            }
+            set
+            {
+                this.MatchesField = value;
+            }
+        }
+
+        [System.Runtime.Serialization.DataMemberAttribute(Order=1)]
+        public bool HasExcludedMatches
+        {
+            get
+            {
+                return this.HasExcludedMatchesField;
+            }
+            set
+            {
+                this.HasExcludedMatchesField = value;
+            }
+        }
+    }
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
     [System.Runtime.Serialization.DataContractAttribute(Name="MatchSummary", Namespace="urn:reversi:contracts:v1")]
     public partial class MatchSummary : object, System.Runtime.Serialization.IExtensibleDataObject
     {
@@ -1994,6 +2045,57 @@ namespace ReversiGameSystem.ServerProxy
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
         SpectatingUnavailable = 16,
+    }
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="LeaderboardResult", Namespace="urn:reversi:contracts:v1")]
+    public partial class LeaderboardResult : object, System.Runtime.Serialization.IExtensibleDataObject
+    {
+
+        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
+
+        private ReversiGameSystem.ServerProxy.LeaderboardEntry[] EntriesField;
+
+        private bool HasExcludedMatchesField;
+
+        public System.Runtime.Serialization.ExtensionDataObject ExtensionData
+        {
+            get
+            {
+                return this.extensionDataField;
+            }
+            set
+            {
+                this.extensionDataField = value;
+            }
+        }
+
+        [System.Runtime.Serialization.DataMemberAttribute(IsRequired=true)]
+        public ReversiGameSystem.ServerProxy.LeaderboardEntry[] Entries
+        {
+            get
+            {
+                return this.EntriesField;
+            }
+            set
+            {
+                this.EntriesField = value;
+            }
+        }
+
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public bool HasExcludedMatches
+        {
+            get
+            {
+                return this.HasExcludedMatchesField;
+            }
+            set
+            {
+                this.HasExcludedMatchesField = value;
+            }
+        }
     }
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
@@ -2811,6 +2913,8 @@ namespace ReversiGameSystem.ServerProxy
         
         private ReversiGameSystem.ServerProxy.PlayerStatistics StatisticsField;
         
+        private bool HasExcludedMatchesField;
+
         public System.Runtime.Serialization.ExtensionDataObject ExtensionData
         {
             get
@@ -2859,6 +2963,19 @@ namespace ReversiGameSystem.ServerProxy
             set
             {
                 this.StatisticsField = value;
+            }
+        }
+
+        [System.Runtime.Serialization.DataMemberAttribute(Order=3)]
+        public bool HasExcludedMatches
+        {
+            get
+            {
+                return this.HasExcludedMatchesField;
+            }
+            set
+            {
+                this.HasExcludedMatchesField = value;
             }
         }
     }
@@ -3614,10 +3731,10 @@ namespace ReversiGameSystem.ServerProxy
         [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.MatchFault), Action="urn:reversi:services:v1/IGameplayMatchService/GetMatchHistoryMatchFaultFault", Name="MatchFault", Namespace="urn:reversi:contracts:v1")]
         [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.SessionFault), Action="urn:reversi:services:v1/IGameplayMatchService/GetMatchHistorySessionFaultFault", Name="SessionFault", Namespace="urn:reversi:contracts:v1")]
         [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ServiceFault), Action="urn:reversi:services:v1/IGameplayMatchService/GetMatchHistoryServiceFaultFault", Name="ServiceFault", Namespace="urn:reversi:diagnostics:v1")]
-        ReversiGameSystem.ServerProxy.MatchSummary[] GetMatchHistory(string sessionToken);
+        ReversiGameSystem.ServerProxy.MatchHistoryResult GetMatchHistory(string sessionToken);
         
         [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IGameplayMatchService/GetMatchHistory", ReplyAction="urn:reversi:services:v1/IGameplayMatchService/GetMatchHistoryResponse")]
-        System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.MatchSummary[]> GetMatchHistoryAsync(string sessionToken);
+        System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.MatchHistoryResult> GetMatchHistoryAsync(string sessionToken);
         
         [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/IGameplayMatchService/GetMatchDetails", ReplyAction="urn:reversi:services:v1/IGameplayMatchService/GetMatchDetailsResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.MatchFault), Action="urn:reversi:services:v1/IGameplayMatchService/GetMatchDetailsMatchFaultFault", Name="MatchFault", Namespace="urn:reversi:contracts:v1")]
@@ -3744,12 +3861,12 @@ namespace ReversiGameSystem.ServerProxy
             return base.Channel.ObserveMatchAsync(sessionToken, matchId);
         }
         
-        public ReversiGameSystem.ServerProxy.MatchSummary[] GetMatchHistory(string sessionToken)
+        public ReversiGameSystem.ServerProxy.MatchHistoryResult GetMatchHistory(string sessionToken)
         {
             return base.Channel.GetMatchHistory(sessionToken);
         }
         
-        public System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.MatchSummary[]> GetMatchHistoryAsync(string sessionToken)
+        public System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.MatchHistoryResult> GetMatchHistoryAsync(string sessionToken)
         {
             return base.Channel.GetMatchHistoryAsync(sessionToken);
         }
@@ -3783,10 +3900,10 @@ namespace ReversiGameSystem.ServerProxy
         [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/ILeaderboardService/GetLeaderboard", ReplyAction="urn:reversi:services:v1/ILeaderboardService/GetLeaderboardResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.LeaderboardFault), Action="urn:reversi:services:v1/ILeaderboardService/GetLeaderboardLeaderboardFaultFault", Name="LeaderboardFault", Namespace="urn:reversi:contracts:v1")]
         [System.ServiceModel.FaultContractAttribute(typeof(ReversiGameSystem.ServerProxy.ServiceFault), Action="urn:reversi:services:v1/ILeaderboardService/GetLeaderboardServiceFaultFault", Name="ServiceFault", Namespace="urn:reversi:diagnostics:v1")]
-        ReversiGameSystem.ServerProxy.LeaderboardEntry[] GetLeaderboard(int maximumEntries);
+        ReversiGameSystem.ServerProxy.LeaderboardResult GetLeaderboard(int maximumEntries);
         
         [System.ServiceModel.OperationContractAttribute(Action="urn:reversi:services:v1/ILeaderboardService/GetLeaderboard", ReplyAction="urn:reversi:services:v1/ILeaderboardService/GetLeaderboardResponse")]
-        System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.LeaderboardEntry[]> GetLeaderboardAsync(int maximumEntries);
+        System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.LeaderboardResult> GetLeaderboardAsync(int maximumEntries);
     }
     
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
@@ -3823,12 +3940,12 @@ namespace ReversiGameSystem.ServerProxy
         {
         }
         
-        public ReversiGameSystem.ServerProxy.LeaderboardEntry[] GetLeaderboard(int maximumEntries)
+        public ReversiGameSystem.ServerProxy.LeaderboardResult GetLeaderboard(int maximumEntries)
         {
             return base.Channel.GetLeaderboard(maximumEntries);
         }
         
-        public System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.LeaderboardEntry[]> GetLeaderboardAsync(int maximumEntries)
+        public System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.LeaderboardResult> GetLeaderboardAsync(int maximumEntries)
         {
             return base.Channel.GetLeaderboardAsync(maximumEntries);
         }

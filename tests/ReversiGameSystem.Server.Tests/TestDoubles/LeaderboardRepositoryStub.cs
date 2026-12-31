@@ -10,10 +10,12 @@ internal sealed class LeaderboardRepositoryStub : ILeaderboardRepository
 
     internal bool ThrowOnGet { get; set; }
 
+    internal bool HasExcludedMatches { get; set; }
+
     internal IReadOnlyList<LeaderboardPlayer> Players { get; set; } =
         Array.Empty<LeaderboardPlayer>();
 
-    public IReadOnlyList<LeaderboardPlayer> GetLeaderboardPlayers()
+    public LeaderboardPlayersResult GetLeaderboardPlayers()
     {
         WasCalled = true;
         if (ThrowOnGet)
@@ -22,6 +24,6 @@ internal sealed class LeaderboardRepositoryStub : ILeaderboardRepository
                 "Simulated leaderboard repository failure.");
         }
 
-        return Players;
+        return new LeaderboardPlayersResult(Players, HasExcludedMatches);
     }
 }

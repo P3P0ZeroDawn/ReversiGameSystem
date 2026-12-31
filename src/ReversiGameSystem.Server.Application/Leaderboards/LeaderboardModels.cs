@@ -5,9 +5,11 @@ namespace ReversiGameSystem.Server.Application.Leaderboards;
 
 public sealed class LeaderboardResult
 {
-    public LeaderboardResult(IReadOnlyList<LeaderboardEntry> entries)
+    public LeaderboardResult(
+        IReadOnlyList<LeaderboardEntry> entries, bool hasExcludedMatches = false)
     {
         Entries = entries ?? throw new ArgumentNullException(nameof(entries));
+        HasExcludedMatches = hasExcludedMatches;
         Status = LeaderboardStatus.Success;
     }
 
@@ -23,6 +25,8 @@ public sealed class LeaderboardResult
         Status = status;
         Entries = Array.Empty<LeaderboardEntry>();
     }
+
+    public bool HasExcludedMatches { get; }
 
     public LeaderboardStatus Status { get; }
 
@@ -96,4 +100,18 @@ public sealed class LeaderboardEntry
     public int Wins { get; }
 
     public double WinRate { get; }
+}
+
+public sealed class LeaderboardPlayersResult
+{
+    public LeaderboardPlayersResult(
+        IReadOnlyList<LeaderboardPlayer> players, bool hasExcludedMatches = false)
+    {
+        Players = players ?? throw new ArgumentNullException(nameof(players));
+        HasExcludedMatches = hasExcludedMatches;
+    }
+
+    public IReadOnlyList<LeaderboardPlayer> Players { get; }
+
+    public bool HasExcludedMatches { get; }
 }

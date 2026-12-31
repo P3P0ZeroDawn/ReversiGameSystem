@@ -178,7 +178,7 @@ public sealed partial class LeaderboardViewModelTests
         [FaultContract(typeof(Proxy.ServiceFault),
             Action = "urn:reversi:services:v1/ILeaderboardService/GetLeaderboardServiceFaultFault",
             Name = "ServiceFault", Namespace = "urn:reversi:diagnostics:v1")]
-        public Proxy.LeaderboardEntry[] GetLeaderboard(int maximumEntries);
+        public Proxy.LeaderboardResult GetLeaderboard(int maximumEntries);
     }
 
     [ServiceBehavior(InstanceContextMode = InstanceContextMode.Single,
@@ -188,6 +188,7 @@ public sealed partial class LeaderboardViewModelTests
     {
         internal Action? BeforeResponse { get; set; }
         internal bool TechnicalFailure { get; set; }
+        internal bool HasExcludedMatches { get; set; }
         internal int Reads { get; private set; }
         internal Proxy.LeaderboardEntry[] Entries { get; set; } = new[]
         {
@@ -225,7 +226,7 @@ public sealed partial class LeaderboardViewModelTests
             };
         }
 
-        public Proxy.LeaderboardEntry[] GetLeaderboard(int maximumEntries)
+        public Proxy.LeaderboardResult GetLeaderboard(int maximumEntries)
         {
             Reads++;
             if (TechnicalFailure)
@@ -240,7 +241,11 @@ public sealed partial class LeaderboardViewModelTests
                 });
             }
             BeforeResponse?.Invoke();
-            return Entries;
+            return new Proxy.LeaderboardResult
+            {
+                Entries = Entries,
+                HasExcludedMatches = HasExcludedMatches
+            };
         }
     }
 

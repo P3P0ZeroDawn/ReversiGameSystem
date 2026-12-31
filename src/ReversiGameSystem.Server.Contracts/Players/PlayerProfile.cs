@@ -26,4 +26,8 @@ public sealed class PlayerProfile
     /// </summary>
     [DataMember(Order = 3, IsRequired = true)]
     public PlayerStatistics Statistics { get; set; } = new PlayerStatistics();
+
+    /// <summary>Gets or sets whether inconsistent matches were excluded from statistics.</summary>
+    [DataMember(Order = 4)]
+    public bool HasExcludedMatches { get; set; }
 }

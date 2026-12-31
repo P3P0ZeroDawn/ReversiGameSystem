@@ -3,6 +3,7 @@ using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Server.Application.Players;
 using ReversiGameSystem.Server.Persistence.Model;
+using ReversiGameSystem.Server.Tests.TestDoubles;
 using ReversiGameSystem.Server.Persistence.Players;
 
 namespace ReversiGameSystem.Server.Tests.IntegrationTests.Repository;
@@ -168,6 +169,10 @@ public sealed class PlayerProfileRepositoryIntegrationTests : RepositoryIntegrat
             joinedAtUtc = nowUtc,
             isCreator = false
         });
+        if (match.statusCode == "FINISHED")
+        {
+            StoredMatchTestData.CompleteFixture(match, seed.FirstResultCode);
+        }
         context.SaveChanges();
     }
 

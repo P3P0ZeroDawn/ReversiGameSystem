@@ -69,7 +69,12 @@ public sealed class MatchRepositoryIntegrationTests : RepositoryIntegrationTestB
         {
             while (match.State == MatchStates.InProgress)
             {
-                if (endReason == MatchEndReasons.Inactivity)
+                if (match.Participants.Single(player =>
+                    player.SeatNumber == match.CurrentTurnSeatNumber).IsSystem)
+                {
+                    PlayLegalTurn(match, match.CurrentTurnSeatNumber!.Value);
+                }
+                else if (endReason == MatchEndReasons.Inactivity)
                 {
                     DateTime deadline = match.TurnStartedAtUtc!.Value
                         .AddSeconds(match.TurnDurationSeconds);
@@ -108,6 +113,7 @@ public sealed class MatchRepositoryIntegrationTests : RepositoryIntegrationTestB
         if (playMove)
         {
             PlayLegalTurn(match);
+            clock.UtcNow = match.LastMove!.PlayedAtUtc.AddSeconds(1);
         }
         Match conclusion = service.ForfeitDisconnectedParticipant(match.Id,
             ReversiEngine.Black).Value
@@ -555,7 +561,7 @@ public sealed class MatchRepositoryIntegrationTests : RepositoryIntegrationTestB
         _ = GameplayMatchRules.ConcludeAsInconclusiveByDisconnection(
             match,
             ReversiEngine.Black,
-            DateTime.UtcNow);
+            match.LastMove!.PlayedAtUtc.AddSeconds(1));
         repository.SynchronizeMatch(match);
 
         Match[] history = repository.LoadMatchHistory(creatorId).Value
@@ -671,6 +677,12 @@ public sealed class MatchRepositoryIntegrationTests : RepositoryIntegrationTestB
 
     private static void PlayLegalTurn(Match match, int seatNumber = ReversiEngine.Black)
     {
+        if (match.Participants.Single(player => player.SeatNumber == seatNumber).IsSystem)
+        {
+            GameplayMatchRules.ApplySystemMoveIfReady(match,
+                match.TurnStartedAtUtc!.Value.Add(GameplayMatchRules.SystemMoveDelay));
+            return;
+        }
         for (int row = 0; row < ReversiEngine.BoardSize; row++)
         {
             for (int column = 0; column < ReversiEngine.BoardSize; column++)
