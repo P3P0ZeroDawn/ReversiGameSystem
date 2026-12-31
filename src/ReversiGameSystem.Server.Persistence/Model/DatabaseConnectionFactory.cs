@@ -16,12 +16,17 @@ internal static class DatabaseConnectionFactory
     {
         string providerConnectionString = EnvironmentSettings.ReadRequired(
             ConnectionStringVariable);
+        return CreateEntityConnectionString(providerConnectionString);
+    }
+
+    internal static string CreateEntityConnectionString(string providerConnectionString)
+    {
         SqlConnectionStringBuilder sqlBuilder = ParseConnection(providerConnectionString);
         if (string.IsNullOrWhiteSpace(sqlBuilder.DataSource)
             || string.IsNullOrWhiteSpace(sqlBuilder.InitialCatalog))
         {
-            throw new InvalidOperationException(
-                $"The {ConnectionStringVariable} variable must define Server and Database.");
+            throw new ServerConfigurationException(
+                ConnectionStringVariable, "Server and Database are required.");
         }
 
         EntityConnectionStringBuilder entityBuilder = new EntityConnectionStringBuilder
@@ -41,9 +46,9 @@ internal static class DatabaseConnectionFactory
         }
         catch (ArgumentException exception)
         {
-            throw new InvalidOperationException(
-                $"The {ConnectionStringVariable} variable does not contain "
-                    + "a valid SQL Server connection string.", exception);
+            throw new ServerConfigurationException(
+                ConnectionStringVariable,
+                "The SQL connection string format is invalid.", exception);
         }
     }
 }

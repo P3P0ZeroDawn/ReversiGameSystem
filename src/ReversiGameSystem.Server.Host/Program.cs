@@ -45,6 +45,7 @@ internal static class Program
     private const string LogDirectoryName = "logs";
     private const string LogFileNamePattern = "server-.log";
     private const string VerificationSecretVariable = "REVERSI_VERIFICATION_SECRET";
+    private const string StartupValidationOperation = "ValidateStartupRequirements";
     private const string ActiveMatchState = "InProgress";
     private const string FinishedMatchState = "Finished";
     private const int MatchPersistenceIntervalSeconds = 1;
@@ -157,9 +158,12 @@ internal static class Program
                 hostLogger.LogInformation(
                     "Persistent server logs are written to {LogDirectory}.",
                     GetLogDirectory());
-                string startupOperation = nameof(ReversiGameSystemEntities.WarmUp);
+                string startupOperation = StartupValidationOperation;
                 try
                 {
+                    MailSettings mailSettings = MailSettings.Load();
+                    VerificationCodeProtector protector = LoadVerificationCodeProtector(
+                        EnvironmentSettings.ReadRequired(VerificationSecretVariable));
                     ReversiGameSystemEntities.WarmUp();
                     startupOperation = nameof(MatchRepository.CancelInterruptedMatches);
                     int interruptedMatches = MatchRepository.CancelInterruptedMatches();
@@ -176,7 +180,7 @@ internal static class Program
                     SessionStore sessions = new SessionStore(
                         clock,
                         loggerFactory.CreateLogger<SessionStore>());
-                    SmtpEmailSender emailSender = new SmtpEmailSender(MailSettings.Load());
+                    SmtpEmailSender emailSender = new SmtpEmailSender(mailSettings);
                     EmailDeliveryStore emailDeliveryStore = new EmailDeliveryStore(clock);
                     using EmailDeliveryBuffer emailBuffer =
                         new EmailDeliveryBuffer(emailDeliveryStore);
@@ -193,8 +197,8 @@ internal static class Program
                         emailBuffer,
                         CorrelationContext.GetOrCreate);
                     AccountRepository accountRepository = new AccountRepository(clock);
-                    VerificationCodeService verificationCodes = CreateVerificationCodeService(
-                        templatedEmailSender, clock);
+                    VerificationCodeService verificationCodes = new VerificationCodeService(
+                        protector, new VerificationCodeRepository(), templatedEmailSender, clock);
                     AccountPresenceRegistry presenceRegistry = new AccountPresenceRegistry();
                     using (FriendshipSubscriptions friendshipSubscriptions =
                         new FriendshipSubscriptions(
@@ -443,6 +447,14 @@ internal static class Program
                         }
                     }
                 }
+                catch (ServerConfigurationException exception)
+                {
+                    hostLogger.LogCritical(exception,
+                        "The server could not start. StartupOperation: {StartupOperation}. "
+                            + "Setting: {Setting}. Reason: {Reason}",
+                        startupOperation, exception.SettingName, exception.FailureReason);
+                    return FailedExitCode;
+                }
                 catch (DatabaseStartupCatalogException exception)
                 {
                     hostLogger.LogCritical(exception,
@@ -484,28 +496,32 @@ internal static class Program
         return new AccountService(applicationService, emailDeliveryStore);
     }
 
-    private static VerificationCodeService CreateVerificationCodeService(
-        ITemplatedEmailSender emailSender,
-        IUtcClock clock)
+    internal static VerificationCodeProtector LoadVerificationCodeProtector(string encodedSecret)
     {
-        byte[] secret = Convert.FromBase64String(
-            EnvironmentSettings.ReadRequired(VerificationSecretVariable));
-        VerificationCodeProtector protector;
+        byte[] secret;
         try
         {
-            protector = new VerificationCodeProtector(secret);
+            secret = Convert.FromBase64String(encodedSecret);
+        }
+        catch (FormatException exception)
+        {
+            throw new ServerConfigurationException(
+                VerificationSecretVariable, "A Base64-encoded verification key is required.",
+                exception);
+        }
+        try
+        {
+            return new VerificationCodeProtector(secret);
+        }
+        catch (ArgumentException exception)
+        {
+            throw new ServerConfigurationException(
+                VerificationSecretVariable, "The decoded verification key is too short.", exception);
         }
         finally
         {
             Array.Clear(secret, 0, secret.Length);
         }
-
-        VerificationCodeService verification = new VerificationCodeService(
-            protector,
-            new VerificationCodeRepository(),
-            emailSender,
-            clock);
-        return verification;
     }
 
     private static PlayerProfileService CreatePlayerProfileService(

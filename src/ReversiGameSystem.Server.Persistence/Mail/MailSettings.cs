@@ -1,6 +1,6 @@
 using System;
 using System.Globalization;
-using MimeKit;
+using ReversiGameSystem.Server.Domain.Accounts;
 using ReversiGameSystem.Server.Persistence.Configuration;
 
 namespace ReversiGameSystem.Server.Persistence.Mail;
@@ -30,41 +30,53 @@ public sealed class MailSettings
 
     public static MailSettings Load()
     {
+        return Load(EnvironmentSettings.ReadRequired);
+    }
+
+    internal static MailSettings Load(Func<string, string> readRequired)
+    {
         MailSettings settings = new MailSettings
         {
-            Host = EnvironmentSettings.ReadRequired("REVERSI_MAIL_HOST").Trim(),
-            Username = EnvironmentSettings.ReadRequired("REVERSI_MAIL_USERNAME"),
-            Password = EnvironmentSettings.ReadRequired("REVERSI_MAIL_PASSWORD"),
-            FromAddress = EnvironmentSettings.ReadRequired("REVERSI_MAIL_FROM_ADDRESS").Trim(),
-            FromName = EnvironmentSettings.ReadRequired("REVERSI_MAIL_FROM_NAME").Trim()
+            Host = readRequired("REVERSI_MAIL_HOST").Trim(),
+            Username = readRequired("REVERSI_MAIL_USERNAME"),
+            Password = readRequired("REVERSI_MAIL_PASSWORD"),
+            FromAddress = readRequired("REVERSI_MAIL_FROM_ADDRESS").Trim(),
+            FromName = readRequired("REVERSI_MAIL_FROM_NAME").Trim()
         };
-        settings.Port = ReadPort();
-        settings.EncryptOnConnect = ReadSecurity();
-        if (settings.Host.IndexOfAny(new[] { '\r', '\n', '/', ' ' }) >= 0
-            || !MailboxAddress.TryParse(settings.FromAddress, out MailboxAddress? sender)
-            || sender.Address != settings.FromAddress)
+        settings.Port = ReadPort(readRequired("REVERSI_MAIL_PORT"));
+        settings.EncryptOnConnect = ReadSecurity(readRequired("REVERSI_MAIL_SECURITY"));
+        UriHostNameType hostType = Uri.CheckHostName(settings.Host);
+        if (hostType is UriHostNameType.Unknown or UriHostNameType.Basic)
         {
-            throw new InvalidOperationException("The mail host or sender address is invalid.");
+            throw new ServerConfigurationException(
+                "REVERSI_MAIL_HOST",
+                "A hostname or IP without a scheme, port or path is required.");
+        }
+
+        if (EmailPolicy.Validate(settings.FromAddress) != EmailValidationStatus.Success)
+        {
+            throw new ServerConfigurationException(
+                "REVERSI_MAIL_FROM_ADDRESS",
+                "A sender email address without a display name is required.");
         }
 
         return settings;
     }
 
-    private static int ReadPort()
+    private static int ReadPort(string value)
     {
-        string value = EnvironmentSettings.ReadRequired("REVERSI_MAIL_PORT");
         if (!int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out int port)
             || port < MinimumPort || port > MaximumPort)
         {
-            throw new InvalidOperationException("The REVERSI_MAIL_PORT variable is invalid.");
+            throw new ServerConfigurationException(
+                "REVERSI_MAIL_PORT", "An integer port between 1 and 65535 is required.");
         }
 
         return port;
     }
 
-    private static bool ReadSecurity()
+    private static bool ReadSecurity(string value)
     {
-        string value = EnvironmentSettings.ReadRequired("REVERSI_MAIL_SECURITY");
         if (string.Equals(value, "StartTls", StringComparison.OrdinalIgnoreCase))
         {
             return false;
@@ -75,6 +87,7 @@ public sealed class MailSettings
             return true;
         }
 
-        throw new InvalidOperationException("REVERSI_MAIL_SECURITY must be StartTls or Tls.");
+        throw new ServerConfigurationException(
+            "REVERSI_MAIL_SECURITY", "The supported modes are StartTls and Tls.");
     }
 }

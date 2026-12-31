@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Security;
 
 namespace ReversiGameSystem.Server.Persistence.Configuration;
 
@@ -8,22 +9,38 @@ public static class EnvironmentSettings
 {
     public static string ReadRequired(string name)
     {
-        string? value = Environment.GetEnvironmentVariable(name);
+        return ReadRequired(name, Environment.GetEnvironmentVariable(name), FindFile);
+    }
+
+    internal static string ReadRequired(
+        string name,
+        string? environmentValue,
+        Func<string?> findFile)
+    {
+        string? value = environmentValue;
         if (value != null && !string.IsNullOrWhiteSpace(value))
         {
             return value;
         }
 
-        string? path = FindFile();
-        if (path != null)
+        try
         {
-            value = ReadFileValue(path, name);
+            string? path = findFile();
+            if (path != null)
+            {
+                value = ReadFileValue(path, name);
+            }
+        }
+        catch (Exception exception) when (exception is IOException
+            or UnauthorizedAccessException or SecurityException)
+        {
+            throw new ServerConfigurationException(
+                name, "The local configuration file could not be read.", exception);
         }
 
         if (value == null || string.IsNullOrWhiteSpace(value))
         {
-            throw new InvalidOperationException(
-                $"The {name} variable is required in the environment or local .env.server file.");
+            throw new ServerConfigurationException(name, "A nonempty value is required.");
         }
 
         return value;
