@@ -423,6 +423,43 @@ siendo la decisión de despliegue acordada, no una garantía de cifrado en disco
 La actualización del párrafo de configuración en Documentación.md queda pendiente
 por indicación de Pedro; también siguen pendientes las limitaciones WCF y C2 de César.
 
+Transporte WCF de `ORD-04`: revisión de limitaciones y escucha **Cerrada**
+dentro del acuerdo académico; sin certificación de resistencia a ataques de red.
+Pedro confirma que no utilizar seguridad WCF fue un acuerdo académico del proyecto,
+no un cambio pendiente de implementación. Los bindings TCP declarados y los creados
+por código usan SecurityMode.None: sin cifrado, integridad criptográfica ni autenticación
+del servidor aportados por WCF. Credenciales/códigos/tokens no reciben esa protección
+en tránsito. Autorización de aplicación, validaciones, cuotas, timeouts, sanitización
+y ACL no sustituyen seguridad de canal. MEX expone contratos a quien pueda alcanzarlo.
+Las pruebas de cortes/lag/pérdida no acreditan resistencia a interceptación, alteración
+maliciosa ni suplantación. No se propone ampliar ahora el diseño con transporte seguro.
+
+Consulta de solo lectura del entorno actual: no había proceso Server.Host abierto,
+por lo que no se puede certificar su dirección de escucha ni alcance real. Falta repetir
+con el servidor levantado; localhost en la URI no prueba escucha exclusiva en loopback.
+La regla activa del instalador `ReversiGameSystem.Server.Lan` permite TCP en los puertos
+WCF para el ejecutable Release, perfiles Domain/Private y origen LocalSubnet.
+También hay reglas locales activas del ejecutable Debug que permiten TCP y UDP,
+puertos y direcciones Any, perfiles Private/Public: son más amplias y no se deben
+confundir con la regla limitada del instalador. Existen reglas amplias adicionales
+para ejecutables de pruebas. Ethernet y Tailscale figuran como redes Private.
+No se cambiaron reglas, perfiles, permisos ni configuración; la regla del instalador
+no restringe por sí sola otras reglas Allow aplicables. La exposición remota completa
+no queda demostrada solo por el inventario de reglas nominales.
+Comprobación posterior con servidor abierto: PID 34840, ejecutable Debug, escucha
+TCP 8090–8099 en 0.0.0.0 e :: (todas las interfaces IPv4/IPv6), no solo loopback.
+Coinciden reglas activas de Debug Allow TCP/UDP, puertos/direcciones Any y perfiles
+Private/Public. Con Ethernet y Tailscale en Private, la regla TCP habilita ese acceso
+según sus filtros; la regla limitada del instalador no aplica a este proceso porque
+apunta a Release y no restringe el Allow de Debug. No se observaron listeners UDP
+mediante esta consulta TCP; la existencia de la regla UDP no demuestra su uso.
+No se realizó conexión desde otro equipo ni se descartaron políticas adicionales de
+bloqueo/ruta: escucha y coincidencia de reglas no garantizan alcance extremo a extremo.
+No se cambiaron reglas ni configuración. Para describir el despliegue actual debe
+indicarse exposición de todas las interfaces con reglas amplias de desarrollo;
+no presentarlo como local-only ni limitado a LocalSubnet por la regla de Release.
+
+
 ### Caso, resultado esperado y evidencia
 
 | Co la revisión | Qué comprobar |
