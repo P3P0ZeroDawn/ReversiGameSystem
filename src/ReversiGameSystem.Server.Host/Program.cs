@@ -98,6 +98,8 @@ internal static class Program
         {
             ILogger<ServerHostLogCategory> hostLogger =
                 loggerFactory.CreateLogger<ServerHostLogCategory>();
+            ServiceFaultFactory.ConfigureLogger(
+                loggerFactory.CreateLogger(typeof(ServiceFaultFactory).FullName));
             using (ProcessErrorHooks processErrorHooks = new ProcessErrorHooks(
                 loggerFactory.CreateLogger<ProcessErrorHooks>()))
             {
@@ -393,6 +395,10 @@ internal static class Program
                         "The server could not start. StartupOperation: {StartupOperation}.",
                         startupOperation);
                     return FailedExitCode;
+                }
+                finally
+                {
+                    ServiceFaultFactory.ConfigureLogger(null);
                 }
             }
         }

@@ -1,7 +1,9 @@
 using System;
 using System.ServiceModel;
+using Microsoft.Extensions.Logging;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Server.Contracts.Faults;
+using ReversiGameSystem.Server.ServiceApi;
 using ContractPreferences = ReversiGameSystem.Server.Contracts.Players.PlayerPreferences;
 
 namespace ReversiGameSystem.Server.Tests.UnitTests.Services.PlayerPreferencesServiceTests;
@@ -73,5 +75,101 @@ public sealed class GetPlayerPreferencesTests : PlayerPreferencesServiceTestBase
         PreferencesFailure actualReason = exception.Detail.Reason;
 
         Assert.AreEqual(expectedReason, actualReason);
+    }
+
+    [TestMethod]
+    public void GetPlayerPreferences_InvalidSession_LogsSingleWarning()
+    {
+        RecordingLoggerStub logger = new RecordingLoggerStub();
+        int expectedWarningCount = 1;
+
+        InvokeInvalidSessionWithLogger(logger);
+
+        Assert.AreEqual(expectedWarningCount, logger.WarningCount);
+    }
+
+    [TestMethod]
+    [DataRow(nameof(SessionFailure.InvalidSession))]
+    [DataRow("CorrelationId:")]
+    [DataRow("unrecognized session")]
+    public void GetPlayerPreferences_InvalidSession_LogsExpectedDetail(string expectedDetail)
+    {
+        RecordingLoggerStub logger = new RecordingLoggerStub();
+
+        InvokeInvalidSessionWithLogger(logger);
+
+        Assert.Contains(expectedDetail, logger.LastMessage);
+    }
+
+    [TestMethod]
+    public void GetPlayerPreferences_InvalidSession_LogOmitsSessionToken()
+    {
+        RecordingLoggerStub logger = new RecordingLoggerStub();
+
+        InvokeInvalidSessionWithLogger(logger);
+
+        Assert.DoesNotContain(Session.SessionToken, logger.LastMessage);
+    }
+
+    [TestMethod]
+    [DataRow("expired")]
+    [DataRow("revoked")]
+    public void GetPlayerPreferences_InvalidSession_LogOmitsUnverifiedCause(string forbiddenTerm)
+    {
+        RecordingLoggerStub logger = new RecordingLoggerStub();
+
+        InvokeInvalidSessionWithLogger(logger);
+
+        Assert.DoesNotContain(
+            forbiddenTerm,
+            logger.LastMessage,
+            StringComparison.OrdinalIgnoreCase);
+    }
+
+    private void InvokeInvalidSessionWithLogger(RecordingLoggerStub logger)
+    {
+        Sessions.RevokeSession(Session.SessionToken);
+        ServiceFaultFactory.ConfigureLogger(logger);
+        try
+        {
+            Action action = () => Service.GetPlayerPreferences(Session.SessionToken);
+            Assert.Throws<FaultException<SessionFault>>(action);
+        }
+        finally
+        {
+            ServiceFaultFactory.ConfigureLogger(null);
+        }
+    }
+
+    private sealed class RecordingLoggerStub : ILogger
+    {
+        internal int WarningCount { get; private set; }
+
+        internal string LastMessage { get; private set; } = string.Empty;
+
+        public IDisposable? BeginScope<TState>(TState state)
+            where TState : notnull
+        {
+            return null;
+        }
+
+        public bool IsEnabled(LogLevel logLevel)
+        {
+            return logLevel == LogLevel.Warning;
+        }
+
+        public void Log<TState>(
+            LogLevel logLevel,
+            EventId eventId,
+            TState state,
+            Exception? exception,
+            Func<TState, Exception?, string> formatter)
+        {
+            if (logLevel == LogLevel.Warning)
+            {
+                WarningCount++;
+                LastMessage = formatter(state, exception);
+            }
+        }
     }
 }
