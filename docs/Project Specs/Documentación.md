@@ -3571,65 +3571,93 @@ El servidor utiliza una arquitectura en capas: `Host` configura e inicia los com
 
 ### Criterios de selección
 
+Valoramos la reutilización de los frameworks junto con el esfuerzo que requiere aprenderlos, integrarlos y mantenerlos. Estos aspectos forman parte de los beneficios y dificultades descritos por Fayad y Schmidt (1997), y los relacionamos con las necesidades de nuestro juego. También consideramos cómo adaptamos cada framework mediante los puntos de extensión que ofrece, como los manejadores de eventos de WPF y las implementaciones de contratos de WCF. Esta forma de incorporar el comportamiento de la aplicación se describe en el trabajo de Markiewicz y Lucena (2001).
+
 La selección considera el dominio del juego por turnos y los requisitos de comunicación y persistencia. También contempla la posibilidad de ampliar funcionalidades, el esfuerzo de aprendizaje del equipo y la facilidad de integración. La documentación disponible y la madurez de las herramientas reducen la necesidad de resolver problemas de infraestructura desde cero, aunque no eliminan el trabajo de configuración ni el mantenimiento de dependencias.
 
-Las restricciones académicas fijan WPF para el cliente (`RES-TEC-03`), Entity Framework para persistencia (`RES-TEC-01`) y SQL Server como motor de base de datos (`RES-TEC-04`). `RES-TEC-02` exige comunicación remota, pero no determina por sí sola que deba utilizarse WCF. La elección de WCF y de las bibliotecas auxiliares se justifica por su adecuación al sistema y su integración con la plataforma. C# es el lenguaje de programación y SQL Server es el motor de datos; se incluyen por su relación con los frameworks, aunque no sean frameworks.
+Las restricciones académicas fijan WPF para el cliente, Entity Framework para persistencia y SQL Server como motor de base de datos. Se exige comunicación remota, pero no que deba utilizarse necesariamente WCF. La elección de WCF y de las bibliotecas auxiliares se justifica por su adecuación al sistema y su integración con la plataforma. C# es el lenguaje de programación y SQL Server es el motor de datos; se incluyen por su relación con los frameworks, aunque no sean frameworks.
 
-### .NET Framework 4.7.2 y C# 10.0
+### Frameworks utilizados
 
-La plataforma permite ejecutar el cliente WPF y alojar los servicios WCF con comunicación dúplex en el mismo entorno de Windows. Compartir lenguaje y herramientas entre cliente y servidor reduce el cambio de contexto del equipo y facilita depurar el recorrido completo de una operación. La versión de C# corresponde al compilador configurado en los proyectos; no implica que se utilice un entorno de ejecución .NET 10.
+#### .NET Framework 4.7.2
 
-La documentación de Microsoft y la integración con Visual Studio facilitan el aprendizaje y el diagnóstico. El costo de adopción incluye comprender la configuración del entorno y las diferencias entre compilador y plataforma. Como límite, la solución queda ligada a Windows y a la evolución de .NET Framework; su soporte depende del ciclo de vida del sistema operativo. Una futura migración a .NET moderno requeriría evaluar el alojamiento de WCF y la compatibilidad de las dependencias.
+Elegimos .NET Framework 4.7.2 porque permite integrar el cliente WPF, los servicios WCF y la persistencia con EF6 en el entorno Windows del proyecto. Reutilizamos una plataforma compatible con estos frameworks y sus bibliotecas para coordinar las operaciones del juego. Esta integración facilita seguir una solicitud entre las capas y depurar su ejecución desde Visual Studio.
 
-### Windows Presentation Foundation (WPF)
+La experiencia que adquirimos durante el proyecto nos permite trabajar con operaciones asíncronas, concurrencia y contratos tipados. Consultamos la documentación de Microsoft para coordinar estas operaciones y utilizar las bibliotecas de la plataforma. Mantener un entorno común facilita integrar nuevas funcionalidades y revisar el código entre ambos integrantes.
 
-WPF satisface la restricción de construir una aplicación de escritorio y permite representar el tablero, las listas de jugadores y los formularios mediante controles y estilos reutilizables. El enlace de datos favorece la separación entre la vista y el estado del ViewModel. Los recursos de texto y los diccionarios dinámicos permiten cambiar el idioma sin reconstruir cada pantalla. Estas capacidades facilitan ampliar las vistas y mantener una presentación consistente.
+El costo de mantenimiento incluye conservar un entorno de compilación compatible y revisar las dependencias que incorporamos. El despliegue se realiza en Windows, y el soporte de .NET Framework depende del ciclo de vida del sistema operativo instalado (Microsoft, 2021b).
 
-Microsoft proporciona documentación de XAML y ejemplos de controles, junto con herramientas de diseño y depuración en Visual Studio. El aprendizaje exige comprender el enlace de datos, el hilo de interfaz y el ciclo de vida de las vistas. Su costo de mantenimiento se concentra en los recursos y la composición visual. Frente a construir controles y mecanismos de presentación propios, reutilizar WPF permite dedicar más esfuerzo a la interacción del juego. La dependencia de Windows es una limitación aceptada para el alcance actual.
+#### Windows Presentation Foundation (WPF)
 
-### Windows Communication Foundation (WCF)
+Utilizamos WPF porque cumple la restricción académica del cliente de escritorio y se adapta a las necesidades visuales del juego. XAML nos permite componer el tablero, los formularios y las listas de jugadores. Los estilos y las plantillas concentran la apariencia de los elementos compartidos, mientras que los bindings relacionan los controles con el estado de los ViewModels (Microsoft, 2025b, 2026f).
 
-WCF permite definir operaciones remotas y mensajes tipados para los casos de uso del sistema. Los callbacks dúplex sobre `NetTcpBinding` permiten que el servidor notifique movimientos, mensajes de chat y cambios de presencia. Su integración con .NET Framework permite alojar los servicios en el proceso del servidor y consumirlos desde el cliente WPF sin implementar un protocolo de aplicación propio.
+Incorporamos el comportamiento del juego mediante manejadores de eventos y bindings, mientras WPF coordina la interacción con los controles. Adaptamos su presentación con estilos y plantillas para mantener diálogos consistentes, indicadores de carga y cabeceras comunes. Los recursos localizados permiten ofrecer español e inglés sin mantener una pantalla diferente para cada idioma.
 
-La documentación oficial cubre contratos, canales y tratamiento de errores. La madurez de la tecnología facilita encontrar referencias, pero su configuración introduce un esfuerzo de aprendizaje importante: tiempos de espera, concurrencia y recuperación de canales requieren decisiones explícitas. Las interfaces de la aplicación permiten modificar el transporte en el futuro, aunque cambiar los contratos o sustituir WCF tendría un costo de adaptación del cliente. Desarrollar directamente sobre sockets obligaría a mantener serialización y despacho de operaciones propios. WCF reduce ese trabajo; no resuelve automáticamente la reconexión ni garantiza por sí mismo la seguridad o el rendimiento del sistema.
+Nuestra experiencia con WPF se desarrolla al trabajar con XAML, bindings, recursos y el Dispatcher. El aprendizaje se concentra en relacionar el estado del juego con los controles y coordinar las operaciones remotas con el hilo de interfaz. Consultamos la documentación oficial y utilizamos las herramientas de Visual Studio para revisar los enlaces de datos y depurar la actualización de las pantallas.
 
-### Entity Framework 6 (EF6)
+Frente a construir una infraestructura visual propia, WPF nos permite reutilizar controles y concentrar el esfuerzo en la interacción del jugador. Windows Forms también ofrece una alternativa de escritorio, pero WPF cumple la restricción del proyecto y encaja con la separación entre vistas y ViewModels que utilizamos. El mantenimiento se concentra en los estilos, los recursos y el comportamiento de las pantallas. Al organizar estos elementos de forma compartida, podemos aplicar ajustes visuales de manera consistente en toda la aplicación.
 
-EF6 cumple la restricción de persistencia y se integra con SQL Server y .NET Framework. El modelo generado permite consultar y modificar cuentas, partidas y relaciones de amistad usando entidades y consultas LINQ. Los repositorios concentran ese acceso para evitar que las entidades generadas se conviertan en contratos remotos o dependencias de la presentación. Ante nuevas operaciones, esta separación permite ampliar consultas sin trasladar detalles de almacenamiento a las vistas.
+#### Windows Communication Foundation (WCF)
 
-La documentación de Microsoft y las herramientas de modelado facilitan su adopción. Su uso requiere controlar el seguimiento de entidades, las transacciones y las consultas generadas. EF6 es una línea madura cuyo desarrollo principal se trasladó a EF Core. El mantenimiento incluye actualizar el modelo y revisar consultas y migraciones. Implementar todo el acceso con ADO.NET aumentaría el código de materialización y seguimiento; EF6 reduce ese esfuerzo, aunque no sustituye la revisión del rendimiento ni evita los fallos de base de datos.
+Elegimos WCF porque se integra con .NET Framework y permite expresar la comunicación remota mediante contratos y mensajes tipados. El juego necesita enviar operaciones al servidor y recibir actualizaciones de movimientos, chat y presencia. Los contratos dúplex y sus callbacks permiten cubrir esa comunicación en ambos sentidos (Microsoft, 2021a).
 
-### Microsoft SQL Server
+Reutilizamos la serialización, los canales y el despacho de operaciones de WCF. Definimos los contratos del juego e implementamos los servicios que el framework invoca al recibir una solicitud. Los proxies generados permiten consumirlos desde el cliente WPF. Así reducimos el trabajo de comunicación que requeriría una implementación directa sobre sockets y concentramos el desarrollo en los flujos del juego.
 
-SQL Server satisface la restricción de almacenamiento relacional y permite conservar cuentas, resultados e historial mediante transacciones y restricciones de integridad. Las claves y relaciones permiten rechazar referencias inexistentes y mantener consistencia entre partidas y participantes. Su integración con EF6 facilita mantener un único modelo relacional para las funcionalidades actuales y extenderlo mediante cambios controlados del esquema.
+La documentación oficial nos orienta para configurar contratos y canales y tratar sus errores. Nuestra experiencia incluye ajustar timeouts y coordinar los callbacks que actualizan el juego. Complementamos esta comunicación con heartbeat y reconexión para detectar interrupciones y recuperar el estado de la partida.
 
-La documentación de Microsoft y las herramientas de administración apoyan el diagnóstico y la gestión de permisos. Su administración implica preparar el esquema, aplicar migraciones y configurar usuarios con permisos limitados. Los costos incluyen administrar la instancia, mantener respaldos y revisar el crecimiento de los datos; el licenciamiento y los límites de capacidad dependen de la edición instalada. Un almacenamiento propio en archivos obligaría a resolver concurrencia y recuperación transaccional fuera del alcance del juego, además de incumplir la restricción tecnológica.
+La separación entre contratos, comunicación y lógica de aplicación nos permite ampliar las operaciones de forma controlada. Cada modificación contractual requiere actualizar el proxy, sus consumidores y las pruebas correspondientes; ese trabajo forma parte del costo de mantenimiento de la integración. Las pruebas de comunicación y los escenarios de interrupción nos permiten comprobar que esta organización responde a los flujos del juego.
 
-### MSTest
+Por acuerdo académico utilizamos WCF sin seguridad de transporte. Las condiciones de uso y las limitaciones de esa configuración se presentan en la sección 5.6.
 
-MSTest permite expresar pruebas automatizadas y ejecutar casos individuales desde el Explorador de pruebas de Visual Studio, lo que facilita verificar operaciones de forma aislada. Los proyectos utilizan `MSTest.TestFramework` y `MSTest.TestAdapter` 4.5.3, junto con `Microsoft.NET.Test.Sdk` 18.12.0. La misma organización permite ejecutar pruebas del cliente y del servidor y detectar regresiones cuando se amplían las funcionalidades.
+#### Entity Framework 6 (EF6)
 
-Es un framework de código abierto respaldado por Microsoft y dispone de documentación de aserciones y ejecución de pruebas. Su integración con las herramientas ya utilizadas evita mantener un ejecutor propio. El esfuerzo de aprendizaje incluye diseñar pruebas aisladas y controlar sus dependencias; adoptar MSTest no garantiza que las pruebas sean atómicas o suficientes. El mantenimiento exige actualizar paquetes compatibles y revisar los casos cuando cambia el comportamiento. Frente a un programa que invoque manualmente métodos de prueba, aporta descubrimiento y resultados estructurados sin desarrollar esa infraestructura.
+Utilizamos EF6 porque cumple la restricción de persistencia del proyecto y se integra con SQL Server y .NET Framework. El enfoque Database First nos permite generar las entidades y sus relaciones desde el esquema mediante el modelo EDMX. Esto facilita trabajar con cuentas, partidas y amistades desde C#, manteniendo la correspondencia con la estructura de la base de datos (Microsoft, 2020).
 
-### Serilog y Microsoft.Extensions.Logging
+Organizamos el acceso en repositorios para separar las consultas de los casos de uso y conservar las entidades generadas dentro de persistencia. Esta separación nos permite ampliar las operaciones y probar la lógica de aplicación mediante dobles de los repositorios. Utilizamos LINQ para consultar entidades y SQL parametrizado cuando necesitamos expresar directamente una operación sobre la base de datos.
 
-`Microsoft.Extensions.Logging` proporciona la interfaz de registro que utilizan los componentes del cliente y del servidor. Ambos integran Serilog para escribir sus archivos, sin cambiar las llamadas a `ILogger<T>`. El servidor rota por fecha y tamaño; el cliente conserva un archivo por ejecución y aplica una política propia para retener las siete últimas ejecuciones finalizadas, protegiendo las activas. Esta separación permite adaptar el almacenamiento sin acoplar las funcionalidades al proveedor. Los identificadores de correlación permiten relacionar los diagnósticos de una petición entre ambos procesos.
+Frente a implementar todo el acceso con ADO.NET, EF6 nos permite reutilizar la materialización de entidades y el seguimiento de cambios. Definimos las consultas y decidimos los límites de las transacciones según cada caso de uso. Utilizamos sus transacciones explícitas para confirmar o revertir juntas las operaciones que lo requieren, como la creación de una partida con sus participantes o el registro de una infracción de chat (Microsoft, 2021c).
 
-La documentación de Microsoft y del proyecto Serilog describe su configuración e integración. El aprendizaje requiere seleccionar niveles y eventos útiles, además de definir la retención de archivos. El costo de mantenimiento incluye controlar el espacio ocupado y revisar que ningún registro exponga información sensible. Serilog aporta la integración y la escritura de eventos; la sanitización, el formato seguro, la retención entre ejecuciones y el respaldo de emergencia del cliente son responsabilidades explícitas de la implementación del proyecto.
+Nuestra experiencia con EF6 incluye actualizar el modelo, controlar la duración del contexto y decidir cuándo una consulta requiere seguimiento. Consultamos su documentación para gestionar estos mecanismos y agrupar las escrituras de forma segura. El mantenimiento exige conservar la correspondencia entre el esquema, las entidades generadas y las consultas de los repositorios cada vez que modificamos la persistencia.
 
-### MailKit
+EF Core es una alternativa para nuevos desarrollos, pero utiliza una arquitectura diferente y no admite el modelo EDMX que empleamos. EF6 encaja con nuestra organización actual y dispone de una base estable y documentada. Su mantenimiento se centra en correcciones de seguridad, por lo que revisamos la política de soporte y la compatibilidad de los paquetes al actualizar la dependencia (Microsoft, 2022; Microsoft, 2024).
 
-MailKit es la biblioteca utilizada para enviar por SMTP los códigos de verificación y las invitaciones. Permite integrar el proveedor de correo sin implementar el protocolo SMTP. Al mantener el envío separado de las reglas de cuentas y partidas, un cambio de proveedor puede resolverse mediante configuración y adaptación del componente de envío, conservando los casos de uso.
+#### MSTest
 
-Su repositorio público proporciona documentación y ejemplos de autenticación y transporte seguro. Su operación requiere distinguir fallos de conexión, autenticación y aceptación del mensaje por el proveedor. El mantenimiento incluye actualizar la dependencia y conservar la compatibilidad con el servicio SMTP. Los costos del proveedor son independientes de la biblioteca. La cola y la política de reintentos pertenecen al servidor; MailKit no garantiza que un correo aceptado llegue al buzón ni evita por sí solo envíos duplicados. Implementar SMTP desde cero añadiría complejidad sin aportar una capacidad específica del juego.
+Utilizamos MSTest para comprobar las reglas del juego y los flujos del cliente y del servidor mediante pruebas automatizadas. Su integración con el Explorador de pruebas de Visual Studio nos permite localizar casos concretos, ejecutarlos de forma individual y seguirlos con el depurador. También podemos ejecutar las suites desde la línea de comandos y el pipeline, conservando una misma organización de las pruebas (Microsoft, 2026d).
 
-### Validación de la adopción y mantenimiento
+MSTest descubre y ejecuta las pruebas y coordina sus métodos de inicialización y limpieza. Nosotros definimos los escenarios y las aserciones que comprueban el resultado esperado. Esta distribución ilustra la inversión de control descrita por Markiewicz y Lucena (2001). Utilizamos casos parametrizados para comprobar una misma regla con distintas entradas y ampliar las comprobaciones sin mantener un ejecutor propio.
 
-Los flujos implementados y sus pruebas permiten comprobar la integración de las tecnologías seleccionadas. Estas evidencias no constituyen una comparación experimental de rendimiento entre frameworks. No se presentan tiempos de desarrollo ahorrados ni mejoras de rendimiento que no hayan sido medidos.
+Nuestra experiencia con MSTest incluye preparar dobles de servicios, comprobar operaciones asíncronas y aislar las pruebas que utilizan WPF o una base de datos temporal. Consultamos su documentación para elegir las aserciones y gestionar la preparación y liberación de recursos. El esfuerzo de aprendizaje se concentra en diseñar casos que comprueben un comportamiento concreto sin depender del estado dejado por otras pruebas.
 
-Para una futura sustitución o ampliación, una prueba piloto debe reproducir un flujo representativo con las mismas condiciones: una notificación de jugada para comunicación, una consulta de historial para persistencia o un cambio de idioma para presentación. La comparación debe registrar tiempos de respuesta y consumo de recursos, junto con el esfuerzo de implementación y la claridad del código resultante, además de revisar compatibilidad y avisos de seguridad antes de actualizar dependencias. La reutilización se considera conveniente cuando reduce trabajo de infraestructura sin introducir un costo de aprendizaje o mantenimiento desproporcionado para el alcance.
+NUnit y xUnit también ofrecen alternativas para pruebas en .NET. Elegimos MSTest por su integración con las herramientas que utilizamos y porque nos permite cubrir los distintos niveles de verificación del proyecto. Su mantenimiento comprende revisar los casos cuando cambia un flujo y actualizar de forma compatible el framework, el adaptador y el SDK de pruebas.
 
-Las fuentes técnicas de esta evaluación son la documentación oficial de Microsoft para .NET Framework, WPF, WCF, Entity Framework y MSTest, junto con la documentación pública de Serilog y MailKit. Las políticas de soporte deben revisarse al actualizar o desplegar la solución; no se asumen compromisos de actualización que los proveedores no hayan anunciado.
+### Tecnologías y bibliotecas de apoyo
+
+#### CSharp
+
+Configuramos C# 10.0 como versión del lenguaje y .NET Framework 4.7.2 como destino de ejecución. Esta combinación nos permite utilizar la sintaxis presente en el código, aunque requiere revisar la compatibilidad de las características que añadimos: Microsoft establece C# 7.3 como versión predeterminada para .NET Framework y no respalda de forma general una versión posterior con ese destino (Microsoft, 2026a). Por ello, distinguimos la elección del compilador de la plataforma donde ejecutamos la aplicación.
+
+#### Microsoft SQL Server
+
+Utilizamos SQL Server porque cumple la restricción académica de almacenamiento relacional y se adapta a las relaciones entre cuentas, partidas, participantes y movimientos. Las claves y restricciones nos permiten conservar esas relaciones e impedir duplicados (Microsoft, 2026e). Su integración con EF6 facilita mantener el modelo de persistencia. Centralizamos la creación del esquema, los catálogos y los permisos de aplicación en el script de instalación. Nuestra experiencia incluye administrar estos elementos y comprobar la conservación de datos ante escrituras rechazadas. El mantenimiento comprende actualizar el esquema, preparar respaldos y revisar las condiciones de la edición instalada.
+
+#### Serilog y Microsoft.Extensions.Logging
+
+Utilizamos `Microsoft.Extensions.Logging` para registrar eventos mediante `ILogger<T>` y Serilog para escribir los archivos, manteniendo las llamadas independientes del destino de la bitácora (Microsoft, 2026c; Serilog Contributors, s. f.-a). Reutilizamos su infraestructura para identificar operaciones y correlaciones y configurar la rotación del servidor (Serilog Contributors, s. f.-b). El cliente conserva un archivo por ejecución y aplica nuestra política de retención. Nuestra experiencia incluye seleccionar niveles y comprobar fallos de escritura; mantenemos en el proyecto la sanitización, los formateadores y los respaldos.
+
+#### MailKit y MimeKit
+
+Utilizamos MailKit para conectar con el proveedor SMTP, autenticar el envío y utilizar TLS. MimeKit nos permite construir los mensajes y su contenido HTML (MailKit Contributors, s. f.). Elegimos esta integración para reutilizar el protocolo y sus operaciones asíncronas con cancelación; Microsoft también la señala como alternativa a `System.Net.Mail.SmtpClient`, que no recomienda para desarrollos nuevos (Microsoft, s. f.). Nuestra experiencia incluye configurar el proveedor y distinguir las etapas del envío. Mantenemos la cola, los reintentos y el seguimiento en la aplicación, y revisamos la compatibilidad y las condiciones del proveedor al actualizar la integración.
+
+#### TimeZoneNames y System.Text.Json
+
+Utilizamos TimeZoneNames para mostrar los nombres de zona en el idioma seleccionado en pantallas y correos. La biblioteca utiliza datos de CLDR y TZDB y evita que mantengamos un catálogo propio de traducciones (TimeZoneNames Contributors, s. f.). La integramos en la presentación de fechas y en las plantillas de correo, conservando las conversiones horarias de .NET y UTC para persistencia y cálculos. La documentación y los ejemplos nos permiten trabajar con su API, y comprobamos la presentación en español e inglés. Revisamos sus datos y compatibilidad al actualizarla (NuGet, s. f.-b).
+
+System.Text.Json es una dependencia auxiliar de TimeZoneNames que referenciamos explícitamente para controlar la versión resuelta por NuGet. Proporciona procesamiento JSON compatible con nuestra plataforma; no la utilizamos directamente para serializar las operaciones WCF del juego (Microsoft, 2026b; NuGet, s. f.-a). Mantenemos ambas dependencias mediante la revisión de compatibilidad, avisos de seguridad y carga de nombres localizados.
+
+### Integración y mantenimiento
+
+Comprobamos la integración de estas tecnologías mediante los flujos del juego, las pruebas automatizadas y las revisiones manuales. Al modificar una dependencia revisamos su compatibilidad con la plataforma y repetimos las comprobaciones de los componentes afectados. La documentación oficial y los repositorios citados nos sirven como referencia para mantener esa integración.
 
 ---
 
@@ -3847,16 +3875,37 @@ El desarrollo del Sistema de Juego Reversi permitió aplicar una arquitectura en
 
 # Referencias
 
-- Microsoft. (2025b, October 22). *Best practices for exceptions*. Microsoft Learn. https://learn.microsoft.com/en-us/dotnet/standard/exceptions/best-practices-for-exceptions
-- Microsoft. (2023j, March 30). *Securing services (WCF)*. Microsoft Learn. https://learn.microsoft.com/en-us/dotnet/framework/wcf/securing-services
-- Microsoft. (2026g, February 4). *Logging in C# and .NET*. Microsoft Learn. https://learn.microsoft.com/en-us/dotnet/core/extensions/logging/overview
-- Microsoft. (2026o, June 24). *Write tests with MSTest*. Microsoft Learn. https://learn.microsoft.com/en-us/dotnet/core/testing/unit-testing-mstest-writing-tests
-- OWASP Foundation. (n.d.-a). *File upload cheat sheet*. OWASP Cheat Sheet Series. https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html
-- OWASP Foundation. (n.d.-b). *Input validation cheat sheet*. OWASP Cheat Sheet Series. https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html
-- OWASP Foundation. (n.d.-c). *Password storage cheat sheet*. OWASP Cheat Sheet Series. https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html
-- OWASP Foundation. (n.d.-d). *Secrets management cheat sheet*. OWASP Cheat Sheet Series. https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html
-- Equipo ReversiGameSystem. (2026). *C# Video Game Development Standard*. Documentación interna del proyecto.
-- Equipo ReversiGameSystem. (2026). *Documento de Arquitectura de Software (v1.0)*. Documentación interna del proyecto.
+- Equipo ReversiGameSystem. (2026a). *C# Video Game Development Standard*. Documentación interna del proyecto.
+- Equipo ReversiGameSystem. (2026b). *Documento de Arquitectura de Software (v1.0)*. Documentación interna del proyecto.
+- Fayad, M. E., y Schmidt, D. C. (1997). *Object-oriented application frameworks*. Communications of the ACM, 40(10), 32–38. https://doi.org/10.1145/262793.262798
+- MailKit Contributors. (s. f.). *MailKit*. GitHub. https://github.com/jstedfast/MailKit
+- Markiewicz, M. E., y Lucena, C. J. P. (2001). *Object oriented framework development*. Crossroads, 7(4), 3–9. https://doi.org/10.1145/372765.372771
+- Microsoft. (s. f.). *SmtpClient Class*. Microsoft Learn. https://learn.microsoft.com/en-us/dotnet/api/system.net.mail.smtpclient?view=netframework-4.7.2
+- Microsoft. (2020, 14 de octubre). *Database First*. Microsoft Learn. https://learn.microsoft.com/en-us/ef/ef6/modeling/designer/workflows/database-first
+- Microsoft. (2021a, 15 de septiembre). *Duplex services*. Microsoft Learn. https://learn.microsoft.com/en-us/dotnet/framework/wcf/feature-details/duplex-services
+- Microsoft. (2021b, 9 de septiembre). *Lifecycle FAQ: .NET Framework*. Microsoft Learn. https://learn.microsoft.com/en-us/lifecycle/faq/dotnet-framework
+- Microsoft. (2021c, 1 de abril). *Working with Transactions*. Microsoft Learn. https://learn.microsoft.com/en-us/ef/ef6/saving/transactions
+- Microsoft. (2022, 14 de diciembre). *Compare EF6 and EF Core*. Microsoft Learn. https://learn.microsoft.com/en-us/ef/efcore-and-ef6/
+- Microsoft. (2023, 30 de marzo). *Securing services (WCF)*. Microsoft Learn. https://learn.microsoft.com/en-us/dotnet/framework/wcf/securing-services
+- Microsoft. (2024, 28 de mayo). *Entity Framework Support Policies*. Microsoft Learn. https://learn.microsoft.com/en-us/ef/efcore-and-ef6/support
+- Microsoft. (2025a, 22 de octubre). *Best practices for exceptions*. Microsoft Learn. https://learn.microsoft.com/en-us/dotnet/standard/exceptions/best-practices-for-exceptions
+- Microsoft. (2025b, 7 de mayo). *Data binding overview*. Microsoft Learn. https://learn.microsoft.com/en-us/dotnet/desktop/wpf/data/data-binding-overview
+- Microsoft. (2026a, 4 de febrero). *C# language versioning*. Microsoft Learn. https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-versioning
+- Microsoft. (2026b, 2 de diciembre). *JSON serialization and deserialization in .NET: overview*. Microsoft Learn. https://learn.microsoft.com/en-us/dotnet/standard/serialization/system-text-json/overview
+- Microsoft. (2026c, 4 de febrero). *Logging in C# and .NET*. Microsoft Learn. https://learn.microsoft.com/en-us/dotnet/core/extensions/logging/overview
+- Microsoft. (2026d, 1 de octubre). *MSTest overview*. Microsoft Learn. https://learn.microsoft.com/en-us/dotnet/core/testing/unit-testing-mstest-intro
+- Microsoft. (2026e, 20 de julio). *Primary and foreign key constraints*. Microsoft Learn. https://learn.microsoft.com/en-us/sql/relational-databases/tables/primary-and-foreign-key-constraints?view=sql-server-ver16
+- Microsoft. (2026f, 23 de marzo). *Windows Presentation Foundation overview*. Microsoft Learn. https://learn.microsoft.com/en-us/dotnet/desktop/wpf/overview/
+- Microsoft. (2026g, 3 de septiembre). *Write tests with MSTest*. Microsoft Learn. https://learn.microsoft.com/en-us/dotnet/core/testing/unit-testing-mstest-writing-tests
+- NuGet. (s. f.-a). *System.Text.Json 10.0.16*. https://www.nuget.org/packages/System.Text.Json/10.0.16
+- NuGet. (s. f.-b). *TimeZoneNames 7.0.0*. https://www.nuget.org/packages/TimeZoneNames/7.0.0
+- OWASP Foundation. (s. f.-a). *File upload cheat sheet*. OWASP Cheat Sheet Series. https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html
+- OWASP Foundation. (s. f.-b). *Input validation cheat sheet*. OWASP Cheat Sheet Series. https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html
+- OWASP Foundation. (s. f.-c). *Password storage cheat sheet*. OWASP Cheat Sheet Series. https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html
+- OWASP Foundation. (s. f.-d). *Secrets management cheat sheet*. OWASP Cheat Sheet Series. https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html
+- Serilog Contributors. (s. f.-a). *Serilog provider for Microsoft.Extensions.Logging*. GitHub. https://github.com/serilog-archive/serilog-extensions-logging
+- Serilog Contributors. (s. f.-b). *Serilog.Sinks.File*. GitHub. https://github.com/serilog-archive/serilog-sinks-file
+- TimeZoneNames Contributors. (s. f.). *TimeZoneNames*. GitHub. https://github.com/mattjohnsonpint/TimeZoneNames
 
 ---
 
