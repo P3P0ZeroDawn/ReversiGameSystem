@@ -269,11 +269,11 @@ Permitir que un **Jugador** cree una cuenta proporcionando sus datos y verifican
 
 #### Disparador
 
-El **Jugador** selecciona la opción Crear cuenta en la GUI-LoginScreen.
+El **Jugador** selecciona la opción Crear cuenta en la **GUI-LoginScreen**.
 
 #### Flujo normal
 
-1. El **SJR** muestra la GUI-AccountCreation con los campos para el nombre de usuario, correo electrónico, contraseña y confirmación de contraseña.
+1. El **SJR** muestra la **GUI-AccountCreation** con los campos para el nombre de usuario, correo electrónico, contraseña y confirmación de contraseña.
 2. El **Jugador** ingresa su nombre de usuario, correo electrónico, contraseña y confirmación de contraseña.
 3. Opcionalmente, el **Jugador** selecciona una foto de perfil.
 4. El **SJR** comprueba que la foto de perfil seleccionada sea válida. (**FA-07**)
@@ -283,17 +283,19 @@ El **Jugador** selecciona la opción Crear cuenta en la GUI-LoginScreen.
 8. El **SJR** valida el formato del nombre y comprueba su disponibilidad. (**FA-05**) (**FA-10**)
 9. El **SJR** comprueba que el correo no pertenezca a otra cuenta, activa o desactivada. (**FA-06**)
 10. El **SJR** comprueba que ambas contraseñas coincidan y cumplan la política establecida. (**FA-01) (FA-02)**
-11. El **SJR** reserva capacidad de envío, genera un código de seis dígitos válido por cinco minutos y programa el correo en segundo plano. Su aceptación no garantiza entrega inmediata. (**FE-02**)
-12. El **SJR** muestra la GUI-ConfirmationCodeRequired con el campo para ingresar el código recibido.
-13. El **Jugador** introduce el código en el campo.
-14. El **Jugador** selecciona la opción para validar el código recibido.
-15. El **SJR** comprueba que el código corresponda al proceso de registro, se encuentre vigente y no haya sido utilizado. (**FA-03) (FA-04)**
-16. El **SJR** cierra la GUI-ConfirmationCodeRequired
-17. El **SJR** almacena de forma segura la contraseña.
-18. El **SJR** crea una **Cuenta** con estado activo en la base de datos a partir de los datos proporcionados e invalida el código de verificación utilizado. (**FE-03**)
-19. El **SJR** muestra la GUI-AccountCreationSuccessful informando que la cuenta fue creada correctamente con la opción para cerrar.
-20. El **Jugador** selecciona la opción para cerrar la GUI-AccountCreationSuccessful
-21. El **SJR** cierra la GUI-AccountCreationSuccessful y muestra la GUI-LoginScreen con el correo registrado; no inicia sesión automáticamente.
+11. El **SJR** reserva capacidad de envío, genera un código de seis dígitos válido por cinco minutos y programa el correo en segundo plano. (**FE-02**)
+12. El **SJR** muestra la **GUI-ConfirmationCodeRequired** con el campo para ingresar el código recibido.
+13. El **SJR** inicia en segundo plano la consulta del estado del envío, durante un máximo de doce segundos. (**FE-02**)
+14. El **SJR** actualiza el aviso de la **GUI-ConfirmationCodeRequired** con el estado del envío. (**FE-02**)
+15. El **Jugador** introduce el código en el campo.
+16. El **Jugador** selecciona la opción para validar el código recibido.
+17. El **SJR** comprueba que el código corresponda al proceso de registro, se encuentre vigente y no haya sido utilizado. (**FA-03) (FA-04)**
+18. El **SJR** cierra la **GUI-ConfirmationCodeRequired**
+19. El **SJR** almacena de forma segura la contraseña.
+20. El **SJR** crea una **Cuenta** con estado activo en la base de datos a partir de los datos proporcionados e invalida el código de verificación utilizado. (**FE-03**)
+21. El **SJR** muestra la **GUI-AccountCreationSuccessful** informando que la cuenta fue creada correctamente con la opción para cerrar.
+22. El **Jugador** selecciona la opción para cerrar la **GUI-AccountCreationSuccessful**
+23. El **SJR** cierra la **GUI-AccountCreationSuccessful** y muestra la **GUI-LoginScreen** con el correo registrado; no inicia sesión automáticamente.
 
 #### Flujos alternos
 
@@ -307,8 +309,8 @@ El **Jugador** selecciona la opción Crear cuenta en la GUI-LoginScreen.
 **FA-02. Contraseña no cumple la política**
 
 1. El **SJR** muestra la **GUI-InvalidPasswordFormat** informando qué requisitos no se cumplen y con la opción para cerrarla.
-2. El **Jugador** selecciona la opción para cerrar la **GUI-InvalidPasswordFormat.**
-3. El **SJR** cierra la **GUI-InvalidPasswordFormat.**
+2. El **Jugador** selecciona la opción para cerrar la **GUI-InvalidPasswordFormat**.
+3. El **SJR** cierra la **GUI-InvalidPasswordFormat**.
 4. El flujo continúa en el paso 2 del FN.
 
 **FA-03. Código incorrecto**
@@ -316,7 +318,7 @@ El **Jugador** selecciona la opción Crear cuenta en la GUI-LoginScreen.
 1. El **SJR** muestra la **GUI-InvalidConfirmationCode** indicando que se rechazó el código porque es incorrecto y con la opción para cerrar.
 2. El **Jugador** selecciona la opción para cerrar la **GUI-InvalidConfirmationCode**.
 3. El **SJR** cierra la **GUI-InvalidConfirmationCode**.
-4. El flujo continúa en paso 13 del FN.
+4. El flujo continúa en paso 15 del FN.
 
 **FA-04. Código expirado**
 
@@ -327,36 +329,36 @@ El **Jugador** selecciona la opción Crear cuenta en la GUI-LoginScreen.
 **FA-05. Nombre de usuario ocupado**
 
 1. El **SJR** muestra la **GUI-UsernameAlreadyTaken** indicando que el nombre ya pertenece a otra cuenta y la opción para cerrar.
-2. El **Jugador** selecciona la opción para cerrar la **GUI-UsernameAlreadyTaken.**
-3. El **SJR** cierra la **GUI-UsernameAlreadyTaken.**
+2. El **Jugador** selecciona la opción para cerrar la **GUI-UsernameAlreadyTaken**.
+3. El **SJR** cierra la **GUI-UsernameAlreadyTaken**.
 4. El flujo continúa en el paso 2 del FN.
 
 **FA-06. Correo electrónico ya registrado**
 
 1. El **SJR** muestra la **GUI-EmailAlreadyTaken** indicando que el correo pertenece a otra cuenta y la opción para cerrar.
 2. El **Jugador** selecciona la opción para cerrar la **GUI-EmailAlreadyTaken**.
-3. El **SJR** cierra la **GUI-EmailAlreadyTaken.**
+3. El **SJR** cierra la **GUI-EmailAlreadyTaken**.
 4. El flujo continúa en el paso 2 del FN.
 
 **FA-07. Imagen de perfil inválida o no procesable**
 
 1. El **SJR** muestra la **GUI-ImageNotSupported** indicando que la imagen seleccionada de perfil no es válida y la opción para cerrar.
-2. El **Jugador** selecciona la opción para cerrar la **GUI-ImageNotSupported.**
-3. El **SJR** cierra la **GUI-ImageNotSupported.**
+2. El **Jugador** selecciona la opción para cerrar la **GUI-ImageNotSupported**.
+3. El **SJR** cierra la **GUI-ImageNotSupported**.
 4. El flujo continúa en el paso 3 del FN.
 
 **FA-08. Formato de correo inválido**
 
 1. El **SJR** muestra la **GUI-InvalidEmailFormat** indicando que el formato del correo no es válido y la opción para cerrar.
-2. El **Jugador** selecciona la opción para cerrar la **GUI-InvalidEmailFormat.**
-3. El **SJR** cierra la **GUI-InvalidEmailFormat.**
+2. El **Jugador** selecciona la opción para cerrar la **GUI-InvalidEmailFormat**.
+3. El **SJR** cierra la **GUI-InvalidEmailFormat**.
 4. El flujo continúa en el paso 2 del FN.
 
 **FA-09. Datos faltantes**
 
 1. El **SJR** muestra la **GUI-MissingRequiredInformation** indicando que los datos requeridos no están completos y la opción para cerrar.
-2. El **Jugador** selecciona la opción para cerrar la **GUI-MissingRequiredInformation.**
-3. El **SJR** cierra la **GUI-MissingRequiredInformation.**
+2. El **Jugador** selecciona la opción para cerrar la **GUI-MissingRequiredInformation**.
+3. El **SJR** cierra la **GUI-MissingRequiredInformation**.
 4. El flujo continúa en el paso 2 del FN.
 
 **FA-10. Nombre con formato inválido**
@@ -376,10 +378,20 @@ El **Jugador** selecciona la opción Crear cuenta en la GUI-LoginScreen.
 1. El **SJR** informa que no pudo completar o confirmar el registro y mantiene la pantalla disponible.
 2. Si la creación ya fue enviada, se aplica la condición común de resultado sin confirmar.
 
-**FE-02. No se puede preparar el correo de verificación**
+**FE-02. Fallo en la solicitud, el envío o el seguimiento del correo**
 
-1. Si falla la reserva de envío o el guardado del código, el **SJR** no presenta la solicitud como aceptada e informa el fallo.
-2. Después de aceptarla, la entrega y sus reintentos se procesan y registran en segundo plano; un retraso del proveedor no produce una alerta inmediata al cliente.
+Si falla la reserva de envío o el guardado del código:
+
+1. El **SJR** muestra la **GUI-VerificationCodeRequestError** indicando que no pudo solicitar el código, con la opción para cerrar.
+2. El **Jugador** selecciona la opción para cerrar la **GUI-VerificationCodeRequestError**.
+3. El **SJR** cierra la **GUI-VerificationCodeRequestError**.
+4. El **SJR** conserva la **GUI-AccountCreation** con los datos ingresados.
+5. Termina el intento de solicitar el código.
+
+Si la solicitud fue aceptada, pero falla el envío o su seguimiento:
+
+1. El **SJR** actualiza el aviso de la **GUI-ConfirmationCodeRequired** indicando si el correo no pudo enviarse, no se pudo consultar su estado o terminó el tiempo de consulta sin un resultado definitivo.
+2. El flujo continúa en el paso 15 del FN.
 
 **FE-03. Error al almacenar la cuenta**
 
@@ -418,7 +430,7 @@ Permitir que un **Jugador** establezca una nueva contraseña mediante la verific
 
 #### Disparador
 
-El **Jugador** selecciona la opción Reiniciar contraseña en la GUI-LoginScreen.
+El **Jugador** selecciona la opción Reiniciar contraseña en la **GUI-LoginScreen**.
 
 #### Flujo normal
 
@@ -431,7 +443,7 @@ El **Jugador** selecciona la opción Reiniciar contraseña en la GUI-LoginScreen
 7. El **SJR** comprueba formato del código, coincidencia de contraseñas y política de contraseña. (**FA-04**) (**FA-07**) (**FA-08**)
 8. El servidor verifica que el código corresponda al correo y a la recuperación, esté vigente y no esté consumido. (**FA-04**) (**FA-05**) (**FA-06**)
 9. El **SJR** consume el código y sustituye el hash de la contraseña. (**FE-01**) (**FE-03**)
-10. El **SJR** informa el éxito y vuelve a la GUI-LoginScreen con el correo proporcionado, sin iniciar sesión.
+10. El **SJR** informa el éxito y vuelve a la **GUI-LoginScreen** con el correo proporcionado, sin iniciar sesión.
 
 #### Flujos alternos
 
@@ -486,7 +498,7 @@ El **Jugador** selecciona la opción Reiniciar contraseña en la GUI-LoginScreen
 **FE-02. No se puede preparar el correo**
 
 1. Si falla la reserva de envío o el guardado del código, el **SJR** informa que la solicitud no pudo completarse.
-2. Tras aceptar la solicitud, los problemas del proveedor se gestionan y registran en segundo plano; la aceptación no garantiza entrega inmediata.
+2. Tras aceptar la solicitud, los problemas del proveedor se gestionan y registran en segundo plano.
 
 **FE-03. Error al sustituir la contraseña**
 
@@ -533,7 +545,7 @@ El **Jugador** selecciona la opción para consultar un perfil propio o de otro *
 6. El **SJR** obtiene las estadísticas disponibles del **Jugador**. (**FA-03**)
 7. El **SJR** muestra la **GUI-AccountInformation** con la información permitida.
 8. El **Jugador** consulta la información mostrada.
-9. El **Jugador** selecciona la opción para cerrar la **GUI-AccountInformation.**
+9. El **Jugador** selecciona la opción para cerrar la **GUI-AccountInformation**.
 10. El **SJR** cierra la **GUI-AccountInformation** y muestra la GUI desde la cual se realizó la consulta.
 
 #### Flujos alternos
@@ -542,7 +554,7 @@ El **Jugador** selecciona la opción para consultar un perfil propio o de otro *
 
 1. El **SJR** muestra la **GUI-AccountNotAvailable** indicando que la **Cuenta** solicitada no se encuentra disponible y la opción para cerrar.
 2. El **Jugador** selecciona la opción para cerrar la **GUI-AccountNotAvailable**.
-3. El **SJR** cierra la **GUI-AccountNotAvailable.**
+3. El **SJR** cierra la **GUI-AccountNotAvailable**.
 4. Termina el caso de uso.
 
 **FA-02. Consulta de la cuenta propia**
@@ -568,15 +580,15 @@ El **Jugador** selecciona la opción para consultar un perfil propio o de otro *
 **FE-01. No se puede conectar con el servidor**
 
 1. El **SJR** muestra la **GUI-ServerConnectionFailed** indicando que no se pudo establecer comunicación con el servidor y la opción para cerrar.
-2. El **Jugador** selecciona la opción para cerrar la **GUI-ServerConnectionFailed.**
-3. El **SJR** cierra la **GUI-ServerConnectionFailed.**
+2. El **Jugador** selecciona la opción para cerrar la **GUI-ServerConnectionFailed**.
+3. El **SJR** cierra la **GUI-ServerConnectionFailed**.
 4. Termina el caso de uso.
 
 **FE-02. Error al consultar la información de la cuenta**
 
 1. El **SJR** muestra la **GUI-AccountInformationRetrievalError** indicando que no fue posible obtener la información con la opción para cerrar.
-2. El **Jugador** selecciona la opción para cerrar la **GUI-AccountInformationRetrievalError.**
-3. El **SJR** cierra la **GUI-AccountInformationRetrievalError.**
+2. El **Jugador** selecciona la opción para cerrar la **GUI-AccountInformationRetrievalError**.
+3. El **SJR** cierra la **GUI-AccountInformationRetrievalError**.
 4. Termina el caso de uso.
 
 #### Postcondiciones
@@ -618,9 +630,9 @@ El **Jugador** selecciona la opción para modificar su nombre de usuario en la *
 5. El **SJR** verifica el formato y que el nombre difiera del actual. (**FA-02**) (**FA-05**)
 6. El **SJR** comprueba que el nuevo nombre no se encuentre utilizado por otra **Cuenta**. (FA-03)
 7. El **SJR** sustituye el nombre de usuario anterior por el nuevo. (FE-02)
-8. El **SJR** cierra la **GUI-UsernameModification.**
+8. El **SJR** cierra la **GUI-UsernameModification**.
 9. El **SJR** muestra la **GUI-UsernameModificationSuccessful** indicando que el cambio se realizó efectivamente y con la opción para cerrar.
-10. El **Jugador** selecciona la opción para cerrar la **GUI-UsernameModificationSuccessful.**
+10. El **Jugador** selecciona la opción para cerrar la **GUI-UsernameModificationSuccessful**.
 11. El **SJR** cierra la **GUI-UsernameModificationSuccessful** y muestra la **GUI-AccountInformation** actualizada.
 
 #### Flujos alternos
@@ -635,21 +647,21 @@ FA-01. Nombre de usuario no proporcionado
 FA-02. Nombre de usuario con formato inválido
 
 1. El SJR muestra la **GUI-InvalidUsernameFormat** indicando que el nombre no sigue el formato permitido y con la opción para cerrar.
-2. El Jugador selecciona la opción para cerrar la **GUI-InvalidUsernameFormat.**
+2. El Jugador selecciona la opción para cerrar la **GUI-InvalidUsernameFormat**.
 3. El SJR cierra la **GUI-InvalidUsernameFormat**.
 4. El flujo continúa en el paso 2 del FN.
 
 FA-03. Nombre de usuario ocupado
 
 1. El SJR muestra la **GUI-UsernameAlreadyTaken** indicando que el nombre ya fue usado en otra cuenta y con la opción para cerrar.
-2. El Jugador selecciona la opción para cerrar la **GUI-UsernameAlreadyTaken.**
-3. El SJR cierra la **GUI-UsernameAlreadyTaken.**
+2. El Jugador selecciona la opción para cerrar la **GUI-UsernameAlreadyTaken**.
+3. El SJR cierra la **GUI-UsernameAlreadyTaken**.
 4. El flujo continúa en el paso 2 del FN.
 
 FA-04. El jugador cancela la modificación
 
 1. El Jugador selecciona la opción para cancelar.
-2. El SJR cierra la **GUI-UsernameModification.**
+2. El SJR cierra la **GUI-UsernameModification**.
 3. El SJR muestra la **GUI-AccountInformation** sin realizar cambios.
 4. Termina el caso de uso.
 
@@ -663,8 +675,8 @@ FA-04. El jugador cancela la modificación
 FE-01. No se puede conectar con el servidor
 
 1. El SJR muestra la **GUI-ServerConnectionFailed** indicando que no se pudo establecer comunicación con el servidor y la opción para cerrar.
-2. El Jugador selecciona la opción para cerrar la **GUI-ServerConnectionFailed.**
-3. El SJR cierra la **GUI-ServerConnectionFailed.**
+2. El Jugador selecciona la opción para cerrar la **GUI-ServerConnectionFailed**.
+3. El SJR cierra la **GUI-ServerConnectionFailed**.
 4. Termina el caso de uso.
 
 FE-02. Error al actualizar la cuenta
@@ -672,7 +684,7 @@ FE-02. Error al actualizar la cuenta
 1. El SJR conserva en la vista el último nombre confirmado, sin asegurar la reversión de un cambio cuya respuesta se perdió.
 2. El SJR muestra la **GUI-UsernameModificationPersistenceError** indicando que ocurrió un error al guardar el cambio y con la opción para cerrar.
 3. El Jugador selecciona la opción para cerrar la **GUI-UsernameModificationPersistenceError**.
-4. El SJR cierra la **GUI-UsernameModificationPersistenceError.**
+4. El SJR cierra la **GUI-UsernameModificationPersistenceError**.
 5. Termina el caso de uso.
 
 #### Postcondiciones
@@ -716,10 +728,10 @@ El Jugador selecciona la opción para modificar contraseña desde la **GUI-Accou
 6. El SJR verifica la política de contraseña. (FA-04)
 7. El servidor comprueba la contraseña actual. (FA-02)
 8. El SJR almacena de forma segura la nueva contraseña sustituyendo la anterior. (FE-02)
-9. El SJR cierra la GUI-PasswordModification.
-10. El SJR muestra la GUI-PasswordModificationSuccessful indicando que la modificación de la contraseña se realizó correctamente y la opción para cerrar.
-11. El Jugador selecciona la opción para cerrar la GUI-PasswordModificationSuccessful.
-12. El SJR cierra la GUI-PasswordModificationSuccessful y muestra la GUI-AccountInformation.
+9. El SJR cierra la **GUI-PasswordModification**.
+10. El SJR muestra la **GUI-PasswordModificationSuccessful** indicando que la modificación de la contraseña se realizó correctamente y la opción para cerrar.
+11. El Jugador selecciona la opción para cerrar la **GUI-PasswordModificationSuccessful**.
+12. El SJR cierra la **GUI-PasswordModificationSuccessful** y muestra la **GUI-AccountInformation**.
 
 #### Flujos alternos
 
@@ -733,15 +745,15 @@ FA-01. Datos faltantes
 FA-02. Contraseña actual incorrecta
 
 1. El SJR muestra la **GUI-CurrentPasswordIncorrect** indicando que la contraseña actual ingresada no es correcta y con la opción para cerrar.
-2. El Jugador selecciona la opción para cerrar la **GUI-CurrentPasswordIncorrect.**
-3. El SJR cierra la **GUI-CurrentPasswordIncorrect.**
+2. El Jugador selecciona la opción para cerrar la **GUI-CurrentPasswordIncorrect**.
+3. El SJR cierra la **GUI-CurrentPasswordIncorrect**.
 4. El flujo continúa en el paso 2 del FN.
 
 FA-03. Nuevas contraseñas diferentes
 
 1. El SJR muestra la **GUI-PasswordMismatch** indicando que las contraseñas no coinciden y la opción para cerrar.
-2. El Jugador selecciona la opción para cerrar la **GUI-PasswordMismatch.**
-3. El SJR cierra la **GUI-PasswordMismatch.**
+2. El Jugador selecciona la opción para cerrar la **GUI-PasswordMismatch**.
+3. El SJR cierra la **GUI-PasswordMismatch**.
 4. El flujo continúa en el paso 2 del FN.
 
 FA-04. Nueva contraseña no cumple la política
@@ -754,7 +766,7 @@ FA-04. Nueva contraseña no cumple la política
 FA-05. El jugador cancela la modificación
 
 1. El **Jugador** selecciona la opción para cancelar.
-2. El **SJR** cierra la GUI-PasswordModification.
+2. El **SJR** cierra la **GUI-PasswordModification**.
 3. Termina el caso de uso.
 
 #### Flujos de excepción
@@ -762,8 +774,8 @@ FA-05. El jugador cancela la modificación
 FE-01. No se puede conectar con el servidor
 
 1. El SJR muestra la **GUI-ServerConnectionFailed** indicando que no se pudo establecer comunicación con el servidor y la opción para cerrar.
-2. El Jugador selecciona la opción para cerrar la **GUI-ServerConnectionFailed.**
-3. El SJR cierra la **GUI-ServerConnectionFailed.**
+2. El Jugador selecciona la opción para cerrar la **GUI-ServerConnectionFailed**.
+3. El SJR cierra la **GUI-ServerConnectionFailed**.
 4. Termina el caso de uso.
 
 FE-02. Error al almacenar la nueva contraseña
@@ -771,7 +783,7 @@ FE-02. Error al almacenar la nueva contraseña
 1. El SJR no presenta el cambio como confirmado si no recibe su confirmación.
 2. El **SJR** muestra la **GUI-PasswordModificationPersistenceError** indicando que no fue posible actualizar la contraseña y la opción para cerrar.
 3. El **Jugador** selecciona la opción para cerrar la **GUI-PasswordModificationPersistenceError**.
-4. El **SJR** cierra la **GUI-PasswordModificationPersistenceError.**
+4. El **SJR** cierra la **GUI-PasswordModificationPersistenceError**.
 5. Termina el caso de uso.
 
 #### Postcondiciones
@@ -802,7 +814,7 @@ Permitir que un **Jugador** seleccione una imagen para utilizarla como foto de p
 
 #### Disparador
 
-El **Jugador** selecciona la opción para cambiar su foto de perfil en la GUI-AccountInformation o GUI-AccountCreation.
+El **Jugador** selecciona la opción para cambiar su foto de perfil en la **GUI-AccountInformation** o **GUI-AccountCreation**.
 
 #### Flujo normal
 
@@ -812,7 +824,7 @@ El **Jugador** selecciona la opción para cambiar su foto de perfil en la GUI-Ac
 4. El **SJR** comprueba que sea PNG o JPEG procesable, de hasta 5 MiB y 4096 píxeles por lado. (**FA-01**)
 5. El **SJR** muestra la **GUI-ProfileImageModificationConfirmation** solicitando confirmación del usuario para utilizar la imagen seleccionada.
 6. El **Jugador** confirma que desea utilizar la imagen seleccionada. (**FA-03**)
-7. El **SJR** cierra la **GUI-ProfileImageModificationConfirmation.**
+7. El **SJR** cierra la **GUI-ProfileImageModificationConfirmation**.
 8. El servidor recodifica la imagen a JPEG con fondo blanco y dimensión máxima de salida de 256 píxeles, y guarda su asociación a la cuenta. Durante el registro se aplica FA-04. (**FE-02**) (**FE-01**)
 9. El **SJR** sustituye la foto anterior (si existía una) asociada a la **Cuenta** del **Jugador**.
 10. El **SJR** muestra la **GUI-ProfileImageModificationSuccessful** indicando que la modificación se realizó correctamente y la opción para cerrar.
@@ -826,7 +838,7 @@ El **Jugador** selecciona la opción para cambiar su foto de perfil en la GUI-Ac
 
 1. El **SJR** muestra la **GUI-ImageNotSupported** indicando que la imagen seleccionada no es válida y la opción para cerrar.
 2. El **Jugador** selecciona la opción para cerrar la **GUI-ImageNotSupported**.
-3. El **SJR** cierra la **GUI-ImageNotSupported.**
+3. El **SJR** cierra la **GUI-ImageNotSupported**.
 4. El flujo continúa en el paso 2 del FN.
 
 **FA-02. El jugador cancela la selección del archivo**
@@ -844,7 +856,7 @@ El **Jugador** selecciona la opción para cambiar su foto de perfil en la GUI-Ac
 
 **FA-04. Selección durante el registro**
 
-1. El **SJR** conserva la selección y su vista previa en la GUI-AccountCreation.
+1. El **SJR** conserva la selección y su vista previa en la **GUI-AccountCreation**.
 2. No guarda una foto en el servidor ni muestra éxito de actualización todavía.
 3. La imagen se envía al completar CU-01; cancelar el registro descarta la selección temporal.
 
@@ -853,8 +865,8 @@ El **Jugador** selecciona la opción para cambiar su foto de perfil en la GUI-Ac
 **FE-01. No se puede conectar con el servidor**
 
 1. El SJR muestra la **GUI-ServerConnectionFailed** indicando que no se pudo establecer comunicación con el servidor y la opción para cerrar.
-2. El Jugador selecciona la opción para cerrar la **GUI-ServerConnectionFailed.**
-3. El SJR cierra la **GUI-ServerConnectionFailed.**
+2. El Jugador selecciona la opción para cerrar la **GUI-ServerConnectionFailed**.
+3. El SJR cierra la **GUI-ServerConnectionFailed**.
 4. Termina el caso de uso.
 
 **FE-02. Error al almacenar la imagen**
@@ -862,7 +874,7 @@ El **Jugador** selecciona la opción para cambiar su foto de perfil en la GUI-Ac
 1. El **SJR** conserva en la vista la fotografía confirmada, sin garantizar reversión ante pérdida de respuesta.
 2. El **SJR** muestra la **GUI-ProfileImagePersistenceError** indicando que no fue posible actualizar la foto de perfil y la opción para cerrar.
 3. El **Jugador** selecciona la opción para cerrar la **GUI-ProfileImagePersistenceError**.
-4. El **SJR** cierra la **GUI-ProfileImagePersistenceError.**
+4. El **SJR** cierra la **GUI-ProfileImagePersistenceError**.
 5. Termina el caso de uso.
 
 #### Postcondiciones
@@ -898,36 +910,48 @@ El **Jugador** selecciona la opción para consultar las estadísticas de un perf
 
 1. El **SJR** identifica al **Jugador** cuyas estadísticas serán consultadas.
 2. El **SJR** consulta sus partidas finalizadas habilitadas para estadísticas, excluyendo partidas contra el sistema, con invitados o inconclusas. (**FA-01**)
-3. El **SJR** determina el resultado obtenido en cada partida.
-4. El **SJR** calcula el total de partidas jugadas, victorias, derrotas y empates.
-5. El **SJR** calcula el porcentaje de victorias cuando corresponda.
-6. El **SJR** muestra la **GUI-PlayerStatistics** con los valores calculados.
-7. El **Jugador** consulta las estadísticas.
-8. El **Jugador** selecciona la opción para cerrar.
-9. El **SJR** cierra la **GUI-PlayerStatistics**.
+3. El **SJR** valida los datos de las partidas consultadas. (**FA-02**)
+4. El **SJR** determina el resultado obtenido en cada partida.
+5. El **SJR** calcula el total de partidas jugadas, victorias, derrotas y empates.
+6. El **SJR** calcula el porcentaje de victorias cuando corresponda.
+7. El **SJR** muestra la **GUI-PlayerStatistics** con los valores calculados.
+8. El **Jugador** consulta las estadísticas.
+9. El **Jugador** selecciona la opción para cerrar.
+10. El **SJR** cierra la **GUI-PlayerStatistics**.
 
 #### Flujos alternos
 
 **FA-01. Jugador sin partidas finalizadas**
 
-1. El **SJR** determina que no existen partidas contabilizables.
-2. El **SJR** muestra las estadísticas con valores iniciales en cero.
-3. El flujo continúa en el paso 7 del FN.
+1. El **SJR** determina que no existen partidas contabilizables y no hubo partidas excluidas por datos inconsistentes. Si hubo exclusiones, continúa en **FA-02**.
+2. El **SJR** muestra la **GUI-PlayerStatistics** con valores iniciales en cero.
+3. El flujo continúa en el paso 8 del FN.
+
+**FA-02. Algunas partidas tienen datos inconsistentes**
+
+1. El **SJR** excluye del cálculo las partidas cuyos datos no permiten reconstruir un resultado válido.
+2. El **SJR** registra el motivo de exclusión en la bitácora del servidor.
+3. El **SJR** calcula las estadísticas con las partidas válidas; si ninguna puede contabilizarse, los valores son cero.
+4. El **SJR** muestra la **GUI-PlayerStatistics** con los valores calculados.
+5. El **SJR** muestra la **GUI-PlayerStatisticsExcludedMatches** indicando que algunas partidas no fueron consideradas y con la opción para cerrar.
+6. El **Jugador** selecciona la opción para cerrar la **GUI-PlayerStatisticsExcludedMatches**.
+7. El **SJR** cierra la **GUI-PlayerStatisticsExcludedMatches**.
+8. El flujo continúa en el paso 8 del FN.
 
 #### Flujos de excepción
 
 **FE-01. No se puede conectar con el servidor**
 
 1. El SJR muestra la **GUI-ServerConnectionFailed** indicando que no se pudo establecer comunicación con el servidor y la opción para cerrar.
-2. El Jugador selecciona la opción para cerrar la **GUI-ServerConnectionFailed.**
-3. El SJR cierra la **GUI-ServerConnectionFailed.**
+2. El Jugador selecciona la opción para cerrar la **GUI-ServerConnectionFailed**.
+3. El SJR cierra la **GUI-ServerConnectionFailed**.
 4. Termina el caso de uso.
 
 **FE-02. Error al consultar las partidas**
 
 1. El **SJR** muestra la **GUI-StatisticsRetrievalError** indicando que no fue posible recuperar las estadísticas del jugador y la opción para cerrar.
-2. El **Jugador** selecciona la opción para cerrar la **GUI-StatisticsRetrievalError.**
-3. El **SJR** cierra la **GUI-StatisticsRetrievalError.**
+2. El **Jugador** selecciona la opción para cerrar la **GUI-StatisticsRetrievalError**.
+3. El **SJR** cierra la **GUI-StatisticsRetrievalError**.
 4. Termina el caso de uso.
 
 #### Postcondiciones
@@ -963,10 +987,10 @@ El **Jugador** selecciona la opción para personalizar el fondo del tablero en l
 1. El **SJR** muestra la **GUI-BackgroundImageConfiguration** con una selección de archivos del dispositivo del **Jugador**.
 2. El **Jugador** selecciona una imagen. (**FA-02**)
 3. El **SJR** comprueba que la imagen sea válida. (**FA-01**)
-4. El **SJR** cierra la **GUI-BackgroundImageConfiguration.**
+4. El **SJR** cierra la **GUI-BackgroundImageConfiguration**.
 5. El **SJR** muestra la **GUI-BackgroundImageConfigurationConfirmation** solicitando la confirmación del **Jugador** para usar la imagen.
 6. El **Jugador** confirma el cambio. (**FA-03**)
-7. El **SJR** cierra la **GUI-BackgroundImageConfigurationConfirmation.**
+7. El **SJR** cierra la **GUI-BackgroundImageConfigurationConfirmation**.
 8. El servidor valida el PNG o JPEG de hasta 5 MiB y 4096 píxeles por lado, lo recodifica a JPEG con fondo blanco y dimensión máxima de salida de 1024 píxeles, y guarda su referencia. Se mantiene un fondo vigente por cuenta y se limpia el sustituido después de confirmar el cambio. (**FE-02**)
 9. El **SJR** muestra la **GUI-BackgroundImageConfigurationSuccessful** indicando que la imagen se configuró correctamente y la opción para cerrar.
 10. El **Jugador** selecciona la opción para cerrar la **GUI-BackgroundImageConfigurationSuccessful**
@@ -978,19 +1002,19 @@ El **Jugador** selecciona la opción para personalizar el fondo del tablero en l
 
 1. El **SJR** muestra la **GUI-ImageNotSupported** indicando que la imagen seleccionada no es válida y la opción para cerrar.
 2. El **Jugador** selecciona la opción para cerrar la **GUI-ImageNotSupported**.
-3. El **SJR** cierra la **GUI-ImageNotSupported.**
+3. El **SJR** cierra la **GUI-ImageNotSupported**.
 4. El flujo continúa en el paso 2 del FN.
 
 **FA-02. Cancelación de selección**
 
 1. El **Jugador** cancela el selector.
-2. El **SJR** cierra la **GUI-BackgroundImageConfiguration.**
+2. El **SJR** cierra la **GUI-BackgroundImageConfiguration**.
 3. Termina el caso de uso.
 
 **FA-03. El jugador decide conservar el fondo actual**
 
 1. El **Jugador** cancela la modificación.
-2. El **SJR** cierra la **GUI-BackgroundImageConfigurationConfirmation.**
+2. El **SJR** cierra la **GUI-BackgroundImageConfigurationConfirmation**.
 3. Termina el caso de uso.
 
 #### Flujos de excepción
@@ -998,15 +1022,15 @@ El **Jugador** selecciona la opción para personalizar el fondo del tablero en l
 **FE-01. No se puede conectar con el servidor**
 
 1. El SJR muestra la **GUI-ServerConnectionFailed** indicando que no se pudo establecer comunicación con el servidor y la opción para cerrar.
-2. El Jugador selecciona la opción para cerrar la **GUI-ServerConnectionFailed.**
-3. El SJR cierra la **GUI-ServerConnectionFailed.**
+2. El Jugador selecciona la opción para cerrar la **GUI-ServerConnectionFailed**.
+3. El SJR cierra la **GUI-ServerConnectionFailed**.
 4. Termina el caso de uso.
 
 **FE-02. Error al guardar la configuración**
 
 1. El **SJR** muestra la **GUI-BackgroundImageConfigurationPersistenceError** indicando que no se pudo guardar la imagen y la opción para cerrar.
-2. El **Jugador** selecciona la opción para cerrar la **GUI-BackgroundImageConfigurationPersistenceError.**
-3. El **SJR** cierra la **GUI-BackgroundImageConfigurationPersistenceError.**
+2. El **Jugador** selecciona la opción para cerrar la **GUI-BackgroundImageConfigurationPersistenceError**.
+3. El **SJR** cierra la **GUI-BackgroundImageConfigurationPersistenceError**.
 4. Termina el caso de uso.
 
 #### Postcondiciones
@@ -1045,8 +1069,8 @@ El **Jugador** selecciona la opción para modificar el idioma en la **GUI-LoginS
 3. El **SJR** muestra la **GUI-LanguageChangeConfirmation** solicitando confirmación al **Jugador** sobre el cambio de idioma.
 4. El **Jugador** confirma el cambio. (**FA-04**)
 5. El **SJR** comprueba que el idioma continúe disponible entre los idiomas soportados. (**FA-01**)
-6. El **SJR** cierra la **GUI-LanguageChangeConfirmation.**
-7. El **SJR** cierra la **GUI-LanguageSettings.**
+6. El **SJR** cierra la **GUI-LanguageChangeConfirmation**.
+7. El **SJR** cierra la **GUI-LanguageSettings**.
 8. Con una cuenta registrada, el **SJR** intenta guardar el idioma en el servidor, salvo que ya coincida con la última preferencia guardada conocida. Sin sesión o como invitado, el cambio es local. (**FE-01**)
 9. El **SJR** carga los recursos correspondientes al idioma seleccionado. (**FE-02**)
 10. El **SJR** actualiza los textos de la interfaz.
@@ -1056,8 +1080,8 @@ El **Jugador** selecciona la opción para modificar el idioma en la **GUI-LoginS
 **FA-01. Idioma no disponible**
 
 1. El **SJR** muestra la **GUI-LanguageNotAvailable** indicando que el idioma seleccionado no está disponible y la opción para cerrar.
-2. El **Jugador** selecciona la opción para cerrar la **GUI-LanguageNotAvailable.**
-3. El **SJR** cierra la **GUI-LanguageNotAvailable.**
+2. El **Jugador** selecciona la opción para cerrar la **GUI-LanguageNotAvailable**.
+3. El **SJR** cierra la **GUI-LanguageNotAvailable**.
 4. El **SJR** conserva el idioma anterior.
 5. Termina el caso de uso.
 
@@ -1076,8 +1100,8 @@ El **Jugador** selecciona la opción para modificar el idioma en la **GUI-LoginS
 **FA-04. El jugador no confirma el cambio**
 
 1. El **Jugador** selecciona cancelar.
-2. El **SJR** cierra la **GUI-LanguageChangeConfirmation.**
-3. El **SJR** cierra la **GUI-LanguageSettings.**
+2. El **SJR** cierra la **GUI-LanguageChangeConfirmation**.
+3. El **SJR** cierra la **GUI-LanguageSettings**.
 4. Termina el caso de uso.
 
 #### Flujos de excepción
@@ -1095,14 +1119,14 @@ El **Jugador** selecciona la opción para modificar el idioma en la **GUI-LoginS
 1. El **SJR** conserva el idioma anterior en la interfaz; si el guardado remoto ya fue confirmado, el servidor puede conservar la preferencia nueva.
 2. El **SJR** muestra la **GUI-LanguageResourcesError** indicando que ocurrió un error al cargar los recursos del idioma seleccionado y la opción cerrar.
 3. El **Jugador** selecciona la opción cerrar.
-4. El **SJR** cierra la **GUI-LanguageResourcesError.**
+4. El **SJR** cierra la **GUI-LanguageResourcesError**.
 5. Termina el caso de uso.
 
 #### Postcondiciones
 
 **En caso de éxito:**
 
-- Con cuenta registrada y guardado confirmado, el idioma queda asociado a la cuenta y se carga al iniciar sesión. Sin sesión o como invitado, el cambio se aplica localmente.
+- Con cuenta registrada y guardado confirmado, el idioma queda asociado a la cuenta y se intenta aplicar al iniciar sesión. Si no está disponible en el cliente o fallan sus recursos, se conserva el idioma actual y se muestra la **GUI-SavedLanguageWarning**, sin impedir el acceso ni modificar la preferencia guardada. Sin sesión o como invitado, el cambio se aplica localmente.
 - Los textos propios del sistema se muestran utilizando el idioma seleccionado.
 
 **En caso de fallo:**
@@ -1149,14 +1173,14 @@ El **Jugador** selecciona la opción Desactivar cuenta desde la **GUI-AccountInf
 
 1. El **SJR** muestra la **GUI-ActiveMatchPreventsAccountDeactivation** indicando que una cuenta no puede ser desactivada durante una partida activa y la opción cerrar.
 2. El **Jugador** selecciona la opción para cerrar la **GUI-ActiveMatchPreventsAccountDeactivation**.
-3. El **SJR** cierra la **GUI-ActiveMatchPreventsAccountDeactivation.**
+3. El **SJR** cierra la **GUI-ActiveMatchPreventsAccountDeactivation**.
 4. La **Cuenta** permanece activa.
 5. Termina el caso de uso.
 
 **FA-02. El jugador cancela la desactivación**
 
 1. El **Jugador** selecciona cancelar.
-2. El **SJR** cierra la GUI-AccountDeactivationConfirmation.
+2. El **SJR** cierra la **GUI-AccountDeactivationConfirmation**.
 3. La **Cuenta** permanece activa.
 4. Termina el caso de uso.
 
@@ -1170,15 +1194,15 @@ El **Jugador** selecciona la opción Desactivar cuenta desde la **GUI-AccountInf
 **FE-01. No se puede conectar con el servidor**
 
 1. El SJR muestra la **GUI-ServerConnectionFailed** indicando que no se pudo establecer comunicación con el servidor y la opción para cerrar.
-2. El Jugador selecciona la opción para cerrar la **GUI-ServerConnectionFailed.**
-3. El SJR cierra la **GUI-ServerConnectionFailed.**
+2. El Jugador selecciona la opción para cerrar la **GUI-ServerConnectionFailed**.
+3. El SJR cierra la **GUI-ServerConnectionFailed**.
 4. Termina el caso de uso.
 
 **FE-02. Error al modificar el estado de la cuenta**
 
 1. El **SJR** no confirma la desactivación y aplica la condición de resultado sin confirmar si se pierde la respuesta.
 2. El **SJR** muestra la **GUI-AccountDeactivationPersistenceError** indicando que ocurrió un error al modificar el estado de la cuenta y la opción cerrar.
-3. El **Jugador** selecciona la opción para cerrar la **GUI-AccountDeactivationPersistenceError.**
+3. El **Jugador** selecciona la opción para cerrar la **GUI-AccountDeactivationPersistenceError**.
 4. El **SJR** cierra la **GUI-AccountDeactivationPersistenceError**.
 5. Termina el caso de uso.
 
@@ -1232,7 +1256,7 @@ El **Jugador** selecciona la opción Crear partida desde la **GUI-MainMenu**.
 14. El **SJR** asigna la configuración inicial del tablero y el turno inicial.
 15. El **SJR** establece la **Partida** en estado En curso.
 16. El **SJR** deja de aceptar nuevas conexiones mediante el **Código de partida**.
-17. El **SJR** muestra la GUI-Game.
+17. El **SJR** muestra la **GUI-Game**.
 
 #### Flujos alternos
 
@@ -1246,7 +1270,7 @@ El **Jugador** selecciona la opción Crear partida desde la **GUI-MainMenu**.
 
 1. El **SJR** muestra la **GUI-InvalidTurnTime** indicando que la configuración ingresada de tiempo no es válida y la opción cerrar.
 2. El **Jugador** selecciona la opción para cerrar la **GUI-InvalidTurnTime**.
-3. El **SJR** cierra la **GUI-InvalidTurnTime.**
+3. El **SJR** cierra la **GUI-InvalidTurnTime**.
 4. El flujo continúa en el paso 2 del FN.
 
 **FA-03. Crear partida contra el SJR**
@@ -1262,8 +1286,8 @@ El **Jugador** selecciona la opción Crear partida desde la **GUI-MainMenu**.
 **FA-04. El jugador cancela la creación**
 
 1. El **Jugador** selecciona cancelar.
-2. El **SJR** cierra la **GUI-MatchCreation.**
-3. El **SJR** muestra la **GUI-MainMenu.**
+2. El **SJR** cierra la **GUI-MatchCreation**.
+3. El **SJR** muestra la **GUI-MainMenu**.
 4. Termina el caso de uso.
 
 **FA-05. Jugador cancela búsqueda de oponente**
@@ -1286,16 +1310,16 @@ El **Jugador** selecciona la opción Crear partida desde la **GUI-MainMenu**.
 **FE-01. No se puede conectar con el servidor**
 
 1. El SJR muestra la **GUI-ServerConnectionFailed** indicando que no se pudo establecer comunicación con el servidor y la opción para cerrar.
-2. El Jugador selecciona la opción para cerrar la **GUI-ServerConnectionFailed.**
-3. El SJR cierra la **GUI-ServerConnectionFailed.**
+2. El Jugador selecciona la opción para cerrar la **GUI-ServerConnectionFailed**.
+3. El SJR cierra la **GUI-ServerConnectionFailed**.
 4. Termina el caso de uso.
 
 **FE-02. Error al crear la partida**
 
 1. El **SJR** evita dejar una **Partida** parcialmente registrada.
 2. El **SJR** muestra la **GUI-MatchCreationPersistenceError** indicando que no se pudo crear la partida y la opción cerrar.
-3. El **Jugador** selecciona la opción para cerrar la **GUI-MatchCreationPersistenceError.**
-4. El **SJR** cierra la **GUI-MatchCreationPersistenceError.**
+3. El **Jugador** selecciona la opción para cerrar la **GUI-MatchCreationPersistenceError**.
+4. El **SJR** cierra la **GUI-MatchCreationPersistenceError**.
 5. Termina el caso de uso.
 
 #### Postcondiciones
@@ -1354,7 +1378,7 @@ El **Jugador** selecciona una **Partida** para consultar su información.
 
 1. El **SJR** muestra la **GUI-MatchNotFound** indicando que la partida seleccionada no existe y la opción cerrar.
 2. El **Jugador** selecciona la opción para cerrar la **GUI-MatchNotFound**.
-3. El **SJR** cierra la **GUI-MatchNotFound.**
+3. El **SJR** cierra la **GUI-MatchNotFound**.
 4. Termina el caso de uso.
 
 **FA-02. Partida aún no finalizada**
@@ -1380,15 +1404,15 @@ El **Jugador** selecciona una **Partida** para consultar su información.
 **FE-01. No se puede conectar con el servidor**
 
 1. El SJR muestra la **GUI-ServerConnectionFailed** indicando que no se pudo establecer comunicación con el servidor y la opción para cerrar.
-2. El Jugador selecciona la opción para cerrar la **GUI-ServerConnectionFailed.**
-3. El SJR cierra la **GUI-ServerConnectionFailed.**
+2. El Jugador selecciona la opción para cerrar la **GUI-ServerConnectionFailed**.
+3. El SJR cierra la **GUI-ServerConnectionFailed**.
 4. Termina el caso de uso.
 
 **FE-02. Error al obtener la partida**
 
 1. El **SJR** muestra la **GUI-MatchInformationRetrievalError** indicando que los datos de la partida seleccionada no pudieron ser recuperados y la opción cerrar.
-2. El **Jugador** selecciona la opción para cerrar la **GUI-MatchInformationRetrievalError.**
-3. El **SJR** cierra la **GUI-MatchInformationRetrievalError.**
+2. El **Jugador** selecciona la opción para cerrar la **GUI-MatchInformationRetrievalError**.
+3. El **SJR** cierra la **GUI-MatchInformationRetrievalError**.
 4. Termina el caso de uso.
 
 #### Postcondiciones
@@ -1417,14 +1441,14 @@ Permitir que un **Jugador** consulte las **Partidas** creadas por otros jugadore
 
 #### Disparador
 
-El **Jugador** selecciona la opción Unirse a una partida desde la GUI-MainMenu.
+El **Jugador** selecciona la opción Unirse a una partida desde la **GUI-MainMenu**.
 
 #### Flujo normal
 
 1. El **SJR** consulta las partidas públicas en estado Esperando con creador activo, excluyendo la partida propia.
 2. El **SJR** excluye aquellas que ya poseen dos participantes.
 3. El **SJR** excluye las partidas contra un oponente controlado por el **SJR**.
-4. El **SJR** muestra la GUI-AvailableMatches con las partidas disponibles. (**FA-01**)
+4. El **SJR** muestra la **GUI-AvailableMatches** con las partidas disponibles. (**FA-01**)
 5. El **Jugador** consulta la lista (la cual se actualiza automáticamente en tiempo real mediante notificaciones del servidor mientras permanezca abierta).
 6. El **Jugador** puede seleccionar una **Partida** para iniciar CU-15 Unirse a partida.
 
@@ -1432,7 +1456,7 @@ El **Jugador** selecciona la opción Unirse a una partida desde la GUI-MainMenu.
 
 **FA-01. No existen partidas disponibles**
 
-1. El **SJR** muestra la GUI-AvailableMatches sin partidas y un mensaje indicando que actualmente no existen partidas disponibles con la opción para cerrar.
+1. El **SJR** muestra la **GUI-AvailableMatches** sin partidas y un mensaje indicando que actualmente no existen partidas disponibles con la opción para cerrar.
 2. El **Jugador** puede esperar a que aparezcan nuevas partidas o cerrar la GUI.
 
 **FA-02. El jugador cierra la lista**
@@ -1447,15 +1471,15 @@ El **Jugador** selecciona la opción Unirse a una partida desde la GUI-MainMenu.
 **FE-01. No se puede conectar con el servidor**
 
 1. El SJR muestra la **GUI-ServerConnectionFailed** indicando que no se pudo establecer comunicación con el servidor y la opción para cerrar.
-2. El Jugador selecciona la opción para cerrar la **GUI-ServerConnectionFailed.**
-3. El SJR cierra la **GUI-ServerConnectionFailed.**
+2. El Jugador selecciona la opción para cerrar la **GUI-ServerConnectionFailed**.
+3. El SJR cierra la **GUI-ServerConnectionFailed**.
 4. Termina el caso de uso.
 
 **FE-02. Error al consultar las partidas**
 
 1. El **SJR** muestra la **GUI-AvailableMatchesRetrievalError** indicando que no pudo consultar las partidas disponibles y la opción para cerrar.
-2. El **Jugador** selecciona la opción para cerrar la **GUI-AvailableMatchesRetrievalError.**
-3. El **SJR** cierra la **GUI-AvailableMatchesRetrievalError.**
+2. El **Jugador** selecciona la opción para cerrar la **GUI-AvailableMatchesRetrievalError**.
+3. El **SJR** cierra la **GUI-AvailableMatchesRetrievalError**.
 4. Termina el caso de uso.
 
 #### Postcondiciones
@@ -1499,7 +1523,7 @@ El **Jugador creador** selecciona la opción para modificar la configuración de
 7. El **SJR** actualiza la configuración de la **Partida**. (**FE-02**)
 8. El **SJR** muestra la **GUI-MatchSettingsModificationSuccessful** indicando que la configuración fue modificada exitosamente y la opción para cerrar.
 9. El **Jugador** selecciona la opción para cerrar la **GUI-MatchSettingsModificationSuccessful**.
-10. El **SJR** cierra la **GUI-MatchSettingsModificationSuccessful.**
+10. El **SJR** cierra la **GUI-MatchSettingsModificationSuccessful**.
 11. El **SJR** muestra la **GUI-WaitingForOpponent**.
 
 #### Flujos alternos
@@ -1514,15 +1538,15 @@ El **Jugador creador** selecciona la opción para modificar la configuración de
 **FA-02. El jugador no es el creador**
 
 1. El **SJR** muestra la **GUI-UnauthorizedMatchModification** indicando que no tiene autorización para modificar los ajustes de esta partida y la opción para cerrar.
-2. El **Jugador** selecciona la opción para cerrar la **GUI-UnauthorizedMatchModification.**
-3. El **SJR** cierra la **GUI-UnauthorizedMatchModification.**
+2. El **Jugador** selecciona la opción para cerrar la **GUI-UnauthorizedMatchModification**.
+3. El **SJR** cierra la **GUI-UnauthorizedMatchModification**.
 4. Termina el caso de uso.
 
 **FA-03. Configuración inválida**
 
 1. El **SJR** muestra la **GUI-InvalidTurnTime** indicando que el valor introducido para el tiempo no es válido y la opción cerrar.
 2. El **Jugador** selecciona la opción para cerrar la **GUI-InvalidTurnTime**.
-3. El **SJR** cierra la **GUI-InvalidTurnTime.**
+3. El **SJR** cierra la **GUI-InvalidTurnTime**.
 4. El flujo continúa en el paso 2 del FN.
 
 **FA-04. El jugador cancela**
@@ -1537,8 +1561,8 @@ El **Jugador creador** selecciona la opción para modificar la configuración de
 **FE-01. No se puede conectar con el servidor**
 
 1. El SJR muestra la **GUI-ServerConnectionFailed** indicando que no se pudo establecer comunicación con el servidor y la opción para cerrar.
-2. El Jugador selecciona la opción para cerrar la **GUI-ServerConnectionFailed.**
-3. El SJR cierra la **GUI-ServerConnectionFailed.**
+2. El Jugador selecciona la opción para cerrar la **GUI-ServerConnectionFailed**.
+3. El SJR cierra la **GUI-ServerConnectionFailed**.
 4. Termina el caso de uso.
 
 **FE-02. Error al actualizar la partida**
@@ -1600,13 +1624,13 @@ El **Jugador** selecciona una **Partida** en la **GUI-AvailableMatches** o selec
 
 1. El **SJR** muestra la **GUI-MatchNoLongerAvailable** indicando que la partida ya no se encuentra disponible y la opción de cerrar.
 2. El **Jugador** selecciona la opción para cerrar la **GUI-MatchNoLongerAvailable**.
-3. El **SJR** cierra la **GUI-MatchNoLongerAvailable.**
+3. El **SJR** cierra la **GUI-MatchNoLongerAvailable**.
 4. El flujo continúa en CU-13 Mostrar partidas disponibles.
 
 **FA-02. El jugador intenta unirse a su propia partida**
 
 1. El **SJR** muestra la **GUI-CannotJoinOwnMatch** indicando que un jugador no puede unirse a su propia partida y la opción para cerrar.
-2. El **Jugador** selecciona la opción para cerrar la **GUI-CannotJoinOwnMatch.**
+2. El **Jugador** selecciona la opción para cerrar la **GUI-CannotJoinOwnMatch**.
 3. El **SJR** cierra la **GUI-CannotJoinOwnMatch**.
 4. El flujo continúa en CU-13.
 
@@ -1653,16 +1677,16 @@ El **Jugador** selecciona una **Partida** en la **GUI-AvailableMatches** o selec
 **FE-01. No se puede conectar con el servidor**
 
 1. El SJR muestra la **GUI-ServerConnectionFailed** indicando que no se pudo establecer comunicación con el servidor y la opción para cerrar.
-2. El Jugador selecciona la opción para cerrar la **GUI-ServerConnectionFailed.**
-3. El SJR cierra la **GUI-ServerConnectionFailed.**
+2. El Jugador selecciona la opción para cerrar la **GUI-ServerConnectionFailed**.
+3. El SJR cierra la **GUI-ServerConnectionFailed**.
 4. Termina el caso de uso.
 
 **FE-02. Error al registrar al segundo participante**
 
 1. El **SJR** evita modificar parcialmente la **Partida**.
 2. El **SJR** muestra la **GUI-JoinMatchPersistenceError** indicando que no fue posible unirse a la partida y la opción cerrar.
-3. El **Jugador** selecciona la opción para cerrar la **GUI-JoinMatchPersistenceError.**
-4. El **SJR** cierra la **GUI-JoinMatchPersistenceError.**
+3. El **Jugador** selecciona la opción para cerrar la **GUI-JoinMatchPersistenceError**.
+4. El **SJR** cierra la **GUI-JoinMatchPersistenceError**.
 5. Termina el caso de uso.
 
 #### Postcondiciones
@@ -1699,7 +1723,7 @@ Permitir que el **Jugador** cuyo turno se encuentra activo realice un movimiento
 
 #### Disparador
 
-Comienza el turno del **Jugador** en la GUI-Game.
+Comienza el turno del **Jugador** en la **GUI-Game**.
 
 #### Flujo normal
 
@@ -1733,7 +1757,7 @@ Comienza el turno del **Jugador** en la GUI-Game.
 2. El **SJR** comprueba si el oponente posee movimientos válidos. (**FA-06**)
 3. El **SJR** omite el turno del **Jugador**.
 4. El **SJR** asigna el turno al oponente.
-5. El **SJR** actualiza la GUI-Game.
+5. El **SJR** actualiza la **GUI-Game**.
 6. Termina el caso de uso.
 
 **FA-03. Se agota el tiempo por primera o segunda vez consecutiva**
@@ -1747,7 +1771,7 @@ Comienza el turno del **Jugador** en la GUI-Game.
 7. El **SJR** actualiza el tablero y la cantidad de fichas.
 8. El **SJR** determina las posiciones válidas del oponente.
 9. Si la partida puede continuar, el **SJR** cambia el turno al oponente.
-10. El **SJR** actualiza la GUI-Game.
+10. El **SJR** actualiza la **GUI-Game**.
 11. Termina el caso de uso.
 
 **FA-04. Se agota el tiempo por tercera vez consecutiva**
@@ -1777,7 +1801,7 @@ Comienza el turno del **Jugador** en la GUI-Game.
 3. El **SJR** determina el resultado conforme a las reglas de Reversi.
 4. El **SJR** modifica el estado de la **Partida** a Finalizada. (**FE-03**)
 5. El **SJR** registra el resultado y la fecha de finalización.
-6. El **SJR** muestra la GUI-MatchResult con el resultado definitivo.
+6. El **SJR** muestra la **GUI-MatchResult** con el resultado definitivo.
 7. Termina el caso de uso.
 
 **FA-07. Turno o versión desactualizados**
@@ -1855,7 +1879,7 @@ El **Jugador** selecciona la opción para abandonar la partida en la **GUI-Game*
 8. El **SJR** conserva todos los movimientos anteriores.
 9. El **SJR** confirma el abandono al solicitante y notifica el resultado al oponente.
 10. El jugador que abandonó cierra la confirmación.
-11. El **SJR** devuelve al jugador que abandonó a la GUI-MainMenu.
+11. El **SJR** devuelve al jugador que abandonó a la **GUI-MainMenu**.
 12. Termina el caso de uso.
 
 #### Flujos alternos
@@ -1926,35 +1950,56 @@ El **Jugador** selecciona la opción para el historial de partidas en la **GUI-M
 #### Flujo normal
 
 1. El **SJR** consulta las partidas Finalizadas o Inconclusas asociadas a la cuenta, incluidas las jugadas contra el sistema. (**FE-01**) (**FE-02**)
-2. El **SJR** obtiene para cada partida el oponente, fecha, estado, resultado, puntaje final y motivo de finalización cuando corresponda.
-3. El **SJR** ordena las partidas por fecha de creación descendente.
-4. El **SJR** muestra la **GUI-MatchHistory**. (**FA-01**)
-5. El **Jugador** consulta el historial.
-6. El **Jugador** puede seleccionar una partida para iniciar CU-12 Mostrar información de partida.
-7. El **Jugador** cierra la **GUI-MatchHistory**.
+2. El **SJR** valida los datos de las partidas consultadas. (**FA-02**)
+3. El **SJR** obtiene para cada partida válida el oponente, fecha, estado, resultado, puntaje final y motivo de finalización cuando corresponda.
+4. El **SJR** ordena las partidas por fecha de creación descendente.
+5. El **SJR** muestra la **GUI-MatchHistory** con las partidas válidas. (**FA-01**) (**FA-02**) (**FA-03**)
+6. El **Jugador** consulta el historial.
+7. El **Jugador** puede seleccionar una partida para iniciar CU-12 Mostrar información de partida.
+8. El **Jugador** selecciona la opción para cerrar la **GUI-MatchHistory**.
+9. El **SJR** cierra la **GUI-MatchHistory**.
 
 #### Flujos alternos
 
 **FA-01. El jugador no posee partidas**
 
-1. El **SJR** muestra la **GUI-MatchHistory** sin registros y un mensaje informativo indicando que no se tienen partidas registradas y con la opción para cerrar.
+1. Si la consulta no encuentra partidas y tampoco hubo registros excluidos, el **SJR** muestra la **GUI-MatchHistory** sin registros y un mensaje informativo indicando que no se tienen partidas registradas y con la opción para cerrar.
 2. El **Jugador** selecciona la opción para cerrar la **GUI-MatchHistory**.
-3. El **SJR** cierra la **GUI-MatchHistory.**
+3. El **SJR** cierra la **GUI-MatchHistory**.
 4. Termina el caso de uso.
+
+**FA-02. Algunas partidas tienen datos inconsistentes**
+
+1. El **SJR** excluye las partidas con datos inconsistentes.
+2. El **SJR** registra el motivo de exclusión en la bitácora del servidor.
+3. El **SJR** muestra la **GUI-MatchHistory** con las partidas válidas. Si todas fueron excluidas, la lista queda sin entradas y no se muestra el mensaje que afirma que el **Jugador** no tiene partidas registradas.
+4. El **SJR** muestra la **GUI-MatchHistoryExcludedMatches** indicando que algunas partidas no se muestran porque sus datos están incompletos o son inconsistentes, con la opción para cerrar.
+5. El **Jugador** selecciona la opción para cerrar la **GUI-MatchHistoryExcludedMatches**.
+6. El **SJR** cierra la **GUI-MatchHistoryExcludedMatches**.
+7. El flujo continúa en el paso 6 del FN.
+
+**FA-03. El historial contiene partidas inconclusas**
+
+Este flujo se aplica si no se mostró el aviso de **FA-02**.
+
+1. El **SJR** muestra la **GUI-MatchHistoryInconclusiveMatches** indicando que el historial contiene partidas inconclusas, con la opción para cerrar.
+2. El **Jugador** selecciona la opción para cerrar la **GUI-MatchHistoryInconclusiveMatches**.
+3. El **SJR** cierra la **GUI-MatchHistoryInconclusiveMatches**.
+4. El flujo continúa en el paso 6 del FN.
 
 #### Flujos de excepción
 
 **FE-01. Error de conexión**
 
 1. El SJR muestra la **GUI-ServerConnectionFailed** indicando que no se pudo establecer comunicación con el servidor y la opción para cerrar.
-2. El Jugador selecciona la opción para cerrar la **GUI-ServerConnectionFailed.**
-3. El SJR cierra la **GUI-ServerConnectionFailed.**
+2. El Jugador selecciona la opción para cerrar la **GUI-ServerConnectionFailed**.
+3. El SJR cierra la **GUI-ServerConnectionFailed**.
 4. Termina el caso de uso.
 
 **FE-02. Error al consultar el historial**
 
 1. El **SJR** muestra la **GUI-MatchHistoryRetrievalError** indicando que no fue posible consultar los datos del historial de partidas y la opción para cerrar.
-2. El **Jugador** selecciona la opción para cerrar la **GUI-MatchHistoryRetrievalError.**
+2. El **Jugador** selecciona la opción para cerrar la **GUI-MatchHistoryRetrievalError**.
 3. El **SJR** cierra la **GUI-MatchHistoryRetrievalError**.
 4. Termina el caso de uso.
 
@@ -1962,7 +2007,7 @@ El **Jugador** selecciona la opción para el historial de partidas en la **GUI-M
 
 **En caso de éxito:**
 
-- El **Jugador** visualiza las partidas registradas en su historial.
+- El **Jugador** visualiza las partidas válidas de su historial y recibe el aviso correspondiente si hubo registros excluidos.
 
 **En caso de fallo:**
 
@@ -1995,7 +2040,7 @@ El **Jugador** selecciona la opción para consultar los movimientos de una **Par
 5. El **SJR** muestra la **GUI-MovementHistory** con la información de los **Movimientos** y la opción para cerrar. (**FA-01**)
 6. El **Jugador** consulta la información.
 7. El **Jugador** selecciona la opción para cerrar la **GUI-MovementHistory**.
-8. El **SJR** cierra la **GUI-MovementHistory.**
+8. El **SJR** cierra la **GUI-MovementHistory**.
 
 #### Flujos alternos
 
@@ -2009,14 +2054,14 @@ El **Jugador** selecciona la opción para consultar los movimientos de una **Par
 **FE-01. Error de conexión**
 
 1. El SJR muestra la **GUI-ServerConnectionFailed** indicando que no se pudo establecer comunicación con el servidor y la opción para cerrar.
-2. El Jugador selecciona la opción para cerrar la **GUI-ServerConnectionFailed.**
-3. El SJR cierra la **GUI-ServerConnectionFailed.**
+2. El Jugador selecciona la opción para cerrar la **GUI-ServerConnectionFailed**.
+3. El SJR cierra la **GUI-ServerConnectionFailed**.
 4. Termina el caso de uso.
 
 **FE-02. Error al recuperar los movimientos**
 
 1. El **SJR** muestra la **GUI-MovementHistoryRetrievalError** indicando que ocurrió un error al recuperar el historial de **Movimientos** de la **Partida** y la opción para cerrar.
-2. El **Jugador** selecciona la opción para cerrar la **GUI-MovementHistoryRetrievalError.**
+2. El **Jugador** selecciona la opción para cerrar la **GUI-MovementHistoryRetrievalError**.
 3. El **SJR** cierra la **GUI-MovementHistoryRetrievalError**.
 4. Termina el caso de uso.
 
@@ -2064,14 +2109,14 @@ El **Jugador** selecciona la opción para consultar las instrucciones.
 
 **FA-01. Consulta desde una partida**
 
-1. El **Jugador** selecciona el botón de instrucciones desde la GUI-Game.
-2. El **SJR** muestra la GUI-Instructions sobre el contexto de la partida.
-3. Después de cerrarla, el **SJR** vuelve a mostrar la GUI-Game.
+1. El **Jugador** selecciona el botón de instrucciones desde la **GUI-Game**.
+2. El **SJR** muestra la **GUI-Instructions** sobre el contexto de la partida.
+3. Después de cerrarla, el **SJR** vuelve a mostrar la **GUI-Game**.
 
 **FA-02. Consulta desde una pantalla distinta**
 
 1. El **SJR** conserva la pantalla desde la cual fueron abiertas las instrucciones.
-2. Al cerrar la GUI-Instructions, vuelve a mostrarla.
+2. Al cerrar la **GUI-Instructions**, vuelve a mostrarla.
 
 #### Flujos de excepción
 
@@ -2110,9 +2155,9 @@ Permitir que un **Jugador** envíe una solicitud de amistad a otro **Jugador**.
 
 #### Disparador
 
-El **Jugador** selecciona la opción para agregar amigo desde el perfil de otro **Jugador, GUI-AccountInformation**.
+El **Jugador** selecciona la opción para agregar amigo desde el perfil de otro **Jugador, **GUI-AccountInformation**.
 
-El **Jugador** abre la ventana flotante GUI-AddFriends desde el menú, busca por nombre y selecciona enviar solicitud. La búsqueda excluye su propia cuenta, las inactivas y los amigos aceptados. Una solicitud pendiente puede aparecer, pero no permite duplicarla.
+El **Jugador** abre la ventana flotante **GUI-AddFriends** desde el menú, busca por nombre y selecciona enviar solicitud. La búsqueda excluye su propia cuenta, las inactivas y los amigos aceptados. Una solicitud pendiente puede aparecer, pero no permite duplicarla.
 
 #### Flujo normal
 
@@ -2122,7 +2167,7 @@ El **Jugador** abre la ventana flotante GUI-AddFriends desde el menú, busca por
 4. El **SJR** comprueba que no exista una solicitud pendiente equivalente. (**FA-03**)
 5. El **SJR** crea una **Solicitud de amistad** en estado Pendiente. (**FE-02**)
 6. El **SJR** muestra la **GUI-FriendRequestSent** indicando que se envió la solicitud de amistad al jugador con la opción para cerrar.
-7. El **Jugador** selecciona la opción para cerrar la **GUI-FriendRequestSent.**
+7. El **Jugador** selecciona la opción para cerrar la **GUI-FriendRequestSent**.
 8. El **SJR** cierra la **GUI-FriendRequestSent**.
 
 #### Flujos alternos
@@ -2130,29 +2175,29 @@ El **Jugador** abre la ventana flotante GUI-AddFriends desde el menú, busca por
 **FA-01. El jugador intenta agregarse a sí mismo**
 
 1. El **SJR** muestra la **GUI-CannotAddYourself** indicando que no puedes enviarte una solicitud de amistad a tí mismo y la opción para cerrar.
-2. El **Jugador** selecciona la opción para cerrar la **GUI-CannotAddYourself.**
-3. El **SJR** cierra la **GUI-CannotAddYourself.**
+2. El **Jugador** selecciona la opción para cerrar la **GUI-CannotAddYourself**.
+3. El **SJR** cierra la **GUI-CannotAddYourself**.
 4. Termina el caso de uso.
 
 **FA-02. Los jugadores ya son amigos**
 
 1. El **SJR** muestra la **GUI-FriendshipAlreadyExists** indicando que los jugadores ya son amigos y la opción para cerrar.
-2. El **Jugador** selecciona la opción para cerrar la **GUI-FriendshipAlreadyExists.**
-3. El **SJR** cierra la **GUI-FriendshipAlreadyExists.**
+2. El **Jugador** selecciona la opción para cerrar la **GUI-FriendshipAlreadyExists**.
+3. El **SJR** cierra la **GUI-FriendshipAlreadyExists**.
 4. Termina el caso de uso.
 
 **FA-03. Ya existe una solicitud pendiente**
 
 1. El **SJR** muestra la **GUI-FriendRequestAlreadyPending** indicando que ya existe una solicitud pendiente y la opción para cerrar.
-2. El **Jugador** selecciona la opción para cerrar la **GUI-FriendRequestAlreadyPending.**
-3. El **SJR** cierra la **GUI-FriendRequestAlreadyPending.**
+2. El **Jugador** selecciona la opción para cerrar la **GUI-FriendRequestAlreadyPending**.
+3. El **SJR** cierra la **GUI-FriendRequestAlreadyPending**.
 4. Termina el caso de uso.
 
 **FA-04. La cuenta destinataria dejó de estar disponible**
 
 1. El **SJR** muestra la **GUI-AccountNotAvailable** indicando que la cuenta seleccionada ya no está disponible y la opción para cerrar.
-2. El **Jugador** selecciona la opción para cerrar la **GUI-AccountNotAvailable.**
-3. El **SJR** cierra la **GUI-AccountNotAvailable.**
+2. El **Jugador** selecciona la opción para cerrar la **GUI-AccountNotAvailable**.
+3. El **SJR** cierra la **GUI-AccountNotAvailable**.
 4. Termina el caso de uso.
 
 #### Flujos de excepción
@@ -2160,14 +2205,14 @@ El **Jugador** abre la ventana flotante GUI-AddFriends desde el menú, busca por
 **FE-01. Error de conexión**
 
 1. El SJR muestra la **GUI-ServerConnectionFailed** indicando que no se pudo establecer comunicación con el servidor y la opción para cerrar.
-2. El Jugador selecciona la opción para cerrar la **GUI-ServerConnectionFailed.**
-3. El SJR cierra la **GUI-ServerConnectionFailed.**
+2. El Jugador selecciona la opción para cerrar la **GUI-ServerConnectionFailed**.
+3. El SJR cierra la **GUI-ServerConnectionFailed**.
 4. Termina el caso de uso.
 
 **FE-02. Error al registrar la solicitud**
 
 1. El **SJR** muestra la **GUI-FriendRequestPersistenceError** indicando que no se pudo registrar la solicitud de amistad y la opción para cerrar.
-2. El **Jugador** selecciona la opción para cerrar **GUI-FriendRequestPersistenceError.**
+2. El **Jugador** selecciona la opción para cerrar **GUI-FriendRequestPersistenceError**.
 3. El **SJR** cierra la **GUI-FriendRequestPersistenceError**.
 4. No queda una solicitud parcialmente registrada.
 5. Termina el caso de uso.
@@ -2205,7 +2250,7 @@ El **Jugador** selecciona la opción para ver solicitudes de amistad en la **GUI
 1. El **SJR** consulta las solicitudes dirigidas al **Jugador**.
 2. El **SJR** selecciona únicamente aquellas en estado Pendiente.
 3. El **SJR** obtiene el jugador solicitante y la fecha de cada solicitud.
-4. El **SJR** muestra la **GUI-FriendRequests.** (**FA-01**)
+4. El **SJR** muestra la **GUI-FriendRequests**. (**FA-01**)
 5. El **Jugador** consulta las solicitudes.
 6. El **Jugador** puede seleccionar una para iniciar CU-23 Responder solicitud de amistad.
 
@@ -2213,7 +2258,7 @@ El **Jugador** selecciona la opción para ver solicitudes de amistad en la **GUI
 
 **FA-01. No existen solicitudes pendientes**
 
-1. El **SJR** muestra la GUI-FriendRequests indicando que no existen solicitudes pendientes.
+1. El **SJR** muestra la **GUI-FriendRequests** indicando que no existen solicitudes pendientes.
 2. El **Jugador** cierra la GUI.
 3. Termina el caso de uso.
 
@@ -2222,14 +2267,14 @@ El **Jugador** selecciona la opción para ver solicitudes de amistad en la **GUI
 **FE-01. Error de conexión**
 
 1. El SJR muestra la **GUI-ServerConnectionFailed** indicando que no se pudo establecer comunicación con el servidor y la opción para cerrar.
-2. El Jugador selecciona la opción para cerrar la **GUI-ServerConnectionFailed.**
-3. El SJR cierra la **GUI-ServerConnectionFailed.**
+2. El Jugador selecciona la opción para cerrar la **GUI-ServerConnectionFailed**.
+3. El SJR cierra la **GUI-ServerConnectionFailed**.
 4. Termina el caso de uso.
 
 **FE-02. Error al consultar las solicitudes**
 
 1. El **SJR** muestra la **GUI-FriendRequestsRetrievalError** indicando que ocurrió un error al consultar las solicitudes y con la opción para cerrar.
-2. El **Jugador** selecciona la opción para cerrar la **GUI-FriendRequestsRetrievalError.**
+2. El **Jugador** selecciona la opción para cerrar la **GUI-FriendRequestsRetrievalError**.
 3. El **SJR** cierra la **GUI-FriendRequestsRetrievalError**.
 4. Termina el caso de uso.
 
@@ -2272,7 +2317,7 @@ El **Jugador** selecciona una solicitud desde la **GUI-FriendRequests**.
 6. El **SJR** establece la relación de amistad entre ambos jugadores.
 7. El **SJR** muestra la **GUI-FriendRequestAccepted** indicando que la solicitud de amistad fue aceptada de manera exitosa y la opción para cerrar.
 8. El **Jugador** selecciona la opción para cerrar la **GUI-FriendRequestAccepted**.
-9. El **SJR** cierra la **GUI-FriendRequestAccepted.**
+9. El **SJR** cierra la **GUI-FriendRequestAccepted**.
 10. El **SJR** actualiza la **GUI-FriendRequests**.
 
 #### Flujos alternos
@@ -2290,8 +2335,8 @@ El **Jugador** selecciona una solicitud desde la **GUI-FriendRequests**.
 **FA-02. La solicitud ya fue resuelta**
 
 1. El **SJR** muestra la **GUI-FriendRequestAlreadyProcessed** indicando que la solicitud seleccionada ya fue procesada anteriormente y la opción para cerrar.
-2. El **Jugador** selecciona la opción para cerrar la **GUI-FriendRequestAlreadyProcessed.**
-3. El **SJR** cierra la **GUI-FriendRequestAlreadyProcessed.**
+2. El **Jugador** selecciona la opción para cerrar la **GUI-FriendRequestAlreadyProcessed**.
+3. El **SJR** cierra la **GUI-FriendRequestAlreadyProcessed**.
 4. El **SJR** actualiza la lista de solicitudes.
 5. Termina el caso de uso.
 
@@ -2299,7 +2344,7 @@ El **Jugador** selecciona una solicitud desde la **GUI-FriendRequests**.
 
 1. El **SJR** rechaza la operación.
 2. El **SJR** muestra la **GUI-UnauthorizedFriendRequestModification** indicando que la solicitud no está asociada al **Jugador** y la opción para cerrar.
-3. El **Jugador** selecciona la opción para cerrar la **GUI-UnauthorizedFriendRequestModification.**
+3. El **Jugador** selecciona la opción para cerrar la **GUI-UnauthorizedFriendRequestModification**.
 4. Termina el caso de uso.
 
 **FA-04. El jugador cancela**
@@ -2313,15 +2358,15 @@ El **Jugador** selecciona una solicitud desde la **GUI-FriendRequests**.
 **FE-01. Error de conexión**
 
 1. El SJR muestra la **GUI-ServerConnectionFailed** indicando que no se pudo establecer comunicación con el servidor y la opción para cerrar.
-2. El Jugador selecciona la opción para cerrar la **GUI-ServerConnectionFailed.**
-3. El SJR cierra la **GUI-ServerConnectionFailed.**
+2. El Jugador selecciona la opción para cerrar la **GUI-ServerConnectionFailed**.
+3. El SJR cierra la **GUI-ServerConnectionFailed**.
 4. Termina el caso de uso.
 
 **FE-02. Error al actualizar la solicitud**
 
 1. El **SJR** conserva en la vista el último estado confirmado, sin asegurar que una solicitud sin respuesta no fue actualizada.
 2. El **SJR** muestra la **GUI-FriendRequestPersistenceError** indicando que ocurrió un error al actualizar el estado de la solicitud y la opción cerrar.
-3. El **Jugador** selecciona la opción para cerrar la **GUI-FriendRequestPersistenceError.**
+3. El **Jugador** selecciona la opción para cerrar la **GUI-FriendRequestPersistenceError**.
 4. El **SJR** cierra la **GUI-FriendRequestPersistenceError**.
 5. Termina el caso de uso.
 
@@ -2357,7 +2402,7 @@ Permitir que un **Jugador** consulte la lista de jugadores con los que mantiene 
 
 #### Disparador
 
-El **Jugador** accede al panel de amigos integrado en la GUI-MainMenu.
+El **Jugador** accede al panel de amigos integrado en la **GUI-MainMenu**.
 
 #### Flujo normal
 
@@ -2380,14 +2425,14 @@ El **Jugador** accede al panel de amigos integrado en la GUI-MainMenu.
 **FE-01. Error de conexión**
 
 1. El SJR muestra la **GUI-ServerConnectionFailed** indicando que no se pudo establecer comunicación con el servidor y la opción para cerrar.
-2. El Jugador selecciona la opción para cerrar la **GUI-ServerConnectionFailed.**
-3. El SJR cierra la **GUI-ServerConnectionFailed.**
+2. El Jugador selecciona la opción para cerrar la **GUI-ServerConnectionFailed**.
+3. El SJR cierra la **GUI-ServerConnectionFailed**.
 4. Termina el caso de uso.
 
 **FE-02. Error al consultar las amistades**
 
 1. El **SJR** muestra la **GUI-FriendsRetrievalError** indicando que ocurrió un error al consultar las amistades del **Jugador** y la opción para cerrar.
-2. El **Jugador** selecciona la opción para cerrar la **GUI-FriendsRetrievalError.**
+2. El **Jugador** selecciona la opción para cerrar la **GUI-FriendsRetrievalError**.
 3. El **SJR** cierra la **GUI-FriendsRetrievalError**.
 4. Termina el caso de uso.
 
@@ -2429,16 +2474,16 @@ El **Jugador** selecciona la opción Eliminar amigo desde la **GUI-Friends**.
 5. El **SJR** desactiva la relación de amistad. (**FE-02**)
 6. El **SJR** conserva las partidas y mensajes históricos existentes.
 7. El **SJR** muestra la **GUI-FriendRemoved** indicando que la amistad fue eliminada de manera exitosa y la opción para cerrar.
-8. El **Jugador** selecciona la opción para cerrar la **GUI-FriendRemoved.**
-9. El **SJR** cierra la **GUI-FriendRemoved.**
-10. El **SJR** actualiza la **GUI-Friends.**
+8. El **Jugador** selecciona la opción para cerrar la **GUI-FriendRemoved**.
+9. El **SJR** cierra la **GUI-FriendRemoved**.
+10. El **SJR** actualiza la **GUI-Friends**.
 
 #### Flujos alternos
 
 **FA-01. El jugador cancela**
 
 1. El **Jugador** selecciona cancelar.
-2. El **SJR** cierra la **GUI-RemoveFriendConfirmation.**
+2. El **SJR** cierra la **GUI-RemoveFriendConfirmation**.
 3. La relación permanece activa.
 4. Termina el caso de uso.
 
@@ -2455,15 +2500,15 @@ El **Jugador** selecciona la opción Eliminar amigo desde la **GUI-Friends**.
 **FE-01. Error de conexión**
 
 1. El **SJR** muestra la **GUI-ServerConnectionFailed** indicando que no se pudo establecer comunicación con el servidor y la opción para cerrar.
-2. El **Jugador** selecciona la opción para cerrar la **GUI-ServerConnectionFailed.**
-3. El **SJR** cierra la **GUI-ServerConnectionFailed.**
+2. El **Jugador** selecciona la opción para cerrar la **GUI-ServerConnectionFailed**.
+3. El **SJR** cierra la **GUI-ServerConnectionFailed**.
 4. Termina el caso de uso.
 
 **FE-02. Error al eliminar la relación**
 
 1. El **SJR** no confirma la eliminación y conserva la última lista confirmada hasta una nueva consulta.
 2. El **SJR** muestra la **GUI-FriendRemovalPersistenceError** indicando que ocurrió un error al eliminar la amistad y la opción cerrar.
-3. El **Jugador** selecciona la opción para cerrar la **GUI-FriendRemovalPersistenceError.**
+3. El **Jugador** selecciona la opción para cerrar la **GUI-FriendRemovalPersistenceError**.
 4. El **SJR** cierra la **GUI-FriendRemovalPersistenceError**.
 5. Termina el caso de uso.
 
@@ -2518,15 +2563,15 @@ El **Jugador** escribe un mensaje en la **GUI-Chat** y selecciona la opción par
 1. El **SJR** no crea ningún **Mensaje**.
 2. El **SJR** muestra la **GUI-EmptyMessageNotAllowed** indicando que el mensaje debe tener contenido y la opción para cerrar.
 3. El **Jugador** selecciona la opción para cerrar la **GUI-EmptyMessageNotAllowed**.
-4. El **SJR** cierra la **GUI-EmptyMessageNotAllowed.**
+4. El **SJR** cierra la **GUI-EmptyMessageNotAllowed**.
 5. Termina el caso de uso.
 
 **FA-02. Jugador no autorizado para la conversación**
 
 1. El **SJR** rechaza el envío.
 2. El **SJR** muestra la **GUI-UnauthorizedChatAccess** indicando que el **Jugador** no está autorizado para hablar en la conversación y la opción cerrar.
-3. El **Jugador** selecciona la opción para cerrar la **GUI-UnauthorizedChatAccess.**
-4. El **SJR** cierra la **GUI-UnauthorizedChatAccess.**
+3. El **Jugador** selecciona la opción para cerrar la **GUI-UnauthorizedChatAccess**.
+4. El **SJR** cierra la **GUI-UnauthorizedChatAccess**.
 5. Termina el caso de uso.
 
 **FA-03. Jugador con muteo vigente**
@@ -2546,7 +2591,7 @@ El **Jugador** escribe un mensaje en la **GUI-Chat** y selecciona la opción par
 4. El **SJR** consulta las infracciones anteriores correspondientes.
 5. El **SJR** comprueba las infracciones de la cuenta durante las últimas 24 horas; al alcanzar tres, aplica un muteo de diez minutos. (**FA-05**)
 6. El **SJR** muestra la **GUI-MessageBlocked** indicando que el contenido no puede enviarse por contener contenido prohibido y la opción cerrar.
-7. El **Jugador** selecciona la opción para cerrar la **GUI-MessageBlocked.**
+7. El **Jugador** selecciona la opción para cerrar la **GUI-MessageBlocked**.
 8. El **SJR** cierra la **GUI-MessageBlocked**.
 9. Termina el caso de uso.
 
@@ -2576,23 +2621,23 @@ El **Jugador** escribe un mensaje en la **GUI-Chat** y selecciona la opción par
 
 1. El **SJR** no considera enviado el **Mensaje**.
 2. El **SJR** muestra la **GUI-ServerConnectionFailed** indicando que no se pudo establecer comunicación con el servidor y la opción para cerrar.
-3. El **Jugador** selecciona la opción para cerrar la **GUI-ServerConnectionFailed.**
-4. El **SJR** cierra la **GUI-ServerConnectionFailed.**
+3. El **Jugador** selecciona la opción para cerrar la **GUI-ServerConnectionFailed**.
+4. El **SJR** cierra la **GUI-ServerConnectionFailed**.
 5. Termina el caso de uso.
 
 **FE-02. Error al almacenar el mensaje**
 
 1. El **SJR** no muestra el mensaje como enviado.
 2. El **SJR** muestra la **GUI-MessagePersistenceError** indicando que ocurrió un error al almacenar el mensaje y la opción cerrar.
-3. El **Jugador** selecciona la opción para cerrar la **GUI-MessagePersistenceError.**
-4. El **SJR** cierra la **GUI-MessagePersistenceError.**
+3. El **Jugador** selecciona la opción para cerrar la **GUI-MessagePersistenceError**.
+4. El **SJR** cierra la **GUI-MessagePersistenceError**.
 5. Termina el caso de uso.
 
 **FE-03. Error al registrar la infracción**
 
 1. El **SJR** no permite enviar el contenido detectado como prohibido.
 2. El **SJR** muestra la **GUI-ModerationPersistenceError** indicando que ocurrió un error al registrar la infracción y la opción cerrar.
-3. El **Jugador** selecciona la opción para cerrar la **GUI-ModerationPersistenceError.**
+3. El **Jugador** selecciona la opción para cerrar la **GUI-ModerationPersistenceError**.
 4. El **SJR** cierra la **GUI-ModerationPersistenceError**.
 5. Termina el caso de uso.
 
@@ -2649,9 +2694,9 @@ El **Jugador** abre la **GUI-Chat** correspondiente a una conversación.
 3. El **SJR** consulta los **Mensajes** pertenecientes a la conversación.
 4. El **SJR** obtiene el emisor, contenido, fecha y hora de cada mensaje.
 5. El **SJR** ordena los mensajes por su número de secuencia y evita duplicados.
-6. El **SJR** muestra los mensajes en la GUI-Chat. (**FA-02**)
+6. El **SJR** muestra los mensajes en la **GUI-Chat**. (**FA-02**)
 7. El **Jugador** consulta los mensajes.
-8. Mientras la GUI-Chat permanezca abierta, el **SJR** incorpora los nuevos mensajes autorizados que sean recibidos. (**FA-03**)
+8. Mientras la **GUI-Chat** permanezca abierta, el **SJR** incorpora los nuevos mensajes autorizados que sean recibidos. (**FA-03**)
 
 #### Flujos alternos
 
@@ -2659,8 +2704,8 @@ El **Jugador** abre la **GUI-Chat** correspondiente a una conversación.
 
 1. El **SJR** rechaza la consulta.
 2. El **SJR** muestra la **GUI-UnauthorizedChatAccess** indicando que el **Jugador** no está autorizado para leer la conversación y la opción cerrar.
-3. El **Jugador** selecciona la opción para cerrar la **GUI-UnauthorizedChatAccess.**
-4. El **SJR** cierra la **GUI-UnauthorizedChatAccess.**
+3. El **Jugador** selecciona la opción para cerrar la **GUI-UnauthorizedChatAccess**.
+4. El **SJR** cierra la **GUI-UnauthorizedChatAccess**.
 5. Termina el caso de uso.
 
 **FA-02. Conversación sin mensajes**
@@ -2679,14 +2724,14 @@ El **Jugador** abre la **GUI-Chat** correspondiente a una conversación.
 **FE-01. No se puede conectar con el servidor**
 
 1. El **SJR** muestra la **GUI-ServerConnectionFailed** indicando que no se pudo establecer comunicación con el servidor y la opción para cerrar.
-2. El **Jugador** selecciona la opción para cerrar la **GUI-ServerConnectionFailed.**
-3. El **SJR** cierra la **GUI-ServerConnectionFailed.**
+2. El **Jugador** selecciona la opción para cerrar la **GUI-ServerConnectionFailed**.
+3. El **SJR** cierra la **GUI-ServerConnectionFailed**.
 4. Termina el caso de uso.
 
 **FE-02. Error al obtener los mensajes**
 
 1. El **SJR** muestra la **GUI-MessageRetrievalError** indicando que ocurrió un error al obtener los mensajes de la conversación y la opción para cerrar.
-2. El **Jugador** selecciona la opción para cerrar la **GUI-MessageRetrievalError.**
+2. El **Jugador** selecciona la opción para cerrar la **GUI-MessageRetrievalError**.
 3. El **SJR** cierra la **GUI-MessageRetrievalError**.
 4. El **SJR** no presenta información incompleta como si correspondiera al historial completo.
 5. Termina el caso de uso.
@@ -2714,7 +2759,7 @@ Permitir que un **Invitado** acceda a las funcionalidades de juego sin crear una
 #### Precondiciones
 
 - El **Invitado** no debe tener una sesión de **Cuenta** iniciada.
-- El **SJR** debe encontrarse en la GUI-LoginScreen.
+- El **SJR** debe encontrarse en la **GUI-LoginScreen**.
 - Para utilizar funcionalidades de juego en línea, debe existir comunicación entre el cliente y el servidor.
 
 #### Disparador
@@ -2768,7 +2813,7 @@ El **Invitado** selecciona la opción Jugar como invitado en la **GUI-Login**.
 
 1. El **Invitado** selecciona la opción para cancelar.
 2. El **SJR** cierra la **GUI-GuestAccess**.
-3. El **SJR** permanece en la GUI-LoginScreen sin iniciar una sesión de invitado.
+3. El **SJR** permanece en la **GUI-LoginScreen** sin iniciar una sesión de invitado.
 4. Termina el caso de uso.
 
 #### Flujos de excepción
@@ -3752,36 +3797,36 @@ Se excluyen del análisis los proxies WCF generados y los archivos `*.Designer.c
 
 ### Resultado consultado
 
-La consulta realizada el **9 de diciembre de 2026** identificó el análisis de la rama `master` ejecutado el **9 de diciembre de 2026 a las 20:01:46, hora de Ciudad de México** (10 de diciembre a las 02:01:46 UTC). Corresponde al proyecto `P3P0ZeroDawn_ReversiGameSystem`, revisión `46baef33a530f6fb415d5edd8cacc7e34a2512c1` e identificador de análisis `0b8fb202-89de-4bb9-95ee-189320834c48`.
+La consulta realizada el **1 de enero de 2027** identificó como último análisis disponible de la rama `master` el ejecutado el **31 de diciembre de 2026 a las 18:05:21, hora de Ciudad de México** (1 de enero de 2027 a las 00:05:21 UTC). Corresponde al proyecto `P3P0ZeroDawn_ReversiGameSystem`, revisión `015ddbbf5a5afebbcf91d0d15ce9231a3fcd73ef` e identificador de análisis `fa58de92-1483-4641-8ed3-e8231d1ea30b`. Las medidas siguientes corresponden a esa revisión.
 
 El **Quality Gate está aprobado** (`OK`). Sus condiciones sobre código nuevo presentan los siguientes resultados:
 
 | Condición sobre código nuevo | Resultado obtenido | Criterio del Quality Gate | Evaluación |
 | --- | --- | --- | --- |
-| Cobertura | 82.7 % | Al menos 80 % | Cumple |
+| Cobertura | 85.6 % | Al menos 80 % | Cumple |
 | Confiabilidad | A | Calificación A | Cumple |
 | Seguridad | A | Calificación A | Cumple |
 | Mantenibilidad | A | Calificación A | Cumple |
-| Densidad de líneas duplicadas | 0.4 % | Como máximo 3 % | Cumple |
+| Densidad de líneas duplicadas | 0.6 % | Como máximo 3 % | Cumple |
 | Puntos sensibles de seguridad revisados | 100 % | 100 % | Cumple |
 
 Las medidas globales del proyecto son distintas de las condiciones sobre código nuevo:
 
 | Medida global | Resultado obtenido |
 | --- | --- |
-| Cobertura | 81.3 % |
-| Densidad de líneas duplicadas | 1.3 % |
+| Cobertura | 85.2 % |
+| Densidad de líneas duplicadas | 1.8 % |
 | Confiabilidad, seguridad y mantenibilidad | A en cada categoría |
 | Problemas de confiabilidad reportados (`bugs`) | 0 |
 | Vulnerabilidades reportadas | 0 |
 | Avisos de mantenibilidad (`code_smells`) | 0 |
 | Puntos sensibles de seguridad revisados | 100 % |
 
-Fuente: [panel del proyecto en SonarQube Cloud](https://sonarcloud.io/summary/overall?id=P3P0ZeroDawn_ReversiGameSystem&branch=master), [historial de análisis](https://sonarcloud.io/api/project_analyses/search?project=P3P0ZeroDawn_ReversiGameSystem&branch=master&ps=1) y [Quality Gate del análisis identificado](https://sonarcloud.io/api/qualitygates/project_status?analysisId=0b8fb202-89de-4bb9-95ee-189320834c48). Los porcentajes se presentan redondeados a una cifra decimal.
+Fuente: [panel del proyecto en SonarQube Cloud](https://sonarcloud.io/summary/overall?id=P3P0ZeroDawn_ReversiGameSystem&branch=master), [historial de análisis](https://sonarcloud.io/api/project_analyses/search?project=P3P0ZeroDawn_ReversiGameSystem&branch=master&ps=1) y [Quality Gate del análisis identificado](https://sonarcloud.io/api/qualitygates/project_status?analysisId=fa58de92-1483-4641-8ed3-e8231d1ea30b). Los porcentajes se presentan redondeados a una cifra decimal.
 
 ### Interpretación y seguimiento
 
-Se supera el umbral de cobertura del código nuevo en 2.7 puntos porcentuales. El periodo de código nuevo utiliza la comparación con la versión anterior configurada en SonarQube; sus medidas no deben confundirse con las globales.
+Se supera el umbral de cobertura del código nuevo en 5.6 puntos porcentuales. El periodo de código nuevo utiliza la comparación con la versión anterior configurada en SonarQube; sus medidas no deben confundirse con las globales.
 
 La cobertura y las calificaciones de SonarQube corresponden a la revisión analizada y complementan las pruebas funcionales y de integración ante fallos de red, base de datos o permisos.
 
@@ -3805,7 +3850,9 @@ El servidor valida SMTP y el secreto antes de comprobar las lecturas del modelo 
 
 `PasswordHasher` deriva y almacena contraseñas con `PBKDF2-SHA256` (`Rfc2898DeriveBytes`) utilizando `100,000` iteraciones (aceptando entre `1` y `1,000,000` al verificar), una sal aleatoria de `16` bytes generada con `RandomNumberGenerator` y un hash de `32` bytes. Antes de derivar o verificar, normaliza la contraseña a Unicode NFC (`NormalizationForm.FormC`) y compara los bytes mediante `FixedTimeEquals` en tiempo constante. El valor se persiste en `dbo.Account.passwordHash` con el formato `PBKDF2-SHA256$100000$<sal_base64>$<hash_base64>`. Adicionalmente, `PasswordPolicy` (en el dominio del servidor y la validación del cliente) exige entre 8 y 128 puntos de código Unicode, con al menos una letra mayúscula, una minúscula, un dígito y un símbolo o puntuación, rechazando caracteres de control, formato o separadores.
 
-`VerificationCodeService` genera códigos numéricos de 6 dígitos mediante `RandomNumberGenerator` con muestreo por rechazo sin sesgo de módulo y una vigencia de 5 minutos (`CodeLifetime`). Los códigos no se almacenan en texto plano: `VerificationCodeProtector` calcula un digest `HMACSHA256` sobre `identityKey + ":" + codigo` usando `REVERSI_VERIFICATION_SECRET` (mínimo 32 bytes), y `VerificationIdentity` acota cada clave al propósito (`login`, `registration` o `password-reset`). `VerificationCodeRepository` persiste y verifica los digests bajo transacciones `IsolationLevel.Serializable` con bloqueo `WITH (UPDLOCK, HOLDLOCK)`. Cada código admite un máximo de 5 intentos fallidos (`MaximumFailedAttempts = 5`, reforzado por la restricción `CK_VerificationCode_FailedAttempts` en SQL Server); al quinto error queda invalidado (`AttemptsExhausted`). En el inicio de sesión, si existe un código vigente sin consumir, se reutiliza su expiración sin emitir un correo duplicado.
+`VerificationCodeService` genera códigos numéricos de 6 dígitos mediante `RandomNumberGenerator` con muestreo por rechazo sin sesgo de módulo y una vigencia de 5 minutos (`CodeLifetime`). Los códigos no se almacenan en texto plano: `VerificationCodeProtector` calcula un digest `HMACSHA256` sobre `identityKey + ":" + codigo` usando `REVERSI_VERIFICATION_SECRET` (mínimo 32 bytes), y `VerificationIdentity` acota cada clave al propósito (`login`, `registration` o `password-reset`). `VerificationCodeRepository` persiste y verifica los digests bajo transacciones `IsolationLevel.Serializable` con bloqueo `WITH (UPDLOCK, HOLDLOCK)`. Cada código admite un máximo de 5 intentos fallidos (`MaximumFailedAttempts = 5`, reforzado por la restricción `CK_VerificationCode_FailedAttempts` en SQL Server); al quinto error queda invalidado (`AttemptsExhausted`).
+
+En el inicio de sesión reutilizamos un código vigente sin consumir cuando su correo está pendiente o fue aceptado por el proveedor, conservando la expiración y la referencia del envío original. Si el envío falló o su seguimiento ya no está disponible, solicitamos la emisión de otro código respetando el límite de emisión; si ese límite impide sustituirlo, no se genera un código ni se encola otro correo. Registro y login permiten consultar el seguimiento durante un máximo de doce segundos. Recuperación de contraseña no expone ese seguimiento y devuelve un estado desconocido ante cualquier consulta, para evitar revelar si una cuenta existe o está activa.
 
 `LoginAttemptLimiter` aplica límites en memoria con ventanas de 1 minuto (hasta 1,024 identidades rastreadas): un máximo de 5 comprobaciones de contraseña por minuto, 1 emisión de código de inicio de sesión por minuto y 5 verificaciones de código por minuto. En la recuperación de contraseña (`AccountApplicationService.RequestPasswordResetCode`), el servidor responde con una expiración plausible aun cuando el correo no corresponda a una cuenta activa, evitando la enumeración de cuentas.
 
@@ -3815,7 +3862,9 @@ Las sesiones se gestionan en memoria mediante `SessionStore`. Al completar la au
 
 `DatabaseConnectionFactory` lee `REVERSI_DB_CONNECTION_STRING`, valida la presencia de `DataSource` e `InitialCatalog` mediante `SqlConnectionStringBuilder` y construye la cadena de Entity Framework 6 (`ReversiGameSystemEntities`). Los repositorios utilizan consultas LINQ de Entity Framework 6, que se parametrizan automáticamente, y en las sentencias SQL directas (`VerificationCodeRepository`, `PreferencesRepository`, `FriendRepository`, `MatchDatabase` y `MatchRepository`) emplean parámetros `SqlParameter` sin concatenación de entradas del usuario. Las operaciones críticas de escritura se ejecutan bajo transacciones `IsolationLevel.Serializable` y bloqueos de aplicación (`sys.sp_getapplock`).
 
-Los scripts de creación del esquema y las migraciones incrementales de `database/migrations/` definen la estructura relacional y sus reglas de integridad mediante claves primarias y foráneas, índices únicos (`UQ_Account_Username`, `UQ_Account_EmailAddress`, `UX_VerificationCode_IdentityKey`), restricciones `CHECK` (como `CK_VerificationCode_Expiration`, `CK_VerificationCode_FailedAttempts` y las validaciones de estado, turnos y relaciones) y valores `DEFAULT`, sin incluir sentencias de creación de inicios de sesión ni asignación de permisos (`CREATE LOGIN`, `CREATE USER`, `GRANT` o `DENY`). En consecuencia, el control de acceso efectivo depende de la cuenta configurada en `REVERSI_DB_CONNECTION_STRING`, la cual debe operar únicamente con permisos de lectura y escritura sobre los objetos de la aplicación, reservando la creación del esquema y las migraciones para una cuenta administrativa independiente en el entorno de instalación.
+El script único de creación define la estructura relacional mediante claves primarias y foráneas, índices únicos, restricciones `CHECK` y valores `DEFAULT`. Incluye los catálogos necesarios para el arranque, sin cuentas ni partidas de prueba. Las migraciones incrementales conservan los cambios aplicables a instalaciones anteriores; el seed de pruebas se ejecuta por separado sobre una base desechable.
+
+El instalador ejecuta ese script con una conexión administrativa y crea `reversi_app_login`, `reversi_app_user` y `reversi_app_role`. El rol concede `SELECT`, `INSERT` y `UPDATE` en cuentas, preferencias, códigos, partidas, participantes y amistades; `SELECT` e `INSERT` en movimientos, mensajes, infracciones y silenciamientos; y solo `SELECT` en los catálogos. No concede `DELETE` ni administración del esquema. La aplicación utiliza la conexión de ese usuario, mientras la creación y las migraciones se reservan para la conexión administrativa. Los permisos efectivos también dependen de otras pertenencias o concesiones existentes, por lo que se comprueban tras la instalación.
 
 ## 5.4 Permisos y seguridad a nivel de sistema de archivos
 
@@ -3847,7 +3896,7 @@ En la comprobación local del 31 de diciembre de 2026, el ejecutable Debug escuc
 
 Las pruebas de cortes de red, latencia y pérdida de paquetes verifican recuperación y manejo de fallos de conectividad; no demuestran resistencia frente a interceptación, alteración maliciosa o suplantación. El firewall limita acceso según sus reglas, pero no cifra ni autentica los mensajes.
 
-Los enlaces configuran cuotas de hasta `6,291,456` bytes (6 MiB) para transferencia de imágenes y tiempos de espera diferenciados para operaciones estándar, canales dúplex y partidas. El servidor establece `<serviceDebug includeExceptionDetailInFaults="false" />` para impedir el envío de trazas internas al cliente. Por otro lado, el envío de correos electrónicos mediante MailKit (`SmtpEmailSender`) utiliza TLS (`StartTls` o `SslOnConnect` según `REVERSI_MAIL_SECURITY`) con tiempo de espera de `5,000` ms y codificación HTML (`WebUtility.HtmlEncode`) en `HtmlEmailTemplateRenderer`.
+Los enlaces configuran cuotas de hasta `6,291,456` bytes (6 MiB) para transferencia de imágenes y tiempos de espera diferenciados para operaciones estándar, canales dúplex y partidas. El servidor establece `<serviceDebug includeExceptionDetailInFaults="false" />` para impedir el envío de trazas internas al cliente. Por otro lado, el envío de correos electrónicos mediante MailKit (`SmtpEmailSender`) utiliza TLS (`StartTls` o `SslOnConnect` según `REVERSI_MAIL_SECURITY`) con un límite de `4,000` ms por intento y codificación HTML del contenido. El worker realiza como máximo dos intentos, con un segundo de espera entre ellos cuando el fallo admite reintento; los rechazos permanentes del proveedor o de autenticación no se reintentan.
 
 ---
 

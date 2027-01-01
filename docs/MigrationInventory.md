@@ -412,6 +412,40 @@ Mantener cerrada la entrega anterior. La observación nueva de frameworks corres
 Conservar los cambios locales existentes
 y mantener el catálogo automatizado como anexo, sin añadir comprobaciones manuales.
 
+### Revisión final de vigencia documental
+
+Estado: **Pendiente**. Actualizar únicamente `Documentación.md` y sus figuras
+vigentes; conservar archivadas las entregas anteriores y la arquitectura histórica.
+
+- Textos confirmados actualizados: seguimiento del correo en registro, exclusión
+  de partidas inconsistentes, aviso de inconclusas y respaldo de idioma al iniciar
+  sesión. Recuperación sigue sin seguimiento que revele cuentas. No se añadió un
+  CU de login ni se amplió el catálogo funcional.
+- Mantener 4.2 sin cambios hasta actualizar el catálogo de Google en ORD-05.
+  4.3 refleja el análisis Sonar de `015ddbb`, identificado por fecha y revisión;
+  no certifica revisiones posteriores.
+- 5.2, 5.3 y 5.6 actualizadas con la reutilización o sustitución de códigos,
+  creación de login/usuario/rol y permisos mediante el instalador, y tiempos SMTP.
+  Queda revisar la descripción completa de fallos y respaldos de logging.
+- Sincronizar y reexportar el despliegue (puertos 8090–8099), el modelo de dominio,
+  el esquema de BD y los diagramas de clases afectados por cambios de entidades,
+  contratos y componentes. Partir de los modelos editables de Enterprise Architect;
+  no corregir solo las imágenes exportadas. Revisar las figuras 3.3, 3.205 y 3.206
+  por las columnas eliminadas y contrastar todas las vistas antes del cierre.
+  Comprobar semántica UML, roles y multiplicidades, ausencia de solapamientos y
+  tamaños suficientes para nombres, atributos y operaciones; revisar la exportación.
+- Completar la revisión visual con la aplicación en ambos idiomas, distintas
+  resoluciones y escalas, incluidos diálogos, indicadores, nombres largos,
+  imágenes y estados de carga o fallo. No cerrar por inspección de XAML solamente.
+- En ORD-09, preparar la defensa individual sin IA de las afirmaciones de
+  «nuestra experiencia» de 3.6. Para cada afirmación, localizar un ejemplo real,
+  recorrer llamada, estado y resultado, explicar un fallo y predecir una modificación
+  pequeña. Cubrir concurrencia y asincronía de .NET; bindings y Dispatcher de WPF;
+  contratos, callbacks y recuperación de WCF; contexto, consultas y transacciones de
+  EF6; y aislamiento, dobles y aserciones de MSTest. Incluir también las bibliotecas
+  de apoyo mencionadas. Verificarlo con respuestas y ejercicios de cada integrante,
+  no darlo por demostrado por una explicación escrita o pruebas aprobadas.
+
 Los documentos de entrega y el catálogo WCF se editan solo dentro de un alcance autorizado.
 César mantiene el servidor; coordinar modificaciones compartidas antes de realizarlas.
 
