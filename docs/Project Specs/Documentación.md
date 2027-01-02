@@ -3900,7 +3900,38 @@ En la comprobación local del 31 de diciembre de 2026, el ejecutable Debug escuc
 
 Las pruebas de cortes de red, latencia y pérdida de paquetes verifican recuperación y manejo de fallos de conectividad; no demuestran resistencia frente a interceptación, alteración maliciosa o suplantación. El firewall limita acceso según sus reglas, pero no cifra ni autentica los mensajes.
 
-Los enlaces configuran cuotas de hasta `6,291,456` bytes (6 MiB) para transferencia de imágenes y tiempos de espera diferenciados para operaciones estándar, canales dúplex y partidas. El servidor establece `<serviceDebug includeExceptionDetailInFaults="false" />` para impedir el envío de trazas internas al cliente. Por otro lado, el envío de correos electrónicos mediante MailKit (`SmtpEmailSender`) utiliza TLS (`StartTls` o `SslOnConnect` según `REVERSI_MAIL_SECURITY`) con un límite de `4,000` ms por intento y codificación HTML del contenido. El worker realiza como máximo dos intentos, con un segundo de espera entre ellos cuando el fallo admite reintento; los rechazos permanentes del proveedor o de autenticación no se reintentan.
+Los enlaces admiten mensajes de hasta `6,291,456` bytes (6 MiB) para la transferencia de imágenes. El servidor desactiva el envío de trazas internas de excepción al cliente.
+
+| Tipo de comunicación | Apertura | Envío | Recepción / inactividad |
+| --- | --- | --- | --- |
+| Operaciones estándar | 1 min | 30 s | 10 min |
+| Preferencias (cliente) | 15 s | 15 s | — |
+| Latido de sesión (cliente) | 2 s | 2 s | — |
+| Canales en tiempo real (amistades, salas, catálogo) | 5 s | 15 s | 30 min |
+| Partida y chat de partida | 5 s | 15 s | 2 h 30 min |
+
+### Detección y recuperación ante cortes de red en partida
+
+El sistema coordina la detección de desconexión y la recuperación mediante los siguientes tiempos de operación:
+
+| Parámetro | Valor | Margen de verificación |
+| --- | --- | --- |
+| Frecuencia de latido de sesión | 5 s | — |
+| Fallos consecutivos para declarar corte en cliente | 2 intentos | ~10–14 s desde el último latido |
+| Umbral de desconexión en servidor | 15 s sin latido | 0–2 s (15–17 s efectivos) |
+| Ventana de reconexión en partida | 30 s | 0–1 s (30–31 s efectivos) |
+| Reintento escalonado del canal en cliente | 1 s, 2 s y tope de 5 s | Acotado a la ventana de 30 s |
+| Tiempo total en corte silencioso completo | ~45–48 s | Hasta concluir la partida |
+
+Ante la pérdida de conectividad durante una partida activa, la secuencia es:
+
+1. **Detección:** El cliente detecta el corte tras dos latidos fallidos consecutivos (o fallo directo del canal) sin invalidar la sesión. El servidor lo detecta al cumplirse 15 s sin latido o al cerrarse el canal.
+2. **Recuperación:** Se inicia una ventana de 30 s en la que el turno sigue corriendo. El cliente reintenta restablecer la conexión y, si logra volver, sincroniza el estado autoritativo sin reenviar jugadas.
+3. **Conclusión inconclusa:** Si vence la ventana de 30 s sin reconexión, el servidor concluye la partida como inconclusa por pérdida de conexión, sin ganador ni impacto en estadísticas.
+
+*Nota:* El diseño y las pruebas realizadas contemplan interrupciones completas de red o del servidor. No se modelan bloqueos silenciosos aplicados únicamente al puerto de partidas mientras el resto de los servicios permanecen accesibles.
+
+Por otro lado, el envío de correos electrónicos mediante MailKit (`SmtpEmailSender`) utiliza TLS (`StartTls` o `SslOnConnect` según `REVERSI_MAIL_SECURITY`) con un límite de `4,000` ms por intento y codificación HTML del contenido. El worker realiza como máximo dos intentos, con un segundo de espera entre ellos cuando el fallo admite reintento; los rechazos permanentes del proveedor o de autenticación no se reintentan.
 
 ---
 

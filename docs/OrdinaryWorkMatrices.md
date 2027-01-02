@@ -29,7 +29,7 @@
 **Origen:** `CU-16` — `FE-02` (*Indisponibilidad de persistencia durante la sincronización*) y `FE-03` (*Resultado pendiente de sincronización* si concluye sin BD).
 
 1. **Objetivo (cómo debe comportarse para darlo por cerrado)**
-   - **Comportamiento del sistema:** La partida continúa en memoria sin revertir jugadas aceptadas; el servidor conserva los cambios pendientes y reintenta cada 5 s hasta que SQL vuelva. Si la partida concluye antes de sincronizar, no debe afirmarse que el resultado quedó guardado.
+   - **Comportamiento del sistema:** La partida continúa en memoria sin revertir jugadas aceptadas. El servidor conserva los cambios pendientes y reintenta la sincronización con la base de datos cada 5 s hasta que el servicio se restablezca. Si la partida concluye antes de sincronizar, no debe afirmarse que el resultado quedó guardado.
    - **Qué ve el usuario:**
      - *Durante la partida:* no se interrumpe al jugador ni se muestran alertas por los reintentos internos de sincronización (`CU-16 FE-02`); la partida sigue operando normalmente en memoria.
      - *Si termina con SQL caído:* resultado conocido en memoria más advertencia explícita de que el guardado está pendiente (`IsPersistencePending = true`).
@@ -67,8 +67,19 @@
    - **Acuerdo de diseño / UX (`ORD-03`):** **Decisión cerrada.** Durante el corte se usa el mismo aviso para ambos roles (*"Se perdió la conexión con el servidor. Intentando recuperar la partida..."*). Al vencer la ventana de 30 s (`Inconclusive`):
      - *Cuenta registrada:* *"No fue posible restablecer la conexión a tiempo. La partida terminó como inconclusa y no afectará tus estadísticas."*
      - *Invitado:* *"No fue posible restablecer la conexión a tiempo. La partida terminó como inconclusa."*
-   - **Acuerdo de arquitectura (`ORD-09`):** Confirmar con César el estado del heartbeat ligero de gameplay y documentar la interacción completa de los temporizadores (heartbeat 5 s, umbral 15 s, ventana 30 s).
-   - **Verificación (`ORD-04` / `ORD-05`):** Verificar trazas en ambos extremos durante corte real de red y documentar la evidencia.
+   - **Acuerdo de arquitectura (`ORD-04 / C2`):** **Decisión cerrada.** Se descarta un monitoreo de actividad independiente para partidas. Ante cortes de red o del servidor, el monitoreo único de sesión notifica a los canales de juego y el propio canal detecta cierres explícitos.
+
+     | Parámetro | Valor |
+     | --- | --- |
+     | Envío de latido de sesión (cliente) | Cada 5 s (tiempo máximo por intento: 2 s) |
+     | Detección de pérdida en cliente | Tras 2 intentos fallidos consecutivos (~10–14 s) |
+     | Detección de pérdida en servidor | 15 s sin latido (margen de verificación: 0–2 s) |
+     | Ventana de reconexión de partida | 30 s con el turno en curso (margen de cierre: 0–1 s) |
+     | Revocación por inactividad | 3 min sin actividad |
+     | Vigencia base de sesión | 1 h (protegida durante partida o sala conectada) |
+
+     *Nota:* En un corte silencioso completo, la conclusión inconclusa ocurre entre 45 y 48 s después del último latido válido. El diseño cubre cortes completos de red o servidor, no bloqueos silenciosos aplicados únicamente al puerto de partidas.
+   - **Verificación (`ORD-05` / `ORD-09`):** Verificar trazas en ambos extremos durante corte real de red en equipos distintos y documentar la evidencia.
 
 ---
 
