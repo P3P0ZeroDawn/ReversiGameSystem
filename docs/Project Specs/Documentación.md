@@ -18,6 +18,10 @@
 	- [[#3.3 Casos de uso]]
 	- [[#3.4 Modelo de dominio y base de datos]]
 	- [[#3.5 Prototipos de interfaz e internacionalización]]
+		- [[#3.5.1 Prototipos de la primera entrega]]
+		- [[#3.5.2 Internacionalización]]
+		- [[#3.5.3 Capturas de la aplicación]]
+		- [[#3.5.4 Internacionalización de la interfaz actual]]
 	- [[#3.6 Arquitectura y justificación de frameworks y tecnologías]]
 	- [[#3.7 Documentación del código y estándar de desarrollo]]
 	- [[#3.8 Diagramas de clases de implementación]]
@@ -41,6 +45,10 @@
 	- [[#Anexo A: Diagrama de despliegue y vistas arquitectónicas de soporte]]
 	- [[#Anexo B: Documentos anexos independientes]]
 	- [[#Anexo C: Figuras de diseño e interfaz]]
+		- [[#C.1 Diagrama de casos de uso]]
+		- [[#C.2 Modelo de dominio y base de datos]]
+		- [[#C.3 Prototipos de la primera entrega]]
+		- [[#C.4 Capturas de la aplicación]]
 		- [[#C.5 Diagramas de clases de implementación]]
 
 ---
@@ -2987,11 +2995,11 @@ Véase la [[#Figura 3.35|Figura 3.35]] en el Anexo C.
 
 ### 3.5.2 Internacionalización
 
-La siguiente información y las capturas proceden de la segunda entrega. Documentan el avance presentado en esa entrega; sus resultados de prueba no sustituyen una verificación de la versión actual.
+La interfaz actual ofrece español e inglés. Las capturas del Anexo C.4 muestran los textos y diálogos de esta versión en ambos idiomas.
 
 #### Culturas objetivo
 
-Para el alcance de este avance se han formalizado y verificado dos culturas lingüísticas específicas:
+Utilizamos las siguientes culturas lingüísticas:
 
 | **Identificador BCP 47** | **Cultura Lingüística** | **Rol y Definición Arquitectónica** |
 | --- | --- | --- |
@@ -3007,13 +3015,13 @@ El modelo de internacionalización en ReversiGameSystem se compone de los siguie
 - Selector de Idioma (languageComboBox): Control de tipo ComboBox ubicado uniformemente en la esquina superior derecha de las ventanas. Cada elemento contiene un atributo Tag="es-MX" o Tag="en-US". Al seleccionarse un elemento, la aplicación emite una consulta de confirmación mediante DialogService y actualiza CultureInfo.CurrentUICulture y el ResourceDictionary activo.
 - Cobertura de Diálogos Modales: Los cuadros de texto auxiliares (TextInputDialogWindow) y advertencias (ConfirmationDialogWindow) heredan o referencian directamente los recursos de la ventana propietaria, manteniendo total consistencia lingüística.
 
-### 3.5.3 Capturas de la segunda entrega
+### 3.5.3 Capturas de la aplicación
 
 A continuación se presenta el registro visual de cada una de las pantallas y cuadros modales de la aplicación. Por cada componente se ilustra el despliegue bajo la Cultura Base (en-US) y la Cultura Adicional (es-MX), validando la ausencia de truncamientos y la correcta asignación de cadenas internacionalizadas.
 
 **Pantalla de Inicio de Sesión**
 
-*Propósito Funcional: Punto de entrada principal al sistema. Ofrece autenticación con usuario y contraseña, opción de recordar credenciales, acceso directo para registro de nuevas cuentas e ingreso en modalidad de invitado.*
+*Propósito Funcional: Punto de entrada principal al sistema. Ofrece autenticación con usuario y contraseña, acceso directo para registro de nuevas cuentas e ingreso en modalidad de invitado.*
 
 **Cultura Adicional (es-MX)**
 
@@ -3025,7 +3033,7 @@ Véase la [[#Figura 3.37|Figura 3.37]] en el Anexo C.
 
 **Pantalla de datos faltantes**
 
-*Propósito Funcional: Muestra un mensaje cuando no se ingresaron el correo electrónico y la contraseña*
+*Propósito funcional: indica que falta el usuario o correo electrónico y la contraseña para iniciar sesión.*
 
 **Cultura Adicional (es-MX)**
 
@@ -3035,7 +3043,7 @@ Véase la [[#Figura 3.38|Figura 3.38]] en el Anexo C.
 
 Véase la [[#Figura 3.39|Figura 3.39]] en el Anexo C.
 
-**Pantalla de correo electrónico no valido**
+**Correo inválido al recuperar la contraseña**
 
 *Propósito Funcional: Muestra un mensaje cuando el correo no es valido*
 
@@ -3061,7 +3069,7 @@ Véase la [[#Figura 3.43|Figura 3.43]] en el Anexo C.
 
 **Pantalla de Registro de Cuenta**
 
-*Propósito Funcional: Formulario de registro para nuevos usuarios que incluye captura de nombre, apellidos, correo electrónico, nombre de usuario y contraseña con confirmación.*
+*Propósito Funcional: Formulario de registro que solicita nombre de usuario, correo electrónico y contraseña con confirmación.*
 
 **Cultura Adicional (es-MX)**
 
@@ -3191,9 +3199,9 @@ Véase la [[#Figura 3.64|Figura 3.64]] en el Anexo C.
 
 Véase la [[#Figura 3.65|Figura 3.65]] en el Anexo C.
 
-**Ventana de Revisa tu Correo**
+**Ventana de código y nueva contraseña**
 
-*Propósito Funcional: Muestra un mensaje indicando que se envió el código de verificación al correo electrónico.*
+*Propósito funcional: permite introducir el código recibido y una nueva contraseña. El aviso de recuperación evita revelar si el correo pertenece a una cuenta.*
 
 **Cultura Adicional (es-MX)**
 
@@ -3265,7 +3273,7 @@ Véase la [[#Figura 3.77|Figura 3.77]] en el Anexo C.
 
 **Pantalla de Tablero de Juego**
 
-*Propósito Funcional: Área principal de interacción lúdica con la cuadrícula de 8x8 casillas, panel de marcadores de fichas blancas y negras, chat, temporizador en tiempo real y botón de abandono.*
+*Propósito Funcional: Área de juego con tablero de 8×8 casillas, marcadores, temporizador y opción de abandono. El chat se muestra cuando ambos participantes son cuentas registradas; la captura en inglés muestra una partida contra el sistema.*
 
 **Cultura Adicional (es-MX)**
 
@@ -3289,7 +3297,7 @@ Véase la [[#Figura 3.81|Figura 3.81]] en el Anexo C.
 
 **Ventana de Confirmación de Abandono de Partida**
 
-*Propósito Funcional: Diálogo crítico de advertencia que previene el abandono accidental de una partida en curso informando al jugador sobre las consecuencias en su puntuación.*
+*Propósito funcional: solicita confirmar el abandono de la partida e informa que la victoria será para el rival.*
 
 **Cultura Adicional (es-MX)**
 
@@ -3301,7 +3309,7 @@ Véase la [[#Figura 3.83|Figura 3.83]] en el Anexo C.
 
 **Pantalla de Partidas Disponibles**
 
-*Propósito Funcional: Explorador de salas públicas activas en el servidor con información del anfitrión, modalidad de juego, temporizador configurado y acción para unirse como retador.*
+*Propósito funcional: muestra las partidas públicas disponibles con su creador y tiempo por turno, permite unirse y ofrece a las cuentas registradas la lista de partidas en curso para observar.*
 
 **Cultura Adicional (es-MX)**
 
@@ -3515,98 +3523,43 @@ Véase la [[#Figura 3.118|Figura 3.118]] en el Anexo C.
 
 Véase la [[#Figura 3.119|Figura 3.119]] en el Anexo C.
 
-### 3.5.4 Validación de internacionalización registrada en la segunda entrega
+**Instrucciones durante una partida**
 
-#### Enfoque y Criterios de Aceptación
+*Propósito funcional: muestra las reglas junto con el color asignado y el tiempo por turno de la partida actual.*
 
-Las pruebas visuales y funcionales se ejecutaron sobre las vistas desarrolladas para el avance del 30% del sistema ReversiGameSystem. Se validaron los siguientes criterios:
+Véanse las [[#Figura 3.124|Figuras 3.124]] (es-MX) y [[#Figura 3.125|3.125]] (en-US) en el Anexo C.4.
 
-1. **Consistencia Lingüística:** Todos los controles (`Label`, `Button`, `TextBlock`, `Title`) deben obtener sus cadenas desde los archivos de recursos (`.resx`) sin textos fijos ("hardcoded").
-2. **Cambio de Cultura en Tiempo de Ejecución:** La selección del selector `languageComboBox` debe alternar de forma inmediata entre la culturas `es-MX` y `en-US` mediante el `LocalizationManager`.
-3. **Integridad del Layout (Diseño Responsivo):** Ningún contenedor debe recortar textos o desbordar componentes que fuercen barras de desplazamiento (`ScrollBar`) innecesarias al ejecutarse en resoluciones estándar, a menos que la cantidad de contenido interna lo justifique.
+**Configuración de una partida en espera**
 
-#### Casos de Prueba Ejecutados
+*Propósito funcional: permite cambiar el tiempo por turno antes de que entre el segundo jugador.*
 
-| **ID Caso** | **Vista / Módulo** | **Propósito de la Prueba** | **Resultado Esperado** | **Estado** |
-| --- | --- | --- | --- | --- |
-| **CP-INT-01** | `LoginScreenPage.xaml` | Cambio dinámico ES / EN en formulario de acceso. | Todos los campos, enlaces y botones alternan idioma instantáneamente sin desbordar la tarjeta. | **Aprobado** |
-| **CP-INT-02** | `GuestDialog` (Modal) | Ajuste responsivo de la ventana modal y textos informativos. | El texto descriptivo realiza salto de línea (`TextWrapping`), se elimina el scroll horizontal y se visualizan los botones de acción. | **Aprobado** |
-| **CP-INT-03** | `AccountCreationPage.xaml` | Adaptabilidad de formularios con restricciones y etiquetas extensas. | Los campos conservan alineación y las instrucciones de contraseña no se truncan en ninguna cultura. | **Aprobado** |
-| **CP-INT-04** | `ProfilePage.xaml` | Internacionalización de datos estáticos y estados de estadísticas. | Títulos, etiquetas de resumen y botones de acción ("Desactivar cuenta" / "Deactivate account") mantienen el margen simétrico. | **Aprobado** |
-| **CP-INT-05** | `OptionsPage.xaml` | Alternancia de etiquetas de configuración y switchers. | Las descripciones de personalización se despliegan completas y alineadas con los controles interactivos. | **Aprobado** |
-| **CP-INT-06** | `GameView.xaml` | Corrección de layout del tablero y visualización de turno/puntuación. | El tablero 8x8 escala uniformemente con `Viewbox`; desaparecen las barras de scroll y la información de turno y abandono queda 100% visible. | **Aprobado** |
+Véanse las [[#Figura 3.126|Figuras 3.126]] (es-MX) y [[#Figura 3.127|3.127]] (en-US) en el Anexo C.4.
 
-#### Evidencias Visuales de Validación y Corrección
+**Resultado del correo de invitación**
 
-**Caso Especial: Corrección de Layout y Responsividad en Tablero (`GameView.xaml`)**
+*Propósito funcional: muestra el código de la partida y el resultado del envío del correo de invitación al amigo.*
 
-- **Problema Detectado:** En resoluciones estándar, la vista original del juego calculaba dimensiones fijas, provocando la aparición de una barra de scroll vertical que ocultaba el indicador de turno y el tiempo restante.
-- **Solución Implementada:** Se refactorizó la jerarquía visual envolviendo el tablero y los paneles en un contenedor escalable (`Viewbox Stretch="Uniform"`), eliminando los scrolls indebidos.
+Véanse las [[#Figura 3.128|Figuras 3.128]] (es-MX) y [[#Figura 3.129|3.129]] (en-US) en el Anexo C.4.
 
-Antes:
+**Confirmación de desactivación de cuenta**
 
-Véase la [[#Figura 3.120|Figura 3.120]] en el Anexo C.
+*Propósito funcional: explica las consecuencias de desactivar la cuenta y permite cancelar antes de continuar.*
 
-Corrección
+Véanse las [[#Figura 3.130|Figuras 3.130]] (es-MX) y [[#Figura 3.131|3.131]] (en-US) en el Anexo C.4.
 
-Véase la [[#Figura 3.121|Figura 3.121]] en el Anexo C.
+**Resultado de la partida**
 
-Caso Especial: Corrección de Diálogo Modal de Invitado (`GuestDialog`)
+*Propósito funcional: informa quién ganó y la causa de finalización. Las capturas muestran la conclusión por inactividad y aclaran que el sistema realizó jugadas automáticas durante los turnos agotados.*
 
-- **Problema Detectado:** Al invocar la ventana modal de acceso de invitado, el contenedor excedía el límite visual provocando scroll horizontal y vertical, recortando el texto explicativo y ocultando los botones "Cancelar" y "Entrar como invitado".
-- **Solución Implementada:** Se configuró dimensionamiento automático (`Auto`), márgenes relativos y ajuste de texto, permitiendo desplegar el formulario completo centrado en pantalla.
+Véanse las [[#Figura 3.132|Figuras 3.132]] (es-MX) y [[#Figura 3.133|3.133]] (en-US) en el Anexo C.4.
 
-Antes:
+### 3.5.4 Internacionalización de la interfaz actual
 
-Véase la [[#Figura 3.122|Figura 3.122]] en el Anexo C.
+La aplicación presenta sus pantallas y diálogos en español (`es-MX`) e inglés (`en-US`). Los textos proceden de los recursos de cada idioma y el selector permite cambiarlo durante la ejecución. Las capturas de 3.5.3 muestran ambas versiones de los formularios, las validaciones y las funciones del juego.
 
-Correción
+La confirmación del cambio de idioma se presenta en las [[#Figura 3.120|Figuras 3.120]] y [[#Figura 3.121|3.121]] del Anexo C.4. Las vistas de registro, perfil y preferencias se muestran, respectivamente, en las Figuras 3.44–3.45, 3.98–3.99 y 3.106–3.107 del mismo anexo.
 
-Véase la [[#Figura 3.123|Figura 3.123]] en el Anexo C.
-
-**Catálogo de Vistas Internacionalizadas (Español vs. Inglés)**
-
-1. Pantalla de Creación de Cuenta (`AccountCreationPage.xaml`)
-
-- **Español (`es-MX`):** Se muestran títulos, placeholders de usuario, correo, contraseña y advertencias en español.
-- **Inglés (`en-US`):** Los campos actualizan a "Username", "Password", "Confirm password" y "Create account" sin alterar las proporciones del panel.
-
-Español
-
-Véase la [[#Figura 3.124|Figura 3.124]] en el Anexo C.
-
-Inglés
-
-Véase la [[#Figura 3.125|Figura 3.125]] en el Anexo C.
-
-2. Pantalla de Perfil de Usuario (`ProfilePage.xaml`)
-
-- **Español (`es-MX`):** Los encabezados "Mi perfil" y "Estadísticas", junto con los contadores ("Victorias: No disponible", "Volver al menú") se visualizan en español.
-- **Inglés (`en-US`):** El panel actualiza automáticamente a "My profile", "Statistics", "Wins: Not available" y "Back to menu" respetando la grilla.
-
-Español
-
-Véase la [[#Figura 3.126|Figura 3.126]] en el Anexo C.
-
-Inglés
-
-Véase la [[#Figura 3.127|Figura 3.127]] en el Anexo C.
-
-3. Pantalla de Configuración y Opciones (`OptionsPage.xaml`)
-
-- **Español (`es-MX`):** Los conmutadores ("Usar fotos de perfil en las fichas", "Usar un fondo de tablero personalizado") y el botón "Cambiar fondo del tablero" se despliegan en español.
-- **Inglés (`en-US`):** Los textos cambian a "Use profile pictures on game pieces", "Use a custom board background" y "Change board background" sin desfases de línea.
-
-Español
-
-Véase la [[#Figura 3.128|Figura 3.128]] en el Anexo C.
-
-Inglés
-
-Véase la [[#Figura 3.129|Figura 3.129]] en el Anexo C.
-
-
-Las Figuras 3.36 a 3.129 reúnen las capturas de la segunda entrega, incluidas las evidencias de corrección de la distribución visual.
+El historial también informa cuando contiene partidas inconclusas, como se muestra en las [[#Figura 3.122|Figuras 3.122]] y [[#Figura 3.123|3.123]].
 
 ---
 
@@ -3720,27 +3673,27 @@ Las fuentes editables y el procedimiento de regeneración se conservan en [[../D
 
 | Área | Figuras del Anexo C |
 | --- | --- |
-| Cuentas | [[#Figura 3.130\|3.130]], [[#Figura 3.131\|3.131]] |
-| Sesiones y autenticación | [[#Figura 3.132\|3.132]], [[#Figura 3.133\|3.133]], [[#Figura 3.134\|3.134]] |
-| Verificación y correo | [[#Figura 3.135\|3.135]], [[#Figura 3.136\|3.136]], [[#Figura 3.137\|3.137]], [[#Figura 3.138\|3.138]] |
-| Perfil y estadísticas | [[#Figura 3.139\|3.139]], [[#Figura 3.140\|3.140]], [[#Figura 3.141\|3.141]] |
-| Preferencias e imágenes | [[#Figura 3.142\|3.142]], [[#Figura 3.143\|3.143]], [[#Figura 3.144\|3.144]], [[#Figura 3.145\|3.145]] |
-| Leaderboard | [[#Figura 3.146\|3.146]], [[#Figura 3.147\|3.147]], [[#Figura 3.148\|3.148]] |
-| Amistades y presencia | [[#Figura 3.149\|3.149]], [[#Figura 3.150\|3.150]], [[#Figura 3.151\|3.151]], [[#Figura 3.152\|3.152]], [[#Figura 3.153\|3.153]] |
-| Lobby e invitaciones | [[#Figura 3.154\|3.154]], [[#Figura 3.155\|3.155]], [[#Figura 3.156\|3.156]], [[#Figura 3.157\|3.157]], [[#Figura 3.158\|3.158]] |
-| Catálogo, unión y observación | [[#Figura 3.159\|3.159]], [[#Figura 3.160\|3.160]], [[#Figura 3.161\|3.161]], [[#Figura 3.162\|3.162]], [[#Figura 3.163\|3.163]] |
-| Gameplay y reglas | [[#Figura 3.164\|3.164]], [[#Figura 3.165\|3.165]], [[#Figura 3.166\|3.166]], [[#Figura 3.167\|3.167]], [[#Figura 3.168\|3.168]] |
-| Chat y moderación | [[#Figura 3.169\|3.169]], [[#Figura 3.170\|3.170]], [[#Figura 3.171\|3.171]], [[#Figura 3.172\|3.172]] |
-| Historial y repeticiones | [[#Figura 3.173\|3.173]], [[#Figura 3.174\|3.174]], [[#Figura 3.175\|3.175]] |
-| Infraestructura de presentación | [[#Figura 3.176\|3.176]], [[#Figura 3.177\|3.177]], [[#Figura 3.178\|3.178]], [[#Figura 3.179\|3.179]], [[#Figura 3.180\|3.180]] |
-| Comunicación y errores del cliente | [[#Figura 3.181\|3.181]], [[#Figura 3.182\|3.182]], [[#Figura 3.183\|3.183]] |
-| Infraestructura del servidor | [[#Figura 3.184\|3.184]], [[#Figura 3.185\|3.185]], [[#Figura 3.186\|3.186]], [[#Figura 3.187\|3.187]] |
-| Validaciones y auxiliares | [[#Figura 3.188\|3.188]], [[#Figura 3.189\|3.189]], [[#Figura 3.190\|3.190]], [[#Figura 3.191\|3.191]] |
-| Proxies WCF: servicios | [[#Figura 3.192\|3.192]], [[#Figura 3.193\|3.193]], [[#Figura 3.194\|3.194]], [[#Figura 3.195\|3.195]], [[#Figura 3.196\|3.196]], [[#Figura 3.197\|3.197]], [[#Figura 3.198\|3.198]] |
-| Proxies WCF: modelos de datos | [[#Figura 3.199\|3.199]], [[#Figura 3.200\|3.200]], [[#Figura 3.201\|3.201]], [[#Figura 3.202\|3.202]], [[#Figura 3.203\|3.203]] |
-| Entidades y contexto de Entity Framework | [[#Figura 3.204\|3.204]], [[#Figura 3.205\|3.205]], [[#Figura 3.206\|3.206]] |
-| Recursos generados del cliente | [[#Figura 3.207\|3.207]] |
-| Contratos complementarios | [[#Figura 3.208\|3.208]], [[#Figura 3.209\|3.209]] |
+| Cuentas | [[#Figura 3.134\|3.134]], [[#Figura 3.135\|3.135]] |
+| Sesiones y autenticación | [[#Figura 3.136\|3.136]], [[#Figura 3.137\|3.137]], [[#Figura 3.138\|3.138]] |
+| Verificación y correo | [[#Figura 3.139\|3.139]], [[#Figura 3.140\|3.140]], [[#Figura 3.141\|3.141]], [[#Figura 3.142\|3.142]] |
+| Perfil y estadísticas | [[#Figura 3.143\|3.143]], [[#Figura 3.144\|3.144]], [[#Figura 3.145\|3.145]] |
+| Preferencias e imágenes | [[#Figura 3.146\|3.146]], [[#Figura 3.147\|3.147]], [[#Figura 3.148\|3.148]], [[#Figura 3.149\|3.149]] |
+| Leaderboard | [[#Figura 3.150\|3.150]], [[#Figura 3.151\|3.151]], [[#Figura 3.152\|3.152]] |
+| Amistades y presencia | [[#Figura 3.153\|3.153]], [[#Figura 3.154\|3.154]], [[#Figura 3.155\|3.155]], [[#Figura 3.156\|3.156]], [[#Figura 3.157\|3.157]] |
+| Lobby e invitaciones | [[#Figura 3.158\|3.158]], [[#Figura 3.159\|3.159]], [[#Figura 3.160\|3.160]], [[#Figura 3.161\|3.161]], [[#Figura 3.162\|3.162]] |
+| Catálogo, unión y observación | [[#Figura 3.163\|3.163]], [[#Figura 3.164\|3.164]], [[#Figura 3.165\|3.165]], [[#Figura 3.166\|3.166]], [[#Figura 3.167\|3.167]] |
+| Gameplay y reglas | [[#Figura 3.168\|3.168]], [[#Figura 3.169\|3.169]], [[#Figura 3.170\|3.170]], [[#Figura 3.171\|3.171]], [[#Figura 3.172\|3.172]] |
+| Chat y moderación | [[#Figura 3.173\|3.173]], [[#Figura 3.174\|3.174]], [[#Figura 3.175\|3.175]], [[#Figura 3.176\|3.176]] |
+| Historial y repeticiones | [[#Figura 3.177\|3.177]], [[#Figura 3.178\|3.178]], [[#Figura 3.179\|3.179]] |
+| Infraestructura de presentación | [[#Figura 3.180\|3.180]], [[#Figura 3.181\|3.181]], [[#Figura 3.182\|3.182]], [[#Figura 3.183\|3.183]], [[#Figura 3.184\|3.184]] |
+| Comunicación y errores del cliente | [[#Figura 3.185\|3.185]], [[#Figura 3.186\|3.186]], [[#Figura 3.187\|3.187]] |
+| Infraestructura del servidor | [[#Figura 3.188\|3.188]], [[#Figura 3.189\|3.189]], [[#Figura 3.190\|3.190]], [[#Figura 3.191\|3.191]] |
+| Validaciones y auxiliares | [[#Figura 3.192\|3.192]], [[#Figura 3.193\|3.193]], [[#Figura 3.194\|3.194]], [[#Figura 3.195\|3.195]] |
+| Proxies WCF: servicios | [[#Figura 3.196\|3.196]], [[#Figura 3.197\|3.197]], [[#Figura 3.198\|3.198]], [[#Figura 3.199\|3.199]], [[#Figura 3.200\|3.200]], [[#Figura 3.201\|3.201]], [[#Figura 3.202\|3.202]] |
+| Proxies WCF: modelos de datos | [[#Figura 3.203\|3.203]], [[#Figura 3.204\|3.204]], [[#Figura 3.205\|3.205]], [[#Figura 3.206\|3.206]], [[#Figura 3.207\|3.207]] |
+| Entidades y contexto de Entity Framework | [[#Figura 3.208\|3.208]], [[#Figura 3.209\|3.209]], [[#Figura 3.210\|3.210]] |
+| Recursos generados del cliente | [[#Figura 3.211\|3.211]] |
+| Contratos complementarios | [[#Figura 3.212\|3.212]], [[#Figura 3.213\|3.213]] |
 
 ---
 
@@ -4242,1094 +4195,1118 @@ Las figuras conservan la numeración utilizada en las secciones de diseño.
 
 *Figura 3.35. Prototipo: modificar idioma de interfaz. Fuente: elaboración propia, primera entrega del proyecto.*
 
-### C.4 Capturas de internacionalización de la segunda entrega
+### C.4 Capturas de la aplicación
 
 #### Figura 3.36
 
-![[SEGUNDA ENTREGA PROYECTO/Captura_de_pantalla_2026-09-19_164503.png]]
+![[Documentación/Actual - Inicio de sesion - es-MX.png]]
 
-*Figura 3.36. Pantalla de Inicio de Sesión (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.36. Pantalla de Inicio de Sesión (es-MX). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.37
 
-![[SEGUNDA ENTREGA PROYECTO/Captura_de_pantalla_2026-09-19_164546.png]]
+![[Documentación/Current-Login-en-US.png]]
 
-*Figura 3.37. Pantalla de Inicio de Sesión (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.37. Pantalla de Inicio de Sesión (en-US). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.38
 
-![[SEGUNDA ENTREGA PROYECTO/image.png]]
+![[Documentación/Current-LoginRequired-es-MX.png]]
 
-*Figura 3.38. Pantalla de datos faltantes (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.38. Pantalla de datos faltantes (es-MX). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.39
 
-![[SEGUNDA ENTREGA PROYECTO/image 1.png]]
+![[Documentación/Current-LoginRequired-en-US.png]]
 
-*Figura 3.39. Pantalla de datos faltantes (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.39. Pantalla de datos faltantes (en-US). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.40
 
-![[SEGUNDA ENTREGA PROYECTO/image 2.png]]
+![[Documentación/Current-RecoveryInvalid-es-MX.png]]
 
-*Figura 3.40. Pantalla de correo electrónico no valido (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.40. Correo inválido durante la recuperación (es-MX). Fuente: captura propia de la versión actual de la aplicación.*
 
 #### Figura 3.41
 
-![[SEGUNDA ENTREGA PROYECTO/image 3.png]]
+![[Documentación/Current-RecoveryInvalid-en-US.png]]
 
-*Figura 3.41. Pantalla de correo electrónico no valido (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.41. Correo inválido durante la recuperación (en-US). Fuente: captura propia de la versión actual de la aplicación.*
 
 #### Figura 3.42
 
-![[SEGUNDA ENTREGA PROYECTO/image 4.png]]
+![[Documentación/Current-LoginVerification-es-MX.png]]
 
-*Figura 3.42. Pantalla de Verificación de inicio de sesión (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.42. Pantalla de Verificación de inicio de sesión (es-MX). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.43
 
-![[SEGUNDA ENTREGA PROYECTO/image 5.png]]
+![[Documentación/Current-LoginVerification-en-US.png]]
 
-*Figura 3.43. Pantalla de Verificación de inicio de sesión (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.43. Pantalla de Verificación de inicio de sesión (en-US). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.44
 
-![[SEGUNDA ENTREGA PROYECTO/image 6.png]]
+![[Documentación/Current-Registration-es-MX.png]]
 
-*Figura 3.44. Pantalla de Registro de Cuenta (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.44. Pantalla de Registro de Cuenta (es-MX). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.45
 
-![[SEGUNDA ENTREGA PROYECTO/image 7.png]]
+![[Documentación/Current-Registration-en-US.png]]
 
-*Figura 3.45. Pantalla de Registro de Cuenta (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.45. Pantalla de Registro de Cuenta (en-US). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.46
 
-![[SEGUNDA ENTREGA PROYECTO/image 8.png]]
+![[Documentación/Current-RegistrationRequired-es-MX.png]]
 
-*Figura 3.46. Pantalla de Datos Faltantes (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.46. Pantalla de Datos Faltantes (es-MX). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.47
 
-![[SEGUNDA ENTREGA PROYECTO/image 9.png]]
+![[Documentación/Current-RegistrationRequired-en-US.png]]
 
-*Figura 3.47. Pantalla de Datos Faltantes (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.47. Pantalla de Datos Faltantes (en-US). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.48
 
-![[SEGUNDA ENTREGA PROYECTO/image 10.png]]
+![[Documentación/Current-RegistrationEmail-es-MX.png]]
 
-*Figura 3.48. Ventana de Correo Electrónico no Válido (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.48. Ventana de Correo Electrónico no Válido (es-MX). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.49
 
-![[SEGUNDA ENTREGA PROYECTO/image 11.png]]
+![[Documentación/Current-RegistrationEmail-en-US.png]]
 
-*Figura 3.49. Ventana de Correo Electrónico no Válido (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.49. Ventana de Correo Electrónico no Válido (en-US). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.50
 
-![[SEGUNDA ENTREGA PROYECTO/image 12.png]]
+![[Documentación/Current-PasswordMismatch-es-MX.png]]
 
-*Figura 3.50. Ventana de Contraseñas Diferentes (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.50. Ventana de Contraseñas Diferentes (es-MX). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.51
 
-![[SEGUNDA ENTREGA PROYECTO/image 13.png]]
+![[Documentación/Current-PasswordMismatch-en-US.png]]
 
-*Figura 3.51. Ventana de Contraseñas Diferentes (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.51. Ventana de Contraseñas Diferentes (en-US). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.52
 
-![[SEGUNDA ENTREGA PROYECTO/image 14.png]]
+![[Documentación/Current-PasswordShort-es-MX.png]]
 
-*Figura 3.52. Ventana de Contraseña Menor de 8 Caracteres (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.52. Ventana de Contraseña Menor de 8 Caracteres (es-MX). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.53
 
-![[SEGUNDA ENTREGA PROYECTO/image 15.png]]
+![[Documentación/Current-PasswordShort-en-US.png]]
 
-*Figura 3.53. Ventana de Contraseña Menor de 8 Caracteres (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.53. Ventana de Contraseña Menor de 8 Caracteres (en-US). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.54
 
-![[SEGUNDA ENTREGA PROYECTO/image 16.png]]
+![[Documentación/Current-PasswordUpper-es-MX.png]]
 
-*Figura 3.54. Ventana de Contraseña Sin Letra Mayúscula (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.54. Ventana de Contraseña Sin Letra Mayúscula (es-MX). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.55
 
-![[SEGUNDA ENTREGA PROYECTO/image 17.png]]
+![[Documentación/Current-PasswordUpper-en-US.png]]
 
-*Figura 3.55. Ventana de Contraseña Sin Letra Mayúscula (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.55. Ventana de Contraseña Sin Letra Mayúscula (en-US). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.56
 
-![[SEGUNDA ENTREGA PROYECTO/image 18.png]]
+![[Documentación/Current-PasswordDigit-es-MX.png]]
 
-*Figura 3.56. Ventana de Contraseña Sin Números (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.56. Ventana de Contraseña Sin Números (es-MX). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.57
 
-![[SEGUNDA ENTREGA PROYECTO/image 19.png]]
+![[Documentación/Current-PasswordDigit-en-US.png]]
 
-*Figura 3.57. Ventana de Contraseña Sin Números (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.57. Ventana de Contraseña Sin Números (en-US). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.58
 
-![[SEGUNDA ENTREGA PROYECTO/image 20.png]]
+![[Documentación/Current-PasswordSymbol-es-MX.png]]
 
-*Figura 3.58. Ventana de Contraseña Sin Simbolo (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.58. Ventana de Contraseña Sin Simbolo (es-MX). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.59
 
-![[SEGUNDA ENTREGA PROYECTO/image 21.png]]
+![[Documentación/Current-PasswordSymbol-en-US.png]]
 
-*Figura 3.59. Ventana de Contraseña Sin Simbolo (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.59. Ventana de Contraseña Sin Simbolo (en-US). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.60
 
-![[SEGUNDA ENTREGA PROYECTO/image 22.png]]
+![[Documentación/Current-PasswordLower-es-MX.png]]
 
-*Figura 3.60. Ventana de Contraseña Sin Letra Minúscula (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.60. Ventana de Contraseña Sin Letra Minúscula (es-MX). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.61
 
-![[SEGUNDA ENTREGA PROYECTO/image 23.png]]
+![[Documentación/Current-PasswordLower-en-US.png]]
 
-*Figura 3.61. Ventana de Contraseña Sin Letra Minúscula (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.61. Ventana de Contraseña Sin Letra Minúscula (en-US). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.62
 
-![[SEGUNDA ENTREGA PROYECTO/image 24.png]]
+![[Documentación/Current-RegistrationVerification-es-MX.png]]
 
-*Figura 3.62. Ventana de Verificación de Email (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.62. Ventana de Verificación de Email (es-MX). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.63
 
-![[SEGUNDA ENTREGA PROYECTO/image 25.png]]
+![[Documentación/Current-RegistrationVerification-en-US.png]]
 
-*Figura 3.63. Ventana de Verificación de Email (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.63. Ventana de Verificación de Email (en-US). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.64
 
-![[SEGUNDA ENTREGA PROYECTO/image 26.png]]
+![[Documentación/Current-RecoveryEmail-es-MX.png]]
 
-*Figura 3.64. Ventana de Reinicio de Contraseña (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.64. Ventana de Reinicio de Contraseña (es-MX). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.65
 
-![[SEGUNDA ENTREGA PROYECTO/image 27.png]]
+![[Documentación/Current-RecoveryEmail-en-US.png]]
 
-*Figura 3.65. Ventana de Reinicio de Contraseña (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.65. Ventana de Reinicio de Contraseña (en-US). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.66
 
-![[SEGUNDA ENTREGA PROYECTO/image 28.png]]
+![[Documentación/Current-RecoveryNewPassword-es-MX.png]]
 
-*Figura 3.66. Ventana de Revisa tu Correo (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.66. Elegir una nueva contraseña y código de recuperación (es-MX). Fuente: captura propia de la versión actual de la aplicación.*
 
 #### Figura 3.67
 
-![[SEGUNDA ENTREGA PROYECTO/image 29.png]]
+![[Documentación/Current-RecoveryNewPassword-en-US.png]]
 
-*Figura 3.67. Ventana de Revisa tu Correo (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.67. Elegir una nueva contraseña y código de recuperación (en-US). Fuente: captura propia de la versión actual de la aplicación.*
 
 #### Figura 3.68
 
-![[SEGUNDA ENTREGA PROYECTO/image 30.png]]
+![[Documentación/Current-GuestDialog-es-MX.png]]
 
-*Figura 3.68. Ventana de Entrar como Invitado (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.68. Ventana de Entrar como Invitado (es-MX). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.69
 
-![[SEGUNDA ENTREGA PROYECTO/Captura_de_pantalla_2026-09-19_164716.png]]
+![[Documentación/Current-GuestDialog-en-US.png]]
 
-*Figura 3.69. Ventana de Entrar como Invitado (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.69. Ventana de Entrar como Invitado (en-US). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.70
 
-![[SEGUNDA ENTREGA PROYECTO/image 31.png]]
+![[Documentación/Current-MainMenu-es-MX.png]]
 
-*Figura 3.70. Pantalla de Menú Principal (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.70. Pantalla de Menú Principal (es-MX). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.71
 
-![[SEGUNDA ENTREGA PROYECTO/image 32.png]]
+![[Documentación/Current-MainMenu-en-US.png]]
 
-*Figura 3.71. Pantalla de Menú Principal (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.71. Pantalla de Menú Principal (en-US). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.72
 
-![[SEGUNDA ENTREGA PROYECTO/Captura_de_pantalla_2026-09-19_175459.png]]
+![[Documentación/Current-GuestMenu-es-MX.png]]
 
-*Figura 3.72. Pantalla de Menú Principal (Invitado) (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.72. Pantalla de Menú Principal (Invitado) (es-MX). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.73
 
-![[SEGUNDA ENTREGA PROYECTO/Captura_de_pantalla_2026-09-19_175422.png]]
+![[Documentación/Current-GuestMenu-en-US.png]]
 
-*Figura 3.73. Pantalla de Menú Principal (Invitado) (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.73. Pantalla de Menú Principal (Invitado) (en-US). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.74
 
-![[SEGUNDA ENTREGA PROYECTO/Captura_de_pantalla_2026-09-19_175730.png]]
+![[Documentación/Current-CreateMatch-es-MX.png]]
 
-*Figura 3.74. Pantalla de Creación de Partida (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.74. Pantalla de Creación de Partida (es-MX). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.75
 
-![[SEGUNDA ENTREGA PROYECTO/image 33.png]]
+![[Documentación/Current-CreateMatch-en-US.png]]
 
-*Figura 3.75. Pantalla de Creación de Partida (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.75. Pantalla de Creación de Partida (en-US). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.76
 
-![[SEGUNDA ENTREGA PROYECTO/image 34.png]]
+![[Documentación/Current-WaitingOpponent-es-MX.png]]
 
-*Figura 3.76. Pantalla de Sala de Espera de Oponente (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.76. Pantalla de Sala de Espera de Oponente (es-MX). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.77
 
-![[SEGUNDA ENTREGA PROYECTO/image 35.png]]
+![[Documentación/Current-WaitingOpponent-en-US.png]]
 
-*Figura 3.77. Pantalla de Sala de Espera de Oponente (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.77. Pantalla de Sala de Espera de Oponente (en-US). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.78
 
-![[SEGUNDA ENTREGA PROYECTO/Captura_de_pantalla_2026-09-19_231659.png]]
+![[Documentación/Current-Gameplay-es-MX.png]]
 
-*Figura 3.78. Pantalla de Tablero de Juego (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.78. Pantalla de Tablero de Juego (es-MX). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.79
 
-![[SEGUNDA ENTREGA PROYECTO/Captura_de_pantalla_2026-09-19_231821.png]]
+![[Documentación/Current-Gameplay-en-US.png]]
 
-*Figura 3.79. Pantalla de Tablero de Juego (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.79. Tablero de juego contra el sistema con fondo y fichas personalizados (en-US). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.80
 
-![[SEGUNDA ENTREGA PROYECTO/image 36.png]]
+![[Documentación/Current-GuestGameplay-es-MX.png]]
 
-*Figura 3.80. Pantalla de Tablero de Juego (Invitado) (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.80. Pantalla de Tablero de Juego (Invitado) (es-MX). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.81
 
-![[SEGUNDA ENTREGA PROYECTO/image 37.png]]
+![[Documentación/Current-GuestGameplay-en-US.png]]
 
-*Figura 3.81. Pantalla de Tablero de Juego (Invitado) (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.81. Pantalla de Tablero de Juego (Invitado) (en-US). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.82
 
-![[SEGUNDA ENTREGA PROYECTO/image 38.png]]
+![[Documentación/Current-Forfeit-es-MX.png]]
 
-*Figura 3.82. Ventana de Confirmación de Abandono de Partida (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.82. Ventana de Confirmación de Abandono de Partida (es-MX). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.83
 
-![[SEGUNDA ENTREGA PROYECTO/image 39.png]]
+![[Documentación/Current-Forfeit-en-US.png]]
 
-*Figura 3.83. Ventana de Confirmación de Abandono de Partida (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.83. Ventana de Confirmación de Abandono de Partida (en-US). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.84
 
-![[SEGUNDA ENTREGA PROYECTO/image 40.png]]
+![[Documentación/Current-Catalog-es-MX.png]]
 
-*Figura 3.84. Pantalla de Partidas Disponibles (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.84. Pantalla de Partidas Disponibles (es-MX). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.85
 
-![[SEGUNDA ENTREGA PROYECTO/image 41.png]]
+![[Documentación/Current-Catalog-en-US.png]]
 
-*Figura 3.85. Pantalla de Partidas Disponibles (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.85. Pantalla de Partidas Disponibles (en-US). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.86
 
-![[SEGUNDA ENTREGA PROYECTO/image 42.png]]
+![[Documentación/Current-JoinCode-es-MX.png]]
 
-*Figura 3.86. Pantalla de Ingresar a Partida con Código (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.86. Pantalla de Ingresar a Partida con Código (es-MX). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.87
 
-![[SEGUNDA ENTREGA PROYECTO/image 43.png]]
+![[Documentación/Current-JoinCode-en-US.png]]
 
-*Figura 3.87. Pantalla de Ingresar a Partida con Código (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.87. Pantalla de Ingresar a Partida con Código (en-US). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.88
 
-![[SEGUNDA ENTREGA PROYECTO/image 44.png]]
+![[Documentación/Current-JoinConfirmation-es-MX.png]]
 
-*Figura 3.88. Pantalla de Ingresar a Partida (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.88. Pantalla de Ingresar a Partida (es-MX). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.89
 
-![[SEGUNDA ENTREGA PROYECTO/image 45.png]]
+![[Documentación/Current-JoinConfirmation-en-US.png]]
 
-*Figura 3.89. Pantalla de Ingresar a Partida (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.89. Pantalla de Ingresar a Partida (en-US). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.90
 
-![[SEGUNDA ENTREGA PROYECTO/image 46.png]]
+![[Documentación/Current-Observer-es-MX.png]]
 
-*Figura 3.90. Pantalla de Espectar Partida (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.90. Pantalla de Espectar Partida (es-MX). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.91
 
-![[SEGUNDA ENTREGA PROYECTO/image 47.png]]
+![[Documentación/Current-Observer-en-US.png]]
 
-*Figura 3.91. Pantalla de Espectar Partida (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.91. Pantalla de Espectar Partida (en-US). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.92
 
-![[SEGUNDA ENTREGA PROYECTO/image 48.png]]
+![[Documentación/Current-MovementDetails-es-MX.png]]
 
-*Figura 3.92. Pantalla de Detalles de Movimientos (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.92. Pantalla de Detalles de Movimientos (es-MX). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.93
 
-![[SEGUNDA ENTREGA PROYECTO/image 49.png]]
+![[Documentación/Current-MovementDetails-en-US.png]]
 
-*Figura 3.93. Pantalla de Detalles de Movimientos (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.93. Pantalla de Detalles de Movimientos (en-US). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.94
 
-![[SEGUNDA ENTREGA PROYECTO/image 50.png]]
+![[Documentación/Current-History-es-MX.png]]
 
-*Figura 3.94. Pantalla de Partidas Anteriores (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.94. Pantalla de Partidas Anteriores (es-MX). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.95
 
-![[SEGUNDA ENTREGA PROYECTO/image 51.png]]
+![[Documentación/Current-History-en-US.png]]
 
-*Figura 3.95. Pantalla de Partidas Anteriores (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.95. Pantalla de Partidas Anteriores (en-US). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.96
 
-![[SEGUNDA ENTREGA PROYECTO/image 52.png]]
+![[Documentación/Current-Replay-es-MX.png]]
 
-*Figura 3.96. Pantalla de Partida Anterior (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.96. Pantalla de Partida Anterior (es-MX). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.97
 
-![[SEGUNDA ENTREGA PROYECTO/image 53.png]]
+![[Documentación/Current-Replay-en-US.png]]
 
-*Figura 3.97. Pantalla de Partida Anterior (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.97. Pantalla de Partida Anterior (en-US). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.98
 
-![[SEGUNDA ENTREGA PROYECTO/image 54.png]]
+![[Documentación/Current-Profile-es-MX.png]]
 
-*Figura 3.98. Pantalla de Perfil de jugador (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.98. Pantalla de Perfil de jugador (es-MX). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.99
 
-![[SEGUNDA ENTREGA PROYECTO/image 55.png]]
+![[Documentación/Current-Profile-en-US.png]]
 
-*Figura 3.99. Pantalla de Perfil de jugador (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.99. Pantalla de Perfil de jugador (en-US). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.100
 
-![[SEGUNDA ENTREGA PROYECTO/image 56.png]]
+![[Documentación/Current-OtherProfile-es-MX.png]]
 
-*Figura 3.100. Pantalla de Perfil de Otro Jugador (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.100. Pantalla de Perfil de Otro Jugador (es-MX). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.101
 
-![[SEGUNDA ENTREGA PROYECTO/image 57.png]]
+![[Documentación/Current-OtherProfile-en-US.png]]
 
-*Figura 3.101. Pantalla de Perfil de Otro Jugador (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.101. Pantalla de Perfil de Otro Jugador (en-US). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.102
 
-![[SEGUNDA ENTREGA PROYECTO/image 58.png]]
+![[Documentación/Current-Username-es-MX.png]]
 
-*Figura 3.102. Pantalla de Cambiar Nombre de Usuario (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.102. Pantalla de Cambiar Nombre de Usuario (es-MX). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.103
 
-![[SEGUNDA ENTREGA PROYECTO/image 59.png]]
+![[Documentación/Current-Username-en-US.png]]
 
-*Figura 3.103. Pantalla de Cambiar Nombre de Usuario (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.103. Pantalla de Cambiar Nombre de Usuario (en-US). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.104
 
-![[SEGUNDA ENTREGA PROYECTO/image 60.png]]
+![[Documentación/Current-PasswordChange-es-MX.png]]
 
-*Figura 3.104. Pantalla de Cambio de Contraseña (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.104. Pantalla de Cambio de Contraseña (es-MX). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.105
 
-![[SEGUNDA ENTREGA PROYECTO/image 61.png]]
+![[Documentación/Current-PasswordChange-en-US.png]]
 
-*Figura 3.105. Pantalla de Cambio de Contraseña (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.105. Pantalla de Cambio de Contraseña (en-US). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.106
 
-![[SEGUNDA ENTREGA PROYECTO/image 62.png]]
+![[Documentación/Current-Settings-es-MX.png]]
 
-*Figura 3.106. Pantalla de Opciones (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.106. Pantalla de Opciones (es-MX). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.107
 
-![[SEGUNDA ENTREGA PROYECTO/image 63.png]]
+![[Documentación/Current-Settings-en-US.png]]
 
-*Figura 3.107. Pantalla de Opciones (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.107. Pantalla de Opciones (en-US). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.108
 
-![[SEGUNDA ENTREGA PROYECTO/image 64.png]]
+![[Documentación/Current-Instructions-es-MX.png]]
 
-*Figura 3.108. Pantalla de Reglas del juego (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.108. Pantalla de Reglas del juego (es-MX). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.109
 
-![[SEGUNDA ENTREGA PROYECTO/image 65.png]]
+![[Documentación/Current-Instructions-en-US.png]]
 
-*Figura 3.109. Pantalla de Reglas del juego (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.109. Pantalla de Reglas del juego (en-US). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.110
 
-![[SEGUNDA ENTREGA PROYECTO/image 66.png]]
+![[Documentación/Current-AddFriends-es-MX.png]]
 
-*Figura 3.110. Pantalla de Agregar Amigos (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.110. Pantalla de Agregar Amigos (es-MX). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.111
 
-![[SEGUNDA ENTREGA PROYECTO/image 67.png]]
+![[Documentación/Current-AddFriends-en-US.png]]
 
-*Figura 3.111. Pantalla de Agregar Amigos (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.111. Pantalla de Agregar Amigos (en-US). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.112
 
-![[SEGUNDA ENTREGA PROYECTO/image 68.png]]
+![[Documentación/Current-FriendRequests-es-MX.png]]
 
-*Figura 3.112. Pantalla de Solicitudes de Amistad (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.112. Pantalla de Solicitudes de Amistad (es-MX). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.113
 
-![[SEGUNDA ENTREGA PROYECTO/image 69.png]]
+![[Documentación/Current-FriendRequests-en-US.png]]
 
-*Figura 3.113. Pantalla de Solicitudes de Amistad (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.113. Pantalla de Solicitudes de Amistad (en-US). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.114
 
-![[SEGUNDA ENTREGA PROYECTO/image 70.png]]
+![[Documentación/Current-RespondFriend-es-MX.png]]
 
-*Figura 3.114. Pantalla de Responder Solicitud de Amistad (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.114. Pantalla de Responder Solicitud de Amistad (es-MX). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.115
 
-![[SEGUNDA ENTREGA PROYECTO/image 71.png]]
+![[Documentación/Current-RespondFriend-en-US.png]]
 
-*Figura 3.115. Pantalla de Responder Solicitud de Amistad (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.115. Pantalla de Responder Solicitud de Amistad (en-US). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.116
 
-![[SEGUNDA ENTREGA PROYECTO/image 72.png]]
+![[Documentación/Current-FriendAccepted-es-MX.png]]
 
-*Figura 3.116. Pantalla de Solicitud de Amistad Aceptada (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.116. Pantalla de Solicitud de Amistad Aceptada (es-MX). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.117
 
-![[SEGUNDA ENTREGA PROYECTO/image 73.png]]
+![[Documentación/Current-FriendAccepted-en-US.png]]
 
-*Figura 3.117. Pantalla de Solicitud de Amistad Aceptada (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.117. Pantalla de Solicitud de Amistad Aceptada (en-US). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.118
 
-![[SEGUNDA ENTREGA PROYECTO/image 74.png]]
+![[Documentación/Current-RemoveFriend-es-MX.png]]
 
-*Figura 3.118. Pantalla de Eliminar Amigo (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.118. Pantalla de Eliminar Amigo (es-MX). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.119
 
-![[SEGUNDA ENTREGA PROYECTO/image 75.png]]
+![[Documentación/Current-RemoveFriend-en-US.png]]
 
-*Figura 3.119. Pantalla de Eliminar Amigo (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.119. Pantalla de Eliminar Amigo (en-US). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.120
 
-![[SEGUNDA ENTREGA PROYECTO/Captura_de_pantalla_2026-09-19_092958.png]]
+![[Documentación/Current-Language-es-MX.png]]
 
-*Figura 3.120. Tablero antes de corregir su distribución. Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.120. Confirmación de cambio de idioma (es-MX). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.121
 
-![[SEGUNDA ENTREGA PROYECTO/Captura_de_pantalla_2026-09-19_204450.png]]
+![[Documentación/Current-Language-en-US.png]]
 
-*Figura 3.121. Tablero después de corregir su distribución. Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.121. Confirmación de cambio de idioma (en-US). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.122
 
-![[SEGUNDA ENTREGA PROYECTO/Captura_de_pantalla_2026-09-19_093116.png]]
+![[Documentación/Current-InconclusiveNotice-es-MX.png]]
 
-*Figura 3.122. Diálogo de invitado antes de corregir su distribución. Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.122. Aviso de partidas inconclusas en el historial (es-MX). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.123
 
-![[SEGUNDA ENTREGA PROYECTO/Captura_de_pantalla_2026-09-19_204338.png]]
+![[Documentación/Current-InconclusiveNotice-en-US.png]]
 
-*Figura 3.123. Diálogo de invitado después de corregir su distribución. Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.123. Aviso de partidas inconclusas en el historial (en-US). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.124
 
-![[SEGUNDA ENTREGA PROYECTO/Captura_de_pantalla_2026-09-19_204515.png]]
+![[Documentación/Current-GameplayInstructions-es-MX.png]]
 
-*Figura 3.124. Creación de cuenta (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.124. Instrucciones durante una partida (es-MX). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.125
 
-![[SEGUNDA ENTREGA PROYECTO/Captura_de_pantalla_2026-09-19_204537.png]]
+![[Documentación/Current-GameplayInstructions-en-US.png]]
 
-*Figura 3.125. Creación de cuenta (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.125. Instrucciones durante una partida (en-US). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.126
 
-![[SEGUNDA ENTREGA PROYECTO/Captura_de_pantalla_2026-09-19_204622.png]]
+![[Documentación/Current-MatchSettings-es-MX.png]]
 
-*Figura 3.126. Perfil de usuario (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.126. Configuración de una partida en espera (es-MX). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.127
 
-![[SEGUNDA ENTREGA PROYECTO/Captura_de_pantalla_2026-09-19_204637.png]]
+![[Documentación/Current-MatchSettings-en-US.png]]
 
-*Figura 3.127. Perfil de usuario (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.127. Configuración de una partida en espera (en-US). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.128
 
-![[SEGUNDA ENTREGA PROYECTO/Captura_de_pantalla_2026-09-19_204702.png]]
+![[Documentación/Current-Invitation-es-MX.png]]
 
-*Figura 3.128. Configuración y opciones (es-MX). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.128. Sala de espera con correo de invitación enviado (es-MX). Fuente: elaboración propia, versión actual de la aplicación.*
 
 #### Figura 3.129
 
-![[SEGUNDA ENTREGA PROYECTO/Captura_de_pantalla_2026-09-19_204713.png]]
+![[Documentación/Current-Invitation-en-US.png]]
 
-*Figura 3.129. Configuración y opciones (en-US). Fuente: elaboración propia, segunda entrega del proyecto.*
+*Figura 3.129. Sala de espera con correo de invitación enviado (en-US). Fuente: elaboración propia, versión actual de la aplicación.*
+
+#### Figura 3.130
+
+![[Documentación/Current-Deactivation-es-MX.png]]
+
+*Figura 3.130. Confirmación de desactivación de cuenta (es-MX). Fuente: elaboración propia, versión actual de la aplicación.*
+
+#### Figura 3.131
+
+![[Documentación/Current-Deactivation-en-US.png]]
+
+*Figura 3.131. Confirmación de desactivación de cuenta (en-US). Fuente: elaboración propia, versión actual de la aplicación.*
+
+#### Figura 3.132
+
+![[Documentación/Current-Conclusion-es-MX.png]]
+
+*Figura 3.132. Resultado de partida por inactividad (es-MX). Fuente: elaboración propia, versión actual de la aplicación.*
+
+#### Figura 3.133
+
+![[Documentación/Current-Conclusion-en-US.png]]
+
+*Figura 3.133. Resultado de partida por inactividad (en-US). Fuente: elaboración propia, versión actual de la aplicación.*
 
 ### C.5 Diagramas de clases de implementación
 
-Las figuras 3.130 a 3.209 corresponden a las vistas de implementación descritas en la [[#3.8 Diagramas de clases de implementación|sección 3.8]]. Los números iniciales de los archivos identifican las vistas editables de PlantUML; los pies de figura mantienen la numeración del documento. Las exportaciones SVG permiten ampliar los diagramas sin perder nitidez.
+Las figuras 3.134 a 3.213 corresponden a las vistas de implementación descritas en la [[#3.8 Diagramas de clases de implementación|sección 3.8]]. Los números iniciales de los archivos identifican las vistas editables de PlantUML; los pies de figura mantienen la numeración del documento. Las exportaciones SVG permiten ampliar los diagramas sin perder nitidez.
 
 #### C.5.1 Cuentas
 
-##### Figura 3.130
+##### Figura 3.134
 
 ![[Documentación/01 Cuentas - colaboración de clases.svg]]
 
-*Figura 3.130. Diagrama de clases: Cuentas - colaboración de clases. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
-
-##### Figura 3.131
-
-![[Documentación/02 Cuentas - modelos de datos.svg]]
-
-*Figura 3.131. Diagrama de clases: Cuentas - modelos de datos. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
-
-#### C.5.2 Sesiones y autenticación
-
-##### Figura 3.132
-
-![[Documentación/03 Sesiones - colaboración de clases.svg]]
-
-*Figura 3.132. Diagrama de clases: Sesiones - colaboración de clases. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
-
-##### Figura 3.133
-
-![[Documentación/04 Sesiones - modelos de datos.svg]]
-
-*Figura 3.133. Diagrama de clases: Sesiones - modelos de datos. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
-
-##### Figura 3.134
-
-![[Documentación/05 Sesiones - estado y límites en memoria.svg]]
-
-*Figura 3.134. Diagrama de clases: Sesiones - estado y límites en memoria. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
-
-#### C.5.3 Verificación y correo
+*Figura 3.134. Diagrama de clases: Cuentas - colaboración de clases. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.135
 
-![[Documentación/06 Verificación - colaboración de clases.svg]]
+![[Documentación/02 Cuentas - modelos de datos.svg]]
 
-*Figura 3.135. Diagrama de clases: Verificación - colaboración de clases. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.135. Diagrama de clases: Cuentas - modelos de datos. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+
+#### C.5.2 Sesiones y autenticación
 
 ##### Figura 3.136
 
-![[Documentación/07 Correo - cola y entrega.svg]]
+![[Documentación/03 Sesiones - colaboración de clases.svg]]
 
-*Figura 3.136. Diagrama de clases: Correo - cola y entrega. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.136. Diagrama de clases: Sesiones - colaboración de clases. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.137
 
-![[Documentación/08 Correo - plantillas y configuración.svg]]
+![[Documentación/04 Sesiones - modelos de datos.svg]]
 
-*Figura 3.137. Diagrama de clases: Correo - plantillas y configuración. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.137. Diagrama de clases: Sesiones - modelos de datos. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.138
 
-![[Documentación/09 Verificación - modelos de códigos.svg]]
+![[Documentación/05 Sesiones - estado y límites en memoria.svg]]
 
-*Figura 3.138. Diagrama de clases: Verificación - modelos de códigos. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.138. Diagrama de clases: Sesiones - estado y límites en memoria. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
-#### C.5.4 Perfil y estadísticas
+#### C.5.3 Verificación y correo
 
 ##### Figura 3.139
 
-![[Documentación/10 Perfil - colaboración de clases.svg]]
+![[Documentación/06 Verificación - colaboración de clases.svg]]
 
-*Figura 3.139. Diagrama de clases: Perfil - colaboración de clases. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.139. Diagrama de clases: Verificación - colaboración de clases. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.140
 
-![[Documentación/11 Perfil - modelos y estadísticas.svg]]
+![[Documentación/07 Correo - cola y entrega.svg]]
 
-*Figura 3.140. Diagrama de clases: Perfil - modelos y estadísticas. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.140. Diagrama de clases: Correo - cola y entrega. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.141
 
-![[Documentación/12 Perfil - consultas de persistencia.svg]]
+![[Documentación/08 Correo - plantillas y configuración.svg]]
 
-*Figura 3.141. Diagrama de clases: Perfil - consultas de persistencia. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
-
-#### C.5.5 Preferencias e imágenes
+*Figura 3.141. Diagrama de clases: Correo - plantillas y configuración. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.142
 
-![[Documentación/13 Preferencias - colaboración de clases.svg]]
+![[Documentación/09 Verificación - modelos de códigos.svg]]
 
-*Figura 3.142. Diagrama de clases: Preferencias - colaboración de clases. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.142. Diagrama de clases: Verificación - modelos de códigos. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+
+#### C.5.4 Perfil y estadísticas
 
 ##### Figura 3.143
 
-![[Documentación/14 Preferencias - modelos y estado local.svg]]
+![[Documentación/10 Perfil - colaboración de clases.svg]]
 
-*Figura 3.143. Diagrama de clases: Preferencias - modelos y estado local. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.143. Diagrama de clases: Perfil - colaboración de clases. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.144
 
-![[Documentación/15 Imágenes - preparación en cliente.svg]]
+![[Documentación/11 Perfil - modelos y estadísticas.svg]]
 
-*Figura 3.144. Diagrama de clases: Imágenes - preparación en cliente. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.144. Diagrama de clases: Perfil - modelos y estadísticas. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.145
 
-![[Documentación/16 Imágenes - almacenamiento en servidor.svg]]
+![[Documentación/12 Perfil - consultas de persistencia.svg]]
 
-*Figura 3.145. Diagrama de clases: Imágenes - almacenamiento en servidor. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.145. Diagrama de clases: Perfil - consultas de persistencia. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
-#### C.5.6 Leaderboard
+#### C.5.5 Preferencias e imágenes
 
 ##### Figura 3.146
 
-![[Documentación/17 Leaderboard - colaboración de clases.svg]]
+![[Documentación/13 Preferencias - colaboración de clases.svg]]
 
-*Figura 3.146. Diagrama de clases: Leaderboard - colaboración de clases. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.146. Diagrama de clases: Preferencias - colaboración de clases. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.147
 
-![[Documentación/18 Leaderboard - modelos y contrato.svg]]
+![[Documentación/14 Preferencias - modelos y estado local.svg]]
 
-*Figura 3.147. Diagrama de clases: Leaderboard - modelos y contrato. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.147. Diagrama de clases: Preferencias - modelos y estado local. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.148
 
-![[Documentación/19 Leaderboard - consultas de persistencia.svg]]
+![[Documentación/15 Imágenes - preparación en cliente.svg]]
 
-*Figura 3.148. Diagrama de clases: Leaderboard - consultas de persistencia. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
-
-#### C.5.7 Amistades y presencia
+*Figura 3.148. Diagrama de clases: Imágenes - preparación en cliente. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.149
 
-![[Documentación/20 Amistades - presentación y comunicación.svg]]
+![[Documentación/16 Imágenes - almacenamiento en servidor.svg]]
 
-*Figura 3.149. Diagrama de clases: Amistades - presentación y comunicación. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.149. Diagrama de clases: Imágenes - almacenamiento en servidor. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+
+#### C.5.6 Leaderboard
 
 ##### Figura 3.150
 
-![[Documentación/21 Amistades - aplicación y persistencia.svg]]
+![[Documentación/17 Leaderboard - colaboración de clases.svg]]
 
-*Figura 3.150. Diagrama de clases: Amistades - aplicación y persistencia. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.150. Diagrama de clases: Leaderboard - colaboración de clases. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.151
 
-![[Documentación/22 Amistades - modelos del cliente.svg]]
+![[Documentación/18 Leaderboard - modelos y contrato.svg]]
 
-*Figura 3.151. Diagrama de clases: Amistades - modelos del cliente. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.151. Diagrama de clases: Leaderboard - modelos y contrato. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.152
 
-![[Documentación/23 Amistades - modelos del servidor y contrato.svg]]
+![[Documentación/19 Leaderboard - consultas de persistencia.svg]]
 
-*Figura 3.152. Diagrama de clases: Amistades - modelos del servidor y contrato. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.152. Diagrama de clases: Leaderboard - consultas de persistencia. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+
+#### C.5.7 Amistades y presencia
 
 ##### Figura 3.153
 
-![[Documentación/24 Presencia - registro y callbacks.svg]]
+![[Documentación/20 Amistades - presentación y comunicación.svg]]
 
-*Figura 3.153. Diagrama de clases: Presencia - registro y callbacks. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
-
-#### C.5.8 Lobby e invitaciones
+*Figura 3.153. Diagrama de clases: Amistades - presentación y comunicación. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.154
 
-![[Documentación/25 Lobby - creación y espera en cliente.svg]]
+![[Documentación/21 Amistades - aplicación y persistencia.svg]]
 
-*Figura 3.154. Diagrama de clases: Lobby - creación y espera en cliente. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.154. Diagrama de clases: Amistades - aplicación y persistencia. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.155
 
-![[Documentación/26 Lobby - aplicación y persistencia.svg]]
+![[Documentación/22 Amistades - modelos del cliente.svg]]
 
-*Figura 3.155. Diagrama de clases: Lobby - aplicación y persistencia. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.155. Diagrama de clases: Amistades - modelos del cliente. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.156
 
-![[Documentación/27 Lobby - modelos internos del servidor.svg]]
+![[Documentación/23 Amistades - modelos del servidor y contrato.svg]]
 
-*Figura 3.156. Diagrama de clases: Lobby - modelos internos del servidor. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.156. Diagrama de clases: Amistades - modelos del servidor y contrato. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.157
 
-![[Documentación/28 Lobby - contrato y estados.svg]]
+![[Documentación/24 Presencia - registro y callbacks.svg]]
 
-*Figura 3.157. Diagrama de clases: Lobby - contrato y estados. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.157. Diagrama de clases: Presencia - registro y callbacks. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+
+#### C.5.8 Lobby e invitaciones
 
 ##### Figura 3.158
 
-![[Documentación/29 Lobby - callbacks e invitaciones.svg]]
+![[Documentación/25 Lobby - creación y espera en cliente.svg]]
 
-*Figura 3.158. Diagrama de clases: Lobby - callbacks e invitaciones. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
-
-#### C.5.9 Catálogo, unión y observación
+*Figura 3.158. Diagrama de clases: Lobby - creación y espera en cliente. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.159
 
-![[Documentación/30 Catálogo - búsqueda y unión en cliente.svg]]
+![[Documentación/26 Lobby - aplicación y persistencia.svg]]
 
-*Figura 3.159. Diagrama de clases: Catálogo - búsqueda y unión en cliente. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.159. Diagrama de clases: Lobby - aplicación y persistencia. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.160
 
-![[Documentación/31 Catálogo - servicios y notificaciones.svg]]
+![[Documentación/27 Lobby - modelos internos del servidor.svg]]
 
-*Figura 3.160. Diagrama de clases: Catálogo - servicios y notificaciones. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.160. Diagrama de clases: Lobby - modelos internos del servidor. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.161
 
-![[Documentación/32 Observación - presentación y recuperación.svg]]
+![[Documentación/28 Lobby - contrato y estados.svg]]
 
-*Figura 3.161. Diagrama de clases: Observación - presentación y recuperación. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.161. Diagrama de clases: Lobby - contrato y estados. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.162
 
-![[Documentación/33 Catálogo - modelos y contratos.svg]]
+![[Documentación/29 Lobby - callbacks e invitaciones.svg]]
 
-*Figura 3.162. Diagrama de clases: Catálogo - modelos y contratos. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.162. Diagrama de clases: Lobby - callbacks e invitaciones. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+
+#### C.5.9 Catálogo, unión y observación
 
 ##### Figura 3.163
 
-![[Documentación/34 Observación - estado confirmado.svg]]
+![[Documentación/30 Catálogo - búsqueda y unión en cliente.svg]]
 
-*Figura 3.163. Diagrama de clases: Observación - estado confirmado. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
-
-#### C.5.10 Gameplay y reglas
+*Figura 3.163. Diagrama de clases: Catálogo - búsqueda y unión en cliente. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.164
 
-![[Documentación/35 Gameplay - presentación y tablero.svg]]
+![[Documentación/31 Catálogo - servicios y notificaciones.svg]]
 
-*Figura 3.164. Diagrama de clases: Gameplay - presentación y tablero. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.164. Diagrama de clases: Catálogo - servicios y notificaciones. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.165
 
-![[Documentación/36 Gameplay - servicios y persistencia.svg]]
+![[Documentación/32 Observación - presentación y recuperación.svg]]
 
-*Figura 3.165. Diagrama de clases: Gameplay - servicios y persistencia. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.165. Diagrama de clases: Observación - presentación y recuperación. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.166
 
-![[Documentación/37 Gameplay - reglas del juego.svg]]
+![[Documentación/33 Catálogo - modelos y contratos.svg]]
 
-*Figura 3.166. Diagrama de clases: Gameplay - reglas del juego. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.166. Diagrama de clases: Catálogo - modelos y contratos. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.167
 
-![[Documentación/38 Gameplay - presencia y reconexión.svg]]
+![[Documentación/34 Observación - estado confirmado.svg]]
 
-*Figura 3.167. Diagrama de clases: Gameplay - presencia y reconexión. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.167. Diagrama de clases: Observación - estado confirmado. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+
+#### C.5.10 Gameplay y reglas
 
 ##### Figura 3.168
 
-![[Documentación/39 Gameplay - contrato de estado y jugadas.svg]]
+![[Documentación/35 Gameplay - presentación y tablero.svg]]
 
-*Figura 3.168. Diagrama de clases: Gameplay - contrato de estado y jugadas. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
-
-#### C.5.11 Chat y moderación
+*Figura 3.168. Diagrama de clases: Gameplay - presentación y tablero. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.169
 
-![[Documentación/40 Chat - presentación y comunicación.svg]]
+![[Documentación/36 Gameplay - servicios y persistencia.svg]]
 
-*Figura 3.169. Diagrama de clases: Chat - presentación y comunicación. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.169. Diagrama de clases: Gameplay - servicios y persistencia. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.170
 
-![[Documentación/41 Chat - servicios y moderación.svg]]
+![[Documentación/37 Gameplay - reglas del juego.svg]]
 
-*Figura 3.170. Diagrama de clases: Chat - servicios y moderación. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.170. Diagrama de clases: Gameplay - reglas del juego. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.171
 
-![[Documentación/42 Chat - modelos internos y estados.svg]]
+![[Documentación/38 Gameplay - presencia y reconexión.svg]]
 
-*Figura 3.171. Diagrama de clases: Chat - modelos internos y estados. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.171. Diagrama de clases: Gameplay - presencia y reconexión. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.172
 
-![[Documentación/43 Chat - contrato y callbacks.svg]]
+![[Documentación/39 Gameplay - contrato de estado y jugadas.svg]]
 
-*Figura 3.172. Diagrama de clases: Chat - contrato y callbacks. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.172. Diagrama de clases: Gameplay - contrato de estado y jugadas. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
-#### C.5.12 Historial y repeticiones
+#### C.5.11 Chat y moderación
 
 ##### Figura 3.173
 
-![[Documentación/44 Historial - consulta y navegación.svg]]
+![[Documentación/40 Chat - presentación y comunicación.svg]]
 
-*Figura 3.173. Diagrama de clases: Historial - consulta y navegación. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.173. Diagrama de clases: Chat - presentación y comunicación. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.174
 
-![[Documentación/45 Repetición - reproducción y presentación.svg]]
+![[Documentación/41 Chat - servicios y moderación.svg]]
 
-*Figura 3.174. Diagrama de clases: Repetición - reproducción y presentación. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.174. Diagrama de clases: Chat - servicios y moderación. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.175
 
-![[Documentación/46 Historial - modelos y contratos.svg]]
+![[Documentación/42 Chat - modelos internos y estados.svg]]
 
-*Figura 3.175. Diagrama de clases: Historial - modelos y contratos. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
-
-#### C.5.13 Infraestructura de presentación
+*Figura 3.175. Diagrama de clases: Chat - modelos internos y estados. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.176
 
-![[Documentación/47 Cliente - inicio y servicios compartidos.svg]]
+![[Documentación/43 Chat - contrato y callbacks.svg]]
 
-*Figura 3.176. Diagrama de clases: Cliente - inicio y servicios compartidos. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.176. Diagrama de clases: Chat - contrato y callbacks. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+
+#### C.5.12 Historial y repeticiones
 
 ##### Figura 3.177
 
-![[Documentación/48 Cliente - diálogos y opciones.svg]]
+![[Documentación/44 Historial - consulta y navegación.svg]]
 
-*Figura 3.177. Diagrama de clases: Cliente - diálogos y opciones. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.177. Diagrama de clases: Historial - consulta y navegación. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.178
 
-![[Documentación/49 Cliente - contraseñas y códigos.svg]]
+![[Documentación/45 Repetición - reproducción y presentación.svg]]
 
-*Figura 3.178. Diagrama de clases: Cliente - contraseñas y códigos. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.178. Diagrama de clases: Repetición - reproducción y presentación. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.179
 
-![[Documentación/50 Cliente - idioma e instrucciones.svg]]
+![[Documentación/46 Historial - modelos y contratos.svg]]
 
-*Figura 3.179. Diagrama de clases: Cliente - idioma e instrucciones. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.179. Diagrama de clases: Historial - modelos y contratos. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+
+#### C.5.13 Infraestructura de presentación
 
 ##### Figura 3.180
 
-![[Documentación/51 Cliente - composición de servicios de sesión.svg]]
+![[Documentación/47 Cliente - inicio y servicios compartidos.svg]]
 
-*Figura 3.180. Diagrama de clases: Cliente - composición de servicios de sesión. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
-
-#### C.5.14 Comunicación y errores del cliente
+*Figura 3.180. Diagrama de clases: Cliente - inicio y servicios compartidos. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.181
 
-![[Documentación/52 Comunicación - canales y recuperación.svg]]
+![[Documentación/48 Cliente - diálogos y opciones.svg]]
 
-*Figura 3.181. Diagrama de clases: Comunicación - canales y recuperación. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.181. Diagrama de clases: Cliente - diálogos y opciones. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.182
 
-![[Documentación/53 Comunicación - configuración y llamadas WCF.svg]]
+![[Documentación/49 Cliente - contraseñas y códigos.svg]]
 
-*Figura 3.182. Diagrama de clases: Comunicación - configuración y llamadas WCF. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.182. Diagrama de clases: Cliente - contraseñas y códigos. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.183
 
-![[Documentación/54 Cliente - errores y registros.svg]]
+![[Documentación/50 Cliente - idioma e instrucciones.svg]]
 
-*Figura 3.183. Diagrama de clases: Cliente - errores y registros. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
-
-#### C.5.15 Infraestructura del servidor
+*Figura 3.183. Diagrama de clases: Cliente - idioma e instrucciones. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.184
 
-![[Documentación/55 Servidor - inicio y composición de servicios.svg]]
+![[Documentación/51 Cliente - composición de servicios de sesión.svg]]
 
-*Figura 3.184. Diagrama de clases: Servidor - inicio y composición de servicios. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.184. Diagrama de clases: Cliente - composición de servicios de sesión. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+
+#### C.5.14 Comunicación y errores del cliente
 
 ##### Figura 3.185
 
-![[Documentación/56 Servidor - trabajo periódico y ciclo de vida.svg]]
+![[Documentación/52 Comunicación - canales y recuperación.svg]]
 
-*Figura 3.185. Diagrama de clases: Servidor - trabajo periódico y ciclo de vida. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.185. Diagrama de clases: Comunicación - canales y recuperación. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.186
 
-![[Documentación/57 Servidor - errores WCF y correlación.svg]]
+![[Documentación/53 Comunicación - configuración y llamadas WCF.svg]]
 
-*Figura 3.186. Diagrama de clases: Servidor - errores WCF y correlación. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.186. Diagrama de clases: Comunicación - configuración y llamadas WCF. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.187
 
-![[Documentación/58 Servidor - registros y diagnósticos.svg]]
+![[Documentación/54 Cliente - errores y registros.svg]]
 
-*Figura 3.187. Diagrama de clases: Servidor - registros y diagnósticos. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.187. Diagrama de clases: Cliente - errores y registros. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
-#### C.5.16 Validaciones y auxiliares
+#### C.5.15 Infraestructura del servidor
 
 ##### Figura 3.188
 
-![[Documentación/59 Validación - cuentas en cliente.svg]]
+![[Documentación/55 Servidor - inicio y composición de servicios.svg]]
 
-*Figura 3.188. Diagrama de clases: Validación - cuentas en cliente. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.188. Diagrama de clases: Servidor - inicio y composición de servicios. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.189
 
-![[Documentación/60 Validación - reglas del servidor.svg]]
+![[Documentación/56 Servidor - trabajo periódico y ciclo de vida.svg]]
 
-*Figura 3.189. Diagrama de clases: Validación - reglas del servidor. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.189. Diagrama de clases: Servidor - trabajo periódico y ciclo de vida. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.190
 
-![[Documentación/61 Validación - códigos, partidas e imágenes.svg]]
+![[Documentación/57 Servidor - errores WCF y correlación.svg]]
 
-*Figura 3.190. Diagrama de clases: Validación - códigos, partidas e imágenes. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.190. Diagrama de clases: Servidor - errores WCF y correlación. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.191
 
-![[Documentación/62 Auxiliares - contraseñas y configuración.svg]]
+![[Documentación/58 Servidor - registros y diagnósticos.svg]]
 
-*Figura 3.191. Diagrama de clases: Auxiliares - contraseñas y configuración. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.191. Diagrama de clases: Servidor - registros y diagnósticos. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
-#### C.5.17 Proxies WCF: servicios
+#### C.5.16 Validaciones y auxiliares
 
 ##### Figura 3.192
 
-![[Documentación/63 Proxy - cuentas, sesión y perfil.svg]]
+![[Documentación/59 Validación - cuentas en cliente.svg]]
 
-*Figura 3.192. Diagrama de clases: Proxy - cuentas, sesión y perfil. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.192. Diagrama de clases: Validación - cuentas en cliente. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.193
 
-![[Documentación/64 Proxy - preferencias y clasificación.svg]]
+![[Documentación/60 Validación - reglas del servidor.svg]]
 
-*Figura 3.193. Diagrama de clases: Proxy - preferencias y clasificación. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.193. Diagrama de clases: Validación - reglas del servidor. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.194
 
-![[Documentación/65 Proxy - Friendship.svg]]
+![[Documentación/61 Validación - códigos, partidas e imágenes.svg]]
 
-*Figura 3.194. Diagrama de clases: Proxy - Friendship. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.194. Diagrama de clases: Validación - códigos, partidas e imágenes. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.195
 
-![[Documentación/66 Proxy - MatchLobby.svg]]
+![[Documentación/62 Auxiliares - contraseñas y configuración.svg]]
 
-*Figura 3.195. Diagrama de clases: Proxy - MatchLobby. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.195. Diagrama de clases: Auxiliares - contraseñas y configuración. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+
+#### C.5.17 Proxies WCF: servicios
 
 ##### Figura 3.196
 
-![[Documentación/67 Proxy - MatchCatalog.svg]]
+![[Documentación/63 Proxy - cuentas, sesión y perfil.svg]]
 
-*Figura 3.196. Diagrama de clases: Proxy - MatchCatalog. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.196. Diagrama de clases: Proxy - cuentas, sesión y perfil. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.197
 
-![[Documentación/68 Proxy - GameplayMatch.svg]]
+![[Documentación/64 Proxy - preferencias y clasificación.svg]]
 
-*Figura 3.197. Diagrama de clases: Proxy - GameplayMatch. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.197. Diagrama de clases: Proxy - preferencias y clasificación. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.198
 
-![[Documentación/69 Proxy - MatchChat.svg]]
+![[Documentación/65 Proxy - Friendship.svg]]
 
-*Figura 3.198. Diagrama de clases: Proxy - MatchChat. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
-
-#### C.5.18 Proxies WCF: modelos de datos
+*Figura 3.198. Diagrama de clases: Proxy - Friendship. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.199
 
-![[Documentación/70 Proxy - datos de cuentas y sesión.svg]]
+![[Documentación/66 Proxy - MatchLobby.svg]]
 
-*Figura 3.199. Diagrama de clases: Proxy - datos de cuentas y sesión. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.199. Diagrama de clases: Proxy - MatchLobby. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.200
 
-![[Documentación/71 Proxy - datos de perfil, preferencias y clasificación.svg]]
+![[Documentación/67 Proxy - MatchCatalog.svg]]
 
-*Figura 3.200. Diagrama de clases: Proxy - datos de perfil, preferencias y clasificación. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.200. Diagrama de clases: Proxy - MatchCatalog. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.201
 
-![[Documentación/72 Proxy - datos de amistades y chat.svg]]
+![[Documentación/68 Proxy - GameplayMatch.svg]]
 
-*Figura 3.201. Diagrama de clases: Proxy - datos de amistades y chat. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.201. Diagrama de clases: Proxy - GameplayMatch. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.202
 
-![[Documentación/73 Proxy - datos de lobby y catálogo.svg]]
+![[Documentación/69 Proxy - MatchChat.svg]]
 
-*Figura 3.202. Diagrama de clases: Proxy - datos de lobby y catálogo. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.202. Diagrama de clases: Proxy - MatchChat. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+
+#### C.5.18 Proxies WCF: modelos de datos
 
 ##### Figura 3.203
 
-![[Documentación/74 Proxy - estado, jugadas e historial.svg]]
+![[Documentación/70 Proxy - datos de cuentas y sesión.svg]]
 
-*Figura 3.203. Diagrama de clases: Proxy - estado, jugadas e historial. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
-
-#### C.5.19 Entidades y contexto de Entity Framework
+*Figura 3.203. Diagrama de clases: Proxy - datos de cuentas y sesión. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.204
 
-![[Documentación/75 EF - cuentas, preferencias y verificación.svg]]
+![[Documentación/71 Proxy - datos de perfil, preferencias y clasificación.svg]]
 
-*Figura 3.204. Diagrama de clases: EF - cuentas, preferencias y verificación. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.204. Diagrama de clases: Proxy - datos de perfil, preferencias y clasificación. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.205
 
-![[Documentación/76 EF - partidas y participantes.svg]]
+![[Documentación/72 Proxy - datos de amistades y chat.svg]]
 
-*Figura 3.205. Diagrama de clases: EF - partidas y participantes. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.205. Diagrama de clases: Proxy - datos de amistades y chat. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.206
 
-![[Documentación/77 EF - chat y moderación.svg]]
+![[Documentación/73 Proxy - datos de lobby y catálogo.svg]]
 
-*Figura 3.206. Diagrama de clases: EF - chat y moderación. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
-
-#### C.5.20 Recursos generados del cliente
+*Figura 3.206. Diagrama de clases: Proxy - datos de lobby y catálogo. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.207
 
-![[Documentación/78 Recursos generados del cliente.svg]]
+![[Documentación/74 Proxy - estado, jugadas e historial.svg]]
 
-*Figura 3.207. Diagrama de clases: Recursos generados del cliente. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.207. Diagrama de clases: Proxy - estado, jugadas e historial. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
-#### C.5.21 Contratos complementarios
+#### C.5.19 Entidades y contexto de Entity Framework
 
 ##### Figura 3.208
 
-![[Documentación/79 Contratos - fallos de cuentas, perfil y preferencias.svg]]
+![[Documentación/75 EF - cuentas, preferencias y verificación.svg]]
 
-*Figura 3.208. Diagrama de clases: Contratos - fallos de cuentas, perfil y preferencias. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.208. Diagrama de clases: EF - cuentas, preferencias y verificación. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.209
 
+![[Documentación/76 EF - partidas y participantes.svg]]
+
+*Figura 3.209. Diagrama de clases: EF - partidas y participantes. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+
+##### Figura 3.210
+
+![[Documentación/77 EF - chat y moderación.svg]]
+
+*Figura 3.210. Diagrama de clases: EF - chat y moderación. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+
+#### C.5.20 Recursos generados del cliente
+
+##### Figura 3.211
+
+![[Documentación/78 Recursos generados del cliente.svg]]
+
+*Figura 3.211. Diagrama de clases: Recursos generados del cliente. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+
+#### C.5.21 Contratos complementarios
+
+##### Figura 3.212
+
+![[Documentación/79 Contratos - fallos de cuentas, perfil y preferencias.svg]]
+
+*Figura 3.212. Diagrama de clases: Contratos - fallos de cuentas, perfil y preferencias. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+
+##### Figura 3.213
+
 ![[Documentación/80 Contratos - tipos residuales de registro.svg]]
 
-*Figura 3.209. Diagrama de clases: Contratos - tipos residuales de registro. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
+*Figura 3.213. Diagrama de clases: Contratos - tipos residuales de registro. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*

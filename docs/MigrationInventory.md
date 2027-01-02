@@ -58,7 +58,7 @@ acordada entre Pedro y César y los criterios para cerrar cada bloque.
 | **Fase 3** | `ORD-03`        | Actualizar recursos (`es-MX` / `en-US`) con mensajes aprobados para menú con BD caída, `C2`, `C3` (`InvalidSession` invitado vs. registrada), `C4` y `C5`.                                                                                                                                                                                                              | Pedro                              | **Cerrada**                                  |
 | **Fase 3** | `ORD-04`        | Elegir operación reproducible con error remoto, comprobar coincidencia exacta de `CorrelationID` cliente-servidor y revisar causa real, severidad y sanitización de logs.                                                                                                                                                                                               | César (servidor) y Pedro (cliente) | **Cerrada**                                  |
 | **Fase 3** | `ORD-07`        | Recontar y renombrar campos `s_` propios (`_camelCase`), resolver discrepancias del estándar (`3.1`, `3.11`, `3.14`, `3.16`, `4.8`, `5.13` en `FriendRepository`, `5.26`, `5.27` en `ReversiBoard`, dobles sin Stub/Fake, sincronización redundante, duplicación entre capas), proxy asíncrono (si aplica) y retirar residuos (`.trash`, `AccountSettings.timeZoneId`, pendientes para revisión separada de BD/limpieza). | Pedro (cliente) y César (servidor) | **Cerrada** *(residuos BD/repo aparte)* |
-| **Fase 3** | Visual / Logo   | Realizar comprobación visual final (escala/legibilidad en distintas resoluciones, idioma inicial, correos e identidad visible de invitados) (logo integrado y comprobado).                                                                                                                                                                                      | Pedro                              | Pendiente                                  |
+| **Fase 3** | Visual / Logo   | Realizar comprobación visual final (escala/legibilidad en distintas resoluciones, idioma inicial, correos e identidad visible de invitados) (logo integrado y comprobado).                                                                                                                                                                                      | Pedro                              | **Cerrada**                                  |
 | **Fase 4** | `ORD-05`        | Inventariar flujos de CU (principal, todas las excepciones, ≥3 alternos), completar fichas reproducibles y publicar resultados reales en las dos hojas del Sheets (*Cliente* y *Servidor*).                                                                                                                                                                             | Pedro (cliente) y César (servidor) | Pendiente                                  |
 | **Fase 4** | `ORD-09`        | Ejecutar `C1`–`C5` (participantes y espectadores), cortes de red y escenarios pendientes en equipos distintos con el commit final (conservando evidencia Hamachi), cerrar correspondencia doc-código y ensayar defensa individual sin IA.                                                                                                                               | Pedro y César                      | Pendiente                                  |
 
@@ -458,9 +458,21 @@ vigentes; conservar archivadas las entregas anteriores y la arquitectura histór
   completos, sin truncamientos con «…».
   No se modificó la BD. Pasaron las 1821 pruebas del servidor y la comprobación
   manual de preferencias e invitaciones de Pedro.
-- Completar la revisión visual con la aplicación en ambos idiomas, distintas
-  resoluciones y escalas, incluidos diálogos, indicadores, nombres largos,
-  imágenes y estados de carga o fallo. No cerrar por inspección de XAML solamente.
+- Tamaños de interfaz: **Cerrada**. Pedro confirmó la comprobación de toda la UI.
+  Capturas: **Cerrada**. Actualizadas las imágenes asociadas a 3.5.3 en C.4,
+  incluidas las validaciones de campos, login, registro, recuperación, amistades,
+  partidas, observador y repetición en ambos idiomas. Añadidas las instrucciones
+  durante partida, configuración de tiempo, resultado de invitación, confirmación
+  de desactivación y conclusión. Las 98 figuras usan PNG nativos con pies y
+  referencias comprobados. Se verificó el contenido de las capturas contra sus pies,
+  se completó el índice y se dejó consecutiva la numeración. Se retiraron seis figuras
+  duplicadas del documento actual; las entregas archivadas permanecen intactas.
+- Diagramas tras `0e6997d` y `d234a75`: **Pendiente**. Actualizar las vistas
+  «38 Gameplay - presencia y reconexión» y «53 Comunicación - configuración y
+  llamadas WCF» para retirar `MatchConnectionPolicy`, reflejar la ventana en
+  `GameplayClient` y la configuración del endpoint de preferencias. Regenerar
+  sus imágenes y comprobar las figuras correspondientes antes de cerrar la
+  vigencia documental.
 - En ORD-09, preparar la defensa individual sin IA de las afirmaciones de
   «nuestra experiencia» de 3.6. Para cada afirmación, localizar un ejemplo real,
   recorrer llamada, estado y resultado, explicar un fallo y predecir una modificación
@@ -519,9 +531,8 @@ de trabajo para simular fallos.
   duplicación de reglas o constantes entre capas. Cero avisos de Sonar no certifica por sí
   solo todas las convenciones. No añadir abstracciones únicamente para reunir literales.
 - Cambios de nombre concurrentes: cerrado sin evidencia adicional ni cambios (confirmado por el equipo).
-- Una comprobación visual final puede revisar escala y legibilidad en distintas resoluciones,
-  idioma inicial, correos e identidad visible de invitados. No hay un nuevo defecto de recorte
-  o leaderboard confirmado. Logo: confirmado para añadir dentro de la entrega (responsable: Pedro).
+- Revisión visual y logo: **Cerrada**. Pedro comprobó la UI y se actualizaron las
+  capturas actuales del Anexo C.4 en ambos idiomas.
 
 ## Entrega y defensa individual
 
