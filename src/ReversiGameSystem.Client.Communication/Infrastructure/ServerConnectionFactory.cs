@@ -15,24 +15,31 @@ internal static class ServerConnectionFactory
     internal const string DefaultHost = "localhost";
 
     private const int PreferencesPort = 8098;
-    private const int PreferencesRequestTimeoutSeconds = 15;
     private const int SessionHeartbeatTimeoutSeconds = 2;
-    private const long MaximumPreferencesMessageBytes = 6291456;
+    private const string AccountEndpoint = "AccountEndpoint";
+    private const string SessionEndpoint = "SessionEndpoint";
+    private const string PlayerProfileEndpoint = "PlayerProfileEndpoint";
+    private const string LeaderboardEndpoint = "LeaderboardEndpoint";
+    private const string FriendshipEndpoint = "FriendshipEndpoint";
+    private const string MatchLobbyEndpoint = "MatchLobbyEndpoint";
+    private const string GameplayMatchEndpoint = "GameplayMatchEndpoint";
+    private const string MatchChatEndpoint = "MatchChatEndpoint";
+    private const string MatchCatalogEndpoint = "MatchCatalogEndpoint";
     private const string PreferencesEndpoint = "PlayerPreferencesEndpoint";
     private const string PreferencesPath = "/ReversiGameSystem/PlayerPreferences";
 
     private static readonly IReadOnlyDictionary<string, (int Port, string Path)> KnownEndpoints =
         new Dictionary<string, (int Port, string Path)>(StringComparer.OrdinalIgnoreCase)
         {
-            ["AccountEndpoint"] = (8090, "/ReversiGameSystem/Account"),
-            ["SessionEndpoint"] = (8091, "/ReversiGameSystem/Session"),
-            ["PlayerProfileEndpoint"] = (8092, "/ReversiGameSystem/PlayerProfile"),
-            ["LeaderboardEndpoint"] = (8093, "/ReversiGameSystem/Leaderboard"),
-            ["FriendshipEndpoint"] = (8094, "/ReversiGameSystem/Friendship"),
-            ["MatchLobbyEndpoint"] = (8095, "/ReversiGameSystem/MatchLobby"),
-            ["GameplayMatchEndpoint"] = (8096, "/ReversiGameSystem/GameplayMatch"),
-            ["MatchChatEndpoint"] = (8097, "/ReversiGameSystem/MatchChat"),
-            ["MatchCatalogEndpoint"] = (8099, "/ReversiGameSystem/MatchCatalog"),
+            [AccountEndpoint] = (8090, "/ReversiGameSystem/Account"),
+            [SessionEndpoint] = (8091, "/ReversiGameSystem/Session"),
+            [PlayerProfileEndpoint] = (8092, "/ReversiGameSystem/PlayerProfile"),
+            [LeaderboardEndpoint] = (8093, "/ReversiGameSystem/Leaderboard"),
+            [FriendshipEndpoint] = (8094, "/ReversiGameSystem/Friendship"),
+            [MatchLobbyEndpoint] = (8095, "/ReversiGameSystem/MatchLobby"),
+            [GameplayMatchEndpoint] = (8096, "/ReversiGameSystem/GameplayMatch"),
+            [MatchChatEndpoint] = (8097, "/ReversiGameSystem/MatchChat"),
+            [MatchCatalogEndpoint] = (8099, "/ReversiGameSystem/MatchCatalog"),
             [PreferencesEndpoint] = (PreferencesPort, PreferencesPath)
         };
 
@@ -116,15 +123,15 @@ internal static class ServerConnectionFactory
     internal static Proxy.AccountServiceClient CreateAccountClient()
     {
         return new Proxy.AccountServiceClient(
-            "AccountEndpoint",
-            CreateEndpointAddress("AccountEndpoint"));
+            AccountEndpoint,
+            CreateEndpointAddress(AccountEndpoint));
     }
 
     internal static Proxy.SessionServiceClient CreateSessionClient()
     {
         return new Proxy.SessionServiceClient(
-            "SessionEndpoint",
-            CreateEndpointAddress("SessionEndpoint"));
+            SessionEndpoint,
+            CreateEndpointAddress(SessionEndpoint));
     }
 
     internal static Proxy.SessionServiceClient CreateSessionHeartbeatClient()
@@ -136,35 +143,28 @@ internal static class ServerConnectionFactory
         };
         return new Proxy.SessionServiceClient(
             binding,
-            CreateEndpointAddress("SessionEndpoint"));
+            CreateEndpointAddress(SessionEndpoint));
     }
 
     internal static Proxy.PlayerProfileServiceClient CreateProfileClient()
     {
         return new Proxy.PlayerProfileServiceClient(
-            "PlayerProfileEndpoint",
-            CreateEndpointAddress("PlayerProfileEndpoint"));
+            PlayerProfileEndpoint,
+            CreateEndpointAddress(PlayerProfileEndpoint));
     }
 
     internal static Proxy.PlayerPreferencesServiceClient CreatePreferencesClient()
     {
-        NetTcpBinding binding = new NetTcpBinding(SecurityMode.None)
-        {
-            OpenTimeout = TimeSpan.FromSeconds(PreferencesRequestTimeoutSeconds),
-            SendTimeout = TimeSpan.FromSeconds(PreferencesRequestTimeoutSeconds),
-            MaxReceivedMessageSize = MaximumPreferencesMessageBytes
-        };
-        binding.ReaderQuotas.MaxArrayLength = (int)MaximumPreferencesMessageBytes;
-        binding.ReaderQuotas.MaxStringContentLength = (int)MaximumPreferencesMessageBytes;
-        return new Proxy.PlayerPreferencesServiceClient(binding,
+        return new Proxy.PlayerPreferencesServiceClient(
+            PreferencesEndpoint,
             CreateEndpointAddress(PreferencesEndpoint));
     }
 
     internal static Proxy.LeaderboardServiceClient CreateLeaderboardClient()
     {
         return new Proxy.LeaderboardServiceClient(
-            "LeaderboardEndpoint",
-            CreateEndpointAddress("LeaderboardEndpoint"));
+            LeaderboardEndpoint,
+            CreateEndpointAddress(LeaderboardEndpoint));
     }
 
     internal static Proxy.FriendshipServiceClient CreateFriendshipClient(
@@ -177,8 +177,8 @@ internal static class ServerConnectionFactory
 
         return new Proxy.FriendshipServiceClient(
             callbackContext,
-            "FriendshipEndpoint",
-            CreateEndpointAddress("FriendshipEndpoint"));
+            FriendshipEndpoint,
+            CreateEndpointAddress(FriendshipEndpoint));
     }
 
     internal static Proxy.MatchLobbyServiceClient CreateLobbyClient(
@@ -191,8 +191,8 @@ internal static class ServerConnectionFactory
 
         return new Proxy.MatchLobbyServiceClient(
             callbackContext,
-            "MatchLobbyEndpoint",
-            CreateEndpointAddress("MatchLobbyEndpoint"));
+            MatchLobbyEndpoint,
+            CreateEndpointAddress(MatchLobbyEndpoint));
     }
 
     internal static Proxy.GameplayMatchServiceClient CreateGameplayClient(
@@ -205,8 +205,8 @@ internal static class ServerConnectionFactory
 
         return new Proxy.GameplayMatchServiceClient(
             callbackContext,
-            "GameplayMatchEndpoint",
-            CreateEndpointAddress("GameplayMatchEndpoint"));
+            GameplayMatchEndpoint,
+            CreateEndpointAddress(GameplayMatchEndpoint));
     }
 
     internal static Proxy.MatchChatServiceClient CreateChatClient(
@@ -219,8 +219,8 @@ internal static class ServerConnectionFactory
 
         return new Proxy.MatchChatServiceClient(
             callbackContext,
-            "MatchChatEndpoint",
-            CreateEndpointAddress("MatchChatEndpoint"));
+            MatchChatEndpoint,
+            CreateEndpointAddress(MatchChatEndpoint));
     }
 
     internal static Proxy.MatchCatalogServiceClient CreateMatchCatalogClient(
@@ -233,7 +233,7 @@ internal static class ServerConnectionFactory
 
         return new Proxy.MatchCatalogServiceClient(
             callbackContext,
-            "MatchCatalogEndpoint",
-            CreateEndpointAddress("MatchCatalogEndpoint"));
+            MatchCatalogEndpoint,
+            CreateEndpointAddress(MatchCatalogEndpoint));
     }
 }
