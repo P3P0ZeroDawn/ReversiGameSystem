@@ -1,0 +1,298 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 45
+skinparam ranksep 55
+title 52 Comunicación - canales y recuperación
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+class "FriendshipClient\n<size:10>ReversiGameSystem.Friendships</size>" as E575 {
+  - _logger : ILogger<FriendshipClient>
+  - _createClient : Func<InstanceContext, Proxy.FriendshipServiceClient>
+  - _friendshipDataLock : object
+  - _friendSnapshot : FriendshipSnapshot
+  - _channel : DuplexChannel<Proxy.FriendshipServiceClient, Proxy.IFriendshipService>
+  - _sessionToken : string?
+  - _callbackGeneration : int
+  - _disposed : bool
+  - _searchPlayers : PlayerAccount[]
+  - _pendingRequests : PendingFriendRequest[]
+  ~ FriendsChanged : Action?
+  ~ ConnectionLost : Action?
+  ~ ConnectionStateChanged : Action<ChannelConnectionState>?
+  ~ RequestsChanged : Action?
+  ~ MembershipChanged : Action?
+  + IsConnected : bool
+  --
+  + ReadFriends() : FriendSummary[]
+  + ReadPlayers() : PlayerAccount[]
+  + ReadPendingRequests() : PendingFriendRequest[]
+  + LoadFriends(sessionToken : string) : Task<FriendshipStatus>
+  ~ StopFriends() : Task
+  ~ NotifyNetworkLost() : void
+  ~ NotifyNetworkRecovered() : void
+  + FindPlayers(sessionToken : string, searchText : string) : Task<FriendshipStatus>
+  + LoadPendingRequests(sessionToken : string) : Task<FriendshipStatus>
+  + SendFriendRequest(sessionToken : string, recipientAccountId : long) : Task<FriendshipStatus>
+  + RespondToFriendRequest(sessionToken : string, requestId : string, accept : bool) : Task<FriendshipStatus>
+  + RemoveFriend(sessionToken : string, friendAccountId : long) : Task<FriendshipStatus>
+  ~ Close() : void
+  + Dispose() : void
+}
+class "MatchLobbyClient\n<size:10>ReversiGameSystem.Matches</size>" as E615 {
+  - {static} ReconnectionWindowSeconds : int {readOnly}
+  - {static} CorrelationHeader : string {readOnly}
+  - {static} DiagnosticsNamespace : string {readOnly}
+  - {static} ReconnectionWindow : TimeSpan
+  - _sessionToken : string
+  - _logger : ILogger<MatchLobbyClient>
+  - _lobbyDataLock : object
+  - _channel : DuplexChannel<Proxy.MatchLobbyServiceClient, Proxy.IMatchLobbyService>
+  - _currentLobby : LobbySnapshot?
+  - _invitationEmailCorrelationId : string?
+  - _hasLobbySubscription : bool
+  ~ MatchStarted : Action<MatchStateSnapshot>?
+  ~ LobbyClosed : Action<long>?
+  ~ LobbyRestored : Action<LobbySnapshot>?
+  ~ ConnectionStateChanged : Action<ChannelConnectionState>?
+  ~ RecoveryFailed : Action<Exception>?
+  ~ InvitationEmailCorrelationId : string?
+  --
+  ~ StopLobby() : Task
+  ~ NotifyNetworkLost() : void
+  ~ NotifyNetworkRecovered() : void
+  ~ ReadCurrentLobby() : LobbySnapshot
+  ~ CreateMatch(turnDurationSeconds : int, cancellation : CancellationToken) : Task<MatchStatus>
+  ~ InviteToMatch(friendAccountId : long, turnDurationSeconds : int, cancellation : CancellationToken) : Task<MatchStatus>
+  ~ JoinMatch(matchCode : string, cancellation : CancellationToken) : Task<MatchStatus>
+  ~ ChangeTurnDuration(matchId : long, turnDurationSeconds : int, cancellation : CancellationToken) : Task<MatchStatus>
+  ~ CancelMatch(matchId : long, cancellation : CancellationToken) : Task<MatchStatus>
+  ~ StartSystemMatch(matchId : long, cancellation : CancellationToken) : Task<MatchStatus>
+  + OnMatchStarted(state : Proxy.MatchStateSnapshot) : void
+  + OnLobbyClosed(matchId : long) : void
+  + Dispose() : void
+}
+class "MatchCatalogClient\n<size:10>ReversiGameSystem.Matches</size>" as E654 {
+  - _sessionToken : string
+  - _catalogDataLock : object
+  - _channel : DuplexChannel<Proxy.MatchCatalogServiceClient, Proxy.IMatchCatalogService>
+  - _availableMatches : AvailableMatch[]
+  - _observableMatches : MatchInformation[]
+  - _hasCatalogSubscription : bool
+  ~ AvailableMatchesChanged : Action?
+  ~ ObservableMatchesChanged : Action?
+  ~ ConnectionStateChanged : Action<ChannelConnectionState>?
+  --
+  ~ StartCatalog(cancellation : CancellationToken) : Task<MatchStatus>
+  ~ StopCatalog() : Task
+  ~ NotifyNetworkLost() : void
+  ~ NotifyNetworkRecovered() : void
+  ~ LoadAvailableMatches(cancellation : CancellationToken) : Task<MatchStatus>
+  ~ LoadObservableMatches(cancellation : CancellationToken) : Task<MatchStatus>
+  ~ ReadAvailableMatches() : AvailableMatch[]
+  ~ ReadObservableMatches() : MatchInformation[]
+  + OnAvailableMatchesChanged() : void
+  + OnObservableMatchesChanged() : void
+  + Dispose() : void
+}
+class "GameplayClient\n<size:10>ReversiGameSystem.Matches</size>" as E655 {
+  - _sessionToken : string
+  - _matchDataLock : object
+  - _channel : DuplexChannel<Proxy.GameplayMatchServiceClient, Proxy.IGameplayMatchService>
+  - _matchHistory : MatchRecord[]
+  - _hasExcludedHistoryMatches : bool
+  - _hasInconclusiveHistoryMatches : bool
+  - _recordings : Dictionary<long, MatchRecording>
+  - _observedMatches : HashSet<long>
+  - _moves : Dictionary<long, MatchMove[]>
+  - _subscribedMatches : HashSet<long>
+  - _states : Dictionary<long, MatchStateSnapshot>
+  - _information : Dictionary<long, MatchInformation>
+  - _participantConnections : Dictionary<long, Dictionary<int, ParticipantConnectionState>>
+  ~ HasExcludedHistoryMatches : bool
+  ~ HasInconclusiveHistoryMatches : bool
+  ~ StateChanged : Action<MatchStateSnapshot>?
+  ~ ParticipantConnectionChanged : Action<long>?
+  ~ ConnectionLost : Action?
+  ~ ConnectionStateChanged : Action<ChannelConnectionState>?
+  ~ ChannelRecovered : Action?
+  ~ RecoveryFailed : Action<Exception>?
+  --
+  ~ NotifyNetworkLost() : void
+  ~ NotifyNetworkRecovered() : void
+  ~ StartMatch(matchId : long, reconnectionWindow : TimeSpan?, cancellation : CancellationToken) : Task<MatchStatus>
+  ~ StartObserving(matchId : long, reconnectionWindow : TimeSpan?, cancellation : CancellationToken) : Task<MatchStatus>
+  ~ StopMatch(matchId : long) : Task
+  ~ LoadMatchHistory(cancellation : CancellationToken) : Task<MatchStatus>
+  ~ ReadMatchHistory() : MatchRecord[]
+  ~ LoadMatchDetails(matchId : long, cancellation : CancellationToken) : Task<MatchStatus>
+  ~ ReadMatchDetails(matchId : long) : MatchRecording
+  ~ ObserveMatch(matchId : long, cancellation : CancellationToken) : Task<MatchStatus>
+  ~ LoadMoveHistory(matchId : long, cancellation : CancellationToken) : Task<MatchStatus>
+  ~ ReadMoveHistory(matchId : long) : MatchMove[]
+  ~ LoadMatchInformation(matchId : long, cancellation : CancellationToken) : Task<MatchStatus>
+  ~ ReadMatchInformation(matchId : long) : MatchInformation
+  ~ LoadMatchState(matchId : long, cancellation : CancellationToken) : Task<MatchStatus>
+  ~ PlacePiece(placement : MatchPlacement, cancellation : CancellationToken) : Task<MatchStatus>
+  ~ ForfeitMatch(matchId : long, cancellation : CancellationToken) : Task<MatchStatus>
+  ~ RestoreMatchConnection(matchId : long, cancellation : CancellationToken) : Task<MatchStatus>
+  ~ HasMatchState(id : long) : bool
+  ~ ReadMatchState(id : long) : MatchStateSnapshot
+  ~ ReadParticipantConnection(matchId : long, seatNumber : int) : ParticipantConnectionState
+  + OnParticipantConnectionChanged(matchId : long, seatNumber : int, isConnected : bool) : void
+  + OnMatchStateChanged(state : Proxy.MatchStateSnapshot) : void
+  + Dispose() : void
+}
+class "MatchChatClient\n<size:10>ReversiGameSystem.Chat</size>" as E717 {
+  - _sessionToken : string
+  - _chatDataLock : object
+  - _channel : DuplexChannel<Proxy.MatchChatServiceClient, Proxy.IMatchChatService>
+  - _messagesByMatch : Dictionary<long, SortedDictionary<int, ChatMessage>>
+  - _muteEndsAtUtc : DateTime?
+  ~ MessagesChanged : Action<long>?
+  ~ MuteChanged : Action?
+  ~ ConnectionStateChanged : Action<ChannelConnectionState>?
+  ~ RecoveryFailed : Action<Exception>?
+  ~ MuteEndsAtUtc : DateTime?
+  --
+  ~ StartMatchChat(matchId : long, cancellation : CancellationToken) : Task<ChatStatus>
+  ~ StopMatchChat() : Task
+  ~ NotifyNetworkLost() : void
+  ~ NotifyNetworkRecovered() : void
+  ~ OpenChatChannel(matchId : long, cancellation : CancellationToken) : Task<ChatStatus>
+  ~ LoadChatHistory(matchId : long, cancellation : CancellationToken) : Task<ChatStatus>
+  ~ SendChatMessage(matchId : long, content : string, cancellation : CancellationToken) : Task<ChatStatus>
+  + OnPlayerMuted(mute : Proxy.ChatMuteNotification) : void
+  + Dispose() : void
+  ~ ReadMessages(id : long) : ChatMessage[]
+  + OnChatMessageReceived(message : Proxy.MatchChatEntry) : void
+}
+class "DuplexChannel<TClient, TContract>\n<size:10>ReversiGameSystem.Infrastructure</size>" as E780 {
+  - {static} RequestConcurrencyLimit : int {readOnly}
+  - {static} MaximumMessageBytes : long {readOnly}
+  - {static} CorrelationHeader : string {readOnly}
+  - {static} DiagnosticsNamespace : string {readOnly}
+  - {static} ChannelReceiveTimeoutHours : int {readOnly}
+  - {static} ChannelOpenTimeoutSeconds : int {readOnly}
+  - {static} ChannelSendTimeoutSeconds : int {readOnly}
+  - {static} InitialRetryDelaySeconds : int {readOnly}
+  - {static} SecondRetryDelaySeconds : int {readOnly}
+  - {static} MaximumRetryDelaySeconds : int {readOnly}
+  - {static} SubscriptionCloseFailureMessage : string {readOnly}
+  - {static} ChannelFailureMessagePrefix : string {readOnly}
+  - {static} ChannelFailureMessage : string {readOnly}
+  - {static} RecoveryCancelledMessage : string {readOnly}
+  - _channelLock : object
+  - _requests : SemaphoreSlim
+  - _createClient : Func<TClient>
+  - _logger : ILogger
+  - _client : TClient?
+  - _disposed : bool
+  - _pendingCalls : int
+  - _connectionState : ChannelConnectionState
+  - _restoreSubscription : Func<TClient, CancellationToken, Task>?
+  - _reconnectionWindow : TimeSpan?
+  - _recoveryCancellation : CancellationTokenSource?
+  - _retryDelayCancellation : CancellationTokenSource?
+  - _recoveryTask : Task?
+  ~ ConnectionLost : Action?
+  ~ ChannelCreated : Action?
+  ~ ConnectionStateChanged : Action<ChannelConnectionState>?
+  ~ ChannelRecovered : Action?
+  ~ RecoveryFailed : Action<Exception>?
+  ~ ConnectionState : ChannelConnectionState
+  --
+  ~ {static} CreateOverrideBinding(endpoint : string) : Binding
+  ~ {static} CreateOverrideBinding() : NetTcpBinding
+  ~ ActivateSubscription(restoreSubscription : Func<TClient, CancellationToken, Task>, reconnectionWindow : TimeSpan?, cancellation : CancellationToken) : Task
+  ~ RegisterActiveSubscription(restoreSubscription : Func<TClient, CancellationToken, Task>, reconnectionWindow : TimeSpan?) : void
+  ~ DeactivateSubscription(closeOnServer : Func<TClient, Task>?) : Task
+  ~ NotifyNetworkLost() : void
+  ~ NotifyNetworkRecovered() : void
+  ~ SendServiceCall(operation : Func<TClient, Task>, cancellation : CancellationToken, operationName : string?) : Task
+  ~ ResetConnection() : void
+  ~ WaitForPendingCalls() : void
+  + Dispose() : void
+}
+enum "ChannelConnectionState\n<size:10>ReversiGameSystem.Infrastructure</size>" as E781 {
+  Disconnected
+  Connected
+  Reconnecting
+  Failed
+}
+class "RemoteCall\n<size:10>ReversiGameSystem.Infrastructure</size>" as E784 {
+  - {static} DefaultOpenTimeoutMinutes : int {readOnly}
+  - {static} RequestFailureMessagePrefix : string {readOnly}
+  - {static} ConnectionFailureMessage : string {readOnly}
+  - {static} CorrelationHeaderName : string {readOnly}
+  - {static} CorrelationHeaderNamespace : string {readOnly}
+  ~ {static} SessionRejected : Action<string>?
+  --
+  ~ {static} ReportSessionRejection(exception : Exception, sessionToken : string?) : void
+  ~ {static} EnsureChannelOpen<TContract>(client : ClientBase<TContract>, cancellation : CancellationToken) : Task
+  ~ {static} SendServiceCall<TContract, TResult, TCategory>(client : ClientBase<TContract>, operation : Func<Task<TResult>>, logger : ILogger<TCategory>, operationName : string?, cancellationToken : CancellationToken) : Task<TResult>
+  ~ {static} SendServiceCall<TContract, TCategory>(client : ClientBase<TContract>, operation : Func<Task>, logger : ILogger<TCategory>, operationName : string?) : Task
+  ~ {static} IsConnectionFailure(exception : Exception) : bool
+  ~ {static} IsServiceResponseFailure(exception : Exception) : bool
+  ~ {static} IsDeclaredFault(exception : Exception) : bool
+  ~ {static} ReadServerCorrelation(exception : Exception) : string
+}
+class "CallbackErrorBehavior\n<size:10>ReversiGameSystem.Infrastructure</size>" as E785 {
+  - {static} CorrelationHeader : string {readOnly}
+  - {static} DiagnosticsNamespace : string {readOnly}
+  - {static} CallbackFailureMessage : string {readOnly}
+  - {static} CallbackFailureOperation : string {readOnly}
+  - {static} EmergencyLog : EmergencyFailureLog
+  ~ {static} FailureReported : Action<Exception>?
+  ~ {static} ConnectionFailureReported : Action<Exception>?
+  --
+  + ApplyClientBehavior(endpoint : ServiceEndpoint, clientRuntime : System.ServiceModel.Dispatcher.ClientRuntime) : void
+  + BeforeSendRequest(request : ref Message, channel : IClientChannel) : object?
+  + AfterReceiveReply(reply : ref Message, correlationState : object) : void
+  + AddBindingParameters(endpoint : ServiceEndpoint, bindingParameters : BindingParameterCollection) : void
+  + ApplyDispatchBehavior(endpoint : ServiceEndpoint, endpointDispatcher : EndpointDispatcher) : void
+  + Validate(endpoint : ServiceEndpoint) : void
+  + ProvideFault(error : Exception, version : MessageVersion, fault : ref Message) : void
+  + HandleError(error : Exception) : bool
+}
+E784 -[hidden]down-> E785
+E575 -[hidden]down-> E615
+E784 -[hidden]right-> E654
+E654 -[hidden]right-> E575
+E575 -[hidden]right-> E717
+E717 -[hidden]right-> E781
+E781 -[hidden]right-> E655
+E655 -[hidden]right-> E780
+E575 --> "-_channel\n1" E780
+E615 --> "-_channel\n1" E780
+E654 --> "-_channel\n1" E780
+E655 --> "-_channel\n1" E780
+E717 --> "-_channel\n1" E780
+E780 ..> E781
+E780 ..> E784
+E575 ..> E784
+E615 ..> E784
+E654 ..> E784
+E655 ..> E784
+E717 ..> E784
+E780 ..> E785
+E785 ..> E784
+E575 ..> E781
+E717 ..> E781
+E655 ..> E781
+E615 ..> E781
+E654 ..> E781
+@enduml

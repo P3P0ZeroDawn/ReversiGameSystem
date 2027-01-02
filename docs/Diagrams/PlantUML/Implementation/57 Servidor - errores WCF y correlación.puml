@@ -1,0 +1,129 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 45
+skinparam ranksep 55
+title 57 Servidor - errores WCF y correlación
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+class "FriendshipFault\n<size:10>ReversiGameSystem.Server.Contracts.Faults</size>" as E598 {
+  + Reason : FriendshipFailure
+}
+class "MatchFault\n<size:10>ReversiGameSystem.Server.Contracts.Faults</size>" as E638 {
+  + Reason : MatchFailure
+}
+class "ServiceErrorBehavior\n<size:10>ReversiGameSystem.Server.ServiceApi</size>" as E799 {
+  - {static} UnknownOperation : string {readOnly}
+  - {static} OperationDataKey : string {readOnly}
+  - {static} CorrelationDataKey : string {readOnly}
+  - {static} LoggedDataKey : string {readOnly}
+  - _logger : ILogger<ServiceErrorBehavior>
+  --
+  + AddBindingParameters(serviceDescription : ServiceDescription, serviceHostBase : ServiceHostBase, endpoints : Collection<ServiceEndpoint>, bindingParameters : BindingParameterCollection) : void
+  + ApplyDispatchBehavior(serviceDescription : ServiceDescription, serviceHostBase : ServiceHostBase) : void
+  + Validate(serviceDescription : ServiceDescription, serviceHostBase : ServiceHostBase) : void
+  + HandleError(error : Exception) : bool
+  + ProvideFault(error : Exception, version : MessageVersion, fault : ref Message) : void
+  ~ {static} GetOperationName() : string
+  + {static} IsFatalException(error : Exception) : bool
+  + {static} IsCriticalFailure(error : Exception) : bool
+}
+class "ServiceFaultFactory\n<size:10>ReversiGameSystem.Server.ServiceApi</size>" as E800 {
+  - {static} _logger : ILogger?
+  --
+  + {static} ConfigureLogger(logger : ILogger?) : void
+  ~ {static} CreateUnexpectedFault(correlationId : string) : FaultException<ServiceFault>
+  ~ {static} CreateMatchFault(reason : MatchFailure) : FaultException<MatchFault>
+  ~ {static} CreateSessionFault(reason : SessionFailure) : FaultException<SessionFault>
+  ~ {static} CreateFriendshipFault(reason : FriendshipFailure) : FaultException<FriendshipFault>
+}
+class "CorrelationContext\n<size:10>ReversiGameSystem.Server.ServiceApi</size>" as E801 {
+  - {static} HeaderName : string {readOnly}
+  --
+  + {static} GetOrCreate() : string
+  ~ {static} ReadOrGenerate() : string
+}
+class "FailureDiagnostics\n<size:10>ReversiGameSystem.Server.ServiceApi</size>" as E802 {
+  - {static} SourcePathSeparators : char[]
+  - {static} _hasDiagnosticFailures : bool
+  + {static} HasDiagnosticFailures : bool
+  --
+  + {static} Describe(exception : Exception) : string
+  ~ {static} DescribeSqlErrorCode(errorNumber : int) : string
+  + {static} WriteLoggerFallback(context : string, originalError : Exception?, loggingFailure : Exception?) : void
+}
+class "FailureContext\n<size:10>ReversiGameSystem.Server.Application.Common</size>" as E803 {
+  + {static} MatchIdKey : string {readOnly}
+  + {static} MatchDataFailureKey : string {readOnly}
+  + {static} AffectedAccountIdKey : string {readOnly}
+  + {static} ImageFailureReasonKey : string {readOnly}
+  + {static} SmtpFailureStageKey : string {readOnly}
+  --
+  + {static} SetDiagnosticValueIfWritable(error : Exception, key : string, value : object) : void
+}
+class "ServiceFault\n<size:10>ReversiGameSystem.Server.Contracts.Common</size>" as E805 {
+  + FailureCode : string
+  + CorrelationId : string
+  + IsTransient : bool
+}
+class "SessionFault\n<size:10>ReversiGameSystem.Server.Contracts.Faults</size>" as E806 {
+  + Reason : SessionFailure
+}
+enum "SessionFailure\n<size:10>ReversiGameSystem.Server.Contracts.Faults</size>" as E807 {
+  InvalidCredentials
+  InactiveAccount
+  InvalidVerificationCode
+  ExpiredVerificationCode
+  InvalidGuestName
+  GuestNameUnavailable
+  MissingSessionToken
+  InvalidSession
+  RateLimitExceeded
+}
+class "ContractNamespaces\n<size:10>ReversiGameSystem.Server.Contracts</size>" as E952 {
+  + {static} Services : string {readOnly}
+  + {static} Data : string {readOnly}
+  + {static} Diagnostics : string {readOnly}
+}
+class "StoredMatchExclusionLog\n<size:10>ReversiGameSystem.Server.ServiceApi</size>" as E978 {
+  + {static} Write(logger : ILogger, failure : InvalidDataException) : void
+}
+E799 -[hidden]down-> E801
+E801 -[hidden]down-> E952
+E803 -[hidden]down-> E802
+E800 -[hidden]down-> E638
+E805 -[hidden]down-> E978
+E799 -[hidden]right-> E803
+E801 -[hidden]right-> E802
+E803 -[hidden]right-> E800
+E802 -[hidden]right-> E638
+E800 -[hidden]right-> E598
+E598 -[hidden]right-> E805
+E805 -[hidden]right-> E806
+E806 -[hidden]right-> E807
+E799 ..> E800
+E799 ..> E801
+E799 ..> E802
+E799 ..> E803
+E800 ..> E805
+E800 ..> E638
+E800 ..> E806
+E800 ..> E807
+E800 ..> E598
+E802 ..> E803
+E806 ..> E807
+E801 ..> E952
+@enduml

@@ -237,7 +237,7 @@ Los actores principales son el jugador con cuenta registrada y el invitado con s
 | CU-27 | [[#CU-27 Leer mensajes\|Leer mensajes]]                                         |
 | CU-28 | [[#CU-28 Entrar como invitado\|Entrar como invitado]]                           |
 
-Véase la [[#Figura 3.1|Figura 3.1]] en el Anexo C.
+Véase la [[#Figura 3.1|Figura 3.1]] en el Anexo C. El actor abstracto «Usuario del juego» reúne las funciones comunes que heredan Jugador e Invitado. Cada especialización conserva sus funciones específicas y el servicio de correo se representa como actor externo mediante notación rectangular.
 
 ---
 
@@ -3714,9 +3714,9 @@ El estándar de codificación se presenta como documento independiente en el Ane
 
 ## 3.8 Diagramas de clases de implementación
 
-Los diagramas de clases describen la implementación del cliente y del servidor. Se organizan por funcionalidad para facilitar la lectura de las responsabilidades y las relaciones entre clases. Las clases parciales se representan una sola vez en el modelo y se reutilizan en las vistas correspondientes. Se excluyen las clases de prueba.
+Los diagramas de clases describen la implementación del cliente y del servidor. Se organizan por funcionalidad para facilitar la lectura de las responsabilidades y las relaciones entre clases. Las clases parciales se consolidan en un único tipo dentro de cada vista. Se excluyen las clases de prueba.
 
-Las imágenes se presentan en el [[#C.5 Diagramas de clases de implementación|apartado C.5 del Anexo C]]. La siguiente tabla permite localizar cada vista. Los proxies WCF y las entidades generadas por Entity Framework se agrupan aparte de las clases de aplicación. La última vista identifica los tipos residuales de registro que permanecen en el código y están fuera de los servicios WCF activos.
+Las fuentes editables y el procedimiento de regeneración se conservan en [[../Diagrams/PlantUML/README|Diagramas PlantUML]]. Las figuras se insertan como SVG para conservar su legibilidad al ampliarlas. Las imágenes se presentan en el [[#C.5 Diagramas de clases de implementación|apartado C.5 del Anexo C]]. La siguiente tabla permite localizar cada vista. Los proxies WCF y las entidades generadas por Entity Framework se agrupan aparte de las clases de aplicación. La última vista identifica los tipos residuales de registro que permanecen en el código y están fuera de los servicios WCF activos.
 
 | Área | Figuras del Anexo C |
 | --- | --- |
@@ -3977,8 +3977,8 @@ Toda decisión arquitectónica, validación en ejecución y prueba manual del si
 
 El despliegue físico y lógico del sistema (cliente WPF, servidor WCF y servidor SQL Server) se muestra en la **Figura A.1**.
 
-![[../Design Project/Documento-Entrega/Reversi despliegue.png]]
-*Figura A.1. Diagrama de despliegue del Sistema de Juego Reversi en dos nodos principales con separación lógica en tres niveles (Fuente: Documento de Arquitectura de Software, Vista V-03).*
+![[Documentación/Reversi despliegue.svg]]
+*Figura A.1. Diagrama de despliegue del Sistema de Juego Reversi: cliente WPF, servidor WCF, base de datos SQL Server y servicio externo de correo. Fuente: elaboración propia en PlantUML.*
 
 ---
 ## Anexo B: Documentos anexos independientes
@@ -3995,21 +3995,21 @@ Las figuras conservan la numeración utilizada en las secciones de diseño.
 
 #### Figura 3.1
 
-![[Documentación/Casos de uso - Sistema de Juego Reversi.png]]
+![[Documentación/Casos de uso - Sistema de Juego Reversi.svg]]
 
-*Figura 3.1. Diagrama de casos de uso del Sistema de Juego Reversi. Fuente: elaboración propia.*
+*Figura 3.1. Diagrama de casos de uso del Sistema de Juego Reversi. Fuente: elaboración propia en PlantUML.*
 
 ### C.2 Modelo de dominio y base de datos
 
 #### Figura 3.2
 
-![[Documentación/Dominio.png]]
+![[Documentación/Dominio.svg]]
 
-*Figura 3.2. Modelo de dominio del Sistema de Juego Reversi. Fuente: elaboración propia en Enterprise Architect.*
+*Figura 3.2. Modelo de dominio del Sistema de Juego Reversi. Fuente: elaboración propia en PlantUML.*
 
 #### Figura 3.3
 
-![[Documentación/EntityDesignerDiagram.bmp]]
+![[Documentación/EntityDesignerDiagram.png]]
 
 *Figura 3.3. Modelo de entidades y relaciones de la base de datos del Sistema de Juego Reversi. Fuente: elaboración propia mediante Entity Framework Designer.*
 
@@ -4775,526 +4775,526 @@ Las figuras conservan la numeración utilizada en las secciones de diseño.
 
 ### C.5 Diagramas de clases de implementación
 
-Las figuras 3.130 a 3.209 corresponden a las vistas de implementación descritas en la [[#3.8 Diagramas de clases de implementación|sección 3.8]]. Los números iniciales de los archivos identifican las vistas exportadas de Enterprise Architect; los pies de figura mantienen la numeración del documento. Las imágenes conservan su resolución original para permitir su ampliación.
+Las figuras 3.130 a 3.209 corresponden a las vistas de implementación descritas en la [[#3.8 Diagramas de clases de implementación|sección 3.8]]. Los números iniciales de los archivos identifican las vistas editables de PlantUML; los pies de figura mantienen la numeración del documento. Las exportaciones SVG permiten ampliar los diagramas sin perder nitidez.
 
 #### C.5.1 Cuentas
 
 ##### Figura 3.130
 
-![[Documentación/01 Cuentas - colaboración de clases.png]]
+![[Documentación/01 Cuentas - colaboración de clases.svg]]
 
-*Figura 3.130. Diagrama de clases: Cuentas - colaboración de clases. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.130. Diagrama de clases: Cuentas - colaboración de clases. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.131
 
-![[Documentación/02 Cuentas - modelos de datos.png]]
+![[Documentación/02 Cuentas - modelos de datos.svg]]
 
-*Figura 3.131. Diagrama de clases: Cuentas - modelos de datos. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.131. Diagrama de clases: Cuentas - modelos de datos. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 #### C.5.2 Sesiones y autenticación
 
 ##### Figura 3.132
 
-![[Documentación/03 Sesiones - colaboración de clases.png]]
+![[Documentación/03 Sesiones - colaboración de clases.svg]]
 
-*Figura 3.132. Diagrama de clases: Sesiones - colaboración de clases. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.132. Diagrama de clases: Sesiones - colaboración de clases. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.133
 
-![[Documentación/04 Sesiones - modelos de datos.png]]
+![[Documentación/04 Sesiones - modelos de datos.svg]]
 
-*Figura 3.133. Diagrama de clases: Sesiones - modelos de datos. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.133. Diagrama de clases: Sesiones - modelos de datos. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.134
 
-![[Documentación/05 Sesiones - estado y límites en memoria.png]]
+![[Documentación/05 Sesiones - estado y límites en memoria.svg]]
 
-*Figura 3.134. Diagrama de clases: Sesiones - estado y límites en memoria. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.134. Diagrama de clases: Sesiones - estado y límites en memoria. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 #### C.5.3 Verificación y correo
 
 ##### Figura 3.135
 
-![[Documentación/06 Verificación - colaboración de clases.png]]
+![[Documentación/06 Verificación - colaboración de clases.svg]]
 
-*Figura 3.135. Diagrama de clases: Verificación - colaboración de clases. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.135. Diagrama de clases: Verificación - colaboración de clases. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.136
 
-![[Documentación/07 Correo - cola y entrega.png]]
+![[Documentación/07 Correo - cola y entrega.svg]]
 
-*Figura 3.136. Diagrama de clases: Correo - cola y entrega. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.136. Diagrama de clases: Correo - cola y entrega. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.137
 
-![[Documentación/08 Correo - plantillas y configuración.png]]
+![[Documentación/08 Correo - plantillas y configuración.svg]]
 
-*Figura 3.137. Diagrama de clases: Correo - plantillas y configuración. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.137. Diagrama de clases: Correo - plantillas y configuración. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.138
 
-![[Documentación/09 Verificación - modelos de códigos.png]]
+![[Documentación/09 Verificación - modelos de códigos.svg]]
 
-*Figura 3.138. Diagrama de clases: Verificación - modelos de códigos. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.138. Diagrama de clases: Verificación - modelos de códigos. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 #### C.5.4 Perfil y estadísticas
 
 ##### Figura 3.139
 
-![[Documentación/10 Perfil - colaboración de clases.png]]
+![[Documentación/10 Perfil - colaboración de clases.svg]]
 
-*Figura 3.139. Diagrama de clases: Perfil - colaboración de clases. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.139. Diagrama de clases: Perfil - colaboración de clases. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.140
 
-![[Documentación/11 Perfil - modelos y estadísticas.png]]
+![[Documentación/11 Perfil - modelos y estadísticas.svg]]
 
-*Figura 3.140. Diagrama de clases: Perfil - modelos y estadísticas. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.140. Diagrama de clases: Perfil - modelos y estadísticas. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.141
 
-![[Documentación/12 Perfil - consultas de persistencia.png]]
+![[Documentación/12 Perfil - consultas de persistencia.svg]]
 
-*Figura 3.141. Diagrama de clases: Perfil - consultas de persistencia. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.141. Diagrama de clases: Perfil - consultas de persistencia. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 #### C.5.5 Preferencias e imágenes
 
 ##### Figura 3.142
 
-![[Documentación/13 Preferencias - colaboración de clases.png]]
+![[Documentación/13 Preferencias - colaboración de clases.svg]]
 
-*Figura 3.142. Diagrama de clases: Preferencias - colaboración de clases. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.142. Diagrama de clases: Preferencias - colaboración de clases. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.143
 
-![[Documentación/14 Preferencias - modelos y estado local.png]]
+![[Documentación/14 Preferencias - modelos y estado local.svg]]
 
-*Figura 3.143. Diagrama de clases: Preferencias - modelos y estado local. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.143. Diagrama de clases: Preferencias - modelos y estado local. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.144
 
-![[Documentación/15 Imágenes - preparación en cliente.png]]
+![[Documentación/15 Imágenes - preparación en cliente.svg]]
 
-*Figura 3.144. Diagrama de clases: Imágenes - preparación en cliente. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.144. Diagrama de clases: Imágenes - preparación en cliente. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.145
 
-![[Documentación/16 Imágenes - almacenamiento en servidor.png]]
+![[Documentación/16 Imágenes - almacenamiento en servidor.svg]]
 
-*Figura 3.145. Diagrama de clases: Imágenes - almacenamiento en servidor. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.145. Diagrama de clases: Imágenes - almacenamiento en servidor. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 #### C.5.6 Leaderboard
 
 ##### Figura 3.146
 
-![[Documentación/17 Leaderboard - colaboración de clases.png]]
+![[Documentación/17 Leaderboard - colaboración de clases.svg]]
 
-*Figura 3.146. Diagrama de clases: Leaderboard - colaboración de clases. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.146. Diagrama de clases: Leaderboard - colaboración de clases. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.147
 
-![[Documentación/18 Leaderboard - modelos y contrato.png]]
+![[Documentación/18 Leaderboard - modelos y contrato.svg]]
 
-*Figura 3.147. Diagrama de clases: Leaderboard - modelos y contrato. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.147. Diagrama de clases: Leaderboard - modelos y contrato. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.148
 
-![[Documentación/19 Leaderboard - consultas de persistencia.png]]
+![[Documentación/19 Leaderboard - consultas de persistencia.svg]]
 
-*Figura 3.148. Diagrama de clases: Leaderboard - consultas de persistencia. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.148. Diagrama de clases: Leaderboard - consultas de persistencia. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 #### C.5.7 Amistades y presencia
 
 ##### Figura 3.149
 
-![[Documentación/20 Amistades - presentación y comunicación.png]]
+![[Documentación/20 Amistades - presentación y comunicación.svg]]
 
-*Figura 3.149. Diagrama de clases: Amistades - presentación y comunicación. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.149. Diagrama de clases: Amistades - presentación y comunicación. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.150
 
-![[Documentación/21 Amistades - aplicación y persistencia.png]]
+![[Documentación/21 Amistades - aplicación y persistencia.svg]]
 
-*Figura 3.150. Diagrama de clases: Amistades - aplicación y persistencia. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.150. Diagrama de clases: Amistades - aplicación y persistencia. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.151
 
-![[Documentación/22 Amistades - modelos del cliente.png]]
+![[Documentación/22 Amistades - modelos del cliente.svg]]
 
-*Figura 3.151. Diagrama de clases: Amistades - modelos del cliente. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.151. Diagrama de clases: Amistades - modelos del cliente. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.152
 
-![[Documentación/23 Amistades - modelos del servidor y contrato.png]]
+![[Documentación/23 Amistades - modelos del servidor y contrato.svg]]
 
-*Figura 3.152. Diagrama de clases: Amistades - modelos del servidor y contrato. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.152. Diagrama de clases: Amistades - modelos del servidor y contrato. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.153
 
-![[Documentación/24 Presencia - registro y callbacks.png]]
+![[Documentación/24 Presencia - registro y callbacks.svg]]
 
-*Figura 3.153. Diagrama de clases: Presencia - registro y callbacks. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.153. Diagrama de clases: Presencia - registro y callbacks. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 #### C.5.8 Lobby e invitaciones
 
 ##### Figura 3.154
 
-![[Documentación/25 Lobby - creación y espera en cliente.png]]
+![[Documentación/25 Lobby - creación y espera en cliente.svg]]
 
-*Figura 3.154. Diagrama de clases: Lobby - creación y espera en cliente. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.154. Diagrama de clases: Lobby - creación y espera en cliente. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.155
 
-![[Documentación/26 Lobby - aplicación y persistencia.png]]
+![[Documentación/26 Lobby - aplicación y persistencia.svg]]
 
-*Figura 3.155. Diagrama de clases: Lobby - aplicación y persistencia. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.155. Diagrama de clases: Lobby - aplicación y persistencia. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.156
 
-![[Documentación/27 Lobby - modelos internos del servidor.png]]
+![[Documentación/27 Lobby - modelos internos del servidor.svg]]
 
-*Figura 3.156. Diagrama de clases: Lobby - modelos internos del servidor. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.156. Diagrama de clases: Lobby - modelos internos del servidor. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.157
 
-![[Documentación/28 Lobby - contrato y estados.png]]
+![[Documentación/28 Lobby - contrato y estados.svg]]
 
-*Figura 3.157. Diagrama de clases: Lobby - contrato y estados. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.157. Diagrama de clases: Lobby - contrato y estados. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.158
 
-![[Documentación/29 Lobby - callbacks e invitaciones.png]]
+![[Documentación/29 Lobby - callbacks e invitaciones.svg]]
 
-*Figura 3.158. Diagrama de clases: Lobby - callbacks e invitaciones. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.158. Diagrama de clases: Lobby - callbacks e invitaciones. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 #### C.5.9 Catálogo, unión y observación
 
 ##### Figura 3.159
 
-![[Documentación/30 Catálogo - búsqueda y unión en cliente.png]]
+![[Documentación/30 Catálogo - búsqueda y unión en cliente.svg]]
 
-*Figura 3.159. Diagrama de clases: Catálogo - búsqueda y unión en cliente. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.159. Diagrama de clases: Catálogo - búsqueda y unión en cliente. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.160
 
-![[Documentación/31 Catálogo - servicios y notificaciones.png]]
+![[Documentación/31 Catálogo - servicios y notificaciones.svg]]
 
-*Figura 3.160. Diagrama de clases: Catálogo - servicios y notificaciones. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.160. Diagrama de clases: Catálogo - servicios y notificaciones. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.161
 
-![[Documentación/32 Observación - presentación y recuperación.png]]
+![[Documentación/32 Observación - presentación y recuperación.svg]]
 
-*Figura 3.161. Diagrama de clases: Observación - presentación y recuperación. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.161. Diagrama de clases: Observación - presentación y recuperación. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.162
 
-![[Documentación/33 Catálogo - modelos y contratos.png]]
+![[Documentación/33 Catálogo - modelos y contratos.svg]]
 
-*Figura 3.162. Diagrama de clases: Catálogo - modelos y contratos. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.162. Diagrama de clases: Catálogo - modelos y contratos. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.163
 
-![[Documentación/34 Observación - estado confirmado.png]]
+![[Documentación/34 Observación - estado confirmado.svg]]
 
-*Figura 3.163. Diagrama de clases: Observación - estado confirmado. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.163. Diagrama de clases: Observación - estado confirmado. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 #### C.5.10 Gameplay y reglas
 
 ##### Figura 3.164
 
-![[Documentación/35 Gameplay - presentación y tablero.png]]
+![[Documentación/35 Gameplay - presentación y tablero.svg]]
 
-*Figura 3.164. Diagrama de clases: Gameplay - presentación y tablero. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.164. Diagrama de clases: Gameplay - presentación y tablero. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.165
 
-![[Documentación/36 Gameplay - servicios y persistencia.png]]
+![[Documentación/36 Gameplay - servicios y persistencia.svg]]
 
-*Figura 3.165. Diagrama de clases: Gameplay - servicios y persistencia. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.165. Diagrama de clases: Gameplay - servicios y persistencia. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.166
 
-![[Documentación/37 Gameplay - reglas del juego.png]]
+![[Documentación/37 Gameplay - reglas del juego.svg]]
 
-*Figura 3.166. Diagrama de clases: Gameplay - reglas del juego. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.166. Diagrama de clases: Gameplay - reglas del juego. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.167
 
-![[Documentación/38 Gameplay - presencia y reconexión.png]]
+![[Documentación/38 Gameplay - presencia y reconexión.svg]]
 
-*Figura 3.167. Diagrama de clases: Gameplay - presencia y reconexión. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.167. Diagrama de clases: Gameplay - presencia y reconexión. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.168
 
-![[Documentación/39 Gameplay - contrato de estado y jugadas.png]]
+![[Documentación/39 Gameplay - contrato de estado y jugadas.svg]]
 
-*Figura 3.168. Diagrama de clases: Gameplay - contrato de estado y jugadas. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.168. Diagrama de clases: Gameplay - contrato de estado y jugadas. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 #### C.5.11 Chat y moderación
 
 ##### Figura 3.169
 
-![[Documentación/40 Chat - presentación y comunicación.png]]
+![[Documentación/40 Chat - presentación y comunicación.svg]]
 
-*Figura 3.169. Diagrama de clases: Chat - presentación y comunicación. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.169. Diagrama de clases: Chat - presentación y comunicación. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.170
 
-![[Documentación/41 Chat - servicios y moderación.png]]
+![[Documentación/41 Chat - servicios y moderación.svg]]
 
-*Figura 3.170. Diagrama de clases: Chat - servicios y moderación. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.170. Diagrama de clases: Chat - servicios y moderación. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.171
 
-![[Documentación/42 Chat - modelos internos y estados.png]]
+![[Documentación/42 Chat - modelos internos y estados.svg]]
 
-*Figura 3.171. Diagrama de clases: Chat - modelos internos y estados. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.171. Diagrama de clases: Chat - modelos internos y estados. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.172
 
-![[Documentación/43 Chat - contrato y callbacks.png]]
+![[Documentación/43 Chat - contrato y callbacks.svg]]
 
-*Figura 3.172. Diagrama de clases: Chat - contrato y callbacks. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.172. Diagrama de clases: Chat - contrato y callbacks. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 #### C.5.12 Historial y repeticiones
 
 ##### Figura 3.173
 
-![[Documentación/44 Historial - consulta y navegación.png]]
+![[Documentación/44 Historial - consulta y navegación.svg]]
 
-*Figura 3.173. Diagrama de clases: Historial - consulta y navegación. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.173. Diagrama de clases: Historial - consulta y navegación. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.174
 
-![[Documentación/45 Repetición - reproducción y presentación.png]]
+![[Documentación/45 Repetición - reproducción y presentación.svg]]
 
-*Figura 3.174. Diagrama de clases: Repetición - reproducción y presentación. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.174. Diagrama de clases: Repetición - reproducción y presentación. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.175
 
-![[Documentación/46 Historial - modelos y contratos.png]]
+![[Documentación/46 Historial - modelos y contratos.svg]]
 
-*Figura 3.175. Diagrama de clases: Historial - modelos y contratos. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.175. Diagrama de clases: Historial - modelos y contratos. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 #### C.5.13 Infraestructura de presentación
 
 ##### Figura 3.176
 
-![[Documentación/47 Cliente - inicio y servicios compartidos.png]]
+![[Documentación/47 Cliente - inicio y servicios compartidos.svg]]
 
-*Figura 3.176. Diagrama de clases: Cliente - inicio y servicios compartidos. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.176. Diagrama de clases: Cliente - inicio y servicios compartidos. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.177
 
-![[Documentación/48 Cliente - diálogos y opciones.png]]
+![[Documentación/48 Cliente - diálogos y opciones.svg]]
 
-*Figura 3.177. Diagrama de clases: Cliente - diálogos y opciones. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.177. Diagrama de clases: Cliente - diálogos y opciones. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.178
 
-![[Documentación/49 Cliente - contraseñas y códigos.png]]
+![[Documentación/49 Cliente - contraseñas y códigos.svg]]
 
-*Figura 3.178. Diagrama de clases: Cliente - contraseñas y códigos. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.178. Diagrama de clases: Cliente - contraseñas y códigos. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.179
 
-![[Documentación/50 Cliente - idioma e instrucciones.png]]
+![[Documentación/50 Cliente - idioma e instrucciones.svg]]
 
-*Figura 3.179. Diagrama de clases: Cliente - idioma e instrucciones. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.179. Diagrama de clases: Cliente - idioma e instrucciones. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.180
 
-![[Documentación/51 Cliente - composición de servicios de sesión.png]]
+![[Documentación/51 Cliente - composición de servicios de sesión.svg]]
 
-*Figura 3.180. Diagrama de clases: Cliente - composición de servicios de sesión. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.180. Diagrama de clases: Cliente - composición de servicios de sesión. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 #### C.5.14 Comunicación y errores del cliente
 
 ##### Figura 3.181
 
-![[Documentación/52 Comunicación - canales y recuperación.png]]
+![[Documentación/52 Comunicación - canales y recuperación.svg]]
 
-*Figura 3.181. Diagrama de clases: Comunicación - canales y recuperación. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.181. Diagrama de clases: Comunicación - canales y recuperación. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.182
 
-![[Documentación/53 Comunicación - configuración y llamadas WCF.png]]
+![[Documentación/53 Comunicación - configuración y llamadas WCF.svg]]
 
-*Figura 3.182. Diagrama de clases: Comunicación - configuración y llamadas WCF. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.182. Diagrama de clases: Comunicación - configuración y llamadas WCF. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.183
 
-![[Documentación/54 Cliente - errores y registros.png]]
+![[Documentación/54 Cliente - errores y registros.svg]]
 
-*Figura 3.183. Diagrama de clases: Cliente - errores y registros. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.183. Diagrama de clases: Cliente - errores y registros. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 #### C.5.15 Infraestructura del servidor
 
 ##### Figura 3.184
 
-![[Documentación/55 Servidor - inicio y composición de servicios.png]]
+![[Documentación/55 Servidor - inicio y composición de servicios.svg]]
 
-*Figura 3.184. Diagrama de clases: Servidor - inicio y composición de servicios. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.184. Diagrama de clases: Servidor - inicio y composición de servicios. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.185
 
-![[Documentación/56 Servidor - trabajo periódico y ciclo de vida.png]]
+![[Documentación/56 Servidor - trabajo periódico y ciclo de vida.svg]]
 
-*Figura 3.185. Diagrama de clases: Servidor - trabajo periódico y ciclo de vida. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.185. Diagrama de clases: Servidor - trabajo periódico y ciclo de vida. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.186
 
-![[Documentación/57 Servidor - errores WCF y correlación.png]]
+![[Documentación/57 Servidor - errores WCF y correlación.svg]]
 
-*Figura 3.186. Diagrama de clases: Servidor - errores WCF y correlación. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.186. Diagrama de clases: Servidor - errores WCF y correlación. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.187
 
-![[Documentación/58 Servidor - registros y diagnósticos.png]]
+![[Documentación/58 Servidor - registros y diagnósticos.svg]]
 
-*Figura 3.187. Diagrama de clases: Servidor - registros y diagnósticos. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.187. Diagrama de clases: Servidor - registros y diagnósticos. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 #### C.5.16 Validaciones y auxiliares
 
 ##### Figura 3.188
 
-![[Documentación/59 Validación - cuentas en cliente.png]]
+![[Documentación/59 Validación - cuentas en cliente.svg]]
 
-*Figura 3.188. Diagrama de clases: Validación - cuentas en cliente. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.188. Diagrama de clases: Validación - cuentas en cliente. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.189
 
-![[Documentación/60 Validación - reglas del servidor.png]]
+![[Documentación/60 Validación - reglas del servidor.svg]]
 
-*Figura 3.189. Diagrama de clases: Validación - reglas del servidor. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.189. Diagrama de clases: Validación - reglas del servidor. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.190
 
-![[Documentación/61 Validación - códigos, partidas e imágenes.png]]
+![[Documentación/61 Validación - códigos, partidas e imágenes.svg]]
 
-*Figura 3.190. Diagrama de clases: Validación - códigos, partidas e imágenes. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.190. Diagrama de clases: Validación - códigos, partidas e imágenes. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.191
 
-![[Documentación/62 Auxiliares - contraseñas y configuración.png]]
+![[Documentación/62 Auxiliares - contraseñas y configuración.svg]]
 
-*Figura 3.191. Diagrama de clases: Auxiliares - contraseñas y configuración. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.191. Diagrama de clases: Auxiliares - contraseñas y configuración. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 #### C.5.17 Proxies WCF: servicios
 
 ##### Figura 3.192
 
-![[Documentación/63 Proxy - cuentas, sesión y perfil.png]]
+![[Documentación/63 Proxy - cuentas, sesión y perfil.svg]]
 
-*Figura 3.192. Diagrama de clases: Proxy - cuentas, sesión y perfil. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.192. Diagrama de clases: Proxy - cuentas, sesión y perfil. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.193
 
-![[Documentación/64 Proxy - preferencias y clasificación.png]]
+![[Documentación/64 Proxy - preferencias y clasificación.svg]]
 
-*Figura 3.193. Diagrama de clases: Proxy - preferencias y clasificación. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.193. Diagrama de clases: Proxy - preferencias y clasificación. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.194
 
-![[Documentación/65 Proxy - Friendship.png]]
+![[Documentación/65 Proxy - Friendship.svg]]
 
-*Figura 3.194. Diagrama de clases: Proxy - Friendship. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.194. Diagrama de clases: Proxy - Friendship. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.195
 
-![[Documentación/66 Proxy - MatchLobby.png]]
+![[Documentación/66 Proxy - MatchLobby.svg]]
 
-*Figura 3.195. Diagrama de clases: Proxy - MatchLobby. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.195. Diagrama de clases: Proxy - MatchLobby. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.196
 
-![[Documentación/67 Proxy - MatchCatalog.png]]
+![[Documentación/67 Proxy - MatchCatalog.svg]]
 
-*Figura 3.196. Diagrama de clases: Proxy - MatchCatalog. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.196. Diagrama de clases: Proxy - MatchCatalog. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.197
 
-![[Documentación/68 Proxy - GameplayMatch.png]]
+![[Documentación/68 Proxy - GameplayMatch.svg]]
 
-*Figura 3.197. Diagrama de clases: Proxy - GameplayMatch. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.197. Diagrama de clases: Proxy - GameplayMatch. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.198
 
-![[Documentación/69 Proxy - MatchChat.png]]
+![[Documentación/69 Proxy - MatchChat.svg]]
 
-*Figura 3.198. Diagrama de clases: Proxy - MatchChat. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.198. Diagrama de clases: Proxy - MatchChat. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 #### C.5.18 Proxies WCF: modelos de datos
 
 ##### Figura 3.199
 
-![[Documentación/70 Proxy - datos de cuentas y sesión.png]]
+![[Documentación/70 Proxy - datos de cuentas y sesión.svg]]
 
-*Figura 3.199. Diagrama de clases: Proxy - datos de cuentas y sesión. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.199. Diagrama de clases: Proxy - datos de cuentas y sesión. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.200
 
-![[Documentación/71 Proxy - datos de perfil, preferencias y clasificación.png]]
+![[Documentación/71 Proxy - datos de perfil, preferencias y clasificación.svg]]
 
-*Figura 3.200. Diagrama de clases: Proxy - datos de perfil, preferencias y clasificación. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.200. Diagrama de clases: Proxy - datos de perfil, preferencias y clasificación. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.201
 
-![[Documentación/72 Proxy - datos de amistades y chat.png]]
+![[Documentación/72 Proxy - datos de amistades y chat.svg]]
 
-*Figura 3.201. Diagrama de clases: Proxy - datos de amistades y chat. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.201. Diagrama de clases: Proxy - datos de amistades y chat. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.202
 
-![[Documentación/73 Proxy - datos de lobby y catálogo.png]]
+![[Documentación/73 Proxy - datos de lobby y catálogo.svg]]
 
-*Figura 3.202. Diagrama de clases: Proxy - datos de lobby y catálogo. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.202. Diagrama de clases: Proxy - datos de lobby y catálogo. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.203
 
-![[Documentación/74 Proxy - estado, jugadas e historial.png]]
+![[Documentación/74 Proxy - estado, jugadas e historial.svg]]
 
-*Figura 3.203. Diagrama de clases: Proxy - estado, jugadas e historial. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.203. Diagrama de clases: Proxy - estado, jugadas e historial. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 #### C.5.19 Entidades y contexto de Entity Framework
 
 ##### Figura 3.204
 
-![[Documentación/75 EF - cuentas, preferencias y verificación.png]]
+![[Documentación/75 EF - cuentas, preferencias y verificación.svg]]
 
-*Figura 3.204. Diagrama de clases: EF - cuentas, preferencias y verificación. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.204. Diagrama de clases: EF - cuentas, preferencias y verificación. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.205
 
-![[Documentación/76 EF - partidas y participantes.png]]
+![[Documentación/76 EF - partidas y participantes.svg]]
 
-*Figura 3.205. Diagrama de clases: EF - partidas y participantes. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.205. Diagrama de clases: EF - partidas y participantes. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.206
 
-![[Documentación/77 EF - chat y moderación.png]]
+![[Documentación/77 EF - chat y moderación.svg]]
 
-*Figura 3.206. Diagrama de clases: EF - chat y moderación. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.206. Diagrama de clases: EF - chat y moderación. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 #### C.5.20 Recursos generados del cliente
 
 ##### Figura 3.207
 
-![[Documentación/78 Recursos generados del cliente.png]]
+![[Documentación/78 Recursos generados del cliente.svg]]
 
-*Figura 3.207. Diagrama de clases: Recursos generados del cliente. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.207. Diagrama de clases: Recursos generados del cliente. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 #### C.5.21 Contratos complementarios
 
 ##### Figura 3.208
 
-![[Documentación/79 Contratos - fallos de cuentas, perfil y preferencias.png]]
+![[Documentación/79 Contratos - fallos de cuentas, perfil y preferencias.svg]]
 
-*Figura 3.208. Diagrama de clases: Contratos - fallos de cuentas, perfil y preferencias. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.208. Diagrama de clases: Contratos - fallos de cuentas, perfil y preferencias. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*
 
 ##### Figura 3.209
 
-![[Documentación/80 Contratos - tipos residuales de registro.png]]
+![[Documentación/80 Contratos - tipos residuales de registro.svg]]
 
-*Figura 3.209. Diagrama de clases: Contratos - tipos residuales de registro. Fuente: elaboración propia en Enterprise Architect a partir del código del proyecto.*
+*Figura 3.209. Diagrama de clases: Contratos - tipos residuales de registro. Fuente: elaboración propia en PlantUML a partir del código del proyecto.*

@@ -1,0 +1,157 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 45
+skinparam ranksep 55
+title 37 Gameplay - reglas del juego
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+class "Match\n<size:10>ReversiGameSystem.Server.Application.Matches</size>" as E625 {
+  - _currentTurnSeatNumber : int?
+  - _turnStartedAtUtc : DateTime?
+  + Id : long
+  + Code : string?
+  + State : string
+  + TurnDurationSeconds : int
+  + CountsTowardStatistics : bool
+  + StartedAtUtc : DateTime?
+  + Participants : MatchParticipant[]
+  + IsPrivate : bool
+  + InitialBoard : int[]
+  + Board : int[]
+  + MatchStateVersion : long
+  + CurrentTurnSeatNumber : int?
+  + TurnStartedAtUtc : DateTime?
+  + LastMove : MatchMove?
+  + SkippedSeatNumber : int?
+  + Moves : List<MatchMove>
+  + EndReason : string?
+  + WinnerSeatNumber : int?
+  + AbandoningSeatNumber : int?
+  + EndedAtUtc : DateTime?
+  + IsPersistencePending : bool
+  + SyncRoot : object
+  --
+  + CreateSnapshot() : Match
+}
+class "MatchParticipant\n<size:10>ReversiGameSystem.Server.Application.Matches</size>" as E627 {
+  + SeatNumber : int
+  + AccountId : long
+  + IsSystem : bool
+  + IsGuest : bool
+  + DisplayName : string
+  + ConsecutiveTimeoutCount : int
+  --
+  + CreateSnapshot() : MatchParticipant
+}
+class "MatchMove\n<size:10>ReversiGameSystem.Server.Application.Matches</size>" as E628 {
+  + MoveNumber : int
+  + SeatNumber : int
+  + Row : int
+  + Column : int
+  + PlayedAtUtc : DateTime
+  + FlippedPieceCount : int
+  + Origin : string
+  --
+  + CreateSnapshot() : MatchMove
+}
+class "GameplayMatchRules\n<size:10>ReversiGameSystem.Server.Application.Matches</size>" as E697 {
+  + {static} MaximumConsecutiveTimeouts : int {readOnly}
+  - {static} BlackSeatNumber : int {readOnly}
+  - {static} WhiteSeatNumber : int {readOnly}
+  - {static} RandomSyncRoot : object
+  - {static} MoveRandom : Random
+  + {static} SystemMoveDelay : TimeSpan
+  --
+  + {static} ApplySystemMoveIfReady(match : Match, now : DateTime) : bool
+  + {static} InitializeStartedMatch(match : Match, startedAtUtc : DateTime) : void
+  + {static} ValidatePlacement(match : Match, seatNumber : int, placement : MatchPlacement) : MatchResult<MatchParticipant>
+  + {static} ApplyPlayerMove(match : Match, placement : MatchPlacement, playedAtUtc : DateTime) : MatchStatus
+  + {static} ApplyTimeoutIfExpired(match : Match, now : DateTime) : bool
+  + {static} ForfeitByParticipant(match : Match, seatNumber : int, endedAtUtc : DateTime) : MatchStatus
+  + {static} ConcludeAsInconclusiveByDisconnection(match : Match, seatNumber : int, endedAtUtc : DateTime) : MatchStatus
+  + {static} IsParticipant(match : Match, accountId : long) : bool
+}
+class "MatchPlacement\n<size:10>ReversiGameSystem.Server.Application.Matches</size>" as E698 {
+  + MatchId : long
+  + ExpectedVersion : long
+  + Row : int
+  + Column : int
+}
+class "ReversiEngine\n<size:10>ReversiGameSystem.Server.Domain.Matches</size>" as E699 {
+  + {static} Empty : int {readOnly}
+  + {static} Black : int {readOnly}
+  + {static} White : int {readOnly}
+  + {static} BoardSize : int {readOnly}
+  + {static} CellCount : int {readOnly}
+  - {static} RowOffsets : int[]
+  - {static} ColumnOffsets : int[]
+  --
+  + {static} CreateInitialBoard() : int[]
+  + {static} ApplyMove(board : int[], row : int, column : int, disc : int) : int[]
+  + {static} HasValidMoves(board : int[], disc : int) : bool
+  + {static} IsLegalMove(board : int[], row : int, column : int, disc : int) : bool
+}
+class "MatchStates\n<size:10>ReversiGameSystem.Server.Domain.Matches</size>" as E700 {
+  + {static} Waiting : string {readOnly}
+  + {static} InProgress : string {readOnly}
+  + {static} Finished : string {readOnly}
+  + {static} Cancelled : string {readOnly}
+  + {static} Inconclusive : string {readOnly}
+}
+class "MoveOrigins\n<size:10>ReversiGameSystem.Server.Domain.Matches</size>" as E701 {
+  + {static} Player : string {readOnly}
+  + {static} Timeout : string {readOnly}
+  + {static} System : string {readOnly}
+}
+class "MatchEndReasons\n<size:10>ReversiGameSystem.Server.Domain.Matches</size>" as E702 {
+  + {static} BoardFull : string {readOnly}
+  + {static} NoLegalMoves : string {readOnly}
+  + {static} Inactivity : string {readOnly}
+  + {static} Abandonment : string {readOnly}
+  + {static} CreatorCancelled : string {readOnly}
+  + {static} ConnectionLost : string {readOnly}
+}
+class "BoardCoordinate\n<size:10>ReversiGameSystem.Server.Application.Matches</size>" as E710 <<dataType>> {
+  ~ Row : int
+  ~ Column : int
+}
+E697 -[hidden]down-> E699
+E702 -[hidden]down-> E698
+E698 -[hidden]down-> E627
+E627 -[hidden]down-> E625
+E710 -[hidden]down-> E701
+E697 -[hidden]right-> E700
+E700 -[hidden]right-> E702
+E702 -[hidden]right-> E710
+E698 -[hidden]right-> E701
+E710 -[hidden]right-> E628
+E625 --> "+Participants\n0..*" E627
+E625 --> "+LastMove\n0..1" E628
+E625 --> "+Moves\n0..*" E628
+E697 ..> E699
+E697 ..> E625
+E697 ..> E627
+E697 ..> E628
+E697 ..> E698
+E697 ..> E700
+E697 ..> E701
+E697 ..> E702
+E697 ..> E710
+E625 ..> E699
+E625 ..> E700
+E628 ..> E701
+@enduml

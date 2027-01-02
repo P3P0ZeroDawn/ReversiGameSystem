@@ -26,6 +26,7 @@
           <Property Name="timeZoneId" Type="varchar" MaxLength="100" />
           <Property Name="boardBackgroundUri" Type="nvarchar" MaxLength="2048" />
           <Property Name="pieceStyleCode" Type="varchar" MaxLength="20" Nullable="false" />
+          <Property Name="useCustomBoardBackground" Type="bit" Nullable="false" />
         </EntityType>
         <EntityType Name="ChatMessage">
           <Key>
@@ -87,6 +88,9 @@
           <Property Name="endReasonCode" Type="varchar" MaxLength="30" />
           <Property Name="currentTurnSeatNumber" Type="tinyint" />
           <Property Name="turnStartedAtUtc" Type="datetime2" Precision="3" />
+          <Property Name="isPrivate" Type="bit" Nullable="false" />
+          <Property Name="invitedAccountId" Type="bigint" />
+          <Property Name="invitationConfirmedAtUtc" Type="datetime2" Precision="3" />
         </EntityType>
         <EntityType Name="GameMove">
           <Key>
@@ -280,6 +284,18 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <Association Name="FK_GameMatch_InvitedAccount">
+          <End Role="Account" Type="Self.Account" Multiplicity="0..1" />
+          <End Role="GameMatch" Type="Self.GameMatch" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Account">
+              <PropertyRef Name="accountId" />
+            </Principal>
+            <Dependent Role="GameMatch">
+              <PropertyRef Name="invitedAccountId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
         <Association Name="FK_GameMatch_MatchParticipant">
           <End Role="MatchParticipant" Type="Self.MatchParticipant" Multiplicity="0..1" />
           <End Role="GameMatch" Type="Self.GameMatch" Multiplicity="*" />
@@ -422,6 +438,10 @@
             <End Role="Account" EntitySet="Account" />
             <End Role="Friendship" EntitySet="Friendship" />
           </AssociationSet>
+          <AssociationSet Name="FK_GameMatch_InvitedAccount" Association="Self.FK_GameMatch_InvitedAccount">
+            <End Role="Account" EntitySet="Account" />
+            <End Role="GameMatch" EntitySet="GameMatch" />
+          </AssociationSet>
           <AssociationSet Name="FK_GameMatch_MatchParticipant" Association="Self.FK_GameMatch_MatchParticipant">
             <End Role="MatchParticipant" EntitySet="MatchParticipant" />
             <End Role="GameMatch" EntitySet="GameMatch" />
@@ -472,6 +492,7 @@
           <NavigationProperty Name="Friendship1" Relationship="Self.FK_Friendship_AccountB" FromRole="Account" ToRole="Friendship" />
           <NavigationProperty Name="Friendship2" Relationship="Self.FK_Friendship_RequestedBy" FromRole="Account" ToRole="Friendship" />
           <NavigationProperty Name="MatchParticipant" Relationship="Self.FK_MatchParticipant_Account" FromRole="Account" ToRole="MatchParticipant" />
+          <NavigationProperty Name="GameMatch" Relationship="Self.FK_GameMatch_InvitedAccount" FromRole="Account" ToRole="GameMatch" />
         </EntityType>
         <EntityType Name="AccountSettings">
           <Key>
@@ -482,6 +503,7 @@
           <Property Name="timeZoneId" Type="String" MaxLength="100" FixedLength="false" Unicode="false" />
           <Property Name="boardBackgroundUri" Type="String" MaxLength="2048" FixedLength="false" Unicode="true" />
           <Property Name="pieceStyleCode" Type="String" MaxLength="20" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="useCustomBoardBackground" Type="Boolean" Nullable="false" />
           <NavigationProperty Name="Account" Relationship="Self.FK_AccountSettings_Account" FromRole="AccountSettings" ToRole="Account" />
           <NavigationProperty Name="SupportedLocale" Relationship="Self.FK_AccountSettings_SupportedLocale" FromRole="AccountSettings" ToRole="SupportedLocale" />
         </EntityType>
@@ -554,6 +576,10 @@
           <Property Name="endReasonCode" Type="String" MaxLength="30" FixedLength="false" Unicode="false" />
           <Property Name="currentTurnSeatNumber" Type="Byte" />
           <Property Name="turnStartedAtUtc" Type="DateTime" Precision="3" />
+          <Property Name="isPrivate" Type="Boolean" Nullable="false" />
+          <Property Name="invitedAccountId" Type="Int64" />
+          <Property Name="invitationConfirmedAtUtc" Type="DateTime" Precision="3" />
+          <NavigationProperty Name="Account" Relationship="Self.FK_GameMatch_InvitedAccount" FromRole="GameMatch" ToRole="Account" />
           <NavigationProperty Name="MatchParticipant" Relationship="Self.FK_GameMatch_MatchParticipant" FromRole="GameMatch" ToRole="MatchParticipant" />
           <NavigationProperty Name="GameMove" Relationship="Self.FK_GameMove_GameMatch" FromRole="GameMatch" ToRole="GameMove" />
           <NavigationProperty Name="MatchParticipant1" Relationship="Self.FK_MatchParticipant_GameMatch" FromRole="GameMatch" ToRole="MatchParticipant" />
@@ -777,6 +803,18 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <Association Name="FK_GameMatch_InvitedAccount">
+          <End Role="Account" Type="Self.Account" Multiplicity="0..1" />
+          <End Role="GameMatch" Type="Self.GameMatch" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Account">
+              <PropertyRef Name="accountId" />
+            </Principal>
+            <Dependent Role="GameMatch">
+              <PropertyRef Name="invitedAccountId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
         <Association Name="FK_GameMatch_MatchParticipant">
           <End Role="MatchParticipant" Type="Self.MatchParticipant" Multiplicity="0..1" />
           <End Role="GameMatch" Type="Self.GameMatch" Multiplicity="*" />
@@ -911,6 +949,10 @@
             <End Role="SupportedLocale" EntitySet="SupportedLocale" />
             <End Role="ChatViolation" EntitySet="ChatViolation" />
           </AssociationSet>
+          <AssociationSet Name="FK_GameMatch_InvitedAccount" Association="Self.FK_GameMatch_InvitedAccount">
+            <End Role="Account" EntitySet="Account" />
+            <End Role="GameMatch" EntitySet="GameMatch" />
+          </AssociationSet>
           <AssociationSet Name="FK_GameMatch_MatchParticipant" Association="Self.FK_GameMatch_MatchParticipant">
             <End Role="MatchParticipant" EntitySet="MatchParticipant" />
             <End Role="GameMatch" EntitySet="GameMatch" />
@@ -963,6 +1005,7 @@
                 <ScalarProperty Name="timeZoneId" ColumnName="timeZoneId" />
                 <ScalarProperty Name="boardBackgroundUri" ColumnName="boardBackgroundUri" />
                 <ScalarProperty Name="pieceStyleCode" ColumnName="pieceStyleCode" />
+                <ScalarProperty Name="useCustomBoardBackground" ColumnName="useCustomBoardBackground" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
@@ -1027,6 +1070,9 @@
                 <ScalarProperty Name="endReasonCode" ColumnName="endReasonCode" />
                 <ScalarProperty Name="currentTurnSeatNumber" ColumnName="currentTurnSeatNumber" />
                 <ScalarProperty Name="turnStartedAtUtc" ColumnName="turnStartedAtUtc" />
+                <ScalarProperty Name="isPrivate" ColumnName="isPrivate" />
+                <ScalarProperty Name="invitedAccountId" ColumnName="invitedAccountId" />
+                <ScalarProperty Name="invitationConfirmedAtUtc" ColumnName="invitationConfirmedAtUtc" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

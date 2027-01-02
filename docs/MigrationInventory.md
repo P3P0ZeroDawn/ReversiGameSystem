@@ -427,13 +427,27 @@ vigentes; conservar archivadas las entregas anteriores y la arquitectura histór
 - 5.2, 5.3 y 5.6 actualizadas con la reutilización o sustitución de códigos,
   creación de login/usuario/rol y permisos mediante el instalador, y tiempos SMTP.
   Queda revisar la descripción completa de fallos y respaldos de logging.
-- Sincronizar y reexportar el despliegue (puertos 8090–8099), el modelo de dominio,
-  el esquema de BD y los diagramas de clases afectados por cambios de entidades,
-  contratos y componentes. Partir de los modelos editables de Enterprise Architect;
-  no corregir solo las imágenes exportadas. Revisar las figuras 3.3, 3.205 y 3.206
-  por las columnas eliminadas y contrastar todas las vistas antes del cierre.
-  Comprobar semántica UML, roles y multiplicidades, ausencia de solapamientos y
-  tamaños suficientes para nombres, atributos y operaciones; revisar la exportación.
+- Diagramas EA a PlantUML: **Cerrada**. Las 80 vistas de implementación, dominio,
+  casos de uso y despliegue están actualizados en fuentes editables de
+  `docs/Diagrams/PlantUML`, con SVG y PNG regenerables. `Documentación.md` inserta
+  las 83 figuras SVG y conserva su numeración y pies de figura. Se mantienen los
+  modelos y respaldos de EA y las entregas archivadas. Se corrigió la legibilidad
+  de etiquetas en 22 vistas. El barrido de las 80 vistas no detecta textos ni cajas
+  superpuestos, etiquetas dentro de otras clases ni texto recortado; se contrastaron
+  tipos, miembros, roles y multiplicidades. La navegación de implementación apunta
+  del propietario del campo al tipo referenciado. Casos de uso incluye el actor
+  abstracto común, sus dos especializaciones y correo con notación rectangular.
+  Esquema de BD: **Actualizado**.
+  Pedro sustituyó la figura 3.3 por la exportación del diseñador de EF.
+  El EDMX ya representa las cuatro columnas vigentes
+  de fondo personalizado y privacidad de partidas, incluida la relación con la
+  cuenta invitada. Los repositorios usan ese mapeo y conservan las transacciones,
+  el bloqueo del lobby y las validaciones. Se regeneraron las entidades con T4 y
+  se actualizaron las vistas de clases afectadas. La nueva figura incluye esos
+  campos y excluye los cinco retirados. Pendiente de presentación: ampliar las
+  cajas del diseñador para mostrar completos los nombres truncados con «…».
+  No se modificó la BD. Pasaron las 1821 pruebas del servidor y la comprobación
+  manual de preferencias e invitaciones de Pedro.
 - Completar la revisión visual con la aplicación en ambos idiomas, distintas
   resoluciones y escalas, incluidos diálogos, indicadores, nombres largos,
   imágenes y estados de carga o fallo. No cerrar por inspección de XAML solamente.

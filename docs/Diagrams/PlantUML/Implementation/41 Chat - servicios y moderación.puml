@@ -1,0 +1,164 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 160
+skinparam ranksep 160
+title 41 Chat - servicios y moderación
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+class "SessionStore\n<size:10>ReversiGameSystem.Server.Application.Accounts</size>" as E425 {
+  - {static} DefaultLifetime : TimeSpan
+  - {static} DefaultConnectivityTimeout : TimeSpan
+  - {static} DefaultInactivityLifetime : TimeSpan
+  - _authenticated : Dictionary<string, AuthenticatedSession>
+  - _guests : Dictionary<string, GuestSession>
+  - _activity : Dictionary<string, SessionActivity>
+  - _sessionSync : object
+  - _clock : IUtcClock
+  - _sessionLifetime : TimeSpan
+  - _connectivityTimeout : TimeSpan
+  - _inactivityLifetime : TimeSpan
+  - _logger : ILogger<SessionStore>
+  + SessionOpened : Action<string, long?>?
+  + SessionConnectivityChanged : Action<string, long?, bool>?
+  + SessionRevoked : Action<string>?
+  --
+  + CalculateExpirationUtc() : DateTime
+  + ProtectMatchSessions(matchId : long, participantAccountIds : long[]) : void
+  + ProtectLobbySession(sessionToken : string, matchId : long) : void
+  + RenewLobbySessions(matchId : long, endedAtUtc : DateTime) : void
+  + RenewMatchSessions(matchId : long, endedAtUtc : DateTime) : void
+  + TryAddAuthenticated(session : AuthenticatedSession) : bool
+  + UpdateAccountUsername(accountId : long, username : string) : void
+  + TryReserveGuest(session : GuestSession) : bool
+  + FindAuthenticated(sessionToken : string) : SessionResult<AuthenticatedSession>
+  + FindGuest(sessionToken : string) : SessionResult<GuestSession>
+  + IsGuestActive(sessionToken : string) : bool
+  + RecordSessionHeartbeat(sessionToken : string) : SessionStatus
+  + RevokeSession(sessionToken : string) : void
+  + RevokeAccountSessions(accountId : long) : void
+  + RemoveExpiredSessions() : void
+  + ProcessConnectivityAndExpirations() : void
+}
+interface "IUtcClock\n<size:10>ReversiGameSystem.Server.Application.Common</size>" as E450 <<interface>> {
+  + UtcNow : DateTime
+}
+class "MatchDatabase\n<size:10>ReversiGameSystem.Server.Persistence.Matches</size>" as E624 {
+  - {static} ManualMoveSourceCode : string {readOnly}
+  ~ {static} SystemParticipantTypeCode : string {readOnly}
+  ~ {static} GuestParticipantTypeCode : string {readOnly}
+  - {static} SystemMoveSourceCode : string {readOnly}
+  - {static} TimeoutMoveSourceCode : string {readOnly}
+  ~ {static} WaitingStatusCode : string {readOnly}
+  ~ {static} InProgressStatusCode : string {readOnly}
+  ~ {static} FinishedStatusCode : string {readOnly}
+  ~ {static} CancelledStatusCode : string {readOnly}
+  ~ {static} InconclusiveStatusCode : string {readOnly}
+  - {static} WinnerResultCode : string {readOnly}
+  - {static} LossResultCode : string {readOnly}
+  ~ {static} LobbyLockResource : string {readOnly}
+  - {static} LockTimeoutMilliseconds : int {readOnly}
+  - {static} LockUnavailableErrorNumber : int {readOnly}
+  - {static} LockUnavailableErrorState : int {readOnly}
+  - {static} LockResourcePrefix : string {readOnly}
+  --
+  ~ {static} MatchLockResource(matchId : long) : string
+  ~ {static} AcquireTransactionLock(context : ReversiGameSystemEntities, resource : string) : void
+  ~ {static} Map(match : GameMatch) : Match
+  ~ {static} MoveSourceCode(origin : string) : string
+  ~ {static} MoveOrigin(sourceCode : string) : string
+  ~ {static} IsConcludedState(state : string?) : bool
+  ~ {static} IsConcludedStatusCode(statusCode : string?) : bool
+  ~ {static} MapStatusCode(state : string) : string
+  ~ {static} LoadStatisticalParticipants(context : ReversiGameSystemEntities, reportExclusion : Action<InvalidDataException>?, accountId : long?) : (Model.MatchParticipant[] Participants, bool HasExcludedMatches)
+  ~ {static} MapValidMatches(matches : IEnumerable<GameMatch>, reportExclusion : Action<InvalidDataException>?) : (Match[] Matches, bool HasExcludedMatches)
+}
+interface "IMatchChatService\n<size:10>ReversiGameSystem.Server.Contracts.Services</size>" as E721 <<interface>> {
+  + {abstract} OpenChatChannel(sessionToken : string, matchId : long) : void
+  + {abstract} SendChatMessage(sessionToken : string, matchId : long, content : string) : MatchChatEntry
+  + {abstract} GetChatHistory(sessionToken : string, matchId : long) : MatchChatEntry[]
+}
+class "MatchChatService\n<size:10>ReversiGameSystem.Server.ServiceApi</size>" as E723 {
+  - _applicationService : ChatApplicationService
+  - _callbackSubscriptions : MatchCallbackSubscriptions<IMatchChatServiceCallback>
+  --
+  + OpenChatChannel(sessionToken : string, matchId : long) : void
+  + SendChatMessage(sessionToken : string, matchId : long, content : string) : MatchChatEntry
+  + GetChatHistory(sessionToken : string, matchId : long) : MatchChatEntry[]
+  ~ {static} CreateChatFault(failure : ChatFailure, mute : ChatMute?) : FaultException<ChatFault>
+}
+class "ChatApplicationService\n<size:10>ReversiGameSystem.Server.Application.Chat</size>" as E724 {
+  - {static} MaximumMessagesPerWindow : int {readOnly}
+  - {static} MessageRateWindow : TimeSpan
+  - _sessions : SessionStore
+  - _chat : IChatRepository
+  - _clock : IUtcClock
+  --
+  + EvaluateParticipantAccess(sessionToken : string, matchId : long) : ChatStatus
+  + PrepareChatChannel(sessionToken : string, matchId : long) : ChatChannelAccess
+  + SubmitChatMessage(sessionToken : string, matchId : long, content : string) : ChatMessageSubmission
+  + LoadChatHistory(sessionToken : string, matchId : long) : ChatHistory
+  + CanReceiveMuteNotification(mutedSessionToken : string, recipientSessionToken : string, matchId : long) : bool
+}
+interface "IChatRepository\n<size:10>ReversiGameSystem.Server.Application.Chat</size>" as E725 <<interface>> {
+  + {abstract} EvaluateParticipantAccess(accountId : long, matchId : long) : ChatStatus
+  + {abstract} LoadChannelAccess(accountId : long, matchId : long, nowUtc : DateTime) : ChatChannelAccess
+  + {abstract} ProcessMessageSubmission(accountId : long, matchId : long, content : string, maximumMessages : int, rateWindow : TimeSpan) : ChatMessageSubmission
+  + {abstract} LoadMessageHistory(accountId : long, matchId : long) : ChatHistory
+}
+class "ChatRepository\n<size:10>ReversiGameSystem.Server.Persistence.Chat</size>" as E726 {
+  - {static} ActiveAccountStatusCode : string {readOnly}
+  - {static} InProgressMatchStatusCode : string {readOnly}
+  - {static} SystemParticipantTypeCode : string {readOnly}
+  - {static} GuestParticipantTypeCode : string {readOnly}
+  - {static} AccountLockResourcePrefix : string {readOnly}
+  - {static} MatchLockResourcePrefix : string {readOnly}
+  - _clock : IUtcClock
+  --
+  + EvaluateParticipantAccess(accountId : long, matchId : long) : ChatStatus
+  + LoadChannelAccess(accountId : long, matchId : long, nowUtc : DateTime) : ChatChannelAccess
+  + LoadMessageHistory(accountId : long, matchId : long) : ChatHistory
+  + ProcessMessageSubmission(accountId : long, matchId : long, content : string, maximumMessages : int, rateWindow : TimeSpan) : ChatMessageSubmission
+}
+class "ChatContentPolicy\n<size:10>ReversiGameSystem.Server.Domain.Chat</size>" as E727 {
+  + {static} MaximumMessageLength : int {readOnly}
+  + {static} ViolationsRequiredForMute : int {readOnly}
+  + {static} RepeatedViolationsReasonCode : string {readOnly}
+  + {static} ViolationWindow : TimeSpan
+  + {static} MuteDuration : TimeSpan
+  --
+  + {static} Matches(content : string, pattern : string) : bool
+}
+E721 -[hidden]down-> E723
+E724 -[hidden]down-> E425
+E721 -[hidden]right-> E724
+E723 -[hidden]right-> E425
+E724 -[hidden]right-> E725
+E725 -[hidden]right-> E727
+E727 -[hidden]right-> E726
+E726 -[hidden]right-> E624
+E723 ..|> E721
+E723 --> "-_applicationService\n1" E724
+E724 --> "-_sessions\n1" E425
+E724 --> "-_chat\n1" E725
+E724 --> "-_clock\n1" E450
+E726 ..|> E725
+E726 --> "-_clock\n1" E450
+E724 ..> E727
+E726 ..> E727
+E726 ..> E624
+E425 -right-> "-_clock\n1" E450
+@enduml

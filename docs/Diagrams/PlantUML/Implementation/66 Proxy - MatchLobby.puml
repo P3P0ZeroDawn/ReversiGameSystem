@@ -1,0 +1,125 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 45
+skinparam ranksep 55
+title 66 Proxy - MatchLobby
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+class "MatchLobbyClient\n<size:10>ReversiGameSystem.Matches</size>" as E615 {
+  - {static} ReconnectionWindowSeconds : int {readOnly}
+  - {static} CorrelationHeader : string {readOnly}
+  - {static} DiagnosticsNamespace : string {readOnly}
+  - {static} ReconnectionWindow : TimeSpan
+  - _sessionToken : string
+  - _logger : ILogger<MatchLobbyClient>
+  - _lobbyDataLock : object
+  - _channel : DuplexChannel<Proxy.MatchLobbyServiceClient, Proxy.IMatchLobbyService>
+  - _currentLobby : LobbySnapshot?
+  - _invitationEmailCorrelationId : string?
+  - _hasLobbySubscription : bool
+  ~ MatchStarted : Action<MatchStateSnapshot>?
+  ~ LobbyClosed : Action<long>?
+  ~ LobbyRestored : Action<LobbySnapshot>?
+  ~ ConnectionStateChanged : Action<ChannelConnectionState>?
+  ~ RecoveryFailed : Action<Exception>?
+  ~ InvitationEmailCorrelationId : string?
+  --
+  ~ StopLobby() : Task
+  ~ NotifyNetworkLost() : void
+  ~ NotifyNetworkRecovered() : void
+  ~ ReadCurrentLobby() : LobbySnapshot
+  ~ CreateMatch(turnDurationSeconds : int, cancellation : CancellationToken) : Task<MatchStatus>
+  ~ InviteToMatch(friendAccountId : long, turnDurationSeconds : int, cancellation : CancellationToken) : Task<MatchStatus>
+  ~ JoinMatch(matchCode : string, cancellation : CancellationToken) : Task<MatchStatus>
+  ~ ChangeTurnDuration(matchId : long, turnDurationSeconds : int, cancellation : CancellationToken) : Task<MatchStatus>
+  ~ CancelMatch(matchId : long, cancellation : CancellationToken) : Task<MatchStatus>
+  ~ StartSystemMatch(matchId : long, cancellation : CancellationToken) : Task<MatchStatus>
+  + OnMatchStarted(state : Proxy.MatchStateSnapshot) : void
+  + OnLobbyClosed(matchId : long) : void
+  + Dispose() : void
+}
+interface "IMatchLobbyService\n<size:10>ReversiGameSystem.ServerProxy</size>" as E906 <<interface>> {
+  + {abstract} OpenLobbyChannel(sessionToken : string, matchId : long) : void
+  + {abstract} OpenLobbyChannelAsync(sessionToken : string, matchId : long) : System.Threading.Tasks.Task
+  + {abstract} CreateMatch(sessionToken : string, configuration : ReversiGameSystem.ServerProxy.MatchConfiguration) : ReversiGameSystem.ServerProxy.LobbySnapshot
+  + {abstract} CreateMatchAsync(sessionToken : string, configuration : ReversiGameSystem.ServerProxy.MatchConfiguration) : System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.LobbySnapshot>
+  + {abstract} InviteToMatch(sessionToken : string, friendAccountId : long, configuration : ReversiGameSystem.ServerProxy.MatchConfiguration) : ReversiGameSystem.ServerProxy.LobbySnapshot
+  + {abstract} InviteToMatchAsync(sessionToken : string, friendAccountId : long, configuration : ReversiGameSystem.ServerProxy.MatchConfiguration) : System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.LobbySnapshot>
+  + {abstract} JoinMatch(sessionToken : string, matchCode : string) : ReversiGameSystem.ServerProxy.LobbySnapshot
+  + {abstract} JoinMatchAsync(sessionToken : string, matchCode : string) : System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.LobbySnapshot>
+  + {abstract} ChangeTurnDuration(sessionToken : string, matchId : long, turnDurationSeconds : int) : ReversiGameSystem.ServerProxy.LobbySnapshot
+  + {abstract} ChangeTurnDurationAsync(sessionToken : string, matchId : long, turnDurationSeconds : int) : System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.LobbySnapshot>
+  + {abstract} StartSystemMatch(sessionToken : string, matchId : long) : ReversiGameSystem.ServerProxy.MatchStateSnapshot
+  + {abstract} StartSystemMatchAsync(sessionToken : string, matchId : long) : System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.MatchStateSnapshot>
+  + {abstract} CancelMatch(sessionToken : string, matchId : long) : void
+  + {abstract} CancelMatchAsync(sessionToken : string, matchId : long) : System.Threading.Tasks.Task
+  + {abstract} GetLobbyState(sessionToken : string, matchId : long) : ReversiGameSystem.ServerProxy.LobbySnapshot
+  + {abstract} GetLobbyStateAsync(sessionToken : string, matchId : long) : System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.LobbySnapshot>
+}
+interface "IMatchLobbyServiceCallback\n<size:10>ReversiGameSystem.ServerProxy</size>" as E907 <<interface>> {
+  + {abstract} OnMatchStarted(state : ReversiGameSystem.ServerProxy.MatchStateSnapshot) : void
+  + {abstract} OnLobbyClosed(matchId : long) : void
+}
+interface "IMatchLobbyServiceChannel\n<size:10>ReversiGameSystem.ServerProxy</size>" as E908 <<interface>> {
+}
+class "MatchLobbyServiceClient\n<size:10>ReversiGameSystem.ServerProxy</size>" as E909 {
+  + OpenLobbyChannel(sessionToken : string, matchId : long) : void
+  + OpenLobbyChannelAsync(sessionToken : string, matchId : long) : System.Threading.Tasks.Task
+  + CreateMatch(sessionToken : string, configuration : ReversiGameSystem.ServerProxy.MatchConfiguration) : ReversiGameSystem.ServerProxy.LobbySnapshot
+  + CreateMatchAsync(sessionToken : string, configuration : ReversiGameSystem.ServerProxy.MatchConfiguration) : System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.LobbySnapshot>
+  + InviteToMatch(sessionToken : string, friendAccountId : long, configuration : ReversiGameSystem.ServerProxy.MatchConfiguration) : ReversiGameSystem.ServerProxy.LobbySnapshot
+  + InviteToMatchAsync(sessionToken : string, friendAccountId : long, configuration : ReversiGameSystem.ServerProxy.MatchConfiguration) : System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.LobbySnapshot>
+  + JoinMatch(sessionToken : string, matchCode : string) : ReversiGameSystem.ServerProxy.LobbySnapshot
+  + JoinMatchAsync(sessionToken : string, matchCode : string) : System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.LobbySnapshot>
+  + ChangeTurnDuration(sessionToken : string, matchId : long, turnDurationSeconds : int) : ReversiGameSystem.ServerProxy.LobbySnapshot
+  + ChangeTurnDurationAsync(sessionToken : string, matchId : long, turnDurationSeconds : int) : System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.LobbySnapshot>
+  + StartSystemMatch(sessionToken : string, matchId : long) : ReversiGameSystem.ServerProxy.MatchStateSnapshot
+  + StartSystemMatchAsync(sessionToken : string, matchId : long) : System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.MatchStateSnapshot>
+  + CancelMatch(sessionToken : string, matchId : long) : void
+  + CancelMatchAsync(sessionToken : string, matchId : long) : System.Threading.Tasks.Task
+  + GetLobbyState(sessionToken : string, matchId : long) : ReversiGameSystem.ServerProxy.LobbySnapshot
+  + GetLobbyStateAsync(sessionToken : string, matchId : long) : System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.LobbySnapshot>
+}
+interface "IMatchLobbyServiceCallback1\n<size:10>ReversiGameSystem.ServerProxy</size>" as E931 <<interface>> {
+  + {abstract} OnMatchStarted(state : ReversiGameSystem.ServerProxy.MatchStateSnapshot) : void
+  + {abstract} OnMatchStartedAsync(state : ReversiGameSystem.ServerProxy.MatchStateSnapshot) : System.Threading.Tasks.Task
+  + {abstract} OnLobbyClosed(matchId : long) : void
+  + {abstract} OnLobbyClosedAsync(matchId : long) : System.Threading.Tasks.Task
+}
+interface "IMatchLobbyServiceCallback1Channel\n<size:10>ReversiGameSystem.ServerProxy</size>" as E932 <<interface>> {
+}
+class "MatchLobbyServiceCallback1Client\n<size:10>ReversiGameSystem.ServerProxy</size>" as E933 {
+  + OnMatchStarted(state : ReversiGameSystem.ServerProxy.MatchStateSnapshot) : void
+  + OnMatchStartedAsync(state : ReversiGameSystem.ServerProxy.MatchStateSnapshot) : System.Threading.Tasks.Task
+  + OnLobbyClosed(matchId : long) : void
+  + OnLobbyClosedAsync(matchId : long) : System.Threading.Tasks.Task
+}
+E908 -[hidden]down-> E909
+E615 -[hidden]down-> E907
+E906 -[hidden]right-> E933
+E933 -[hidden]right-> E931
+E931 -[hidden]right-> E908
+E908 -[hidden]right-> E932
+E932 -[hidden]right-> E615
+E909 ..|> E906
+E933 ..|> E931
+E615 ..|> E907
+E615 --> "-_channel\n1" E909
+E615 --> "-_channel\n1" E906
+E932 --|> E931
+E908 --|> E906
+@enduml

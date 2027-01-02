@@ -1,0 +1,122 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 45
+skinparam ranksep 55
+title 39 Gameplay - contrato de estado y jugadas
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+enum "MatchState\n<size:10>ReversiGameSystem.Server.Contracts.Matches</size>" as E645 {
+  Waiting
+  InProgress
+  Finished
+  Cancelled
+  Inconclusive
+}
+interface "IGameplayMatchService\n<size:10>ReversiGameSystem.Server.Contracts.Services</size>" as E691 <<interface>> {
+  + {abstract} OpenMatchChannel(sessionToken : string, matchId : long) : void
+  + {abstract} GetMatchInformation(sessionToken : string, matchId : long) : MatchInformation
+  + {abstract} GetMatchState(sessionToken : string, matchId : long) : MatchStateSnapshot
+  + {abstract} PlacePiece(sessionToken : string, placement : PiecePlacement) : MatchStateSnapshot
+  + {abstract} ForfeitMatch(sessionToken : string, matchId : long) : MatchConclusion
+  + {abstract} ObserveMatch(sessionToken : string, matchId : long) : MatchStateSnapshot
+  + {abstract} GetMatchHistory(sessionToken : string) : MatchHistoryResult
+  + {abstract} GetMatchDetails(sessionToken : string, matchId : long) : MatchDetails
+  + {abstract} GetMoveHistory(sessionToken : string, matchId : long) : MoveRecord[]
+}
+interface "IGameplayMatchServiceCallback\n<size:10>ReversiGameSystem.Server.Contracts.Callbacks</size>" as E692 <<interface>> {
+  + {abstract} OnMatchStateChanged(state : MatchStateSnapshot) : void
+  + {abstract} OnParticipantConnectionChanged(matchId : long, seatNumber : int, isConnected : bool) : void
+}
+class "MatchStateSnapshot\n<size:10>ReversiGameSystem.Server.Contracts.Matches</size>" as E703 {
+  + MatchId : long
+  + MatchStateVersion : long
+  + State : MatchState
+  + Board : BoardCellState[]
+  + BlackPieceCount : int
+  + WhitePieceCount : int
+  + CurrentTurnSeatNumber : int?
+  + TurnStartedAtUtc : DateTime?
+  + LastMove : MoveRecord?
+  + SkippedSeatNumber : int?
+  + Conclusion : MatchConclusion?
+}
+class "PiecePlacement\n<size:10>ReversiGameSystem.Server.Contracts.Matches</size>" as E704 {
+  + MatchId : long
+  + Row : int
+  + Column : int
+  + ExpectedMatchStateVersion : long
+}
+class "MatchConclusion\n<size:10>ReversiGameSystem.Server.Contracts.Matches</size>" as E705 {
+  + MatchId : long
+  + MatchStateVersion : long
+  + Reason : MatchEndReason
+  + WinnerSeatNumber : int?
+  + AbandoningSeatNumber : int?
+  + BlackPieceCount : int
+  + WhitePieceCount : int
+  + EndedAtUtc : DateTime
+  + IsPersistencePending : bool
+}
+class "MoveRecord\n<size:10>ReversiGameSystem.Server.Contracts.Matches</size>" as E706 {
+  + MoveNumber : int
+  + SeatNumber : int
+  + Row : int
+  + Column : int
+  + PlayedAtUtc : DateTime
+  + FlippedPieceCount : int
+  + Origin : MoveOrigin
+}
+enum "BoardCellState\n<size:10>ReversiGameSystem.Server.Contracts.Matches</size>" as E707 {
+  Empty
+  Black
+  White
+}
+enum "MoveOrigin\n<size:10>ReversiGameSystem.Server.Contracts.Matches</size>" as E708 {
+  Manual
+  Timeout
+  System
+}
+enum "MatchEndReason\n<size:10>ReversiGameSystem.Server.Contracts.Matches</size>" as E709 {
+  NoLegalMoves
+  Inactivity
+  Abandonment
+  ConnectionLost
+}
+E691 -[hidden]down-> E704
+E703 -[hidden]down-> E645
+E705 -[hidden]down-> E708
+E709 -[hidden]down-> E707
+E707 -[hidden]down-> E706
+E691 -[hidden]right-> E692
+E692 -[hidden]right-> E703
+E703 -[hidden]right-> E705
+E645 -[hidden]right-> E708
+E705 -[hidden]right-> E709
+E708 -[hidden]right-> E707
+E703 --> "+LastMove\n0..1" E706
+E703 --> "+Conclusion\n0..1" E705
+E691 ..> E692
+E691 ..> E703
+E691 ..> E704
+E691 ..> E705
+E692 ..> E703
+E703 ..> E645
+E703 ..> E707
+E705 ..> E709
+E706 ..> E708
+E691 ..> E706
+@enduml

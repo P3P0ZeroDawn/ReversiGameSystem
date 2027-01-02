@@ -1,0 +1,161 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 100
+skinparam ranksep 120
+title 34 Observación - estado confirmado
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+class "PlayerProfileClient\n<size:10>ReversiGameSystem.Profiles</size>" as E480 {
+  - _sessionToken : string
+  - _logger : ILogger<PlayerProfileClient>
+  - _createClient : Func<Proxy.PlayerProfileServiceClient>
+  - _profileDataLock : object
+  - _profiles : Dictionary<long, PlayerProfile>
+  - _images : Dictionary<long, PlayerImageContent>
+  - _ownProfile : PlayerProfile?
+  - _ownImage : PlayerImageContent?
+  - _discarded : bool
+  --
+  ~ LoadProfile(targetAccountId : long?) : Task<ProfileStatus>
+  ~ ReadProfile(targetAccountId : long?) : PlayerProfile
+  ~ LoadProfileImage(targetAccountId : long?) : Task<ProfileStatus>
+  ~ ReadProfileImage(targetAccountId : long?) : PlayerImageContent
+  ~ ChangeUsername(username : string) : Task<ProfileStatus>
+  ~ UpdateProfileImage(image : PlayerImageContent) : Task<ProfileStatus>
+  ~ DiscardSession() : void
+}
+class "MatchObservationViewModel\n<size:10>ReversiGameSystem.Features.Matches</size>" as E652 {
+  - _gameplay : GameplayClient
+  - _session : ClientSession
+  - _sessionToken : string?
+  - _matchId : long
+  - _context : SynchronizationContext
+  - _lifetime : CancellationTokenSource
+  - _cancellationToken : CancellationToken
+  - _closed : bool
+  - _information : MatchInformation?
+  - _state : MatchStateSnapshot?
+  - _active : bool
+  - _loadingMoves : bool
+  - _reloadMoves : bool
+  - _connectionMessageResourceKey : string
+  - _moves : MatchMove[]
+  + PropertyChanged : PropertyChangedEventHandler?
+  ~ QueryFailed : Action<Exception, string>?
+  ~ QueryRejected : Action<MatchStatus>?
+  ~ RecoveryFailed : Action<Exception>?
+  ~ IsFinished : bool
+  + Information : MatchInformation
+  + State : MatchStateSnapshot
+  + IsReady : bool
+  ~ HasMoveHistoryFailure : bool
+  + ConnectionMessage : string
+  --
+  ~ ReadMoveDescriptions() : string[]
+  ~ StartObservingMatch() : Task<MatchStatus>
+  ~ LoadMoveHistory() : Task<MatchStatus>
+  ~ RefreshMoveHistory() : Task
+  ~ GetPlayerName(seatNumber : int) : string
+  ~ ReadBoard() : ReversiBoard
+  ~ IsCurrentSession() : bool
+  ~ StopObservingMatch() : void
+}
+class "MatchPlayerPictures\n<size:10>ReversiGameSystem.Features.Matches</size>" as E653 {
+  - {static} BlackSeatNumber : int {readOnly}
+  - {static} WhiteSeatNumber : int {readOnly}
+  - _participants : MatchParticipant[]
+  - _active : bool
+  ~ BlackPlayerPicture : BitmapSource?
+  ~ WhitePlayerPicture : BitmapSource?
+  ~ SystemPlayerColor : DiscColor
+  --
+  ~ LoadPlayerPictures(profiles : PlayerProfileClient, session : ClientSession) : Task<ProfileStatus>
+  ~ StopLoadingPlayerPictures() : void
+}
+class "MatchParticipant\n<size:10>ReversiGameSystem.Matches</size>" as E664 {
+  + SeatNumber : int
+  + AccountId : long?
+  + DisplayName : string
+  + IsSystem : bool
+  + IsGuest : bool
+}
+class "MatchStateSnapshot\n<size:10>ReversiGameSystem.Matches</size>" as E667 {
+  ~ MatchId : long
+  ~ Version : long
+  ~ State : ConfirmedMatchState
+  ~ Board : ConfirmedBoardCell[]
+  ~ BlackPieceCount : int
+  ~ WhitePieceCount : int
+  ~ CurrentTurnSeatNumber : int?
+  ~ TurnStartedAtUtc : DateTime?
+  ~ Conclusion : RemoteMatchConclusion?
+}
+enum "ConfirmedMatchState\n<size:10>ReversiGameSystem.Matches</size>" as E668 {
+  Waiting
+  InProgress
+  Finished
+  Cancelled
+  Inconclusive
+}
+enum "ConfirmedBoardCell\n<size:10>ReversiGameSystem.Matches</size>" as E669 {
+  Empty
+  Black
+  White
+}
+class "RemoteMatchConclusion\n<size:10>ReversiGameSystem.Matches</size>" as E670 {
+  ~ Reason : RemoteMatchEndReason
+  ~ WinnerSeatNumber : int?
+  ~ IsPersistencePending : bool
+}
+enum "RemoteMatchEndReason\n<size:10>ReversiGameSystem.Matches</size>" as E671 {
+  NoLegalMoves
+  Inactivity
+  Abandonment
+  ConnectionLost
+}
+class "MatchMove\n<size:10>ReversiGameSystem.Matches</size>" as E672 {
+  + MoveNumber : int
+  + SeatNumber : int
+  + Row : int
+  + Column : int
+  + PlayedAtUtc : DateTime
+  + FlippedPieceCount : int
+  + IsAutomatic : bool
+}
+E652 -[hidden]down-> E672
+E653 -[hidden]down-> E480
+E667 -[hidden]down-> E668
+E668 -[hidden]down-> E664
+E670 -[hidden]down-> E669
+E652 -[hidden]right-> E653
+E672 -[hidden]right-> E480
+E653 -[hidden]right-> E667
+E480 -[hidden]right-> E668
+E667 -[hidden]right-> E670
+E668 -[hidden]right-> E669
+E670 -[hidden]right-> E671
+E652 --> "-_state\n0..1" E667
+E652 --> "-_moves\n0..*" E672
+E653 --> "-_participants\n0..*" E664
+E667 --> "~Conclusion\n0..1" E670
+E652 ..> E668
+E653 ..> E480
+E667 ..> E668
+E667 ..> E669
+E670 ..> E671
+E652 --> "+State\n1" E667
+@enduml

@@ -1,0 +1,62 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 45
+skinparam ranksep 55
+title 78 Recursos generados del cliente
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+class "LanguageChangeService\n<size:10>ReversiGameSystem.Services</size>" as E525 {
+  - {static} ConfirmationTitleKey : string {readOnly}
+  - {static} ConfirmationMessageKey : string {readOnly}
+  - {static} PersistenceErrorTitleKey : string {readOnly}
+  - {static} LocalOnlyMessageKey : string {readOnly}
+  - {static} NotAvailablePrefix : string {readOnly}
+  - {static} ResourcesErrorPrefix : string {readOnly}
+  - {static} TitleSuffix : string {readOnly}
+  - {static} MessageSuffix : string {readOnly}
+  --
+  ~ {static} ConfirmSelection(languageComboBox : ComboBox) : Task
+  ~ {static} ConfirmSelection(languageComboBox : ComboBox, changeLanguage : Func<string, Task<PreferencesStatus>>) : Task
+  ~ {static} ConfirmSelection(languageComboBox : ComboBox, changeLanguage : Func<string, Task<PreferencesStatus>>, localization : LocalizationManager) : Task
+}
+class "LocalizationManager\n<size:10>ReversiGameSystem.Localization</size>" as E759 {
+  - {static} EnglishCultureName : string {readOnly}
+  - {static} SpanishCultureName : string {readOnly}
+  - _culture : CultureInfo
+  - _resources : ResourceManager
+  + {static} Instance : LocalizationManager
+  + PropertyChanged : PropertyChangedEventHandler?
+  + CultureName : string
+  ~ IsChangingCulture : bool
+  --
+  + this(key : string) : string
+  ~ TrySetCulture(cultureName : string) : LanguageChangeResult
+}
+class "Resources\n<size:10>ReversiGameSystem.Properties</size>" as E950 {
+  + {static} ResourceManager : System.Resources.ResourceManager
+  + {static} Culture : System.Globalization.CultureInfo
+}
+class "Settings\n<size:10>ReversiGameSystem.Properties</size>" as E951 {
+  + {static} Default : Settings
+}
+E950 -[hidden]down-> E951
+E759 -[hidden]down-> E525
+E950 -[hidden]right-> E759
+E951 -[hidden]right-> E525
+E525 ..> E759
+E759 ..> E950
+@enduml

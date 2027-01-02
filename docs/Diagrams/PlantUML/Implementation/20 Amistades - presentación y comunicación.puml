@@ -1,0 +1,209 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 45
+skinparam ranksep 55
+title 20 Amistades - presentación y comunicación
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+class "ClientSession\n<size:10>ReversiGameSystem.Services</size>" as E419 {
+  ~ SessionChanged : Action?
+  ~ Username : string?
+  ~ Email : string?
+  ~ AccountId : long?
+  ~ SessionToken : string?
+  ~ GuestName : string?
+  ~ ProfilePicture : BitmapSource?
+  ~ IsGuest : bool
+  --
+  ~ StartAuthenticated(session : AuthenticatedAccountSession, profilePicture : BitmapSource?) : void
+  ~ StartGuest(session : GuestAccountSession) : void
+  ~ UpdateUsername(username : string) : void
+  ~ UpdateProfilePicture(profilePicture : BitmapSource?) : void
+  ~ Clear() : void
+}
+class "PlayerProfileClient\n<size:10>ReversiGameSystem.Profiles</size>" as E480 {
+  - _sessionToken : string
+  - _logger : ILogger<PlayerProfileClient>
+  - _createClient : Func<Proxy.PlayerProfileServiceClient>
+  - _profileDataLock : object
+  - _profiles : Dictionary<long, PlayerProfile>
+  - _images : Dictionary<long, PlayerImageContent>
+  - _ownProfile : PlayerProfile?
+  - _ownImage : PlayerImageContent?
+  - _discarded : bool
+  --
+  ~ LoadProfile(targetAccountId : long?) : Task<ProfileStatus>
+  ~ ReadProfile(targetAccountId : long?) : PlayerProfile
+  ~ LoadProfileImage(targetAccountId : long?) : Task<ProfileStatus>
+  ~ ReadProfileImage(targetAccountId : long?) : PlayerImageContent
+  ~ ChangeUsername(username : string) : Task<ProfileStatus>
+  ~ UpdateProfileImage(image : PlayerImageContent) : Task<ProfileStatus>
+  ~ DiscardSession() : void
+}
+class "AddFriendsWindow\n<size:10>ReversiGameSystem.Views</size>" as E569 {
+  - _dialogService : DialogService
+  - _viewModel : FriendshipViewModel
+  - _profiles : PlayerProfileClient?
+  - _ready : bool
+  - _queryFailureShown : bool
+  ~ SelectedPlayer : PlayerAccount?
+}
+class "FriendRequestsWindow\n<size:10>ReversiGameSystem.Views</size>" as E570 {
+  - _dialogService : DialogService
+  - _viewModel : FriendshipViewModel
+  - _profiles : PlayerProfileClient?
+  - _subscribed : bool
+  - _queryFailureShown : bool
+}
+class "FriendshipViewModel\n<size:10>ReversiGameSystem.Features.Friendships</size>" as E571 {
+  - {static} PlayerPictureSize : int {readOnly}
+  - _friendPictures : Dictionary<long, BitmapSource?>
+  - {static} SearchTypingDelay : TimeSpan
+  - _friendships : IFriendshipClient
+  - _session : ClientSession
+  - _sessionToken : string
+  - _accountId : long?
+  - _playerSearchCancellation : CancellationTokenSource?
+  - _friendPictureGeneration : int
+  - _active : bool
+  - _loadingRequests : bool
+  - _reloadRequests : bool
+  - _loadingFriends : bool
+  - _reloadFriends : bool
+  + PropertyChanged : PropertyChangedEventHandler?
+  + IsSearching : bool
+  + Players : PlayerSearchItem[]
+  + Friends : FriendItem[]
+  + IncomingRequests : FriendRequestItem[]
+  ~ IsActive : bool
+  ~ IsSubmitting : bool
+  ~ IsConnected : bool
+  ~ IsLoadingFriends : bool
+  ~ IsLoadingRequests : bool
+  --
+  ~ IsCurrentSession() : bool
+  ~ FindPlayers(searchText : string) : Task<FriendshipStatus>
+  ~ LoadPendingRequests() : Task<FriendshipStatus>
+  ~ RefreshConfirmedRequests() : void
+  ~ LoadFriends() : Task<FriendshipStatus>
+  ~ RefreshConfirmedFriends() : void
+  ~ LoadSearchPictures(profiles : PlayerProfileClient, errors : ClientErrorHandler) : Task
+  ~ LoadRequestPictures(profiles : PlayerProfileClient, errors : ClientErrorHandler) : Task
+  ~ LoadFriendPictures(profiles : PlayerProfileClient, errors : ClientErrorHandler) : Task
+  ~ SendFriendRequest(recipientAccountId : long) : Task<FriendshipStatus>
+  ~ RespondToFriendRequest(request : PendingFriendRequest, accept : bool) : Task<FriendshipStatus>
+  ~ RemoveFriend(friendAccountId : long) : Task<FriendshipStatus>
+}
+interface "IFriendshipClient\n<size:10>ReversiGameSystem.Friendships</size>" as E574 <<interface>> {
+  + IsConnected : bool
+  --
+  + {abstract} ReadFriends() : FriendSummary[]
+  + {abstract} ReadPlayers() : PlayerAccount[]
+  + {abstract} ReadPendingRequests() : PendingFriendRequest[]
+  + {abstract} LoadFriends(sessionToken : string) : Task<FriendshipStatus>
+  + {abstract} FindPlayers(sessionToken : string, searchText : string) : Task<FriendshipStatus>
+  + {abstract} LoadPendingRequests(sessionToken : string) : Task<FriendshipStatus>
+  + {abstract} SendFriendRequest(sessionToken : string, recipientAccountId : long) : Task<FriendshipStatus>
+  + {abstract} RespondToFriendRequest(sessionToken : string, requestId : string, accept : bool) : Task<FriendshipStatus>
+  + {abstract} RemoveFriend(sessionToken : string, friendAccountId : long) : Task<FriendshipStatus>
+}
+class "FriendshipClient\n<size:10>ReversiGameSystem.Friendships</size>" as E575 {
+  - _logger : ILogger<FriendshipClient>
+  - _createClient : Func<InstanceContext, Proxy.FriendshipServiceClient>
+  - _friendshipDataLock : object
+  - _friendSnapshot : FriendshipSnapshot
+  - _channel : DuplexChannel<Proxy.FriendshipServiceClient, Proxy.IFriendshipService>
+  - _sessionToken : string?
+  - _callbackGeneration : int
+  - _disposed : bool
+  - _searchPlayers : PlayerAccount[]
+  - _pendingRequests : PendingFriendRequest[]
+  ~ FriendsChanged : Action?
+  ~ ConnectionLost : Action?
+  ~ ConnectionStateChanged : Action<ChannelConnectionState>?
+  ~ RequestsChanged : Action?
+  ~ MembershipChanged : Action?
+  + IsConnected : bool
+  --
+  + ReadFriends() : FriendSummary[]
+  + ReadPlayers() : PlayerAccount[]
+  + ReadPendingRequests() : PendingFriendRequest[]
+  + LoadFriends(sessionToken : string) : Task<FriendshipStatus>
+  ~ StopFriends() : Task
+  ~ NotifyNetworkLost() : void
+  ~ NotifyNetworkRecovered() : void
+  + FindPlayers(sessionToken : string, searchText : string) : Task<FriendshipStatus>
+  + LoadPendingRequests(sessionToken : string) : Task<FriendshipStatus>
+  + SendFriendRequest(sessionToken : string, recipientAccountId : long) : Task<FriendshipStatus>
+  + RespondToFriendRequest(sessionToken : string, requestId : string, accept : bool) : Task<FriendshipStatus>
+  + RemoveFriend(sessionToken : string, friendAccountId : long) : Task<FriendshipStatus>
+  ~ Close() : void
+  + Dispose() : void
+}
+class "FriendshipCallback\n<size:10>ReversiGameSystem.Friendships</size>" as E576 {
+  - _changed : Action<long, FriendChange>
+  - _requestsChanged : Action
+  - _requestResponded : Action<bool>
+  --
+  + OnFriendChanged(accountId : long, change : Proxy.FriendChange) : void
+  + OnFriendRequestReceived(request : Proxy.FriendRequest) : void
+  + OnFriendRequestResponded(requestId : string, accepted : bool) : void
+}
+class "FriendshipSnapshot\n<size:10>ReversiGameSystem.Friendships</size>" as E577 {
+  - _friendSnapshotLock : object
+  - _friends : Dictionary<long, FriendSummary>
+  - _pending : Dictionary<long, FriendChange>
+  - _refreshing : bool
+  --
+  ~ BeginRefresh() : void
+  ~ CompleteRefresh(friends : IEnumerable<Proxy.FriendSummary>) : void
+  ~ CancelRefresh() : void
+  ~ Change(accountId : long, change : FriendChange) : void
+  ~ Read() : FriendSummary[]
+  ~ Clear() : void
+}
+class "PlayerSearchItem\n<size:10>ReversiGameSystem.Features.Friendships</size>" as E994 {
+  - _picture : BitmapSource?
+  + PropertyChanged : PropertyChangedEventHandler?
+  + Account : PlayerAccount
+  + Picture : BitmapSource?
+}
+E569 -[hidden]down-> E570
+E570 -[hidden]down-> E480
+E571 -[hidden]down-> E419
+E419 -[hidden]down-> E994
+E574 -[hidden]down-> E575
+E576 -[hidden]down-> E577
+E569 -[hidden]right-> E571
+E570 -[hidden]right-> E419
+E480 -[hidden]right-> E994
+E571 -[hidden]right-> E574
+E419 -[hidden]right-> E575
+E574 -[hidden]right-> E576
+E575 -[hidden]right-> E577
+E569 --> "-_viewModel\n1" E571
+E570 --> "-_viewModel\n1" E571
+E571 --> "-_friendships\n1" E574
+E571 --> "-_session\n1" E419
+E575 ..|> E574
+E575 --> "-_friendSnapshot\n1" E577
+E571 ..> E480
+E575 ..> E576
+E569 --> "-_profiles\n0..1" E480
+E571 --> "+Players\n0..*" E994
+E570 --> "-_profiles\n0..1" E480
+@enduml

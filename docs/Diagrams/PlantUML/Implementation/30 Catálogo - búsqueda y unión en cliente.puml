@@ -1,0 +1,193 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 45
+skinparam ranksep 55
+title 30 Catálogo - búsqueda y unión en cliente
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+class "ClientSession\n<size:10>ReversiGameSystem.Services</size>" as E419 {
+  ~ SessionChanged : Action?
+  ~ Username : string?
+  ~ Email : string?
+  ~ AccountId : long?
+  ~ SessionToken : string?
+  ~ GuestName : string?
+  ~ ProfilePicture : BitmapSource?
+  ~ IsGuest : bool
+  --
+  ~ StartAuthenticated(session : AuthenticatedAccountSession, profilePicture : BitmapSource?) : void
+  ~ StartGuest(session : GuestAccountSession) : void
+  ~ UpdateUsername(username : string) : void
+  ~ UpdateProfilePicture(profilePicture : BitmapSource?) : void
+  ~ Clear() : void
+}
+class "MatchLobbyClient\n<size:10>ReversiGameSystem.Matches</size>" as E615 {
+  - {static} ReconnectionWindowSeconds : int {readOnly}
+  - {static} CorrelationHeader : string {readOnly}
+  - {static} DiagnosticsNamespace : string {readOnly}
+  - {static} ReconnectionWindow : TimeSpan
+  - _sessionToken : string
+  - _logger : ILogger<MatchLobbyClient>
+  - _lobbyDataLock : object
+  - _channel : DuplexChannel<Proxy.MatchLobbyServiceClient, Proxy.IMatchLobbyService>
+  - _currentLobby : LobbySnapshot?
+  - _invitationEmailCorrelationId : string?
+  - _hasLobbySubscription : bool
+  ~ MatchStarted : Action<MatchStateSnapshot>?
+  ~ LobbyClosed : Action<long>?
+  ~ LobbyRestored : Action<LobbySnapshot>?
+  ~ ConnectionStateChanged : Action<ChannelConnectionState>?
+  ~ RecoveryFailed : Action<Exception>?
+  ~ InvitationEmailCorrelationId : string?
+  --
+  ~ StopLobby() : Task
+  ~ NotifyNetworkLost() : void
+  ~ NotifyNetworkRecovered() : void
+  ~ ReadCurrentLobby() : LobbySnapshot
+  ~ CreateMatch(turnDurationSeconds : int, cancellation : CancellationToken) : Task<MatchStatus>
+  ~ InviteToMatch(friendAccountId : long, turnDurationSeconds : int, cancellation : CancellationToken) : Task<MatchStatus>
+  ~ JoinMatch(matchCode : string, cancellation : CancellationToken) : Task<MatchStatus>
+  ~ ChangeTurnDuration(matchId : long, turnDurationSeconds : int, cancellation : CancellationToken) : Task<MatchStatus>
+  ~ CancelMatch(matchId : long, cancellation : CancellationToken) : Task<MatchStatus>
+  ~ StartSystemMatch(matchId : long, cancellation : CancellationToken) : Task<MatchStatus>
+  + OnMatchStarted(state : Proxy.MatchStateSnapshot) : void
+  + OnLobbyClosed(matchId : long) : void
+  + Dispose() : void
+}
+class "AvailableMatchesPage\n<size:10>ReversiGameSystem.Views</size>" as E647 {
+  - {static} SpectatorSectionMinimumHeight : int {readOnly}
+  - {static} SpectatorSectionRowWeight : int {readOnly}
+  - {static} MatchListConnectionFailedMessageKey : string {readOnly}
+  - _guestName : string?
+  - _providedCatalog : MatchCatalogClient?
+  - _dialogService : DialogService
+  - _loading : bool
+  - _loadingInitialQueries : bool
+  - _joinableFailureShown : bool
+  - _observableFailureShown : bool
+  - _enteredMatchCode : string
+  - _initialQueryFailureMessageKey : string
+  - _catalogClient : MatchCatalogClient?
+  - _observation : ObservableMatchesViewModel?
+  - _joining : MatchJoiningViewModel?
+}
+class "MatchJoiningViewModel\n<size:10>ReversiGameSystem.Features.Matches</size>" as E649 {
+  - {static} PlayerPictureSize : int {readOnly}
+  - _catalog : MatchCatalogClient
+  - _lobby : MatchLobbyClient
+  - _session : ClientSession
+  - _sessionToken : string?
+  - _lifetime : CancellationTokenSource
+  - _cancellationToken : CancellationToken
+  - _joinedLobby : LobbySnapshot?
+  - _closed : bool
+  + PropertyChanged : PropertyChangedEventHandler?
+  + Matches : JoinableMatchItem[]
+  + IsBusy : bool
+  --
+  ~ IsCurrentSession() : bool
+  ~ LoadAvailableMatches() : Task<MatchStatus>
+  ~ JoinMatch(enteredCode : string) : Task<MatchStatus>
+  ~ ReadJoinedLobby() : LobbySnapshot
+  ~ LoadCreatorPictures(profiles : PlayerProfileClient, errors : ClientErrorHandler) : Task
+  ~ RefreshLanguage() : void
+  ~ StopJoiningMatches() : void
+}
+class "JoinableMatchItem\n<size:10>ReversiGameSystem.Features.Matches</size>" as E650 {
+  - _picture : BitmapSource?
+  + Match : AvailableMatch
+  + TurnDurationText : string
+  + PropertyChanged : PropertyChangedEventHandler?
+  + Picture : BitmapSource?
+  --
+  ~ RefreshLanguage() : void
+}
+class "ObservableMatchesViewModel\n<size:10>ReversiGameSystem.Features.Matches</size>" as E651 {
+  - _catalog : MatchCatalogClient?
+  - _session : ClientSession
+  - _sessionToken : string?
+  - _lifetime : CancellationTokenSource
+  - _cancellationToken : CancellationToken
+  - _closed : bool
+  + PropertyChanged : PropertyChangedEventHandler?
+  + CanObserve : bool
+  + ObservableMatches : MatchInformation[]
+  --
+  ~ LoadObservableMatches() : Task<MatchStatus>
+  ~ IsCurrentSession() : bool
+  ~ StopLoadingMatches() : void
+}
+class "MatchCatalogClient\n<size:10>ReversiGameSystem.Matches</size>" as E654 {
+  - _sessionToken : string
+  - _catalogDataLock : object
+  - _channel : DuplexChannel<Proxy.MatchCatalogServiceClient, Proxy.IMatchCatalogService>
+  - _availableMatches : AvailableMatch[]
+  - _observableMatches : MatchInformation[]
+  - _hasCatalogSubscription : bool
+  ~ AvailableMatchesChanged : Action?
+  ~ ObservableMatchesChanged : Action?
+  ~ ConnectionStateChanged : Action<ChannelConnectionState>?
+  --
+  ~ StartCatalog(cancellation : CancellationToken) : Task<MatchStatus>
+  ~ StopCatalog() : Task
+  ~ NotifyNetworkLost() : void
+  ~ NotifyNetworkRecovered() : void
+  ~ LoadAvailableMatches(cancellation : CancellationToken) : Task<MatchStatus>
+  ~ LoadObservableMatches(cancellation : CancellationToken) : Task<MatchStatus>
+  ~ ReadAvailableMatches() : AvailableMatch[]
+  ~ ReadObservableMatches() : MatchInformation[]
+  + OnAvailableMatchesChanged() : void
+  + OnObservableMatchesChanged() : void
+  + Dispose() : void
+}
+class "AvailableMatch\n<size:10>ReversiGameSystem.Matches</size>" as E662 {
+  + MatchCode : string
+  + CreatorDisplayName : string
+  + CreatorAccountId : long?
+  + TurnDurationSeconds : int
+}
+class "RemoteMatchMessages\n<size:10>ReversiGameSystem.Matches</size>" as E953 {
+  - {static} GuestSessionUnavailableKey : string {readOnly}
+  - {static} SessionExpiredKey : string {readOnly}
+  --
+  ~ {static} GetMessageResourceKey(status : MatchStatus, guest : bool) : string
+  ~ {static} GetMessageResourceKey(status : ChatStatus, guest : bool) : string
+}
+E953 -[hidden]down-> E662
+E662 -[hidden]down-> E650
+E651 -[hidden]down-> E654
+E654 -[hidden]down-> E649
+E647 -[hidden]right-> E953
+E953 -[hidden]right-> E651
+E662 -[hidden]right-> E654
+E650 -[hidden]right-> E649
+E651 -[hidden]right-> E419
+E419 -[hidden]right-> E615
+E647 --> "-_providedCatalog\n0..1" E654
+E647 --> "-_catalogClient\n0..1" E654
+E647 --> "-_observation\n0..1" E651
+E647 --> "-_joining\n0..1" E649
+E649 --> "-_catalog\n1" E654
+E649 --> "-_lobby\n1" E615
+E649 --> "-_session\n1" E419
+E649 --> "+Matches\n0..*" E650
+E650 --> "+Match\n1" E662
+E651 --> "-_catalog\n0..1" E654
+E651 --> "-_session\n1" E419
+E654 --> "-_availableMatches\n0..*" E662
+E647 ..> E953
+@enduml

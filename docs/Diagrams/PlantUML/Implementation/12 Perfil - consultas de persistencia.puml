@@ -1,0 +1,55 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 45
+skinparam ranksep 55
+title 12 Perfil - consultas de persistencia
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+class "PlayerProfileRepository\n<size:10>ReversiGameSystem.Server.Persistence.Players</size>" as E485 {
+  - {static} ActiveAccountStatusCode : string {readOnly}
+  - {static} WinResultCode : string {readOnly}
+  - {static} LossResultCode : string {readOnly}
+  - {static} DrawResultCode : string {readOnly}
+  - {static} SqlUniqueIndexViolationNumber : int {readOnly}
+  - {static} SqlUniqueConstraintViolationNumber : int {readOnly}
+  - _reportExclusion : Action<InvalidDataException>?
+  --
+  + GetProfile(accountId : long) : ProfileResult<PlayerProfile>
+  + GetProfileImageReference(accountId : long) : ProfileResult<string>
+  + IsActive(accountId : long) : bool
+  + ChangeUsername(accountId : long, username : string) : ProfileStatus
+  + SetProfileImage(accountId : long, imageReference : string) : ProfileStatus
+}
+class "PlayerIdentity\n<size:10>ReversiGameSystem.Server.Persistence.Players</size>" as E497 {
+  + AccountId : long
+  + Username : string
+  + ProfileImageUri : string?
+}
+class "ResultCount\n<size:10>ReversiGameSystem.Server.Persistence.Players</size>" as E498 {
+  + ResultCode : string
+  + Count : int
+}
+class "ImageReferenceRow\n<size:10>ReversiGameSystem.Server.Persistence.Players</size>" as E499 {
+  + ProfileImageUri : string?
+}
+E497 -[hidden]down-> E498
+E498 -[hidden]down-> E499
+E485 -[hidden]right-> E497
+E485 ..> E497
+E485 ..> E498
+E485 ..> E499
+@enduml

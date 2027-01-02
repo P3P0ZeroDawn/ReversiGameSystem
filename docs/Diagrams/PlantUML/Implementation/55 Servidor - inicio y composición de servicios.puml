@@ -1,0 +1,187 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 45
+skinparam ranksep 55
+title 55 Servidor - inicio y composición de servicios
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+class "AccountService\n<size:10>ReversiGameSystem.Server.ServiceApi</size>" as E381 {
+  - _applicationService : AccountApplicationService
+  - _emailDeliveryStore : ApplicationCommon.EmailDeliveryStore?
+  --
+  + RequestRegistrationCode(username : string, emailAddress : string) : IssuedVerificationCode
+  + CompleteRegistration(account : NewAccount) : AccountReference
+  + ChangePassword(sessionToken : string, currentPassword : string, newPassword : string) : void
+  + RequestPasswordResetCode(emailAddress : string) : DateTime
+  + ResetPassword(emailAddress : string, verificationCode : string, newPassword : string) : void
+  + DeactivateAccount(sessionToken : string, currentPassword : string) : void
+  + GetEmailDeliveryStatus(correlationId : string) : EmailDeliveryStatus
+}
+class "SessionService\n<size:10>ReversiGameSystem.Server.ServiceApi</size>" as E423 {
+  - _applicationService : SessionApplicationService
+  - _logger : ILogger<SessionService>
+  + SessionClosed : Action<string>?
+  --
+  + RequestLoginCode(loginIdentifier : string, password : string) : ContractIssuedVerificationCode
+  + CompleteLogin(loginIdentifier : string, verificationCode : string) : ContractAuthenticatedSession
+  + OpenGuestSession(displayName : string) : ContractGuestSession
+  + CloseSession(sessionToken : string) : void
+  + ReportSessionHeartbeat(sessionToken : string) : void
+}
+class "PlayerProfileService\n<size:10>ReversiGameSystem.Server.ServiceApi</size>" as E482 {
+  - _applicationService : PlayerProfileApplicationService
+  --
+  + GetPlayerProfile(sessionToken : string, targetAccountId : long?) : ContractProfile
+  + GetProfileImage(sessionToken : string, targetAccountId : long?) : ImageContent?
+  + ChangeUsername(sessionToken : string, username : string) : void
+  + UpdateProfileImage(sessionToken : string, image : ImageContent) : void
+}
+class "PlayerPreferencesService\n<size:10>ReversiGameSystem.Server.ServiceApi</size>" as E515 {
+  - {static} RejectionMessage : string {readOnly}
+  - _applicationService : PreferencesApplicationService
+  --
+  + GetPlayerPreferences(sessionToken : string) : ContractPreferences
+  + UpdatePlayerPreferences(sessionToken : string, preferences : ContractPreferences) : void
+  + GetBoardBackground(sessionToken : string) : ImageContent?
+  + ChangeBoardBackground(sessionToken : string, image : ImageContent) : void
+}
+class "LeaderboardService\n<size:10>ReversiGameSystem.Server.ServiceApi</size>" as E550 {
+  - _applicationService : LeaderboardApplicationService
+  --
+  + GetLeaderboard(maximumEntries : int) : ContractResult
+}
+class "FriendshipService\n<size:10>ReversiGameSystem.Server.ServiceApi</size>" as E584 {
+  - _applicationService : FriendshipApplicationService
+  - _presenceRegistry : AccountPresenceRegistry
+  - _subscriptions : FriendshipSubscriptions
+  --
+  + OpenFriendshipChannel(sessionToken : string) : void
+  + GetFriends(sessionToken : string) : FriendSummary[]
+  + FindPlayers(sessionToken : string, searchText : string) : PlayerSummary[]
+  + SendFriendRequest(sessionToken : string, recipientAccountId : long) : FriendRequest
+  + GetPendingFriendRequests(sessionToken : string) : FriendRequest[]
+  + RespondToFriendRequest(sessionToken : string, requestId : string, accept : bool) : void
+  + RemoveFriend(sessionToken : string, friendAccountId : long) : void
+}
+class "MatchLobbyService\n<size:10>ReversiGameSystem.Server.ServiceApi</size>" as E620 {
+  - _applicationService : MatchApplicationService
+  - _callbackSubscriptions : MatchCallbackSubscriptions<IMatchLobbyServiceCallback>
+  --
+  + OpenLobbyChannel(sessionToken : string, matchId : long) : void
+  + CreateMatch(sessionToken : string, configuration : MatchConfiguration) : LobbySnapshot
+  + InviteToMatch(sessionToken : string, friendAccountId : long, configuration : MatchConfiguration) : LobbySnapshot
+  + JoinMatch(sessionToken : string, matchCode : string) : LobbySnapshot
+  + ChangeTurnDuration(sessionToken : string, matchId : long, turnDurationSeconds : int) : LobbySnapshot
+  + StartSystemMatch(sessionToken : string, matchId : long) : MatchStateSnapshot
+  + CancelMatch(sessionToken : string, matchId : long) : void
+  + GetLobbyState(sessionToken : string, matchId : long) : LobbySnapshot?
+}
+class "MatchCatalogService\n<size:10>ReversiGameSystem.Server.ServiceApi</size>" as E659 {
+  - _matchApplicationService : MatchApplicationService
+  - _gameplayApplicationService : GameplayMatchApplicationService
+  - _callbackSubscriptions : MatchCallbackSubscriptions<IMatchCatalogServiceCallback>
+  --
+  + OpenCatalogChannel(sessionToken : string) : void
+  + CloseCatalogChannel(sessionToken : string) : void
+  + GetAvailableMatches(sessionToken : string) : AvailableMatch[]
+  + GetObservableMatches(sessionToken : string) : MatchInformation[]
+  + NotifyAvailableMatchesChanged() : void
+  + NotifyObservableMatchesChanged() : void
+}
+class "GameplayMatchService\n<size:10>ReversiGameSystem.Server.ServiceApi</size>" as E693 {
+  - _applicationService : GameplayMatchApplicationService
+  - _presence : GameplayMatchPresence
+  - _callbackSubscriptions : MatchCallbackSubscriptions<IGameplayMatchServiceCallback>
+  - _logger : ILogger<GameplayMatchService>
+  --
+  + OpenMatchChannel(sessionToken : string, matchId : long) : void
+  + GetMatchInformation(sessionToken : string, matchId : long) : MatchInformation
+  + GetMatchState(sessionToken : string, matchId : long) : MatchStateSnapshot
+  + PlacePiece(sessionToken : string, placement : PiecePlacement) : MatchStateSnapshot
+  + ForfeitMatch(sessionToken : string, matchId : long) : MatchConclusion
+  + ObserveMatch(sessionToken : string, matchId : long) : MatchStateSnapshot
+  + GetMatchHistory(sessionToken : string) : MatchHistoryResult
+  + GetMatchDetails(sessionToken : string, matchId : long) : MatchDetails
+  + GetMoveHistory(sessionToken : string, matchId : long) : MoveRecord[]
+}
+class "MatchChatService\n<size:10>ReversiGameSystem.Server.ServiceApi</size>" as E723 {
+  - _applicationService : ChatApplicationService
+  - _callbackSubscriptions : MatchCallbackSubscriptions<IMatchChatServiceCallback>
+  --
+  + OpenChatChannel(sessionToken : string, matchId : long) : void
+  + SendChatMessage(sessionToken : string, matchId : long, content : string) : MatchChatEntry
+  + GetChatHistory(sessionToken : string, matchId : long) : MatchChatEntry[]
+  ~ {static} CreateChatFault(failure : ChatFailure, mute : ChatMute?) : FaultException<ChatFault>
+}
+class "Program\n<size:10>ReversiGameSystem.Server.Host</size>" as E792 {
+  - {static} SuccessfulExitCode : int {readOnly}
+  - {static} FailedExitCode : int {readOnly}
+  - {static} ServerDataDirectoryName : string {readOnly}
+  - {static} ProfileImageDirectoryName : string {readOnly}
+  - {static} LogDirectoryName : string {readOnly}
+  - {static} LogFileNamePattern : string {readOnly}
+  - {static} VerificationSecretVariable : string {readOnly}
+  - {static} StartupValidationOperation : string {readOnly}
+  - {static} ActiveMatchState : string {readOnly}
+  - {static} FinishedMatchState : string {readOnly}
+  - {static} MatchPersistenceIntervalSeconds : int {readOnly}
+  - {static} TurnTimeoutCheckIntervalSeconds : int {readOnly}
+  - {static} FriendshipSweepIntervalSeconds : int {readOnly}
+  - {static} LobbyExpiryCheckIntervalSeconds : int {readOnly}
+  - {static} SessionExpiryCheckIntervalSeconds : int {readOnly}
+  - {static} BoardBackgroundDirectoryName : string {readOnly}
+  - {static} BoardBackgroundReferencePrefix : string {readOnly}
+  - {static} MaximumLogFileSizeBytes : long {readOnly}
+  - {static} RetainedLogFileCount : int {readOnly}
+  - {static} MaximumFriendshipSweepChannels : int {readOnly}
+  - {static} PersistentLogMessageTemplate : string {readOnly}
+  - {static} FileLoggingFailureMessage : string {readOnly}
+  - {static} FileLoggingInitializationFailureMessage : string {readOnly}
+  --
+  - {static} Main() : int
+  ~ {static} DetermineExitCode(serverExitCode : int) : int
+  ~ {static} RunWithFileLogging(logDirectory : string, runServer : Func<Logger, int>) : int
+  - {static} RunServer(fileLogger : Logger) : int
+  ~ {static} LoadVerificationCodeProtector(encodedSecret : string) : VerificationCodeProtector
+  ~ {static} PublishPresenceChange(accountId : long, isOnline : bool, applicationService : FriendshipApplicationService, subscriptions : FriendshipSubscriptions, logger : Microsoft.Extensions.Logging.ILogger) : void
+}
+class "ServerConfigurationException\n<size:10>ReversiGameSystem.Server.Persistence.Configuration</size>" as E977 {
+  + SettingName : string
+  + FailureReason : string
+}
+E381 -[hidden]down-> E482
+E515 -[hidden]down-> E584
+E620 -[hidden]down-> E659
+E693 -[hidden]down-> E977
+E423 -[hidden]right-> E381
+E381 -[hidden]right-> E792
+E792 -[hidden]right-> E515
+E515 -[hidden]right-> E550
+E550 -[hidden]right-> E620
+E620 -[hidden]right-> E723
+E723 -[hidden]right-> E693
+E792 ..> E381
+E792 ..> E423
+E792 ..> E482
+E792 ..> E515
+E792 ..> E550
+E792 ..> E584
+E792 ..> E620
+E792 ..> E659
+E792 ..> E693
+E792 ..> E723
+@enduml

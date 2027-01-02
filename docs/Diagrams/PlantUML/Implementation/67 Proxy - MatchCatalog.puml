@@ -1,0 +1,99 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 45
+skinparam ranksep 55
+title 67 Proxy - MatchCatalog
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+class "MatchCatalogClient\n<size:10>ReversiGameSystem.Matches</size>" as E654 {
+  - _sessionToken : string
+  - _catalogDataLock : object
+  - _channel : DuplexChannel<Proxy.MatchCatalogServiceClient, Proxy.IMatchCatalogService>
+  - _availableMatches : AvailableMatch[]
+  - _observableMatches : MatchInformation[]
+  - _hasCatalogSubscription : bool
+  ~ AvailableMatchesChanged : Action?
+  ~ ObservableMatchesChanged : Action?
+  ~ ConnectionStateChanged : Action<ChannelConnectionState>?
+  --
+  ~ StartCatalog(cancellation : CancellationToken) : Task<MatchStatus>
+  ~ StopCatalog() : Task
+  ~ NotifyNetworkLost() : void
+  ~ NotifyNetworkRecovered() : void
+  ~ LoadAvailableMatches(cancellation : CancellationToken) : Task<MatchStatus>
+  ~ LoadObservableMatches(cancellation : CancellationToken) : Task<MatchStatus>
+  ~ ReadAvailableMatches() : AvailableMatch[]
+  ~ ReadObservableMatches() : MatchInformation[]
+  + OnAvailableMatchesChanged() : void
+  + OnObservableMatchesChanged() : void
+  + Dispose() : void
+}
+interface "IMatchCatalogService\n<size:10>ReversiGameSystem.ServerProxy</size>" as E898 <<interface>> {
+  + {abstract} OpenCatalogChannel(sessionToken : string) : void
+  + {abstract} OpenCatalogChannelAsync(sessionToken : string) : System.Threading.Tasks.Task
+  + {abstract} CloseCatalogChannel(sessionToken : string) : void
+  + {abstract} CloseCatalogChannelAsync(sessionToken : string) : System.Threading.Tasks.Task
+  + {abstract} GetAvailableMatches(sessionToken : string) : ReversiGameSystem.ServerProxy.AvailableMatch[]
+  + {abstract} GetAvailableMatchesAsync(sessionToken : string) : System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.AvailableMatch[]>
+  + {abstract} GetObservableMatches(sessionToken : string) : ReversiGameSystem.ServerProxy.MatchInformation[]
+  + {abstract} GetObservableMatchesAsync(sessionToken : string) : System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.MatchInformation[]>
+}
+interface "IMatchCatalogServiceCallback\n<size:10>ReversiGameSystem.ServerProxy</size>" as E899 <<interface>> {
+  + {abstract} OnAvailableMatchesChanged() : void
+  + {abstract} OnObservableMatchesChanged() : void
+}
+interface "IMatchCatalogServiceChannel\n<size:10>ReversiGameSystem.ServerProxy</size>" as E900 <<interface>> {
+}
+class "MatchCatalogServiceClient\n<size:10>ReversiGameSystem.ServerProxy</size>" as E901 {
+  + OpenCatalogChannel(sessionToken : string) : void
+  + OpenCatalogChannelAsync(sessionToken : string) : System.Threading.Tasks.Task
+  + CloseCatalogChannel(sessionToken : string) : void
+  + CloseCatalogChannelAsync(sessionToken : string) : System.Threading.Tasks.Task
+  + GetAvailableMatches(sessionToken : string) : ReversiGameSystem.ServerProxy.AvailableMatch[]
+  + GetAvailableMatchesAsync(sessionToken : string) : System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.AvailableMatch[]>
+  + GetObservableMatches(sessionToken : string) : ReversiGameSystem.ServerProxy.MatchInformation[]
+  + GetObservableMatchesAsync(sessionToken : string) : System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.MatchInformation[]>
+}
+interface "IMatchCatalogServiceCallback1\n<size:10>ReversiGameSystem.ServerProxy</size>" as E925 <<interface>> {
+  + {abstract} OnAvailableMatchesChanged() : void
+  + {abstract} OnAvailableMatchesChangedAsync() : System.Threading.Tasks.Task
+  + {abstract} OnObservableMatchesChanged() : void
+  + {abstract} OnObservableMatchesChangedAsync() : System.Threading.Tasks.Task
+}
+interface "IMatchCatalogServiceCallback1Channel\n<size:10>ReversiGameSystem.ServerProxy</size>" as E926 <<interface>> {
+}
+class "MatchCatalogServiceCallback1Client\n<size:10>ReversiGameSystem.ServerProxy</size>" as E927 {
+  + OnAvailableMatchesChanged() : void
+  + OnAvailableMatchesChangedAsync() : System.Threading.Tasks.Task
+  + OnObservableMatchesChanged() : void
+  + OnObservableMatchesChangedAsync() : System.Threading.Tasks.Task
+}
+E900 -[hidden]down-> E901
+E901 -[hidden]down-> E925
+E925 -[hidden]down-> E927
+E898 -[hidden]right-> E900
+E900 -[hidden]right-> E926
+E926 -[hidden]right-> E654
+E654 -[hidden]right-> E899
+E901 ..|> E898
+E927 ..|> E925
+E654 ..|> E899
+E654 --> "-_channel\n1" E901
+E654 --> "-_channel\n1" E898
+E926 --|> E925
+E900 --|> E898
+@enduml

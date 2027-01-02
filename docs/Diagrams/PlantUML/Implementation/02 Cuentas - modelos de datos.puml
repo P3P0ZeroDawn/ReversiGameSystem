@@ -1,0 +1,149 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 45
+skinparam ranksep 55
+title 02 Cuentas - modelos de datos
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+class "NewAccount\n<size:10>ReversiGameSystem.Accounts</size>" as E385 {
+  ~ VerificationCode : string
+  ~ Username : string
+  ~ EmailAddress : string
+  ~ Password : string
+  ~ PreferredLocaleCode : string
+  ~ ProfileImage : PlayerImageContent?
+}
+enum "AccountStatus\n<size:10>ReversiGameSystem.Accounts</size>" as E386 {
+  Success
+  MissingRequiredInformation
+  UsernameUnavailable
+  EmailUnavailable
+  InvalidUsername
+  InvalidEmailFormat
+  EmailTooLong
+  InvalidEmailLocalPart
+  InvalidEmailDomain
+  PasswordMismatch
+  PasswordTooShort
+  PasswordTooLong
+  PasswordMissingUppercase
+  PasswordMissingLowercase
+  PasswordMissingDigit
+  PasswordMissingSymbol
+  PasswordUnsupportedCharacters
+  InvalidLocale
+  InvalidProfileImage
+  ServiceUnavailable
+  InvalidVerificationCode
+  ExpiredVerificationCode
+  InvalidPassword
+  SubmissionInProgress
+  IncorrectCurrentPassword
+  InactiveAccount
+  ActiveMatchInProgress
+  MissingSessionToken
+  InvalidSession
+  OperationDiscarded
+}
+class "PlayerImageContent\n<size:10>ReversiGameSystem.Profiles</size>" as E387 {
+  ~ Content : byte[]
+  ~ MediaType : string
+}
+class "NewAccount\n<size:10>ReversiGameSystem.Server.Contracts.Accounts</size>" as E388 {
+  + VerificationCode : string
+  + Username : string
+  + EmailAddress : string
+  + Password : string
+  + PreferredLocaleCode : string
+  + ProfileImage : ImageContent?
+}
+class "AccountReference\n<size:10>ReversiGameSystem.Server.Contracts.Common</size>" as E389 {
+  + AccountId : long
+  + Username : string
+}
+class "ImageContent\n<size:10>ReversiGameSystem.Server.Contracts.Common</size>" as E390 {
+  + MediaType : string
+  + Content : byte[]
+}
+class "NewAccountRegistration\n<size:10>ReversiGameSystem.Server.Application.Accounts</size>" as E391 {
+  + VerificationCode : string
+  + Username : string
+  + EmailAddress : string
+  + Password : string
+  + PreferredLocaleCode : string
+  + ProfileImage : ProfileImageData?
+}
+class "AccountRegistrationData\n<size:10>ReversiGameSystem.Server.Application.Accounts</size>" as E392 {
+  + Username : string
+  + EmailAddress : string
+  + PasswordHash : string
+  + PreferredLocaleCode : string
+  + ProfileImageUri : string?
+}
+class "AccountSummary\n<size:10>ReversiGameSystem.Server.Application.Accounts</size>" as E393 {
+  + AccountId : long
+  + Username : string
+}
+class "AccountResult<T>\n<size:10>ReversiGameSystem.Server.Application.Accounts</size>" as E394 {
+  + Status : AccountStatus
+  + Value : T?
+}
+enum "AccountStatus\n<size:10>ReversiGameSystem.Server.Application.Accounts</size>" as E395 {
+  Success
+  MissingRegistrationData
+  InvalidUsername
+  InvalidEmailAddress
+  InvalidPassword
+  InvalidLocale
+  InvalidImage
+  UsernameUnavailable
+  EmailUnavailable
+  InvalidVerificationCode
+  ExpiredVerificationCode
+  IncorrectCurrentPassword
+  InactiveAccount
+  AccountNotFound
+  ActiveMatchInProgress
+  MissingSessionToken
+  InvalidSession
+}
+class "ProfileImageData\n<size:10>ReversiGameSystem.Server.Application.Accounts</size>" as E396 {
+  + Content : byte[]
+  + MediaType : string
+}
+E385 -[hidden]down-> E387
+E387 -[hidden]down-> E386
+E388 -[hidden]down-> E390
+E390 -[hidden]down-> E389
+E391 -[hidden]down-> E396
+E396 -[hidden]down-> E395
+E392 -[hidden]down-> E393
+E393 -[hidden]down-> E394
+E385 -[hidden]right-> E388
+E387 -[hidden]right-> E390
+E386 -[hidden]right-> E389
+E388 -[hidden]right-> E391
+E390 -[hidden]right-> E396
+E389 -[hidden]right-> E395
+E391 -[hidden]right-> E392
+E396 -[hidden]right-> E393
+E395 -[hidden]right-> E394
+E385 --> "~ProfileImage\n0..1" E387
+E388 --> "+ProfileImage\n0..1" E390
+E391 --> "+ProfileImage\n0..1" E396
+E394 ..> E395
+@enduml

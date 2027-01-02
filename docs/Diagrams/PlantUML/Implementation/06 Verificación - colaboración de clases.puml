@@ -1,0 +1,132 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 45
+skinparam ranksep 55
+title 06 Verificación - colaboración de clases
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+class "AccountApplicationService\n<size:10>ReversiGameSystem.Server.Application.Accounts</size>" as E382 {
+  - {static} ActiveStatusCode : string {readOnly}
+  - {static} MaximumLocaleCodeLength : int {readOnly}
+  - _accounts : IAccountRepository
+  - _images : IPlayerImageRepository
+  - _verificationCodes : VerificationCodeService
+  - _sessions : SessionStore
+  - _logger : ILogger<AccountApplicationService>
+  --
+  + RequestRegistrationCode(username : string, emailAddress : string) : AccountResult<IssuedVerificationCode>
+  + CompleteRegistration(registration : NewAccountRegistration?) : AccountResult<AccountSummary>
+  + ChangePassword(sessionToken : string, currentPassword : string, newPassword : string) : AccountStatus
+  + RequestPasswordResetCode(emailAddress : string) : AccountResult<DateTime>
+  + ResetPassword(emailAddress : string, verificationCode : string, newPassword : string) : AccountStatus
+  + DeactivateAccount(sessionToken : string, currentPassword : string) : AccountStatus
+}
+class "SessionApplicationService\n<size:10>ReversiGameSystem.Server.Application.Accounts</size>" as E424 {
+  - {static} ActiveStatusCode : string {readOnly}
+  - {static} GuestNamePrefix : string {readOnly}
+  ~ {static} MaximumLoginIdentifierLength : int {readOnly}
+  - {static} SessionTokenByteLength : int {readOnly}
+  - _accounts : IAccountRepository
+  - _verificationCodes : VerificationCodeService
+  - _sessions : SessionStore
+  - _logger : ILogger<SessionApplicationService>
+  - _loginAttempts : LoginAttemptLimiter
+  - _emailDeliveries : EmailDeliveryStore
+  --
+  + RequestLoginCode(loginIdentifier : string, password : string) : SessionResult<IssuedVerificationCode>
+  + CompleteLogin(loginIdentifier : string, verificationCode : string) : SessionResult<AuthenticatedSession>
+  + OpenGuestSession(displayName : string) : SessionResult<GuestSession>
+  + CloseSession(sessionToken : string) : SessionStatus
+  + ReportSessionHeartbeat(sessionToken : string) : SessionStatus
+}
+class "VerificationCodeService\n<size:10>ReversiGameSystem.Server.Application.Verification</size>" as E445 {
+  - {static} VerificationCodeLength : int {readOnly}
+  - {static} MaximumFailedAttempts : int {readOnly}
+  - {static} RandomSampleByteLength : int {readOnly}
+  - {static} VerificationCodeRange : uint {readOnly}
+  - {static} UnbiasedRandomLimit : uint {readOnly}
+  - {static} CodeLifetime : TimeSpan
+  - _syncRoot : object
+  - _activeEmailReferences : Dictionary<string, (string CorrelationId, DateTime ExpiresAtUtc)>
+  - _protector : VerificationCodeProtector
+  - _repository : IVerificationCodeRepository
+  - _emailSender : ITemplatedEmailSender
+  - _clock : IUtcClock
+  --
+  + CalculatePlausibleExpirationUtc() : DateTime
+  + FindActiveCode(identity : VerificationIdentity) : StoredVerificationCode
+  + IssueVerificationCode(identity : VerificationIdentity) : IssuedVerificationCode
+  + VerifyCode(identity : VerificationIdentity, submittedCode : string) : VerificationStatus
+}
+class "VerificationCodeProtector\n<size:10>ReversiGameSystem.Server.Application.Verification</size>" as E446 {
+  - {static} MinimumKeyLengthBytes : int {readOnly}
+  - _hmacKey : byte[]
+  --
+  + ComputeCodeDigest(identityKey : string, verificationCode : string) : byte[]
+}
+interface "IVerificationCodeRepository\n<size:10>ReversiGameSystem.Server.Application.Verification</size>" as E447 <<interface>> {
+  + {abstract} SavePendingCode(pendingCode : PendingVerificationCode) : void
+  + {abstract} ReadCode(identityKey : string) : StoredVerificationCode
+  + {abstract} ProcessVerificationAttempt(identityKey : string, evaluateAttempt : Func<StoredVerificationCode, VerificationEvaluationResult>) : VerificationStatus
+}
+class "VerificationCodeRepository\n<size:10>ReversiGameSystem.Server.Persistence.Verification</size>" as E448 {
+  - {static} LoginPurposeCode : string {readOnly}
+  - {static} RegistrationPurposeCode : string {readOnly}
+  - {static} PasswordResetPurposeCode : string {readOnly}
+  - {static} MaximumIdentityLength : int {readOnly}
+  - {static} DigestBase64Length : int {readOnly}
+  - {static} DigestByteLength : int {readOnly}
+  - {static} SavePendingCodeCommand : string {readOnly}
+  - {static} SelectLockedCodeCommand : string {readOnly}
+  - {static} MarkCodeUsedCommand : string {readOnly}
+  - {static} UpdateFailedAttemptsCommand : string {readOnly}
+  --
+  + SavePendingCode(pendingCode : PendingVerificationCode) : void
+  + ReadCode(identityKey : string) : StoredVerificationCode
+  + ProcessVerificationAttempt(identityKey : string, evaluateAttempt : Func<StoredVerificationCode, VerificationEvaluationResult>) : VerificationStatus
+}
+interface "ITemplatedEmailSender\n<size:10>ReversiGameSystem.Server.Application.Common</size>" as E449 <<interface>> {
+  + {abstract} ReserveTemplatedEmail(recipientAddress : string, templateName : string, templateValues : IReadOnlyDictionary<string, string>, expiresAtUtc : DateTime?, isDeliveryStatusTracked : bool) : IEmailDelivery
+  + {abstract} SendTemplatedEmail(recipientAddress : string, templateName : string, templateValues : IReadOnlyDictionary<string, string>) : void
+}
+interface "IUtcClock\n<size:10>ReversiGameSystem.Server.Application.Common</size>" as E450 <<interface>> {
+  + UtcNow : DateTime
+}
+interface "IEmailDelivery\n<size:10>ReversiGameSystem.Server.Application.Common</size>" as E451 <<interface>> {
+  + CorrelationId : string
+  --
+  + {abstract} ConfirmDelivery() : void
+}
+E382 -[hidden]down-> E424
+E424 -[hidden]down-> E450
+E445 -[hidden]down-> E451
+E446 -[hidden]down-> E447
+E447 -[hidden]down-> E448
+E382 -[hidden]right-> E445
+E424 -[hidden]right-> E451
+E445 -[hidden]right-> E449
+E449 -[hidden]right-> E446
+E382 --> "-_verificationCodes\n1" E445
+E424 --> "-_verificationCodes\n1" E445
+E445 --> "-_protector\n1" E446
+E445 --> "-_repository\n1" E447
+E445 --> "-_emailSender\n1" E449
+E445 --> "-_clock\n1" E450
+E448 ..|> E447
+E445 ..> E451
+E449 ..> E451
+@enduml

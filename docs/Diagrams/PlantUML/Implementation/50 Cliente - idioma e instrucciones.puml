@@ -1,0 +1,180 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 45
+skinparam ranksep 55
+title 50 Cliente - idioma e instrucciones
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+class "SettingsPage\n<size:10>ReversiGameSystem.Views</size>" as E510 {
+  - {static} LoadPreferencesPrefix : string {readOnly}
+  - {static} LoadBackgroundPrefix : string {readOnly}
+  - {static} PieceStylePrefix : string {readOnly}
+  - {static} CustomBackgroundPrefix : string {readOnly}
+  - {static} BackgroundImagePrefix : string {readOnly}
+  - {static} TitleSuffix : string {readOnly}
+  - {static} MessageSuffix : string {readOnly}
+  - {static} ConnectionMessageSuffix : string {readOnly}
+  - {static} PreviousSettingsSuffix : string {readOnly}
+  - _dialogService : DialogService
+  - _viewModel : SettingsViewModel
+  - _showFileDialog : Func<OpenFileDialog, Window?, bool?>
+}
+class "SettingsViewModel\n<size:10>ReversiGameSystem.Features.Preferences</size>" as E511 {
+  - {static} ConfirmedBackgroundUnavailableMessage : string {readOnly}
+  - _client : IPlayerPreferencesClient
+  - _session : ClientSession
+  - _sessionToken : string?
+  - _accountId : long?
+  - _isGuest : bool
+  - _preferences : PlayerPreferences
+  + PropertyChanged : PropertyChangedEventHandler?
+  + IsLoading : bool
+  + IsSaving : bool
+  + IsLoaded : bool
+  + HasLoadedBackground : bool
+  + IsBackgroundUnavailable : bool
+  + CanEdit : bool
+  + CanChangeLanguage : bool
+  + UseProfilePicturesOnPieces : bool
+  + UseCustomBoardBackground : bool
+  + BackgroundPreview : BitmapSource?
+  --
+  ~ LoadPreferences() : Task<PreferencesStatus>
+  ~ ChangePieceStyle(enabled : bool) : Task<PreferencesStatus>
+  ~ SaveLocalTimeZone() : Task<PreferencesStatus>
+  ~ ChangeCustomBackground(enabled : bool) : Task<PreferencesStatus>
+  ~ ChangeLanguage(localeCode : string) : Task<PreferencesStatus>
+  ~ ChangeBoardBackground(image : PlayerImageContent) : Task<PreferencesStatus>
+  ~ IsCurrentSession() : bool
+}
+class "LanguageChangeService\n<size:10>ReversiGameSystem.Services</size>" as E525 {
+  - {static} ConfirmationTitleKey : string {readOnly}
+  - {static} ConfirmationMessageKey : string {readOnly}
+  - {static} PersistenceErrorTitleKey : string {readOnly}
+  - {static} LocalOnlyMessageKey : string {readOnly}
+  - {static} NotAvailablePrefix : string {readOnly}
+  - {static} ResourcesErrorPrefix : string {readOnly}
+  - {static} TitleSuffix : string {readOnly}
+  - {static} MessageSuffix : string {readOnly}
+  --
+  ~ {static} ConfirmSelection(languageComboBox : ComboBox) : Task
+  ~ {static} ConfirmSelection(languageComboBox : ComboBox, changeLanguage : Func<string, Task<PreferencesStatus>>) : Task
+  ~ {static} ConfirmSelection(languageComboBox : ComboBox, changeLanguage : Func<string, Task<PreferencesStatus>>, localization : LocalizationManager) : Task
+}
+class "MainMenuPage\n<size:10>ReversiGameSystem.Views</size>" as E673 {
+  - {static} LeaderboardEntryLimit : int {readOnly}
+  - _guestName : string?
+  - _sessionViewModel : SessionViewModel
+  - _dialogService : DialogService
+  - _instructionsService : InstructionsService
+  - _friendsViewModel : FriendshipViewModel
+  - _friendsSubscribed : bool
+  - _leaderboardViewModel : LeaderboardViewModel
+}
+class "DialogService\n<size:10>ReversiGameSystem.Services</size>" as E756 {
+  - {static} TitleSuffix : string {readOnly}
+  - {static} MessageSuffix : string {readOnly}
+  - _localization : LocalizationManager
+  --
+  ~ ShowInformation(source : DependencyObject, titleKey : string, messageKey : string, messageArguments : params object[]) : void
+  ~ {static} ShowMessage(source : DependencyObject?, title : string, message : string) : void
+  ~ ShowWarning(source : DependencyObject, titleKey : string, messageKey : string, messageArguments : params object[]) : void
+  ~ ShowError(source : DependencyObject, titleKey : string, messageKey : string, messageArguments : params object[]) : void
+  ~ Confirm(source : DependencyObject, titleKey : string, messageKey : string) : bool
+  ~ Confirm(source : DependencyObject, options : ConfirmationDialogOptions) : bool
+  ~ ShowRequestProgress<T>(source : DependencyObject, request : Task<T>, titleKey : string) : Task<T>
+  ~ ShowQueryFailure(status : TextBlock, messageKey : string) : void
+  ~ ShowQueryLoading(indicator : ContentControl, updating : bool) : void
+  ~ Choose(source : DependencyObject, options : ActionChoiceDialogOptions) : ActionChoiceDialogResult
+  ~ ShowFriendshipFailure(source : DependencyObject, status : FriendshipStatus) : void
+  ~ ShowFriendshipChangeFailure(source : DependencyObject, status : FriendshipStatus, operationPrefix : string, messageArguments : params object[]) : void
+  ~ ShowAccountFailure(source : DependencyObject, status : AccountStatus) : void
+  ~ ShowAccountChangeFailure(source : DependencyObject, status : AccountStatus, operationPrefix : string) : void
+  ~ ShowJoinFailure(source : DependencyObject, status : MatchStatus, listedMatch : bool) : void
+  ~ ShowLobbyFailure(source : DependencyObject, status : MatchStatus, operationPrefix : string) : void
+  ~ TryChangePassword(source : DependencyObject) : bool
+  ~ TrySelectTurnDuration(source : DependencyObject, currentTurnTimeSeconds : int, selectedTurnTimeSeconds : out int) : bool
+  ~ {static} IsSessionEnding(dialog : Window) : bool
+}
+class "InstructionsService\n<size:10>ReversiGameSystem.Services</size>" as E757 {
+  - {static} InstructionsTitleKey : string {readOnly}
+  - {static} InstructionsRulesKey : string {readOnly}
+  - {static} MatchContextKey : string {readOnly}
+  - {static} ResourceUnavailableMessage : string {readOnly}
+  - _resourceLookup : Func<string, string>
+  --
+  ~ LoadGeneral() : InstructionsContent
+  ~ LoadForMatch(pieceColorName : string, turnTimeSeconds : int) : InstructionsContent
+}
+class "InstructionsContent\n<size:10>ReversiGameSystem.Services</size>" as E758 {
+  ~ Title : string
+  ~ Message : string
+}
+class "LocalizationManager\n<size:10>ReversiGameSystem.Localization</size>" as E759 {
+  - {static} EnglishCultureName : string {readOnly}
+  - {static} SpanishCultureName : string {readOnly}
+  - _culture : CultureInfo
+  - _resources : ResourceManager
+  + {static} Instance : LocalizationManager
+  + PropertyChanged : PropertyChangedEventHandler?
+  + CultureName : string
+  ~ IsChangingCulture : bool
+  --
+  + this(key : string) : string
+  ~ TrySetCulture(cultureName : string) : LanguageChangeResult
+}
+enum "LanguageChangeResult\n<size:10>ReversiGameSystem.Localization</size>" as E760 {
+  Success
+  NotAvailable
+  ResourcesError
+}
+class "GuestNameFormatter\n<size:10>ReversiGameSystem.Localization</size>" as E761 {
+  ~ {static} Format(guestName : string) : string
+}
+class "LocalDateTimeFormatter\n<size:10>ReversiGameSystem.Localization</size>" as E988 {
+  - {static} DateTimeFormatKey : string {readOnly}
+  --
+  ~ {static} Format(utcTime : DateTime, culture : CultureInfo) : string
+}
+E759 -[hidden]down-> E761
+E760 -[hidden]down-> E510
+E525 -[hidden]down-> E988
+E673 -[hidden]down-> E511
+E756 -[hidden]down-> E757
+E759 -[hidden]right-> E760
+E761 -[hidden]right-> E510
+E760 -[hidden]right-> E525
+E510 -[hidden]right-> E988
+E525 -[hidden]right-> E673
+E988 -[hidden]right-> E511
+E673 -[hidden]right-> E756
+E511 -[hidden]right-> E757
+E756 -[hidden]right-> E758
+E510 --> "-_viewModel\n1" E511
+E510 ..> E525
+E673 ..> E510
+E759 ..> E760
+E757 ..> E758
+E761 ..> E759
+E525 ..> E759
+E525 ..> E760
+E525 ..> E756
+E756 --> "-_localization\n1" E759
+E673 --> "-_dialogService\n1" E756
+E673 --> "-_instructionsService\n1" E757
+E510 --> "-_dialogService\n1" E756
+@enduml

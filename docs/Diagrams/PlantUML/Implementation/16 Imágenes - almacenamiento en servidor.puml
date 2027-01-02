@@ -1,0 +1,138 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 45
+skinparam ranksep 55
+title 16 Imágenes - almacenamiento en servidor
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+class "AccountApplicationService\n<size:10>ReversiGameSystem.Server.Application.Accounts</size>" as E382 {
+  - {static} ActiveStatusCode : string {readOnly}
+  - {static} MaximumLocaleCodeLength : int {readOnly}
+  - _accounts : IAccountRepository
+  - _images : IPlayerImageRepository
+  - _verificationCodes : VerificationCodeService
+  - _sessions : SessionStore
+  - _logger : ILogger<AccountApplicationService>
+  --
+  + RequestRegistrationCode(username : string, emailAddress : string) : AccountResult<IssuedVerificationCode>
+  + CompleteRegistration(registration : NewAccountRegistration?) : AccountResult<AccountSummary>
+  + ChangePassword(sessionToken : string, currentPassword : string, newPassword : string) : AccountStatus
+  + RequestPasswordResetCode(emailAddress : string) : AccountResult<DateTime>
+  + ResetPassword(emailAddress : string, verificationCode : string, newPassword : string) : AccountStatus
+  + DeactivateAccount(sessionToken : string, currentPassword : string) : AccountStatus
+}
+class "ProfileImageData\n<size:10>ReversiGameSystem.Server.Application.Accounts</size>" as E396 {
+  + Content : byte[]
+  + MediaType : string
+}
+class "PlayerProfileApplicationService\n<size:10>ReversiGameSystem.Server.Application.Players</size>" as E483 {
+  - _imageReplacementLock : object
+  - _sessions : SessionStore
+  - _profiles : IPlayerProfileRepository
+  - _images : IPlayerImageRepository
+  - _logger : ILogger<PlayerProfileApplicationService>
+  --
+  + GetProfile(sessionToken : string, targetAccountId : long?) : ProfileResult<PlayerProfile>
+  + GetImage(sessionToken : string, targetAccountId : long?) : GetProfileImageResult
+  + ChangeUsername(sessionToken : string, username : string) : ProfileStatus
+  + UpdateImage(sessionToken : string, image : ProfileImageData?) : ProfileStatus
+}
+enum "ImageFailureReason\n<size:10>ReversiGameSystem.Server.Application.Players</size>" as E496 {
+  InvalidReference
+  FileNotFound
+  InvalidSize
+  InvalidContent
+  AccessDenied
+  ReadFailure
+  WriteFailure
+  DeleteFailure
+}
+class "PreferencesApplicationService\n<size:10>ReversiGameSystem.Server.Application.Preferences</size>" as E516 {
+  - {static} StandardPieceStyle : string {readOnly}
+  - {static} ProfilePicturesPieceStyle : string {readOnly}
+  - _backgroundReplacementLock : object
+  - _sessions : SessionStore
+  - _preferences : IPreferencesRepository
+  - _images : IPlayerImageRepository
+  - _logger : ILogger<PreferencesApplicationService>
+  --
+  + GetPreferences(sessionToken : string) : PreferencesAccess
+  + UpdatePreferences(sessionToken : string, preferences : PlayerPreferences?) : PreferencesStatus
+  + GetBoardBackground(sessionToken : string) : PreferencesAccess
+  + ChangeBoardBackground(sessionToken : string, image : ProfileImageData?) : PreferencesStatus
+}
+interface "IPlayerImageRepository\n<size:10>ReversiGameSystem.Server.Application.Players</size>" as E519 <<interface>> {
+  + {abstract} ReadImage(imageReference : string) : ProfileImageData
+  + {abstract} SaveImage(image : ProfileImageData, kind : PlayerImageKind) : ProfileResult<string>
+  + {abstract} DeleteImage(imageReference : string) : void
+}
+class "PlayerImageRepository\n<size:10>ReversiGameSystem.Server.Persistence.Players</size>" as E520 {
+  - {static} JpegExtension : string {readOnly}
+  - {static} PngExtension : string {readOnly}
+  - {static} TemporaryFileSuffix : string {readOnly}
+  - {static} JpegMediaType : string {readOnly}
+  - {static} PngMediaType : string {readOnly}
+  - {static} ImageIdentifierFormat : string {readOnly}
+  - {static} ImageIdentifierLength : int {readOnly}
+  - {static} JpegEncoderParameterCount : int {readOnly}
+  - {static} DefaultReferencePrefix : string {readOnly}
+  - {static} ImageProcessingLock : object
+  - _referencePrefix : string
+  - _directory : string
+  --
+  + ReadImage(imageReference : string) : ProfileImageData
+  + SaveImage(image : ProfileImageData, kind : PlayerImageKind) : ProfileResult<string>
+  + DeleteImage(imageReference : string) : void
+}
+class "PlayerImagePolicy\n<size:10>ReversiGameSystem.Server.Domain.Accounts</size>" as E529 {
+  + {static} PngMediaType : string {readOnly}
+  + {static} JpegMediaType : string {readOnly}
+  + {static} MaximumFileBytes : int {readOnly}
+  + {static} MaximumDimension : int {readOnly}
+  + {static} MaximumProfileOutputDimension : int {readOnly}
+  + {static} MaximumBackgroundOutputDimension : int {readOnly}
+  + {static} JpegQuality : long {readOnly}
+  - {static} PngSignature : byte[]
+  - {static} JpegStartMarker : byte[]
+  - {static} JpegEndMarker : byte[]
+  --
+  + {static} IsSupported(content : byte[], mediaType : string) : bool
+}
+enum "PlayerImageKind\n<size:10>ReversiGameSystem.Server.Domain.Accounts</size>" as E530 {
+  Profile
+  BoardBackground
+}
+E382 -[hidden]down-> E483
+E519 -[hidden]down-> E520
+E530 -[hidden]down-> E529
+E382 -[hidden]right-> E516
+E516 -[hidden]right-> E519
+E519 -[hidden]right-> E396
+E396 -[hidden]right-> E530
+E530 -[hidden]right-> E496
+E516 --> "-_images\n1" E519
+E520 ..|> E519
+E483 --> "-_images\n1" E519
+E382 --> "-_images\n1" E519
+E519 ..> E396
+E519 ..> E530
+E520 ..> E529
+E483 ..> E396
+E516 ..> E396
+E520 ..> E396
+E520 ..> E530
+@enduml

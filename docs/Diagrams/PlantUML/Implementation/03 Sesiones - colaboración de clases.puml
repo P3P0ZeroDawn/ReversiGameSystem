@@ -1,0 +1,233 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 45
+skinparam ranksep 55
+title 03 Sesiones - colaboración de clases
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+class "AccountViewModel\n<size:10>ReversiGameSystem.Features.Accounts</size>" as E377 {
+  - _accounts : IAccountClient
+  - _session : ClientSession
+  - _passwordResetEmail : string
+  - _passwordRecoveryVersion : int
+  ~ IsSubmitting : bool
+  --
+  ~ GetEmailDeliveryStatus(correlationId : string, cancellationToken : CancellationToken) : Task<EmailDeliveryStatus>
+  ~ ChangePassword(currentPassword : string, newPassword : string, confirmation : string) : Task<AccountStatus>
+  ~ RequestPasswordResetCode(emailAddress : string) : Task<AccountStatus>
+  ~ ResetPassword(verificationCode : string, newPassword : string) : Task<AccountStatus>
+  ~ ClearPasswordRecovery() : void
+  ~ DeactivateAccount(currentPassword : string) : Task<AccountStatus>
+}
+interface "IAccountRepository\n<size:10>ReversiGameSystem.Server.Application.Accounts</size>" as E383 <<interface>> {
+  + {abstract} FindByLogin(loginIdentifier : string) : AccountResult<LoginAccount>
+  + {abstract} FindByEmail(emailAddress : string) : AccountResult<LoginAccount>
+  + {abstract} FindById(accountId : long) : AccountResult<LoginAccount>
+  + {abstract} CheckRegistrationAvailability(username : string, emailAddress : string) : AccountStatus
+  + {abstract} CreateAccount(registration : AccountRegistrationData) : AccountResult<long>
+  + {abstract} UpdatePasswordHash(accountId : long, newPasswordHash : string) : AccountStatus
+  + {abstract} DeactivateAccount(accountId : long) : AccountStatus
+}
+class "LoginScreenPage\n<size:10>ReversiGameSystem.Views</size>" as E417 {
+  - {static} AlertTitleSuffix : string {readOnly}
+  - {static} AlertMessageSuffix : string {readOnly}
+  - {static} ConnectionMessageSuffix : string {readOnly}
+  - _dialogService : DialogService
+  - _viewModel : SessionViewModel
+  - _accountViewModel : AccountViewModel
+  - _preferencesFactory : Func<SettingsViewModel>
+}
+class "SessionViewModel\n<size:10>ReversiGameSystem.Features.Authentication</size>" as E418 {
+  - _sessions : ISessionClient
+  - _session : ClientSession
+  - _localization : LocalizationManager
+  - _active : bool
+  - _viewVersion : int
+  ~ SavedLanguageStatus : LanguageChangeResult
+  ~ IsSubmitting : bool
+  ~ IssuedCode : IssuedVerificationCode?
+  --
+  ~ StartSessionOperations() : void
+  ~ StopSessionOperations() : void
+  ~ RequestLoginCode(loginIdentifier : string, password : string) : Task<SessionStatus>
+  ~ CompleteLogin(loginIdentifier : string, verificationCode : string) : Task<SessionStatus>
+  ~ OpenGuestSession(displayName : string) : Task<SessionStatus>
+  ~ CloseCurrentSession() : Task<SessionStatus>
+}
+class "ClientSession\n<size:10>ReversiGameSystem.Services</size>" as E419 {
+  ~ SessionChanged : Action?
+  ~ Username : string?
+  ~ Email : string?
+  ~ AccountId : long?
+  ~ SessionToken : string?
+  ~ GuestName : string?
+  ~ ProfilePicture : BitmapSource?
+  ~ IsGuest : bool
+  --
+  ~ StartAuthenticated(session : AuthenticatedAccountSession, profilePicture : BitmapSource?) : void
+  ~ StartGuest(session : GuestAccountSession) : void
+  ~ UpdateUsername(username : string) : void
+  ~ UpdateProfilePicture(profilePicture : BitmapSource?) : void
+  ~ Clear() : void
+}
+interface "ISessionClient\n<size:10>ReversiGameSystem.Authentication</size>" as E420 <<interface>> {
+  + {abstract} RequestLoginCode(loginIdentifier : string, password : string) : Task<SessionStatus>
+  + {abstract} ReadIssuedCode() : IssuedVerificationCode
+  + {abstract} CompleteLogin(loginIdentifier : string, verificationCode : string) : Task<SessionStatus>
+  + {abstract} OpenGuestSession(displayName : string) : Task<SessionStatus>
+  + {abstract} CloseSession(sessionToken : string) : Task<SessionStatus>
+  + {abstract} ReportSessionHeartbeat(sessionToken : string) : Task<SessionStatus>
+  + {abstract} ReadAuthenticatedSession() : AuthenticatedAccountSession
+  + {abstract} ReadGuestSession() : GuestAccountSession
+  + {abstract} DiscardSession() : void
+}
+class "SessionClient\n<size:10>ReversiGameSystem.Authentication</size>" as E421 {
+  - _sessionDataLock : object
+  - _logger : ILogger<SessionClient>
+  - _createClient : Func<Proxy.SessionServiceClient>
+  - _createHeartbeatClient : Func<Proxy.SessionServiceClient>
+  - _authenticatedSession : AuthenticatedAccountSession?
+  - _guestSession : GuestAccountSession?
+  - _openingVersion : int
+  - _issuedCode : IssuedVerificationCode?
+  - _codeRequestVersion : int
+  --
+  + RequestLoginCode(loginIdentifier : string, password : string) : Task<SessionStatus>
+  + ReadIssuedCode() : IssuedVerificationCode
+  + CompleteLogin(loginIdentifier : string, verificationCode : string) : Task<SessionStatus>
+  + OpenGuestSession(displayName : string) : Task<SessionStatus>
+  + CloseSession(sessionToken : string) : Task<SessionStatus>
+  + ReportSessionHeartbeat(sessionToken : string) : Task<SessionStatus>
+  + ReadAuthenticatedSession() : AuthenticatedAccountSession
+  + ReadGuestSession() : GuestAccountSession
+  + DiscardSession() : void
+}
+interface "ISessionService\n<size:10>ReversiGameSystem.Server.Contracts.Services</size>" as E422 <<interface>> {
+  + {abstract} RequestLoginCode(loginIdentifier : string, password : string) : IssuedVerificationCode
+  + {abstract} CompleteLogin(loginIdentifier : string, verificationCode : string) : AuthenticatedSession
+  + {abstract} OpenGuestSession(displayName : string) : GuestSession
+  + {abstract} CloseSession(sessionToken : string) : void
+  + {abstract} ReportSessionHeartbeat(sessionToken : string) : void
+}
+class "SessionService\n<size:10>ReversiGameSystem.Server.ServiceApi</size>" as E423 {
+  - _applicationService : SessionApplicationService
+  - _logger : ILogger<SessionService>
+  + SessionClosed : Action<string>?
+  --
+  + RequestLoginCode(loginIdentifier : string, password : string) : ContractIssuedVerificationCode
+  + CompleteLogin(loginIdentifier : string, verificationCode : string) : ContractAuthenticatedSession
+  + OpenGuestSession(displayName : string) : ContractGuestSession
+  + CloseSession(sessionToken : string) : void
+  + ReportSessionHeartbeat(sessionToken : string) : void
+}
+class "SessionApplicationService\n<size:10>ReversiGameSystem.Server.Application.Accounts</size>" as E424 {
+  - {static} ActiveStatusCode : string {readOnly}
+  - {static} GuestNamePrefix : string {readOnly}
+  ~ {static} MaximumLoginIdentifierLength : int {readOnly}
+  - {static} SessionTokenByteLength : int {readOnly}
+  - _accounts : IAccountRepository
+  - _verificationCodes : VerificationCodeService
+  - _sessions : SessionStore
+  - _logger : ILogger<SessionApplicationService>
+  - _loginAttempts : LoginAttemptLimiter
+  - _emailDeliveries : EmailDeliveryStore
+  --
+  + RequestLoginCode(loginIdentifier : string, password : string) : SessionResult<IssuedVerificationCode>
+  + CompleteLogin(loginIdentifier : string, verificationCode : string) : SessionResult<AuthenticatedSession>
+  + OpenGuestSession(displayName : string) : SessionResult<GuestSession>
+  + CloseSession(sessionToken : string) : SessionStatus
+  + ReportSessionHeartbeat(sessionToken : string) : SessionStatus
+}
+class "SessionStore\n<size:10>ReversiGameSystem.Server.Application.Accounts</size>" as E425 {
+  - {static} DefaultLifetime : TimeSpan
+  - {static} DefaultConnectivityTimeout : TimeSpan
+  - {static} DefaultInactivityLifetime : TimeSpan
+  - _authenticated : Dictionary<string, AuthenticatedSession>
+  - _guests : Dictionary<string, GuestSession>
+  - _activity : Dictionary<string, SessionActivity>
+  - _sessionSync : object
+  - _clock : IUtcClock
+  - _sessionLifetime : TimeSpan
+  - _connectivityTimeout : TimeSpan
+  - _inactivityLifetime : TimeSpan
+  - _logger : ILogger<SessionStore>
+  + SessionOpened : Action<string, long?>?
+  + SessionConnectivityChanged : Action<string, long?, bool>?
+  + SessionRevoked : Action<string>?
+  --
+  + CalculateExpirationUtc() : DateTime
+  + ProtectMatchSessions(matchId : long, participantAccountIds : long[]) : void
+  + ProtectLobbySession(sessionToken : string, matchId : long) : void
+  + RenewLobbySessions(matchId : long, endedAtUtc : DateTime) : void
+  + RenewMatchSessions(matchId : long, endedAtUtc : DateTime) : void
+  + TryAddAuthenticated(session : AuthenticatedSession) : bool
+  + UpdateAccountUsername(accountId : long, username : string) : void
+  + TryReserveGuest(session : GuestSession) : bool
+  + FindAuthenticated(sessionToken : string) : SessionResult<AuthenticatedSession>
+  + FindGuest(sessionToken : string) : SessionResult<GuestSession>
+  + IsGuestActive(sessionToken : string) : bool
+  + RecordSessionHeartbeat(sessionToken : string) : SessionStatus
+  + RevokeSession(sessionToken : string) : void
+  + RevokeAccountSessions(accountId : long) : void
+  + RemoveExpiredSessions() : void
+  + ProcessConnectivityAndExpirations() : void
+}
+class "LoginAttemptLimiter\n<size:10>ReversiGameSystem.Server.Application.Accounts</size>" as E426 {
+  - {static} MaximumAttempts : int {readOnly}
+  - {static} MaximumCodeIssuances : int {readOnly}
+  - {static} MaximumTrackedIdentities : int {readOnly}
+  - {static} AccountIdentityPrefix : string {readOnly}
+  - {static} LoginIdentityPrefix : string {readOnly}
+  - {static} InvalidIdentity : string {readOnly}
+  - {static} AttemptWindow : TimeSpan
+  - _attemptsLock : object
+  - _codeRequests : Dictionary<string, LoginAttemptWindow>
+  - _codeVerifications : Dictionary<string, LoginAttemptWindow>
+  - _codeIssuances : Dictionary<string, LoginAttemptWindow>
+  - _clock : IUtcClock
+  --
+  + RecordCodeRequest(account : LoginAccount?, loginIdentifier : string) : bool
+  + RecordCodeVerification(account : LoginAccount?, loginIdentifier : string) : bool
+  + RecordCodeIssuance(account : LoginAccount) : bool
+}
+E417 -[hidden]down-> E418
+E418 -[hidden]down-> E419
+E420 -[hidden]down-> E421
+E422 -[hidden]down-> E423
+E423 -[hidden]down-> E424
+E425 -[hidden]down-> E426
+E426 -[hidden]down-> E383
+E377 -[hidden]right-> E417
+E417 -[hidden]right-> E420
+E418 -[hidden]right-> E421
+E420 -[hidden]right-> E422
+E421 -[hidden]right-> E423
+E422 -[hidden]right-> E425
+E423 -[hidden]right-> E426
+E424 -[hidden]right-> E383
+E417 --> "-_viewModel\n1" E418
+E417 --> "-_accountViewModel\n1" E377
+E418 --> "-_session\n1" E419
+E418 --> "-_sessions\n1" E420
+E421 ..|> E420
+E423 ..|> E422
+E423 --> "-_applicationService\n1" E424
+E424 --> "-_sessions\n1" E425
+E424 --> "-_loginAttempts\n1" E426
+E424 --> "-_accounts\n1" E383
+E377 --> "-_session\n1" E419
+@enduml

@@ -1,0 +1,160 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 100
+skinparam ranksep 120
+title 46 Historial - modelos y contratos
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+class "MatchParticipantSummary\n<size:10>ReversiGameSystem.Server.Contracts.Matches</size>" as E643 {
+  + SeatNumber : int
+  + Kind : ParticipantKind
+  + AccountId : long?
+  + DisplayName : string
+}
+class "MatchParticipant\n<size:10>ReversiGameSystem.Matches</size>" as E664 {
+  + SeatNumber : int
+  + AccountId : long?
+  + DisplayName : string
+  + IsSystem : bool
+  + IsGuest : bool
+}
+class "RemoteMatchConclusion\n<size:10>ReversiGameSystem.Matches</size>" as E670 {
+  ~ Reason : RemoteMatchEndReason
+  ~ WinnerSeatNumber : int?
+  ~ IsPersistencePending : bool
+}
+class "MatchMove\n<size:10>ReversiGameSystem.Matches</size>" as E672 {
+  + MoveNumber : int
+  + SeatNumber : int
+  + Row : int
+  + Column : int
+  + PlayedAtUtc : DateTime
+  + FlippedPieceCount : int
+  + IsAutomatic : bool
+}
+class "MatchConclusion\n<size:10>ReversiGameSystem.Server.Contracts.Matches</size>" as E705 {
+  + MatchId : long
+  + MatchStateVersion : long
+  + Reason : MatchEndReason
+  + WinnerSeatNumber : int?
+  + AbandoningSeatNumber : int?
+  + BlackPieceCount : int
+  + WhitePieceCount : int
+  + EndedAtUtc : DateTime
+  + IsPersistencePending : bool
+}
+class "MoveRecord\n<size:10>ReversiGameSystem.Server.Contracts.Matches</size>" as E706 {
+  + MoveNumber : int
+  + SeatNumber : int
+  + Row : int
+  + Column : int
+  + PlayedAtUtc : DateTime
+  + FlippedPieceCount : int
+  + Origin : MoveOrigin
+}
+class "MatchRecord\n<size:10>ReversiGameSystem.Matches</size>" as E745 {
+  + MatchId : long
+  + Participants : MatchParticipant[]
+  + AssignedSeatNumber : int?
+  + State : ConfirmedMatchState
+  + RecordedAtUtc : DateTime
+  + BlackPieceCount : int
+  + WhitePieceCount : int
+  + Conclusion : RemoteMatchConclusion?
+}
+class "MatchRecording\n<size:10>ReversiGameSystem.Matches</size>" as E746 {
+  ~ Match : MatchRecord
+  ~ Moves : MatchMove[]
+  ~ BoardFrames : ConfirmedBoardCell[][]
+  ~ TurnDurationSeconds : int
+}
+class "MatchDetails\n<size:10>ReversiGameSystem.Server.Contracts.Matches</size>" as E747 {
+  + MatchId : long
+  + MatchStateVersion : long
+  + Participants : MatchParticipantSummary[]
+  + TurnDurationSeconds : int
+  + State : MatchState
+  + RecordedAtUtc : DateTime
+  + Conclusion : MatchConclusion?
+  + Moves : MoveRecord[]
+  + BoardFrames : BoardCellState[][]
+}
+class "MatchSummary\n<size:10>ReversiGameSystem.Server.Contracts.Matches</size>" as E748 {
+  + MatchId : long
+  + Participants : MatchParticipantSummary[]
+  + AssignedSeatNumber : int
+  + State : MatchState
+  + RecordedAtUtc : DateTime
+  + BlackPieceCount : int
+  + WhitePieceCount : int
+  + Conclusion : MatchConclusion?
+}
+enum "StoredMatchFailureReason\n<size:10>ReversiGameSystem.Server.Application.Common</size>" as E971 {
+  InvalidParticipants
+  InvalidDates
+  NonConsecutiveMoveNumber
+  InvalidTurn
+  IllegalMove
+  InvalidMoveSource
+  InvalidConclusion
+  InvalidResults
+  InvalidPieceCounts
+  InvalidInactivity
+  InvalidStatisticsEligibility
+}
+class "StoredMatchValidator\n<size:10>ReversiGameSystem.Server.Persistence.Matches</size>" as E975 {
+  - {static} ParticipantCount : int {readOnly}
+  - {static} RegisteredType : string {readOnly}
+  - {static} WinResult : string {readOnly}
+  - {static} LossResult : string {readOnly}
+  - {static} DrawResult : string {readOnly}
+  - {static} ValidationFailureMarker : object
+  --
+  ~ {static} ValidateAndReconstruct(match : GameMatch) : (int[] Board, MatchMove[] Moves)
+  ~ {static} IsValidationFailure(failure : InvalidDataException) : bool
+}
+class "MatchHistoryResult\n<size:10>ReversiGameSystem.Server.Contracts.Matches</size>" as E979 {
+  + Matches : MatchSummary[]
+  + HasExcludedMatches : bool
+  + HasInconclusiveMatches : bool
+}
+E746 -[hidden]down-> E672
+E664 -[hidden]down-> E745
+E745 -[hidden]down-> E979
+E747 -[hidden]down-> E706
+E643 -[hidden]down-> E971
+E971 -[hidden]down-> E975
+E748 -[hidden]down-> E705
+E746 -[hidden]right-> E664
+E672 -[hidden]right-> E745
+E664 -[hidden]right-> E670
+E670 -[hidden]right-> E747
+E747 -[hidden]right-> E643
+E706 -[hidden]right-> E971
+E643 -[hidden]right-> E748
+E971 -[hidden]right-> E705
+E746 --> "~Match\n1" E745
+E746 --> "~Moves\n0..*" E672
+E745 --> "+Participants\n0..*" E664
+E745 --> "+Conclusion\n0..1" E670
+E747 --> "+Participants\n0..*" E643
+E747 --> "+Conclusion\n0..1" E705
+E747 --> "+Moves\n0..*" E706
+E748 --> "+Participants\n0..*" E643
+E748 --> "+Conclusion\n0..1" E705
+E979 --> "+Matches\n0..*" E748
+@enduml

@@ -5,7 +5,6 @@ using System.Data.Common;
 using System.Data.Entity;
 using System.Data.Entity.Core;
 using System.Data.SqlClient;
-using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
@@ -202,17 +201,13 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
             statusCode = MatchDatabase.WaitingStatusCode,
             turnDurationSeconds = (short)settings.TurnDurationSeconds,
             countsTowardStatistics = settings.CountsTowardStatistics,
+            isPrivate = true,
+            invitedAccountId = friendAccountId,
             createdAtUtc = now
         };
         match.MatchParticipant1.Add(CreateParticipant(new MatchPlayer(player), 1, now));
         context.GameMatch.Add(match);
         context.SaveChanges();
-
-        context.Database.ExecuteSqlCommand(
-            "UPDATE dbo.GameMatch SET isPrivate = 1, invitedAccountId = @friendAccountId "
-            + "WHERE matchId = @matchId",
-            new SqlParameter("@friendAccountId", friendAccountId),
-            new SqlParameter("@matchId", match.matchId));
 
         Match result = MatchDatabase.Map(match);
         result.IsPrivate = true;
@@ -256,23 +251,18 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
             return new MatchResult<Match>(MatchStatus.MatchNotWaiting);
         }
 
-        MatchPrivacyRow? privacy = LoadMatchPrivacy(context, matchId);
-
-        if (privacy == null || !privacy.IsPrivate || privacy.InvitedAccountId == null)
+        if (!match.isPrivate || match.invitedAccountId == null)
         {
             return new MatchResult<Match>(MatchStatus.MatchNotWaiting);
         }
 
-        if (!IsActiveAccount(context, privacy.InvitedAccountId.Value))
+        if (!IsActiveAccount(context, match.invitedAccountId.Value))
         {
             return new MatchResult<Match>(MatchStatus.InactiveAccount);
         }
 
-        context.Database.ExecuteSqlCommand(
-            "UPDATE dbo.GameMatch SET invitationConfirmedAtUtc = @now "
-            + "WHERE matchId = @matchId AND statusCode = 'WAITING'",
-            new SqlParameter("@now", now),
-            new SqlParameter("@matchId", matchId));
+        match.invitationConfirmedAtUtc = now;
+        context.SaveChanges();
 
         Match result = MatchDatabase.Map(match);
         result.IsPrivate = true;
@@ -288,20 +278,12 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
             return new MatchResult<Match[]>(MatchStatus.InactiveAccount);
         }
 
-        long[] publicMatchIds = context.Database.SqlQuery<long>(
-            "SELECT matchId FROM dbo.GameMatch "
-            + "WHERE isPrivate = 0 AND statusCode = 'WAITING'").ToArray();
-        if (publicMatchIds.Length == 0)
-        {
-            return new MatchResult<Match[]>(Array.Empty<Match>());
-        }
-
         Match[] matches = context.GameMatch
             .AsNoTracking()
             .Include(match => match.MatchParticipant1)
-            .Where(match => publicMatchIds.Contains(match.matchId)
+            .Where(match => !match.isPrivate
                 && match.statusCode == MatchDatabase.WaitingStatusCode
-                    && match.MatchParticipant1.Count == 1
+                && match.MatchParticipant1.Count == 1
                 && match.MatchParticipant1.All(participant =>
                     participant.participantTypeCode == MatchDatabase.GuestParticipantTypeCode
                     || participant.Account.statusCode == ActiveAccountStatusCode)
@@ -335,9 +317,7 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
             return new MatchResult<Match>(MatchStatus.MatchCodeUnavailable);
         }
 
-        MatchPrivacyRow? privacy = LoadMatchPrivacy(context, match.matchId);
-
-        if (privacy != null && privacy.IsPrivate && privacy.InvitationConfirmedAtUtc == null)
+        if (match.isPrivate && match.invitationConfirmedAtUtc == null)
         {
             return new MatchResult<Match>(MatchStatus.MatchCodeUnavailable);
         }
@@ -348,7 +328,7 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
             return new MatchResult<Match>(MatchStatus.CannotJoinOwnMatch);
         }
 
-        if (privacy != null && privacy.IsPrivate && privacy.InvitedAccountId != player.AccountId)
+        if (match.isPrivate && match.invitedAccountId != player.AccountId)
         {
             return new MatchResult<Match>(MatchStatus.Unauthorized);
         }
@@ -369,7 +349,7 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
         match.turnStartedAtUtc = now;
         context.SaveChanges();
         Match result = MatchDatabase.Map(match);
-        if (privacy != null && privacy.IsPrivate)
+        if (match.isPrivate)
         {
             result.IsPrivate = true;
         }
@@ -841,16 +821,6 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
             account.accountId == accountId && account.statusCode == ActiveAccountStatusCode);
     }
 
-    private static MatchPrivacyRow? LoadMatchPrivacy(
-        ReversiGameSystemEntities context,
-        long matchId)
-    {
-        return context.Database.SqlQuery<MatchPrivacyRow>(
-            "SELECT isPrivate AS IsPrivate, invitedAccountId AS InvitedAccountId, "
-            + "invitationConfirmedAtUtc AS InvitationConfirmedAtUtc "
-            + "FROM dbo.GameMatch WHERE matchId = @matchId",
-            new SqlParameter("@matchId", matchId)).SingleOrDefault();
-    }
     private static PersistentMatchParticipant CreateParticipant(
         MatchPlayer player,
         byte seat,
@@ -877,16 +847,4 @@ public sealed class MatchRepository : IMatchRepository, IGameplayRepository
         }
         return new string(random.Select(value => Alphabet[value % Alphabet.Length]).ToArray());
     }
-
-    [SuppressMessage(
-        "Major Code Smell",
-        "S1144:Unused private types or members should be removed",
-        Justification = "Materialized by Entity Framework SqlQuery.")]
-    private sealed class MatchPrivacyRow
-    {
-        public bool IsPrivate { get; set; }
-        public long? InvitedAccountId { get; set; }
-        public DateTime? InvitationConfirmedAtUtc { get; set; }
-    }
 }
-

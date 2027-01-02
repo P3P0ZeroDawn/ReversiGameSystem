@@ -1,0 +1,151 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 100
+skinparam ranksep 120
+title 49 Cliente - contraseñas y códigos
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+class "AccountViewModel\n<size:10>ReversiGameSystem.Features.Accounts</size>" as E377 {
+  - _accounts : IAccountClient
+  - _session : ClientSession
+  - _passwordResetEmail : string
+  - _passwordRecoveryVersion : int
+  ~ IsSubmitting : bool
+  --
+  ~ GetEmailDeliveryStatus(correlationId : string, cancellationToken : CancellationToken) : Task<EmailDeliveryStatus>
+  ~ ChangePassword(currentPassword : string, newPassword : string, confirmation : string) : Task<AccountStatus>
+  ~ RequestPasswordResetCode(emailAddress : string) : Task<AccountStatus>
+  ~ ResetPassword(verificationCode : string, newPassword : string) : Task<AccountStatus>
+  ~ ClearPasswordRecovery() : void
+  ~ DeactivateAccount(currentPassword : string) : Task<AccountStatus>
+}
+class "DialogService\n<size:10>ReversiGameSystem.Services</size>" as E756 {
+  - {static} TitleSuffix : string {readOnly}
+  - {static} MessageSuffix : string {readOnly}
+  - _localization : LocalizationManager
+  --
+  ~ ShowInformation(source : DependencyObject, titleKey : string, messageKey : string, messageArguments : params object[]) : void
+  ~ {static} ShowMessage(source : DependencyObject?, title : string, message : string) : void
+  ~ ShowWarning(source : DependencyObject, titleKey : string, messageKey : string, messageArguments : params object[]) : void
+  ~ ShowError(source : DependencyObject, titleKey : string, messageKey : string, messageArguments : params object[]) : void
+  ~ Confirm(source : DependencyObject, titleKey : string, messageKey : string) : bool
+  ~ Confirm(source : DependencyObject, options : ConfirmationDialogOptions) : bool
+  ~ ShowRequestProgress<T>(source : DependencyObject, request : Task<T>, titleKey : string) : Task<T>
+  ~ ShowQueryFailure(status : TextBlock, messageKey : string) : void
+  ~ ShowQueryLoading(indicator : ContentControl, updating : bool) : void
+  ~ Choose(source : DependencyObject, options : ActionChoiceDialogOptions) : ActionChoiceDialogResult
+  ~ ShowFriendshipFailure(source : DependencyObject, status : FriendshipStatus) : void
+  ~ ShowFriendshipChangeFailure(source : DependencyObject, status : FriendshipStatus, operationPrefix : string, messageArguments : params object[]) : void
+  ~ ShowAccountFailure(source : DependencyObject, status : AccountStatus) : void
+  ~ ShowAccountChangeFailure(source : DependencyObject, status : AccountStatus, operationPrefix : string) : void
+  ~ ShowJoinFailure(source : DependencyObject, status : MatchStatus, listedMatch : bool) : void
+  ~ ShowLobbyFailure(source : DependencyObject, status : MatchStatus, operationPrefix : string) : void
+  ~ TryChangePassword(source : DependencyObject) : bool
+  ~ TrySelectTurnDuration(source : DependencyObject, currentTurnTimeSeconds : int, selectedTurnTimeSeconds : out int) : bool
+  ~ {static} IsSessionEnding(dialog : Window) : bool
+}
+class "TextInputDialogWindow\n<size:10>ReversiGameSystem.Views</size>" as E765 {
+  - {static} EmailDeliveryIntervalSeconds : int {readOnly}
+  - {static} EmailDeliveryCheckSeconds : int {readOnly}
+  - _emailDeliveryCancellation : CancellationTokenSource?
+  - _requestPending : bool
+  - _requireText : bool
+  - _usesCodeInput : bool
+  - _options : TextInputDialogOptions
+  - _codeRequestReady : TaskCompletionSource<bool>
+  ~ EnteredText : string
+  - InputText : string
+  --
+  ~ ShowDuringRequest<TStatus>(request : Task<TStatus>, acceptedStatus : TStatus) : Task<bool?>
+}
+class "TextInputDialogOptions\n<size:10>ReversiGameSystem.Services</size>" as E769 {
+  - {static} DefaultMaximumLength : int {readOnly}
+  ~ TitleKey : string
+  ~ MessageKey : string
+  ~ LabelKey : string
+  ~ ConfirmButtonKey : string
+  ~ CancelButtonKey : string
+  ~ InitialText : string
+  ~ RequireText : bool
+  ~ CodeKind : CodeKind?
+  ~ MaximumLength : int
+  ~ MessageArguments : object[]
+  ~ ReadIssuedCode : Func<IssuedVerificationCode?>?
+  ~ ReadEmailDeliveryStatus : Func<string, CancellationToken, Task<EmailDeliveryStatus>>?
+  ~ EmailDeliveryCheckUntilUtc : DateTime
+  ~ LastEmailDeliveryStatus : EmailDeliveryStatus?
+}
+class "CurrentPasswordDialogWindow\n<size:10>ReversiGameSystem.Views</size>" as E770 {
+  ~ CurrentPassword : string
+  --
+  ~ ClearPassword() : void
+}
+class "NewPasswordDialogWindow\n<size:10>ReversiGameSystem.Views</size>" as E771 {
+  - _dialogService : DialogService
+  ~ NewPassword : string
+  ~ VerificationCode : string
+}
+class "PasswordModificationDialogWindow\n<size:10>ReversiGameSystem.Views</size>" as E772 {
+  - _dialogService : DialogService
+  - _viewModel : AccountViewModel
+}
+class "CodeInput\n<size:10>ReversiGameSystem.Views.Controls</size>" as E773 {
+  - _characterInputs : TextBox[]
+  - _kind : CodeKind
+  - _updatingCode : bool
+  + CodeChanged : RoutedEventHandler?
+  + Kind : CodeKind
+  + Code : string
+  + IsComplete : bool
+  --
+  + ReplaceCode(text : string) : bool
+  + InsertCode(text : string, startIndex : int) : bool
+  + FocusCode() : void
+  # OnGotKeyboardFocus(e : KeyboardFocusChangedEventArgs) : void
+}
+enum "CodeKind\n<size:10>ReversiGameSystem.Views.Controls</size>" as E774 {
+  Verification
+  Match
+}
+class "PasswordInput\n<size:10>ReversiGameSystem.Views.Controls</size>" as E775 {
+  - _updatingPassword : bool
+  + PasswordChanged : RoutedEventHandler?
+  + IsPasswordVisible : bool
+  + Password : string
+  --
+  + ClearPassword() : void
+  + FocusPassword() : void
+  # OnGotKeyboardFocus(e : KeyboardFocusChangedEventArgs) : void
+}
+E765 -[hidden]down-> E769
+E773 -[hidden]down-> E774
+E775 -[hidden]down-> E770
+E770 -[hidden]down-> E756
+E765 -[hidden]right-> E773
+E769 -[hidden]right-> E774
+E773 -[hidden]right-> E771
+E771 -[hidden]right-> E775
+E775 -[hidden]right-> E772
+E772 -[hidden]right-> E377
+E756 ..> E772
+E769 ..> E774
+E773 ..> E774
+E771 --> "-_dialogService\n1" E756
+E772 --> "-_dialogService\n1" E756
+E772 --> "-_viewModel\n1" E377
+E765 --> "-_options\n1" E769
+@enduml

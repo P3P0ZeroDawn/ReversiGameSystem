@@ -1,0 +1,76 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 100
+skinparam ranksep 120
+title 42 Chat - modelos internos y estados
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+class "ChatMessage\n<size:10>ReversiGameSystem.Server.Application.Chat</size>" as E728 {
+  + MatchId : long
+  + MessageNumber : int
+  + SenderSeatNumber : int
+  + Content : string
+  + SentAtUtc : DateTime
+}
+class "ChatMute\n<size:10>ReversiGameSystem.Server.Application.Chat</size>" as E729 {
+  + ReasonCode : string
+  + StartsAtUtc : DateTime
+  + EndsAtUtc : DateTime
+}
+enum "ChatStatus\n<size:10>ReversiGameSystem.Server.Application.Chat</size>" as E730 {
+  Success
+  MissingSessionToken
+  InvalidSession
+  InactiveAccount
+  InvalidMatchId
+  MatchNotFound
+  Unauthorized
+  MatchNotInProgress
+  EmptyMessage
+  MessageTooLong
+  MessageBlocked
+  PlayerMuted
+  RateLimitExceeded
+}
+class "ChatChannelAccess\n<size:10>ReversiGameSystem.Server.Application.Chat</size>" as E731 {
+  + Status : ChatStatus
+  + ActiveMute : ChatMute?
+}
+class "ChatMessageSubmission\n<size:10>ReversiGameSystem.Server.Application.Chat</size>" as E732 {
+  + Status : ChatStatus
+  + Message : ChatMessage?
+  + Mute : ChatMute?
+}
+class "ChatHistory\n<size:10>ReversiGameSystem.Server.Application.Chat</size>" as E733 {
+  + Status : ChatStatus
+  + Messages : ChatMessage[]
+}
+E731 -[hidden]down-> E730
+E730 -[hidden]down-> E733
+E729 -[hidden]down-> E732
+E732 -[hidden]down-> E728
+E731 -[hidden]right-> E729
+E730 -[hidden]right-> E732
+E733 -[hidden]right-> E728
+E731 --> "+ActiveMute\n0..1" E729
+E732 --> "+Message\n0..1" E728
+E732 --> "+Mute\n0..1" E729
+E733 --> "+Messages\n0..*" E728
+E731 ..> E730
+E732 ..> E730
+E733 ..> E730
+@enduml

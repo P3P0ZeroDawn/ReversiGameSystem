@@ -1,0 +1,139 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 45
+skinparam ranksep 55
+title 17 Leaderboard - colaboración de clases
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+class "ClientSession\n<size:10>ReversiGameSystem.Services</size>" as E419 {
+  ~ SessionChanged : Action?
+  ~ Username : string?
+  ~ Email : string?
+  ~ AccountId : long?
+  ~ SessionToken : string?
+  ~ GuestName : string?
+  ~ ProfilePicture : BitmapSource?
+  ~ IsGuest : bool
+  --
+  ~ StartAuthenticated(session : AuthenticatedAccountSession, profilePicture : BitmapSource?) : void
+  ~ StartGuest(session : GuestAccountSession) : void
+  ~ UpdateUsername(username : string) : void
+  ~ UpdateProfilePicture(profilePicture : BitmapSource?) : void
+  ~ Clear() : void
+}
+class "PlayerProfileClient\n<size:10>ReversiGameSystem.Profiles</size>" as E480 {
+  - _sessionToken : string
+  - _logger : ILogger<PlayerProfileClient>
+  - _createClient : Func<Proxy.PlayerProfileServiceClient>
+  - _profileDataLock : object
+  - _profiles : Dictionary<long, PlayerProfile>
+  - _images : Dictionary<long, PlayerImageContent>
+  - _ownProfile : PlayerProfile?
+  - _ownImage : PlayerImageContent?
+  - _discarded : bool
+  --
+  ~ LoadProfile(targetAccountId : long?) : Task<ProfileStatus>
+  ~ ReadProfile(targetAccountId : long?) : PlayerProfile
+  ~ LoadProfileImage(targetAccountId : long?) : Task<ProfileStatus>
+  ~ ReadProfileImage(targetAccountId : long?) : PlayerImageContent
+  ~ ChangeUsername(username : string) : Task<ProfileStatus>
+  ~ UpdateProfileImage(image : PlayerImageContent) : Task<ProfileStatus>
+  ~ DiscardSession() : void
+}
+class "LeaderboardViewModel\n<size:10>ReversiGameSystem.Features.Leaderboards</size>" as E544 {
+  - {static} PlayerPictureSize : int {readOnly}
+  - _client : LeaderboardClient
+  - _errors : ClientErrorHandler
+  - _generation : int
+  - _active : bool
+  + PropertyChanged : PropertyChangedEventHandler?
+  + Rows : LeaderboardItem[]
+  + IsBusy : bool
+  + IsLoaded : bool
+  + HasExcludedMatches : bool
+  + CanViewProfiles : bool
+  --
+  ~ EnableLeaderboardLoading(canViewProfiles : bool) : void
+  ~ StopLoadingLeaderboard() : void
+  ~ LoadLeaderboard(maximumEntries : int) : Task<LeaderboardStatus>
+  ~ LoadPlayerPictures(profiles : PlayerProfileClient, session : ClientSession) : Task
+  ~ RefreshLanguage() : void
+}
+class "LeaderboardItem\n<size:10>ReversiGameSystem.Features.Leaderboards</size>" as E545 {
+  - _picture : BitmapSource?
+  + PropertyChanged : PropertyChangedEventHandler?
+  ~ Entry : LeaderboardEntry
+  + Position : string
+  + Username : string
+  + WinsText : string
+  + Picture : BitmapSource?
+  --
+  ~ RefreshLanguage() : void
+}
+class "LeaderboardClient\n<size:10>ReversiGameSystem.Leaderboards</size>" as E546 {
+  - _entries : LeaderboardEntry[]
+  - _logger : ILogger<LeaderboardClient>
+  - _createClient : Func<Proxy.LeaderboardServiceClient>
+  ~ HasExcludedMatches : bool
+  --
+  ~ ReadLeaderboard() : LeaderboardEntry[]
+  ~ LoadLeaderboard(maximumEntries : int) : Task<LeaderboardStatus>
+}
+interface "ILeaderboardService\n<size:10>ReversiGameSystem.Server.Contracts.Services</size>" as E549 <<interface>> {
+  + {abstract} GetLeaderboard(maximumEntries : int) : LeaderboardResult
+}
+class "LeaderboardService\n<size:10>ReversiGameSystem.Server.ServiceApi</size>" as E550 {
+  - _applicationService : LeaderboardApplicationService
+  --
+  + GetLeaderboard(maximumEntries : int) : ContractResult
+}
+class "LeaderboardApplicationService\n<size:10>ReversiGameSystem.Server.Application.Leaderboards</size>" as E551 {
+  + {static} MaximumAllowedEntries : int {readOnly}
+  - _leaderboardRepository : ILeaderboardRepository
+  --
+  + GetLeaderboard(maximumEntries : int) : LeaderboardResult
+}
+interface "ILeaderboardRepository\n<size:10>ReversiGameSystem.Server.Application.Leaderboards</size>" as E552 <<interface>> {
+  + {abstract} GetLeaderboardPlayers() : LeaderboardPlayersResult
+}
+class "LeaderboardRepository\n<size:10>ReversiGameSystem.Server.Persistence.Leaderboards</size>" as E553 {
+  - {static} ActiveAccountStatusCode : string {readOnly}
+  - {static} WinResultCode : string {readOnly}
+  - _reportExclusion : Action<InvalidDataException>?
+  --
+  + GetLeaderboardPlayers() : LeaderboardPlayersResult
+}
+E544 -[hidden]down-> E545
+E546 -[hidden]down-> E480
+E549 -[hidden]down-> E550
+E551 -[hidden]down-> E552
+E552 -[hidden]down-> E553
+E544 -[hidden]right-> E419
+E419 -[hidden]right-> E546
+E546 -[hidden]right-> E549
+E480 -[hidden]right-> E550
+E549 -[hidden]right-> E551
+E550 -[hidden]right-> E552
+E544 --> "-_client\n1" E546
+E544 --> "+Rows\n0..*" E545
+E550 ..|> E549
+E550 --> "-_applicationService\n1" E551
+E551 --> "-_leaderboardRepository\n1" E552
+E553 ..|> E552
+E544 ..> E480
+E544 ..> E419
+@enduml

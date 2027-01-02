@@ -1,0 +1,98 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 45
+skinparam ranksep 55
+title 08 Correo - plantillas y configuración
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+interface "ITemplatedEmailSender\n<size:10>ReversiGameSystem.Server.Application.Common</size>" as E449 <<interface>> {
+  + {abstract} ReserveTemplatedEmail(recipientAddress : string, templateName : string, templateValues : IReadOnlyDictionary<string, string>, expiresAtUtc : DateTime?, isDeliveryStatusTracked : bool) : IEmailDelivery
+  + {abstract} SendTemplatedEmail(recipientAddress : string, templateName : string, templateValues : IReadOnlyDictionary<string, string>) : void
+}
+interface "IEmailDeliveryReservationSource\n<size:10>ReversiGameSystem.Server.Application.Common</size>" as E452 <<interface>> {
+  + {abstract} ReserveDelivery(message : EmailMessage) : IEmailDelivery
+}
+class "EmailTemplateNames\n<size:10>ReversiGameSystem.Server.Application.Common</size>" as E455 {
+  + {static} VerificationLogin : string {readOnly}
+  + {static} VerificationRegistration : string {readOnly}
+  + {static} VerificationPasswordReset : string {readOnly}
+  + {static} MatchInvitation : string {readOnly}
+}
+class "TemplatedEmailSender\n<size:10>ReversiGameSystem.Server.Persistence.Mail</size>" as E457 {
+  - _templateRenderer : HtmlEmailTemplateRenderer
+  - _deliveryReservations : IEmailDeliveryReservationSource
+  - _correlationIdProvider : Func<string>?
+  --
+  + SendTemplatedEmail(recipientAddress : string, templateName : string, templateValues : IReadOnlyDictionary<string, string>) : void
+  + ReserveTemplatedEmail(recipientAddress : string, templateName : string, templateValues : IReadOnlyDictionary<string, string>, expiresAtUtc : DateTime?, isDeliveryStatusTracked : bool) : IEmailDelivery
+}
+class "HtmlEmailTemplateRenderer\n<size:10>ReversiGameSystem.Server.Persistence.Mail</size>" as E458 {
+  - {static} ResourcePrefix : string {readOnly}
+  - {static} DefaultLanguage : string {readOnly}
+  - {static} SpanishLanguage : string {readOnly}
+  - {static} LocaleValueKey : string {readOnly}
+  - {static} VerificationValidityToken : string {readOnly}
+  - {static} EmailResources : ResourceManager
+  - {static} TitleRegexTimeout : TimeSpan
+  - {static} TitlePattern : Regex
+  - {static} RequiredTemplates : string[]
+  - {static} SupportedLanguages : string[]
+  - _logger : ILogger<HtmlEmailTemplateRenderer>
+  - _templates : Dictionary<string, RenderedEmailTemplate>
+  --
+  + Render(templateName : string, templateValues : IReadOnlyDictionary<string, string>) : RenderedEmailTemplate
+}
+class "RenderedEmailTemplate\n<size:10>ReversiGameSystem.Server.Persistence.Mail</size>" as E459 {
+  + Subject : string
+  + HtmlBody : string
+}
+class "MailSettings\n<size:10>ReversiGameSystem.Server.Persistence.Mail</size>" as E460 {
+  - {static} MinimumPort : int {readOnly}
+  - {static} MaximumPort : int {readOnly}
+  + Host : string
+  + Port : int
+  + EncryptOnConnect : bool
+  + Username : string
+  + Password : string
+  + FromAddress : string
+  + FromName : string
+  --
+  + {static} Load() : MailSettings
+  ~ {static} Load(readRequired : Func<string, string>) : MailSettings
+}
+class "SmtpEmailSender\n<size:10>ReversiGameSystem.Server.Persistence.Mail</size>" as E461 {
+  - {static} DeliveryTimeoutMilliseconds : int {readOnly}
+  - _settings : MailSettings
+  --
+  + Send(message : EmailMessage) : void
+}
+E449 -[hidden]down-> E457
+E457 -[hidden]down-> E452
+E458 -[hidden]down-> E460
+E459 -[hidden]down-> E455
+E455 -[hidden]down-> E461
+E449 -[hidden]right-> E458
+E457 -[hidden]right-> E460
+E458 -[hidden]right-> E459
+E460 -[hidden]right-> E455
+E457 ..|> E449
+E457 --> "-_templateRenderer\n1" E458
+E457 --> "-_deliveryReservations\n1" E452
+E461 --> "-_settings\n1" E460
+E458 --> "-_templates\n0..*" E459
+E458 ..> E455
+@enduml

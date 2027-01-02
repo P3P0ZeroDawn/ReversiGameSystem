@@ -1,0 +1,28 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 45
+skinparam ranksep 55
+title Despliegue del Sistema de Juego Reversi
+left to right direction
+rectangle "ReversiGameSystem" {
+ node "Dispositivo del cliente" as Client <<device>> {
+  artifact "ReversiGameSystem.Client.Presentation.exe" as ClientApp
+ }
+ node "Dispositivo del servidor" as Server <<device>> {
+  artifact "ReversiGameSystem.Server.Host.exe" as Host
+  node "SQL Server" as Sql <<executionEnvironment>> {
+   artifact "ReversiGameSystem" as Database
+  }
+ }
+}
+node "Servicio de correo electrónico" as Smtp
+Client -- Server : WCF / net.tcp 8090–8099
+Server -- Smtp : SMTP / TLS
+Host ..> Database : EF6 / SQL Server
+@enduml

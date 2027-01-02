@@ -1,0 +1,130 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 45
+skinparam ranksep 55
+title Modelo de dominio del Sistema de Juego Reversi
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+skinparam nodesep 75
+skinparam ranksep 70
+class "Partida" as D32 {
+  estado : Estado de partida
+  duracionTurno : Segundos
+  codigoInvitacion : Texto
+  cuentaParaEstadisticas : Booleano
+  inicio : Fecha y hora
+  fin : Fecha y hora
+  motivoFinalizacion : Motivo
+  asientoEnTurno : Entero
+  inicioTurno : Fecha y hora
+  tablero : Distribución de fichas en 8 × 8 casillas
+}
+class "Cuenta" as D33 {
+  nombre : Texto
+  correo : Texto
+  credencialProtegida : Texto
+  estado : Estado de cuenta
+  fotoDePerfil : Referencia de imagen
+  fechaRegistro : Fecha y hora
+}
+class "Movimiento" as D34 {
+  posicion : Fila y columna
+  numero : Entero
+  origen : Origen de jugada
+  fecha : Fecha y hora
+}
+class "Participante" as D35 {
+  colorFichas : Color
+  asiento : Entero
+  tipo : Cuenta, invitado o sistema
+  nombreEnPartida : Texto
+  esCreador : Booleano
+  resultado : Resultado
+  fichasFinales : Entero
+  turnosInactivosConsecutivos : Entero
+}
+class "Amistad" as D36 {
+  estado : Estado de amistad
+  fechaSolicitud : Fecha y hora
+  fechaRespuesta : Fecha y hora
+  fechaFinalizacion : Fecha y hora
+}
+class "Mensaje" as D37 {
+  contenido : Texto
+  numero : Entero
+  fechaEnvio : Fecha y hora
+}
+class "Preferencias" as D365 {
+  zonaHoraria : Texto
+  estiloFichas : Estilo de fichas
+  fondoPersonalizado : Referencia de imagen
+  usarFondoPersonalizado : Booleano
+}
+class "Idioma" as D366 {
+  codigo : Texto
+  nombre : Texto
+}
+class "Sesión" as D367 {
+  tipo : Autenticada o invitada
+  nombreVisible : Texto
+  vencimiento : Fecha y hora
+}
+class "Código de verificación" as D368 {
+  destinatario : Correo
+  proposito : Registro, acceso o recuperación
+  creacion : Fecha y hora
+  vencimiento : Fecha y hora
+  intentosFallidos : Entero
+  uso : Fecha y hora
+  invalidacion : Fecha y hora
+}
+class "Regla de moderación" as D369 {
+  codigo : Texto
+  habilitada : Booleano
+}
+class "Patrón de moderación" as D370 {
+  valor : Texto
+  habilitado : Booleano
+}
+class "Infracción" as D371 {
+  fechaDeteccion : Fecha y hora
+}
+class "Silencio" as D372 {
+  motivo : Texto
+  inicio : Fecha y hora
+  fin : Fecha y hora
+}
+D35 "0..*" -- "0..1" D33 : corresponde a
+D35 "1..2" -- "1" D32 : participa en
+D33 "1" -- "0..*" D36 : solicita
+D36 "0..*" -- "1" D33 : tiene como destinataria
+D35 "1" -- "0..*" D37 : envía
+D37 "0..*" -- "1" D32 : pertenece a
+D35 "1" -- "0..*" D34 : realiza
+D32 "1" -- "0..*" D34 : registra
+D33 "1" -- "1" D365 : tiene
+D365 "0..*" -- "1" D366 : selecciona
+D367 "0..*" -- "0..1" D33 : corresponde a
+D33 "0..*" -- "0..*" D32 : observa
+D369 "1" -- "0..*" D370 : contiene
+D370 "0..*" -- "1" D366 : se expresa en
+D35 "1" -- "0..*" D371 : incurre en
+D371 "0..*" -- "1" D369 : incumple
+D371 "0..*" -- "1" D366 : se detecta en
+D371 "1" -- "0..1" D372 : origina
+D368 "0..*" -- "0..1" D33 : verifica la identidad de
+@enduml

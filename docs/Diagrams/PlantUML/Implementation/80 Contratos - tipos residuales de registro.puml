@@ -1,0 +1,59 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 45
+skinparam ranksep 55
+title 80 Contratos - tipos residuales de registro
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+class "AccountReference\n<size:10>ReversiGameSystem.Server.Contracts.Common</size>" as E389 {
+  + AccountId : long
+  + Username : string
+}
+class "AccountRegistrationCredentials\n<size:10>ReversiGameSystem.Server.Contracts.Accounts</size>" as E956 {
+  + Username : string
+  + EmailAddress : string
+  + Password : string
+  + PreferredLocaleCode : string
+  + ProfileImage : ProfileImageContent?
+}
+class "AccountRegistrationOutcome\n<size:10>ReversiGameSystem.Server.Contracts.Accounts</size>" as E957 {
+  + Status : AccountRegistrationStatus
+  + RegisteredAccount : AccountReference?
+}
+enum "AccountRegistrationStatus\n<size:10>ReversiGameSystem.Server.Contracts.Accounts</size>" as E958 {
+  Success
+  UsernameUnavailable
+  EmailUnavailable
+  InvalidUsername
+  InvalidEmail
+  InvalidPassword
+  InvalidLocale
+  InvalidProfileImage
+  PersistenceUnavailable
+}
+class "ProfileImageContent\n<size:10>ReversiGameSystem.Server.Contracts.Accounts</size>" as E959 {
+  + MediaType : string
+  + Content : byte[]
+}
+E956 -[hidden]down-> E958
+E957 -[hidden]down-> E389
+E956 -[hidden]right-> E959
+E959 -[hidden]right-> E957
+E956 --> "+ProfileImage\n0..1" E959
+E957 --> "+RegisteredAccount\n0..1" E389
+E957 ..> E958
+@enduml

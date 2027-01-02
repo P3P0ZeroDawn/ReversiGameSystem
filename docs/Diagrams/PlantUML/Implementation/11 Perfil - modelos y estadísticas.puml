@@ -1,0 +1,149 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 45
+skinparam ranksep 55
+title 11 Perfil - modelos y estadísticas
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+class "AccountReference\n<size:10>ReversiGameSystem.Server.Contracts.Common</size>" as E389 {
+  + AccountId : long
+  + Username : string
+}
+class "ProfileImageData\n<size:10>ReversiGameSystem.Server.Application.Accounts</size>" as E396 {
+  + Content : byte[]
+  + MediaType : string
+}
+class "PlayerStatisticsControl\n<size:10>ReversiGameSystem.Views</size>" as E478 {
+  - _statistics : ProfileStatistics?
+  ~ ProgressIndicator : ContentControl
+  ~ StatisticsRequested : EventHandler?
+  --
+  ~ SetStatistics(statistics : ProfileStatistics) : void
+  ~ ClearStatistics() : void
+}
+class "PlayerProfile\n<size:10>ReversiGameSystem.Profiles</size>" as E486 {
+  + Account : PlayerAccount
+  + Statistics : ProfileStatistics
+  + HasExcludedMatches : bool
+}
+class "ProfileStatistics\n<size:10>ReversiGameSystem.Profiles</size>" as E487 {
+  ~ MatchesPlayed : int
+  ~ Wins : int
+  ~ Losses : int
+  ~ Draws : int
+  ~ WinRate : double
+}
+enum "ProfileStatus\n<size:10>ReversiGameSystem.Profiles</size>" as E488 {
+  Success
+  InvalidAccountId
+  AccountNotFound
+  InvalidUsername
+  UsernameUnavailable
+  InvalidImage
+  InactiveAccount
+  InvalidSession
+  ServiceUnavailable
+  Unauthorized
+  SubmissionInProgress
+}
+class "PlayerAccount\n<size:10>ReversiGameSystem.Friendships</size>" as E489 {
+  + AccountId : long
+  + Username : string
+  + HasProfileImage : bool
+}
+class "PlayerProfile\n<size:10>ReversiGameSystem.Server.Contracts.Players</size>" as E490 {
+  + Account : AccountReference
+  + HasProfileImage : bool
+  + Statistics : PlayerStatistics
+  + HasExcludedMatches : bool
+}
+class "PlayerStatistics\n<size:10>ReversiGameSystem.Server.Contracts.Players</size>" as E491 {
+  + MatchesPlayed : int
+  + Wins : int
+  + Losses : int
+  + Draws : int
+  + WinRate : double
+}
+class "PlayerProfile\n<size:10>ReversiGameSystem.Server.Application.Players</size>" as E492 {
+  + AccountId : long
+  + Username : string
+  + ProfileImageUri : string?
+  + MatchesPlayed : int
+  + Wins : int
+  + Losses : int
+  + Draws : int
+  + WinRate : double
+  + HasExcludedMatches : bool
+}
+class "ProfileResult<T>\n<size:10>ReversiGameSystem.Server.Application.Players</size>" as E493 {
+  + Status : ProfileStatus
+  + Value : T?
+}
+enum "ProfileStatus\n<size:10>ReversiGameSystem.Server.Application.Players</size>" as E494 {
+  Success
+  MissingSessionToken
+  InvalidSession
+  InactiveAccount
+  InvalidAccountId
+  AccountNotFound
+  InvalidUsername
+  UsernameUnavailable
+  InvalidImage
+}
+class "GetProfileImageResult\n<size:10>ReversiGameSystem.Server.Application.Players</size>" as E495 {
+  + Status : ProfileStatus
+  + Image : ProfileImageData?
+}
+enum "ImageFailureReason\n<size:10>ReversiGameSystem.Server.Application.Players</size>" as E496 {
+  InvalidReference
+  FileNotFound
+  InvalidSize
+  InvalidContent
+  AccessDenied
+  ReadFailure
+  WriteFailure
+  DeleteFailure
+}
+E486 -[hidden]down-> E489
+E489 -[hidden]down-> E487
+E487 -[hidden]down-> E478
+E490 -[hidden]down-> E389
+E389 -[hidden]down-> E491
+E491 -[hidden]down-> E488
+E492 -[hidden]down-> E493
+E493 -[hidden]down-> E494
+E496 -[hidden]down-> E495
+E495 -[hidden]down-> E396
+E486 -[hidden]right-> E490
+E489 -[hidden]right-> E389
+E487 -[hidden]right-> E491
+E478 -[hidden]right-> E488
+E490 -[hidden]right-> E492
+E389 -[hidden]right-> E493
+E491 -[hidden]right-> E494
+E492 -[hidden]right-> E496
+E493 -[hidden]right-> E495
+E494 -[hidden]right-> E396
+E478 --> "-_statistics\n0..1" E487
+E486 --> "+Account\n1" E489
+E486 --> "+Statistics\n1" E487
+E490 --> "+Account\n1" E389
+E490 --> "+Statistics\n1" E491
+E493 ..> E494
+E495 ..> E494
+E495 --> "+Image\n0..1" E396
+@enduml

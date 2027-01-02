@@ -1,0 +1,364 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 45
+skinparam ranksep 55
+title 51 Cliente - composición de servicios de sesión
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+class "AccountClient\n<size:10>ReversiGameSystem.Accounts</size>" as E379 {
+  - _logger : ILogger<AccountClient>
+  - _createClient : Func<Proxy.AccountServiceClient>
+  - _registrationCodeLock : object
+  - _issuedCode : IssuedVerificationCode?
+  - _codeRequestVersion : int
+  --
+  + RequestRegistrationCode(username : string, emailAddress : string) : Task<AccountStatus>
+  + ReadIssuedCode() : IssuedVerificationCode
+  + GetEmailDeliveryStatus(correlationId : string, cancellationToken : CancellationToken) : Task<EmailDeliveryStatus>
+  + CompleteRegistration(account : NewAccount) : Task<AccountStatus>
+  + ChangePassword(sessionToken : string, currentPassword : string, newPassword : string) : Task<AccountStatus>
+  + RequestPasswordResetCode(emailAddress : string) : Task<AccountStatus>
+  + ResetPassword(emailAddress : string, verificationCode : string, newPassword : string) : Task<AccountStatus>
+  + DeactivateAccount(sessionToken : string, currentPassword : string) : Task<AccountStatus>
+}
+class "ClientSession\n<size:10>ReversiGameSystem.Services</size>" as E419 {
+  ~ SessionChanged : Action?
+  ~ Username : string?
+  ~ Email : string?
+  ~ AccountId : long?
+  ~ SessionToken : string?
+  ~ GuestName : string?
+  ~ ProfilePicture : BitmapSource?
+  ~ IsGuest : bool
+  --
+  ~ StartAuthenticated(session : AuthenticatedAccountSession, profilePicture : BitmapSource?) : void
+  ~ StartGuest(session : GuestAccountSession) : void
+  ~ UpdateUsername(username : string) : void
+  ~ UpdateProfilePicture(profilePicture : BitmapSource?) : void
+  ~ Clear() : void
+}
+class "SessionClient\n<size:10>ReversiGameSystem.Authentication</size>" as E421 {
+  - _sessionDataLock : object
+  - _logger : ILogger<SessionClient>
+  - _createClient : Func<Proxy.SessionServiceClient>
+  - _createHeartbeatClient : Func<Proxy.SessionServiceClient>
+  - _authenticatedSession : AuthenticatedAccountSession?
+  - _guestSession : GuestAccountSession?
+  - _openingVersion : int
+  - _issuedCode : IssuedVerificationCode?
+  - _codeRequestVersion : int
+  --
+  + RequestLoginCode(loginIdentifier : string, password : string) : Task<SessionStatus>
+  + ReadIssuedCode() : IssuedVerificationCode
+  + CompleteLogin(loginIdentifier : string, verificationCode : string) : Task<SessionStatus>
+  + OpenGuestSession(displayName : string) : Task<SessionStatus>
+  + CloseSession(sessionToken : string) : Task<SessionStatus>
+  + ReportSessionHeartbeat(sessionToken : string) : Task<SessionStatus>
+  + ReadAuthenticatedSession() : AuthenticatedAccountSession
+  + ReadGuestSession() : GuestAccountSession
+  + DiscardSession() : void
+}
+class "PlayerProfileClient\n<size:10>ReversiGameSystem.Profiles</size>" as E480 {
+  - _sessionToken : string
+  - _logger : ILogger<PlayerProfileClient>
+  - _createClient : Func<Proxy.PlayerProfileServiceClient>
+  - _profileDataLock : object
+  - _profiles : Dictionary<long, PlayerProfile>
+  - _images : Dictionary<long, PlayerImageContent>
+  - _ownProfile : PlayerProfile?
+  - _ownImage : PlayerImageContent?
+  - _discarded : bool
+  --
+  ~ LoadProfile(targetAccountId : long?) : Task<ProfileStatus>
+  ~ ReadProfile(targetAccountId : long?) : PlayerProfile
+  ~ LoadProfileImage(targetAccountId : long?) : Task<ProfileStatus>
+  ~ ReadProfileImage(targetAccountId : long?) : PlayerImageContent
+  ~ ChangeUsername(username : string) : Task<ProfileStatus>
+  ~ UpdateProfileImage(image : PlayerImageContent) : Task<ProfileStatus>
+  ~ DiscardSession() : void
+}
+class "PlayerPreferencesClient\n<size:10>ReversiGameSystem.Preferences</size>" as E513 {
+  - {static} PreferencesUnavailableMessage : string {readOnly}
+  - {static} BackgroundNotLoadedMessage : string {readOnly}
+  - {static} BackgroundUnavailableMessage : string {readOnly}
+  - {static} MissingPreferencesResponseMessage : string {readOnly}
+  - {static} MissingSavedBackgroundMessage : string {readOnly}
+  - _logger : ILogger<PlayerPreferencesClient>
+  - _createClient : Func<Proxy.PlayerPreferencesServiceClient>
+  - _preferencesDataLock : object
+  - _sessionToken : string?
+  - _discarded : bool
+  - _preferences : PlayerPreferences?
+  - _backgroundLoaded : bool
+  - _boardBackground : PlayerImageContent?
+  + HasBoardBackground : bool
+  + HasPreferences : bool
+  --
+  + LoadPreferences(sessionToken : string) : Task<PreferencesStatus>
+  + ReadPreferences() : PlayerPreferences
+  + UpdatePreferences(sessionToken : string, preferences : PlayerPreferences) : Task<PreferencesStatus>
+  + LoadBoardBackground(sessionToken : string) : Task<PreferencesStatus>
+  + ReadBoardBackground() : PlayerImageContent
+  + ChangeBoardBackground(sessionToken : string, image : PlayerImageContent) : Task<PreferencesStatus>
+  + ChangeLanguage(sessionToken : string, localeCode : string) : Task<PreferencesStatus>
+  + DiscardSession() : void
+}
+class "LeaderboardClient\n<size:10>ReversiGameSystem.Leaderboards</size>" as E546 {
+  - _entries : LeaderboardEntry[]
+  - _logger : ILogger<LeaderboardClient>
+  - _createClient : Func<Proxy.LeaderboardServiceClient>
+  ~ HasExcludedMatches : bool
+  --
+  ~ ReadLeaderboard() : LeaderboardEntry[]
+  ~ LoadLeaderboard(maximumEntries : int) : Task<LeaderboardStatus>
+}
+class "FriendshipClient\n<size:10>ReversiGameSystem.Friendships</size>" as E575 {
+  - _logger : ILogger<FriendshipClient>
+  - _createClient : Func<InstanceContext, Proxy.FriendshipServiceClient>
+  - _friendshipDataLock : object
+  - _friendSnapshot : FriendshipSnapshot
+  - _channel : DuplexChannel<Proxy.FriendshipServiceClient, Proxy.IFriendshipService>
+  - _sessionToken : string?
+  - _callbackGeneration : int
+  - _disposed : bool
+  - _searchPlayers : PlayerAccount[]
+  - _pendingRequests : PendingFriendRequest[]
+  ~ FriendsChanged : Action?
+  ~ ConnectionLost : Action?
+  ~ ConnectionStateChanged : Action<ChannelConnectionState>?
+  ~ RequestsChanged : Action?
+  ~ MembershipChanged : Action?
+  + IsConnected : bool
+  --
+  + ReadFriends() : FriendSummary[]
+  + ReadPlayers() : PlayerAccount[]
+  + ReadPendingRequests() : PendingFriendRequest[]
+  + LoadFriends(sessionToken : string) : Task<FriendshipStatus>
+  ~ StopFriends() : Task
+  ~ NotifyNetworkLost() : void
+  ~ NotifyNetworkRecovered() : void
+  + FindPlayers(sessionToken : string, searchText : string) : Task<FriendshipStatus>
+  + LoadPendingRequests(sessionToken : string) : Task<FriendshipStatus>
+  + SendFriendRequest(sessionToken : string, recipientAccountId : long) : Task<FriendshipStatus>
+  + RespondToFriendRequest(sessionToken : string, requestId : string, accept : bool) : Task<FriendshipStatus>
+  + RemoveFriend(sessionToken : string, friendAccountId : long) : Task<FriendshipStatus>
+  ~ Close() : void
+  + Dispose() : void
+}
+class "MatchLobbyClient\n<size:10>ReversiGameSystem.Matches</size>" as E615 {
+  - {static} ReconnectionWindowSeconds : int {readOnly}
+  - {static} CorrelationHeader : string {readOnly}
+  - {static} DiagnosticsNamespace : string {readOnly}
+  - {static} ReconnectionWindow : TimeSpan
+  - _sessionToken : string
+  - _logger : ILogger<MatchLobbyClient>
+  - _lobbyDataLock : object
+  - _channel : DuplexChannel<Proxy.MatchLobbyServiceClient, Proxy.IMatchLobbyService>
+  - _currentLobby : LobbySnapshot?
+  - _invitationEmailCorrelationId : string?
+  - _hasLobbySubscription : bool
+  ~ MatchStarted : Action<MatchStateSnapshot>?
+  ~ LobbyClosed : Action<long>?
+  ~ LobbyRestored : Action<LobbySnapshot>?
+  ~ ConnectionStateChanged : Action<ChannelConnectionState>?
+  ~ RecoveryFailed : Action<Exception>?
+  ~ InvitationEmailCorrelationId : string?
+  --
+  ~ StopLobby() : Task
+  ~ NotifyNetworkLost() : void
+  ~ NotifyNetworkRecovered() : void
+  ~ ReadCurrentLobby() : LobbySnapshot
+  ~ CreateMatch(turnDurationSeconds : int, cancellation : CancellationToken) : Task<MatchStatus>
+  ~ InviteToMatch(friendAccountId : long, turnDurationSeconds : int, cancellation : CancellationToken) : Task<MatchStatus>
+  ~ JoinMatch(matchCode : string, cancellation : CancellationToken) : Task<MatchStatus>
+  ~ ChangeTurnDuration(matchId : long, turnDurationSeconds : int, cancellation : CancellationToken) : Task<MatchStatus>
+  ~ CancelMatch(matchId : long, cancellation : CancellationToken) : Task<MatchStatus>
+  ~ StartSystemMatch(matchId : long, cancellation : CancellationToken) : Task<MatchStatus>
+  + OnMatchStarted(state : Proxy.MatchStateSnapshot) : void
+  + OnLobbyClosed(matchId : long) : void
+  + Dispose() : void
+}
+class "MatchCatalogClient\n<size:10>ReversiGameSystem.Matches</size>" as E654 {
+  - _sessionToken : string
+  - _catalogDataLock : object
+  - _channel : DuplexChannel<Proxy.MatchCatalogServiceClient, Proxy.IMatchCatalogService>
+  - _availableMatches : AvailableMatch[]
+  - _observableMatches : MatchInformation[]
+  - _hasCatalogSubscription : bool
+  ~ AvailableMatchesChanged : Action?
+  ~ ObservableMatchesChanged : Action?
+  ~ ConnectionStateChanged : Action<ChannelConnectionState>?
+  --
+  ~ StartCatalog(cancellation : CancellationToken) : Task<MatchStatus>
+  ~ StopCatalog() : Task
+  ~ NotifyNetworkLost() : void
+  ~ NotifyNetworkRecovered() : void
+  ~ LoadAvailableMatches(cancellation : CancellationToken) : Task<MatchStatus>
+  ~ LoadObservableMatches(cancellation : CancellationToken) : Task<MatchStatus>
+  ~ ReadAvailableMatches() : AvailableMatch[]
+  ~ ReadObservableMatches() : MatchInformation[]
+  + OnAvailableMatchesChanged() : void
+  + OnObservableMatchesChanged() : void
+  + Dispose() : void
+}
+class "GameplayClient\n<size:10>ReversiGameSystem.Matches</size>" as E655 {
+  - _sessionToken : string
+  - _matchDataLock : object
+  - _channel : DuplexChannel<Proxy.GameplayMatchServiceClient, Proxy.IGameplayMatchService>
+  - _matchHistory : MatchRecord[]
+  - _hasExcludedHistoryMatches : bool
+  - _hasInconclusiveHistoryMatches : bool
+  - _recordings : Dictionary<long, MatchRecording>
+  - _observedMatches : HashSet<long>
+  - _moves : Dictionary<long, MatchMove[]>
+  - _subscribedMatches : HashSet<long>
+  - _states : Dictionary<long, MatchStateSnapshot>
+  - _information : Dictionary<long, MatchInformation>
+  - _participantConnections : Dictionary<long, Dictionary<int, ParticipantConnectionState>>
+  ~ HasExcludedHistoryMatches : bool
+  ~ HasInconclusiveHistoryMatches : bool
+  ~ StateChanged : Action<MatchStateSnapshot>?
+  ~ ParticipantConnectionChanged : Action<long>?
+  ~ ConnectionLost : Action?
+  ~ ConnectionStateChanged : Action<ChannelConnectionState>?
+  ~ ChannelRecovered : Action?
+  ~ RecoveryFailed : Action<Exception>?
+  --
+  ~ NotifyNetworkLost() : void
+  ~ NotifyNetworkRecovered() : void
+  ~ StartMatch(matchId : long, reconnectionWindow : TimeSpan?, cancellation : CancellationToken) : Task<MatchStatus>
+  ~ StartObserving(matchId : long, reconnectionWindow : TimeSpan?, cancellation : CancellationToken) : Task<MatchStatus>
+  ~ StopMatch(matchId : long) : Task
+  ~ LoadMatchHistory(cancellation : CancellationToken) : Task<MatchStatus>
+  ~ ReadMatchHistory() : MatchRecord[]
+  ~ LoadMatchDetails(matchId : long, cancellation : CancellationToken) : Task<MatchStatus>
+  ~ ReadMatchDetails(matchId : long) : MatchRecording
+  ~ ObserveMatch(matchId : long, cancellation : CancellationToken) : Task<MatchStatus>
+  ~ LoadMoveHistory(matchId : long, cancellation : CancellationToken) : Task<MatchStatus>
+  ~ ReadMoveHistory(matchId : long) : MatchMove[]
+  ~ LoadMatchInformation(matchId : long, cancellation : CancellationToken) : Task<MatchStatus>
+  ~ ReadMatchInformation(matchId : long) : MatchInformation
+  ~ LoadMatchState(matchId : long, cancellation : CancellationToken) : Task<MatchStatus>
+  ~ PlacePiece(placement : MatchPlacement, cancellation : CancellationToken) : Task<MatchStatus>
+  ~ ForfeitMatch(matchId : long, cancellation : CancellationToken) : Task<MatchStatus>
+  ~ RestoreMatchConnection(matchId : long, cancellation : CancellationToken) : Task<MatchStatus>
+  ~ HasMatchState(id : long) : bool
+  ~ ReadMatchState(id : long) : MatchStateSnapshot
+  ~ ReadParticipantConnection(matchId : long, seatNumber : int) : ParticipantConnectionState
+  + OnParticipantConnectionChanged(matchId : long, seatNumber : int, isConnected : bool) : void
+  + OnMatchStateChanged(state : Proxy.MatchStateSnapshot) : void
+  + Dispose() : void
+}
+class "MatchChatClient\n<size:10>ReversiGameSystem.Chat</size>" as E717 {
+  - _sessionToken : string
+  - _chatDataLock : object
+  - _channel : DuplexChannel<Proxy.MatchChatServiceClient, Proxy.IMatchChatService>
+  - _messagesByMatch : Dictionary<long, SortedDictionary<int, ChatMessage>>
+  - _muteEndsAtUtc : DateTime?
+  ~ MessagesChanged : Action<long>?
+  ~ MuteChanged : Action?
+  ~ ConnectionStateChanged : Action<ChannelConnectionState>?
+  ~ RecoveryFailed : Action<Exception>?
+  ~ MuteEndsAtUtc : DateTime?
+  --
+  ~ StartMatchChat(matchId : long, cancellation : CancellationToken) : Task<ChatStatus>
+  ~ StopMatchChat() : Task
+  ~ NotifyNetworkLost() : void
+  ~ NotifyNetworkRecovered() : void
+  ~ OpenChatChannel(matchId : long, cancellation : CancellationToken) : Task<ChatStatus>
+  ~ LoadChatHistory(matchId : long, cancellation : CancellationToken) : Task<ChatStatus>
+  ~ SendChatMessage(matchId : long, content : string, cancellation : CancellationToken) : Task<ChatStatus>
+  + OnPlayerMuted(mute : Proxy.ChatMuteNotification) : void
+  + Dispose() : void
+  ~ ReadMessages(id : long) : ChatMessage[]
+  + OnChatMessageReceived(message : Proxy.MatchChatEntry) : void
+}
+class "ClientRuntime\n<size:10>ReversiGameSystem.Services</size>" as E755 {
+  - {static} HeartbeatIntervalSeconds : int {readOnly}
+  - {static} HeartbeatFailureThreshold : int {readOnly}
+  - {static} ExitSessionCloseTimeoutMilliseconds : int {readOnly}
+  - {static} ClientDataDirectoryName : string {readOnly}
+  - {static} LogDirectoryName : string {readOnly}
+  - {static} LogFileNamePrefix : string {readOnly}
+  - {static} LogFileDateFormat : string {readOnly}
+  - {static} LogFileExtension : string {readOnly}
+  - {static} LoggingStartedMessage : string {readOnly}
+  - {static} HeartbeatLock : object
+  - {static} _lobby : MatchLobbyClient?
+  - {static} _catalog : MatchCatalogClient?
+  - {static} _gameplay : GameplayClient?
+  - {static} _chat : MatchChatClient?
+  - {static} _matchToken : string?
+  - {static} _sessionChannelWarmedUp : int
+  - {static} _heartbeatTimer : Timer?
+  - {static} _wasHeartbeatUnavailable : bool
+  - {static} _consecutiveHeartbeatFailures : int
+  - {static} _networkLostRaised : bool
+  - {static} _heartbeatInFlight : int
+  - {static} Logging : Lazy<ILoggerFactory>
+  - {static} Session : Lazy<SessionClient>
+  - {static} Friendship : Lazy<FriendshipClient>
+  - {static} Account : Lazy<AccountClient>
+  - {static} _profile : PlayerProfileClient?
+  - {static} _leaderboard : LeaderboardClient?
+  - {static} _preferences : PlayerPreferencesClient?
+  ~ {static} NetworkLost : Action?
+  ~ {static} NetworkRecovered : Action?
+  ~ {static} SessionInvalidated : Action<bool>?
+  ~ {static} PreferencesService : PlayerPreferencesClient
+  ~ {static} FriendshipService : FriendshipClient
+  ~ {static} AccountService : AccountClient
+  ~ {static} ProfileService : PlayerProfileClient
+  ~ {static} LeaderboardService : LeaderboardClient
+  ~ {static} SessionService : SessionClient
+  ~ {static} CurrentSession : ClientSession
+  ~ {static} Errors : ClientErrorHandler
+  --
+  ~ {static} ValidateConnectionConfiguration() : void
+  ~ {static} RecordLoginLanguageFallback(status : LanguageChangeResult) : void
+  ~ {static} WarmUpSessionChannel() : void
+  ~ {static} GetMatchLobbyClient(guest : bool) : MatchLobbyClient
+  ~ {static} GetMatchCatalogClient(guest : bool) : MatchCatalogClient
+  ~ {static} GetGameplayClient(guest : bool) : GameplayClient
+  ~ {static} GetMatchChatClient(guest : bool) : MatchChatClient
+  ~ {static} TryCloseSessionOnExit() : void
+  ~ {static} SendSessionHeartbeat(sessionClient : ISessionClient, sessionToken : string?) : Task
+  ~ {static} Dispose() : void
+}
+E421 -[hidden]down-> E717
+E717 -[hidden]down-> E379
+E654 -[hidden]down-> E755
+E755 -[hidden]down-> E575
+E513 -[hidden]down-> E655
+E421 -[hidden]right-> E419
+E419 -[hidden]right-> E546
+E546 -[hidden]right-> E654
+E654 -[hidden]right-> E480
+E480 -[hidden]right-> E513
+E513 -[hidden]right-> E615
+E755 ..> E654
+E755 ..> E379
+E755 ..> E546
+E755 ..> E480
+E755 ..> E655
+E755 ..> E717
+E755 ..> E421
+E755 ..> E575
+E755 ..> E513
+E755 ..> E419
+E755 ..> E615
+@enduml

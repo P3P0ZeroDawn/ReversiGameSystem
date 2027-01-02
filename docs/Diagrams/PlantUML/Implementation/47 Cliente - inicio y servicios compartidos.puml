@@ -1,0 +1,227 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 240
+skinparam ranksep 120
+title 47 Cliente - inicio y servicios compartidos
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+class "LoginScreenPage\n<size:10>ReversiGameSystem.Views</size>" as E417 {
+  - {static} AlertTitleSuffix : string {readOnly}
+  - {static} AlertMessageSuffix : string {readOnly}
+  - {static} ConnectionMessageSuffix : string {readOnly}
+  - _dialogService : DialogService
+  - _viewModel : SessionViewModel
+  - _accountViewModel : AccountViewModel
+  - _preferencesFactory : Func<SettingsViewModel>
+}
+class "SessionViewModel\n<size:10>ReversiGameSystem.Features.Authentication</size>" as E418 {
+  - _sessions : ISessionClient
+  - _session : ClientSession
+  - _localization : LocalizationManager
+  - _active : bool
+  - _viewVersion : int
+  ~ SavedLanguageStatus : LanguageChangeResult
+  ~ IsSubmitting : bool
+  ~ IssuedCode : IssuedVerificationCode?
+  --
+  ~ StartSessionOperations() : void
+  ~ StopSessionOperations() : void
+  ~ RequestLoginCode(loginIdentifier : string, password : string) : Task<SessionStatus>
+  ~ CompleteLogin(loginIdentifier : string, verificationCode : string) : Task<SessionStatus>
+  ~ OpenGuestSession(displayName : string) : Task<SessionStatus>
+  ~ CloseCurrentSession() : Task<SessionStatus>
+}
+class "LeaderboardViewModel\n<size:10>ReversiGameSystem.Features.Leaderboards</size>" as E544 {
+  - {static} PlayerPictureSize : int {readOnly}
+  - _client : LeaderboardClient
+  - _errors : ClientErrorHandler
+  - _generation : int
+  - _active : bool
+  + PropertyChanged : PropertyChangedEventHandler?
+  + Rows : LeaderboardItem[]
+  + IsBusy : bool
+  + IsLoaded : bool
+  + HasExcludedMatches : bool
+  + CanViewProfiles : bool
+  --
+  ~ EnableLeaderboardLoading(canViewProfiles : bool) : void
+  ~ StopLoadingLeaderboard() : void
+  ~ LoadLeaderboard(maximumEntries : int) : Task<LeaderboardStatus>
+  ~ LoadPlayerPictures(profiles : PlayerProfileClient, session : ClientSession) : Task
+  ~ RefreshLanguage() : void
+}
+class "FriendshipViewModel\n<size:10>ReversiGameSystem.Features.Friendships</size>" as E571 {
+  - {static} PlayerPictureSize : int {readOnly}
+  - _friendPictures : Dictionary<long, BitmapSource?>
+  - {static} SearchTypingDelay : TimeSpan
+  - _friendships : IFriendshipClient
+  - _session : ClientSession
+  - _sessionToken : string
+  - _accountId : long?
+  - _playerSearchCancellation : CancellationTokenSource?
+  - _friendPictureGeneration : int
+  - _active : bool
+  - _loadingRequests : bool
+  - _reloadRequests : bool
+  - _loadingFriends : bool
+  - _reloadFriends : bool
+  + PropertyChanged : PropertyChangedEventHandler?
+  + IsSearching : bool
+  + Players : PlayerSearchItem[]
+  + Friends : FriendItem[]
+  + IncomingRequests : FriendRequestItem[]
+  ~ IsActive : bool
+  ~ IsSubmitting : bool
+  ~ IsConnected : bool
+  ~ IsLoadingFriends : bool
+  ~ IsLoadingRequests : bool
+  --
+  ~ IsCurrentSession() : bool
+  ~ FindPlayers(searchText : string) : Task<FriendshipStatus>
+  ~ LoadPendingRequests() : Task<FriendshipStatus>
+  ~ RefreshConfirmedRequests() : void
+  ~ LoadFriends() : Task<FriendshipStatus>
+  ~ RefreshConfirmedFriends() : void
+  ~ LoadSearchPictures(profiles : PlayerProfileClient, errors : ClientErrorHandler) : Task
+  ~ LoadRequestPictures(profiles : PlayerProfileClient, errors : ClientErrorHandler) : Task
+  ~ LoadFriendPictures(profiles : PlayerProfileClient, errors : ClientErrorHandler) : Task
+  ~ SendFriendRequest(recipientAccountId : long) : Task<FriendshipStatus>
+  ~ RespondToFriendRequest(request : PendingFriendRequest, accept : bool) : Task<FriendshipStatus>
+  ~ RemoveFriend(friendAccountId : long) : Task<FriendshipStatus>
+}
+class "MainMenuPage\n<size:10>ReversiGameSystem.Views</size>" as E673 {
+  - {static} LeaderboardEntryLimit : int {readOnly}
+  - _guestName : string?
+  - _sessionViewModel : SessionViewModel
+  - _dialogService : DialogService
+  - _instructionsService : InstructionsService
+  - _friendsViewModel : FriendshipViewModel
+  - _friendsSubscribed : bool
+  - _leaderboardViewModel : LeaderboardViewModel
+}
+class "App\n<size:10>ReversiGameSystem</size>" as E753 {
+  - {static} DispatcherOperation : string {readOnly}
+  - {static} BackgroundOperation : string {readOnly}
+  - {static} CallbackConnectionOperation : string {readOnly}
+  - {static} CallbackOperation : string {readOnly}
+  - {static} ProcessOperation : string {readOnly}
+  - {static} FailureExitCode : int {readOnly}
+  --
+  # OnStartup(e : StartupEventArgs) : void
+  ~ ReportBackgroundFailure(exception : Exception, operation : string) : void
+  # OnExit(e : ExitEventArgs) : void
+}
+class "MainWindow\n<size:10>ReversiGameSystem</size>" as E754 {
+  ~ IsEndingSession : bool
+}
+class "ClientRuntime\n<size:10>ReversiGameSystem.Services</size>" as E755 {
+  - {static} HeartbeatIntervalSeconds : int {readOnly}
+  - {static} HeartbeatFailureThreshold : int {readOnly}
+  - {static} ExitSessionCloseTimeoutMilliseconds : int {readOnly}
+  - {static} ClientDataDirectoryName : string {readOnly}
+  - {static} LogDirectoryName : string {readOnly}
+  - {static} LogFileNamePrefix : string {readOnly}
+  - {static} LogFileDateFormat : string {readOnly}
+  - {static} LogFileExtension : string {readOnly}
+  - {static} LoggingStartedMessage : string {readOnly}
+  - {static} HeartbeatLock : object
+  - {static} _lobby : MatchLobbyClient?
+  - {static} _catalog : MatchCatalogClient?
+  - {static} _gameplay : GameplayClient?
+  - {static} _chat : MatchChatClient?
+  - {static} _matchToken : string?
+  - {static} _sessionChannelWarmedUp : int
+  - {static} _heartbeatTimer : Timer?
+  - {static} _wasHeartbeatUnavailable : bool
+  - {static} _consecutiveHeartbeatFailures : int
+  - {static} _networkLostRaised : bool
+  - {static} _heartbeatInFlight : int
+  - {static} Logging : Lazy<ILoggerFactory>
+  - {static} Session : Lazy<SessionClient>
+  - {static} Friendship : Lazy<FriendshipClient>
+  - {static} Account : Lazy<AccountClient>
+  - {static} _profile : PlayerProfileClient?
+  - {static} _leaderboard : LeaderboardClient?
+  - {static} _preferences : PlayerPreferencesClient?
+  ~ {static} NetworkLost : Action?
+  ~ {static} NetworkRecovered : Action?
+  ~ {static} SessionInvalidated : Action<bool>?
+  ~ {static} PreferencesService : PlayerPreferencesClient
+  ~ {static} FriendshipService : FriendshipClient
+  ~ {static} AccountService : AccountClient
+  ~ {static} ProfileService : PlayerProfileClient
+  ~ {static} LeaderboardService : LeaderboardClient
+  ~ {static} SessionService : SessionClient
+  ~ {static} CurrentSession : ClientSession
+  ~ {static} Errors : ClientErrorHandler
+  --
+  ~ {static} ValidateConnectionConfiguration() : void
+  ~ {static} RecordLoginLanguageFallback(status : LanguageChangeResult) : void
+  ~ {static} WarmUpSessionChannel() : void
+  ~ {static} GetMatchLobbyClient(guest : bool) : MatchLobbyClient
+  ~ {static} GetMatchCatalogClient(guest : bool) : MatchCatalogClient
+  ~ {static} GetGameplayClient(guest : bool) : GameplayClient
+  ~ {static} GetMatchChatClient(guest : bool) : MatchChatClient
+  ~ {static} TryCloseSessionOnExit() : void
+  ~ {static} SendSessionHeartbeat(sessionClient : ISessionClient, sessionToken : string?) : Task
+  ~ {static} Dispose() : void
+}
+class "DialogService\n<size:10>ReversiGameSystem.Services</size>" as E756 {
+  - {static} TitleSuffix : string {readOnly}
+  - {static} MessageSuffix : string {readOnly}
+  - _localization : LocalizationManager
+  --
+  ~ ShowInformation(source : DependencyObject, titleKey : string, messageKey : string, messageArguments : params object[]) : void
+  ~ {static} ShowMessage(source : DependencyObject?, title : string, message : string) : void
+  ~ ShowWarning(source : DependencyObject, titleKey : string, messageKey : string, messageArguments : params object[]) : void
+  ~ ShowError(source : DependencyObject, titleKey : string, messageKey : string, messageArguments : params object[]) : void
+  ~ Confirm(source : DependencyObject, titleKey : string, messageKey : string) : bool
+  ~ Confirm(source : DependencyObject, options : ConfirmationDialogOptions) : bool
+  ~ ShowRequestProgress<T>(source : DependencyObject, request : Task<T>, titleKey : string) : Task<T>
+  ~ ShowQueryFailure(status : TextBlock, messageKey : string) : void
+  ~ ShowQueryLoading(indicator : ContentControl, updating : bool) : void
+  ~ Choose(source : DependencyObject, options : ActionChoiceDialogOptions) : ActionChoiceDialogResult
+  ~ ShowFriendshipFailure(source : DependencyObject, status : FriendshipStatus) : void
+  ~ ShowFriendshipChangeFailure(source : DependencyObject, status : FriendshipStatus, operationPrefix : string, messageArguments : params object[]) : void
+  ~ ShowAccountFailure(source : DependencyObject, status : AccountStatus) : void
+  ~ ShowAccountChangeFailure(source : DependencyObject, status : AccountStatus, operationPrefix : string) : void
+  ~ ShowJoinFailure(source : DependencyObject, status : MatchStatus, listedMatch : bool) : void
+  ~ ShowLobbyFailure(source : DependencyObject, status : MatchStatus, operationPrefix : string) : void
+  ~ TryChangePassword(source : DependencyObject) : bool
+  ~ TrySelectTurnDuration(source : DependencyObject, currentTurnTimeSeconds : int, selectedTurnTimeSeconds : out int) : bool
+  ~ {static} IsSessionEnding(dialog : Window) : bool
+}
+E754 -[hidden]down-> E417
+E756 -[hidden]down-> E755
+E754 -[hidden]right-> E753
+E753 -[hidden]right-> E756
+E756 -[hidden]right-> E418
+E418 -[hidden]right-> E673
+E673 -[hidden]right-> E571
+E571 -[hidden]right-> E544
+E417 --> "-_viewModel\n1" E418
+E753 ..> E755
+E754 ..> E755
+E754 ..> E417
+E754 ..> E756
+E673 ..> E755
+E673 --> "-_sessionViewModel\n1" E418
+E673 --> "-_friendsViewModel\n1" E571
+E673 --> "-_leaderboardViewModel\n1" E544
+E673 --> "-_dialogService\n1" E756
+E417 --> "-_dialogService\n1" E756
+@enduml

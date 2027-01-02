@@ -1,0 +1,163 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 45
+skinparam ranksep 55
+title 61 Validación - códigos, partidas e imágenes
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+class "BoardBackgroundPolicy\n<size:10>ReversiGameSystem.Validation</size>" as E526 {
+  ~ {static} MaximumFileBytes : long {readOnly}
+  ~ {static} MaximumDimension : int {readOnly}
+  ~ {static} PreviewSize : int {readOnly}
+  --
+  ~ {static} CreatePreview(path : string) : BitmapSource?
+}
+class "ProfilePicturePolicy\n<size:10>ReversiGameSystem.Validation</size>" as E527 {
+  - {static} PreviewDpi : double {readOnly}
+  ~ {static} MaximumFileBytes : long {readOnly}
+  ~ {static} MaximumDimension : int {readOnly}
+  ~ {static} ProfilePreviewSize : int {readOnly}
+  --
+  ~ {static} CreatePreview(path : string, previewWidth : int) : BitmapSource?
+  ~ {static} CreateSquarePreview(source : BitmapSource, maximumSize : int) : BitmapSource
+}
+class "PlayerImagePolicy\n<size:10>ReversiGameSystem.Validation</size>" as E528 {
+  + {static} PngMediaType : string {readOnly}
+  + {static} JpegMediaType : string {readOnly}
+  + {static} MaximumFileBytes : int {readOnly}
+  + {static} MaximumDimension : int {readOnly}
+  + {static} MaximumProfileOutputDimension : int {readOnly}
+  + {static} MaximumBackgroundOutputDimension : int {readOnly}
+  - {static} PngSignature : byte[]
+  - {static} JpegStartMarker : byte[]
+  - {static} JpegEndMarker : byte[]
+  --
+  + {static} IsSupported(content : byte[], mediaType : string) : bool
+}
+class "PlayerImagePolicy\n<size:10>ReversiGameSystem.Server.Domain.Accounts</size>" as E529 {
+  + {static} PngMediaType : string {readOnly}
+  + {static} JpegMediaType : string {readOnly}
+  + {static} MaximumFileBytes : int {readOnly}
+  + {static} MaximumDimension : int {readOnly}
+  + {static} MaximumProfileOutputDimension : int {readOnly}
+  + {static} MaximumBackgroundOutputDimension : int {readOnly}
+  + {static} JpegQuality : long {readOnly}
+  - {static} PngSignature : byte[]
+  - {static} JpegStartMarker : byte[]
+  - {static} JpegEndMarker : byte[]
+  --
+  + {static} IsSupported(content : byte[], mediaType : string) : bool
+}
+class "MatchSettingsDialogWindow\n<size:10>ReversiGameSystem.Views</size>" as E612 {
+  - _dialogService : DialogService
+  ~ SelectedTurnTimeSeconds : int
+}
+class "MatchCreationViewModel\n<size:10>ReversiGameSystem.Features.Matches</size>" as E613 {
+  - _lobbyClient : MatchLobbyClient
+  - _session : ClientSession
+  - _sessionToken : string?
+  - _createdLobby : LobbySnapshot?
+  - _active : bool
+  ~ IsBusy : bool
+  ~ IsCurrentSession : bool
+  --
+  ~ CreateMatch(turnDuration : string) : Task<MatchStatus>
+  ~ InviteToMatch(friendAccountId : long, turnDuration : string) : Task<MatchStatus>
+  ~ ReadCreatedLobby() : LobbySnapshot
+  ~ StopPreparingLobby() : void
+}
+class "MatchJoiningViewModel\n<size:10>ReversiGameSystem.Features.Matches</size>" as E649 {
+  - {static} PlayerPictureSize : int {readOnly}
+  - _catalog : MatchCatalogClient
+  - _lobby : MatchLobbyClient
+  - _session : ClientSession
+  - _sessionToken : string?
+  - _lifetime : CancellationTokenSource
+  - _cancellationToken : CancellationToken
+  - _joinedLobby : LobbySnapshot?
+  - _closed : bool
+  + PropertyChanged : PropertyChangedEventHandler?
+  + Matches : JoinableMatchItem[]
+  + IsBusy : bool
+  --
+  ~ IsCurrentSession() : bool
+  ~ LoadAvailableMatches() : Task<MatchStatus>
+  ~ JoinMatch(enteredCode : string) : Task<MatchStatus>
+  ~ ReadJoinedLobby() : LobbySnapshot
+  ~ LoadCreatorPictures(profiles : PlayerProfileClient, errors : ClientErrorHandler) : Task
+  ~ RefreshLanguage() : void
+  ~ StopJoiningMatches() : void
+}
+class "ChatMessagePolicy\n<size:10>ReversiGameSystem.Validation</size>" as E720 {
+  ~ {static} MaximumLength : int {readOnly}
+}
+class "CodeInput\n<size:10>ReversiGameSystem.Views.Controls</size>" as E773 {
+  - _characterInputs : TextBox[]
+  - _kind : CodeKind
+  - _updatingCode : bool
+  + CodeChanged : RoutedEventHandler?
+  + Kind : CodeKind
+  + Code : string
+  + IsComplete : bool
+  --
+  + ReplaceCode(text : string) : bool
+  + InsertCode(text : string, startIndex : int) : bool
+  + FocusCode() : void
+  # OnGotKeyboardFocus(e : KeyboardFocusChangedEventArgs) : void
+}
+class "VerificationCodePolicy\n<size:10>ReversiGameSystem.Validation</size>" as E816 {
+  + {static} Length : int {readOnly}
+  --
+  + {static} IsAllowedCharacter(character : char) : bool
+  + {static} IsValid(code : string?) : bool
+}
+class "TurnTimePolicy\n<size:10>ReversiGameSystem.Game</size>" as E817 {
+  ~ {static} DefaultSeconds : int {readOnly}
+  ~ {static} MinimumSeconds : int {readOnly}
+  ~ {static} MaximumSeconds : int {readOnly}
+  --
+  ~ {static} IsValid(seconds : int) : bool
+}
+class "MatchCodePolicy\n<size:10>ReversiGameSystem.Game</size>" as E818 {
+  ~ {static} Length : int {readOnly}
+  ~ {static} AllowedCharacters : string {readOnly}
+  --
+  ~ {static} Normalize(text : string?) : string
+  ~ {static} IsAllowedCharacter(character : char) : bool
+  ~ {static} IsValid(code : string) : bool
+}
+E773 -[hidden]down-> E816
+E818 -[hidden]down-> E649
+E613 -[hidden]down-> E817
+E817 -[hidden]down-> E612
+E528 -[hidden]down-> E527
+E527 -[hidden]down-> E526
+E773 -[hidden]right-> E818
+E816 -[hidden]right-> E649
+E818 -[hidden]right-> E613
+E649 -[hidden]right-> E817
+E613 -[hidden]right-> E720
+E720 -[hidden]right-> E529
+E529 -[hidden]right-> E528
+E526 ..> E527
+E527 ..> E528
+E773 ..> E816
+E773 ..> E818
+E613 ..> E817
+E649 ..> E818
+E612 ..> E817
+@enduml

@@ -1,0 +1,207 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 100
+skinparam ranksep 120
+title 26 Lobby - aplicación y persistencia
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+class "SessionStore\n<size:10>ReversiGameSystem.Server.Application.Accounts</size>" as E425 {
+  - {static} DefaultLifetime : TimeSpan
+  - {static} DefaultConnectivityTimeout : TimeSpan
+  - {static} DefaultInactivityLifetime : TimeSpan
+  - _authenticated : Dictionary<string, AuthenticatedSession>
+  - _guests : Dictionary<string, GuestSession>
+  - _activity : Dictionary<string, SessionActivity>
+  - _sessionSync : object
+  - _clock : IUtcClock
+  - _sessionLifetime : TimeSpan
+  - _connectivityTimeout : TimeSpan
+  - _inactivityLifetime : TimeSpan
+  - _logger : ILogger<SessionStore>
+  + SessionOpened : Action<string, long?>?
+  + SessionConnectivityChanged : Action<string, long?, bool>?
+  + SessionRevoked : Action<string>?
+  --
+  + CalculateExpirationUtc() : DateTime
+  + ProtectMatchSessions(matchId : long, participantAccountIds : long[]) : void
+  + ProtectLobbySession(sessionToken : string, matchId : long) : void
+  + RenewLobbySessions(matchId : long, endedAtUtc : DateTime) : void
+  + RenewMatchSessions(matchId : long, endedAtUtc : DateTime) : void
+  + TryAddAuthenticated(session : AuthenticatedSession) : bool
+  + UpdateAccountUsername(accountId : long, username : string) : void
+  + TryReserveGuest(session : GuestSession) : bool
+  + FindAuthenticated(sessionToken : string) : SessionResult<AuthenticatedSession>
+  + FindGuest(sessionToken : string) : SessionResult<GuestSession>
+  + IsGuestActive(sessionToken : string) : bool
+  + RecordSessionHeartbeat(sessionToken : string) : SessionStatus
+  + RevokeSession(sessionToken : string) : void
+  + RevokeAccountSessions(accountId : long) : void
+  + RemoveExpiredSessions() : void
+  + ProcessConnectivityAndExpirations() : void
+}
+interface "ITemplatedEmailSender\n<size:10>ReversiGameSystem.Server.Application.Common</size>" as E449 <<interface>> {
+  + {abstract} ReserveTemplatedEmail(recipientAddress : string, templateName : string, templateValues : IReadOnlyDictionary<string, string>, expiresAtUtc : DateTime?, isDeliveryStatusTracked : bool) : IEmailDelivery
+  + {abstract} SendTemplatedEmail(recipientAddress : string, templateName : string, templateValues : IReadOnlyDictionary<string, string>) : void
+}
+interface "IUtcClock\n<size:10>ReversiGameSystem.Server.Application.Common</size>" as E450 <<interface>> {
+  + UtcNow : DateTime
+}
+interface "IMatchLobbyService\n<size:10>ReversiGameSystem.Server.Contracts.Services</size>" as E618 <<interface>> {
+  + {abstract} OpenLobbyChannel(sessionToken : string, matchId : long) : void
+  + {abstract} CreateMatch(sessionToken : string, configuration : MatchConfiguration) : LobbySnapshot
+  + {abstract} InviteToMatch(sessionToken : string, friendAccountId : long, configuration : MatchConfiguration) : LobbySnapshot
+  + {abstract} JoinMatch(sessionToken : string, matchCode : string) : LobbySnapshot
+  + {abstract} ChangeTurnDuration(sessionToken : string, matchId : long, turnDurationSeconds : int) : LobbySnapshot
+  + {abstract} StartSystemMatch(sessionToken : string, matchId : long) : MatchStateSnapshot
+  + {abstract} CancelMatch(sessionToken : string, matchId : long) : void
+  + {abstract} GetLobbyState(sessionToken : string, matchId : long) : LobbySnapshot?
+}
+class "MatchLobbyService\n<size:10>ReversiGameSystem.Server.ServiceApi</size>" as E620 {
+  - _applicationService : MatchApplicationService
+  - _callbackSubscriptions : MatchCallbackSubscriptions<IMatchLobbyServiceCallback>
+  --
+  + OpenLobbyChannel(sessionToken : string, matchId : long) : void
+  + CreateMatch(sessionToken : string, configuration : MatchConfiguration) : LobbySnapshot
+  + InviteToMatch(sessionToken : string, friendAccountId : long, configuration : MatchConfiguration) : LobbySnapshot
+  + JoinMatch(sessionToken : string, matchCode : string) : LobbySnapshot
+  + ChangeTurnDuration(sessionToken : string, matchId : long, turnDurationSeconds : int) : LobbySnapshot
+  + StartSystemMatch(sessionToken : string, matchId : long) : MatchStateSnapshot
+  + CancelMatch(sessionToken : string, matchId : long) : void
+  + GetLobbyState(sessionToken : string, matchId : long) : LobbySnapshot?
+}
+class "MatchApplicationService\n<size:10>ReversiGameSystem.Server.Application.Matches</size>" as E621 {
+  - {static} CodeAlphabet : string {readOnly}
+  - {static} MatchCodeLength : int {readOnly}
+  - {static} MinimumTurnDurationSeconds : int {readOnly}
+  - {static} MaximumTurnDurationSeconds : int {readOnly}
+  - {static} HumanOpponentKind : string {readOnly}
+  - _sessions : SessionStore
+  - _matches : IMatchRepository
+  - _clock : IUtcClock
+  - _emailSender : ITemplatedEmailSender?
+  - _logger : ILogger<MatchApplicationService>
+  - _createdMatches : Dictionary<string, Dictionary<long, MatchPlayer>>
+  - _sessionsPendingLobbyCleanup : HashSet<string>
+  - _lobbySync : object
+  + MatchStarted : Action<Match>?
+  + AvailableMatchesChanged : Action?
+  --
+  + CreateMatch(token : string, settings : MatchSettings?) : MatchResult<Match>
+  + InviteToMatch(token : string, friendAccountId : long, settings : MatchSettings?) : MatchResult<Match>
+  + EvaluateLobbyAccess(token : string) : MatchStatus
+  + IsSessionActive(token : string) : bool
+  + GetAvailableMatches(token : string) : MatchResult<Match[]>
+  + JoinMatch(token : string, code : string) : MatchResult<Match>
+  + StartSystemMatch(token : string, matchId : long) : MatchResult<Match>
+  + GetParticipantMatch(token : string, matchId : long) : MatchResult<Match>
+  + ChangeTurnDuration(token : string, matchId : long, seconds : int) : MatchResult<Match>
+  + CancelMatch(token : string, matchId : long) : MatchStatus
+  + CancelWaitingForSession(token : string) : long[]
+  + CancelWaitingForDisconnectedSession(token : string) : long[]
+  + CancelExpiredWaitingSessions() : long[]
+}
+interface "IMatchRepository\n<size:10>ReversiGameSystem.Server.Application.Matches</size>" as E622 <<interface>> {
+  + {abstract} StartSystemMatch(player : MatchPlayer, matchId : long, now : DateTime) : MatchResult<Match>
+  + {abstract} EvaluateLobbyAccess(accountId : long) : MatchStatus
+  + {abstract} CancelMatch(player : MatchPlayer, matchId : long) : MatchStatus
+  + {abstract} CreateMatch(player : MatchPlayer, settings : MatchSettings, now : DateTime) : MatchResult<Match>
+  + {abstract} GetAvailableMatches(player : MatchPlayer) : MatchResult<Match[]>
+  + {abstract} JoinMatch(player : MatchPlayer, code : string, now : DateTime) : MatchResult<Match>
+  + {abstract} LoadParticipantMatch(player : MatchPlayer, matchId : long) : MatchResult<Match>
+  + {abstract} ChangeTurnDuration(player : MatchPlayer, matchId : long, seconds : int) : MatchResult<Match>
+  + {abstract} PreparePrivateInvitation(player : AuthenticatedSession, friendAccountId : long, settings : MatchSettings, now : DateTime) : MatchResult<MatchInvitationPreparation>
+  + {abstract} MarkInvitationDelivered(accountId : long, matchId : long, now : DateTime) : MatchResult<Match>
+}
+class "MatchRepository\n<size:10>ReversiGameSystem.Server.Persistence.Matches</size>" as E623 {
+  - {static} SystemDisplayName : string {readOnly}
+  - {static} Alphabet : string {readOnly}
+  - {static} ActiveAccountStatusCode : string {readOnly}
+  - {static} RegisteredParticipantType : string {readOnly}
+  - {static} AcceptedFriendshipStatusCode : string {readOnly}
+  - {static} CreatorSeatNumber : int {readOnly}
+  - {static} WaitingParticipantCount : int {readOnly}
+  - {static} OpponentSeatNumber : byte {readOnly}
+  - {static} MatchCodeLength : int {readOnly}
+  - {static} SynchronizationFailureMessage : string {readOnly}
+  - _logger : ILogger<MatchRepository>
+  - _reportExclusion : Action<InvalidDataException>?
+  --
+  + StartSystemMatch(player : MatchPlayer, matchId : long, now : DateTime) : MatchResult<Match>
+  + EvaluateLobbyAccess(accountId : long) : MatchStatus
+  + {static} CancelInterruptedMatches() : int
+  + CreateMatch(player : MatchPlayer, settings : MatchSettings, now : DateTime) : MatchResult<Match>
+  + PreparePrivateInvitation(player : AuthenticatedSession, friendAccountId : long, settings : MatchSettings, now : DateTime) : MatchResult<MatchInvitationPreparation>
+  + MarkInvitationDelivered(accountId : long, matchId : long, now : DateTime) : MatchResult<Match>
+  + GetAvailableMatches(player : MatchPlayer) : MatchResult<Match[]>
+  + JoinMatch(player : MatchPlayer, code : string, now : DateTime) : MatchResult<Match>
+  + LoadParticipantMatch(player : MatchPlayer, matchId : long) : MatchResult<Match>
+  + LoadMatch(matchId : long) : MatchResult<Match>
+  + SynchronizeMatch(match : Match) : bool
+  + ChangeTurnDuration(player : MatchPlayer, matchId : long, seconds : int) : MatchResult<Match>
+  + CancelMatch(player : MatchPlayer, matchId : long) : MatchStatus
+  + GetObservableMatches(accountId : long) : MatchResult<Match[]>
+  + LoadMatchHistory(accountId : long) : MatchResult<Match[]>
+  + LoadMatchForObservation(accountId : long, matchId : long) : MatchResult<Match>
+}
+class "MatchDatabase\n<size:10>ReversiGameSystem.Server.Persistence.Matches</size>" as E624 {
+  - {static} ManualMoveSourceCode : string {readOnly}
+  ~ {static} SystemParticipantTypeCode : string {readOnly}
+  ~ {static} GuestParticipantTypeCode : string {readOnly}
+  - {static} SystemMoveSourceCode : string {readOnly}
+  - {static} TimeoutMoveSourceCode : string {readOnly}
+  ~ {static} WaitingStatusCode : string {readOnly}
+  ~ {static} InProgressStatusCode : string {readOnly}
+  ~ {static} FinishedStatusCode : string {readOnly}
+  ~ {static} CancelledStatusCode : string {readOnly}
+  ~ {static} InconclusiveStatusCode : string {readOnly}
+  - {static} WinnerResultCode : string {readOnly}
+  - {static} LossResultCode : string {readOnly}
+  ~ {static} LobbyLockResource : string {readOnly}
+  - {static} LockTimeoutMilliseconds : int {readOnly}
+  - {static} LockUnavailableErrorNumber : int {readOnly}
+  - {static} LockUnavailableErrorState : int {readOnly}
+  - {static} LockResourcePrefix : string {readOnly}
+  --
+  ~ {static} MatchLockResource(matchId : long) : string
+  ~ {static} AcquireTransactionLock(context : ReversiGameSystemEntities, resource : string) : void
+  ~ {static} Map(match : GameMatch) : Match
+  ~ {static} MoveSourceCode(origin : string) : string
+  ~ {static} MoveOrigin(sourceCode : string) : string
+  ~ {static} IsConcludedState(state : string?) : bool
+  ~ {static} IsConcludedStatusCode(statusCode : string?) : bool
+  ~ {static} MapStatusCode(state : string) : string
+  ~ {static} LoadStatisticalParticipants(context : ReversiGameSystemEntities, reportExclusion : Action<InvalidDataException>?, accountId : long?) : (Model.MatchParticipant[] Participants, bool HasExcludedMatches)
+  ~ {static} MapValidMatches(matches : IEnumerable<GameMatch>, reportExclusion : Action<InvalidDataException>?) : (Match[] Matches, bool HasExcludedMatches)
+}
+E618 -[hidden]down-> E620
+E622 -[hidden]down-> E623
+E618 -[hidden]right-> E425
+E425 -[hidden]right-> E621
+E621 -[hidden]right-> E450
+E450 -[hidden]right-> E449
+E449 -[hidden]right-> E622
+E622 -[hidden]right-> E624
+E620 ..|> E618
+E620 --> "-_applicationService\n1" E621
+E621 --> "-_sessions\n1" E425
+E621 --> "-_matches\n1" E622
+E621 --> "-_clock\n1" E450
+E621 --> "-_emailSender\n0..1" E449
+E623 ..|> E622
+E623 ..> E624
+E425 --> "-_clock\n1" E450
+@enduml

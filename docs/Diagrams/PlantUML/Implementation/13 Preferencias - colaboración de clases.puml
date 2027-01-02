@@ -1,0 +1,207 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 45
+skinparam ranksep 55
+title 13 Preferencias - colaboración de clases
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+class "SessionStore\n<size:10>ReversiGameSystem.Server.Application.Accounts</size>" as E425 {
+  - {static} DefaultLifetime : TimeSpan
+  - {static} DefaultConnectivityTimeout : TimeSpan
+  - {static} DefaultInactivityLifetime : TimeSpan
+  - _authenticated : Dictionary<string, AuthenticatedSession>
+  - _guests : Dictionary<string, GuestSession>
+  - _activity : Dictionary<string, SessionActivity>
+  - _sessionSync : object
+  - _clock : IUtcClock
+  - _sessionLifetime : TimeSpan
+  - _connectivityTimeout : TimeSpan
+  - _inactivityLifetime : TimeSpan
+  - _logger : ILogger<SessionStore>
+  + SessionOpened : Action<string, long?>?
+  + SessionConnectivityChanged : Action<string, long?, bool>?
+  + SessionRevoked : Action<string>?
+  --
+  + CalculateExpirationUtc() : DateTime
+  + ProtectMatchSessions(matchId : long, participantAccountIds : long[]) : void
+  + ProtectLobbySession(sessionToken : string, matchId : long) : void
+  + RenewLobbySessions(matchId : long, endedAtUtc : DateTime) : void
+  + RenewMatchSessions(matchId : long, endedAtUtc : DateTime) : void
+  + TryAddAuthenticated(session : AuthenticatedSession) : bool
+  + UpdateAccountUsername(accountId : long, username : string) : void
+  + TryReserveGuest(session : GuestSession) : bool
+  + FindAuthenticated(sessionToken : string) : SessionResult<AuthenticatedSession>
+  + FindGuest(sessionToken : string) : SessionResult<GuestSession>
+  + IsGuestActive(sessionToken : string) : bool
+  + RecordSessionHeartbeat(sessionToken : string) : SessionStatus
+  + RevokeSession(sessionToken : string) : void
+  + RevokeAccountSessions(accountId : long) : void
+  + RemoveExpiredSessions() : void
+  + ProcessConnectivityAndExpirations() : void
+}
+class "SettingsPage\n<size:10>ReversiGameSystem.Views</size>" as E510 {
+  - {static} LoadPreferencesPrefix : string {readOnly}
+  - {static} LoadBackgroundPrefix : string {readOnly}
+  - {static} PieceStylePrefix : string {readOnly}
+  - {static} CustomBackgroundPrefix : string {readOnly}
+  - {static} BackgroundImagePrefix : string {readOnly}
+  - {static} TitleSuffix : string {readOnly}
+  - {static} MessageSuffix : string {readOnly}
+  - {static} ConnectionMessageSuffix : string {readOnly}
+  - {static} PreviousSettingsSuffix : string {readOnly}
+  - _dialogService : DialogService
+  - _viewModel : SettingsViewModel
+  - _showFileDialog : Func<OpenFileDialog, Window?, bool?>
+}
+class "SettingsViewModel\n<size:10>ReversiGameSystem.Features.Preferences</size>" as E511 {
+  - {static} ConfirmedBackgroundUnavailableMessage : string {readOnly}
+  - _client : IPlayerPreferencesClient
+  - _session : ClientSession
+  - _sessionToken : string?
+  - _accountId : long?
+  - _isGuest : bool
+  - _preferences : PlayerPreferences
+  + PropertyChanged : PropertyChangedEventHandler?
+  + IsLoading : bool
+  + IsSaving : bool
+  + IsLoaded : bool
+  + HasLoadedBackground : bool
+  + IsBackgroundUnavailable : bool
+  + CanEdit : bool
+  + CanChangeLanguage : bool
+  + UseProfilePicturesOnPieces : bool
+  + UseCustomBoardBackground : bool
+  + BackgroundPreview : BitmapSource?
+  --
+  ~ LoadPreferences() : Task<PreferencesStatus>
+  ~ ChangePieceStyle(enabled : bool) : Task<PreferencesStatus>
+  ~ SaveLocalTimeZone() : Task<PreferencesStatus>
+  ~ ChangeCustomBackground(enabled : bool) : Task<PreferencesStatus>
+  ~ ChangeLanguage(localeCode : string) : Task<PreferencesStatus>
+  ~ ChangeBoardBackground(image : PlayerImageContent) : Task<PreferencesStatus>
+  ~ IsCurrentSession() : bool
+}
+interface "IPlayerPreferencesClient\n<size:10>ReversiGameSystem.Preferences</size>" as E512 <<interface>> {
+  + HasPreferences : bool
+  + HasBoardBackground : bool
+  --
+  + {abstract} LoadPreferences(sessionToken : string) : Task<PreferencesStatus>
+  + {abstract} ReadPreferences() : PlayerPreferences
+  + {abstract} UpdatePreferences(sessionToken : string, preferences : PlayerPreferences) : Task<PreferencesStatus>
+  + {abstract} LoadBoardBackground(sessionToken : string) : Task<PreferencesStatus>
+  + {abstract} ReadBoardBackground() : PlayerImageContent
+  + {abstract} ChangeBoardBackground(sessionToken : string, image : PlayerImageContent) : Task<PreferencesStatus>
+  + {abstract} ChangeLanguage(sessionToken : string, localeCode : string) : Task<PreferencesStatus>
+  + {abstract} DiscardSession() : void
+}
+class "PlayerPreferencesClient\n<size:10>ReversiGameSystem.Preferences</size>" as E513 {
+  - {static} PreferencesUnavailableMessage : string {readOnly}
+  - {static} BackgroundNotLoadedMessage : string {readOnly}
+  - {static} BackgroundUnavailableMessage : string {readOnly}
+  - {static} MissingPreferencesResponseMessage : string {readOnly}
+  - {static} MissingSavedBackgroundMessage : string {readOnly}
+  - _logger : ILogger<PlayerPreferencesClient>
+  - _createClient : Func<Proxy.PlayerPreferencesServiceClient>
+  - _preferencesDataLock : object
+  - _sessionToken : string?
+  - _discarded : bool
+  - _preferences : PlayerPreferences?
+  - _backgroundLoaded : bool
+  - _boardBackground : PlayerImageContent?
+  + HasBoardBackground : bool
+  + HasPreferences : bool
+  --
+  + LoadPreferences(sessionToken : string) : Task<PreferencesStatus>
+  + ReadPreferences() : PlayerPreferences
+  + UpdatePreferences(sessionToken : string, preferences : PlayerPreferences) : Task<PreferencesStatus>
+  + LoadBoardBackground(sessionToken : string) : Task<PreferencesStatus>
+  + ReadBoardBackground() : PlayerImageContent
+  + ChangeBoardBackground(sessionToken : string, image : PlayerImageContent) : Task<PreferencesStatus>
+  + ChangeLanguage(sessionToken : string, localeCode : string) : Task<PreferencesStatus>
+  + DiscardSession() : void
+}
+interface "IPlayerPreferencesService\n<size:10>ReversiGameSystem.Server.Contracts.Services</size>" as E514 <<interface>> {
+  + {abstract} GetPlayerPreferences(sessionToken : string) : PlayerPreferences
+  + {abstract} UpdatePlayerPreferences(sessionToken : string, preferences : PlayerPreferences) : void
+  + {abstract} GetBoardBackground(sessionToken : string) : ImageContent?
+  + {abstract} ChangeBoardBackground(sessionToken : string, image : ImageContent) : void
+}
+class "PlayerPreferencesService\n<size:10>ReversiGameSystem.Server.ServiceApi</size>" as E515 {
+  - {static} RejectionMessage : string {readOnly}
+  - _applicationService : PreferencesApplicationService
+  --
+  + GetPlayerPreferences(sessionToken : string) : ContractPreferences
+  + UpdatePlayerPreferences(sessionToken : string, preferences : ContractPreferences) : void
+  + GetBoardBackground(sessionToken : string) : ImageContent?
+  + ChangeBoardBackground(sessionToken : string, image : ImageContent) : void
+}
+class "PreferencesApplicationService\n<size:10>ReversiGameSystem.Server.Application.Preferences</size>" as E516 {
+  - {static} StandardPieceStyle : string {readOnly}
+  - {static} ProfilePicturesPieceStyle : string {readOnly}
+  - _backgroundReplacementLock : object
+  - _sessions : SessionStore
+  - _preferences : IPreferencesRepository
+  - _images : IPlayerImageRepository
+  - _logger : ILogger<PreferencesApplicationService>
+  --
+  + GetPreferences(sessionToken : string) : PreferencesAccess
+  + UpdatePreferences(sessionToken : string, preferences : PlayerPreferences?) : PreferencesStatus
+  + GetBoardBackground(sessionToken : string) : PreferencesAccess
+  + ChangeBoardBackground(sessionToken : string, image : ProfileImageData?) : PreferencesStatus
+}
+interface "IPreferencesRepository\n<size:10>ReversiGameSystem.Server.Application.Preferences</size>" as E517 <<interface>> {
+  + {abstract} ReadPreferences(accountId : long) : PreferencesAccess
+  + {abstract} SavePreferences(accountId : long, preferences : PlayerPreferences) : PreferencesStatus
+  + {abstract} SetBoardBackground(accountId : long, imageReference : string) : PreferencesStatus
+}
+class "PreferencesRepository\n<size:10>ReversiGameSystem.Server.Persistence.Preferences</size>" as E518 {
+  - {static} ActiveAccountStatus : string {readOnly}
+  - {static} DefaultLocale : string {readOnly}
+  - {static} DefaultPieceStyle : string {readOnly}
+  --
+  + ReadPreferences(accountId : long) : PreferencesAccess
+  + SavePreferences(accountId : long, preferences : PlayerPreferences) : PreferencesStatus
+  + SetBoardBackground(accountId : long, imageReference : string) : PreferencesStatus
+}
+interface "IPlayerImageRepository\n<size:10>ReversiGameSystem.Server.Application.Players</size>" as E519 <<interface>> {
+  + {abstract} ReadImage(imageReference : string) : ProfileImageData
+  + {abstract} SaveImage(image : ProfileImageData, kind : PlayerImageKind) : ProfileResult<string>
+  + {abstract} DeleteImage(imageReference : string) : void
+}
+E510 -[hidden]down-> E511
+E512 -[hidden]down-> E513
+E514 -[hidden]down-> E515
+E516 -[hidden]down-> E425
+E517 -[hidden]down-> E518
+E510 -[hidden]right-> E512
+E511 -[hidden]right-> E513
+E512 -[hidden]right-> E514
+E513 -[hidden]right-> E515
+E514 -[hidden]right-> E516
+E515 -[hidden]right-> E425
+E516 -[hidden]right-> E519
+E519 -[hidden]right-> E517
+E510 --> "-_viewModel\n1" E511
+E511 --> "-_client\n1" E512
+E513 ..|> E512
+E515 ..|> E514
+E515 --> "-_applicationService\n1" E516
+E516 --> "-_sessions\n1" E425
+E516 --> "-_preferences\n1" E517
+E516 --> "-_images\n1" E519
+E518 ..|> E517
+@enduml

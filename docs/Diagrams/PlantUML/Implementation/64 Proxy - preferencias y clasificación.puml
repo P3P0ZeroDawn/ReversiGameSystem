@@ -1,0 +1,103 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 45
+skinparam ranksep 55
+title 64 Proxy - preferencias y clasificación
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+class "PlayerPreferencesClient\n<size:10>ReversiGameSystem.Preferences</size>" as E513 {
+  - {static} PreferencesUnavailableMessage : string {readOnly}
+  - {static} BackgroundNotLoadedMessage : string {readOnly}
+  - {static} BackgroundUnavailableMessage : string {readOnly}
+  - {static} MissingPreferencesResponseMessage : string {readOnly}
+  - {static} MissingSavedBackgroundMessage : string {readOnly}
+  - _logger : ILogger<PlayerPreferencesClient>
+  - _createClient : Func<Proxy.PlayerPreferencesServiceClient>
+  - _preferencesDataLock : object
+  - _sessionToken : string?
+  - _discarded : bool
+  - _preferences : PlayerPreferences?
+  - _backgroundLoaded : bool
+  - _boardBackground : PlayerImageContent?
+  + HasBoardBackground : bool
+  + HasPreferences : bool
+  --
+  + LoadPreferences(sessionToken : string) : Task<PreferencesStatus>
+  + ReadPreferences() : PlayerPreferences
+  + UpdatePreferences(sessionToken : string, preferences : PlayerPreferences) : Task<PreferencesStatus>
+  + LoadBoardBackground(sessionToken : string) : Task<PreferencesStatus>
+  + ReadBoardBackground() : PlayerImageContent
+  + ChangeBoardBackground(sessionToken : string, image : PlayerImageContent) : Task<PreferencesStatus>
+  + ChangeLanguage(sessionToken : string, localeCode : string) : Task<PreferencesStatus>
+  + DiscardSession() : void
+}
+class "LeaderboardClient\n<size:10>ReversiGameSystem.Leaderboards</size>" as E546 {
+  - _entries : LeaderboardEntry[]
+  - _logger : ILogger<LeaderboardClient>
+  - _createClient : Func<Proxy.LeaderboardServiceClient>
+  ~ HasExcludedMatches : bool
+  --
+  ~ ReadLeaderboard() : LeaderboardEntry[]
+  ~ LoadLeaderboard(maximumEntries : int) : Task<LeaderboardStatus>
+}
+interface "ILeaderboardService\n<size:10>ReversiGameSystem.ServerProxy</size>" as E895 <<interface>> {
+  + {abstract} GetLeaderboard(maximumEntries : int) : ReversiGameSystem.ServerProxy.LeaderboardResult
+  + {abstract} GetLeaderboardAsync(maximumEntries : int) : System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.LeaderboardResult>
+}
+interface "ILeaderboardServiceChannel\n<size:10>ReversiGameSystem.ServerProxy</size>" as E896 <<interface>> {
+}
+class "LeaderboardServiceClient\n<size:10>ReversiGameSystem.ServerProxy</size>" as E897 {
+  + GetLeaderboard(maximumEntries : int) : ReversiGameSystem.ServerProxy.LeaderboardResult
+  + GetLeaderboardAsync(maximumEntries : int) : System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.LeaderboardResult>
+}
+interface "IPlayerPreferencesService\n<size:10>ReversiGameSystem.ServerProxy</size>" as E910 <<interface>> {
+  + {abstract} GetPlayerPreferences(sessionToken : string) : ReversiGameSystem.ServerProxy.PlayerPreferences
+  + {abstract} GetPlayerPreferencesAsync(sessionToken : string) : System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.PlayerPreferences>
+  + {abstract} UpdatePlayerPreferences(sessionToken : string, preferences : ReversiGameSystem.ServerProxy.PlayerPreferences) : void
+  + {abstract} UpdatePlayerPreferencesAsync(sessionToken : string, preferences : ReversiGameSystem.ServerProxy.PlayerPreferences) : System.Threading.Tasks.Task
+  + {abstract} GetBoardBackground(sessionToken : string) : ReversiGameSystem.ServerProxy.ImageContent
+  + {abstract} GetBoardBackgroundAsync(sessionToken : string) : System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.ImageContent>
+  + {abstract} ChangeBoardBackground(sessionToken : string, image : ReversiGameSystem.ServerProxy.ImageContent) : void
+  + {abstract} ChangeBoardBackgroundAsync(sessionToken : string, image : ReversiGameSystem.ServerProxy.ImageContent) : System.Threading.Tasks.Task
+}
+interface "IPlayerPreferencesServiceChannel\n<size:10>ReversiGameSystem.ServerProxy</size>" as E911 <<interface>> {
+}
+class "PlayerPreferencesServiceClient\n<size:10>ReversiGameSystem.ServerProxy</size>" as E912 {
+  + GetPlayerPreferences(sessionToken : string) : ReversiGameSystem.ServerProxy.PlayerPreferences
+  + GetPlayerPreferencesAsync(sessionToken : string) : System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.PlayerPreferences>
+  + UpdatePlayerPreferences(sessionToken : string, preferences : ReversiGameSystem.ServerProxy.PlayerPreferences) : void
+  + UpdatePlayerPreferencesAsync(sessionToken : string, preferences : ReversiGameSystem.ServerProxy.PlayerPreferences) : System.Threading.Tasks.Task
+  + GetBoardBackground(sessionToken : string) : ReversiGameSystem.ServerProxy.ImageContent
+  + GetBoardBackgroundAsync(sessionToken : string) : System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.ImageContent>
+  + ChangeBoardBackground(sessionToken : string, image : ReversiGameSystem.ServerProxy.ImageContent) : void
+  + ChangeBoardBackgroundAsync(sessionToken : string, image : ReversiGameSystem.ServerProxy.ImageContent) : System.Threading.Tasks.Task
+}
+E910 -[hidden]down-> E911
+E895 -[hidden]down-> E896
+E897 -[hidden]down-> E546
+E910 -[hidden]right-> E513
+E513 -[hidden]right-> E912
+E912 -[hidden]right-> E895
+E895 -[hidden]right-> E897
+E896 -[hidden]right-> E546
+E897 ..|> E895
+E912 ..|> E910
+E546 --> "-_createClient\n1" E897
+E513 --> "-_createClient\n1" E912
+E896 --|> E895
+E911 --|> E910
+@enduml

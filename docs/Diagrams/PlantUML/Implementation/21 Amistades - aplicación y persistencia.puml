@@ -1,0 +1,173 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 45
+skinparam ranksep 55
+title 21 Amistades - aplicación y persistencia
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+class "SessionStore\n<size:10>ReversiGameSystem.Server.Application.Accounts</size>" as E425 {
+  - {static} DefaultLifetime : TimeSpan
+  - {static} DefaultConnectivityTimeout : TimeSpan
+  - {static} DefaultInactivityLifetime : TimeSpan
+  - _authenticated : Dictionary<string, AuthenticatedSession>
+  - _guests : Dictionary<string, GuestSession>
+  - _activity : Dictionary<string, SessionActivity>
+  - _sessionSync : object
+  - _clock : IUtcClock
+  - _sessionLifetime : TimeSpan
+  - _connectivityTimeout : TimeSpan
+  - _inactivityLifetime : TimeSpan
+  - _logger : ILogger<SessionStore>
+  + SessionOpened : Action<string, long?>?
+  + SessionConnectivityChanged : Action<string, long?, bool>?
+  + SessionRevoked : Action<string>?
+  --
+  + CalculateExpirationUtc() : DateTime
+  + ProtectMatchSessions(matchId : long, participantAccountIds : long[]) : void
+  + ProtectLobbySession(sessionToken : string, matchId : long) : void
+  + RenewLobbySessions(matchId : long, endedAtUtc : DateTime) : void
+  + RenewMatchSessions(matchId : long, endedAtUtc : DateTime) : void
+  + TryAddAuthenticated(session : AuthenticatedSession) : bool
+  + UpdateAccountUsername(accountId : long, username : string) : void
+  + TryReserveGuest(session : GuestSession) : bool
+  + FindAuthenticated(sessionToken : string) : SessionResult<AuthenticatedSession>
+  + FindGuest(sessionToken : string) : SessionResult<GuestSession>
+  + IsGuestActive(sessionToken : string) : bool
+  + RecordSessionHeartbeat(sessionToken : string) : SessionStatus
+  + RevokeSession(sessionToken : string) : void
+  + RevokeAccountSessions(accountId : long) : void
+  + RemoveExpiredSessions() : void
+  + ProcessConnectivityAndExpirations() : void
+}
+interface "IFriendshipService\n<size:10>ReversiGameSystem.Server.Contracts.Services</size>" as E582 <<interface>> {
+  + {abstract} OpenFriendshipChannel(sessionToken : string) : void
+  + {abstract} FindPlayers(sessionToken : string, searchText : string) : PlayerSummary[]
+  + {abstract} SendFriendRequest(sessionToken : string, recipientAccountId : long) : FriendRequest
+  + {abstract} GetPendingFriendRequests(sessionToken : string) : FriendRequest[]
+  + {abstract} RespondToFriendRequest(sessionToken : string, requestId : string, accept : bool) : void
+  + {abstract} GetFriends(sessionToken : string) : FriendSummary[]
+  + {abstract} RemoveFriend(sessionToken : string, friendAccountId : long) : void
+}
+class "FriendshipService\n<size:10>ReversiGameSystem.Server.ServiceApi</size>" as E584 {
+  - _applicationService : FriendshipApplicationService
+  - _presenceRegistry : AccountPresenceRegistry
+  - _subscriptions : FriendshipSubscriptions
+  --
+  + OpenFriendshipChannel(sessionToken : string) : void
+  + GetFriends(sessionToken : string) : FriendSummary[]
+  + FindPlayers(sessionToken : string, searchText : string) : PlayerSummary[]
+  + SendFriendRequest(sessionToken : string, recipientAccountId : long) : FriendRequest
+  + GetPendingFriendRequests(sessionToken : string) : FriendRequest[]
+  + RespondToFriendRequest(sessionToken : string, requestId : string, accept : bool) : void
+  + RemoveFriend(sessionToken : string, friendAccountId : long) : void
+}
+class "FriendshipSubscriptions\n<size:10>ReversiGameSystem.Server.ServiceApi</size>" as E585 {
+  - _gate : object
+  - _dispatchSync : object
+  - _channels : Dictionary<string, Channel>
+  - _dispatchQueue : Queue<Action>
+  - _logger : ILogger<FriendshipSubscriptions>
+  - _sweepOffset : int
+  - _disposed : bool
+  - _dispatchStopped : bool
+  - _dispatching : bool
+  --
+  ~ Register(token : string, accountId : long, callback : IFriendshipServiceCallback) : void
+  + Remove(token : string) : void
+  + PublishToAccounts(accountIds : HashSet<long>, send : Action<IFriendshipServiceCallback>) : void
+  + SweepChannels(maximumChannels : int, isSessionValid : Func<string, bool>) : void
+  + Dispose() : void
+}
+class "AccountPresenceRegistry\n<size:10>ReversiGameSystem.Server.ServiceApi</size>" as E586 {
+  - _gate : object
+  - _registrations : Dictionary<long, PresenceEntry>
+  - _sessionRegistrations : Dictionary<string, HashSet<long>>
+  - _accountConnectionCounts : Dictionary<long, int>
+  - _nextRegistrationId : long
+  + PresenceChanged : Action<long, bool>?
+  --
+  + Register(sessionToken : string, accountId : long) : IDisposable
+  + Unregister(sessionToken : string) : void
+  + IsOnline(accountId : long) : bool
+}
+class "FriendshipApplicationService\n<size:10>ReversiGameSystem.Server.Application.Friendships</size>" as E587 {
+  - _sessions : SessionStore
+  - _friendships : IFriendshipRepository
+  - _logger : ILogger<FriendshipApplicationService>
+  --
+  + EvaluateChannelAccess(sessionToken : string) : FriendshipResult<AuthenticatedSession>
+  + ReadConfirmedFriends(sessionToken : string) : FriendshipResult<FriendAccount[]>
+  + FindPlayers(sessionToken : string, searchText : string) : FriendshipResult<FriendAccount[]>
+  + SendFriendRequest(sessionToken : string, recipientAccountId : long) : FriendshipResult<PendingFriendRequest>
+  + ReadPendingRequests(sessionToken : string) : FriendshipResult<PendingFriendRequest[]>
+  + RespondToFriendRequest(sessionToken : string, requestId : string, accept : bool) : FriendshipResult<PendingFriendRequest>
+  + RemoveFriendship(sessionToken : string, friendAccountId : long) : FriendshipResult<long>
+  + ReadConfirmedFriendIds(accountId : long) : long[]
+  + VerifyActiveFriendship(accountId : long, friendAccountId : long) : bool
+  + IsAccountActive(accountId : long) : bool
+}
+interface "IFriendshipRepository\n<size:10>ReversiGameSystem.Server.Application.Friendships</size>" as E588 <<interface>> {
+  + {abstract} IsAccountActive(accountId : long) : bool
+  + {abstract} GetFriends(accountId : long) : FriendAccount[]
+  + {abstract} AreFriends(accountId : long, friendAccountId : long) : bool
+  + {abstract} ReadConfirmedFriendIds(accountId : long) : long[]
+  + {abstract} FindPlayers(accountId : long, searchText : string) : FriendAccount[]
+  + {abstract} CreatePendingRequest(senderId : long, recipientId : long) : FriendshipResult<PendingFriendRequest>
+  + {abstract} ReadPendingRequests(accountId : long) : PendingFriendRequest[]
+  + {abstract} RespondToRequest(accountId : long, request : PendingFriendRequest, accept : bool) : FriendshipStatus
+  + {abstract} RemoveFriendship(accountId : long, friendAccountId : long) : FriendshipStatus
+}
+class "FriendRepository\n<size:10>ReversiGameSystem.Server.Persistence.Friendships</size>" as E589 {
+  - {static} ActiveStatus : string {readOnly}
+  - {static} AcceptedStatus : string {readOnly}
+  - {static} PendingStatus : string {readOnly}
+  - {static} RejectedStatus : string {readOnly}
+  - {static} RemovedStatus : string {readOnly}
+  - {static} FirstAccountParameter : string {readOnly}
+  - {static} SecondAccountParameter : string {readOnly}
+  - {static} PairAccountCount : int {readOnly}
+  - {static} NextRequestMillisecond : int {readOnly}
+  - {static} LockedRelationshipSql : string {readOnly}
+  --
+  + IsAccountActive(accountId : long) : bool
+  + GetFriends(accountId : long) : FriendAccount[]
+  + AreFriends(accountId : long, friendAccountId : long) : bool
+  + ReadConfirmedFriendIds(accountId : long) : long[]
+  + FindPlayers(accountId : long, searchText : string) : FriendAccount[]
+  + CreatePendingRequest(senderId : long, recipientId : long) : FriendshipResult<PendingFriendRequest>
+  + ReadPendingRequests(accountId : long) : PendingFriendRequest[]
+  + RespondToRequest(accountId : long, request : PendingFriendRequest, accept : bool) : FriendshipStatus
+  + RemoveFriendship(accountId : long, friendAccountId : long) : FriendshipStatus
+}
+E582 -[hidden]down-> E584
+E584 -[hidden]down-> E585
+E587 -[hidden]down-> E425
+E425 -[hidden]down-> E586
+E588 -[hidden]down-> E589
+E582 -[hidden]right-> E587
+E584 -[hidden]right-> E425
+E585 -[hidden]right-> E586
+E587 -[hidden]right-> E588
+E425 -[hidden]right-> E589
+E584 ..|> E582
+E584 --> "-_applicationService\n1" E587
+E584 --> "-_presenceRegistry\n1" E586
+E584 --> "-_subscriptions\n1" E585
+E587 --> "-_sessions\n1" E425
+E587 --> "-_friendships\n1" E588
+E589 ..|> E588
+@enduml

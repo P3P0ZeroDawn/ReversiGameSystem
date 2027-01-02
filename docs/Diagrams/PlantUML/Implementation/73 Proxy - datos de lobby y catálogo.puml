@@ -1,0 +1,107 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 100
+skinparam ranksep 120
+title 73 Proxy - datos de lobby y catálogo
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+class "MatchInformation\n<size:10>ReversiGameSystem.ServerProxy</size>" as E849 {
+  + ExtensionData : System.Runtime.Serialization.ExtensionDataObject
+  + MatchId : long
+  + Participants : ReversiGameSystem.ServerProxy.MatchParticipantSummary[]
+  + AssignedSeatNumber : System.Nullable<int>
+  + TurnDurationSeconds : int
+}
+class "MatchParticipantSummary\n<size:10>ReversiGameSystem.ServerProxy</size>" as E850 {
+  + ExtensionData : System.Runtime.Serialization.ExtensionDataObject
+  + SeatNumber : int
+  + Kind : ReversiGameSystem.ServerProxy.ParticipantKind
+  + AccountId : System.Nullable<long>
+  + DisplayName : string
+}
+enum "ParticipantKind\n<size:10>ReversiGameSystem.ServerProxy</size>" as E851 {
+  Registered
+  Guest
+  System
+}
+class "MatchFault\n<size:10>ReversiGameSystem.ServerProxy</size>" as E862 {
+  + ExtensionData : System.Runtime.Serialization.ExtensionDataObject
+  + Reason : ReversiGameSystem.ServerProxy.MatchFailure
+}
+enum "MatchFailure\n<size:10>ReversiGameSystem.ServerProxy</size>" as E863 {
+  InvalidMatchId
+  InvalidConfiguration
+  InvalidTurnDuration
+  MatchNotFound
+  CannotJoinOwnMatch
+  InvalidMatchCode
+  MatchCodeUnavailable
+  Unauthorized
+  MatchNotWaiting
+  InactiveAccount
+  MissingPlacement
+  InvalidMatchStateVersion
+  StaleMatchStateVersion
+  MatchNotInProgress
+  NotPlayersTurn
+  InvalidPosition
+  SpectatingUnavailable
+}
+class "AvailableMatch\n<size:10>ReversiGameSystem.ServerProxy</size>" as E867 {
+  + ExtensionData : System.Runtime.Serialization.ExtensionDataObject
+  + MatchCode : string
+  + CreatorDisplayName : string
+  + TurnDurationSeconds : int
+  + CreatorAccountId : System.Nullable<long>
+}
+class "MatchConfiguration\n<size:10>ReversiGameSystem.ServerProxy</size>" as E872 {
+  + ExtensionData : System.Runtime.Serialization.ExtensionDataObject
+  + TurnDurationSeconds : int
+  + OpponentKind : ReversiGameSystem.ServerProxy.OpponentKind
+  + CountsTowardStatistics : bool
+}
+enum "OpponentKind\n<size:10>ReversiGameSystem.ServerProxy</size>" as E873 {
+  Human
+  System
+}
+class "LobbySnapshot\n<size:10>ReversiGameSystem.ServerProxy</size>" as E874 {
+  + ExtensionData : System.Runtime.Serialization.ExtensionDataObject
+  + MatchId : long
+  + MatchCode : string
+  + Participants : ReversiGameSystem.ServerProxy.MatchParticipantSummary[]
+  + Configuration : ReversiGameSystem.ServerProxy.MatchConfiguration
+  + State : ReversiGameSystem.ServerProxy.MatchState
+}
+E874 -[hidden]down-> E849
+E849 -[hidden]down-> E867
+E872 -[hidden]down-> E850
+E850 -[hidden]down-> E862
+E873 -[hidden]down-> E851
+E851 -[hidden]down-> E863
+E874 -[hidden]right-> E872
+E849 -[hidden]right-> E850
+E867 -[hidden]right-> E862
+E872 -[hidden]right-> E873
+E850 -[hidden]right-> E851
+E862 -[hidden]right-> E863
+E849 --> "+Participants\n0..*" E850
+E850 ..> E851
+E862 ..> E863
+E872 ..> E873
+E874 --> "+Participants\n0..*" E850
+E874 --> "+Configuration\n1" E872
+@enduml

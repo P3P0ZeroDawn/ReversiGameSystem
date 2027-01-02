@@ -1,0 +1,157 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 100
+skinparam ranksep 120
+title 27 Lobby - modelos internos del servidor
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+class "GuestSession\n<size:10>ReversiGameSystem.Server.Application.Accounts</size>" as E436 {
+  - _participationLock : object
+  - _matchSeats : Dictionary<long, int>
+  + SessionToken : string
+  + DisplayName : string
+  + ExpiresAtUtc : DateTime
+  --
+  + RegisterParticipation(matchId : long, seatNumber : int) : void
+  + ParticipatesInMatch(matchId : long) : bool
+  + OwnsMatchSeat(matchId : long, seatNumber : int) : bool
+}
+class "Match\n<size:10>ReversiGameSystem.Server.Application.Matches</size>" as E625 {
+  - _currentTurnSeatNumber : int?
+  - _turnStartedAtUtc : DateTime?
+  + Id : long
+  + Code : string?
+  + State : string
+  + TurnDurationSeconds : int
+  + CountsTowardStatistics : bool
+  + StartedAtUtc : DateTime?
+  + Participants : MatchParticipant[]
+  + IsPrivate : bool
+  + InitialBoard : int[]
+  + Board : int[]
+  + MatchStateVersion : long
+  + CurrentTurnSeatNumber : int?
+  + TurnStartedAtUtc : DateTime?
+  + LastMove : MatchMove?
+  + SkippedSeatNumber : int?
+  + Moves : List<MatchMove>
+  + EndReason : string?
+  + WinnerSeatNumber : int?
+  + AbandoningSeatNumber : int?
+  + EndedAtUtc : DateTime?
+  + IsPersistencePending : bool
+  + SyncRoot : object
+  --
+  + CreateSnapshot() : Match
+}
+class "MatchSettings\n<size:10>ReversiGameSystem.Server.Application.Matches</size>" as E626 {
+  + TurnDurationSeconds : int
+  + CountsTowardStatistics : bool
+  + OpponentKind : string
+}
+class "MatchParticipant\n<size:10>ReversiGameSystem.Server.Application.Matches</size>" as E627 {
+  + SeatNumber : int
+  + AccountId : long
+  + IsSystem : bool
+  + IsGuest : bool
+  + DisplayName : string
+  + ConsecutiveTimeoutCount : int
+  --
+  + CreateSnapshot() : MatchParticipant
+}
+class "MatchMove\n<size:10>ReversiGameSystem.Server.Application.Matches</size>" as E628 {
+  + MoveNumber : int
+  + SeatNumber : int
+  + Row : int
+  + Column : int
+  + PlayedAtUtc : DateTime
+  + FlippedPieceCount : int
+  + Origin : string
+  --
+  + CreateSnapshot() : MatchMove
+}
+class "MatchPlayer\n<size:10>ReversiGameSystem.Server.Application.Matches</size>" as E629 {
+  + AccountId : long?
+  + DisplayName : string
+  + Guest : GuestSession?
+  + IsGuest : bool
+  --
+  + {static} ResolveSession(sessions : SessionStore, token : string) : MatchResult<MatchPlayer>
+  + IsParticipant(matchId : long, participant : MatchParticipant) : bool
+  + RegisterParticipation(match : Match) : void
+}
+class "MatchInvitationPreparation\n<size:10>ReversiGameSystem.Server.Application.Matches</size>" as E630 {
+  + Match : Match
+  + FriendEmail : string
+}
+class "MatchResult<T>\n<size:10>ReversiGameSystem.Server.Application.Matches</size>" as E631 {
+  + HasExcludedMatches : bool
+  + Status : MatchStatus
+  + Value : T?
+}
+enum "MatchStatus\n<size:10>ReversiGameSystem.Server.Application.Matches</size>" as E632 {
+  Success
+  MissingSessionToken
+  InvalidSession
+  InactiveAccount
+  InvalidMatchId
+  InvalidConfiguration
+  InvalidTurnDuration
+  MatchNotFound
+  CannotJoinOwnMatch
+  InvalidMatchCode
+  MatchCodeUnavailable
+  Unauthorized
+  MatchNotWaiting
+  MatchNotInProgress
+  InvalidFriendAccountId
+  FriendAccountUnavailable
+  FriendshipNotFound
+  MissingPlacement
+  InvalidMatchStateVersion
+  StaleMatchStateVersion
+  NotPlayersTurn
+  InvalidPosition
+  SpectatingUnavailable
+  MatchFinished
+}
+class "PendingLobbyCancellation\n<size:10>ReversiGameSystem.Server.Application.Matches</size>" as E640 <<dataType>> {
+  + Token : string
+  + MatchId : long
+  + Player : MatchPlayer
+}
+E625 -[hidden]down-> E628
+E628 -[hidden]down-> E626
+E629 -[hidden]down-> E640
+E631 -[hidden]down-> E632
+E625 -[hidden]right-> E630
+E630 -[hidden]right-> E627
+E627 -[hidden]right-> E436
+E436 -[hidden]right-> E629
+E629 -[hidden]right-> E631
+E640 -[hidden]right-> E632
+E625 --> "+Participants\n0..*" E627
+E625 --> "+LastMove\n0..1" E628
+E625 --> "+Moves\n0..*" E628
+E629 --> "+Guest\n0..1" E436
+E630 --> "+Match\n1" E625
+E640 --> "+Player\n1" E629
+E631 ..> E632
+E629 ..> E631
+E629 ..> E627
+E629 ..> E625
+@enduml

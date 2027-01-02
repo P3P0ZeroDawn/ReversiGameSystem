@@ -1,0 +1,128 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 45
+skinparam ranksep 55
+title 65 Proxy - Friendship
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+class "FriendshipClient\n<size:10>ReversiGameSystem.Friendships</size>" as E575 {
+  - _logger : ILogger<FriendshipClient>
+  - _createClient : Func<InstanceContext, Proxy.FriendshipServiceClient>
+  - _friendshipDataLock : object
+  - _friendSnapshot : FriendshipSnapshot
+  - _channel : DuplexChannel<Proxy.FriendshipServiceClient, Proxy.IFriendshipService>
+  - _sessionToken : string?
+  - _callbackGeneration : int
+  - _disposed : bool
+  - _searchPlayers : PlayerAccount[]
+  - _pendingRequests : PendingFriendRequest[]
+  ~ FriendsChanged : Action?
+  ~ ConnectionLost : Action?
+  ~ ConnectionStateChanged : Action<ChannelConnectionState>?
+  ~ RequestsChanged : Action?
+  ~ MembershipChanged : Action?
+  + IsConnected : bool
+  --
+  + ReadFriends() : FriendSummary[]
+  + ReadPlayers() : PlayerAccount[]
+  + ReadPendingRequests() : PendingFriendRequest[]
+  + LoadFriends(sessionToken : string) : Task<FriendshipStatus>
+  ~ StopFriends() : Task
+  ~ NotifyNetworkLost() : void
+  ~ NotifyNetworkRecovered() : void
+  + FindPlayers(sessionToken : string, searchText : string) : Task<FriendshipStatus>
+  + LoadPendingRequests(sessionToken : string) : Task<FriendshipStatus>
+  + SendFriendRequest(sessionToken : string, recipientAccountId : long) : Task<FriendshipStatus>
+  + RespondToFriendRequest(sessionToken : string, requestId : string, accept : bool) : Task<FriendshipStatus>
+  + RemoveFriend(sessionToken : string, friendAccountId : long) : Task<FriendshipStatus>
+  ~ Close() : void
+  + Dispose() : void
+}
+interface "IFriendshipService\n<size:10>ReversiGameSystem.ServerProxy</size>" as E887 <<interface>> {
+  + {abstract} OpenFriendshipChannel(sessionToken : string) : void
+  + {abstract} OpenFriendshipChannelAsync(sessionToken : string) : System.Threading.Tasks.Task
+  + {abstract} FindPlayers(sessionToken : string, searchText : string) : ReversiGameSystem.ServerProxy.PlayerSummary[]
+  + {abstract} FindPlayersAsync(sessionToken : string, searchText : string) : System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.PlayerSummary[]>
+  + {abstract} SendFriendRequest(sessionToken : string, recipientAccountId : long) : ReversiGameSystem.ServerProxy.FriendRequest
+  + {abstract} SendFriendRequestAsync(sessionToken : string, recipientAccountId : long) : System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.FriendRequest>
+  + {abstract} GetPendingFriendRequests(sessionToken : string) : ReversiGameSystem.ServerProxy.FriendRequest[]
+  + {abstract} GetPendingFriendRequestsAsync(sessionToken : string) : System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.FriendRequest[]>
+  + {abstract} RespondToFriendRequest(sessionToken : string, requestId : string, accept : bool) : void
+  + {abstract} RespondToFriendRequestAsync(sessionToken : string, requestId : string, accept : bool) : System.Threading.Tasks.Task
+  + {abstract} GetFriends(sessionToken : string) : ReversiGameSystem.ServerProxy.FriendSummary[]
+  + {abstract} GetFriendsAsync(sessionToken : string) : System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.FriendSummary[]>
+  + {abstract} RemoveFriend(sessionToken : string, friendAccountId : long) : void
+  + {abstract} RemoveFriendAsync(sessionToken : string, friendAccountId : long) : System.Threading.Tasks.Task
+}
+interface "IFriendshipServiceCallback\n<size:10>ReversiGameSystem.ServerProxy</size>" as E888 <<interface>> {
+  + {abstract} OnFriendRequestReceived(request : ReversiGameSystem.ServerProxy.FriendRequest) : void
+  + {abstract} OnFriendRequestResponded(requestId : string, accepted : bool) : void
+  + {abstract} OnFriendChanged(accountId : long, change : ReversiGameSystem.ServerProxy.FriendChange) : void
+}
+interface "IFriendshipServiceChannel\n<size:10>ReversiGameSystem.ServerProxy</size>" as E889 <<interface>> {
+}
+class "FriendshipServiceClient\n<size:10>ReversiGameSystem.ServerProxy</size>" as E890 {
+  + OpenFriendshipChannel(sessionToken : string) : void
+  + OpenFriendshipChannelAsync(sessionToken : string) : System.Threading.Tasks.Task
+  + FindPlayers(sessionToken : string, searchText : string) : ReversiGameSystem.ServerProxy.PlayerSummary[]
+  + FindPlayersAsync(sessionToken : string, searchText : string) : System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.PlayerSummary[]>
+  + SendFriendRequest(sessionToken : string, recipientAccountId : long) : ReversiGameSystem.ServerProxy.FriendRequest
+  + SendFriendRequestAsync(sessionToken : string, recipientAccountId : long) : System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.FriendRequest>
+  + GetPendingFriendRequests(sessionToken : string) : ReversiGameSystem.ServerProxy.FriendRequest[]
+  + GetPendingFriendRequestsAsync(sessionToken : string) : System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.FriendRequest[]>
+  + RespondToFriendRequest(sessionToken : string, requestId : string, accept : bool) : void
+  + RespondToFriendRequestAsync(sessionToken : string, requestId : string, accept : bool) : System.Threading.Tasks.Task
+  + GetFriends(sessionToken : string) : ReversiGameSystem.ServerProxy.FriendSummary[]
+  + GetFriendsAsync(sessionToken : string) : System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.FriendSummary[]>
+  + RemoveFriend(sessionToken : string, friendAccountId : long) : void
+  + RemoveFriendAsync(sessionToken : string, friendAccountId : long) : System.Threading.Tasks.Task
+}
+interface "IFriendshipServiceCallback1\n<size:10>ReversiGameSystem.ServerProxy</size>" as E919 <<interface>> {
+  + {abstract} OnFriendRequestReceived(request : ReversiGameSystem.ServerProxy.FriendRequest) : void
+  + {abstract} OnFriendRequestReceivedAsync(request : ReversiGameSystem.ServerProxy.FriendRequest) : System.Threading.Tasks.Task
+  + {abstract} OnFriendRequestResponded(requestId : string, accepted : bool) : void
+  + {abstract} OnFriendRequestRespondedAsync(requestId : string, accepted : bool) : System.Threading.Tasks.Task
+  + {abstract} OnFriendChanged(accountId : long, change : ReversiGameSystem.ServerProxy.FriendChange) : void
+  + {abstract} OnFriendChangedAsync(accountId : long, change : ReversiGameSystem.ServerProxy.FriendChange) : System.Threading.Tasks.Task
+}
+interface "IFriendshipServiceCallback1Channel\n<size:10>ReversiGameSystem.ServerProxy</size>" as E920 <<interface>> {
+}
+class "FriendshipServiceCallback1Client\n<size:10>ReversiGameSystem.ServerProxy</size>" as E921 {
+  + OnFriendRequestReceived(request : ReversiGameSystem.ServerProxy.FriendRequest) : void
+  + OnFriendRequestReceivedAsync(request : ReversiGameSystem.ServerProxy.FriendRequest) : System.Threading.Tasks.Task
+  + OnFriendRequestResponded(requestId : string, accepted : bool) : void
+  + OnFriendRequestRespondedAsync(requestId : string, accepted : bool) : System.Threading.Tasks.Task
+  + OnFriendChanged(accountId : long, change : ReversiGameSystem.ServerProxy.FriendChange) : void
+  + OnFriendChangedAsync(accountId : long, change : ReversiGameSystem.ServerProxy.FriendChange) : System.Threading.Tasks.Task
+}
+E887 -[hidden]down-> E888
+E889 -[hidden]down-> E890
+E890 -[hidden]down-> E575
+E919 -[hidden]down-> E921
+E887 -[hidden]right-> E889
+E888 -[hidden]right-> E890
+E889 -[hidden]right-> E919
+E890 -[hidden]right-> E921
+E919 -[hidden]right-> E920
+E890 ..|> E887
+E921 ..|> E919
+E575 --> "-_channel\n1" E890
+E575 --> "-_createClient\n1" E890
+E575 --> "-_channel\n1" E887
+E920 --|> E919
+E889 --|> E887
+@enduml

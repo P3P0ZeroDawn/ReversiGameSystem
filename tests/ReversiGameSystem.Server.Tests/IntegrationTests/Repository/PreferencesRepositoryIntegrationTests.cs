@@ -1,3 +1,6 @@
+using System;
+using System.Data.Entity;
+using System.Data.Entity.Infrastructure;
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ReversiGameSystem.Server.Application.Preferences;
@@ -20,6 +23,8 @@ public sealed class PreferencesRepositoryIntegrationTests : RepositoryIntegratio
     private const string SampleTimeZone = "America/Mexico_City";
     private const string SamplePieceStyle = "MARBLE";
     private const string SampleBackgroundReference = "board-backgrounds/wood.png";
+    private const string UnsupportedLocaleCode = "zz-ZZ";
+    private const long MissingAccountId = long.MaxValue;
 
     private static LocalDbTestDatabase? _database;
 
@@ -105,7 +110,7 @@ public sealed class PreferencesRepositoryIntegrationTests : RepositoryIntegratio
 
         Assert.AreEqual(expectedStatus, actualStatus);
         using ReversiGameSystemEntities verificationContext = CreateFreshContext();
-        string actualBackgroundUri = verificationContext.AccountSettings
+        string actualBackgroundUri = verificationContext.AccountSettings.AsNoTracking()
             .Single(settings => settings.accountId == accountId)
             .boardBackgroundUri;
         Assert.AreEqual(SampleBackgroundReference, actualBackgroundUri);
@@ -131,5 +136,95 @@ public sealed class PreferencesRepositoryIntegrationTests : RepositoryIntegratio
             });
 
         Assert.AreEqual(expectedStatus, actualStatus);
+    }
+
+    [TestMethod]
+    [DataRow(true)]
+    [DataRow(false)]
+    public void SavePreferences_ExistingBackground_PreservesReference(bool useCustomBackground)
+    {
+        long accountId = SeedAccount(SampleUsername, SampleEmail);
+        PreferencesRepository repository = new PreferencesRepository();
+        repository.SetBoardBackground(accountId, SampleBackgroundReference);
+        PlayerPreferences preferences = new PlayerPreferences
+        {
+            PreferredLocaleCode = SpanishLocaleCode,
+            TimeZoneId = SampleTimeZone,
+            PieceStyleCode = SamplePieceStyle,
+            UseCustomBoardBackground = useCustomBackground
+        };
+
+        repository.SavePreferences(accountId, preferences);
+
+        using ReversiGameSystemEntities context = CreateFreshContext();
+        AccountSettings actualSettings = context.AccountSettings.AsNoTracking()
+            .Single(settings => settings.accountId == accountId);
+        Assert.AreEqual(SampleBackgroundReference, actualSettings.boardBackgroundUri);
+        Assert.AreEqual(useCustomBackground, actualSettings.useCustomBoardBackground);
+    }
+
+    [TestMethod]
+    public void SetBoardBackground_ExistingSettings_PreservesOtherPreferences()
+    {
+        long accountId = SeedAccount(SampleUsername, SampleEmail);
+        PreferencesRepository repository = new PreferencesRepository();
+        repository.SavePreferences(accountId, new PlayerPreferences
+        {
+            PreferredLocaleCode = SpanishLocaleCode,
+            TimeZoneId = SampleTimeZone,
+            PieceStyleCode = SamplePieceStyle
+        });
+
+        repository.SetBoardBackground(accountId, SampleBackgroundReference);
+
+        PlayerPreferences actualPreferences = repository.ReadPreferences(accountId).Preferences;
+        Assert.AreEqual(SpanishLocaleCode, actualPreferences.PreferredLocaleCode);
+        Assert.AreEqual(SampleTimeZone, actualPreferences.TimeZoneId);
+        Assert.AreEqual(SamplePieceStyle, actualPreferences.PieceStyleCode);
+    }
+
+    [TestMethod]
+    public void SavePreferences_UnsupportedLocale_RollsBackNewSettingsRow()
+    {
+        long accountId = SeedAccount(SampleUsername, SampleEmail);
+        PreferencesRepository repository = new PreferencesRepository();
+        PlayerPreferences preferences = new PlayerPreferences
+        {
+            PreferredLocaleCode = UnsupportedLocaleCode,
+            PieceStyleCode = SamplePieceStyle
+        };
+        Action savePreferences = () => repository.SavePreferences(accountId, preferences);
+
+        Assert.Throws<DbUpdateException>(savePreferences);
+
+        using ReversiGameSystemEntities context = CreateFreshContext();
+        bool actualSettingsExist = context.AccountSettings.AsNoTracking()
+            .Any(settings => settings.accountId == accountId);
+        Assert.IsFalse(actualSettingsExist);
+    }
+
+    [TestMethod]
+    public void ReadPreferences_DeactivatedAccount_ReturnsInactiveAccount()
+    {
+        long accountId = SeedAccount(SampleUsername, SampleEmail, "DEACTIVATED");
+        PreferencesRepository repository = new PreferencesRepository();
+
+        PreferencesAccess actualAccess = repository.ReadPreferences(accountId);
+
+        Assert.AreEqual(PreferencesStatus.InactiveAccount, actualAccess.Status);
+    }
+
+    [TestMethod]
+    public void SavePreferences_MissingAccount_DoesNotCreateSettings()
+    {
+        PreferencesRepository repository = new PreferencesRepository();
+
+        PreferencesStatus actualStatus = repository.SavePreferences(
+            MissingAccountId, new PlayerPreferences());
+
+        Assert.AreEqual(PreferencesStatus.InactiveAccount, actualStatus);
+        using ReversiGameSystemEntities context = CreateFreshContext();
+        bool actualSettingsExist = context.AccountSettings.Any();
+        Assert.IsFalse(actualSettingsExist);
     }
 }

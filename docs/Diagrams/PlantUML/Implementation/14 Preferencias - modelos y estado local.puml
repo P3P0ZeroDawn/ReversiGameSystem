@@ -1,0 +1,140 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 45
+skinparam ranksep 55
+title 14 Preferencias - modelos y estado local
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+class "PlayerImageContent\n<size:10>ReversiGameSystem.Profiles</size>" as E387 {
+  ~ Content : byte[]
+  ~ MediaType : string
+}
+class "ProfileImageData\n<size:10>ReversiGameSystem.Server.Application.Accounts</size>" as E396 {
+  + Content : byte[]
+  + MediaType : string
+}
+class "PlayerPreferencesClient\n<size:10>ReversiGameSystem.Preferences</size>" as E513 {
+  - {static} PreferencesUnavailableMessage : string {readOnly}
+  - {static} BackgroundNotLoadedMessage : string {readOnly}
+  - {static} BackgroundUnavailableMessage : string {readOnly}
+  - {static} MissingPreferencesResponseMessage : string {readOnly}
+  - {static} MissingSavedBackgroundMessage : string {readOnly}
+  - _logger : ILogger<PlayerPreferencesClient>
+  - _createClient : Func<Proxy.PlayerPreferencesServiceClient>
+  - _preferencesDataLock : object
+  - _sessionToken : string?
+  - _discarded : bool
+  - _preferences : PlayerPreferences?
+  - _backgroundLoaded : bool
+  - _boardBackground : PlayerImageContent?
+  + HasBoardBackground : bool
+  + HasPreferences : bool
+  --
+  + LoadPreferences(sessionToken : string) : Task<PreferencesStatus>
+  + ReadPreferences() : PlayerPreferences
+  + UpdatePreferences(sessionToken : string, preferences : PlayerPreferences) : Task<PreferencesStatus>
+  + LoadBoardBackground(sessionToken : string) : Task<PreferencesStatus>
+  + ReadBoardBackground() : PlayerImageContent
+  + ChangeBoardBackground(sessionToken : string, image : PlayerImageContent) : Task<PreferencesStatus>
+  + ChangeLanguage(sessionToken : string, localeCode : string) : Task<PreferencesStatus>
+  + DiscardSession() : void
+}
+class "UserPreferencesState\n<size:10>ReversiGameSystem.Services</size>" as E524 {
+  ~ {static} UseProfilePicturesOnPieces : bool
+  ~ {static} UseCustomBoardBackground : bool
+  ~ {static} BoardBackgroundPreview : BitmapSource?
+  --
+  ~ {static} SetBoardBackground(preview : BitmapSource) : void
+  ~ {static} ApplyPreferences(preferences : PlayerPreferences) : void
+  ~ {static} ClearBoardBackground() : void
+  ~ {static} Reset() : void
+}
+class "PlayerPreferences\n<size:10>ReversiGameSystem.Preferences</size>" as E531 {
+  + {static} StandardPieceStyle : string {readOnly}
+  + {static} ProfilePicturesPieceStyle : string {readOnly}
+  + PreferredLocaleCode : string
+  + TimeZoneId : string?
+  + PieceStyleCode : string
+  + UseCustomBoardBackground : bool
+}
+enum "PreferencesStatus\n<size:10>ReversiGameSystem.Preferences</size>" as E532 {
+  Success
+  MissingPreferences
+  InvalidLocale
+  InvalidTimeZone
+  InvalidPieceStyle
+  InvalidImage
+  InactiveAccount
+  InvalidSession
+  ServiceUnavailable
+  OperationInProgress
+}
+class "PlayerPreferences\n<size:10>ReversiGameSystem.Server.Contracts.Players</size>" as E533 {
+  + PreferredLocaleCode : string
+  + TimeZoneId : string?
+  + PieceStyleCode : string
+  + UseCustomBoardBackground : bool
+}
+class "PlayerPreferences\n<size:10>ReversiGameSystem.Server.Application.Preferences</size>" as E534 {
+  + PreferredLocaleCode : string
+  + TimeZoneId : string?
+  + PieceStyleCode : string
+  + UseCustomBoardBackground : bool
+  + BoardBackgroundReference : string
+}
+class "PreferencesAccess\n<size:10>ReversiGameSystem.Server.Application.Preferences</size>" as E535 {
+  - {static} RejectedAccessMessage : string {readOnly}
+  - _preferences : PlayerPreferences?
+  - _backgroundImage : ProfileImageData?
+  + Status : PreferencesStatus
+  + BackgroundImage : ProfileImageData?
+  + Preferences : PlayerPreferences
+}
+enum "PreferencesStatus\n<size:10>ReversiGameSystem.Server.Application.Preferences</size>" as E536 {
+  Success
+  MissingSessionToken
+  InvalidSession
+  InactiveAccount
+  MissingPreferences
+  InvalidLocale
+  InvalidTimeZone
+  InvalidPieceStyle
+  InvalidImage
+}
+E513 -[hidden]down-> E387
+E531 -[hidden]down-> E532
+E524 -[hidden]down-> E533
+E534 -[hidden]down-> E535
+E536 -[hidden]down-> E396
+E513 -[hidden]right-> E531
+E387 -[hidden]right-> E532
+E531 -[hidden]right-> E524
+E532 -[hidden]right-> E533
+E524 -[hidden]right-> E534
+E533 -[hidden]right-> E535
+E534 -[hidden]right-> E536
+E535 -[hidden]right-> E396
+E513 --> "-_preferences\n0..1" E531
+E513 --> "-_boardBackground\n0..1" E387
+E535 --> "-_preferences\n0..1" E534
+E535 --> "-_backgroundImage\n0..1" E396
+E535 ..> E536
+E524 ..> E531
+E535 --> "+BackgroundImage\n0..1" E396
+E535 --> "+Preferences\n1" E534
+E513 ..> E532
+@enduml

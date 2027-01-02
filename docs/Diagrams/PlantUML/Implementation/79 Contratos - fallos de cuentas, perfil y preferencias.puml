@@ -1,0 +1,106 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 45
+skinparam ranksep 55
+title 79 Contratos - fallos de cuentas, perfil y preferencias
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+interface "IAccountService\n<size:10>ReversiGameSystem.Server.Contracts.Services</size>" as E380 <<interface>> {
+  + {abstract} RequestRegistrationCode(username : string, emailAddress : string) : IssuedVerificationCode
+  + {abstract} CompleteRegistration(account : NewAccount) : AccountReference
+  + {abstract} ChangePassword(sessionToken : string, currentPassword : string, newPassword : string) : void
+  + {abstract} RequestPasswordResetCode(emailAddress : string) : DateTime
+  + {abstract} ResetPassword(emailAddress : string, verificationCode : string, newPassword : string) : void
+  + {abstract} DeactivateAccount(sessionToken : string, currentPassword : string) : void
+  + {abstract} GetEmailDeliveryStatus(correlationId : string) : EmailDeliveryStatus
+}
+interface "IPlayerProfileService\n<size:10>ReversiGameSystem.Server.Contracts.Services</size>" as E481 <<interface>> {
+  + {abstract} GetPlayerProfile(sessionToken : string, targetAccountId : long?) : PlayerProfile
+  + {abstract} GetProfileImage(sessionToken : string, targetAccountId : long?) : ImageContent?
+  + {abstract} ChangeUsername(sessionToken : string, username : string) : void
+  + {abstract} UpdateProfileImage(sessionToken : string, image : ImageContent) : void
+}
+interface "IPlayerPreferencesService\n<size:10>ReversiGameSystem.Server.Contracts.Services</size>" as E514 <<interface>> {
+  + {abstract} GetPlayerPreferences(sessionToken : string) : PlayerPreferences
+  + {abstract} UpdatePlayerPreferences(sessionToken : string, preferences : PlayerPreferences) : void
+  + {abstract} GetBoardBackground(sessionToken : string) : ImageContent?
+  + {abstract} ChangeBoardBackground(sessionToken : string, image : ImageContent) : void
+}
+class "ContractNamespaces\n<size:10>ReversiGameSystem.Server.Contracts</size>" as E952 {
+  + {static} Services : string {readOnly}
+  + {static} Data : string {readOnly}
+  + {static} Diagnostics : string {readOnly}
+}
+enum "AccountFailure\n<size:10>ReversiGameSystem.Server.Contracts.Faults</size>" as E960 {
+  MissingRegistrationData
+  InvalidUsername
+  InvalidEmailAddress
+  InvalidPassword
+  InvalidLocale
+  InvalidImage
+  UsernameUnavailable
+  EmailUnavailable
+  InvalidVerificationCode
+  ExpiredVerificationCode
+  IncorrectCurrentPassword
+  InactiveAccount
+  ActiveMatchInProgress
+}
+class "AccountFault\n<size:10>ReversiGameSystem.Server.Contracts.Faults</size>" as E961 {
+  + Reason : AccountFailure
+}
+enum "PreferencesFailure\n<size:10>ReversiGameSystem.Server.Contracts.Faults</size>" as E962 {
+  MissingPreferences
+  InvalidLocale
+  InvalidTimeZone
+  InvalidPieceStyle
+  InvalidImage
+  InactiveAccount
+}
+class "PreferencesFault\n<size:10>ReversiGameSystem.Server.Contracts.Faults</size>" as E963 {
+  + Reason : PreferencesFailure
+}
+enum "ProfileFailure\n<size:10>ReversiGameSystem.Server.Contracts.Faults</size>" as E964 {
+  InvalidAccountId
+  AccountNotFound
+  InvalidUsername
+  UsernameUnavailable
+  InvalidImage
+  InactiveAccount
+}
+class "ProfileFault\n<size:10>ReversiGameSystem.Server.Contracts.Faults</size>" as E965 {
+  + Reason : ProfileFailure
+}
+E380 -[hidden]down-> E961
+E481 -[hidden]down-> E965
+E380 -[hidden]right-> E960
+E960 -[hidden]right-> E952
+E952 -[hidden]right-> E481
+E481 -[hidden]right-> E964
+E964 -[hidden]right-> E962
+E962 -[hidden]right-> E963
+E963 -[hidden]right-> E514
+E961 ..> E960
+E963 ..> E962
+E965 ..> E964
+E380 ..> E961
+E481 ..> E965
+E514 ..> E963
+E961 ..> E952
+E963 ..> E952
+E965 ..> E952
+@enduml

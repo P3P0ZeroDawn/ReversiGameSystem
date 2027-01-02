@@ -1,0 +1,161 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 45
+skinparam ranksep 55
+title 07 Correo - cola y entrega
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+interface "IUtcClock\n<size:10>ReversiGameSystem.Server.Application.Common</size>" as E450 <<interface>> {
+  + UtcNow : DateTime
+}
+interface "IEmailDelivery\n<size:10>ReversiGameSystem.Server.Application.Common</size>" as E451 <<interface>> {
+  + CorrelationId : string
+  --
+  + {abstract} ConfirmDelivery() : void
+}
+interface "IEmailDeliveryReservationSource\n<size:10>ReversiGameSystem.Server.Application.Common</size>" as E452 <<interface>> {
+  + {abstract} ReserveDelivery(message : EmailMessage) : IEmailDelivery
+}
+interface "IEmailSender\n<size:10>ReversiGameSystem.Server.Application.Common</size>" as E453 <<interface>> {
+  + {abstract} Send(message : EmailMessage) : void
+}
+class "EmailMessage\n<size:10>ReversiGameSystem.Server.Application.Common</size>" as E454 {
+  + RecipientAddress : string
+  + Subject : string
+  + Body : string
+  + IsHtml : bool
+  + IsDeliveryStatusTracked : bool
+  + ExpiresAtUtc : DateTime?
+  + CorrelationId : string
+}
+class "EmailDeliveryBuffer\n<size:10>ReversiGameSystem.Server.Persistence.Mail</size>" as E456 {
+  + {static} MaximumPendingMessages : int {readOnly}
+  - _queueLock : object
+  - _pendingMessages : BlockingCollection<EmailMessage>
+  - _emailDeliveryStore : EmailDeliveryStore?
+  - _availableSlots : int
+  - _disposed : bool
+  --
+  + ReserveDelivery(message : EmailMessage) : IEmailDelivery
+  + TakeNextEmail(cancellation : CancellationToken) : EmailMessage
+  + Dispose() : void
+}
+class "MailSettings\n<size:10>ReversiGameSystem.Server.Persistence.Mail</size>" as E460 {
+  - {static} MinimumPort : int {readOnly}
+  - {static} MaximumPort : int {readOnly}
+  + Host : string
+  + Port : int
+  + EncryptOnConnect : bool
+  + Username : string
+  + Password : string
+  + FromAddress : string
+  + FromName : string
+  --
+  + {static} Load() : MailSettings
+  ~ {static} Load(readRequired : Func<string, string>) : MailSettings
+}
+class "SmtpEmailSender\n<size:10>ReversiGameSystem.Server.Persistence.Mail</size>" as E461 {
+  - {static} DeliveryTimeoutMilliseconds : int {readOnly}
+  - _settings : MailSettings
+  --
+  + Send(message : EmailMessage) : void
+}
+class "EmailDeliveryWorker\n<size:10>ReversiGameSystem.Server.Host</size>" as E462 {
+  - {static} MaximumConcurrentDeliveries : int {readOnly}
+  - {static} MaximumDeliveryAttempts : int {readOnly}
+  - {static} FirstTemporaryStatusCode : int {readOnly}
+  - {static} FirstPermanentStatusCode : int {readOnly}
+  - {static} AuthenticationMechanismWeakStatusCode : int {readOnly}
+  - {static} AuthenticationCredentialsInvalidStatusCode : int {readOnly}
+  - {static} MaximumExceptionInspectionDepth : int {readOnly}
+  - {static} RetryDelay : TimeSpan
+  - _emailBuffer : EmailDeliveryBuffer
+  - _sender : IEmailSender
+  - _clock : IUtcClock
+  - _logger : ILogger<EmailDeliveryWorker>
+  - _emailDeliveryStore : EmailDeliveryStore?
+  - _shutdown : CancellationTokenSource
+  - _workers : Task[]
+  - _disposed : int
+  --
+  + Dispose() : void
+}
+class "EmailDeliveryReservation\n<size:10>ReversiGameSystem.Server.Persistence.Mail</size>" as E463 {
+  - _queue : EmailDeliveryBuffer
+  - _message : EmailMessage
+  - _confirmed : bool
+  - _disposed : bool
+  + CorrelationId : string
+  --
+  + ConfirmDelivery() : void
+  + Dispose() : void
+}
+enum "SmtpFailureStage\n<size:10>ReversiGameSystem.Server.Application.Common</size>" as E955 {
+  Connect
+  Authenticate
+  Send
+}
+class "EmailDeliveryStore\n<size:10>ReversiGameSystem.Server.Application.Common</size>" as E974 {
+  - {static} DefaultPendingRetention : TimeSpan
+  - {static} TerminalStatusRetention : TimeSpan
+  - _syncRoot : object
+  - _records : Dictionary<string, (EmailDeliveryStatus Status, DateTime ExpiresAtUtc)>
+  - _clock : IUtcClock
+  --
+  + MarkPending(correlationId : string, expiresAtUtc : DateTime?) : void
+  + MarkSent(correlationId : string) : void
+  + MarkFailed(correlationId : string) : void
+  + GetStatus(correlationId : string) : EmailDeliveryStatus
+}
+E462 -[hidden]down-> E450
+E450 -[hidden]down-> E451
+E955 -[hidden]down-> E452
+E452 -[hidden]down-> E974
+E453 -[hidden]down-> E456
+E456 -[hidden]down-> E463
+E461 -[hidden]down-> E460
+E460 -[hidden]down-> E454
+E462 -[hidden]right-> E955
+E450 -[hidden]right-> E452
+E451 -[hidden]right-> E974
+E955 -[hidden]right-> E453
+E452 -[hidden]right-> E456
+E974 -[hidden]right-> E463
+E453 -[hidden]right-> E461
+E456 -[hidden]right-> E460
+E463 -[hidden]right-> E454
+E456 ..|> E452
+E456 --> "-_pendingMessages\n1" E454
+E463 ..|> E451
+E463 --> "-_queue\n1" E456
+E463 --> "-_message\n1" E454
+E462 --> "-_emailBuffer\n1" E456
+E462 --> "-_sender\n1" E453
+E462 --> "-_clock\n1" E450
+E461 ..|> E453
+E461 --> "-_settings\n1" E460
+E461 ..> E955
+E462 ..> E955
+E452 ..> E451
+E461 ..> E454
+E462 --> "-_emailDeliveryStore\n0..1" E974
+E452 ..> E454
+E974 --> "-_clock\n1" E450
+E456 ..> E451
+E453 ..> E454
+E456 --> "-_emailDeliveryStore\n0..1" E974
+@enduml

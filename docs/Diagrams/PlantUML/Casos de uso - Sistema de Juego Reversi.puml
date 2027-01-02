@@ -1,0 +1,93 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 45
+skinparam ranksep 55
+title Casos de uso: Sistema de Juego Reversi
+left to right direction
+skinparam packageStyle rectangle
+skinparam usecaseBackgroundColor #F4F7FB
+skinparam usecaseBorderColor #687A90
+skinparam usecaseBorderThickness 1.2
+skinparam actorBorderColor #45556A
+skinparam nodesep 24
+skinparam ranksep 60
+actor "<i>Usuario del juego</i>" as Shared
+actor "Jugador" as Player
+actor "Invitado" as Guest
+rectangle "«actor»\nServicio de correo\n(DEP-01)" as Mail
+rectangle "Sistema de Juego Reversi (SJR)" {
+ package "Funciones comunes" {
+  usecase "CU-09 Modificar idioma de\ninterfaz" as U345
+  usecase "CU-11 Crear partida" as U347
+  usecase "CU-12 Mostrar información\nde partida" as U348
+  usecase "CU-13 Mostrar partidas\ndisponibles" as U349
+  usecase "CU-14 Modificar partida" as U350
+  usecase "CU-15 Unirse a partida" as U351
+  usecase "CU-16 Realizar movimiento" as U352
+  usecase "CU-17 Abandonar partida" as U353
+  usecase "CU-20 Consultar\ninstrucciones" as U356
+ }
+ package "Funciones del jugador" {
+  usecase "CU-01 Crear cuenta" as U337
+  usecase "CU-02 Reiniciar contraseña" as U338
+  usecase "CU-03 Mostrar información\nde cuenta" as U339
+  usecase "CU-04 Modificar nombre de\nusuario" as U340
+  usecase "CU-05 Modificar contraseña" as U341
+  usecase "CU-06 Guardar foto de\nperfil" as U342
+  usecase "CU-07 Mostrar estadísticas\ndel jugador" as U343
+  usecase "CU-08 Guardar fondo del\ntablero" as U344
+  usecase "CU-10 Desactivar cuenta" as U346
+  usecase "CU-18 Mostrar historial de\npartidas" as U354
+  usecase "CU-19 Mostrar información\nde movimiento" as U355
+  usecase "CU-21 Enviar solicitud de\namistad" as U357
+  usecase "CU-22 Mostrar solicitudes\nde amistad" as U358
+  usecase "CU-23 Responder solicitud\nde amistad" as U359
+  usecase "CU-24 Mostrar amigos" as U360
+  usecase "CU-25 Eliminar amigo" as U361
+  usecase "CU-26 Enviar mensaje" as U362
+  usecase "CU-27 Leer mensajes" as U363
+ }
+ package "Entrada como invitado" {
+  usecase "CU-28 Entrar como invitado" as U364
+ }
+}
+Player --|> Shared
+Guest --|> Shared
+Shared -- U345
+Shared -- U347
+Shared -- U348
+Shared -- U349
+Shared -- U350
+Shared -- U351
+Shared -- U352
+Shared -- U353
+Shared -- U356
+Player -- U337
+Player -- U338
+Player -- U339
+Player -- U340
+Player -- U341
+Player -- U342
+Player -- U343
+Player -- U344
+Player -- U346
+Player -- U354
+Player -- U355
+Player -- U357
+Player -- U358
+Player -- U359
+Player -- U360
+Player -- U361
+Player -- U362
+Player -- U363
+Guest -- U364
+U347 -- Mail
+U338 -- Mail
+U337 -- Mail
+@enduml

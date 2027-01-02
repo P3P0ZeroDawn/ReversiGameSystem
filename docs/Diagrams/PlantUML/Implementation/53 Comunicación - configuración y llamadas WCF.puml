@@ -1,0 +1,214 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 45
+skinparam ranksep 55
+title 53 Comunicación - configuración y llamadas WCF
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+class "AccountClient\n<size:10>ReversiGameSystem.Accounts</size>" as E379 {
+  - _logger : ILogger<AccountClient>
+  - _createClient : Func<Proxy.AccountServiceClient>
+  - _registrationCodeLock : object
+  - _issuedCode : IssuedVerificationCode?
+  - _codeRequestVersion : int
+  --
+  + RequestRegistrationCode(username : string, emailAddress : string) : Task<AccountStatus>
+  + ReadIssuedCode() : IssuedVerificationCode
+  + GetEmailDeliveryStatus(correlationId : string, cancellationToken : CancellationToken) : Task<EmailDeliveryStatus>
+  + CompleteRegistration(account : NewAccount) : Task<AccountStatus>
+  + ChangePassword(sessionToken : string, currentPassword : string, newPassword : string) : Task<AccountStatus>
+  + RequestPasswordResetCode(emailAddress : string) : Task<AccountStatus>
+  + ResetPassword(emailAddress : string, verificationCode : string, newPassword : string) : Task<AccountStatus>
+  + DeactivateAccount(sessionToken : string, currentPassword : string) : Task<AccountStatus>
+}
+class "SessionClient\n<size:10>ReversiGameSystem.Authentication</size>" as E421 {
+  - _sessionDataLock : object
+  - _logger : ILogger<SessionClient>
+  - _createClient : Func<Proxy.SessionServiceClient>
+  - _createHeartbeatClient : Func<Proxy.SessionServiceClient>
+  - _authenticatedSession : AuthenticatedAccountSession?
+  - _guestSession : GuestAccountSession?
+  - _openingVersion : int
+  - _issuedCode : IssuedVerificationCode?
+  - _codeRequestVersion : int
+  --
+  + RequestLoginCode(loginIdentifier : string, password : string) : Task<SessionStatus>
+  + ReadIssuedCode() : IssuedVerificationCode
+  + CompleteLogin(loginIdentifier : string, verificationCode : string) : Task<SessionStatus>
+  + OpenGuestSession(displayName : string) : Task<SessionStatus>
+  + CloseSession(sessionToken : string) : Task<SessionStatus>
+  + ReportSessionHeartbeat(sessionToken : string) : Task<SessionStatus>
+  + ReadAuthenticatedSession() : AuthenticatedAccountSession
+  + ReadGuestSession() : GuestAccountSession
+  + DiscardSession() : void
+}
+class "PlayerProfileClient\n<size:10>ReversiGameSystem.Profiles</size>" as E480 {
+  - _sessionToken : string
+  - _logger : ILogger<PlayerProfileClient>
+  - _createClient : Func<Proxy.PlayerProfileServiceClient>
+  - _profileDataLock : object
+  - _profiles : Dictionary<long, PlayerProfile>
+  - _images : Dictionary<long, PlayerImageContent>
+  - _ownProfile : PlayerProfile?
+  - _ownImage : PlayerImageContent?
+  - _discarded : bool
+  --
+  ~ LoadProfile(targetAccountId : long?) : Task<ProfileStatus>
+  ~ ReadProfile(targetAccountId : long?) : PlayerProfile
+  ~ LoadProfileImage(targetAccountId : long?) : Task<ProfileStatus>
+  ~ ReadProfileImage(targetAccountId : long?) : PlayerImageContent
+  ~ ChangeUsername(username : string) : Task<ProfileStatus>
+  ~ UpdateProfileImage(image : PlayerImageContent) : Task<ProfileStatus>
+  ~ DiscardSession() : void
+}
+class "PlayerPreferencesClient\n<size:10>ReversiGameSystem.Preferences</size>" as E513 {
+  - {static} PreferencesUnavailableMessage : string {readOnly}
+  - {static} BackgroundNotLoadedMessage : string {readOnly}
+  - {static} BackgroundUnavailableMessage : string {readOnly}
+  - {static} MissingPreferencesResponseMessage : string {readOnly}
+  - {static} MissingSavedBackgroundMessage : string {readOnly}
+  - _logger : ILogger<PlayerPreferencesClient>
+  - _createClient : Func<Proxy.PlayerPreferencesServiceClient>
+  - _preferencesDataLock : object
+  - _sessionToken : string?
+  - _discarded : bool
+  - _preferences : PlayerPreferences?
+  - _backgroundLoaded : bool
+  - _boardBackground : PlayerImageContent?
+  + HasBoardBackground : bool
+  + HasPreferences : bool
+  --
+  + LoadPreferences(sessionToken : string) : Task<PreferencesStatus>
+  + ReadPreferences() : PlayerPreferences
+  + UpdatePreferences(sessionToken : string, preferences : PlayerPreferences) : Task<PreferencesStatus>
+  + LoadBoardBackground(sessionToken : string) : Task<PreferencesStatus>
+  + ReadBoardBackground() : PlayerImageContent
+  + ChangeBoardBackground(sessionToken : string, image : PlayerImageContent) : Task<PreferencesStatus>
+  + ChangeLanguage(sessionToken : string, localeCode : string) : Task<PreferencesStatus>
+  + DiscardSession() : void
+}
+class "LeaderboardClient\n<size:10>ReversiGameSystem.Leaderboards</size>" as E546 {
+  - _entries : LeaderboardEntry[]
+  - _logger : ILogger<LeaderboardClient>
+  - _createClient : Func<Proxy.LeaderboardServiceClient>
+  ~ HasExcludedMatches : bool
+  --
+  ~ ReadLeaderboard() : LeaderboardEntry[]
+  ~ LoadLeaderboard(maximumEntries : int) : Task<LeaderboardStatus>
+}
+class "ServerConnectionFactory\n<size:10>ReversiGameSystem.Infrastructure</size>" as E782 {
+  ~ {static} ServerHostVariable : string {readOnly}
+  ~ {static} DefaultHost : string {readOnly}
+  - {static} PreferencesPort : int {readOnly}
+  - {static} PreferencesRequestTimeoutSeconds : int {readOnly}
+  - {static} SessionHeartbeatTimeoutSeconds : int {readOnly}
+  - {static} MaximumPreferencesMessageBytes : long {readOnly}
+  - {static} PreferencesEndpoint : string {readOnly}
+  - {static} PreferencesPath : string {readOnly}
+  - {static} KnownEndpoints : IReadOnlyDictionary<string, (int Port, string Path)>
+  --
+  ~ {static} GetServerHost(includeEnvironmentFile : bool) : string
+  ~ {static} ReadServerHost(includeEnvironmentFile : bool, logger : ILogger?) : (string Host, bool IsFallback)
+  ~ {static} CreateEndpointAddress(endpointConfigurationName : string) : EndpointAddress
+  ~ {static} CreateAccountClient() : Proxy.AccountServiceClient
+  ~ {static} CreateSessionClient() : Proxy.SessionServiceClient
+  ~ {static} CreateSessionHeartbeatClient() : Proxy.SessionServiceClient
+  ~ {static} CreateProfileClient() : Proxy.PlayerProfileServiceClient
+  ~ {static} CreatePreferencesClient() : Proxy.PlayerPreferencesServiceClient
+  ~ {static} CreateLeaderboardClient() : Proxy.LeaderboardServiceClient
+  ~ {static} CreateFriendshipClient(callbackContext : InstanceContext) : Proxy.FriendshipServiceClient
+  ~ {static} CreateLobbyClient(callbackContext : InstanceContext) : Proxy.MatchLobbyServiceClient
+  ~ {static} CreateGameplayClient(callbackContext : InstanceContext) : Proxy.GameplayMatchServiceClient
+  ~ {static} CreateChatClient(callbackContext : InstanceContext) : Proxy.MatchChatServiceClient
+  ~ {static} CreateMatchCatalogClient(callbackContext : InstanceContext) : Proxy.MatchCatalogServiceClient
+}
+class "ClientEnvironmentSettings\n<size:10>ReversiGameSystem.Configuration</size>" as E783 {
+  - {static} CachedFileValues : Lazy<IReadOnlyDictionary<string, string>>
+  --
+  ~ {static} ReadOptional(name : string, defaultValue : string, includeEnvironmentFile : bool) : (string Value, bool IsFallback)
+  ~ {static} ReadOptional(name : string, defaultValue : string, environmentValue : string?, readFileValues : Func<IReadOnlyDictionary<string, string>>) : (string Value, bool IsFallback)
+  ~ {static} LoadFileValues(path : string?) : IReadOnlyDictionary<string, string>
+}
+class "RemoteCall\n<size:10>ReversiGameSystem.Infrastructure</size>" as E784 {
+  - {static} DefaultOpenTimeoutMinutes : int {readOnly}
+  - {static} RequestFailureMessagePrefix : string {readOnly}
+  - {static} ConnectionFailureMessage : string {readOnly}
+  - {static} CorrelationHeaderName : string {readOnly}
+  - {static} CorrelationHeaderNamespace : string {readOnly}
+  ~ {static} SessionRejected : Action<string>?
+  --
+  ~ {static} ReportSessionRejection(exception : Exception, sessionToken : string?) : void
+  ~ {static} EnsureChannelOpen<TContract>(client : ClientBase<TContract>, cancellation : CancellationToken) : Task
+  ~ {static} SendServiceCall<TContract, TResult, TCategory>(client : ClientBase<TContract>, operation : Func<Task<TResult>>, logger : ILogger<TCategory>, operationName : string?, cancellationToken : CancellationToken) : Task<TResult>
+  ~ {static} SendServiceCall<TContract, TCategory>(client : ClientBase<TContract>, operation : Func<Task>, logger : ILogger<TCategory>, operationName : string?) : Task
+  ~ {static} IsConnectionFailure(exception : Exception) : bool
+  ~ {static} IsServiceResponseFailure(exception : Exception) : bool
+  ~ {static} IsDeclaredFault(exception : Exception) : bool
+  ~ {static} ReadServerCorrelation(exception : Exception) : string
+}
+class "CallbackErrorBehavior\n<size:10>ReversiGameSystem.Infrastructure</size>" as E785 {
+  - {static} CorrelationHeader : string {readOnly}
+  - {static} DiagnosticsNamespace : string {readOnly}
+  - {static} CallbackFailureMessage : string {readOnly}
+  - {static} CallbackFailureOperation : string {readOnly}
+  - {static} EmergencyLog : EmergencyFailureLog
+  ~ {static} FailureReported : Action<Exception>?
+  ~ {static} ConnectionFailureReported : Action<Exception>?
+  --
+  + ApplyClientBehavior(endpoint : ServiceEndpoint, clientRuntime : System.ServiceModel.Dispatcher.ClientRuntime) : void
+  + BeforeSendRequest(request : ref Message, channel : IClientChannel) : object?
+  + AfterReceiveReply(reply : ref Message, correlationState : object) : void
+  + AddBindingParameters(endpoint : ServiceEndpoint, bindingParameters : BindingParameterCollection) : void
+  + ApplyDispatchBehavior(endpoint : ServiceEndpoint, endpointDispatcher : EndpointDispatcher) : void
+  + Validate(endpoint : ServiceEndpoint) : void
+  + ProvideFault(error : Exception, version : MessageVersion, fault : ref Message) : void
+  + HandleError(error : Exception) : bool
+}
+enum "ClientConfigurationFailure\n<size:10>ReversiGameSystem.Configuration</size>" as E985 {
+  InvalidServerHost
+  UnreadableSettingsFile
+}
+class "ClientConfigurationException\n<size:10>ReversiGameSystem.Configuration</size>" as E986 {
+  ~ SettingName : string
+  ~ Failure : ClientConfigurationFailure
+  ~ FailureReason : string
+}
+E379 -[hidden]down-> E783
+E480 -[hidden]down-> E513
+E784 -[hidden]down-> E421
+E785 -[hidden]down-> E986
+E986 -[hidden]down-> E985
+E379 -[hidden]right-> E782
+E782 -[hidden]right-> E480
+E480 -[hidden]right-> E784
+E513 -[hidden]right-> E421
+E784 -[hidden]right-> E785
+E421 -[hidden]right-> E986
+E785 -[hidden]right-> E546
+E782 ..> E783
+E379 ..> E782
+E379 ..> E784
+E421 ..> E782
+E421 ..> E784
+E480 ..> E782
+E480 ..> E784
+E513 ..> E784
+E546 ..> E782
+E546 ..> E784
+E785 ..> E784
+E986 ..> E985
+@enduml

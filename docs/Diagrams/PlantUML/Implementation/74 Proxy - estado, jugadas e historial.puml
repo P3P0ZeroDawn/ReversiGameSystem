@@ -1,0 +1,142 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 45
+skinparam ranksep 55
+title 74 Proxy - estado, jugadas e historial
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+class "MatchStateSnapshot\n<size:10>ReversiGameSystem.ServerProxy</size>" as E852 {
+  + ExtensionData : System.Runtime.Serialization.ExtensionDataObject
+  + MatchId : long
+  + MatchStateVersion : long
+  + State : ReversiGameSystem.ServerProxy.MatchState
+  + Board : ReversiGameSystem.ServerProxy.BoardCellState[]
+  + BlackPieceCount : int
+  + WhitePieceCount : int
+  + CurrentTurnSeatNumber : System.Nullable<int>
+  + TurnStartedAtUtc : System.Nullable<System.DateTime>
+  + LastMove : ReversiGameSystem.ServerProxy.MoveRecord
+  + SkippedSeatNumber : System.Nullable<int>
+  + Conclusion : ReversiGameSystem.ServerProxy.MatchConclusion
+}
+class "MoveRecord\n<size:10>ReversiGameSystem.ServerProxy</size>" as E853 {
+  + ExtensionData : System.Runtime.Serialization.ExtensionDataObject
+  + MoveNumber : int
+  + SeatNumber : int
+  + Row : int
+  + Column : int
+  + PlayedAtUtc : System.DateTime
+  + FlippedPieceCount : int
+  + Origin : ReversiGameSystem.ServerProxy.MoveOrigin
+}
+class "MatchConclusion\n<size:10>ReversiGameSystem.ServerProxy</size>" as E854 {
+  + ExtensionData : System.Runtime.Serialization.ExtensionDataObject
+  + MatchId : long
+  + MatchStateVersion : long
+  + Reason : ReversiGameSystem.ServerProxy.MatchEndReason
+  + WinnerSeatNumber : System.Nullable<int>
+  + AbandoningSeatNumber : System.Nullable<int>
+  + BlackPieceCount : int
+  + WhitePieceCount : int
+  + EndedAtUtc : System.DateTime
+  + IsPersistencePending : bool
+}
+enum "MatchState\n<size:10>ReversiGameSystem.ServerProxy</size>" as E855 {
+  Waiting
+  InProgress
+  Finished
+  Cancelled
+  Inconclusive
+}
+enum "BoardCellState\n<size:10>ReversiGameSystem.ServerProxy</size>" as E856 {
+  Empty
+  Black
+  White
+}
+enum "MoveOrigin\n<size:10>ReversiGameSystem.ServerProxy</size>" as E857 {
+  Manual
+  Timeout
+  System
+}
+enum "MatchEndReason\n<size:10>ReversiGameSystem.ServerProxy</size>" as E858 {
+  NoLegalMoves
+  Inactivity
+  Abandonment
+  ConnectionLost
+}
+class "PiecePlacement\n<size:10>ReversiGameSystem.ServerProxy</size>" as E859 {
+  + ExtensionData : System.Runtime.Serialization.ExtensionDataObject
+  + MatchId : long
+  + Row : int
+  + Column : int
+  + ExpectedMatchStateVersion : long
+}
+class "MatchSummary\n<size:10>ReversiGameSystem.ServerProxy</size>" as E860 {
+  + ExtensionData : System.Runtime.Serialization.ExtensionDataObject
+  + MatchId : long
+  + Participants : ReversiGameSystem.ServerProxy.MatchParticipantSummary[]
+  + AssignedSeatNumber : int
+  + State : ReversiGameSystem.ServerProxy.MatchState
+  + RecordedAtUtc : System.DateTime
+  + BlackPieceCount : int
+  + WhitePieceCount : int
+  + Conclusion : ReversiGameSystem.ServerProxy.MatchConclusion
+}
+class "MatchDetails\n<size:10>ReversiGameSystem.ServerProxy</size>" as E861 {
+  + ExtensionData : System.Runtime.Serialization.ExtensionDataObject
+  + MatchId : long
+  + MatchStateVersion : long
+  + Participants : ReversiGameSystem.ServerProxy.MatchParticipantSummary[]
+  + TurnDurationSeconds : int
+  + State : ReversiGameSystem.ServerProxy.MatchState
+  + RecordedAtUtc : System.DateTime
+  + Conclusion : ReversiGameSystem.ServerProxy.MatchConclusion
+  + Moves : ReversiGameSystem.ServerProxy.MoveRecord[]
+  + BoardFrames : ReversiGameSystem.ServerProxy.BoardCellState[][]
+}
+class "MatchHistoryResult\n<size:10>ReversiGameSystem.ServerProxy</size>" as E990 {
+  + ExtensionData : System.Runtime.Serialization.ExtensionDataObject
+  + Matches : ReversiGameSystem.ServerProxy.MatchSummary[]
+  + HasExcludedMatches : bool
+  + HasInconclusiveMatches : bool
+}
+E852 -[hidden]down-> E856
+E853 -[hidden]down-> E857
+E854 -[hidden]down-> E855
+E855 -[hidden]down-> E859
+E858 -[hidden]down-> E990
+E852 -[hidden]right-> E853
+E856 -[hidden]right-> E857
+E853 -[hidden]right-> E854
+E857 -[hidden]right-> E855
+E854 -[hidden]right-> E860
+E860 -[hidden]right-> E861
+E861 -[hidden]right-> E858
+E852 ..> E855
+E852 ..> E856
+E852 --> "+LastMove\n1" E853
+E852 --> "+Conclusion\n1" E854
+E853 ..> E857
+E854 ..> E858
+E860 ..> E855
+E860 --> "+Conclusion\n1" E854
+E861 ..> E855
+E861 --> "+Conclusion\n1" E854
+E861 --> "+Moves\n0..*" E853
+E861 ..> E856
+E990 --> "+Matches\n0..*" E860
+@enduml

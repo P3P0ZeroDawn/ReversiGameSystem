@@ -1,0 +1,165 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 45
+skinparam ranksep 55
+title 15 Imágenes - preparación en cliente
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+class "PlayerImageContent\n<size:10>ReversiGameSystem.Profiles</size>" as E387 {
+  ~ Content : byte[]
+  ~ MediaType : string
+}
+class "SettingsPage\n<size:10>ReversiGameSystem.Views</size>" as E510 {
+  - {static} LoadPreferencesPrefix : string {readOnly}
+  - {static} LoadBackgroundPrefix : string {readOnly}
+  - {static} PieceStylePrefix : string {readOnly}
+  - {static} CustomBackgroundPrefix : string {readOnly}
+  - {static} BackgroundImagePrefix : string {readOnly}
+  - {static} TitleSuffix : string {readOnly}
+  - {static} MessageSuffix : string {readOnly}
+  - {static} ConnectionMessageSuffix : string {readOnly}
+  - {static} PreviousSettingsSuffix : string {readOnly}
+  - _dialogService : DialogService
+  - _viewModel : SettingsViewModel
+  - _showFileDialog : Func<OpenFileDialog, Window?, bool?>
+}
+class "SettingsViewModel\n<size:10>ReversiGameSystem.Features.Preferences</size>" as E511 {
+  - {static} ConfirmedBackgroundUnavailableMessage : string {readOnly}
+  - _client : IPlayerPreferencesClient
+  - _session : ClientSession
+  - _sessionToken : string?
+  - _accountId : long?
+  - _isGuest : bool
+  - _preferences : PlayerPreferences
+  + PropertyChanged : PropertyChangedEventHandler?
+  + IsLoading : bool
+  + IsSaving : bool
+  + IsLoaded : bool
+  + HasLoadedBackground : bool
+  + IsBackgroundUnavailable : bool
+  + CanEdit : bool
+  + CanChangeLanguage : bool
+  + UseProfilePicturesOnPieces : bool
+  + UseCustomBoardBackground : bool
+  + BackgroundPreview : BitmapSource?
+  --
+  ~ LoadPreferences() : Task<PreferencesStatus>
+  ~ ChangePieceStyle(enabled : bool) : Task<PreferencesStatus>
+  ~ SaveLocalTimeZone() : Task<PreferencesStatus>
+  ~ ChangeCustomBackground(enabled : bool) : Task<PreferencesStatus>
+  ~ ChangeLanguage(localeCode : string) : Task<PreferencesStatus>
+  ~ ChangeBoardBackground(image : PlayerImageContent) : Task<PreferencesStatus>
+  ~ IsCurrentSession() : bool
+}
+class "PlayerImageService\n<size:10>ReversiGameSystem.Services</size>" as E521 {
+  - {static} FileBufferSize : int {readOnly}
+  --
+  ~ {static} ReadImageFile(imagePath : string) : Task<PlayerImageContent>
+  ~ {static} CreatePreview(content : PlayerImageContent?, maximumSize : int) : BitmapSource?
+}
+class "ProfileImageSelectionService\n<size:10>ReversiGameSystem.Services</size>" as E522 {
+  - _localization : LocalizationManager
+  - _dialogService : DialogService
+  - _showFileDialog : Func<OpenFileDialog, Window?, bool?>
+  --
+  ~ Select(source : DependencyObject, resourcePrefix : string) : ProfileImageSelection?
+}
+class "ProfileImageSelection\n<size:10>ReversiGameSystem.Services</size>" as E523 {
+  ~ FilePath : string
+  ~ Preview : BitmapSource
+}
+class "UserPreferencesState\n<size:10>ReversiGameSystem.Services</size>" as E524 {
+  ~ {static} UseProfilePicturesOnPieces : bool
+  ~ {static} UseCustomBoardBackground : bool
+  ~ {static} BoardBackgroundPreview : BitmapSource?
+  --
+  ~ {static} SetBoardBackground(preview : BitmapSource) : void
+  ~ {static} ApplyPreferences(preferences : PlayerPreferences) : void
+  ~ {static} ClearBoardBackground() : void
+  ~ {static} Reset() : void
+}
+class "LanguageChangeService\n<size:10>ReversiGameSystem.Services</size>" as E525 {
+  - {static} ConfirmationTitleKey : string {readOnly}
+  - {static} ConfirmationMessageKey : string {readOnly}
+  - {static} PersistenceErrorTitleKey : string {readOnly}
+  - {static} LocalOnlyMessageKey : string {readOnly}
+  - {static} NotAvailablePrefix : string {readOnly}
+  - {static} ResourcesErrorPrefix : string {readOnly}
+  - {static} TitleSuffix : string {readOnly}
+  - {static} MessageSuffix : string {readOnly}
+  --
+  ~ {static} ConfirmSelection(languageComboBox : ComboBox) : Task
+  ~ {static} ConfirmSelection(languageComboBox : ComboBox, changeLanguage : Func<string, Task<PreferencesStatus>>) : Task
+  ~ {static} ConfirmSelection(languageComboBox : ComboBox, changeLanguage : Func<string, Task<PreferencesStatus>>, localization : LocalizationManager) : Task
+}
+class "BoardBackgroundPolicy\n<size:10>ReversiGameSystem.Validation</size>" as E526 {
+  ~ {static} MaximumFileBytes : long {readOnly}
+  ~ {static} MaximumDimension : int {readOnly}
+  ~ {static} PreviewSize : int {readOnly}
+  --
+  ~ {static} CreatePreview(path : string) : BitmapSource?
+}
+class "ProfilePicturePolicy\n<size:10>ReversiGameSystem.Validation</size>" as E527 {
+  - {static} PreviewDpi : double {readOnly}
+  ~ {static} MaximumFileBytes : long {readOnly}
+  ~ {static} MaximumDimension : int {readOnly}
+  ~ {static} ProfilePreviewSize : int {readOnly}
+  --
+  ~ {static} CreatePreview(path : string, previewWidth : int) : BitmapSource?
+  ~ {static} CreateSquarePreview(source : BitmapSource, maximumSize : int) : BitmapSource
+}
+class "PlayerImagePolicy\n<size:10>ReversiGameSystem.Validation</size>" as E528 {
+  + {static} PngMediaType : string {readOnly}
+  + {static} JpegMediaType : string {readOnly}
+  + {static} MaximumFileBytes : int {readOnly}
+  + {static} MaximumDimension : int {readOnly}
+  + {static} MaximumProfileOutputDimension : int {readOnly}
+  + {static} MaximumBackgroundOutputDimension : int {readOnly}
+  - {static} PngSignature : byte[]
+  - {static} JpegStartMarker : byte[]
+  - {static} JpegEndMarker : byte[]
+  --
+  + {static} IsSupported(content : byte[], mediaType : string) : bool
+}
+E510 -[hidden]down-> E511
+E511 -[hidden]down-> E524
+E525 -[hidden]down-> E521
+E521 -[hidden]down-> E387
+E522 -[hidden]down-> E528
+E523 -[hidden]down-> E527
+E527 -[hidden]down-> E526
+E510 -[hidden]right-> E525
+E511 -[hidden]right-> E521
+E524 -[hidden]right-> E387
+E525 -[hidden]right-> E522
+E521 -[hidden]right-> E528
+E522 -[hidden]right-> E523
+E528 -[hidden]right-> E527
+E510 --> "-_viewModel\n1" E511
+E526 ..> E527
+E527 ..> E528
+E521 ..> E527
+E521 ..> E528
+E521 ..> E387
+E522 ..> E527
+E522 ..> E523
+E510 ..> E521
+E510 ..> E525
+E511 ..> E524
+E511 ..> E521
+E511 ..> E387
+@enduml

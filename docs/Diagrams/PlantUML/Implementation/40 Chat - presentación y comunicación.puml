@@ -1,0 +1,214 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 45
+skinparam ranksep 55
+title 40 Chat - presentación y comunicación
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+class "GamePage\n<size:10>ReversiGameSystem.Views</size>" as E679 {
+  - {static} RecoveryOperation : string {readOnly}
+  - {static} ClockRefreshSeconds : int {readOnly}
+  - {static} AbandonMatchServerConnectionFailedTitleKey : string {readOnly}
+  - {static} AbandonMatchSuccessMessageKey : string {readOnly}
+  - {static} ChatMessageFormatKey : string {readOnly}
+  - {static} ChatNoMessagesMessageKey : string {readOnly}
+  - {static} ChatPlayerMutedMessageKey : string {readOnly}
+  - {static} ChatPlayerMutedTitleKey : string {readOnly}
+  - {static} GameContinueMatchButtonKey : string {readOnly}
+  - {static} GameCurrentTurnFormatKey : string {readOnly}
+  - {static} GameDarkPiecesNameKey : string {readOnly}
+  - {static} GameDrawResultMessageKey : string {readOnly}
+  - {static} GameInactivityResultMessageKey : string {readOnly}
+  - {static} GameInconclusiveTitleKey : string {readOnly}
+  - {static} GameConnectionLostResultMessageKey : string {readOnly}
+  - {static} GameServerConnectionFailedTitleKey : string {readOnly}
+  - {static} GameReconnectionFailedMessageKey : string {readOnly}
+  - {static} GameLeaveConfirmationMessageKey : string {readOnly}
+  - {static} GameLeaveConfirmationTitleKey : string {readOnly}
+  - {static} GameLeaveMatchButtonKey : string {readOnly}
+  - {static} GameLightPiecesNameKey : string {readOnly}
+  - {static} GameMatchFinishedStatusKey : string {readOnly}
+  - {static} GameMatchResultTitleKey : string {readOnly}
+  - {static} GamePersistencePendingMessageKey : string {readOnly}
+  - {static} GamePresenceConnectedKey : string {readOnly}
+  - {static} GamePresenceDisconnectedKey : string {readOnly}
+  - {static} GamePresenceUnknownKey : string {readOnly}
+  - {static} GameScoreFormatKey : string {readOnly}
+  - {static} GameTitleKey : string {readOnly}
+  - {static} GameVictoryMessageKey : string {readOnly}
+  - {static} GameVictoryTitleKey : string {readOnly}
+  - {static} MatchHistoryBackButtonKey : string {readOnly}
+  - {static} RemoteMatchCloseViewKey : string {readOnly}
+  - {static} RemoteMatchMovesUnavailableKey : string {readOnly}
+  - _viewModel : GameViewModel
+  - _guestName : string?
+  - _dialogs : DialogService
+  - _instructions : InstructionsService
+  - _clock : DispatcherTimer
+  - _conclusionShown : bool
+  - _reconnectionFailureShown : bool
+  - _forfeitingMatch : bool
+  - _chatFailureShown : bool
+  ~ IsShowingConclusion : bool
+  - CanShowGameplayFeedback : bool
+  - CanShowConclusion : bool
+}
+class "GameViewModel\n<size:10>ReversiGameSystem.Features.Gameplay</size>" as E680 {
+  ~ {static} CreatorSeat : int {readOnly}
+  ~ {static} OpponentSeat : int {readOnly}
+  - {static} UnansweredMoveMessageKey : string {readOnly}
+  - {static} RecoveredConnectionMessageKey : string {readOnly}
+  - {static} UpdatedBoardMessageKey : string {readOnly}
+  - {static} BlackCell : char {readOnly}
+  - {static} WhiteCell : char {readOnly}
+  - {static} EmptyCell : char {readOnly}
+  - {static} ReconnectingMessageKey : string {readOnly}
+  - {static} ReconnectionFailedMessageKey : string {readOnly}
+  - {static} PlayerMutedMessageKey : string {readOnly}
+  - {static} AbandonmentReasonKey : string {readOnly}
+  - {static} ConnectionLostReasonKey : string {readOnly}
+  - {static} UnavailablePlayerNameKey : string {readOnly}
+  - {static} SystemPlayerNameKey : string {readOnly}
+  - _playerPictures : MatchPlayerPictures?
+  - _gameplay : GameplayClient
+  - _chat : MatchChatClient
+  - _presentationContext : SynchronizationContext
+  - _matchId : long
+  - _isGuest : bool
+  - _active : bool
+  - _loading : bool
+  - _placing : bool
+  - _checkingExpiredTurn : bool
+  - _needsStateRefresh : bool
+  - _sending : bool
+  - _leaving : bool
+  - _chatReady : bool
+  - _recovering : bool
+  - _recoveryFailed : bool
+  - _muted : bool
+  - {static} SendingNoticeDelay : TimeSpan
+  - _pendingPosition : BoardPosition?
+  - _pendingVersion : long
+  - _showSendingNotice : bool
+  - _statusMessageResourceKey : string
+  - _recoveryMessageResourceKey : string
+  + PropertyChanged : PropertyChangedEventHandler?
+  ~ RecoveryOperationFailed : Action<Exception>?
+  ~ ChatHistoryFailed : Action<Exception, string>?
+  ~ ChatQueryRejected : Action<ChatStatus>?
+  ~ LoadStatus : MatchStatus
+  + Countdown : TurnCountdownViewModel
+  + MessageText : string
+  + IsReady : bool
+  + IsRecovering : bool
+  + RecoveryFailed : bool
+  - CanRefreshExpiredTurn : bool
+  + IsLeaving : bool
+  + IsMuted : bool
+  + MuteEndsAtUtc : DateTime?
+  + Information : MatchInformation
+  + State : MatchStateSnapshot
+  + IsFinished : bool
+  + BlackPlayerPicture : BitmapSource?
+  + WhitePlayerPicture : BitmapSource?
+  + IsParticipant : bool
+  + CanForfeit : bool
+  + SystemPlayerColor : DiscColor
+  + IsChatVisible : bool
+  + CanWriteMessage : bool
+  + IsChatReady : bool
+  + CanSendMessage : bool
+  + IsMessageReadOnly : bool
+  + CanLeave : bool
+  + CanPlacePiece : bool
+  + StatusText : string
+  + MessageHistory : ChatMessage[]
+  ~ PendingPosition : BoardPosition?
+  --
+  ~ LoadPlayerPictures(profiles : PlayerProfileClient, session : ClientSession) : Task<ProfileStatus>
+  ~ ActivateMatch() : Task
+  ~ DeactivateMatch() : Task
+  ~ UpdateClock(nowUtc : DateTime) : void
+  ~ {static} CreateBoard(state : MatchStateSnapshot) : ReversiBoard
+  ~ PlacePiece(position : BoardPosition) : Task<MatchStatus>
+  ~ SendChatMessage() : Task<ChatStatus>
+  ~ ForfeitMatch() : Task<MatchStatus>
+  ~ RefreshExpiredTurn(nowUtc : DateTime) : Task<MatchStatus>
+  ~ RefreshAfterUncertainOperation() : Task<MatchStatus>
+  ~ GetPlayerDisplayName(seatNumber : int) : string
+  ~ ReadParticipantConnection(seatNumber : int) : ParticipantConnectionState
+}
+class "MatchChatClient\n<size:10>ReversiGameSystem.Chat</size>" as E717 {
+  - _sessionToken : string
+  - _chatDataLock : object
+  - _channel : DuplexChannel<Proxy.MatchChatServiceClient, Proxy.IMatchChatService>
+  - _messagesByMatch : Dictionary<long, SortedDictionary<int, ChatMessage>>
+  - _muteEndsAtUtc : DateTime?
+  ~ MessagesChanged : Action<long>?
+  ~ MuteChanged : Action?
+  ~ ConnectionStateChanged : Action<ChannelConnectionState>?
+  ~ RecoveryFailed : Action<Exception>?
+  ~ MuteEndsAtUtc : DateTime?
+  --
+  ~ StartMatchChat(matchId : long, cancellation : CancellationToken) : Task<ChatStatus>
+  ~ StopMatchChat() : Task
+  ~ NotifyNetworkLost() : void
+  ~ NotifyNetworkRecovered() : void
+  ~ OpenChatChannel(matchId : long, cancellation : CancellationToken) : Task<ChatStatus>
+  ~ LoadChatHistory(matchId : long, cancellation : CancellationToken) : Task<ChatStatus>
+  ~ SendChatMessage(matchId : long, content : string, cancellation : CancellationToken) : Task<ChatStatus>
+  + OnPlayerMuted(mute : Proxy.ChatMuteNotification) : void
+  + Dispose() : void
+  ~ ReadMessages(id : long) : ChatMessage[]
+  + OnChatMessageReceived(message : Proxy.MatchChatEntry) : void
+}
+class "ChatMessage\n<size:10>ReversiGameSystem.Chat</size>" as E718 {
+  ~ MatchId : long
+  ~ Number : int
+  ~ SenderSeatNumber : int
+  ~ Content : string
+}
+enum "ChatStatus\n<size:10>ReversiGameSystem.Chat</size>" as E719 {
+  Success
+  InvalidSession
+  InactiveAccount
+  Unauthorized
+  MatchNotFound
+  MatchNotInProgress
+  EmptyMessage
+  MessageTooLong
+  MessageBlocked
+  PlayerMuted
+  RateLimitExceeded
+  ServiceUnavailable
+}
+class "ChatMessagePolicy\n<size:10>ReversiGameSystem.Validation</size>" as E720 {
+  ~ {static} MaximumLength : int {readOnly}
+}
+E717 -[hidden]down-> E720
+E720 -[hidden]down-> E718
+E679 -[hidden]right-> E680
+E680 -[hidden]right-> E717
+E717 -[hidden]right-> E719
+E679 --> "-_viewModel\n1" E680
+E680 --> "-_chat\n1" E717
+E717 --> "-_messagesByMatch\n0..*" E718
+E680 ..> E718
+E680 ..> E719
+E680 ..> E720
+E717 ..> E719
+@enduml

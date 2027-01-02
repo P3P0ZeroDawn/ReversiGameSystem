@@ -1,0 +1,116 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 45
+skinparam ranksep 55
+title 05 Sesiones - estado y límites en memoria
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+class "SessionStore\n<size:10>ReversiGameSystem.Server.Application.Accounts</size>" as E425 {
+  - {static} DefaultLifetime : TimeSpan
+  - {static} DefaultConnectivityTimeout : TimeSpan
+  - {static} DefaultInactivityLifetime : TimeSpan
+  - _authenticated : Dictionary<string, AuthenticatedSession>
+  - _guests : Dictionary<string, GuestSession>
+  - _activity : Dictionary<string, SessionActivity>
+  - _sessionSync : object
+  - _clock : IUtcClock
+  - _sessionLifetime : TimeSpan
+  - _connectivityTimeout : TimeSpan
+  - _inactivityLifetime : TimeSpan
+  - _logger : ILogger<SessionStore>
+  + SessionOpened : Action<string, long?>?
+  + SessionConnectivityChanged : Action<string, long?, bool>?
+  + SessionRevoked : Action<string>?
+  --
+  + CalculateExpirationUtc() : DateTime
+  + ProtectMatchSessions(matchId : long, participantAccountIds : long[]) : void
+  + ProtectLobbySession(sessionToken : string, matchId : long) : void
+  + RenewLobbySessions(matchId : long, endedAtUtc : DateTime) : void
+  + RenewMatchSessions(matchId : long, endedAtUtc : DateTime) : void
+  + TryAddAuthenticated(session : AuthenticatedSession) : bool
+  + UpdateAccountUsername(accountId : long, username : string) : void
+  + TryReserveGuest(session : GuestSession) : bool
+  + FindAuthenticated(sessionToken : string) : SessionResult<AuthenticatedSession>
+  + FindGuest(sessionToken : string) : SessionResult<GuestSession>
+  + IsGuestActive(sessionToken : string) : bool
+  + RecordSessionHeartbeat(sessionToken : string) : SessionStatus
+  + RevokeSession(sessionToken : string) : void
+  + RevokeAccountSessions(accountId : long) : void
+  + RemoveExpiredSessions() : void
+  + ProcessConnectivityAndExpirations() : void
+}
+class "LoginAttemptLimiter\n<size:10>ReversiGameSystem.Server.Application.Accounts</size>" as E426 {
+  - {static} MaximumAttempts : int {readOnly}
+  - {static} MaximumCodeIssuances : int {readOnly}
+  - {static} MaximumTrackedIdentities : int {readOnly}
+  - {static} AccountIdentityPrefix : string {readOnly}
+  - {static} LoginIdentityPrefix : string {readOnly}
+  - {static} InvalidIdentity : string {readOnly}
+  - {static} AttemptWindow : TimeSpan
+  - _attemptsLock : object
+  - _codeRequests : Dictionary<string, LoginAttemptWindow>
+  - _codeVerifications : Dictionary<string, LoginAttemptWindow>
+  - _codeIssuances : Dictionary<string, LoginAttemptWindow>
+  - _clock : IUtcClock
+  --
+  + RecordCodeRequest(account : LoginAccount?, loginIdentifier : string) : bool
+  + RecordCodeVerification(account : LoginAccount?, loginIdentifier : string) : bool
+  + RecordCodeIssuance(account : LoginAccount) : bool
+}
+class "AuthenticatedSession\n<size:10>ReversiGameSystem.Server.Application.Accounts</size>" as E435 {
+  + SessionToken : string
+  + AccountId : long
+  + Username : string
+  + EmailAddress : string
+  + PreferredLocaleCode : string
+  + ExpiresAtUtc : DateTime
+}
+class "GuestSession\n<size:10>ReversiGameSystem.Server.Application.Accounts</size>" as E436 {
+  - _participationLock : object
+  - _matchSeats : Dictionary<long, int>
+  + SessionToken : string
+  + DisplayName : string
+  + ExpiresAtUtc : DateTime
+  --
+  + RegisterParticipation(matchId : long, seatNumber : int) : void
+  + ParticipatesInMatch(matchId : long) : bool
+  + OwnsMatchSeat(matchId : long, seatNumber : int) : bool
+}
+class "SessionActivity\n<size:10>ReversiGameSystem.Server.Application.Accounts</size>" as E437 {
+  ~ AccountId : long?
+  ~ LastSeenUtc : DateTime
+  ~ IsConnected : bool
+  ~ ActiveMatchIds : HashSet<long>
+  ~ ActiveLobbyIds : HashSet<long>
+}
+class "LoginAttemptWindow\n<size:10>ReversiGameSystem.Server.Application.Accounts</size>" as E438 {
+  ~ ExpiresAtUtc : DateTime
+  ~ AttemptCount : int
+}
+E425 -[hidden]down-> E426
+E435 -[hidden]down-> E436
+E436 -[hidden]down-> E437
+E437 -[hidden]down-> E438
+E425 -[hidden]right-> E435
+E426 -[hidden]right-> E436
+E425 --> "-_authenticated\n0..*" E435
+E425 --> "-_guests\n0..*" E436
+E425 --> "-_activity\n0..*" E437
+E426 --> "-_codeRequests\n0..*" E438
+E426 --> "-_codeVerifications\n0..*" E438
+E426 --> "-_codeIssuances\n0..*" E438
+@enduml

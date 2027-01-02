@@ -1,0 +1,144 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 45
+skinparam ranksep 55
+title 29 Lobby - callbacks e invitaciones
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+interface "ITemplatedEmailSender\n<size:10>ReversiGameSystem.Server.Application.Common</size>" as E449 <<interface>> {
+  + {abstract} ReserveTemplatedEmail(recipientAddress : string, templateName : string, templateValues : IReadOnlyDictionary<string, string>, expiresAtUtc : DateTime?, isDeliveryStatusTracked : bool) : IEmailDelivery
+  + {abstract} SendTemplatedEmail(recipientAddress : string, templateName : string, templateValues : IReadOnlyDictionary<string, string>) : void
+}
+interface "IMatchLobbyServiceCallback\n<size:10>ReversiGameSystem.Server.Contracts.Callbacks</size>" as E619 <<interface>> {
+  + {abstract} OnMatchStarted(state : MatchStateSnapshot) : void
+  + {abstract} OnLobbyClosed(matchId : long) : void
+}
+class "MatchLobbyService\n<size:10>ReversiGameSystem.Server.ServiceApi</size>" as E620 {
+  - _applicationService : MatchApplicationService
+  - _callbackSubscriptions : MatchCallbackSubscriptions<IMatchLobbyServiceCallback>
+  --
+  + OpenLobbyChannel(sessionToken : string, matchId : long) : void
+  + CreateMatch(sessionToken : string, configuration : MatchConfiguration) : LobbySnapshot
+  + InviteToMatch(sessionToken : string, friendAccountId : long, configuration : MatchConfiguration) : LobbySnapshot
+  + JoinMatch(sessionToken : string, matchCode : string) : LobbySnapshot
+  + ChangeTurnDuration(sessionToken : string, matchId : long, turnDurationSeconds : int) : LobbySnapshot
+  + StartSystemMatch(sessionToken : string, matchId : long) : MatchStateSnapshot
+  + CancelMatch(sessionToken : string, matchId : long) : void
+  + GetLobbyState(sessionToken : string, matchId : long) : LobbySnapshot?
+}
+class "MatchApplicationService\n<size:10>ReversiGameSystem.Server.Application.Matches</size>" as E621 {
+  - {static} CodeAlphabet : string {readOnly}
+  - {static} MatchCodeLength : int {readOnly}
+  - {static} MinimumTurnDurationSeconds : int {readOnly}
+  - {static} MaximumTurnDurationSeconds : int {readOnly}
+  - {static} HumanOpponentKind : string {readOnly}
+  - _sessions : SessionStore
+  - _matches : IMatchRepository
+  - _clock : IUtcClock
+  - _emailSender : ITemplatedEmailSender?
+  - _logger : ILogger<MatchApplicationService>
+  - _createdMatches : Dictionary<string, Dictionary<long, MatchPlayer>>
+  - _sessionsPendingLobbyCleanup : HashSet<string>
+  - _lobbySync : object
+  + MatchStarted : Action<Match>?
+  + AvailableMatchesChanged : Action?
+  --
+  + CreateMatch(token : string, settings : MatchSettings?) : MatchResult<Match>
+  + InviteToMatch(token : string, friendAccountId : long, settings : MatchSettings?) : MatchResult<Match>
+  + EvaluateLobbyAccess(token : string) : MatchStatus
+  + IsSessionActive(token : string) : bool
+  + GetAvailableMatches(token : string) : MatchResult<Match[]>
+  + JoinMatch(token : string, code : string) : MatchResult<Match>
+  + StartSystemMatch(token : string, matchId : long) : MatchResult<Match>
+  + GetParticipantMatch(token : string, matchId : long) : MatchResult<Match>
+  + ChangeTurnDuration(token : string, matchId : long, seconds : int) : MatchResult<Match>
+  + CancelMatch(token : string, matchId : long) : MatchStatus
+  + CancelWaitingForSession(token : string) : long[]
+  + CancelWaitingForDisconnectedSession(token : string) : long[]
+  + CancelExpiredWaitingSessions() : long[]
+}
+class "MatchInvitationPreparation\n<size:10>ReversiGameSystem.Server.Application.Matches</size>" as E630 {
+  + Match : Match
+  + FriendEmail : string
+}
+class "MatchCallbackSubscriptions<TCallback>\n<size:10>ReversiGameSystem.Server.ServiceApi</size>" as E633 {
+  - {static} AllMatchesSubscription : long {readOnly}
+  - _subscriptionsSync : object
+  - _dispatchSync : object
+  - _subscriptions : List<Subscription>
+  - _dispatchQueue : Queue<Action>
+  - _canKeepSubscription : Func<string, long, bool>
+  - _subscriptionRemoved : Action<string, long>?
+  - _logger : ILogger
+  - _disposed : bool
+  - _dispatchStopped : bool
+  - _dispatching : bool
+  --
+  ~ Register(token : string, matchId : long) : Subscription
+  ~ RegisterForAllMatches(token : string) : void
+  + HasSubscription(token : string, matchId : long) : bool
+  + RemoveSession(token : string) : void
+  + RemoveAndAbortSession(token : string) : void
+  + Publish(matchId : long, send : Action<string, TCallback>) : void
+  + PublishExcluding(matchId : long, excludedToken : string, send : Action<string, TCallback>) : void
+  ~ PublishAll(send : Action<string, long, TCallback>) : void
+  + Dispose() : void
+  ~ Remove(channel : Subscription, notify : bool) : void
+}
+class "MatchContractMapper\n<size:10>ReversiGameSystem.Server.ServiceApi</size>" as E634 {
+  - {static} DefaultSeatNumber : int {readOnly}
+  --
+  ~ {static} MapParticipants(match : Match) : MatchParticipantSummary[]
+  ~ {static} MapLobby(match : Match) : LobbySnapshot
+  ~ {static} MapInformation(match : Match, assignedSeatNumber : int?) : MatchInformation
+  ~ {static} MapAvailableMatch(match : Match) : AvailableMatch
+  + {static} MapState(match : Match) : MatchStateSnapshot
+  ~ {static} MapInitialState(match : Match) : MatchStateSnapshot
+  ~ {static} MapConclusion(match : Match) : MatchConclusion
+  ~ {static} MapMove(move : MatchMove) : MoveRecord
+  ~ {static} MapDetails(match : Match) : MatchDetails
+  ~ {static} MapSummary(match : Match, accountId : long) : MatchSummary
+  ~ {static} GenerateBoardFrames(moves : MatchMove[]) : BoardCellState[][]
+  ~ {static} MapMatchState(state : string?) : MatchState
+  ~ {static} MapEndReason(endReason : string?) : MatchEndReason
+  ~ {static} RequireStarted(match : Match) : void
+}
+class "Subscription\n<size:10>ReversiGameSystem.Server.ServiceApi</size>" as E642 {
+  ~ Token : string
+  ~ MatchId : long
+  ~ Callback : TCallback
+  ~ Communication : ICommunicationObject
+  ~ Terminated : EventHandler?
+  --
+  ~ Detach() : void
+}
+E620 -[hidden]down-> E621
+E633 -[hidden]down-> E634
+E449 -[hidden]down-> E630
+E620 -[hidden]right-> E619
+E619 -[hidden]right-> E633
+E633 -[hidden]right-> E449
+E634 -[hidden]right-> E630
+E449 -[hidden]right-> E642
+E620 --> "-_applicationService\n1" E621
+E620 --> "-_callbackSubscriptions\n1" E633
+E621 --> "-_emailSender\n0..1" E449
+E633 --> "-_subscriptions\n0..*" E642
+E620 ..> E634
+E621 ..> E630
+E620 --> "-_callbackSubscriptions\n1" E619
+@enduml

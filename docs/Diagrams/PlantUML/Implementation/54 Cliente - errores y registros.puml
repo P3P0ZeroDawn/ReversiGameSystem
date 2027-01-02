@@ -1,0 +1,199 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 45
+skinparam ranksep 55
+title 54 Cliente - errores y registros
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+class "App\n<size:10>ReversiGameSystem</size>" as E753 {
+  - {static} DispatcherOperation : string {readOnly}
+  - {static} BackgroundOperation : string {readOnly}
+  - {static} CallbackConnectionOperation : string {readOnly}
+  - {static} CallbackOperation : string {readOnly}
+  - {static} ProcessOperation : string {readOnly}
+  - {static} FailureExitCode : int {readOnly}
+  --
+  # OnStartup(e : StartupEventArgs) : void
+  ~ ReportBackgroundFailure(exception : Exception, operation : string) : void
+  # OnExit(e : ExitEventArgs) : void
+}
+class "ClientRuntime\n<size:10>ReversiGameSystem.Services</size>" as E755 {
+  - {static} HeartbeatIntervalSeconds : int {readOnly}
+  - {static} HeartbeatFailureThreshold : int {readOnly}
+  - {static} ExitSessionCloseTimeoutMilliseconds : int {readOnly}
+  - {static} ClientDataDirectoryName : string {readOnly}
+  - {static} LogDirectoryName : string {readOnly}
+  - {static} LogFileNamePrefix : string {readOnly}
+  - {static} LogFileDateFormat : string {readOnly}
+  - {static} LogFileExtension : string {readOnly}
+  - {static} LoggingStartedMessage : string {readOnly}
+  - {static} HeartbeatLock : object
+  - {static} _lobby : MatchLobbyClient?
+  - {static} _catalog : MatchCatalogClient?
+  - {static} _gameplay : GameplayClient?
+  - {static} _chat : MatchChatClient?
+  - {static} _matchToken : string?
+  - {static} _sessionChannelWarmedUp : int
+  - {static} _heartbeatTimer : Timer?
+  - {static} _wasHeartbeatUnavailable : bool
+  - {static} _consecutiveHeartbeatFailures : int
+  - {static} _networkLostRaised : bool
+  - {static} _heartbeatInFlight : int
+  - {static} Logging : Lazy<ILoggerFactory>
+  - {static} Session : Lazy<SessionClient>
+  - {static} Friendship : Lazy<FriendshipClient>
+  - {static} Account : Lazy<AccountClient>
+  - {static} _profile : PlayerProfileClient?
+  - {static} _leaderboard : LeaderboardClient?
+  - {static} _preferences : PlayerPreferencesClient?
+  ~ {static} NetworkLost : Action?
+  ~ {static} NetworkRecovered : Action?
+  ~ {static} SessionInvalidated : Action<bool>?
+  ~ {static} PreferencesService : PlayerPreferencesClient
+  ~ {static} FriendshipService : FriendshipClient
+  ~ {static} AccountService : AccountClient
+  ~ {static} ProfileService : PlayerProfileClient
+  ~ {static} LeaderboardService : LeaderboardClient
+  ~ {static} SessionService : SessionClient
+  ~ {static} CurrentSession : ClientSession
+  ~ {static} Errors : ClientErrorHandler
+  --
+  ~ {static} ValidateConnectionConfiguration() : void
+  ~ {static} RecordLoginLanguageFallback(status : LanguageChangeResult) : void
+  ~ {static} WarmUpSessionChannel() : void
+  ~ {static} GetMatchLobbyClient(guest : bool) : MatchLobbyClient
+  ~ {static} GetMatchCatalogClient(guest : bool) : MatchCatalogClient
+  ~ {static} GetGameplayClient(guest : bool) : GameplayClient
+  ~ {static} GetMatchChatClient(guest : bool) : MatchChatClient
+  ~ {static} TryCloseSessionOnExit() : void
+  ~ {static} SendSessionHeartbeat(sessionClient : ISessionClient, sessionToken : string?) : Task
+  ~ {static} Dispose() : void
+}
+class "LocalizationManager\n<size:10>ReversiGameSystem.Localization</size>" as E759 {
+  - {static} EnglishCultureName : string {readOnly}
+  - {static} SpanishCultureName : string {readOnly}
+  - _culture : CultureInfo
+  - _resources : ResourceManager
+  + {static} Instance : LocalizationManager
+  + PropertyChanged : PropertyChangedEventHandler?
+  + CultureName : string
+  ~ IsChangingCulture : bool
+  --
+  + this(key : string) : string
+  ~ TrySetCulture(cultureName : string) : LanguageChangeResult
+}
+class "CallbackErrorBehavior\n<size:10>ReversiGameSystem.Infrastructure</size>" as E785 {
+  - {static} CorrelationHeader : string {readOnly}
+  - {static} DiagnosticsNamespace : string {readOnly}
+  - {static} CallbackFailureMessage : string {readOnly}
+  - {static} CallbackFailureOperation : string {readOnly}
+  - {static} EmergencyLog : EmergencyFailureLog
+  ~ {static} FailureReported : Action<Exception>?
+  ~ {static} ConnectionFailureReported : Action<Exception>?
+  --
+  + ApplyClientBehavior(endpoint : ServiceEndpoint, clientRuntime : System.ServiceModel.Dispatcher.ClientRuntime) : void
+  + BeforeSendRequest(request : ref Message, channel : IClientChannel) : object?
+  + AfterReceiveReply(reply : ref Message, correlationState : object) : void
+  + AddBindingParameters(endpoint : ServiceEndpoint, bindingParameters : BindingParameterCollection) : void
+  + ApplyDispatchBehavior(endpoint : ServiceEndpoint, endpointDispatcher : EndpointDispatcher) : void
+  + Validate(endpoint : ServiceEndpoint) : void
+  + ProvideFault(error : Exception, version : MessageVersion, fault : ref Message) : void
+  + HandleError(error : Exception) : bool
+}
+class "FailureDiagnostics\n<size:10>ReversiGameSystem.Infrastructure</size>" as E786 {
+  - {static} SourcePathSeparators : char[]
+  --
+  ~ {static} ForLogging(exception : Exception) : Exception
+}
+class "EmergencyFailureLog\n<size:10>ReversiGameSystem.Infrastructure</size>" as E787 {
+  - {static} LogDirectoryName : string {readOnly}
+  - _directories : string[]
+  - _fileLock : object
+  - _fileName : string
+  ~ LastWrittenPath : string
+  --
+  ~ PersistFailure(originalFailure : Exception, reportingFailure : Exception, operation : string, incidentId : string) : bool
+  ~ PersistEntry(originalEntry : string, reportingFailure : Exception) : bool
+}
+class "ClientErrorHandler\n<size:10>ReversiGameSystem.Services</size>" as E788 {
+  - {static} FatalTitleKey : string {readOnly}
+  - {static} FatalMessageKey : string {readOnly}
+  - {static} DiagnosticsUnavailableMessageKey : string {readOnly}
+  - {static} ConfigurationOperation : string {readOnly}
+  - {static} FailureTemplate : string {readOnly}
+  - _logger : ILogger<ClientErrorHandler>
+  - _showMessage : Action<string, string>
+  - _emergencyLog : EmergencyFailureLog
+  - _failureLogLock : object
+  ~ DiagnosticsUnavailable : bool
+  --
+  ~ ReportFatalFailure(exception : Exception, operation : string) : void
+  ~ ReportConfigurationFailure(exception : ClientConfigurationException) : void
+  ~ RecordFailure(exception : Exception, operation : string, level : LogLevel) : string
+}
+class "LogTimestampFormatter\n<size:10>ReversiGameSystem.Infrastructure</size>" as E984 {
+  - {static} TimestampFormat : string {readOnly}
+  --
+  ~ {static} Format(timestamp : DateTimeOffset) : string
+}
+class "ClientLogFormatter\n<size:10>ReversiGameSystem.Services</size>" as E987 {
+  - {static} MessageTemplate : string {readOnly}
+  - _messageFormatter : MessageTemplateTextFormatter
+  --
+  + Format(logEvent : LogEvent, output : TextWriter) : void
+}
+class "ClientLogFile\n<size:10>ReversiGameSystem.Services</size>" as E989 {
+  - {static} RetainedCompletedFileCount : int {readOnly}
+  - {static} SharingViolationHResult : int {readOnly}
+  - {static} LockViolationHResult : int {readOnly}
+  - {static} LogFilePattern : string {readOnly}
+  - {static} ClosedMessage : string {readOnly}
+  - {static} CloseFailureMessage : string {readOnly}
+  - {static} RetentionFailureMessage : string {readOnly}
+  - _filePath : string
+  - _emergencyLog : EmergencyFailureLog
+  - _formatter : ClientLogFormatter
+  - _logFileLock : object
+  - _logger : Logger?
+  - _disposed : bool
+  --
+  ~ {static} CreateProvider(filePath : string) : ILoggerProvider
+  ~ {static} CreateProvider(filePath : string, emergencyLog : EmergencyFailureLog) : ILoggerProvider
+  + Emit(logEvent : LogEvent) : void
+  + Dispose() : void
+}
+E753 -[hidden]down-> E785
+E788 -[hidden]down-> E989
+E787 -[hidden]down-> E987
+E759 -[hidden]down-> E984
+E753 -[hidden]right-> E755
+E755 -[hidden]right-> E788
+E788 -[hidden]right-> E786
+E786 -[hidden]right-> E787
+E787 -[hidden]right-> E759
+E987 -[hidden]right-> E984
+E753 ..> E755
+E788 --> "-_emergencyLog\n1" E787
+E788 ..> E759
+E787 ..> E786
+E753 ..> E785
+E989 --> "-_emergencyLog\n1" E787
+E785 ..> E755
+E785 ..> E787
+E989 --> "-_formatter\n1" E987
+E755 ..> E788
+@enduml

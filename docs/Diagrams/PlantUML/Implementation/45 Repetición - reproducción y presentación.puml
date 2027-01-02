@@ -1,0 +1,145 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 100
+skinparam ranksep 120
+title 45 Repetición - reproducción y presentación
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+class "MatchInformationPage\n<size:10>ReversiGameSystem.Views</size>" as E648 {
+  - {static} BlackSeatNumber : int {readOnly}
+  - {static} WhiteSeatNumber : int {readOnly}
+  - {static} ReplayFrameIntervalMilliseconds : int {readOnly}
+  - _replay : MatchReplayViewModel?
+  - _dialogService : DialogService
+  - _replayTimer : DispatcherTimer
+  - _spectator : MatchObservationViewModel?
+  - _spectatorQueryFailureShown : bool
+  - Replay : MatchReplayViewModel
+}
+class "MatchPlayerPictures\n<size:10>ReversiGameSystem.Features.Matches</size>" as E653 {
+  - {static} BlackSeatNumber : int {readOnly}
+  - {static} WhiteSeatNumber : int {readOnly}
+  - _participants : MatchParticipant[]
+  - _active : bool
+  ~ BlackPlayerPicture : BitmapSource?
+  ~ WhitePlayerPicture : BitmapSource?
+  ~ SystemPlayerColor : DiscColor
+  --
+  ~ LoadPlayerPictures(profiles : PlayerProfileClient, session : ClientSession) : Task<ProfileStatus>
+  ~ StopLoadingPlayerPictures() : void
+}
+class "ReversiBoardControl\n<size:10>ReversiGameSystem.Views</size>" as E683 {
+  - {static} PreviewOpacity : double {readOnly}
+  - {static} PreviewStroke : double {readOnly}
+  - {static} PreviewDashLength : double {readOnly}
+  - {static} PieceSize : double {readOnly}
+  - {static} ProfilePictureDiameterRatio : double {readOnly}
+  - {static} ProfilePieceOutlineThickness : double {readOnly}
+  - {static} GridDrawingSize : double {readOnly}
+  - {static} DarkGridStroke : double {readOnly}
+  - {static} LightGridStroke : double {readOnly}
+  - {static} OuterPieceStroke : double {readOnly}
+  - {static} InnerPieceStroke : double {readOnly}
+  - {static} PieceImageInset : double {readOnly}
+  - {static} EmbeddedImagePrefix : string {readOnly}
+  - _previewColor : DiscColor
+  - _hasPendingPreview : bool
+  ~ SquareSelected : EventHandler<BoardSquareSelectedEventArgs>?
+  ~ SystemPlayerColor : DiscColor
+  ~ BlackPlayerPicture : BitmapSource?
+  ~ WhitePlayerPicture : BitmapSource?
+  --
+  ~ ShowBoard(board : ReversiBoard) : void
+  ~ ShowBoard(board : ReversiBoard, localPlayerColor : DiscColor) : void
+  ~ ShowInteractiveBoard(board : ReversiBoard, localPlayerColor : DiscColor, validMoves : IReadOnlyList<BoardPosition>) : void
+  ~ ShowPendingPosition(position : BoardPosition?) : void
+  ~ CreatePlayerPiece(color : DiscColor, localPlayerColor : DiscColor) : FrameworkElement
+}
+class "ReversiBoard\n<size:10>ReversiGameSystem.Game</size>" as E685 {
+  ~ {static} Size : int {readOnly}
+  - {static} Directions : (int Row, int Column)[]
+  - _cells : DiscColor[, ]
+  --
+  ~ this(row : int, column : int) : DiscColor
+  ~ {static} CreateInitial() : ReversiBoard
+  ~ {static} FromRows(rows : params string[]) : ReversiBoard
+  ~ Count(color : DiscColor) : int
+  ~ GetValidMoves(color : DiscColor) : IReadOnlyList<BoardPosition>
+  ~ {static} GetOpponent(color : DiscColor) : DiscColor
+}
+class "MatchBoardMapper\n<size:10>ReversiGameSystem.Features.Matches</size>" as E688 {
+  ~ {static} MapBoard(board : ConfirmedBoardCell[]) : ReversiBoard
+}
+class "MatchReplayViewModel\n<size:10>ReversiGameSystem.Features.Matches</size>" as E742 {
+  - _recording : MatchRecording
+  ~ PlayerPictures : MatchPlayerPictures
+  ~ FrameIndex : int
+  ~ IsPlaying : bool
+  ~ MoveCount : int
+  ~ TurnDurationSeconds : int
+  ~ IsFinished : bool
+  ~ FinalResult : string
+  ~ EndReasonText : string
+  --
+  ~ GetPlayerName(seatNumber : int) : string
+  ~ ReadBoard() : ReversiBoard
+  ~ ReadMoveDescriptions() : string[]
+  ~ ReadMovementDetails() : MovementHistoryItem[]
+  ~ PreviousFrame() : void
+  ~ NextFrame() : void
+  ~ TogglePlayback() : void
+  ~ PausePlayback() : void
+}
+class "MovementHistoryItem\n<size:10>ReversiGameSystem.Features.Matches</size>" as E743 {
+  + SequenceText : string
+  + DateText : string
+  + PlayerText : string
+  + PositionText : string
+  + AffectedText : string
+  + OriginText : string
+}
+class "MovementHistoryDialogWindow\n<size:10>ReversiGameSystem.Views</size>" as E744 {
+}
+class "MatchRecording\n<size:10>ReversiGameSystem.Matches</size>" as E746 {
+  ~ Match : MatchRecord
+  ~ Moves : MatchMove[]
+  ~ BoardFrames : ConfirmedBoardCell[][]
+  ~ TurnDurationSeconds : int
+}
+E648 -[hidden]down-> E744
+E742 -[hidden]down-> E743
+E685 -[hidden]down-> E683
+E746 -[hidden]down-> E688
+E648 -[hidden]right-> E742
+E744 -[hidden]right-> E743
+E742 -[hidden]right-> E685
+E743 -[hidden]right-> E683
+E685 -[hidden]right-> E746
+E683 -[hidden]right-> E688
+E746 -[hidden]right-> E653
+E683 ..> E685
+E688 ..> E685
+E648 --> "-_replay\n0..1" E742
+E742 --> "-_recording\n1" E746
+E742 --> "~PlayerPictures\n1" E653
+E742 ..> E685
+E742 ..> E688
+E742 ..> E743
+E744 ..> E743
+E648 ..> E744
+E648 --> "-Replay\n1" E742
+@enduml

@@ -1,0 +1,183 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 45
+skinparam ranksep 55
+title 63 Proxy - cuentas, sesión y perfil
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+class "AccountClient\n<size:10>ReversiGameSystem.Accounts</size>" as E379 {
+  - _logger : ILogger<AccountClient>
+  - _createClient : Func<Proxy.AccountServiceClient>
+  - _registrationCodeLock : object
+  - _issuedCode : IssuedVerificationCode?
+  - _codeRequestVersion : int
+  --
+  + RequestRegistrationCode(username : string, emailAddress : string) : Task<AccountStatus>
+  + ReadIssuedCode() : IssuedVerificationCode
+  + GetEmailDeliveryStatus(correlationId : string, cancellationToken : CancellationToken) : Task<EmailDeliveryStatus>
+  + CompleteRegistration(account : NewAccount) : Task<AccountStatus>
+  + ChangePassword(sessionToken : string, currentPassword : string, newPassword : string) : Task<AccountStatus>
+  + RequestPasswordResetCode(emailAddress : string) : Task<AccountStatus>
+  + ResetPassword(emailAddress : string, verificationCode : string, newPassword : string) : Task<AccountStatus>
+  + DeactivateAccount(sessionToken : string, currentPassword : string) : Task<AccountStatus>
+}
+class "SessionClient\n<size:10>ReversiGameSystem.Authentication</size>" as E421 {
+  - _sessionDataLock : object
+  - _logger : ILogger<SessionClient>
+  - _createClient : Func<Proxy.SessionServiceClient>
+  - _createHeartbeatClient : Func<Proxy.SessionServiceClient>
+  - _authenticatedSession : AuthenticatedAccountSession?
+  - _guestSession : GuestAccountSession?
+  - _openingVersion : int
+  - _issuedCode : IssuedVerificationCode?
+  - _codeRequestVersion : int
+  --
+  + RequestLoginCode(loginIdentifier : string, password : string) : Task<SessionStatus>
+  + ReadIssuedCode() : IssuedVerificationCode
+  + CompleteLogin(loginIdentifier : string, verificationCode : string) : Task<SessionStatus>
+  + OpenGuestSession(displayName : string) : Task<SessionStatus>
+  + CloseSession(sessionToken : string) : Task<SessionStatus>
+  + ReportSessionHeartbeat(sessionToken : string) : Task<SessionStatus>
+  + ReadAuthenticatedSession() : AuthenticatedAccountSession
+  + ReadGuestSession() : GuestAccountSession
+  + DiscardSession() : void
+}
+class "PlayerProfileClient\n<size:10>ReversiGameSystem.Profiles</size>" as E480 {
+  - _sessionToken : string
+  - _logger : ILogger<PlayerProfileClient>
+  - _createClient : Func<Proxy.PlayerProfileServiceClient>
+  - _profileDataLock : object
+  - _profiles : Dictionary<long, PlayerProfile>
+  - _images : Dictionary<long, PlayerImageContent>
+  - _ownProfile : PlayerProfile?
+  - _ownImage : PlayerImageContent?
+  - _discarded : bool
+  --
+  ~ LoadProfile(targetAccountId : long?) : Task<ProfileStatus>
+  ~ ReadProfile(targetAccountId : long?) : PlayerProfile
+  ~ LoadProfileImage(targetAccountId : long?) : Task<ProfileStatus>
+  ~ ReadProfileImage(targetAccountId : long?) : PlayerImageContent
+  ~ ChangeUsername(username : string) : Task<ProfileStatus>
+  ~ UpdateProfileImage(image : PlayerImageContent) : Task<ProfileStatus>
+  ~ DiscardSession() : void
+}
+interface "IAccountService\n<size:10>ReversiGameSystem.ServerProxy</size>" as E884 <<interface>> {
+  + {abstract} RequestRegistrationCode(username : string, emailAddress : string) : ReversiGameSystem.ServerProxy.IssuedVerificationCode
+  + {abstract} RequestRegistrationCodeAsync(username : string, emailAddress : string) : System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.IssuedVerificationCode>
+  + {abstract} CompleteRegistration(account : ReversiGameSystem.ServerProxy.NewAccount) : ReversiGameSystem.ServerProxy.AccountReference
+  + {abstract} CompleteRegistrationAsync(account : ReversiGameSystem.ServerProxy.NewAccount) : System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.AccountReference>
+  + {abstract} ChangePassword(sessionToken : string, currentPassword : string, newPassword : string) : void
+  + {abstract} ChangePasswordAsync(sessionToken : string, currentPassword : string, newPassword : string) : System.Threading.Tasks.Task
+  + {abstract} RequestPasswordResetCode(emailAddress : string) : System.DateTime
+  + {abstract} RequestPasswordResetCodeAsync(emailAddress : string) : System.Threading.Tasks.Task<System.DateTime>
+  + {abstract} ResetPassword(emailAddress : string, verificationCode : string, newPassword : string) : void
+  + {abstract} ResetPasswordAsync(emailAddress : string, verificationCode : string, newPassword : string) : System.Threading.Tasks.Task
+  + {abstract} DeactivateAccount(sessionToken : string, currentPassword : string) : void
+  + {abstract} DeactivateAccountAsync(sessionToken : string, currentPassword : string) : System.Threading.Tasks.Task
+  + {abstract} GetEmailDeliveryStatus(correlationId : string) : ReversiGameSystem.ServerProxy.EmailDeliveryStatus
+  + {abstract} GetEmailDeliveryStatusAsync(correlationId : string) : System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.EmailDeliveryStatus>
+}
+interface "IAccountServiceChannel\n<size:10>ReversiGameSystem.ServerProxy</size>" as E885 <<interface>> {
+}
+class "AccountServiceClient\n<size:10>ReversiGameSystem.ServerProxy</size>" as E886 {
+  + RequestRegistrationCode(username : string, emailAddress : string) : ReversiGameSystem.ServerProxy.IssuedVerificationCode
+  + RequestRegistrationCodeAsync(username : string, emailAddress : string) : System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.IssuedVerificationCode>
+  + CompleteRegistration(account : ReversiGameSystem.ServerProxy.NewAccount) : ReversiGameSystem.ServerProxy.AccountReference
+  + CompleteRegistrationAsync(account : ReversiGameSystem.ServerProxy.NewAccount) : System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.AccountReference>
+  + ChangePassword(sessionToken : string, currentPassword : string, newPassword : string) : void
+  + ChangePasswordAsync(sessionToken : string, currentPassword : string, newPassword : string) : System.Threading.Tasks.Task
+  + RequestPasswordResetCode(emailAddress : string) : System.DateTime
+  + RequestPasswordResetCodeAsync(emailAddress : string) : System.Threading.Tasks.Task<System.DateTime>
+  + ResetPassword(emailAddress : string, verificationCode : string, newPassword : string) : void
+  + ResetPasswordAsync(emailAddress : string, verificationCode : string, newPassword : string) : System.Threading.Tasks.Task
+  + DeactivateAccount(sessionToken : string, currentPassword : string) : void
+  + DeactivateAccountAsync(sessionToken : string, currentPassword : string) : System.Threading.Tasks.Task
+  + GetEmailDeliveryStatus(correlationId : string) : ReversiGameSystem.ServerProxy.EmailDeliveryStatus
+  + GetEmailDeliveryStatusAsync(correlationId : string) : System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.EmailDeliveryStatus>
+}
+interface "IPlayerProfileService\n<size:10>ReversiGameSystem.ServerProxy</size>" as E913 <<interface>> {
+  + {abstract} GetPlayerProfile(sessionToken : string, targetAccountId : System.Nullable<long>) : ReversiGameSystem.ServerProxy.PlayerProfile
+  + {abstract} GetPlayerProfileAsync(sessionToken : string, targetAccountId : System.Nullable<long>) : System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.PlayerProfile>
+  + {abstract} GetProfileImage(sessionToken : string, targetAccountId : System.Nullable<long>) : ReversiGameSystem.ServerProxy.ImageContent
+  + {abstract} GetProfileImageAsync(sessionToken : string, targetAccountId : System.Nullable<long>) : System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.ImageContent>
+  + {abstract} ChangeUsername(sessionToken : string, username : string) : void
+  + {abstract} ChangeUsernameAsync(sessionToken : string, username : string) : System.Threading.Tasks.Task
+  + {abstract} UpdateProfileImage(sessionToken : string, image : ReversiGameSystem.ServerProxy.ImageContent) : void
+  + {abstract} UpdateProfileImageAsync(sessionToken : string, image : ReversiGameSystem.ServerProxy.ImageContent) : System.Threading.Tasks.Task
+}
+interface "IPlayerProfileServiceChannel\n<size:10>ReversiGameSystem.ServerProxy</size>" as E914 <<interface>> {
+}
+class "PlayerProfileServiceClient\n<size:10>ReversiGameSystem.ServerProxy</size>" as E915 {
+  + GetPlayerProfile(sessionToken : string, targetAccountId : System.Nullable<long>) : ReversiGameSystem.ServerProxy.PlayerProfile
+  + GetPlayerProfileAsync(sessionToken : string, targetAccountId : System.Nullable<long>) : System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.PlayerProfile>
+  + GetProfileImage(sessionToken : string, targetAccountId : System.Nullable<long>) : ReversiGameSystem.ServerProxy.ImageContent
+  + GetProfileImageAsync(sessionToken : string, targetAccountId : System.Nullable<long>) : System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.ImageContent>
+  + ChangeUsername(sessionToken : string, username : string) : void
+  + ChangeUsernameAsync(sessionToken : string, username : string) : System.Threading.Tasks.Task
+  + UpdateProfileImage(sessionToken : string, image : ReversiGameSystem.ServerProxy.ImageContent) : void
+  + UpdateProfileImageAsync(sessionToken : string, image : ReversiGameSystem.ServerProxy.ImageContent) : System.Threading.Tasks.Task
+}
+interface "ISessionService\n<size:10>ReversiGameSystem.ServerProxy</size>" as E916 <<interface>> {
+  + {abstract} RequestLoginCode(loginIdentifier : string, password : string) : ReversiGameSystem.ServerProxy.IssuedVerificationCode
+  + {abstract} RequestLoginCodeAsync(loginIdentifier : string, password : string) : System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.IssuedVerificationCode>
+  + {abstract} CompleteLogin(loginIdentifier : string, verificationCode : string) : ReversiGameSystem.ServerProxy.AuthenticatedSession
+  + {abstract} CompleteLoginAsync(loginIdentifier : string, verificationCode : string) : System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.AuthenticatedSession>
+  + {abstract} OpenGuestSession(displayName : string) : ReversiGameSystem.ServerProxy.GuestSession
+  + {abstract} OpenGuestSessionAsync(displayName : string) : System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.GuestSession>
+  + {abstract} CloseSession(sessionToken : string) : void
+  + {abstract} CloseSessionAsync(sessionToken : string) : System.Threading.Tasks.Task
+  + {abstract} ReportSessionHeartbeat(sessionToken : string) : void
+  + {abstract} ReportSessionHeartbeatAsync(sessionToken : string) : System.Threading.Tasks.Task
+}
+interface "ISessionServiceChannel\n<size:10>ReversiGameSystem.ServerProxy</size>" as E917 <<interface>> {
+}
+class "SessionServiceClient\n<size:10>ReversiGameSystem.ServerProxy</size>" as E918 {
+  + RequestLoginCode(loginIdentifier : string, password : string) : ReversiGameSystem.ServerProxy.IssuedVerificationCode
+  + RequestLoginCodeAsync(loginIdentifier : string, password : string) : System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.IssuedVerificationCode>
+  + CompleteLogin(loginIdentifier : string, verificationCode : string) : ReversiGameSystem.ServerProxy.AuthenticatedSession
+  + CompleteLoginAsync(loginIdentifier : string, verificationCode : string) : System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.AuthenticatedSession>
+  + OpenGuestSession(displayName : string) : ReversiGameSystem.ServerProxy.GuestSession
+  + OpenGuestSessionAsync(displayName : string) : System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.GuestSession>
+  + CloseSession(sessionToken : string) : void
+  + CloseSessionAsync(sessionToken : string) : System.Threading.Tasks.Task
+  + ReportSessionHeartbeat(sessionToken : string) : void
+  + ReportSessionHeartbeatAsync(sessionToken : string) : System.Threading.Tasks.Task
+}
+E884 -[hidden]down-> E916
+E916 -[hidden]down-> E917
+E918 -[hidden]down-> E421
+E885 -[hidden]down-> E886
+E913 -[hidden]down-> E914
+E884 -[hidden]right-> E918
+E916 -[hidden]right-> E421
+E918 -[hidden]right-> E885
+E421 -[hidden]right-> E886
+E885 -[hidden]right-> E379
+E379 -[hidden]right-> E913
+E913 -[hidden]right-> E480
+E480 -[hidden]right-> E915
+E886 ..|> E884
+E915 ..|> E913
+E918 ..|> E916
+E421 --> "-_createClient\n1" E918
+E480 --> "-_createClient\n1" E915
+E421 --> "-_createHeartbeatClient\n1" E918
+E379 --> "-_createClient\n1" E886
+E885 --|> E884
+E914 --|> E913
+E917 --|> E916
+@enduml

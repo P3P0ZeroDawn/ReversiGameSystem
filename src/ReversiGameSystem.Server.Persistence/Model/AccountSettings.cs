@@ -19,6 +19,7 @@ namespace ReversiGameSystem.Server.Persistence.Model
         public string timeZoneId { get; set; }
         public string boardBackgroundUri { get; set; }
         public string pieceStyleCode { get; set; }
+        public bool useCustomBoardBackground { get; set; }
     
         public virtual Account Account { get; set; }
         public virtual SupportedLocale SupportedLocale { get; set; }

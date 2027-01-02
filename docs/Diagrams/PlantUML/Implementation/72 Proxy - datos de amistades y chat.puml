@@ -1,0 +1,103 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 45
+skinparam ranksep 55
+title 72 Proxy - datos de amistades y chat
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+class "PlayerSummary\n<size:10>ReversiGameSystem.ServerProxy</size>" as E843 {
+  + ExtensionData : System.Runtime.Serialization.ExtensionDataObject
+  + Account : ReversiGameSystem.ServerProxy.AccountReference
+  + HasProfileImage : bool
+}
+class "FriendRequest\n<size:10>ReversiGameSystem.ServerProxy</size>" as E844 {
+  + ExtensionData : System.Runtime.Serialization.ExtensionDataObject
+  + RequestId : string
+  + Sender : ReversiGameSystem.ServerProxy.AccountReference
+  + Recipient : ReversiGameSystem.ServerProxy.AccountReference
+  + CreatedAtUtc : System.DateTime
+}
+class "FriendSummary\n<size:10>ReversiGameSystem.ServerProxy</size>" as E845 {
+  + ExtensionData : System.Runtime.Serialization.ExtensionDataObject
+  + Account : ReversiGameSystem.ServerProxy.AccountReference
+  + HasProfileImage : bool
+  + IsOnline : bool
+}
+enum "FriendChange\n<size:10>ReversiGameSystem.ServerProxy</size>" as E846 {
+  Connected
+  Disconnected
+  Removed
+}
+class "FriendshipFault\n<size:10>ReversiGameSystem.ServerProxy</size>" as E847 {
+  + ExtensionData : System.Runtime.Serialization.ExtensionDataObject
+  + Reason : ReversiGameSystem.ServerProxy.FriendshipFailure
+}
+enum "FriendshipFailure\n<size:10>ReversiGameSystem.ServerProxy</size>" as E848 {
+  InvalidAccountId
+  CannotSendRequestToSelf
+  AccountUnavailable
+  FriendshipAlreadyExists
+  RequestAlreadyPending
+  MissingRequestId
+  RequestUnavailable
+  UnauthorizedRequest
+  FriendshipNotFound
+  InactiveAccount
+}
+class "MatchChatEntry\n<size:10>ReversiGameSystem.ServerProxy</size>" as E868 {
+  + ExtensionData : System.Runtime.Serialization.ExtensionDataObject
+  + MatchId : long
+  + MessageNumber : int
+  + SenderSeatNumber : int
+  + Content : string
+  + SentAtUtc : System.DateTime
+}
+class "ChatMuteNotification\n<size:10>ReversiGameSystem.ServerProxy</size>" as E869 {
+  + ExtensionData : System.Runtime.Serialization.ExtensionDataObject
+  + MatchId : long
+  + ReasonCode : string
+  + StartsAtUtc : System.DateTime
+  + EndsAtUtc : System.DateTime
+}
+class "ChatFault\n<size:10>ReversiGameSystem.ServerProxy</size>" as E870 {
+  + ExtensionData : System.Runtime.Serialization.ExtensionDataObject
+  + Reason : ReversiGameSystem.ServerProxy.ChatFailure
+  + MuteEndsAtUtc : System.Nullable<System.DateTime>
+}
+enum "ChatFailure\n<size:10>ReversiGameSystem.ServerProxy</size>" as E871 {
+  EmptyMessage
+  MessageTooLong
+  MessageBlocked
+  PlayerMuted
+  RateLimitExceeded
+}
+E843 -[hidden]down-> E846
+E846 -[hidden]down-> E868
+E844 -[hidden]down-> E847
+E847 -[hidden]down-> E848
+E848 -[hidden]down-> E869
+E845 -[hidden]down-> E871
+E871 -[hidden]down-> E870
+E843 -[hidden]right-> E844
+E846 -[hidden]right-> E847
+E868 -[hidden]right-> E848
+E844 -[hidden]right-> E845
+E847 -[hidden]right-> E871
+E848 -[hidden]right-> E870
+E847 ..> E848
+E870 ..> E871
+@enduml

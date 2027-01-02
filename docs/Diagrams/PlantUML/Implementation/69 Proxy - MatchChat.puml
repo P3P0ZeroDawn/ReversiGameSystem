@@ -1,0 +1,98 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 100
+skinparam ranksep 120
+title 69 Proxy - MatchChat
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+class "MatchChatClient\n<size:10>ReversiGameSystem.Chat</size>" as E717 {
+  - _sessionToken : string
+  - _chatDataLock : object
+  - _channel : DuplexChannel<Proxy.MatchChatServiceClient, Proxy.IMatchChatService>
+  - _messagesByMatch : Dictionary<long, SortedDictionary<int, ChatMessage>>
+  - _muteEndsAtUtc : DateTime?
+  ~ MessagesChanged : Action<long>?
+  ~ MuteChanged : Action?
+  ~ ConnectionStateChanged : Action<ChannelConnectionState>?
+  ~ RecoveryFailed : Action<Exception>?
+  ~ MuteEndsAtUtc : DateTime?
+  --
+  ~ StartMatchChat(matchId : long, cancellation : CancellationToken) : Task<ChatStatus>
+  ~ StopMatchChat() : Task
+  ~ NotifyNetworkLost() : void
+  ~ NotifyNetworkRecovered() : void
+  ~ OpenChatChannel(matchId : long, cancellation : CancellationToken) : Task<ChatStatus>
+  ~ LoadChatHistory(matchId : long, cancellation : CancellationToken) : Task<ChatStatus>
+  ~ SendChatMessage(matchId : long, content : string, cancellation : CancellationToken) : Task<ChatStatus>
+  + OnPlayerMuted(mute : Proxy.ChatMuteNotification) : void
+  + Dispose() : void
+  ~ ReadMessages(id : long) : ChatMessage[]
+  + OnChatMessageReceived(message : Proxy.MatchChatEntry) : void
+}
+interface "IMatchChatService\n<size:10>ReversiGameSystem.ServerProxy</size>" as E902 <<interface>> {
+  + {abstract} OpenChatChannel(sessionToken : string, matchId : long) : void
+  + {abstract} OpenChatChannelAsync(sessionToken : string, matchId : long) : System.Threading.Tasks.Task
+  + {abstract} SendChatMessage(sessionToken : string, matchId : long, content : string) : ReversiGameSystem.ServerProxy.MatchChatEntry
+  + {abstract} SendChatMessageAsync(sessionToken : string, matchId : long, content : string) : System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.MatchChatEntry>
+  + {abstract} GetChatHistory(sessionToken : string, matchId : long) : ReversiGameSystem.ServerProxy.MatchChatEntry[]
+  + {abstract} GetChatHistoryAsync(sessionToken : string, matchId : long) : System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.MatchChatEntry[]>
+}
+interface "IMatchChatServiceCallback\n<size:10>ReversiGameSystem.ServerProxy</size>" as E903 <<interface>> {
+  + {abstract} OnChatMessageReceived(message : ReversiGameSystem.ServerProxy.MatchChatEntry) : void
+  + {abstract} OnPlayerMuted(mute : ReversiGameSystem.ServerProxy.ChatMuteNotification) : void
+}
+interface "IMatchChatServiceChannel\n<size:10>ReversiGameSystem.ServerProxy</size>" as E904 <<interface>> {
+}
+class "MatchChatServiceClient\n<size:10>ReversiGameSystem.ServerProxy</size>" as E905 {
+  + OpenChatChannel(sessionToken : string, matchId : long) : void
+  + OpenChatChannelAsync(sessionToken : string, matchId : long) : System.Threading.Tasks.Task
+  + SendChatMessage(sessionToken : string, matchId : long, content : string) : ReversiGameSystem.ServerProxy.MatchChatEntry
+  + SendChatMessageAsync(sessionToken : string, matchId : long, content : string) : System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.MatchChatEntry>
+  + GetChatHistory(sessionToken : string, matchId : long) : ReversiGameSystem.ServerProxy.MatchChatEntry[]
+  + GetChatHistoryAsync(sessionToken : string, matchId : long) : System.Threading.Tasks.Task<ReversiGameSystem.ServerProxy.MatchChatEntry[]>
+}
+interface "IMatchChatServiceCallback1\n<size:10>ReversiGameSystem.ServerProxy</size>" as E928 <<interface>> {
+  + {abstract} OnChatMessageReceived(message : ReversiGameSystem.ServerProxy.MatchChatEntry) : void
+  + {abstract} OnChatMessageReceivedAsync(message : ReversiGameSystem.ServerProxy.MatchChatEntry) : System.Threading.Tasks.Task
+  + {abstract} OnPlayerMuted(mute : ReversiGameSystem.ServerProxy.ChatMuteNotification) : void
+  + {abstract} OnPlayerMutedAsync(mute : ReversiGameSystem.ServerProxy.ChatMuteNotification) : System.Threading.Tasks.Task
+}
+interface "IMatchChatServiceCallback1Channel\n<size:10>ReversiGameSystem.ServerProxy</size>" as E929 <<interface>> {
+}
+class "MatchChatServiceCallback1Client\n<size:10>ReversiGameSystem.ServerProxy</size>" as E930 {
+  + OnChatMessageReceived(message : ReversiGameSystem.ServerProxy.MatchChatEntry) : void
+  + OnChatMessageReceivedAsync(message : ReversiGameSystem.ServerProxy.MatchChatEntry) : System.Threading.Tasks.Task
+  + OnPlayerMuted(mute : ReversiGameSystem.ServerProxy.ChatMuteNotification) : void
+  + OnPlayerMutedAsync(mute : ReversiGameSystem.ServerProxy.ChatMuteNotification) : System.Threading.Tasks.Task
+}
+E902 -[hidden]down-> E905
+E905 -[hidden]down-> E930
+E904 -[hidden]down-> E717
+E717 -[hidden]down-> E928
+E902 -[hidden]right-> E904
+E905 -[hidden]right-> E717
+E930 -[hidden]right-> E928
+E904 -[hidden]right-> E929
+E929 -[hidden]right-> E903
+E905 ..|> E902
+E930 ..|> E928
+E717 ..|> E903
+E717 --> "-_channel\n1" E902
+E717 --> "-_channel\n1" E905
+E929 --|> E928
+E904 --|> E902
+@enduml

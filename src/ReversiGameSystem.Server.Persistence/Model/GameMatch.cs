@@ -32,7 +32,11 @@ namespace ReversiGameSystem.Server.Persistence.Model
         public string endReasonCode { get; set; }
         public Nullable<byte> currentTurnSeatNumber { get; set; }
         public Nullable<System.DateTime> turnStartedAtUtc { get; set; }
+        public bool isPrivate { get; set; }
+        public Nullable<long> invitedAccountId { get; set; }
+        public Nullable<System.DateTime> invitationConfirmedAtUtc { get; set; }
     
+        public virtual Account Account { get; set; }
         public virtual MatchParticipant MatchParticipant { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<GameMove> GameMove { get; set; }

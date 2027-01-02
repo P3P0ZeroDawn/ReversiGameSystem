@@ -1,0 +1,166 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 45
+skinparam ranksep 55
+title 25 Lobby - creación y espera en cliente
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+class "ClientSession\n<size:10>ReversiGameSystem.Services</size>" as E419 {
+  ~ SessionChanged : Action?
+  ~ Username : string?
+  ~ Email : string?
+  ~ AccountId : long?
+  ~ SessionToken : string?
+  ~ GuestName : string?
+  ~ ProfilePicture : BitmapSource?
+  ~ IsGuest : bool
+  --
+  ~ StartAuthenticated(session : AuthenticatedAccountSession, profilePicture : BitmapSource?) : void
+  ~ StartGuest(session : GuestAccountSession) : void
+  ~ UpdateUsername(username : string) : void
+  ~ UpdateProfilePicture(profilePicture : BitmapSource?) : void
+  ~ Clear() : void
+}
+class "MatchCreationPage\n<size:10>ReversiGameSystem.Views</size>" as E610 {
+  - _guestName : string?
+  - _client : MatchLobbyClient
+  - _viewModel : MatchCreationViewModel
+  - _dialogService : DialogService
+}
+class "WaitingForOpponentPage\n<size:10>ReversiGameSystem.Views</size>" as E611 {
+  - {static} InvitationCheckSeconds : int {readOnly}
+  - {static} InvitationCheckIntervalSeconds : int {readOnly}
+  - _invitationTracking : CancellationTokenSource?
+  - _invitationStatusKey : string?
+  - _invitationCheckFinished : bool
+  - {static} ReconnectingKey : string {readOnly}
+  - {static} LobbyClosedTitleKey : string {readOnly}
+  - {static} LobbyClosedMessageKey : string {readOnly}
+  - {static} SystemMatchPrefix : string {readOnly}
+  - {static} MatchSettingsPrefix : string {readOnly}
+  - {static} CancellationPrefix : string {readOnly}
+  - _accounts : IAccountClient
+  - _gameplayClient : GameplayClient
+  - _lobbyClient : MatchLobbyClient
+  - _viewModel : MatchLobbyViewModel
+  - _guestName : string?
+  - _dialogs : DialogService
+  - _navigated : bool
+  - _terminalNoticeShown : bool
+  - _pendingTurnDuration : int?
+  - CanShowLobbyFeedback : bool
+}
+class "MatchSettingsDialogWindow\n<size:10>ReversiGameSystem.Views</size>" as E612 {
+  - _dialogService : DialogService
+  ~ SelectedTurnTimeSeconds : int
+}
+class "MatchCreationViewModel\n<size:10>ReversiGameSystem.Features.Matches</size>" as E613 {
+  - _lobbyClient : MatchLobbyClient
+  - _session : ClientSession
+  - _sessionToken : string?
+  - _createdLobby : LobbySnapshot?
+  - _active : bool
+  ~ IsBusy : bool
+  ~ IsCurrentSession : bool
+  --
+  ~ CreateMatch(turnDuration : string) : Task<MatchStatus>
+  ~ InviteToMatch(friendAccountId : long, turnDuration : string) : Task<MatchStatus>
+  ~ ReadCreatedLobby() : LobbySnapshot
+  ~ StopPreparingLobby() : void
+}
+class "MatchLobbyViewModel\n<size:10>ReversiGameSystem.Features.Matches</size>" as E614 {
+  - _lobbyClient : MatchLobbyClient
+  - _gameplay : GameplayClient
+  - _session : ClientSession
+  - _sessionToken : string?
+  - _lifecycleLock : object
+  - _active : bool
+  - _activation : int
+  ~ MatchStarted : Action?
+  ~ LobbyClosed : Action?
+  ~ ConnectionStatusChanged : Action?
+  ~ Lobby : LobbySnapshot
+  ~ IsBusy : bool
+  ~ IsReconnecting : bool
+  ~ HasRecoveryExpired : bool
+  ~ HasRecoveryConnectionFailure : bool
+  ~ ShouldReturnToMenu : bool
+  ~ IsCurrentSession : bool
+  --
+  ~ StartMonitoringLobby() : void
+  ~ StopMonitoringLobby() : void
+  ~ StartSystemMatch() : Task<MatchStatus>
+  ~ ChangeTurnDuration(seconds : int) : Task<MatchStatus>
+  ~ CancelMatch() : Task<MatchStatus>
+}
+class "MatchLobbyClient\n<size:10>ReversiGameSystem.Matches</size>" as E615 {
+  - {static} ReconnectionWindowSeconds : int {readOnly}
+  - {static} CorrelationHeader : string {readOnly}
+  - {static} DiagnosticsNamespace : string {readOnly}
+  - {static} ReconnectionWindow : TimeSpan
+  - _sessionToken : string
+  - _logger : ILogger<MatchLobbyClient>
+  - _lobbyDataLock : object
+  - _channel : DuplexChannel<Proxy.MatchLobbyServiceClient, Proxy.IMatchLobbyService>
+  - _currentLobby : LobbySnapshot?
+  - _invitationEmailCorrelationId : string?
+  - _hasLobbySubscription : bool
+  ~ MatchStarted : Action<MatchStateSnapshot>?
+  ~ LobbyClosed : Action<long>?
+  ~ LobbyRestored : Action<LobbySnapshot>?
+  ~ ConnectionStateChanged : Action<ChannelConnectionState>?
+  ~ RecoveryFailed : Action<Exception>?
+  ~ InvitationEmailCorrelationId : string?
+  --
+  ~ StopLobby() : Task
+  ~ NotifyNetworkLost() : void
+  ~ NotifyNetworkRecovered() : void
+  ~ ReadCurrentLobby() : LobbySnapshot
+  ~ CreateMatch(turnDurationSeconds : int, cancellation : CancellationToken) : Task<MatchStatus>
+  ~ InviteToMatch(friendAccountId : long, turnDurationSeconds : int, cancellation : CancellationToken) : Task<MatchStatus>
+  ~ JoinMatch(matchCode : string, cancellation : CancellationToken) : Task<MatchStatus>
+  ~ ChangeTurnDuration(matchId : long, turnDurationSeconds : int, cancellation : CancellationToken) : Task<MatchStatus>
+  ~ CancelMatch(matchId : long, cancellation : CancellationToken) : Task<MatchStatus>
+  ~ StartSystemMatch(matchId : long, cancellation : CancellationToken) : Task<MatchStatus>
+  + OnMatchStarted(state : Proxy.MatchStateSnapshot) : void
+  + OnLobbyClosed(matchId : long) : void
+  + Dispose() : void
+}
+class "LobbySnapshot\n<size:10>ReversiGameSystem.Matches</size>" as E616 {
+  ~ MatchId : long
+  ~ MatchCode : string
+  ~ TurnDurationSeconds : int
+}
+E610 -[hidden]down-> E612
+E612 -[hidden]down-> E611
+E611 -[hidden]down-> E614
+E613 -[hidden]down-> E419
+E610 -[hidden]right-> E615
+E615 -[hidden]right-> E616
+E616 -[hidden]right-> E613
+E610 --> "-_viewModel\n1" E613
+E610 --> "-_client\n1" E615
+E611 --> "-_viewModel\n1" E614
+E611 --> "-_lobbyClient\n1" E615
+E613 --> "-_lobbyClient\n1" E615
+E613 --> "-_session\n1" E419
+E614 --> "-_lobbyClient\n1" E615
+E614 --> "-_session\n1" E419
+E614 --> "~Lobby\n1" E616
+E615 --> "-_currentLobby\n0..1" E616
+E613 --> "-_createdLobby\n0..1" E616
+@enduml

@@ -1,0 +1,126 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 45
+skinparam ranksep 55
+title 28 Lobby - contrato y estados
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+class "LobbySnapshot\n<size:10>ReversiGameSystem.Matches</size>" as E616 {
+  ~ MatchId : long
+  ~ MatchCode : string
+  ~ TurnDurationSeconds : int
+}
+enum "MatchStatus\n<size:10>ReversiGameSystem.Matches</size>" as E617 {
+  Success
+  InvalidMatchId
+  InvalidConfiguration
+  InvalidTurnDuration
+  MatchNotFound
+  CannotJoinOwnMatch
+  InvalidMatchCode
+  MatchCodeUnavailable
+  Unauthorized
+  MatchNotWaiting
+  MatchNotInProgress
+  MissingPlacement
+  InvalidMatchStateVersion
+  StaleMatchStateVersion
+  NotPlayersTurn
+  InvalidPosition
+  SpectatingUnavailable
+  InactiveAccount
+  InvalidSession
+  AccountUnavailable
+  FriendshipNotFound
+  InvalidAccountId
+  ServiceUnavailable
+  SubmissionInProgress
+}
+class "MatchConfiguration\n<size:10>ReversiGameSystem.Server.Contracts.Matches</size>" as E635 {
+  + TurnDurationSeconds : int
+  + OpponentKind : OpponentKind
+  + CountsTowardStatistics : bool
+}
+class "LobbySnapshot\n<size:10>ReversiGameSystem.Server.Contracts.Matches</size>" as E636 {
+  + MatchId : long
+  + MatchCode : string?
+  + Participants : MatchParticipantSummary[]
+  + Configuration : MatchConfiguration
+  + State : MatchState
+}
+enum "OpponentKind\n<size:10>ReversiGameSystem.Server.Contracts.Matches</size>" as E637 {
+  Human
+  System
+}
+class "MatchFault\n<size:10>ReversiGameSystem.Server.Contracts.Faults</size>" as E638 {
+  + Reason : MatchFailure
+}
+enum "MatchFailure\n<size:10>ReversiGameSystem.Server.Contracts.Faults</size>" as E639 {
+  InvalidMatchId
+  InvalidConfiguration
+  InvalidTurnDuration
+  MatchNotFound
+  CannotJoinOwnMatch
+  InvalidMatchCode
+  MatchCodeUnavailable
+  Unauthorized
+  MatchNotWaiting
+  InactiveAccount
+  MissingPlacement
+  InvalidMatchStateVersion
+  StaleMatchStateVersion
+  MatchNotInProgress
+  NotPlayersTurn
+  InvalidPosition
+  SpectatingUnavailable
+}
+class "MatchParticipantSummary\n<size:10>ReversiGameSystem.Server.Contracts.Matches</size>" as E643 {
+  + SeatNumber : int
+  + Kind : ParticipantKind
+  + AccountId : long?
+  + DisplayName : string
+}
+enum "ParticipantKind\n<size:10>ReversiGameSystem.Server.Contracts.Matches</size>" as E644 {
+  Registered
+  Guest
+  System
+}
+enum "MatchState\n<size:10>ReversiGameSystem.Server.Contracts.Matches</size>" as E645 {
+  Waiting
+  InProgress
+  Finished
+  Cancelled
+  Inconclusive
+}
+E616 -[hidden]down-> E617
+E636 -[hidden]down-> E635
+E635 -[hidden]down-> E637
+E643 -[hidden]down-> E644
+E638 -[hidden]down-> E639
+E616 -[hidden]right-> E636
+E617 -[hidden]right-> E635
+E636 -[hidden]right-> E643
+E635 -[hidden]right-> E644
+E643 -[hidden]right-> E645
+E645 -[hidden]right-> E638
+E636 --> "+Configuration\n1" E635
+E636 --> "+Participants\n0..*" E643
+E635 ..> E637
+E636 ..> E645
+E643 ..> E644
+E638 ..> E639
+@enduml

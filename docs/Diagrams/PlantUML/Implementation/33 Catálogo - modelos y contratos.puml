@@ -1,0 +1,116 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 45
+skinparam ranksep 55
+title 33 Catálogo - modelos y contratos
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+class "MatchParticipantSummary\n<size:10>ReversiGameSystem.Server.Contracts.Matches</size>" as E643 {
+  + SeatNumber : int
+  + Kind : ParticipantKind
+  + AccountId : long?
+  + DisplayName : string
+}
+class "MatchJoiningViewModel\n<size:10>ReversiGameSystem.Features.Matches</size>" as E649 {
+  - {static} PlayerPictureSize : int {readOnly}
+  - _catalog : MatchCatalogClient
+  - _lobby : MatchLobbyClient
+  - _session : ClientSession
+  - _sessionToken : string?
+  - _lifetime : CancellationTokenSource
+  - _cancellationToken : CancellationToken
+  - _joinedLobby : LobbySnapshot?
+  - _closed : bool
+  + PropertyChanged : PropertyChangedEventHandler?
+  + Matches : JoinableMatchItem[]
+  + IsBusy : bool
+  --
+  ~ IsCurrentSession() : bool
+  ~ LoadAvailableMatches() : Task<MatchStatus>
+  ~ JoinMatch(enteredCode : string) : Task<MatchStatus>
+  ~ ReadJoinedLobby() : LobbySnapshot
+  ~ LoadCreatorPictures(profiles : PlayerProfileClient, errors : ClientErrorHandler) : Task
+  ~ RefreshLanguage() : void
+  ~ StopJoiningMatches() : void
+}
+class "JoinableMatchItem\n<size:10>ReversiGameSystem.Features.Matches</size>" as E650 {
+  - _picture : BitmapSource?
+  + Match : AvailableMatch
+  + TurnDurationText : string
+  + PropertyChanged : PropertyChangedEventHandler?
+  + Picture : BitmapSource?
+  --
+  ~ RefreshLanguage() : void
+}
+interface "IMatchCatalogService\n<size:10>ReversiGameSystem.Server.Contracts.Services</size>" as E657 <<interface>> {
+  + {abstract} OpenCatalogChannel(sessionToken : string) : void
+  + {abstract} CloseCatalogChannel(sessionToken : string) : void
+  + {abstract} GetAvailableMatches(sessionToken : string) : AvailableMatch[]
+  + {abstract} GetObservableMatches(sessionToken : string) : MatchInformation[]
+}
+interface "IMatchCatalogServiceCallback\n<size:10>ReversiGameSystem.Server.Contracts.Callbacks</size>" as E658 <<interface>> {
+  + {abstract} OnAvailableMatchesChanged() : void
+  + {abstract} OnObservableMatchesChanged() : void
+}
+class "AvailableMatch\n<size:10>ReversiGameSystem.Matches</size>" as E662 {
+  + MatchCode : string
+  + CreatorDisplayName : string
+  + CreatorAccountId : long?
+  + TurnDurationSeconds : int
+}
+class "MatchInformation\n<size:10>ReversiGameSystem.Matches</size>" as E663 {
+  + MatchId : long
+  + Participants : MatchParticipant[]
+  + AssignedSeatNumber : int?
+  + TurnDurationSeconds : int
+}
+class "MatchParticipant\n<size:10>ReversiGameSystem.Matches</size>" as E664 {
+  + SeatNumber : int
+  + AccountId : long?
+  + DisplayName : string
+  + IsSystem : bool
+  + IsGuest : bool
+}
+class "AvailableMatch\n<size:10>ReversiGameSystem.Server.Contracts.Matches</size>" as E665 {
+  + MatchCode : string
+  + CreatorDisplayName : string
+  + TurnDurationSeconds : int
+  + CreatorAccountId : long?
+}
+class "MatchInformation\n<size:10>ReversiGameSystem.Server.Contracts.Matches</size>" as E666 {
+  + MatchId : long
+  + Participants : MatchParticipantSummary[]
+  + AssignedSeatNumber : int?
+  + TurnDurationSeconds : int
+}
+E649 -[hidden]down-> E650
+E663 -[hidden]down-> E664
+E657 -[hidden]down-> E666
+E666 -[hidden]down-> E643
+E649 -[hidden]right-> E662
+E662 -[hidden]right-> E663
+E663 -[hidden]right-> E665
+E665 -[hidden]right-> E657
+E657 -[hidden]right-> E658
+E649 --> "+Matches\n0..*" E650
+E650 --> "+Match\n1" E662
+E663 --> "+Participants\n0..*" E664
+E666 --> "+Participants\n0..*" E643
+E657 ..> E658
+E657 ..> E665
+E657 ..> E666
+@enduml

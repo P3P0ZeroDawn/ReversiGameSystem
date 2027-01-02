@@ -1,0 +1,159 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 45
+skinparam ranksep 55
+title 59 Validación - cuentas en cliente
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+class "AccountCreationViewModel\n<size:10>ReversiGameSystem.Features.AccountCreation</size>" as E376 {
+  - _accounts : IAccountClient
+  - _registration : NewAccount?
+  - _registrationVersion : int
+  ~ Username : string
+  ~ EmailAddress : string
+  ~ Password : string
+  ~ PasswordConfirmation : string
+  ~ LocaleCode : string
+  ~ ProfileImage : PlayerImageContent?
+  ~ IsSubmitting : bool
+  ~ IssuedCode : IssuedVerificationCode?
+  --
+  ~ GetEmailDeliveryStatus(correlationId : string, cancellationToken : CancellationToken) : Task<EmailDeliveryStatus>
+  ~ RequestRegistrationCode() : Task<AccountStatus>
+  ~ CompleteRegistration(verificationCode : string) : Task<AccountStatus>
+  ~ ClearRegistration() : void
+}
+class "AccountViewModel\n<size:10>ReversiGameSystem.Features.Accounts</size>" as E377 {
+  - _accounts : IAccountClient
+  - _session : ClientSession
+  - _passwordResetEmail : string
+  - _passwordRecoveryVersion : int
+  ~ IsSubmitting : bool
+  --
+  ~ GetEmailDeliveryStatus(correlationId : string, cancellationToken : CancellationToken) : Task<EmailDeliveryStatus>
+  ~ ChangePassword(currentPassword : string, newPassword : string, confirmation : string) : Task<AccountStatus>
+  ~ RequestPasswordResetCode(emailAddress : string) : Task<AccountStatus>
+  ~ ResetPassword(verificationCode : string, newPassword : string) : Task<AccountStatus>
+  ~ ClearPasswordRecovery() : void
+  ~ DeactivateAccount(currentPassword : string) : Task<AccountStatus>
+}
+class "SessionViewModel\n<size:10>ReversiGameSystem.Features.Authentication</size>" as E418 {
+  - _sessions : ISessionClient
+  - _session : ClientSession
+  - _localization : LocalizationManager
+  - _active : bool
+  - _viewVersion : int
+  ~ SavedLanguageStatus : LanguageChangeResult
+  ~ IsSubmitting : bool
+  ~ IssuedCode : IssuedVerificationCode?
+  --
+  ~ StartSessionOperations() : void
+  ~ StopSessionOperations() : void
+  ~ RequestLoginCode(loginIdentifier : string, password : string) : Task<SessionStatus>
+  ~ CompleteLogin(loginIdentifier : string, verificationCode : string) : Task<SessionStatus>
+  ~ OpenGuestSession(displayName : string) : Task<SessionStatus>
+  ~ CloseCurrentSession() : Task<SessionStatus>
+}
+class "UsernamePolicy\n<size:10>ReversiGameSystem.Validation</size>" as E809 {
+  + {static} MinimumLength : int {readOnly}
+  + {static} MaximumLength : int {readOnly}
+  --
+  + {static} Validate(username : string) : UsernameValidationError
+}
+enum "UsernameValidationError\n<size:10>ReversiGameSystem.Validation</size>" as E810 {
+  None
+  Missing
+  InvalidLength
+  InvalidCharacters
+  Unchanged
+}
+class "EmailPolicy\n<size:10>ReversiGameSystem.Validation</size>" as E811 {
+  + {static} MaximumAddressLength : int {readOnly}
+  - {static} MaximumLocalPartLength : int {readOnly}
+  - {static} MaximumDomainLength : int {readOnly}
+  - {static} MaximumDomainLabelLength : int {readOnly}
+  - {static} MinimumDomainLabelCount : int {readOnly}
+  - {static} MinimumTopLevelDomainLength : int {readOnly}
+  - {static} AllowedLocalSymbols : string {readOnly}
+  --
+  + {static} Validate(email : string) : EmailValidationError
+}
+enum "EmailValidationError\n<size:10>ReversiGameSystem.Validation</size>" as E812 {
+  None
+  TooLong
+  InvalidStructure
+  InvalidLocalPart
+  InvalidDomain
+}
+class "PasswordPolicy\n<size:10>ReversiGameSystem.Validation</size>" as E813 {
+  - {static} MaximumCodeUnitsPerCharacter : int {readOnly}
+  + {static} MinimumLength : int {readOnly}
+  + {static} MaximumLength : int {readOnly}
+  + {static} MaximumInputLength : int {readOnly}
+  --
+  + {static} Validate(password : string) : PasswordValidationError
+}
+enum "PasswordValidationError\n<size:10>ReversiGameSystem.Validation</size>" as E814 {
+  None
+  TooShort
+  TooLong
+  UnsupportedCharacter
+  MissingUppercaseLetter
+  MissingLowercaseLetter
+  MissingDigit
+  MissingSymbol
+}
+class "GuestUsernamePolicy\n<size:10>ReversiGameSystem.Validation</size>" as E815 {
+  ~ {static} Validate(name : string) : UsernameValidationError
+  ~ {static} Normalize(name : string) : string
+}
+enum "PasswordCharacterClasses\n<size:10>ReversiGameSystem.Validation</size>" as E827 {
+  None
+  UppercaseLetter
+  LowercaseLetter
+  Digit
+  Symbol
+}
+E376 -[hidden]down-> E809
+E809 -[hidden]down-> E810
+E813 -[hidden]down-> E827
+E814 -[hidden]down-> E815
+E811 -[hidden]down-> E377
+E812 -[hidden]down-> E418
+E376 -[hidden]right-> E813
+E809 -[hidden]right-> E827
+E813 -[hidden]right-> E814
+E827 -[hidden]right-> E815
+E814 -[hidden]right-> E811
+E815 -[hidden]right-> E377
+E811 -[hidden]right-> E812
+E377 -[hidden]right-> E418
+E809 ..> E810
+E811 ..> E812
+E813 ..> E814
+E813 ..> E827
+E815 ..> E809
+E376 ..> E809
+E376 ..> E811
+E376 ..> E813
+E377 ..> E811
+E377 ..> E813
+E418 ..> E809
+E418 ..> E811
+E418 ..> E815
+E815 ..> E810
+@enduml

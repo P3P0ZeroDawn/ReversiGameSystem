@@ -1,0 +1,169 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 45
+skinparam ranksep 55
+title 58 Servidor - registros y diagnósticos
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+class "AccountApplicationService\n<size:10>ReversiGameSystem.Server.Application.Accounts</size>" as E382 {
+  - {static} ActiveStatusCode : string {readOnly}
+  - {static} MaximumLocaleCodeLength : int {readOnly}
+  - _accounts : IAccountRepository
+  - _images : IPlayerImageRepository
+  - _verificationCodes : VerificationCodeService
+  - _sessions : SessionStore
+  - _logger : ILogger<AccountApplicationService>
+  --
+  + RequestRegistrationCode(username : string, emailAddress : string) : AccountResult<IssuedVerificationCode>
+  + CompleteRegistration(registration : NewAccountRegistration?) : AccountResult<AccountSummary>
+  + ChangePassword(sessionToken : string, currentPassword : string, newPassword : string) : AccountStatus
+  + RequestPasswordResetCode(emailAddress : string) : AccountResult<DateTime>
+  + ResetPassword(emailAddress : string, verificationCode : string, newPassword : string) : AccountStatus
+  + DeactivateAccount(sessionToken : string, currentPassword : string) : AccountStatus
+}
+class "SessionApplicationService\n<size:10>ReversiGameSystem.Server.Application.Accounts</size>" as E424 {
+  - {static} ActiveStatusCode : string {readOnly}
+  - {static} GuestNamePrefix : string {readOnly}
+  ~ {static} MaximumLoginIdentifierLength : int {readOnly}
+  - {static} SessionTokenByteLength : int {readOnly}
+  - _accounts : IAccountRepository
+  - _verificationCodes : VerificationCodeService
+  - _sessions : SessionStore
+  - _logger : ILogger<SessionApplicationService>
+  - _loginAttempts : LoginAttemptLimiter
+  - _emailDeliveries : EmailDeliveryStore
+  --
+  + RequestLoginCode(loginIdentifier : string, password : string) : SessionResult<IssuedVerificationCode>
+  + CompleteLogin(loginIdentifier : string, verificationCode : string) : SessionResult<AuthenticatedSession>
+  + OpenGuestSession(displayName : string) : SessionResult<GuestSession>
+  + CloseSession(sessionToken : string) : SessionStatus
+  + ReportSessionHeartbeat(sessionToken : string) : SessionStatus
+}
+class "PlayerProfileApplicationService\n<size:10>ReversiGameSystem.Server.Application.Players</size>" as E483 {
+  - _imageReplacementLock : object
+  - _sessions : SessionStore
+  - _profiles : IPlayerProfileRepository
+  - _images : IPlayerImageRepository
+  - _logger : ILogger<PlayerProfileApplicationService>
+  --
+  + GetProfile(sessionToken : string, targetAccountId : long?) : ProfileResult<PlayerProfile>
+  + GetImage(sessionToken : string, targetAccountId : long?) : GetProfileImageResult
+  + ChangeUsername(sessionToken : string, username : string) : ProfileStatus
+  + UpdateImage(sessionToken : string, image : ProfileImageData?) : ProfileStatus
+}
+class "PlayerImageRepository\n<size:10>ReversiGameSystem.Server.Persistence.Players</size>" as E520 {
+  - {static} JpegExtension : string {readOnly}
+  - {static} PngExtension : string {readOnly}
+  - {static} TemporaryFileSuffix : string {readOnly}
+  - {static} JpegMediaType : string {readOnly}
+  - {static} PngMediaType : string {readOnly}
+  - {static} ImageIdentifierFormat : string {readOnly}
+  - {static} ImageIdentifierLength : int {readOnly}
+  - {static} JpegEncoderParameterCount : int {readOnly}
+  - {static} DefaultReferencePrefix : string {readOnly}
+  - {static} ImageProcessingLock : object
+  - _referencePrefix : string
+  - _directory : string
+  --
+  + ReadImage(imageReference : string) : ProfileImageData
+  + SaveImage(image : ProfileImageData, kind : PlayerImageKind) : ProfileResult<string>
+  + DeleteImage(imageReference : string) : void
+}
+class "ProcessErrorHooks\n<size:10>ReversiGameSystem.Server.Host</size>" as E794 {
+  - _logger : ILogger<ProcessErrorHooks>
+  --
+  + Dispose() : void
+}
+class "SafeFileFormatter\n<size:10>ReversiGameSystem.Server.Host</size>" as E795 {
+  - {static} RawExceptionTokenPrefix : string {readOnly}
+  - _messageFormatter : MessageTemplateTextFormatter
+  --
+  + Format(logEvent : LogEvent, output : TextWriter) : void
+}
+class "SafeConsoleFormatter\n<size:10>ReversiGameSystem.Server.Host</size>" as E796 {
+  + {static} FormatterName : string {readOnly}
+  --
+  + Write<TState>(logEntry : in LogEntry<TState>, scopeProvider : IExternalScopeProvider?, textWriter : TextWriter) : void
+}
+class "ServerHostLogCategory\n<size:10>ReversiGameSystem.Server.Host</size>" as E798 {
+}
+class "FailureDiagnostics\n<size:10>ReversiGameSystem.Server.ServiceApi</size>" as E802 {
+  - {static} SourcePathSeparators : char[]
+  - {static} _hasDiagnosticFailures : bool
+  + {static} HasDiagnosticFailures : bool
+  --
+  + {static} Describe(exception : Exception) : string
+  ~ {static} DescribeSqlErrorCode(errorNumber : int) : string
+  + {static} WriteLoggerFallback(context : string, originalError : Exception?, loggingFailure : Exception?) : void
+}
+class "FailureContext\n<size:10>ReversiGameSystem.Server.Application.Common</size>" as E803 {
+  + {static} MatchIdKey : string {readOnly}
+  + {static} MatchDataFailureKey : string {readOnly}
+  + {static} AffectedAccountIdKey : string {readOnly}
+  + {static} ImageFailureReasonKey : string {readOnly}
+  + {static} SmtpFailureStageKey : string {readOnly}
+  --
+  + {static} SetDiagnosticValueIfWritable(error : Exception, key : string, value : object) : void
+}
+class "LogSanitizer\n<size:10>ReversiGameSystem.Server.Application.Common</size>" as E804 {
+  - {static} DefaultMaxLength : int {readOnly}
+  - {static} MaximumEmailLength : int {readOnly}
+  - {static} EmptyPlaceholder : string {readOnly}
+  - {static} InvalidEmailPlaceholder : string {readOnly}
+  - {static} UnknownActorPlaceholder : string {readOnly}
+  --
+  + {static} SanitizeText(value : string?, maxLength : int) : string
+  + {static} MaskEmail(emailAddress : string?) : string
+  + {static} MaskIdentifier(loginIdentifier : string?) : string
+  + {static} FormatMatchActor(accountId : long?, displayName : string?, isGuest : bool) : string
+}
+enum "SmtpFailureStage\n<size:10>ReversiGameSystem.Server.Application.Common</size>" as E955 {
+  Connect
+  Authenticate
+  Send
+}
+class "LogTimestampFormatter\n<size:10>ReversiGameSystem.Server.Application.Common</size>" as E970 {
+  - {static} TimestampFormat : string {readOnly}
+  --
+  + {static} Format(timestamp : DateTimeOffset) : string
+}
+E795 -[hidden]down-> E796
+E796 -[hidden]down-> E794
+E794 -[hidden]down-> E798
+E802 -[hidden]down-> E955
+E803 -[hidden]down-> E483
+E520 -[hidden]down-> E970
+E382 -[hidden]down-> E804
+E795 -[hidden]right-> E802
+E796 -[hidden]right-> E955
+E802 -[hidden]right-> E803
+E955 -[hidden]right-> E483
+E803 -[hidden]right-> E520
+E483 -[hidden]right-> E970
+E520 -[hidden]right-> E382
+E970 -[hidden]right-> E804
+E382 -[hidden]right-> E424
+E794 ..> E802
+E795 ..> E802
+E796 ..> E802
+E802 ..> E803
+E483 ..> E803
+E520 ..> E803
+E382 ..> E804
+E424 ..> E804
+E802 ..> E955
+@enduml

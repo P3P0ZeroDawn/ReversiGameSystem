@@ -1,0 +1,118 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 240
+skinparam ranksep 120
+title 75 EF - cuentas, preferencias y verificación
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+class "EnvironmentSettings\n<size:10>ReversiGameSystem.Server.Persistence.Configuration</size>" as E830 {
+  + {static} ReadRequired(name : string) : string
+  ~ {static} ReadRequired(name : string, environmentValue : string?, findFile : Func<string?>) : string
+}
+class "Account\n<size:10>ReversiGameSystem.Server.Persistence.Model</size>" as E934 {
+  + accountId : long
+  + username : string
+  + emailAddress : string
+  + passwordHash : string
+  + profileImageUri : string
+  + statusCode : string
+  + registeredAtUtc : System.DateTime
+  + AccountSettings : AccountSettings
+  + Friendship : ICollection<Friendship>
+  + Friendship1 : ICollection<Friendship>
+  + Friendship2 : ICollection<Friendship>
+  + MatchParticipant : ICollection<MatchParticipant>
+  + GameMatch : ICollection<GameMatch>
+}
+class "AccountSettings\n<size:10>ReversiGameSystem.Server.Persistence.Model</size>" as E935 {
+  + accountId : long
+  + preferredLocaleCode : string
+  + timeZoneId : string
+  + boardBackgroundUri : string
+  + pieceStyleCode : string
+  + useCustomBoardBackground : bool
+  + Account : Account
+  + SupportedLocale : SupportedLocale
+}
+class "DatabaseConnectionFactory\n<size:10>ReversiGameSystem.Server.Persistence.Model</size>" as E939 {
+  ~ {static} ConnectionStringVariable : string {readOnly}
+  --
+  ~ {static} CreateEntityConnectionString() : string
+  ~ {static} CreateEntityConnectionString(providerConnectionString : string) : string
+}
+class "ReversiGameSystemEntities\n<size:10>ReversiGameSystem.Server.Persistence.Model</size>" as E940 {
+  + Account : DbSet<Account>
+  + AccountSettings : DbSet<AccountSettings>
+  + ChatMessage : DbSet<ChatMessage>
+  + ChatMute : DbSet<ChatMute>
+  + ChatViolation : DbSet<ChatViolation>
+  + Friendship : DbSet<Friendship>
+  + GameMatch : DbSet<GameMatch>
+  + GameMove : DbSet<GameMove>
+  + MatchParticipant : DbSet<MatchParticipant>
+  + ModerationPattern : DbSet<ModerationPattern>
+  + ModerationRule : DbSet<ModerationRule>
+  + SupportedLocale : DbSet<SupportedLocale>
+  + VerificationCode : DbSet<VerificationCode>
+  --
+  # OnModelCreating(modelBuilder : DbModelBuilder) : void
+  + {static} WarmUp() : void
+}
+class "PersistenceDbConfiguration\n<size:10>ReversiGameSystem.Server.Persistence.Model</size>" as E947 {
+}
+class "SupportedLocale\n<size:10>ReversiGameSystem.Server.Persistence.Model</size>" as E948 {
+  + localeCode : string
+  + isEnabled : bool
+  + AccountSettings : ICollection<AccountSettings>
+  + ChatViolation : ICollection<ChatViolation>
+  + ModerationPattern : ICollection<ModerationPattern>
+}
+class "VerificationCode\n<size:10>ReversiGameSystem.Server.Persistence.Model</size>" as E949 {
+  + verificationCodeId : long
+  + emailAddress : string
+  + purposeCode : string
+  + codeHash : string
+  + createdAtUtc : System.DateTime
+  + expiresAtUtc : System.DateTime
+  + usedAtUtc : Nullable<System.DateTime>
+  + invalidatedAtUtc : Nullable<System.DateTime>
+  + identityKey : string
+  + failedAttempts : int
+}
+class "DatabaseStartupCatalogException\n<size:10>ReversiGameSystem.Server.Persistence.Model</size>" as E976 {
+  + RequirementDescription : string
+}
+E940 -[hidden]down-> E947
+E934 -[hidden]down-> E949
+E939 -[hidden]down-> E830
+E935 -[hidden]down-> E976
+E940 -[hidden]right-> E934
+E947 -[hidden]right-> E949
+E934 -[hidden]right-> E939
+E949 -[hidden]right-> E830
+E934 --> "+AccountSettings\n1" E935
+E935 --> "+Account\n1" E934
+E935 -down-> "+SupportedLocale\n1" E948
+E940 --> "+Account\n1" E934
+E940 -right-> "+AccountSettings\n1" E935
+E940 -up-> "+SupportedLocale\n1" E948
+E940 --> "+VerificationCode\n1" E949
+E948 -up-> "+AccountSettings\n0..*" E935
+E940 ..> E939
+E939 ..> E830
+E940 ..> E947
+@enduml

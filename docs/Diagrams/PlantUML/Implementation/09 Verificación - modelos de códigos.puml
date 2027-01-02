@@ -1,0 +1,165 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 45
+skinparam ranksep 55
+title 09 Verificación - modelos de códigos
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+interface "IVerificationCodeRepository\n<size:10>ReversiGameSystem.Server.Application.Verification</size>" as E447 <<interface>> {
+  + {abstract} SavePendingCode(pendingCode : PendingVerificationCode) : void
+  + {abstract} ReadCode(identityKey : string) : StoredVerificationCode
+  + {abstract} ProcessVerificationAttempt(identityKey : string, evaluateAttempt : Func<StoredVerificationCode, VerificationEvaluationResult>) : VerificationStatus
+}
+class "VerificationCodeRepository\n<size:10>ReversiGameSystem.Server.Persistence.Verification</size>" as E448 {
+  - {static} LoginPurposeCode : string {readOnly}
+  - {static} RegistrationPurposeCode : string {readOnly}
+  - {static} PasswordResetPurposeCode : string {readOnly}
+  - {static} MaximumIdentityLength : int {readOnly}
+  - {static} DigestBase64Length : int {readOnly}
+  - {static} DigestByteLength : int {readOnly}
+  - {static} SavePendingCodeCommand : string {readOnly}
+  - {static} SelectLockedCodeCommand : string {readOnly}
+  - {static} MarkCodeUsedCommand : string {readOnly}
+  - {static} UpdateFailedAttemptsCommand : string {readOnly}
+  --
+  + SavePendingCode(pendingCode : PendingVerificationCode) : void
+  + ReadCode(identityKey : string) : StoredVerificationCode
+  + ProcessVerificationAttempt(identityKey : string, evaluateAttempt : Func<StoredVerificationCode, VerificationEvaluationResult>) : VerificationStatus
+}
+enum "VerificationPurpose\n<size:10>ReversiGameSystem.Server.Application.Verification</size>" as E464 {
+  Login
+  Registration
+  PasswordReset
+}
+class "VerificationIdentity\n<size:10>ReversiGameSystem.Server.Application.Verification</size>" as E465 {
+  - {static} DefaultLocaleCode : string {readOnly}
+  - {static} LoginKeyPrefix : string {readOnly}
+  - {static} RegistrationKeyPrefix : string {readOnly}
+  - {static} PasswordResetKeyPrefix : string {readOnly}
+  + Purpose : VerificationPurpose
+  + Key : string
+  + RecipientAddress : string
+  + PreferredLocaleCode : string
+  + TimeZoneId : string?
+  --
+  + {static} ForLogin(accountId : long, emailAddress : string, preferredLocaleCode : string?, timeZoneId : string?) : VerificationIdentity
+  + {static} ForRegistration(username : string, emailAddress : string, preferredLocaleCode : string?) : VerificationIdentity
+  + {static} ForPasswordReset(accountId : long, emailAddress : string, preferredLocaleCode : string?, timeZoneId : string?) : VerificationIdentity
+}
+class "PendingVerificationCode\n<size:10>ReversiGameSystem.Server.Application.Verification</size>" as E466 {
+  + RecipientAddress : string
+  + Purpose : VerificationPurpose
+  + CreatedAtUtc : DateTime
+  + IdentityKey : string
+  + Digest : byte[]
+  + ExpiresAtUtc : DateTime
+}
+class "StoredVerificationCode\n<size:10>ReversiGameSystem.Server.Application.Verification</size>" as E467 {
+  + Exists : bool
+  + Digest : byte[]
+  + ExpiresAtUtc : DateTime
+  + FailedAttempts : int
+  + UsedAtUtc : DateTime?
+  + InvalidatedAtUtc : DateTime?
+  + EmailCorrelationId : string?
+}
+class "VerificationEvaluationResult\n<size:10>ReversiGameSystem.Server.Application.Verification</size>" as E468 {
+  + Status : VerificationStatus
+  + MarkUsedAtUtc : DateTime?
+  + UpdatedFailedAttempts : int?
+  + InvalidatedAtUtc : DateTime?
+}
+enum "VerificationStatus\n<size:10>ReversiGameSystem.Server.Application.Verification</size>" as E469 {
+  Accepted
+  Invalid
+  Expired
+  AttemptsExhausted
+}
+class "VerificationCodeRow\n<size:10>ReversiGameSystem.Server.Persistence.Verification</size>" as E470 {
+  + CodeHashText : string
+  + ExpiresAtUtc : DateTime
+  + FailedAttempts : int
+  + UsedAtUtc : DateTime?
+  + InvalidatedAtUtc : DateTime?
+}
+class "IssuedVerificationCode\n<size:10>ReversiGameSystem.Server.Application.Verification</size>" as E967 {
+  + ExpiresAtUtc : DateTime
+  + IsReused : bool
+  + EmailCorrelationId : string?
+}
+class "IssuedVerificationCode\n<size:10>ReversiGameSystem.Server.Contracts.Accounts</size>" as E968 {
+  + ExpiresAtUtc : DateTime
+  + IsReused : bool
+  + EmailCorrelationId : string?
+}
+enum "EmailDeliveryStatus\n<size:10>ReversiGameSystem.Server.Contracts.Accounts</size>" as E969 {
+  Unknown
+  Pending
+  Sent
+  Failed
+}
+enum "EmailDeliveryStatus\n<size:10>ReversiGameSystem.Server.Application.Common</size>" as E973 {
+  Unknown
+  Pending
+  Sent
+  Failed
+}
+enum "EmailDeliveryStatus\n<size:10>ReversiGameSystem.Verification</size>" as E992 {
+  Unknown
+  Pending
+  Sent
+  Failed
+}
+class "IssuedVerificationCode\n<size:10>ReversiGameSystem.Verification</size>" as E993 {
+  ~ ExpiresAtUtc : DateTime
+  ~ IsReused : bool
+  ~ EmailCorrelationId : string?
+}
+E465 -[hidden]down-> E464
+E464 -[hidden]down-> E466
+E466 -[hidden]down-> E992
+E992 -[hidden]down-> E993
+E993 -[hidden]down-> E973
+E973 -[hidden]down-> E968
+E467 -[hidden]down-> E447
+E447 -[hidden]down-> E448
+E448 -[hidden]down-> E967
+E468 -[hidden]down-> E469
+E469 -[hidden]down-> E470
+E470 -[hidden]down-> E969
+E465 -[hidden]right-> E467
+E464 -[hidden]right-> E447
+E466 -[hidden]right-> E448
+E992 -[hidden]right-> E967
+E467 -[hidden]right-> E468
+E447 -[hidden]right-> E469
+E448 -[hidden]right-> E470
+E967 -[hidden]right-> E969
+E448 ..|> E447
+E465 ..> E464
+E466 ..> E464
+E468 ..> E469
+E447 ..> E466
+E447 ..> E467
+E447 ..> E468
+E447 ..> E469
+E448 ..> E470
+E448 ..> E466
+E448 ..> E469
+E448 ..> E467
+E448 ..> E468
+@enduml

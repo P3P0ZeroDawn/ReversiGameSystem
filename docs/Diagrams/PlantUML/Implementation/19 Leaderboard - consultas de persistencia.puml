@@ -1,0 +1,67 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 45
+skinparam ranksep 55
+title 19 Leaderboard - consultas de persistencia
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+interface "ILeaderboardRepository\n<size:10>ReversiGameSystem.Server.Application.Leaderboards</size>" as E552 <<interface>> {
+  + {abstract} GetLeaderboardPlayers() : LeaderboardPlayersResult
+}
+class "LeaderboardRepository\n<size:10>ReversiGameSystem.Server.Persistence.Leaderboards</size>" as E553 {
+  - {static} ActiveAccountStatusCode : string {readOnly}
+  - {static} WinResultCode : string {readOnly}
+  - _reportExclusion : Action<InvalidDataException>?
+  --
+  + GetLeaderboardPlayers() : LeaderboardPlayersResult
+}
+class "LeaderboardPlayer\n<size:10>ReversiGameSystem.Server.Application.Leaderboards</size>" as E556 {
+  + AccountId : long
+  + Username : string
+  + ProfileImageUri : string?
+  + MatchesPlayed : int
+  + Wins : int
+}
+class "LeaderboardAccount\n<size:10>ReversiGameSystem.Server.Persistence.Leaderboards</size>" as E561 {
+  + AccountId : long
+  + Username : string
+  + ProfileImageUri : string?
+}
+class "PlayerResultCount\n<size:10>ReversiGameSystem.Server.Persistence.Leaderboards</size>" as E562 {
+  + AccountId : long
+  + ResultCode : string
+  + Count : int
+}
+class "LeaderboardPlayersResult\n<size:10>ReversiGameSystem.Server.Application.Leaderboards</size>" as E972 {
+  + Players : IReadOnlyList<LeaderboardPlayer>
+  + HasExcludedMatches : bool
+}
+E553 -[hidden]down-> E562
+E561 -[hidden]down-> E552
+E556 -[hidden]down-> E972
+E553 -[hidden]right-> E561
+E562 -[hidden]right-> E552
+E561 -[hidden]right-> E556
+E552 -[hidden]right-> E972
+E553 ..|> E552
+E553 ..> E556
+E553 ..> E561
+E553 ..> E562
+E972 --> "+Players\n0..*" E556
+E553 ..> E972
+E552 ..> E972
+@enduml

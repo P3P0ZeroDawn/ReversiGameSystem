@@ -21,6 +21,7 @@ namespace ReversiGameSystem.Server.Persistence.Model
             this.Friendship1 = new HashSet<Friendship>();
             this.Friendship2 = new HashSet<Friendship>();
             this.MatchParticipant = new HashSet<MatchParticipant>();
+            this.GameMatch = new HashSet<GameMatch>();
         }
     
         public long accountId { get; set; }
@@ -40,5 +41,7 @@ namespace ReversiGameSystem.Server.Persistence.Model
         public virtual ICollection<Friendship> Friendship2 { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<MatchParticipant> MatchParticipant { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<GameMatch> GameMatch { get; set; }
     }
 }

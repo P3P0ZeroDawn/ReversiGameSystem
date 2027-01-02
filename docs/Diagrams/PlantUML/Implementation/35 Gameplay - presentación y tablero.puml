@@ -1,0 +1,332 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 45
+skinparam ranksep 55
+title 35 Gameplay - presentación y tablero
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+class "MatchPlayerPictures\n<size:10>ReversiGameSystem.Features.Matches</size>" as E653 {
+  - {static} BlackSeatNumber : int {readOnly}
+  - {static} WhiteSeatNumber : int {readOnly}
+  - _participants : MatchParticipant[]
+  - _active : bool
+  ~ BlackPlayerPicture : BitmapSource?
+  ~ WhitePlayerPicture : BitmapSource?
+  ~ SystemPlayerColor : DiscColor
+  --
+  ~ LoadPlayerPictures(profiles : PlayerProfileClient, session : ClientSession) : Task<ProfileStatus>
+  ~ StopLoadingPlayerPictures() : void
+}
+class "GameplayClient\n<size:10>ReversiGameSystem.Matches</size>" as E655 {
+  - _sessionToken : string
+  - _matchDataLock : object
+  - _channel : DuplexChannel<Proxy.GameplayMatchServiceClient, Proxy.IGameplayMatchService>
+  - _matchHistory : MatchRecord[]
+  - _hasExcludedHistoryMatches : bool
+  - _hasInconclusiveHistoryMatches : bool
+  - _recordings : Dictionary<long, MatchRecording>
+  - _observedMatches : HashSet<long>
+  - _moves : Dictionary<long, MatchMove[]>
+  - _subscribedMatches : HashSet<long>
+  - _states : Dictionary<long, MatchStateSnapshot>
+  - _information : Dictionary<long, MatchInformation>
+  - _participantConnections : Dictionary<long, Dictionary<int, ParticipantConnectionState>>
+  ~ HasExcludedHistoryMatches : bool
+  ~ HasInconclusiveHistoryMatches : bool
+  ~ StateChanged : Action<MatchStateSnapshot>?
+  ~ ParticipantConnectionChanged : Action<long>?
+  ~ ConnectionLost : Action?
+  ~ ConnectionStateChanged : Action<ChannelConnectionState>?
+  ~ ChannelRecovered : Action?
+  ~ RecoveryFailed : Action<Exception>?
+  --
+  ~ NotifyNetworkLost() : void
+  ~ NotifyNetworkRecovered() : void
+  ~ StartMatch(matchId : long, reconnectionWindow : TimeSpan?, cancellation : CancellationToken) : Task<MatchStatus>
+  ~ StartObserving(matchId : long, reconnectionWindow : TimeSpan?, cancellation : CancellationToken) : Task<MatchStatus>
+  ~ StopMatch(matchId : long) : Task
+  ~ LoadMatchHistory(cancellation : CancellationToken) : Task<MatchStatus>
+  ~ ReadMatchHistory() : MatchRecord[]
+  ~ LoadMatchDetails(matchId : long, cancellation : CancellationToken) : Task<MatchStatus>
+  ~ ReadMatchDetails(matchId : long) : MatchRecording
+  ~ ObserveMatch(matchId : long, cancellation : CancellationToken) : Task<MatchStatus>
+  ~ LoadMoveHistory(matchId : long, cancellation : CancellationToken) : Task<MatchStatus>
+  ~ ReadMoveHistory(matchId : long) : MatchMove[]
+  ~ LoadMatchInformation(matchId : long, cancellation : CancellationToken) : Task<MatchStatus>
+  ~ ReadMatchInformation(matchId : long) : MatchInformation
+  ~ LoadMatchState(matchId : long, cancellation : CancellationToken) : Task<MatchStatus>
+  ~ PlacePiece(placement : MatchPlacement, cancellation : CancellationToken) : Task<MatchStatus>
+  ~ ForfeitMatch(matchId : long, cancellation : CancellationToken) : Task<MatchStatus>
+  ~ RestoreMatchConnection(matchId : long, cancellation : CancellationToken) : Task<MatchStatus>
+  ~ HasMatchState(id : long) : bool
+  ~ ReadMatchState(id : long) : MatchStateSnapshot
+  ~ ReadParticipantConnection(matchId : long, seatNumber : int) : ParticipantConnectionState
+  + OnParticipantConnectionChanged(matchId : long, seatNumber : int, isConnected : bool) : void
+  + OnMatchStateChanged(state : Proxy.MatchStateSnapshot) : void
+  + Dispose() : void
+}
+class "GamePage\n<size:10>ReversiGameSystem.Views</size>" as E679 {
+  - {static} RecoveryOperation : string {readOnly}
+  - {static} ClockRefreshSeconds : int {readOnly}
+  - {static} AbandonMatchServerConnectionFailedTitleKey : string {readOnly}
+  - {static} AbandonMatchSuccessMessageKey : string {readOnly}
+  - {static} ChatMessageFormatKey : string {readOnly}
+  - {static} ChatNoMessagesMessageKey : string {readOnly}
+  - {static} ChatPlayerMutedMessageKey : string {readOnly}
+  - {static} ChatPlayerMutedTitleKey : string {readOnly}
+  - {static} GameContinueMatchButtonKey : string {readOnly}
+  - {static} GameCurrentTurnFormatKey : string {readOnly}
+  - {static} GameDarkPiecesNameKey : string {readOnly}
+  - {static} GameDrawResultMessageKey : string {readOnly}
+  - {static} GameInactivityResultMessageKey : string {readOnly}
+  - {static} GameInconclusiveTitleKey : string {readOnly}
+  - {static} GameConnectionLostResultMessageKey : string {readOnly}
+  - {static} GameServerConnectionFailedTitleKey : string {readOnly}
+  - {static} GameReconnectionFailedMessageKey : string {readOnly}
+  - {static} GameLeaveConfirmationMessageKey : string {readOnly}
+  - {static} GameLeaveConfirmationTitleKey : string {readOnly}
+  - {static} GameLeaveMatchButtonKey : string {readOnly}
+  - {static} GameLightPiecesNameKey : string {readOnly}
+  - {static} GameMatchFinishedStatusKey : string {readOnly}
+  - {static} GameMatchResultTitleKey : string {readOnly}
+  - {static} GamePersistencePendingMessageKey : string {readOnly}
+  - {static} GamePresenceConnectedKey : string {readOnly}
+  - {static} GamePresenceDisconnectedKey : string {readOnly}
+  - {static} GamePresenceUnknownKey : string {readOnly}
+  - {static} GameScoreFormatKey : string {readOnly}
+  - {static} GameTitleKey : string {readOnly}
+  - {static} GameVictoryMessageKey : string {readOnly}
+  - {static} GameVictoryTitleKey : string {readOnly}
+  - {static} MatchHistoryBackButtonKey : string {readOnly}
+  - {static} RemoteMatchCloseViewKey : string {readOnly}
+  - {static} RemoteMatchMovesUnavailableKey : string {readOnly}
+  - _viewModel : GameViewModel
+  - _guestName : string?
+  - _dialogs : DialogService
+  - _instructions : InstructionsService
+  - _clock : DispatcherTimer
+  - _conclusionShown : bool
+  - _reconnectionFailureShown : bool
+  - _forfeitingMatch : bool
+  - _chatFailureShown : bool
+  ~ IsShowingConclusion : bool
+  - CanShowGameplayFeedback : bool
+  - CanShowConclusion : bool
+}
+class "GameViewModel\n<size:10>ReversiGameSystem.Features.Gameplay</size>" as E680 {
+  ~ {static} CreatorSeat : int {readOnly}
+  ~ {static} OpponentSeat : int {readOnly}
+  - {static} UnansweredMoveMessageKey : string {readOnly}
+  - {static} RecoveredConnectionMessageKey : string {readOnly}
+  - {static} UpdatedBoardMessageKey : string {readOnly}
+  - {static} BlackCell : char {readOnly}
+  - {static} WhiteCell : char {readOnly}
+  - {static} EmptyCell : char {readOnly}
+  - {static} ReconnectingMessageKey : string {readOnly}
+  - {static} ReconnectionFailedMessageKey : string {readOnly}
+  - {static} PlayerMutedMessageKey : string {readOnly}
+  - {static} AbandonmentReasonKey : string {readOnly}
+  - {static} ConnectionLostReasonKey : string {readOnly}
+  - {static} UnavailablePlayerNameKey : string {readOnly}
+  - {static} SystemPlayerNameKey : string {readOnly}
+  - _playerPictures : MatchPlayerPictures?
+  - _gameplay : GameplayClient
+  - _chat : MatchChatClient
+  - _presentationContext : SynchronizationContext
+  - _matchId : long
+  - _isGuest : bool
+  - _active : bool
+  - _loading : bool
+  - _placing : bool
+  - _checkingExpiredTurn : bool
+  - _needsStateRefresh : bool
+  - _sending : bool
+  - _leaving : bool
+  - _chatReady : bool
+  - _recovering : bool
+  - _recoveryFailed : bool
+  - _muted : bool
+  - {static} SendingNoticeDelay : TimeSpan
+  - _pendingPosition : BoardPosition?
+  - _pendingVersion : long
+  - _showSendingNotice : bool
+  - _statusMessageResourceKey : string
+  - _recoveryMessageResourceKey : string
+  + PropertyChanged : PropertyChangedEventHandler?
+  ~ RecoveryOperationFailed : Action<Exception>?
+  ~ ChatHistoryFailed : Action<Exception, string>?
+  ~ ChatQueryRejected : Action<ChatStatus>?
+  ~ LoadStatus : MatchStatus
+  + Countdown : TurnCountdownViewModel
+  + MessageText : string
+  + IsReady : bool
+  + IsRecovering : bool
+  + RecoveryFailed : bool
+  - CanRefreshExpiredTurn : bool
+  + IsLeaving : bool
+  + IsMuted : bool
+  + MuteEndsAtUtc : DateTime?
+  + Information : MatchInformation
+  + State : MatchStateSnapshot
+  + IsFinished : bool
+  + BlackPlayerPicture : BitmapSource?
+  + WhitePlayerPicture : BitmapSource?
+  + IsParticipant : bool
+  + CanForfeit : bool
+  + SystemPlayerColor : DiscColor
+  + IsChatVisible : bool
+  + CanWriteMessage : bool
+  + IsChatReady : bool
+  + CanSendMessage : bool
+  + IsMessageReadOnly : bool
+  + CanLeave : bool
+  + CanPlacePiece : bool
+  + StatusText : string
+  + MessageHistory : ChatMessage[]
+  ~ PendingPosition : BoardPosition?
+  --
+  ~ LoadPlayerPictures(profiles : PlayerProfileClient, session : ClientSession) : Task<ProfileStatus>
+  ~ ActivateMatch() : Task
+  ~ DeactivateMatch() : Task
+  ~ UpdateClock(nowUtc : DateTime) : void
+  ~ {static} CreateBoard(state : MatchStateSnapshot) : ReversiBoard
+  ~ PlacePiece(position : BoardPosition) : Task<MatchStatus>
+  ~ SendChatMessage() : Task<ChatStatus>
+  ~ ForfeitMatch() : Task<MatchStatus>
+  ~ RefreshExpiredTurn(nowUtc : DateTime) : Task<MatchStatus>
+  ~ RefreshAfterUncertainOperation() : Task<MatchStatus>
+  ~ GetPlayerDisplayName(seatNumber : int) : string
+  ~ ReadParticipantConnection(seatNumber : int) : ParticipantConnectionState
+}
+class "TurnCountdownViewModel\n<size:10>ReversiGameSystem.Features.Gameplay</size>" as E681 {
+  - {static} RemainingTimeFormatKey : string {readOnly}
+  + PropertyChanged : PropertyChangedEventHandler?
+  + RemainingTime : string
+  --
+  ~ Update(state : MatchStateSnapshot, durationSeconds : int, nowUtc : DateTime) : void
+}
+class "ReversiBoardControl\n<size:10>ReversiGameSystem.Views</size>" as E683 {
+  - {static} PreviewOpacity : double {readOnly}
+  - {static} PreviewStroke : double {readOnly}
+  - {static} PreviewDashLength : double {readOnly}
+  - {static} PieceSize : double {readOnly}
+  - {static} ProfilePictureDiameterRatio : double {readOnly}
+  - {static} ProfilePieceOutlineThickness : double {readOnly}
+  - {static} GridDrawingSize : double {readOnly}
+  - {static} DarkGridStroke : double {readOnly}
+  - {static} LightGridStroke : double {readOnly}
+  - {static} OuterPieceStroke : double {readOnly}
+  - {static} InnerPieceStroke : double {readOnly}
+  - {static} PieceImageInset : double {readOnly}
+  - {static} EmbeddedImagePrefix : string {readOnly}
+  - _previewColor : DiscColor
+  - _hasPendingPreview : bool
+  ~ SquareSelected : EventHandler<BoardSquareSelectedEventArgs>?
+  ~ SystemPlayerColor : DiscColor
+  ~ BlackPlayerPicture : BitmapSource?
+  ~ WhitePlayerPicture : BitmapSource?
+  --
+  ~ ShowBoard(board : ReversiBoard) : void
+  ~ ShowBoard(board : ReversiBoard, localPlayerColor : DiscColor) : void
+  ~ ShowInteractiveBoard(board : ReversiBoard, localPlayerColor : DiscColor, validMoves : IReadOnlyList<BoardPosition>) : void
+  ~ ShowPendingPosition(position : BoardPosition?) : void
+  ~ CreatePlayerPiece(color : DiscColor, localPlayerColor : DiscColor) : FrameworkElement
+}
+class "BoardSquareSelectedEventArgs\n<size:10>ReversiGameSystem.Views</size>" as E684 {
+  ~ Position : BoardPosition
+}
+class "ReversiBoard\n<size:10>ReversiGameSystem.Game</size>" as E685 {
+  ~ {static} Size : int {readOnly}
+  - {static} Directions : (int Row, int Column)[]
+  - _cells : DiscColor[, ]
+  --
+  ~ this(row : int, column : int) : DiscColor
+  ~ {static} CreateInitial() : ReversiBoard
+  ~ {static} FromRows(rows : params string[]) : ReversiBoard
+  ~ Count(color : DiscColor) : int
+  ~ GetValidMoves(color : DiscColor) : IReadOnlyList<BoardPosition>
+  ~ {static} GetOpponent(color : DiscColor) : DiscColor
+}
+class "BoardPosition\n<size:10>ReversiGameSystem.Game</size>" as E686 <<dataType>> {
+  ~ Row : int
+  ~ Column : int
+  --
+  ~ ToNotation() : string
+  + Equals(other : BoardPosition) : bool
+  + Equals(obj : object?) : bool
+  + GetHashCode() : int
+}
+enum "DiscColor\n<size:10>ReversiGameSystem.Game</size>" as E687 {
+  Empty
+  Black
+  White
+}
+class "MatchPlacement\n<size:10>ReversiGameSystem.Matches</size>" as E689 {
+  ~ MatchId : long
+  ~ ExpectedVersion : long
+  ~ Row : int
+  ~ Column : int
+}
+enum "ParticipantConnectionState\n<size:10>ReversiGameSystem.Matches</size>" as E690 {
+  Unknown
+  Connected
+  Disconnected
+}
+class "RemoteMatchMessages\n<size:10>ReversiGameSystem.Matches</size>" as E953 {
+  - {static} GuestSessionUnavailableKey : string {readOnly}
+  - {static} SessionExpiredKey : string {readOnly}
+  --
+  ~ {static} GetMessageResourceKey(status : MatchStatus, guest : bool) : string
+  ~ {static} GetMessageResourceKey(status : ChatStatus, guest : bool) : string
+}
+E679 -[hidden]down-> E953
+E684 -[hidden]down-> E683
+E683 -[hidden]down-> E681
+E680 -[hidden]down-> E689
+E686 -[hidden]down-> E653
+E653 -[hidden]down-> E690
+E679 -[hidden]right-> E655
+E655 -[hidden]right-> E684
+E684 -[hidden]right-> E680
+E683 -[hidden]right-> E689
+E680 -[hidden]right-> E687
+E687 -[hidden]right-> E686
+E686 -[hidden]right-> E685
+E679 --> "-_viewModel\n1" E680
+E680 --> "-_gameplay\n1" E655
+E680 --> "-_playerPictures\n0..1" E653
+E680 --> "+Countdown\n1" E681
+E679 ..> E684
+E680 ..> E685
+E680 ..> E686
+E680 ..> E689
+E683 ..> E685
+E683 ..> E686
+E683 ..> E687
+E683 ..> E684
+E685 ..> E686
+E685 ..> E687
+E686 ..> E685
+E655 ..> E689
+E655 ..> E690
+E680 ..> E953
+E679 ..> E953
+E653 ..> E687
+E680 ..> E690
+E684 ..> E686
+E680 ..> E687
+@enduml

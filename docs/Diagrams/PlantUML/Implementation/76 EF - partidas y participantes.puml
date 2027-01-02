@@ -1,0 +1,213 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #45556A
+skinparam ArrowThickness 1.3
+skinparam roundcorner 0
+skinparam nodesep 100
+skinparam ranksep 120
+title 76 EF - partidas y participantes
+top to bottom direction
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FAFBFD
+skinparam classBorderColor #687A90
+skinparam classBorderThickness 1.2
+skinparam classFontColor #1F2937
+skinparam classStereotypeFontSize 11
+skinparam classFontSize 12
+hide empty members
+class "MatchRepository\n<size:10>ReversiGameSystem.Server.Persistence.Matches</size>" as E623 {
+  - {static} SystemDisplayName : string {readOnly}
+  - {static} Alphabet : string {readOnly}
+  - {static} ActiveAccountStatusCode : string {readOnly}
+  - {static} RegisteredParticipantType : string {readOnly}
+  - {static} AcceptedFriendshipStatusCode : string {readOnly}
+  - {static} CreatorSeatNumber : int {readOnly}
+  - {static} WaitingParticipantCount : int {readOnly}
+  - {static} OpponentSeatNumber : byte {readOnly}
+  - {static} MatchCodeLength : int {readOnly}
+  - {static} SynchronizationFailureMessage : string {readOnly}
+  - _logger : ILogger<MatchRepository>
+  - _reportExclusion : Action<InvalidDataException>?
+  --
+  + StartSystemMatch(player : MatchPlayer, matchId : long, now : DateTime) : MatchResult<Match>
+  + EvaluateLobbyAccess(accountId : long) : MatchStatus
+  + {static} CancelInterruptedMatches() : int
+  + CreateMatch(player : MatchPlayer, settings : MatchSettings, now : DateTime) : MatchResult<Match>
+  + PreparePrivateInvitation(player : AuthenticatedSession, friendAccountId : long, settings : MatchSettings, now : DateTime) : MatchResult<MatchInvitationPreparation>
+  + MarkInvitationDelivered(accountId : long, matchId : long, now : DateTime) : MatchResult<Match>
+  + GetAvailableMatches(player : MatchPlayer) : MatchResult<Match[]>
+  + JoinMatch(player : MatchPlayer, code : string, now : DateTime) : MatchResult<Match>
+  + LoadParticipantMatch(player : MatchPlayer, matchId : long) : MatchResult<Match>
+  + LoadMatch(matchId : long) : MatchResult<Match>
+  + SynchronizeMatch(match : Match) : bool
+  + ChangeTurnDuration(player : MatchPlayer, matchId : long, seconds : int) : MatchResult<Match>
+  + CancelMatch(player : MatchPlayer, matchId : long) : MatchStatus
+  + GetObservableMatches(accountId : long) : MatchResult<Match[]>
+  + LoadMatchHistory(accountId : long) : MatchResult<Match[]>
+  + LoadMatchForObservation(accountId : long, matchId : long) : MatchResult<Match>
+}
+class "MatchDatabase\n<size:10>ReversiGameSystem.Server.Persistence.Matches</size>" as E624 {
+  - {static} ManualMoveSourceCode : string {readOnly}
+  ~ {static} SystemParticipantTypeCode : string {readOnly}
+  ~ {static} GuestParticipantTypeCode : string {readOnly}
+  - {static} SystemMoveSourceCode : string {readOnly}
+  - {static} TimeoutMoveSourceCode : string {readOnly}
+  ~ {static} WaitingStatusCode : string {readOnly}
+  ~ {static} InProgressStatusCode : string {readOnly}
+  ~ {static} FinishedStatusCode : string {readOnly}
+  ~ {static} CancelledStatusCode : string {readOnly}
+  ~ {static} InconclusiveStatusCode : string {readOnly}
+  - {static} WinnerResultCode : string {readOnly}
+  - {static} LossResultCode : string {readOnly}
+  ~ {static} LobbyLockResource : string {readOnly}
+  - {static} LockTimeoutMilliseconds : int {readOnly}
+  - {static} LockUnavailableErrorNumber : int {readOnly}
+  - {static} LockUnavailableErrorState : int {readOnly}
+  - {static} LockResourcePrefix : string {readOnly}
+  --
+  ~ {static} MatchLockResource(matchId : long) : string
+  ~ {static} AcquireTransactionLock(context : ReversiGameSystemEntities, resource : string) : void
+  ~ {static} Map(match : GameMatch) : Match
+  ~ {static} MoveSourceCode(origin : string) : string
+  ~ {static} MoveOrigin(sourceCode : string) : string
+  ~ {static} IsConcludedState(state : string?) : bool
+  ~ {static} IsConcludedStatusCode(statusCode : string?) : bool
+  ~ {static} MapStatusCode(state : string) : string
+  ~ {static} LoadStatisticalParticipants(context : ReversiGameSystemEntities, reportExclusion : Action<InvalidDataException>?, accountId : long?) : (Model.MatchParticipant[] Participants, bool HasExcludedMatches)
+  ~ {static} MapValidMatches(matches : IEnumerable<GameMatch>, reportExclusion : Action<InvalidDataException>?) : (Match[] Matches, bool HasExcludedMatches)
+}
+class "Account\n<size:10>ReversiGameSystem.Server.Persistence.Model</size>" as E934 {
+  + accountId : long
+  + username : string
+  + emailAddress : string
+  + passwordHash : string
+  + profileImageUri : string
+  + statusCode : string
+  + registeredAtUtc : System.DateTime
+  + AccountSettings : AccountSettings
+  + Friendship : ICollection<Friendship>
+  + Friendship1 : ICollection<Friendship>
+  + Friendship2 : ICollection<Friendship>
+  + MatchParticipant : ICollection<MatchParticipant>
+  + GameMatch : ICollection<GameMatch>
+}
+class "ReversiGameSystemEntities\n<size:10>ReversiGameSystem.Server.Persistence.Model</size>" as E940 {
+  + Account : DbSet<Account>
+  + AccountSettings : DbSet<AccountSettings>
+  + ChatMessage : DbSet<ChatMessage>
+  + ChatMute : DbSet<ChatMute>
+  + ChatViolation : DbSet<ChatViolation>
+  + Friendship : DbSet<Friendship>
+  + GameMatch : DbSet<GameMatch>
+  + GameMove : DbSet<GameMove>
+  + MatchParticipant : DbSet<MatchParticipant>
+  + ModerationPattern : DbSet<ModerationPattern>
+  + ModerationRule : DbSet<ModerationRule>
+  + SupportedLocale : DbSet<SupportedLocale>
+  + VerificationCode : DbSet<VerificationCode>
+  --
+  # OnModelCreating(modelBuilder : DbModelBuilder) : void
+  + {static} WarmUp() : void
+}
+class "Friendship\n<size:10>ReversiGameSystem.Server.Persistence.Model</size>" as E941 {
+  + accountIdA : long
+  + accountIdB : long
+  + requestedByAccountId : long
+  + statusCode : string
+  + requestedAtUtc : System.DateTime
+  + respondedAtUtc : Nullable<System.DateTime>
+  + endedAtUtc : Nullable<System.DateTime>
+  + Account : Account
+  + Account1 : Account
+  + Account2 : Account
+}
+class "GameMatch\n<size:10>ReversiGameSystem.Server.Persistence.Model</size>" as E942 {
+  + matchId : long
+  + matchCode : string
+  + statusCode : string
+  + turnDurationSeconds : short
+  + countsTowardStatistics : bool
+  + createdAtUtc : System.DateTime
+  + startedAtUtc : Nullable<System.DateTime>
+  + endedAtUtc : Nullable<System.DateTime>
+  + endReasonCode : string
+  + currentTurnSeatNumber : Nullable<byte>
+  + turnStartedAtUtc : Nullable<System.DateTime>
+  + isPrivate : bool
+  + invitedAccountId : Nullable<long>
+  + invitationConfirmedAtUtc : Nullable<System.DateTime>
+  + Account : Account
+  + MatchParticipant : MatchParticipant
+  + GameMove : ICollection<GameMove>
+  + MatchParticipant1 : ICollection<MatchParticipant>
+}
+class "GameMove\n<size:10>ReversiGameSystem.Server.Persistence.Model</size>" as E943 {
+  + matchId : long
+  + moveNumber : int
+  + seatNumber : byte
+  + rowIndex : byte
+  + columnIndex : byte
+  + moveSourceCode : string
+  + playedAtUtc : System.DateTime
+  + GameMatch : GameMatch
+  + MatchParticipant : MatchParticipant
+}
+class "MatchParticipant\n<size:10>ReversiGameSystem.Server.Persistence.Model</size>" as E944 {
+  + matchId : long
+  + seatNumber : byte
+  + accountId : Nullable<long>
+  + participantTypeCode : string
+  + displayNameSnapshot : string
+  + resultCode : string
+  + finalPieceCount : Nullable<byte>
+  + consecutiveTimeoutCount : byte
+  + joinedAtUtc : System.DateTime
+  + isCreator : bool
+  + Account : Account
+  + ChatMessage : ICollection<ChatMessage>
+  + ChatViolation : ICollection<ChatViolation>
+  + GameMatch : ICollection<GameMatch>
+  + GameMatch1 : GameMatch
+  + GameMove : ICollection<GameMove>
+}
+E940 -[hidden]down-> E624
+E941 -[hidden]down-> E934
+E934 -[hidden]down-> E623
+E942 -[hidden]down-> E944
+E940 -[hidden]right-> E941
+E624 -[hidden]right-> E934
+E941 -[hidden]right-> E943
+E943 -[hidden]right-> E942
+E623 ..> E624
+E934 --> "+Friendship\n0..*" E941
+E934 --> "+Friendship1\n0..*" E941
+E934 --> "+Friendship2\n0..*" E941
+E934 --> "+MatchParticipant\n0..*" E944
+E940 --> "+Account\n1" E934
+E940 --> "+Friendship\n1" E941
+E940 --> "+GameMatch\n1" E942
+E940 --> "+GameMove\n1" E943
+E940 --> "+MatchParticipant\n1" E944
+E941 --> "+Account\n1" E934
+E941 --> "+Account1\n1" E934
+E941 --> "+Account2\n1" E934
+E942 --> "+MatchParticipant\n1" E944
+E942 --> "+GameMove\n0..*" E943
+E942 --> "+MatchParticipant1\n0..*" E944
+E943 --> "+GameMatch\n1" E942
+E943 --> "+MatchParticipant\n1" E944
+E944 --> "+Account\n1" E934
+E944 --> "+GameMatch\n0..*" E942
+E944 --> "+GameMatch1\n1" E942
+E944 --> "+GameMove\n0..*" E943
+E623 ..> E940
+E624 ..> E940
+E624 ..> E944
+E624 ..> E942
+E934 -right-> "+GameMatch\n0..*" E942
+E942 --> "+Account\n0..1" E934
+@enduml
