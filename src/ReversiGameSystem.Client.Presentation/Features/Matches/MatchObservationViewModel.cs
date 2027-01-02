@@ -4,7 +4,6 @@ using System.Linq;
 using System.ServiceModel;
 using System.Threading;
 using System.Threading.Tasks;
-using ReversiGameSystem.Features.Gameplay;
 using ReversiGameSystem.Game;
 using ReversiGameSystem.Infrastructure;
 using ReversiGameSystem.Localization;
@@ -105,8 +104,7 @@ internal sealed class MatchObservationViewModel : INotifyPropertyChanged
         _gameplay.RecoveryFailed += OnRecoveryFailed;
         MatchStatus status = await _gameplay.StartObserving(
             _matchId,
-            MatchConnectionPolicy.ReconnectionWindow,
-            _cancellationToken);
+            cancellation: _cancellationToken);
         if (!IsCurrentSession())
         {
             return MatchStatus.InvalidSession;

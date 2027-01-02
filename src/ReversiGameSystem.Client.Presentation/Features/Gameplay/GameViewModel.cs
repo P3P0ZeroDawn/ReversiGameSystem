@@ -404,10 +404,7 @@ internal sealed class GameViewModel : INotifyPropertyChanged
         _loading = true;
         try
         {
-            MatchStatus status = await _gameplay.StartMatch(
-                _matchId,
-                MatchConnectionPolicy.ReconnectionWindow,
-                CancellationToken.None);
+            MatchStatus status = await _gameplay.StartMatch(_matchId);
             LoadStatus = status;
             IsReady = status == MatchStatus.Success;
             if (IsReady && _active)

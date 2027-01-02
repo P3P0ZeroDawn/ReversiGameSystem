@@ -13,6 +13,7 @@ namespace ReversiGameSystem.Matches;
 [CallbackBehavior(UseSynchronizationContext = false, ConcurrencyMode = ConcurrencyMode.Multiple)]
 internal sealed class GameplayClient : IDisposable, Proxy.IGameplayMatchServiceCallback
 {
+    private static readonly TimeSpan DefaultReconnectionWindow = TimeSpan.FromSeconds(30);
     private readonly string _sessionToken;
     private readonly object _matchDataLock = new object();
     private readonly DuplexChannel<Proxy.GameplayMatchServiceClient, Proxy.IGameplayMatchService>
@@ -170,7 +171,9 @@ internal sealed class GameplayClient : IDisposable, Proxy.IGameplayMatchServiceC
 
         return ExecuteGameplayCall(
             () => _channel.ActivateSubscription(
-                RestorePlayerMatch, reconnectionWindow, cancellation));
+                RestorePlayerMatch,
+                reconnectionWindow ?? DefaultReconnectionWindow,
+                cancellation));
     }
 
     internal Task<MatchStatus> StartObserving(
@@ -185,7 +188,10 @@ internal sealed class GameplayClient : IDisposable, Proxy.IGameplayMatchServiceC
         }
 
         return ExecuteGameplayCall(
-            () => _channel.ActivateSubscription(RestoreObserver, reconnectionWindow, cancellation));
+            () => _channel.ActivateSubscription(
+                RestoreObserver,
+                reconnectionWindow ?? DefaultReconnectionWindow,
+                cancellation));
     }
 
     internal Task StopMatch(long matchId)
