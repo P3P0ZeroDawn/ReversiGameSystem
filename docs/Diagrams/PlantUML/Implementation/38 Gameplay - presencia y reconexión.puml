@@ -47,6 +47,7 @@ class "MatchCallbackSubscriptions<TCallback>\n<size:10>ReversiGameSystem.Server.
   ~ Remove(channel : Subscription, notify : bool) : void
 }
 class "GameplayClient\n<size:10>ReversiGameSystem.Matches</size>" as E655 {
+  - {static} DefaultReconnectionWindow : TimeSpan {readOnly}
   - _sessionToken : string
   - _matchDataLock : object
   - _channel : DuplexChannel<Proxy.GameplayMatchServiceClient, Proxy.IGameplayMatchService>
@@ -209,12 +210,6 @@ class "GameViewModel\n<size:10>ReversiGameSystem.Features.Gameplay</size>" as E6
   ~ GetPlayerDisplayName(seatNumber : int) : string
   ~ ReadParticipantConnection(seatNumber : int) : ParticipantConnectionState
 }
-class "MatchConnectionPolicy\n<size:10>ReversiGameSystem.Features.Gameplay</size>" as E682 {
-  ~ {static} ConnectionCheckTimeout : TimeSpan
-  ~ {static} ConnectionCheckInterval : TimeSpan
-  ~ {static} RecoveryRetryDelay : TimeSpan
-  ~ {static} ReconnectionWindow : TimeSpan
-}
 class "GameplayMatchService\n<size:10>ReversiGameSystem.Server.ServiceApi</size>" as E693 {
   - _applicationService : GameplayMatchApplicationService
   - _presence : GameplayMatchPresence
@@ -264,7 +259,6 @@ E660 -[hidden]right-> E694
 E696 -[hidden]right-> E655
 E694 -[hidden]right-> E450
 E450 -[hidden]right-> E680
-E680 -[hidden]right-> E682
 E660 --> "-_clock\n1" E450
 E680 --> "-_gameplay\n1" E655
 E693 --> "-_applicationService\n1" E660
@@ -272,7 +266,6 @@ E693 --> "-_presence\n1" E694
 E693 --> "-_callbackSubscriptions\n1" E633
 E694 --> "-_clock\n1" E450
 E694 --> "-_applicationService\n1" E660
-E680 ..> E682
 E693 ..> E695
 E693 ..> E696
 E694 ..> E695

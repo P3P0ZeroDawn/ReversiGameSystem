@@ -114,12 +114,19 @@ class "ServerConnectionFactory\n<size:10>ReversiGameSystem.Infrastructure</size>
   ~ {static} ServerHostVariable : string {readOnly}
   ~ {static} DefaultHost : string {readOnly}
   - {static} PreferencesPort : int {readOnly}
-  - {static} PreferencesRequestTimeoutSeconds : int {readOnly}
   - {static} SessionHeartbeatTimeoutSeconds : int {readOnly}
-  - {static} MaximumPreferencesMessageBytes : long {readOnly}
+  - {static} AccountEndpoint : string {readOnly}
+  - {static} SessionEndpoint : string {readOnly}
+  - {static} PlayerProfileEndpoint : string {readOnly}
+  - {static} LeaderboardEndpoint : string {readOnly}
+  - {static} FriendshipEndpoint : string {readOnly}
+  - {static} MatchLobbyEndpoint : string {readOnly}
+  - {static} GameplayMatchEndpoint : string {readOnly}
+  - {static} MatchChatEndpoint : string {readOnly}
+  - {static} MatchCatalogEndpoint : string {readOnly}
   - {static} PreferencesEndpoint : string {readOnly}
   - {static} PreferencesPath : string {readOnly}
-  - {static} KnownEndpoints : IReadOnlyDictionary<string, (int Port, string Path)>
+  - {static} KnownEndpoints : IReadOnlyDictionary<string, (int Port, string Path)> {readOnly}
   --
   ~ {static} GetServerHost(includeEnvironmentFile : bool) : string
   ~ {static} ReadServerHost(includeEnvironmentFile : bool, logger : ILogger?) : (string Host, bool IsFallback)
@@ -136,6 +143,11 @@ class "ServerConnectionFactory\n<size:10>ReversiGameSystem.Infrastructure</size>
   ~ {static} CreateChatClient(callbackContext : InstanceContext) : Proxy.MatchChatServiceClient
   ~ {static} CreateMatchCatalogClient(callbackContext : InstanceContext) : Proxy.MatchCatalogServiceClient
 }
+note right of E782
+  CreatePreferencesClient usa el endpoint
+  PlayerPreferencesEndpoint de App.config.
+  El binding de preferencias se configura allí.
+end note
 class "ClientEnvironmentSettings\n<size:10>ReversiGameSystem.Configuration</size>" as E783 {
   - {static} CachedFileValues : Lazy<IReadOnlyDictionary<string, string>>
   --

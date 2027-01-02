@@ -467,12 +467,12 @@ vigentes; conservar archivadas las entregas anteriores y la arquitectura histór
   referencias comprobados. Se verificó el contenido de las capturas contra sus pies,
   se completó el índice y se dejó consecutiva la numeración. Se retiraron seis figuras
   duplicadas del documento actual; las entregas archivadas permanecen intactas.
-- Diagramas tras `0e6997d` y `d234a75`: **Pendiente**. Actualizar las vistas
+- Diagramas tras `0e6997d` y `d234a75`: **Cerrada**. Actualizadas las vistas
   «38 Gameplay - presencia y reconexión» y «53 Comunicación - configuración y
-  llamadas WCF» para retirar `MatchConnectionPolicy`, reflejar la ventana en
-  `GameplayClient` y la configuración del endpoint de preferencias. Regenerar
-  sus imágenes y comprobar las figuras correspondientes antes de cerrar la
-  vigencia documental.
+  llamadas WCF»: retirado `MatchConnectionPolicy`, reflejada la ventana en
+  `GameplayClient` y actualizada la configuración del endpoint de preferencias.
+  Regeneradas sus imágenes SVG y PNG; comprobados la notación UML, la legibilidad
+  y los pies y referencias de las figuras 3.171 y 3.186 en `Documentación.md`.
 - En ORD-09, preparar la defensa individual sin IA de las afirmaciones de
   «nuestra experiencia» de 3.6. Para cada afirmación, localizar un ejemplo real,
   recorrer llamada, estado y resultado, explicar un fallo y predecir una modificación
