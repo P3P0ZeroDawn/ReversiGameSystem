@@ -426,7 +426,10 @@ vigentes; conservar archivadas las entregas anteriores y la arquitectura histór
   no certifica revisiones posteriores.
 - 5.2, 5.3 y 5.6 actualizadas con la reutilización o sustitución de códigos,
   creación de login/usuario/rol y permisos mediante el instalador, y tiempos SMTP.
-  Queda revisar la descripción completa de fallos y respaldos de logging.
+  Revisión de 5.5: **Cerrada**. Se documentaron el fallo inicial del archivo
+  del servidor, su respaldo en stderr durante la ejecución, los dos destinos de
+  emergencia del cliente, el aviso si el diagnóstico no pudo guardarse, las rutas
+  sanitizadas y el alcance de los manejadores de excepciones no controladas.
 - Diagramas EA a PlantUML: **Cerrada**. Las 80 vistas de implementación, dominio,
   casos de uso y despliegue están actualizados en fuentes editables de
   `docs/Diagrams/PlantUML`, con SVG y PNG regenerables. `Documentación.md` inserta
@@ -444,8 +447,9 @@ vigentes; conservar archivadas las entregas anteriores y la arquitectura histór
   cuenta invitada. Los repositorios usan ese mapeo y conservan las transacciones,
   el bloqueo del lobby y las validaciones. Se regeneraron las entidades con T4 y
   se actualizaron las vistas de clases afectadas. La nueva figura incluye esos
-  campos y excluye los cinco retirados. Pendiente de presentación: ampliar las
-  cajas del diseñador para mostrar completos los nombres truncados con «…».
+  campos y excluye los cinco retirados. Presentación: **Cerrada**. Pedro amplió
+  las cajas y reexportó la figura 3.3; se comprobó que los nombres se muestran
+  completos, sin truncamientos con «…».
   No se modificó la BD. Pasaron las 1821 pruebas del servidor y la comprobación
   manual de preferencias e invitaciones de Pedro.
 - Completar la revisión visual con la aplicación en ambos idiomas, distintas
